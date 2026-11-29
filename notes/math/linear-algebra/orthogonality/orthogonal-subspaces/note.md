@@ -76,7 +76,7 @@ Every $\mathbf{x}\in\mathbb{R}^n$ is uniquely $\mathbf{x}=\mathbf{x}_r+\mathbf{x
 
 1. A basis of $C(A^{\mathsf T})$ ($r$ vectors) together with a basis of $N(A)$ ($n-r$ vectors) is independent: if a combination vanishes, its row-space part equals minus its nullspace part, a vector lying in both orthogonal subspaces, hence $\mathbf{0}$; each part's coefficients are then zero.
 
-2. These $n$ independent vectors are a basis of $\mathbb{R}^n$ (@cor-basis-from-independent-set), which gives existence; uniqueness follows as in step 1.
+2. These $n$ independent vectors are a basis of $\mathbb{R}^n$ (@cor-independent-set-extends-to-basis), which gives existence; uniqueness follows as in step 1.
 
 3. $A\mathbf{x}=A\mathbf{x}_r+A\mathbf{x}_n=A\mathbf{x}_r$. If two row-space vectors have the same image, their difference is in $C(A^{\mathsf T})\cap N(A)=\{\mathbf{0}\}$. Every $\mathbf{b}=A\mathbf{x}\in C(A)$ is $A\mathbf{x}_r$.
 

@@ -5,6 +5,8 @@ requires: [math/linear-algebra/determinants/cramers-rule-and-volume]
 status: draft
 ---
 
+<!-- Merged 2026-11-29 (owner): the block thm-characteristic-equation was removed in favour of prp-eigenvalue-iff-root (Cambridge IB Linear Algebra); the paragraph after the definition points to it. -->
+
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 21, in our own wording; proofs written out in steps. Example numbers checked with sympy. -->
 
 ::: {#def-eigenvalue .definition name="Eigenvalue and eigenvector"}
@@ -17,23 +19,7 @@ The eigenvectors for $\lambda$, together with $\mathbf{0}$, form the *eigenspace
 
 An eigenvector keeps its direction under $A$; the eigenvalue says how it is stretched, shrunk or reversed. Eigenvalue $0$ means $\mathbf{x}\in N(A)$, so $A$ is singular.
 
-::: {#thm-characteristic-equation .theorem name="The characteristic equation"}
-
-$\lambda$ is an eigenvalue of $A$ if and only if
-$$\det(A-\lambda I)=0.$$
-The left side is a polynomial of degree $n$ in $\lambda$ (the *characteristic polynomial*), so $A$ has exactly $n$ eigenvalues in $\mathbb{C}$, counted with multiplicity.
-
-:::
-
-::: {.proof}
-
-1. $A\mathbf{x}=\lambda\mathbf{x}$ with $\mathbf{x}\neq\mathbf{0}$ means $(A-\lambda I)\mathbf{x}=\mathbf{0}$ has a nonzero solution, i.e. $A-\lambda I$ is singular.
-
-2. By @thm-determinant-consequences (property 8) this happens exactly when $\det(A-\lambda I)=0$.
-
-3. In the big formula (@thm-big-formula-determinant) the only term of degree $n$ comes from the diagonal: $(a_{11}-\lambda)\cdots(a_{nn}-\lambda)$, which has leading coefficient $(-1)^n$. By the fundamental theorem of algebra it has $n$ complex roots with multiplicity.
-
-:::
+**The characteristic equation.** $\lambda$ is an eigenvalue of $A$ if and only if $\det(A-\lambda I)=0$; the left side is the *characteristic polynomial*, of degree $n$, so $A$ has $n$ eigenvalues in $\mathbb{C}$, counted with multiplicity (@prp-eigenvalue-iff-root).
 
 ::: {#fig-eigenvalues-and-eigenvectors-3}
 

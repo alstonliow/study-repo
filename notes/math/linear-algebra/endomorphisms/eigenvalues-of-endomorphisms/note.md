@@ -1,6 +1,6 @@
 ---
 title: "Trace, Determinant and Eigenvalues of an Endomorphism"
-sources: [camib-la-6, mit1806-31, mit1806-22]
+sources: [camib-la-6, mit1806-31, mit1806-22, mit1806-21]
 requires: [math/linear-algebra/endomorphisms/determinants-over-a-field]
 status: draft
 ---
@@ -99,13 +99,14 @@ $\lambda\in F$ is an *eigenvalue* of $\alpha\in\operatorname{End}(V)$ if $\alpha
 
 ::: {#prp-eigenvalue-iff-root .proposition name="Eigenvalues are roots of the characteristic polynomial"}
 
-$\lambda\in F$ is an eigenvalue of $\alpha$ if and only if $\chi_\alpha(\lambda)=0$.
+$\lambda\in F$ is an eigenvalue of $\alpha$ if and only if $\chi_\alpha(\lambda)=0$. Since $\chi_\alpha$ is monic of degree $n=\dim V$, over $\mathbb C$ the map $\alpha$ has exactly $n$ eigenvalues, counted with multiplicity. For a matrix $A$ the equation is $\det(A-\lambda I)=0$, the same up to the factor $(-1)^n$.
+<!-- Merged 2026-11-29 (owner): thm-characteristic-equation (MIT 18.06 L21, eigenvalues-and-eigenvectors) removed; the degree-n statement with n complex eigenvalues and the matrix form det(A - lambda I) = 0 come from there, the rest is the Cambridge version. -->
 
 :::
 
 ::: {.proof}
 
-$\lambda$ is an eigenvalue $\iff$ $\ker(\alpha-\lambda\iota)\ne\{0\}$ $\iff$ $\alpha-\lambda\iota$ is not invertible (@cor-injective-iff-surjective) $\iff$ $\det(\lambda\iota-\alpha)=0$ (@thm-determinant-invertible).
+$\lambda$ is an eigenvalue $\iff$ $\ker(\alpha-\lambda\iota)\ne\{0\}$ $\iff$ $\alpha-\lambda\iota$ is not invertible (@cor-injective-iff-surjective) $\iff$ $\det(\lambda\iota-\alpha)=0$ (@thm-determinant-invertible). The degree statement is the monicity of $\chi_\alpha$ together with the fundamental theorem of algebra.
 
 :::
 

@@ -5,6 +5,8 @@ requires: [math/linear-algebra/inner-product-spaces/adjoints-and-isometries, mat
 status: draft
 ---
 
+<!-- Merged 2026-11-29 (owner): exm-spectral-two-by-two (MIT 18.06 L25, symmetric-matrices) removed; it is the same matrix as item 1 of exm-spectral-theorem, whose rank-one decomposition and "projections add to I, product 0" come from it. -->
+
 <!-- Added 2026-11-20 from Cambridge Part IB Linear Algebra (Michaelmas 2015 lecture notes), Section 8.4, in our own wording; examples ours (checked with sympy); proofs written out in steps. MIT 18.06 proves the spectral theorem for real symmetric matrices (thm-symmetric-real-eigenvalues, thm-spectral-theorem) and states the Hermitian and unitary facts (thm-hermitian-real-eigenvalues); the versions here are for self-adjoint and unitary maps on any finite-dimensional inner product space and carry generalizes=. Merges proposed to the owner. -->
 
 <!-- Merged 2026-11-20 (owner): thm-symmetric-real-eigenvalues and thm-spectral-theorem (18.06 L25) merged into lem-self-adjoint-eigenvalues and cor-real-symmetric-orthogonally-diagonalisable, which gained the rank-one form sum lambda_i q_i q_i^T. -->
@@ -185,7 +187,7 @@ Over $\mathbb R$ this fails: a rotation of the plane by an angle other than $0$ 
 
 ::: {#exm-spectral-theorem .example name="Orthogonal diagonalisation and two forms"}
 
-1. $A=\begin{bmatrix}2&1\\1&2\end{bmatrix}$ has eigenvalues $3$ and $1$ with unit eigenvectors $\frac1{\sqrt2}(1,1)^{\mathsf T}$ and $\frac1{\sqrt2}(1,-1)^{\mathsf T}$, which are orthogonal. With $P$ having these columns, $P^{\mathsf T}AP=\operatorname{diag}(3,1)$; the form $2x^2+2xy+2y^2$ is positive definite ($p=2$).
+1. $A=\begin{bmatrix}2&1\\1&2\end{bmatrix}$ has eigenvalues $3$ and $1$ with unit eigenvectors $\frac1{\sqrt2}(1,1)^{\mathsf T}$ and $\frac1{\sqrt2}(1,-1)^{\mathsf T}$, which are orthogonal. With $P$ having these columns, $P^{\mathsf T}AP=\operatorname{diag}(3,1)$; the form $2x^2+2xy+2y^2$ is positive definite ($p=2$). As a sum of rank-one projections, $A=3\cdot\frac12\begin{bmatrix}1&1\\1&1\end{bmatrix}+1\cdot\frac12\begin{bmatrix}1&-1\\-1&1\end{bmatrix}$; the two projection matrices add to $I$ and multiply to $0$.
 2. Take $A=\operatorname{diag}(1,4)$ (positive definite) and $B=\begin{bmatrix}0&1\\1&0\end{bmatrix}$. $\det(B-tA)=4t^2-1$ has roots $\pm\frac12$. The vectors $v_1=\frac1{\sqrt2}(1,\frac12)^{\mathsf T}$ and $v_2=\frac1{\sqrt2}(1,-\frac12)^{\mathsf T}$ satisfy $v_i^{\mathsf T}Av_j=\delta_{ij}$ and $Q^{\mathsf T}BQ=\operatorname{diag}(\frac12,-\frac12)$ for $Q=[v_1\ v_2]$.
 
 :::

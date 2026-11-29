@@ -2,7 +2,7 @@
      against the official answers; not copied. Owner to review, then remove status. -->
 
 ::: {.solution for="prob-mit1806s10-4-q1" status="draft"}
-1. Every $\mathbf{v}_i$ has components adding to $0$, so all six lie in the subspace $x_1+x_2+x_3+x_4=0$ of dimension $3$ (see @sec-math-linear-algebra-vector-spaces-matrix-spaces-and-rank-one). At most $3$ of them can be independent (@cor-basis-from-independent-set).
+1. Every $\mathbf{v}_i$ has components adding to $0$, so all six lie in the subspace $x_1+x_2+x_3+x_4=0$ of dimension $3$ (see @sec-math-linear-algebra-vector-spaces-matrix-spaces-and-rank-one). At most $3$ of them can be independent (@cor-independent-set-extends-to-basis).
 
 2. Explicitly: $\mathbf{v}_4=\mathbf{v}_2-\mathbf{v}_1$, $\mathbf{v}_5=\mathbf{v}_3-\mathbf{v}_1$, $\mathbf{v}_6=\mathbf{v}_3-\mathbf{v}_2$.
 

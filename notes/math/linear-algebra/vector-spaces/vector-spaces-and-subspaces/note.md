@@ -5,6 +5,7 @@ requires: [math/linear-algebra/systems/transposes-and-permutations]
 status: draft
 ---
 
+<!-- Merged 2026-11-29: prp-intersection-of-subspaces removed, kept as prp-sum-and-intersection-subspaces in vector-spaces-over-a-field. -->
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 5 (second half) and Lecture 6, in our own wording; proofs written out in steps. -->
 
 ::: {#def-vector-space .definition name="Vector space"}
@@ -103,22 +104,6 @@ Three sets that are not subspaces, from @exm-subspaces-of-r3 (drawn in the plane
 ```
 
 Subspaces of $\mathbb R^3$ (@exm-subspaces-of-r3): $\{\mathbf 0\}$, lines and planes through $\mathbf 0$, and $\mathbb R^3$. The dashed line misses the origin, so it is not a subspace.
-
-:::
-
-::: {#prp-intersection-of-subspaces .proposition name="Intersection of subspaces"}
-
-If $S$ and $T$ are subspaces of $V$, then $S\cap T$ is a subspace. The union $S\cup T$ is in general not a subspace.
-
-:::
-
-::: {.proof}
-
-1. $\mathbf{0}\in S\cap T$, so it is nonempty.
-
-2. If $\mathbf{v},\mathbf{w}\in S\cap T$, then $c\mathbf{v}+d\mathbf{w}$ lies in $S$ and in $T$, because each is closed under combinations.
-
-3. For the union, two different lines through $\mathbf{0}$ in $\mathbb{R}^2$ are a counterexample (@exm-subspaces-of-r3).
 
 :::
 

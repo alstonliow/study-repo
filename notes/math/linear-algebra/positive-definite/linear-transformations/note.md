@@ -5,15 +5,11 @@ requires: [math/linear-algebra/positive-definite/singular-value-decomposition]
 status: draft
 ---
 
+<!-- Merged 2026-11-29 (owner): the block def-linear-transformation was removed in favour of def-linear-map (Cambridge IB Linear Algebra); the first sentence points to it. -->
+
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 30, in our own wording; proofs written out in steps. -->
 
-::: {#def-linear-transformation .definition name="Linear transformation"}
-
-A function $T:V\to W$ between vector spaces is a *linear transformation* if
-$$T(c\mathbf{v}+d\mathbf{w})=c\,T(\mathbf{v})+d\,T(\mathbf{w})\qquad\text{for all }\mathbf{v},\mathbf{w}\in V,\ c,d\in\mathbb{R}.$$
-In particular $T(\mathbf{0})=\mathbf{0}$.
-
-:::
+A function $T:V\to W$ between vector spaces is a *linear transformation* if it respects combinations, $T(c\mathbf{v}+d\mathbf{w})=c\,T(\mathbf{v})+d\,T(\mathbf{w})$; in particular $T(\mathbf{0})=\mathbf{0}$ (@def-linear-map, @prp-linear-maps-basic; here the scalars are real).
 
 ::: {#fig-linear-transformations-4}
 

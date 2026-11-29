@@ -24,7 +24,7 @@
 
 3. $A^{\mathsf T}\mathbf{c}=0$ and $B^{\mathsf T}\mathbf{c}=-\frac2{\sqrt6}$, so $\mathbf{c}-(B^{\mathsf T}\mathbf{c})B=(0,0,1,-1)+\frac13(1,1,-2,0)=\frac13(1,1,1,-3)$ and $C=\frac1{\sqrt{12}}(1,1,1,-3)$.
 
-4. Each of $\mathbf{a},\mathbf{b},\mathbf{c}$ has components summing to $0$, so they lie in $N([1\ 1\ 1\ 1])=\mathbf{d}^{\perp}$, which has dimension $4-1=3$. They are independent: $x_1\mathbf{a}+x_2\mathbf{b}+x_3\mathbf{c}=(x_1,\ x_2-x_1,\ x_3-x_2,\ -x_3)=\mathbf{0}$ forces $x_1=x_2=x_3=0$. Three independent vectors in a 3-dimensional space are a basis (@cor-basis-from-independent-set).
+4. Each of $\mathbf{a},\mathbf{b},\mathbf{c}$ has components summing to $0$, so they lie in $N([1\ 1\ 1\ 1])=\mathbf{d}^{\perp}$, which has dimension $4-1=3$. They are independent: $x_1\mathbf{a}+x_2\mathbf{b}+x_3\mathbf{c}=(x_1,\ x_2-x_1,\ x_3-x_2,\ -x_3)=\mathbf{0}$ forces $x_1=x_2=x_3=0$. Three independent vectors in a 3-dimensional space are a basis (@cor-independent-set-extends-to-basis).
 
 5. $A,B,C$ are combinations of $\mathbf{a},\mathbf{b},\mathbf{c}$, so they are in the same space, and orthonormal vectors are independent (@prob-mit1806s10-6-q6). So they are a basis too.
 :::

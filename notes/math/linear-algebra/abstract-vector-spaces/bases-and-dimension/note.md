@@ -7,11 +7,13 @@ status: draft
 
 <!-- Added 2026-11-20 from Cambridge Part IB Linear Algebra (Michaelmas 2015 lecture notes), Section 1.2, in our own wording; examples ours; proofs written out in steps. MIT 18.06 proves that dimension is well defined for subspaces of R^n via elimination (thm-dimension-well-defined) and states the dimension of a sum (thm-dimension-of-sum); the exchange-lemma versions here work over any field and carry related=. Merges proposed to the owner. -->
 
+<!-- Merged 2026-11-29 (owner): the MIT 18.06 blocks def-linear-independence, def-span, def-basis (L9) were removed in favour of def-span-independence-basis (nothing added: the abstract version is the stricter one); cor-basis-from-independent-set (L9) was removed in favour of cor-independent-set-extends-to-basis, item 4 coming from it. -->
+
 <!-- Merged 2026-11-20 (owner): prp-basis-unique-coordinates, thm-dimension-well-defined (18.06 L9) and thm-dimension-of-sum (L11) merged into prp-basis-iff-unique-expression, thm-dimension-invariant and thm-dimension-of-sum-and-intersection; the 18.06 elimination argument for dimension is kept as a pointer paragraph there. -->
 
 Throughout, $V$ is a vector space over a field $F$ (@def-vector-space-over-field).
 
-::: {#def-span-independence-basis .definition name="Span, linear independence, basis" generalizes="def-linear-independence"}
+::: {#def-span-independence-basis .definition name="Span, linear independence, basis"}
 
 Let $S\subseteq V$.
 
@@ -174,6 +176,7 @@ Let $\dim V=n$.
 1. Any $n$ linearly independent vectors form a basis, and any $n$ spanning vectors form a basis.
 2. Every linearly independent set extends to a basis of $V$.
 3. If $U\le V$, then $U$ is finite-dimensional, $\dim U\le n$, and $\dim U=n$ only if $U=V$.
+4. More than $n$ vectors of $V$ are linearly dependent, and fewer than $n$ vectors cannot span $V$.
 
 :::
 
@@ -184,6 +187,8 @@ Let $\dim V=n$.
 2. Let $u_1,\dots,u_m$ be independent ($m\le n$) and $e_1,\dots,e_n$ a basis. By @thm-steinitz-exchange, $u_1,\dots,u_m,e_{m+1},\dots,e_n$ span $V$ after renumbering; these are $n$ spanning vectors, hence a basis by item 1.
 
 3. An independent subset of $U$ is independent in $V$, so has at most $n$ elements. Take an independent subset of $U$ of maximal size $m\le n$. Adding any $u\in U$ makes it dependent, so by @lem-dependence-one-in-span-of-others (applied to the dependence, whose coefficient of $u$ must be non-zero) $u$ is in its span: it is a basis of $U$ and $\dim U=m$. If $m=n$, it is a basis of $V$ by item 1, so $U=V$.
+
+4. A basis of $V$ has $n$ elements and spans, so by @thm-steinitz-exchange any $m>n$ vectors of $V$ are dependent. If $k<n$ vectors spanned $V$, the same lemma would make the $n$ basis vectors dependent, which is false.
 
 :::
 

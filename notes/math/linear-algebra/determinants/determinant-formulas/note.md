@@ -147,7 +147,7 @@ and similarly along every column.
 
 2. For $i=j=1$, these are exactly the terms of the big formula for $\det M_{11}$, with the same signs (a permutation fixing $1$ has the same sign as its restriction). So their sum is $a_{11}\det M_{11}=a_{11}C_{11}$.
 
-3. For general $(i,j)$, move row $i$ to the top by $i-1$ exchanges of neighbouring rows and column $j$ to the left by $j-1$ exchanges of neighbouring columns. The order of the other rows and columns is kept, so the new $(1,1)$ minor is $M_{ij}$, and the sign changes by $(-1)^{i+j-2}=(-1)^{i+j}$ (columns behave like rows by @cor-determinant-inverse-transpose).
+3. For general $(i,j)$, move row $i$ to the top by $i-1$ exchanges of neighbouring rows and column $j$ to the left by $j-1$ exchanges of neighbouring columns. The order of the other rows and columns is kept, so the new $(1,1)$ minor is $M_{ij}$, and the sign changes by $(-1)^{i+j-2}=(-1)^{i+j}$ (columns behave like rows by @lem-determinant-transpose).
 
 4. Summing over $j$ gives the expansion along row $i$; transposing gives the one along a column.
 

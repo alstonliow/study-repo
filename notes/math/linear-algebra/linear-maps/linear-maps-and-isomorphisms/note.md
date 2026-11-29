@@ -5,13 +5,15 @@ requires: [math/linear-algebra/abstract-vector-spaces/bases-and-dimension, math/
 status: draft
 ---
 
-<!-- Added 2026-11-20 from Cambridge Part IB Linear Algebra (Michaelmas 2015 lecture notes), Section 2.1, in our own wording; examples ours; proofs written out in steps. MIT 18.06 introduces linear transformations of R^n (def-linear-transformation, prp-linear-map-determined-by-basis); the versions here work over any field and carry generalizes=. -->
+<!-- Added 2026-11-20 from Cambridge Part IB Linear Algebra (Michaelmas 2015 lecture notes), Section 2.1, in our own wording; examples ours; proofs written out in steps. MIT 18.06 introduces linear transformations of R^n (prp-linear-map-determined-by-basis); the versions here work over any field and carry generalizes=. -->
+
+<!-- Merged 2026-11-29 (owner): def-linear-transformation (18.06 L30, linear-transformations) removed in favour of def-linear-map; T(0) = 0 is item 1 of prp-linear-maps-basic. -->
 
 <!-- Merged 2026-11-20 (owner): prp-linear-map-determined-by-basis (18.06 L30) merged into thm-linear-map-from-basis (same two-step proof). -->
 
 Linear maps are the maps between vector spaces that respect the structure. Following the Cambridge course, they are written with Greek letters $\alpha,\beta$, and $U,V,W$ are vector spaces over the same field $F$.
 
-::: {#def-linear-map .definition name="Linear map, isomorphism" generalizes="def-linear-transformation"}
+::: {#def-linear-map .definition name="Linear map, isomorphism"}
 
 A map $\alpha:U\to V$ is *linear* if
 $$\alpha(\lambda u_1+\mu u_2)=\lambda\alpha(u_1)+\mu\alpha(u_2)\qquad\text{for all }u_1,u_2\in U,\ \lambda,\mu\in F.$$

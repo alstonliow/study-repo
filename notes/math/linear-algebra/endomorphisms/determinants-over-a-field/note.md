@@ -22,6 +22,8 @@ $$\det A=\sum_{\sigma\in S_n}\varepsilon(\sigma)\prod_{i=1}^na_{i\sigma(i)}.$$
 
 1. $\det A^{\mathsf T}=\det A$.
 2. If $A$ is upper (or lower) triangular, $\det A=a_{11}a_{22}\cdots a_{nn}$.
+3. Consequently every property of the determinant stated for rows holds for columns as well.
+<!-- Merged 2026-11-29 (owner): cor-determinant-inverse-transpose (MIT 18.06 L18, properties-of-determinants) removed; the remark on rows and columns (item 3) comes from it, det A^{-1} = 1/det A is already in thm-determinant-invertible, and the transpose proof is the permutation re-indexing (the 18.06 detour through PA = LU was dropped). -->
 
 :::
 
@@ -30,6 +32,8 @@ $$\det A=\sum_{\sigma\in S_n}\varepsilon(\sigma)\prod_{i=1}^na_{i\sigma(i)}.$$
 1. $\det A^{\mathsf T}=\sum_\sigma\varepsilon(\sigma)\prod_ia_{\sigma(i)i}$. Re-index the product by $j=\sigma(i)$: it is $\prod_ja_{j\sigma^{-1}(j)}$. As $\sigma$ runs over $S_n$ so does $\sigma^{-1}$, and $\varepsilon(\sigma^{-1})=\varepsilon(\sigma)$. So the sum is $\det A$.
 
 2. If $A$ is upper triangular and $\sigma\ne\mathrm{id}$, some $i$ has $\sigma(i)<i$ (otherwise $\sigma(n)=n$, then $\sigma(n-1)=n-1$, and so on), so the term contains $a_{i\sigma(i)}=0$. Only $\sigma=\mathrm{id}$ survives. Lower triangular follows by item 1.
+
+3. Each row operation or row property applied to $A^{\mathsf T}$ is the same statement for columns of $A$, and $\det A^{\mathsf T}=\det A$ by item 1.
 
 :::
 

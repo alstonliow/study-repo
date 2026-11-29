@@ -102,7 +102,7 @@ chapters:
         covers: [math/linear-algebra/systems/transposes-and-permutations]
       - id: "5.2"
         title: "Vector spaces"
-        covers: [math/linear-algebra/vector-spaces/vector-spaces-and-subspaces]
+        covers: [math/linear-algebra/vector-spaces/vector-spaces-and-subspaces, prp-sum-and-intersection-subspaces]
   - num: 6
     title: "Column space and nullspace"
     points:

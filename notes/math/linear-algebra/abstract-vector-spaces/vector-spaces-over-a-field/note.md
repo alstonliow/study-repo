@@ -1,6 +1,6 @@
 ---
 title: "Vector Spaces over a Field"
-sources: [camib-la-1]
+sources: [camib-la-1, mit1806-5, mit1806-6]
 requires: [math/linear-algebra/vector-spaces/vector-spaces-and-subspaces, math/discrete/relations/equivalence-relations]
 status: draft
 ---
@@ -103,9 +103,10 @@ $$U+W=\{u+w:u\in U,\ w\in W\}.$$
 
 :::
 
-::: {#prp-sum-and-intersection-subspaces .proposition name="Sums and intersections are subspaces" generalizes="prp-intersection-of-subspaces"}
+::: {#prp-sum-and-intersection-subspaces .proposition name="Sums and intersections are subspaces"}
 
-If $U,W\le V$, then $U\cap W$ and $U+W$ are subspaces of $V$. $U+W$ is the smallest subspace containing $U\cup W$.
+If $U,W\le V$, then $U\cap W$ and $U+W$ are subspaces of $V$. $U+W$ is the smallest subspace containing $U\cup W$. The union $U\cup W$ is in general not a subspace.
+<!-- Merged 2026-11-29: prp-intersection-of-subspaces (MIT 18.06 note vector-spaces-and-subspaces) removed; the remark that the union is not a subspace and proof step 5 come from there; the rest is the Cambridge version. -->
 
 :::
 
@@ -118,6 +119,8 @@ If $U,W\le V$, then $U\cap W$ and $U+W$ are subspaces of $V$. $U+W$ is the small
 3. If $v_1,v_2\in U\cap W$, then $\lambda v_1+\mu v_2$ lies in $U$ and in $W$.
 
 4. Every subspace containing $U$ and $W$ contains all sums $u+w$, so it contains $U+W$; and $U+W$ contains $U$ (take $w=0$) and $W$.
+
+5. For the union, two different lines through $0$ in $\mathbb R^2$ are a counterexample (@exm-subspaces-of-r3).
 
 :::
 

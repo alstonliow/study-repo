@@ -104,7 +104,7 @@ If $EA=R$ with $E$ invertible and the last $m-r$ rows of $R$ zero, then the last
 
 1. Row $i$ of $EA$ is (row $i$ of $E$)$\,A$. For $i>r$ this is a zero row of $R$.
 
-2. These $m-r$ rows of the invertible $E$ are independent, and $\dim N(A^{\mathsf T})=m-r$, so they form a basis (@cor-basis-from-independent-set).
+2. These $m-r$ rows of the invertible $E$ are independent, and $\dim N(A^{\mathsf T})=m-r$, so they form a basis (@cor-independent-set-extends-to-basis).
 
 :::
 

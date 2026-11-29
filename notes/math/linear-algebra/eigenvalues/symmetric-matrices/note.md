@@ -5,6 +5,8 @@ requires: [math/linear-algebra/eigenvalues/diagonalization, math/linear-algebra/
 status: draft
 ---
 
+<!-- Merged 2026-11-29 (owner): the block exm-spectral-two-by-two was removed in favour of exm-spectral-theorem (item 1, Cambridge IB Linear Algebra); the sentence before the figure points to it. -->
+
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 25 (first half), in our own wording; proofs written out in steps. The second half of the lecture (positive definiteness) is in the note on positive definite matrices. -->
 
 Symmetric matrices ($S^{\mathsf T}=S$, @def-symmetric-matrix) are the most important matrices in applications, and their eigenvalues and eigenvectors are as good as possible.
@@ -21,12 +23,7 @@ with $Q$ orthogonal (@def-orthogonal-matrix), $\Lambda$ real diagonal, and the c
 
 Each $\mathbf{q}_i\mathbf{q}_i^{\mathsf T}$ is the projection onto the line through $\mathbf{q}_i$ (@prp-projection-with-orthonormal-columns). So every symmetric matrix is a combination of perpendicular projections, weighted by its eigenvalues.
 
-::: {#exm-spectral-two-by-two .example name="A 2 by 2 symmetric matrix"}
-
-$S=\begin{bmatrix}2&1\\1&2\end{bmatrix}$ has $\lambda=3$ with $\mathbf{q}_1=\frac1{\sqrt2}(1,1)$ and $\lambda=1$ with $\mathbf{q}_2=\frac1{\sqrt2}(1,-1)$:
-$$S=3\cdot\frac12\begin{bmatrix}1&1\\1&1\end{bmatrix}+1\cdot\frac12\begin{bmatrix}1&-1\\-1&1\end{bmatrix}.$$
-
-:::
+For example, $S=\begin{bmatrix}2&1\\1&2\end{bmatrix}$ is a sum of two such projections (@exm-spectral-theorem, item 1).
 
 ::: {#fig-symmetric-matrices-2}
 
@@ -73,7 +70,7 @@ $$S=3\cdot\frac12\begin{bmatrix}1&1\\1&1\end{bmatrix}+1\cdot\frac12\begin{bmatri
 \end{center}
 ```
 
-@exm-spectral-two-by-two: $S$ is a sum of projections onto its perpendicular eigenvector lines, each weighted by its eigenvalue. The two projection matrices add to $I$ and multiply to $0$.
+For $S=\begin{bmatrix}2&1\\1&2\end{bmatrix}$ (@exm-spectral-theorem): $S$ is a sum of projections onto its perpendicular eigenvector lines, each weighted by its eigenvalue. The two projection matrices add to $I$ and multiply to $0$.
 
 :::
 

@@ -164,25 +164,13 @@ Subtracting multiples of rows does not change the determinant, and a triangular 
 
 :::
 
+<!-- Merged 2026-11-29 (owner): the block cor-determinant-inverse-transpose was removed in favour of lem-determinant-transpose and thm-determinant-invertible (Cambridge IB Linear Algebra); the paragraph after the product rule points to them. -->
+
 <!-- Merged 2026-11-20 (owner): the block thm-product-rule-determinants was removed in favour of thm-determinant-multiplicative (Cambridge IB Linear Algebra), which states it for any field or inner product space with a full proof. -->
 
 **Product rule.** For $n\times n$ matrices, $\det(AB)=\det A\cdot\det B$. The idea: for fixed $B$ with $\det B\ne0$, $A\mapsto\det(AB)/\det B$ has the three defining properties, and only $\det$ has them. The proof over any field is @thm-determinant-multiplicative.
 
-::: {#cor-determinant-inverse-transpose .corollary name="Inverse and transpose"}
-
-$\det A^{-1}=1/\det A$ and $\det A^{\mathsf T}=\det A$. Consequently every property stated for rows holds for columns as well.
-
-:::
-
-::: {.proof}
-
-1. $\det A\cdot\det A^{-1}=\det(AA^{-1})=\det I=1$ by @thm-determinant-multiplicative.
-
-2. Write $PA=LU$. Then $A^{\mathsf T}P^{\mathsf T}=U^{\mathsf T}L^{\mathsf T}$, and by the product rule $\det A\det P=\det L\det U$ and $\det A^{\mathsf T}\det P^{\mathsf T}=\det U^{\mathsf T}\det L^{\mathsf T}$.
-
-3. Triangular matrices have the same diagonal as their transposes, so (7) gives $\det L=\det L^{\mathsf T}=1$ and $\det U=\det U^{\mathsf T}$. And $P^{\mathsf T}P=I$ gives $\det P\det P^{\mathsf T}=1$ with both equal to $\pm1$, so $\det P=\det P^{\mathsf T}$. Hence $\det A^{\mathsf T}=\det A$.
-
-:::
+**Inverse and transpose.** $\det A^{-1}=1/\det A$ (@thm-determinant-invertible) and $\det A^{\mathsf T}=\det A$ (@lem-determinant-transpose). Consequently every property stated for rows holds for columns as well.
 
 ::: {#rmk-properties-of-determinants-1 .remark name="Determinants are not linear"}
 
