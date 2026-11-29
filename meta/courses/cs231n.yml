@@ -11,7 +11,10 @@ outline_from: Stanford CS231n course notes (cs231n.github.io, snapshot of Novemb
   assignments
 status: draft  # draft until the owner has reviewed the mapping
 
-exclude: []
+exclude:
+  # Stanford CS224N integration (2026-11-29): its problems in shared notes
+  - prob-cs224na-2-q4
+  - prob-cs224na-2-q5
 
 # Assignments (res-stanford-cs231n-assignments, Spring 2026): self-contained inline questions of the notebooks are
 # exercises (statements verbatim, draft solutions); questions about the notebooks' own plots and experiments are skipped.

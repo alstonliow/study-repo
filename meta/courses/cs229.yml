@@ -13,6 +13,12 @@ status: draft  # draft until the owner has reviewed the mapping
 
 # Exercises from other courses in the notes CS229 covers (CS229 has no problem sets here).
 exclude:
+# Stanford CS224N integration (2026-11-29): its problems in shared notes
+- prob-cs224na-2-q2
+- prob-cs224na-2-q3
+- prob-cs224na-3-q1
+- prob-cs224na-3-q2
+- prob-cs224na-3-q3
 # MIT 18.650 integration (2026-11-21): its problems and blocks in shared notes
 - def-exponential-dispersion-family
 - def-fisher-scoring

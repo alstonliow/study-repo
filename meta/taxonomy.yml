@@ -1353,6 +1353,10 @@ parts:
         title: Deep Unsupervised Learning
         desc: Variational autoencoders, autoregressive image models, GANs, diffusion models, contrastive learning
         notes: [variational-autoencoders, autoregressive-image-models, generative-adversarial-networks, diffusion-models, contrastive-learning]   # topic order on the website
+      - id: ai/natural-language-processing
+        title: Natural Language Processing
+        desc: Word vectors, window classification, n-gram and neural language models, dependency parsing, position representations, evaluating language models
+        notes: [co-occurrence-vectors, word2vec, glove, evaluating-word-vectors, window-classification, n-gram-language-models, perplexity, window-neural-language-model, recurrence-vs-attention, position-representations, dependency-trees, transition-based-parsing, llm-evaluation]   # topic order on the website
   - title: Search and Constraint Satisfaction
     field: Artificial Intelligence
     branches:

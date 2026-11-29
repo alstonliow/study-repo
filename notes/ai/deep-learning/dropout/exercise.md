@@ -47,3 +47,14 @@ def test_expectation_is_preserved():
     assert abs(out.mean() - 3.0) < 0.02
 ```
 :::
+
+::: {.problem #prob-cs224na-2-q5 origin="external" source="cs224na-2-q5"}
+Dropout is a regularization technique. During training, dropout randomly sets units in the hidden layer $\mathbf{h}$ to zero with probability $p_{\text{drop}}$ (dropping different units each minibatch), and then multiplies $\mathbf{h}$ by a constant $\gamma$. We can write this as
+$$\mathbf{h}_{\text{drop}}=\gamma\,\mathbf{d}\odot\mathbf{h},$$
+where $\mathbf{d}\in\{0,1\}^{D_h}$ ($D_h$ is the size of $\mathbf{h}$) is a mask vector where each entry is $0$ with probability $p_{\text{drop}}$ and $1$ with probability $(1-p_{\text{drop}})$. $\gamma$ is chosen such that the expected value of $\mathbf{h}_{\text{drop}}$ is $\mathbf{h}$:
+$$\mathbb{E}_{p_{\text{drop}}}[\mathbf{h}_{\text{drop}}]_i=h_i\quad\text{for all }i\in\{1,\dots,D_h\}.$$
+
+i. What must $\gamma$ equal in terms of $p_{\text{drop}}$? Briefly justify your answer or show your math derivation using the equations given above.
+
+ii. Why should dropout be applied during training? Why should dropout NOT be applied during evaluation? Briefly explain in 2–4 sentences. Hint: it may help to look at the dropout paper.
+:::

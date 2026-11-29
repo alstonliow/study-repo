@@ -11,6 +11,12 @@ outline_from: UC Berkeley CS188 Introduction to Artificial Intelligence, Fall 20
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Stanford CS224N integration (2026-11-29): its problems in shared notes
+  - prob-cs224na-2-q2
+  - prob-cs224na-2-q3
+  - prob-cs224na-3-q1
+  - prob-cs224na-3-q2
+  - prob-cs224na-3-q3
   # Stanford CS231n integration (2026-11-21): its problems and blocks in shared notes
   - def-cross-attention
   - def-encoder-decoder-transformer

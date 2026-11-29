@@ -23,9 +23,9 @@ Generated from the notes by `make readme`:
 |  | Matrix Calculus | 3 | 12 | 10 | 23 |
 |  | Differential Equations | 6 | 27 | 35 | 55 |
 |  | Real Analysis | 15 | 72 | 171 | 155 |
-|  | Probability | 7 | 44 | 227 | 123 |
+|  | Probability | 7 | 47 | 232 | 126 |
 |  | Advanced Probability | 6 | 38 | 25 | 38 |
-|  | Statistics | 4 | 28 | 85 | 20 |
+|  | Statistics | 5 | 57 | 153 | 44 |
 |  | Convex Optimization | 6 | 41 | 18 | 117 |
 |  | Combinatorial Optimization | 3 | 23 | 69 | 23 |
 |  | Numerical Analysis | 7 | 32 | 10 | 60 |
@@ -35,14 +35,14 @@ Generated from the notes by `make readme`:
 |  | Theory of Computation | 2 | 32 | 53 | 59 |
 |  | Cryptography | 1 | 2 | 0 | 1 |
 |  | Computer Systems | 8 | 51 | 21 | 165 |
-| Artificial Intelligence | Machine Learning | 4 | 28 | 23 | 55 |
-|  | Deep Learning | 2 | 26 | 37 | 62 |
+| Artificial Intelligence | Machine Learning | 4 | 28 | 24 | 55 |
+|  | Deep Learning | 3 | 39 | 53 | 76 |
 |  | Search and Constraint Satisfaction | 2 | 10 | 11 | 13 |
 |  | Reinforcement Learning and Games | 2 | 20 | 23 | 16 |
 |  | Probabilistic Reasoning | 3 | 15 | 18 | 13 |
-| **Total** | | **133** | **897** | **1879** | **1633** |
+| **Total** | | **135** | **942** | **1969** | **1674** |
 
-34 courses are mapped onto the topic tree:
+37 courses are mapped onto the topic tree:
 
 | Course | Title | Institution |
 |---|---|---|
@@ -66,6 +66,7 @@ Generated from the notes by `make readme`:
 | MIT 18.S096 | Matrix Calculus for Machine Learning and Beyond | MIT |
 | Monash FIT1058 | Foundations of Computing | Monash University |
 | Stanford CS221 | Artificial Intelligence: Principles and Techniques | Stanford University |
+| Stanford CS224N | Natural Language Processing with Deep Learning | Stanford University |
 | Stanford CS229 | Machine Learning | Stanford University |
 | Stanford CS231n | Deep Learning for Computer Vision | Stanford University |
 | Stanford CS 97SI | Introduction to Programming Contests | Stanford University |
@@ -76,8 +77,10 @@ Generated from the notes by `make readme`:
 | Cambridge IA Analysis I | Analysis I | University of Cambridge |
 | Cambridge IB Analysis and Topology | Analysis and Topology | University of Cambridge |
 | Cambridge IB Linear Algebra | Linear Algebra | University of Cambridge |
+| Cambridge IB Statistics | Statistics | University of Cambridge |
 | Cambridge II Linear Analysis | Linear Analysis | University of Cambridge |
 | Cambridge II Probability and Measure | Probability and Measure | University of Cambridge |
+| Cambridge II Statistical Modelling | Statistical Modelling | University of Cambridge |
 | Cambridge III Advanced Probability | Advanced Probability | University of Cambridge |
 | Cambridge Part III Stochastic Calculus | Stochastic Calculus and Applications | University of Cambridge |
 

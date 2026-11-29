@@ -216,3 +216,15 @@ def test_large_scores_are_stable():
     assert np.isfinite(loss)
 ```
 :::
+
+::: {.problem #prob-cs224na-2-q2 origin="external" source="cs224na-2-q2"}
+The Leaky ReLU (Leaky Rectified Linear Unit) activation function is given by
+$$f(x)=\max(\alpha x,x),$$
+where $x$ is a scalar and $0<\alpha<1$. Please compute the derivative of $f(x)$ with respect to $x$. You may ignore the case where the derivative is not defined at $0$.
+:::
+
+::: {.problem #prob-cs224na-2-q3 origin="external" source="cs224na-2-q3"}
+The sigmoid function is given by
+$$\sigma(x)=\frac1{1+e^{-x}}=\frac{e^x}{e^x+1}.$$
+Please compute the derivative of $\sigma(x)$ with respect to $x$, where $x$ is a scalar. Please write your answer in terms of $\sigma(x)$. Show your work.
+:::

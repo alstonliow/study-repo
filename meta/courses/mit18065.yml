@@ -12,6 +12,9 @@ outline_from: MIT 18.065 Matrix Methods in Data Analysis, Signal Processing, and
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Stanford CS224N integration (2026-11-29): its problems in shared notes
+  - prob-cs224na-2-q2
+  - prob-cs224na-2-q3
   # Stanford CS231n integration (2026-11-21): its problems and blocks in shared notes
   - def-leaky-relu-maxout
   - exm-network-size
