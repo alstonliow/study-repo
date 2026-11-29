@@ -22,9 +22,11 @@ main.pdf
 # Never part of this public repository's history.
 private/
 
-# Claude Code and private planning files (kept local only)
+# Claude Code, Codex and private planning files (kept local only)
 .claude/
 CLAUDE.md
+.agents/
+AGENTS.md
 meta/PLAN.md
 meta/PLAN.zh.md
 
@@ -33,3 +35,6 @@ meta/PLAN.zh.md
 
 # Course PDFs kept at the root while working; never commit
 /*.pdf
+
+# Python bytecode
+__pycache__/
