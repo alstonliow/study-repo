@@ -9,7 +9,7 @@ status: draft
 
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 9, in our own wording; proofs written out in steps. -->
 
-Vectors are *linearly independent* if the only combination giving the zero vector is the trivial one, and *dependent* otherwise; the span of a list is the set of its combinations, and a basis is an independent spanning list (@def-span-independence-basis, stated for any field). The column space $C(A)$ is the span of the columns (@def-column-space).
+Vectors are *linearly independent* if the only combination giving the zero vector is the trivial one, and *dependent* otherwise; the span of a list is the set of its combinations, and a basis is an independent spanning list (@def-span-independence-basis, stated for any field). The column space $C(A)$ is the span of the columns (@def-column-space). Equivalently, a list is dependent exactly when some vector in it is a combination of the others (@lem-dependence-one-in-span-of-others): $(1,0),(0,1)$ is independent, but adding $(1,1)=(1,0)+(0,1)$ makes the list dependent.
 
 ::: {#fig-independence-basis-dimension-2}
 
@@ -70,6 +70,8 @@ The columns of $A$ are independent if and only if $N(A)=\{\mathbf{0}\}$, if and 
 
 :::
 
+When the columns of $A$ are independent, $A\mathbf{x}=\mathbf{b}$ has at most one solution, the case $r=n$ of @thm-rank-and-solutions: the difference of two solutions would be a nonzero vector of $N(A)$.
+
 By @cor-more-unknowns-than-equations, any $n>m$ vectors in $\mathbb{R}^m$ are dependent.
 
 ::: {#fig-independence-basis-dimension-4}
@@ -115,6 +117,12 @@ Spans in $\mathbb R^2$. A dependent vector adds nothing to a span; an independen
 <!-- Merged 2026-11-20 (owner): the block thm-dimension-well-defined was removed in favour of thm-dimension-invariant (Cambridge IB Linear Algebra), which states it for any field or inner product space with a full proof. -->
 
 **All bases have the same size.** If $\mathbf{v}_1,\dots,\mathbf{v}_m$ and $\mathbf{w}_1,\dots,\mathbf{w}_n$ are both bases of $V$, then $m=n$, and this number is the *dimension* $\dim V$. For subspaces of $\mathbb R^m$ one can see it by elimination: if $n>m$, the $m\times n$ matrix of coefficients of the $\mathbf w$'s in terms of the $\mathbf v$'s has a non-zero null vector (@cor-more-unknowns-than-equations), which gives a dependence among the $\mathbf w$'s. The proof over any field, by the Steinitz exchange lemma, is @thm-dimension-invariant.
+
+::: {#exm-dimensions-of-familiar-spaces .example name="Familiar dimensions"}
+
+$\mathbb{R}^n$ has the standard basis $\mathbf{e}_1,\dots,\mathbf{e}_n$, so its dimension is $n$. A line through the origin has a basis of one nonzero direction vector, so its dimension is $1$. A plane through the origin in $\mathbb{R}^3$ has dimension $2$. The zero space $\{\mathbf{0}\}$ has the empty basis, so its dimension is $0$ (the span of the empty set is $\{\mathbf{0}\}$, @def-span-independence-basis). Dimension counts independent directions, not the length of the vectors or the number of components.
+
+:::
 
 <!-- Merged 2026-11-29 (owner): the block cor-basis-from-independent-set (bases in a space of known dimension) was removed in favour of cor-independent-set-extends-to-basis; its items "more than d vectors are dependent, fewer than d cannot span" were added there. -->
 
