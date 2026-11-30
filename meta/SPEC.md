@@ -1252,7 +1252,22 @@ and `meta/sources.yml` was removed.
      number, a multiple of 100, from 800 to 3500, only on problem nodes and
      never together with `difficulty`, `rating` or `unrated`. Cards show it as
      "1400". Every Codeforces problem has one; problems with no official rating
-     on Codeforces are left out. USACO (usaco.org) is `unrated: true`, with one
+     on Codeforces are left out. Codeforces problems come from two sources
+     (owner decisions, 2026-11-30 and 2026-12-01): (a) the USACO Guide list,
+     marked `lists: [usaco-guide]` (see below), and (b) problems chosen to
+     practise notes, with no list, by these selection rules: (1) only for notes
+     that a judge problem can practise and that have no practising problem yet,
+     1–3 problems per note; (2) the intended solution must use the note's core
+     idea, not merely be solvable with it; (3) only problems with an official
+     `cf_rating`, in the band of the note's part: Algorithms 1200–2000;
+     discrete mathematics, combinatorics and probability 1500–2400; advanced
+     parts (Advanced Data Structures, Advanced Algorithms, Combinatorial
+     Optimization) up to 2800; (4) candidates come from the official Codeforces
+     API (`problemset.problems`), filtered by tags and rating band and ranked by
+     `solvedCount`, chosen by title and tags only, never from statements,
+     editorials or third-party curated lists; (5) the first `practises` note is
+     what the problem mainly practises, and may be a math note; (6) a candidate
+     table is approved by the owner before the nodes are written. USACO (usaco.org) is `unrated: true`, with one
      section node per contest division (Bronze, Silver, Gold, Platinum, in that
      order); a problem sits in its official contest division, older contests
      with other names ("Old Bronze") map to the nearest division, and a source

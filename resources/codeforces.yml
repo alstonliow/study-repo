@@ -1,7 +1,8 @@
 # Codeforces (codeforces.com/problemset), an online judge, as a resource (meta/SPEC.md §17.12.7
-# item 6). DRAFT for owner review. Only the problems that the USACO Guide (usaco.guide) lists in its
-# General, Bronze, Silver and Gold modules are included (owner decision, 2026-11-30); the list
-# `usaco-guide` marks them. One node per problem: the official title, the contest number plus problem
+# item 6). DRAFT for owner review. Two kinds of problems are included (owner decisions, 2026-11-30
+# and 2026-12-01): (a) the problems that the USACO Guide (usaco.guide) lists in its General, Bronze,
+# Silver and Gold modules, marked by the list `usaco-guide`; (b) problems chosen to practise a note,
+# with no list, by the selection rules in SPEC §17.12.7. One node per problem: the official title, the contest number plus problem
 # letter (locator) and the link. `cf_rating` is Codeforces' own official problem rating; a problem with
 # no official rating, and gym problems, are left out. Nodes are ordered by rating, then contest.
 # Statements, hints and solutions are never copied; from the USACO Guide only the problem references
@@ -10,7 +11,7 @@
 # no note yet were left out (module and number of Codeforces problems skipped): (Optional) Meet In The Middle (4), Additional Practice for USACO Bronze (7), Additional Practice for USACO Gold (37), Additional Practice for USACO Silver (51), Basic Complete Search (1), Casework (1), Expected Knowledge (3), Fast Input & Output (1), Rectangle Geometry (2).
 # Node ids are the problem's title slug, never its number (numbers spelled out, a repeat gets -ii, -iii),
 # and are never renamed.
-# Scope extended 2026-11-30 (owner decision): problems outside the USACO Guide are included when they practise a math note (counting, trees and determinants, number theory, probability, Markov chains); they have no `lists` entry. The first note of `practises` is the one the problem mainly exercises.
+# The first note of `practises` is the one the problem mainly exercises.
 id: res-codeforces
 kind: problem-set
 title: Codeforces
@@ -185,6 +186,20 @@ nodes:
   cf_rating: 1500
   lists: [usaco-guide]
   practises: [cs/range-queries/prefix-sums]
+- id: res-codeforces-basketball-team
+  kind: problem
+  title: Basketball Team
+  at: {web: '107B'}
+  url: https://codeforces.com/problemset/problem/107/B
+  cf_rating: 1600
+  practises: [math/probability/distributions/hypergeometric-distribution]
+- id: res-codeforces-little-pony-and-expected-maximum
+  kind: problem
+  title: Little Pony and Expected Maximum
+  at: {web: '453A'}
+  url: https://codeforces.com/problemset/problem/453/A
+  cf_rating: 1600
+  practises: [math/probability/random-variables/random-variables]
 - id: res-codeforces-fox-and-names
   kind: problem
   title: Fox And Names
@@ -273,6 +288,13 @@ nodes:
   cf_rating: 1600
   lists: [usaco-guide]
   practises: [cs/range-queries/prefix-sums]
+- id: res-codeforces-ilya-and-escalator
+  kind: problem
+  title: Ilya and Escalator
+  at: {web: '518D'}
+  url: https://codeforces.com/problemset/problem/518/D
+  cf_rating: 1700
+  practises: [math/probability/distributions/binomial-distribution]
 - id: res-codeforces-the-smallest-string-concatenation
   kind: problem
   title: The Smallest String Concatenation
@@ -606,6 +628,13 @@ nodes:
   cf_rating: 1900
   lists: [usaco-guide]
   practises: [math/combinatorics/foundations/combinations]
+- id: res-codeforces-lets-play-osu
+  kind: problem
+  title: "Let's Play Osu!"
+  at: {web: '235B'}
+  url: https://codeforces.com/problemset/problem/235/B
+  cf_rating: 2000
+  practises: [math/probability/random-variables/random-variables]
 - id: res-codeforces-police-patrol
   kind: problem
   title: Police Patrol
@@ -653,6 +682,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1244/C
   cf_rating: 2000
   practises: [math/discrete/number-theory/extended-euclidean-algorithm]
+- id: res-codeforces-domino-for-young
+  kind: problem
+  title: Domino for Young
+  at: {web: '1268B'}
+  url: https://codeforces.com/problemset/problem/1268/B
+  cf_rating: 2000
+  practises: [math/combinatorics/young-tableaux/young-diagrams-and-tableaux]
 - id: res-codeforces-directing-edges
   kind: problem
   title: Directing Edges
@@ -685,6 +721,13 @@ nodes:
   cf_rating: 2000
   lists: [usaco-guide]
   practises: [cs/algorithm-patterns/two-pointers]
+- id: res-codeforces-wish-i-knew-how-to-sort
+  kind: problem
+  title: Wish I Knew How to Sort
+  at: {web: '1753C'}
+  url: https://codeforces.com/problemset/problem/1753/C
+  cf_rating: 2000
+  practises: [math/probability/distributions/geometric-distribution, math/probability/limit-theorems/coupon-collector]
 - id: res-codeforces-game-with-triangles
   kind: problem
   title: Game With Triangles
@@ -709,6 +752,13 @@ nodes:
   cf_rating: 2000
   lists: [usaco-guide]
   practises: [math/combinatorics/foundations/combinations]
+- id: res-codeforces-array-and-operations
+  kind: problem
+  title: Array and Operations
+  at: {web: '498C'}
+  url: https://codeforces.com/problemset/problem/498/C
+  cf_rating: 2100
+  practises: [math/combinatorial-optimization/matching/augmenting-paths]
 - id: res-codeforces-level-generation
   kind: problem
   title: Level Generation
@@ -749,6 +799,13 @@ nodes:
   cf_rating: 2100
   lists: [usaco-guide]
   practises: [cs/algorithm-design/tree-dp]
+- id: res-codeforces-beautiful-mirrors
+  kind: problem
+  title: Beautiful Mirrors
+  at: {web: '1265E'}
+  url: https://codeforces.com/problemset/problem/1265/E
+  cf_rating: 2100
+  practises: [math/probability/distributions/geometric-distribution]
 - id: res-codeforces-restorer-distance
   kind: problem
   title: Restorer Distance
@@ -835,6 +892,13 @@ nodes:
   cf_rating: 2200
   lists: [usaco-guide]
   practises: [cs/algorithm-design/digit-dp]
+- id: res-codeforces-jon-and-orbs
+  kind: problem
+  title: Jon and Orbs
+  at: {web: '768D'}
+  url: https://codeforces.com/problemset/problem/768/D
+  cf_rating: 2200
+  practises: [math/probability/limit-theorems/coupon-collector]
 - id: res-codeforces-irrigation
   kind: problem
   title: Irrigation
@@ -898,6 +962,13 @@ nodes:
   cf_rating: 2400
   lists: [usaco-guide]
   practises: [cs/strings/rabin-karp]
+- id: res-codeforces-team-work
+  kind: problem
+  title: Team Work
+  at: {web: '932E'}
+  url: https://codeforces.com/problemset/problem/932/E
+  cf_rating: 2400
+  practises: [math/combinatorics/permutations-and-statistics/stirling-numbers, math/combinatorics/permutations-and-statistics/set-partitions-and-rooks]
 - id: res-codeforces-cooperative-game
   kind: problem
   title: Cooperative Game
@@ -906,6 +977,13 @@ nodes:
   cf_rating: 2400
   lists: [usaco-guide]
   practises: [math/discrete/functions/iterated-functions]
+- id: res-codeforces-maximize-mex
+  kind: problem
+  title: Maximize Mex
+  at: {web: '1139E'}
+  url: https://codeforces.com/problemset/problem/1139/E
+  cf_rating: 2400
+  practises: [math/combinatorial-optimization/matching/augmenting-paths]
 - id: res-codeforces-hyperregular-bracket-strings
   kind: problem
   title: Hyperregular Bracket Strings
