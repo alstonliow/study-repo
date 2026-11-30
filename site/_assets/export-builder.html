@@ -333,7 +333,7 @@
     }
     tex.append(r4, r5, el("div", { class: "ex-note ex-cmd" }, "Copy a command and run it in a terminal at the repository root."));
     const args = command("PDF", "writes out/pdf/<name>.pdf");
-    const texArgs = command("TeX", "writes out/pdf/<name>-tex/ with the .tex source, not compiled");
+    const texArgs = command("TeX", "writes out/pdf/<name>-tex/: the .tex, study.sty and latexmkrc (run latexmk there)");
     tex.append(copied);
 
     function updateArgs() {

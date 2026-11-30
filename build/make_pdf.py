@@ -33,7 +33,8 @@ Options
   --name <file name>          output name without .pdf (default: from the options)
   --keep                      keep the generated .qmd/.tex next to the PDF
   --tex                       write the LaTeX source instead of a PDF: the folder
-                              out/pdf/<name>-tex/ with <name>.tex and its files
+                              out/pdf/<name>-tex/ with <name>.tex, study.sty (the
+                              preamble) and latexmkrc; run latexmk there
   --markdown-only             write out/pdf/<name>.qmd only, no LaTeX (used by tests)
 
 Output: out/pdf/<name>.pdf (and <name>-solutions.pdf with --solutions separate);
@@ -46,6 +47,7 @@ text. Read-only with respect to notes/; never runs git.
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -179,14 +181,22 @@ def render(md: str, title: str, name: str, o: Options) -> Path:
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
-    (work / "header.tex").write_text(HEADER + (COLOR_HEADER if o.style == "color" else ""), encoding="utf-8")
+    header = HEADER + (COLOR_HEADER if o.style == "color" else "")
+    if o.tex:                                    # a self-contained folder: main .tex + study.sty + latexmkrc
+        (work / "study.sty").write_text(
+            "\\NeedsTeXFormat{LaTeX2e}\n\\ProvidesPackage{study}[Study notes preamble]\n"
+            + re.sub(r"\\usepackage(?=[\[{])", r"\\RequirePackage", header) + "\n\\endinput\n", encoding="utf-8")
+        (work / "latexmkrc").write_text("$pdf_mode = 5;   # xelatex\n", encoding="utf-8")
+    else:
+        (work / "header.tex").write_text(header, encoding="utf-8")
     front = {"title": title, "format": {("latex" if o.tex else "pdf"): {
         "documentclass": "book" if o.layout == "book" else "article",
         "geometry": (["inner=" + str(o.margin + 0.4) + "cm", "outer=" + str(o.margin) + "cm"]
                      if o.layout == "book" else ["left=" + str(o.margin) + "cm", "right=" + str(o.margin) + "cm"])
                     + ["top=" + str(o.margin + 0.3) + "cm", "bottom=" + str(o.margin + 0.5) + "cm"],
         "papersize": o.paper, "toc": o.toc == "yes", "toc-depth": 2,
-        "number-sections": False, "toc-title": "Contents", "pdf-engine": "xelatex", "include-in-header": "header.tex",
+        "number-sections": False, "toc-title": "Contents", "pdf-engine": "xelatex",
+        "include-in-header": {"text": "\\usepackage{study}"} if o.tex else "header.tex",
         "fontsize": "11pt", "linkcolor": "black", "urlcolor": "black", "colorlinks": True,
         "keep-tex": bool(o.keep)}},
         "crossref": {"chapters": False}}

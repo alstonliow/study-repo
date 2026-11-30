@@ -682,7 +682,7 @@ by chapter and knowledge point, each with its statement again in a grey box as
 on the website (owner decision, 2026-11-30). Topics and chapters left empty by
 the choices are not printed. The title defaults to the course, the one branch
 printed, or "Study Notes".
-`--tex` writes the LaTeX source (`out/pdf/<name>-tex/`) instead of compiling it.
+`--tex` writes the LaTeX source instead of compiling it: a self-contained folder `out/pdf/<name>-tex/` with `<name>.tex`, the preamble as `study.sty`, and a `latexmkrc` for XeLaTeX, so `latexmk` in that folder builds the PDF.
 No PDFs are built automatically or published (owner decision, 2026-11-30).
 
 The website's **PDF** page offers the same choices as checkboxes: any course
