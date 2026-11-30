@@ -22,6 +22,10 @@ lists:
   label: Top 150
   title: Top Interview 150
   url: https://leetcode.com/studyplan/top-interview-150/
+- id: usaco-guide
+  label: USACO Guide
+  title: USACO Guide
+  url: https://usaco.guide/
 nodes:
 - id: res-leetcode-median-of-two-sorted-arrays
   kind: problem
@@ -453,7 +457,7 @@ nodes:
   at: {web: '1143'}
   url: https://leetcode.com/problems/longest-common-subsequence/
   difficulty: medium
-  lists: [hot100]
+  lists: [hot100, usaco-guide]
   practises: [cs/algorithm-design/lcs]
 - id: res-leetcode-longest-increasing-subsequence
   kind: problem
@@ -885,7 +889,7 @@ nodes:
   at: {web: '239'}
   url: https://leetcode.com/problems/sliding-window-maximum/
   difficulty: hard
-  lists: [hot100]
+  lists: [hot100, usaco-guide]
   practises: [cs/data-structures/stacks-and-queues, cs/algorithm-patterns/sliding-window]
 - id: res-leetcode-container-with-most-water
   kind: problem
@@ -1683,7 +1687,7 @@ nodes:
   at: {web: '502'}
   url: https://leetcode.com/problems/ipo/
   difficulty: hard
-  lists: [top150]
+  lists: [top150, usaco-guide]
   practises: [cs/algorithm-patterns/greedy-algorithms, cs/data-structures/binary-heaps]
 - id: res-leetcode-find-k-pairs-with-smallest-sums
   kind: problem
@@ -1775,7 +1779,7 @@ nodes:
   at: {web: '149'}
   url: https://leetcode.com/problems/max-points-on-a-line/
   difficulty: hard
-  lists: [top150]
+  lists: [top150, usaco-guide]
   practises: [cs/data-structures/hashing]
 - id: res-leetcode-triangle
   kind: problem

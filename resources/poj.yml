@@ -25,6 +25,10 @@ lists:
   label: Challenge
   title: Stanford CS 97SI challenge problems
   url: https://web.stanford.edu/class/cs97si/
+- id: usaco-guide
+  label: USACO Guide
+  title: USACO Guide
+  url: https://usaco.guide/
 nodes:
 - id: res-poj-find-the-multiple
   kind: problem
@@ -592,7 +596,7 @@ nodes:
   at: {web: '3167'}
   url: http://poj.org/problem?id=3167
   rating: 8
-  lists: [cs97si, cs97si-challenge]
+  lists: [cs97si, cs97si-challenge, usaco-guide]
   practises: [cs/strings/knuth-morris-pratt]
 - id: res-poj-milk-patterns
   kind: problem
