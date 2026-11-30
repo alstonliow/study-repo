@@ -389,6 +389,7 @@ class Course:
         self.order: list[tuple[str, Point]] = []   # notes in course order, with their first point
         self.field_set = d.get("field")   # optional override of the derived field (§13 item 6, §17.15.2)
         self.field = ""        # field of knowledge (§13 item 6), set by resolve_courses()
+        self.group = ""        # group inside the field (§13 item 6), set by resolve_courses()
 
     @property
     def coursework_url(self) -> str:
@@ -473,6 +474,8 @@ class Repo:
         self.bad_book_flags = [p["title"] for p in tax.get("parts", []) if not isinstance(p.get("book", True), bool)]
         # optional `field:` above the parts (Mathematics, Computer Science): a navigation level only
         self.part_field = {p["title"]: p.get("field", "") for p in tax.get("parts", [])}
+        # optional `group:` inside a field: groups the course filter only (SPEC §13 item 6)
+        self.part_group = {p["title"]: p.get("group", "") for p in tax.get("parts", [])}
         self.fields: list[tuple[str, list[str]]] = []      # (field or "", consecutive part titles)
         for title, _ in self.parts:
             fld = self.part_field[title] if isinstance(self.part_field[title], str) else ""
@@ -542,6 +545,7 @@ class Repo:
                 elif self.owner[b] not in c.whole:
                     c.problems.append(("warning", f"exclude: '{b}' is not inside a covered note"))
             c.field = c.field_set if isinstance(c.field_set, str) and c.field_set else self.course_field(c)
+            c.group = self.course_group(c)
 
     def course_field(self, c: Course) -> str:
         """The field holding most of the notes c's `covers` reaches (a covered block
@@ -555,6 +559,25 @@ class Repo:
                 count[fld] = count.get(fld, 0) + 1
         ranked = self.field_order()
         return max(ranked, key=lambda f: (count.get(f, 0), -ranked.index(f))) if count else ""
+
+    def course_group(self, c: Course) -> str:
+        """The group (a part's `group:`) of c's field holding most of the notes c's
+        `covers` reaches; a tie goes to the group first in taxonomy order (§13 item 6)."""
+        part_of = {b: t for t, bs in self.parts for b, _ in bs}
+        count: dict[str, int] = {}
+        for nid, _ in c.order:
+            n = self.notes.get(nid)
+            t = part_of.get(n.branch, "") if n else ""
+            g = self.part_group.get(t, "")
+            if isinstance(g, str) and g and self.part_field.get(t) == c.field:
+                count[g] = count.get(g, 0) + 1
+        ranked = self.group_order()
+        return max(ranked, key=lambda g: (count.get(g, 0), -ranked.index(g))) if count else ""
+
+    def group_order(self) -> list[str]:
+        """Course-filter groups in taxonomy order, each once."""
+        return list(dict.fromkeys(g for t, _ in self.parts
+                                  if isinstance(g := self.part_group.get(t, ""), str) and g))
 
     def bank_node(self, bank: Note):
         """(resource, node) a bank folder is named after (SPEC §17.15.10), or None."""

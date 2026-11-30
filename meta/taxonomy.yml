@@ -5,6 +5,7 @@
 parts:
   - title: Discrete Mathematics
     field: Mathematics
+    group: Discrete Mathematics and Combinatorics   # course-filter group inside the field (SPEC §13 item 6)
     branches:
       - id: math/discrete/sets
         title: Sets
@@ -140,6 +141,7 @@ parts:
           - reed-solomon-codes
   - title: Combinatorics
     field: Mathematics
+    group: Discrete Mathematics and Combinatorics
     branches:
       - id: math/combinatorics/foundations
         title: Counting Foundations
@@ -243,6 +245,7 @@ parts:
           - schur-polynomials
   - title: Extremal and Probabilistic Combinatorics
     field: Mathematics
+    group: Discrete Mathematics and Combinatorics
     branches:
       - id: math/combinatorics/extremal-graph-theory
         title: Extremal Graph Theory
@@ -400,6 +403,7 @@ parts:
           - relative-roth-theorem
   - title: Single Variable Calculus
     field: Mathematics
+    group: Calculus and Differential Equations
     branches:
       - id: math/calculus/single-variable/limits
         title: Sequences, Functions and Limits
@@ -467,6 +471,7 @@ parts:
           - taylor-series
   - title: Linear Algebra
     field: Mathematics
+    group: Linear Algebra and Numerical Analysis
     branches:
       - id: math/linear-algebra/systems
         title: Systems of Equations
@@ -588,6 +593,7 @@ parts:
           - matrix-derivatives
   - title: Multivariable Calculus
     field: Mathematics
+    group: Calculus and Differential Equations
     branches:
       - id: math/calculus/multivariable/vectors
         title: Vectors and Curves in Space
@@ -641,6 +647,7 @@ parts:
           - div-and-curl-in-physics
   - title: Matrix Calculus
     field: Mathematics
+    group: Calculus and Differential Equations
     branches:
       - id: math/calculus/matrix/derivatives
         title: Derivatives as Linear Operators
@@ -668,6 +675,7 @@ parts:
           - derivatives-of-random-functions
   - title: Differential Equations
     field: Mathematics
+    group: Calculus and Differential Equations
     branches:
       - id: math/differential-equations/first-order
         title: First-Order Equations
@@ -722,6 +730,7 @@ parts:
           - limit-cycles-and-chaos
   - title: Real Analysis
     field: Mathematics
+    group: Analysis
     branches:
       - id: math/analysis/real/real-numbers
         title: The Real Numbers
@@ -857,6 +866,7 @@ parts:
           - spectral-theorem-compact
   - title: Probability
     field: Mathematics
+    group: Probability
     branches:
       - id: math/probability/foundations
         title: Probability Spaces
@@ -935,6 +945,7 @@ parts:
           - channel-capacity
   - title: Advanced Probability
     field: Mathematics
+    group: Probability
     branches:
       - id: math/probability/measure-theoretic
         title: Measure-Theoretic Foundations
@@ -1000,6 +1011,7 @@ parts:
           - sde-and-pdes
   - title: Statistics
     field: Mathematics
+    group: Statistics
     branches:
       - id: math/probability/estimation
         title: Estimation and Detection
@@ -1080,6 +1092,7 @@ parts:
           - log-linear-models
   - title: Convex Optimization
     field: Mathematics
+    group: Optimization
     branches:
       - id: math/optimization/convex-sets
         title: Convex Sets
@@ -1148,6 +1161,7 @@ parts:
           - derivative-free-optimization
   - title: Combinatorial Optimization
     field: Mathematics
+    group: Optimization
     branches:
       - id: math/combinatorial-optimization/polyhedra
         title: Polyhedra and Linear Programming
@@ -1186,6 +1200,7 @@ parts:
           - matroid-union
   - title: Numerical Analysis
     field: Mathematics
+    group: Linear Algebra and Numerical Analysis
     branches:
       - id: math/numerical/floating-point
         title: Floating Point and Stability

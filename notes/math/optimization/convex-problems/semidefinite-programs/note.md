@@ -38,7 +38,7 @@ with $F_i,G\in\mathbb S^k$. The constraint is a *linear matrix inequality* (LMI)
 \end{center}
 ```
 
-The feasible set of a linear matrix inequality, $\begin{bmatrix}1+x_1&x_2&x_1\\x_2&1-x_1&0.4\\x_1&0.4&1-0.6x_2\end{bmatrix}\succeq0$: a convex set (a \emph{spectrahedron}) with a curved boundary, where the smallest eigenvalue reaches $0$. LP feasible sets are the special case of diagonal matrices, with flat sides.
+The feasible set of a linear matrix inequality, $\begin{bmatrix}1+x_1&x_2&x_1\\x_2&1-x_1&0.4\\x_1&0.4&1-0.6x_2\end{bmatrix}\succeq0$: a convex set (a *spectrahedron*) with a curved boundary, where the smallest eigenvalue reaches $0$. LP feasible sets are the special case of diagonal matrices, with flat sides.
 
 :::
 

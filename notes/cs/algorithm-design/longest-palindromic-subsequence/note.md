@@ -165,6 +165,6 @@ The relation is right by the same exchange argument as for LCS (@lem-lcs-relatio
 \end{center}
 ```
 
-The table $L(i,j)$ for \texttt{CHARACTER} (row $i$, column $j$, $i\le j$), filled by increasing $j-i$ from the diagonal of $1$s. The answer is $L(1,9)=5$. The highlighted cells trace one palindrome from the top right corner: equal end letters (C and C, then A and A) become its outer letters, otherwise the step goes to a larger neighbour. This gives \texttt{CARAC}.
+The table $L(i,j)$ for `CHARACTER` (row $i$, column $j$, $i\le j$), filled by increasing $j-i$ from the diagonal of $1$s. The answer is $L(1,9)=5$. The highlighted cells trace one palindrome from the top right corner: equal end letters (C and C, then A and A) become its outer letters, otherwise the step goes to a larger neighbour. This gives `CARAC`.
 
 :::

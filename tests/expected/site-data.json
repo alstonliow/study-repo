@@ -5,10 +5,12 @@
    "code": "DEMO100",
    "name": "Demo course",
    "status": "draft",
-   "field": ""
+   "field": "",
+   "group": ""
   }
  ],
  "fields": [],
+ "course_groups": [],
  "pages": {
   "courses/demo.html": [
    "demo"

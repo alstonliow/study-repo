@@ -1,9 +1,9 @@
 # Enumerative Combinatorics, volume 1, 2nd edition (2012), by Richard P. Stanley, as a resource
 # (meta/SPEC.md §17.12). DRAFT for owner review.
-# Kept locally in raw/Stanley_EC (the author's public manuscript of 15 July 2011, from his MIT home page;
+# Kept locally in raw/textbooks/Stanley_EC (the author's public manuscript of 15 July 2011, from his MIT home page;
 # it differs slightly from the printed edition). Locators are <chapter>.<section> of the 2nd edition.
 # Selective (owner decision, 2026-11-30): chapters 1-4 of volume 1. Planned: chapter 5 of volume 2 (trees,
-# the exponential formula, Lagrange inversion) once the owner supplies volume 2 in raw/Stanley_EC;
+# the exponential formula, Lagrange inversion) once the owner supplies volume 2 in raw/textbooks/Stanley_EC;
 # it will be added to this file (volume 2 gets its own edition-style prefix then). Left out: the appendix.
 # Sections without `covers` have no note yet.
 # No exercises and no solutions of the book are used (textbook text). Titles are our own short titles.

@@ -3,7 +3,7 @@ Let $U$ be a unitary operator on a complex Hilbert space. Show that $\sigma(U)\s
 :::
 
 ::: {.problem #prob-camii-lans-4-q5 origin="external" source="camii-lans-4-q5"}
-Let $H$ be a complex Hilbert space with orthonormal basis $(e_n)_{n=-\infty}^\infty$. The \emph{bilateral shift} is the operator $T$ on $H$ defined by $Te_n=e_{n+1}$ ($n\in\mathbb Z$). Find the spectrum of $T$.
+Let $H$ be a complex Hilbert space with orthonormal basis $(e_n)_{n=-\infty}^\infty$. The *bilateral shift* is the operator $T$ on $H$ defined by $Te_n=e_{n+1}$ ($n\in\mathbb Z$). Find the spectrum of $T$.
 :::
 
 ::: {.problem #prob-camii-lans-4-q6 origin="external" source="camii-lans-4-q6"}

@@ -1,6 +1,6 @@
 # Stanford CS221 Artificial Intelligence lecture code (github.com/stanford-cs221/lectures), as a resource
 # (meta/SPEC.md §17.12). DRAFT for owner review. MIT licence; notice reproduced in NOTICES.md (SPEC §10).
-# Kept locally in raw/STANFORD_CS221 (sparse clone at the pinned commit). Each lecture is an executable
+# Kept locally in raw/ai/STANFORD_CS221 (sparse clone at the pinned commit). Each lecture is an executable
 # Python file. Locator = lecture position in course order (1-20); a source key is cs221-7.
 # welcome, history and society are not listed (no knowledge points). Titles are our own short titles.
 id: res-stanford-cs221-lectures

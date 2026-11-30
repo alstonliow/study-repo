@@ -186,9 +186,9 @@ def main() -> int:
     # course order, and the topics and exercises used by progress tracking
     import json
     (SITE / "site-data.json").write_text(json.dumps({
-        "courses": [{"id": c.id, "code": c.code, "name": c.name, "status": c.status, "field": c.field}
-                    for c in REPO.courses],
-        "fields": REPO.field_order(),
+        "courses": [{"id": c.id, "code": c.code, "name": c.name, "status": c.status, "field": c.field,
+                     "group": c.group} for c in REPO.courses],
+        "fields": REPO.field_order(), "course_groups": REPO.group_order(),
         "pages": page_courses, "order": course_order,
         "branches": branch_items,
         "notes": {n.id: [pr.id for pr in n.problems] for n in notes.values()},

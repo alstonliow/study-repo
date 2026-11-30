@@ -1,5 +1,5 @@
 # Stanford CS224N Assignments (Winter 2026; assignment 4 is labelled Winter 2025 in its own header), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
-# Handout PDFs and starter zips are kept locally in raw/STANFORD_CS224N/assignments_w26; the files state no licence. No starter code is copied.
+# Handout PDFs and starter zips are kept locally in raw/ai/STANFORD_CS224N/assignments_w26; the files state no licence. No starter code is copied.
 # Locator = assignment number. A source key is cs224na-2-q4: Qn numbers the written problems of a handout in order.
 # A1: only notebook questions (plot analysis, inline discussion), no Qn. A2: Q1 = 1(a)-(e) word2vec, Q2 = 1(f) leaky ReLU, Q3 = 1(g) sigmoid,
 # Q4 = 2(a) Adam, Q5 = 2(b) dropout, Q6 = 3(a) parser trace, Q7 = 3(b) number of steps, Q8 = 3(e)(i)-(ii) classifier derivatives.

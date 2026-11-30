@@ -55,7 +55,9 @@ once approved.
    are changed together. A part may name its `field:` (for example
    `Mathematics`, `Computer Science`); parts of one field are listed together and
    the website groups them under a collapsible field heading. The field is a
-   navigation level only: it changes no id and no number. A part with `book: false` only groups the navigation:
+   navigation level only: it changes no id and no number. A part may also name a
+   `group:` inside its field (for example `Probability` for Probability and Advanced
+   Probability); it only groups the course filter (§13 item 6). A part with `book: false` only groups the navigation:
    it is not a book (§16.1, §17.7). Leaf folders are created only when content is added. No empty
    directories in advance.
 6. ids are not renamed without the owner's approval. When a knowledge point is split, the
@@ -644,7 +646,11 @@ chapters:
    `covers` reaches (a covered block counts for its note); a tie goes to the
    field that comes first in the taxonomy. A course file may override it with
    `field:` (owner decision, 2026-11-20; §17.15.2). The Courses page uses the
-   same groups.
+   same groups. Inside a field whose parts name a `group:` (§2 item 5), the filter
+   adds a second collapsible level (owner decision, 2026-12-01): a course's group is
+   derived the same way, the group of its field holding most of the notes its
+   `covers` reaches, a tie going to the group first in the taxonomy; courses with
+   no group are listed under "Other".
 7. **Coursework repository** (owner decision, 2026-11-19). The owner's complete code
    for a course's programming homework, framework and glue code included,
    lives in one repository per course, one folder per homework. It is linked

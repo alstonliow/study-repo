@@ -7,7 +7,7 @@ Let $Y$ be a proper subspace of a Banach space $X$. Can $Y$ be dense $\mathcal G
 :::
 
 ::: {.problem #prob-camii-lans-2-q8 origin="external" source="camii-lans-2-q8"}
-Let $1\le p<q$. Consider the \emph{subset} $Y=\ell_p$ of the Banach space $X=(\ell_q,\|\cdot\|_q)$. Show that $Y$ is meagre in $X$.
+Let $1\le p<q$. Consider the *subset* $Y=\ell_p$ of the Banach space $X=(\ell_q,\|\cdot\|_q)$. Show that $Y$ is meagre in $X$.
 :::
 
 ::: {.problem #prob-camii-lans-2-q11 origin="external" source="camii-lans-2-q11"}

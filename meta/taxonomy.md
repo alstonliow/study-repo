@@ -21,7 +21,7 @@ Changes need the owner's approval. Ideas for later go into `meta/ideas.md`.
    (`math/discrete`, `math/probability`) or directly into branches
    (`cs/algorithms`); branches may have sub-branches (`math/discrete/logic/predicate`).
 3. Every branch is listed in `taxonomy.yml` under a part, with its notes in topic
-   order; each part names its field (`field:`), which groups the parts on the website. `make check` fails on a note
+   order; each part names its field (`field:`), which groups the parts on the website. A part may also name a `group:` inside its field, which only groups the course filter (SPEC §13 item 6). `make check` fails on a note
    that is not listed.
 4. Topic order is prerequisite order: a note never requires a later one.
 5. A new branch goes at the end of its part unless the owner decides otherwise, so

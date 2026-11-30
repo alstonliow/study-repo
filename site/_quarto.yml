@@ -28,6 +28,8 @@ format:
       light: [cosmo, _assets/theme-light.scss]
       dark: [cosmo, _assets/theme-dark.scss]
     css: _assets/styles.css
+    include-in-header:
+      - _assets/mathjax-config.html
     include-after-body:
       - _assets/site-data.html
       - _assets/filter.html

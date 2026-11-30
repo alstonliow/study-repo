@@ -93,7 +93,7 @@ Rotations inside a splay tree change neither the in-order nor the path, so they 
 \end{center}
 ```
 
-A rooted tree cut into solid paths (thick; dashed edges are not on a path). After \texttt{expose(h)} the whole path from the root $a$ to $h$ is one solid path, kept in one splay tree; the old solid edge $a$–$c$ became dashed.
+A rooted tree cut into solid paths (thick; dashed edges are not on a path). After `expose(h)` the whole path from the root $a$ to $h$ is one solid path, kept in one splay tree; the old solid edge $a$–$c$ became dashed.
 
 :::
 

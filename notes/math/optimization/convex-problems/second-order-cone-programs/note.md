@@ -33,7 +33,7 @@ Each inequality says $(A_ix+b_i,\,c_i^{\mathsf T}x+d_i)$ lies in the second-orde
 \end{center}
 ```
 
-The second-order cone $\{(x,t)\in\mathbb R^2\times\mathbb R\mid\lVert x\rVert_2\le t\}$ (the \emph{ice-cream cone}). Each horizontal slice is a disc of radius $t$. An SOCP constrains affine images $(A_ix+b_i,\,c_i^{\mathsf T}x+d_i)$ to lie in such cones.
+The second-order cone $\{(x,t)\in\mathbb R^2\times\mathbb R\mid\lVert x\rVert_2\le t\}$ (the *ice-cream cone*). Each horizontal slice is a disc of radius $t$. An SOCP constrains affine images $(A_ix+b_i,\,c_i^{\mathsf T}x+d_i)$ to lie in such cones.
 
 :::
 

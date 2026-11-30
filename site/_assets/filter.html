@@ -17,6 +17,10 @@
   .course-filter .course-field > summary { color: #5A5A5A; margin-top: 0.15rem; }
   .course-filter .course-field > summary .course-field-count { color: #9A9A9A; }
   .course-filter .course-field-body { padding-left: 0.8rem; }
+  .course-filter details:not([open]) > summary::after { content: " \25B8"; }
+  .course-filter details[open] > summary::after { content: " \25BE"; }
+  .course-filter .course-group > summary { color: #6A6A6A; margin-top: 0.1rem; }
+  .course-filter .course-group-body { padding-left: 0.8rem; }
   .course-filter-note { color: #7A7A7A; margin-top: 0.25rem; }
   .course-hidden { display: none !important; }
   .scope-folded:not(.scope-open) { display: none !important; }
@@ -436,7 +440,28 @@
       gbody.className = "course-field-body";
       group.appendChild(gbody);
       body.appendChild(group);
-      cs.forEach(c => addCourse(c, gbody));
+      // a second collapsible level by topic group (a part's `group:`) when the field has groups
+      const groups = (data.course_groups || []).filter(g => cs.some(c => c.group === g));
+      if (!groups.length) { cs.forEach(c => addCourse(c, gbody)); return; }
+      if (cs.some(c => !c.group)) groups.push("");
+      groups.forEach(g => {
+        const gs = cs.filter(c => (c.group || "") === g);
+        const sub = document.createElement("details");
+        sub.className = "course-group";
+        sub.open = gs.some(c => sel.includes(c.id));
+        const sh = document.createElement("summary");
+        sh.textContent = (g || "Other") + " ";
+        const sc = document.createElement("span");
+        sc.className = "course-field-count";
+        sc.textContent = "(" + gs.length + ")";
+        sh.appendChild(sc);
+        sub.appendChild(sh);
+        const sb = document.createElement("div");
+        sb.className = "course-group-body";
+        sub.appendChild(sb);
+        gbody.appendChild(sub);
+        gs.forEach(c => addCourse(c, sb));
+      });
     });
     function addCourse(c, parent) {
       const label = document.createElement("label");
