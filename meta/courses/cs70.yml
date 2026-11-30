@@ -18,6 +18,8 @@ outline_from: "UC Berkeley CS 70 Course Notes (Fall 2020), Notes 1-21 (mapped ro
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # MIT 18.212 problems in shared notes (2026-11-30)
+  - prob-mit18212ps-1-q19
   # Cambridge IB Statistics example-sheet problems (added 2026-11-28) are outside this course.
   - prob-camib-sts-1-q10
   # Stanford CS 97SI additions (2026-11-26) in shared notes
@@ -528,19 +530,19 @@ chapters:
     points:
       - id: "10.1"
         title: "Counting sequences"
-        covers: [math/discrete/counting/sum-and-product-rules, math/discrete/counting/selection]
+        covers: [math/combinatorics/foundations/sum-and-product-rules, math/combinatorics/foundations/selection]
       - id: "10.2"
         title: "Counting sets"
-        covers: [math/discrete/counting/combinations]
+        covers: [math/combinatorics/foundations/combinations]
       - id: "10.3"
         title: "Sampling with replacement"
-        covers: [math/discrete/counting/stars-and-bars]
+        covers: [math/combinatorics/foundations/stars-and-bars]
       - id: "10.4"
         title: "Combinatorial proofs"
-        covers: [math/discrete/counting/derangements]
+        covers: [math/combinatorics/foundations/derangements]
       - id: "10.5"
         title: "Inclusion-exclusion"
-        covers: [math/discrete/counting/inclusion-exclusion]
+        covers: [math/combinatorics/foundations/inclusion-exclusion]
   - num: 11
     title: "Countability"
     points:

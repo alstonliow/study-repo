@@ -131,7 +131,7 @@ not here.
 | $x_A,x_B,y_A,y_B$ | Diffie–Hellman private/public numbers |
 | $k_{AB},\ k_{BA}$ | Diffie–Hellman shared key |
 
-## Counting and combinatorics (`math/discrete/counting`)
+## Counting and combinatorics (`math/combinatorics/foundations`)
 
 | Symbol | Meaning |
 |---|---|

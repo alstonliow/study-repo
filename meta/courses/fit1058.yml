@@ -12,6 +12,8 @@ outline_from: "FIT1058 Course Notes (16 June 2026), table of contents"
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # MIT 18.212 problems in shared notes (2026-11-30)
+  - prob-mit18212ps-1-q19
   # Cambridge IB Statistics example-sheet problems (added 2026-11-28) are outside this course.
   - prob-camib-sts-1-q10
   # Stanford CS 97SI additions (2026-11-26) in shared notes
@@ -700,31 +702,31 @@ chapters:
     points:
       - id: "8.1"
         title: "Counting by addition"
-        covers: [math/discrete/counting/sum-and-product-rules]
+        covers: [math/combinatorics/foundations/sum-and-product-rules]
       - id: "8.2"
         title: "Counting by multiplication"
-        covers: [math/discrete/counting/sum-and-product-rules]
+        covers: [math/combinatorics/foundations/sum-and-product-rules]
       - id: "8.3"
         title: "Inclusion-exclusion"
-        covers: [math/discrete/counting/inclusion-exclusion]
+        covers: [math/combinatorics/foundations/inclusion-exclusion]
       - id: "8.4"
         title: "Inclusion-exclusion: derangements"
-        covers: [math/discrete/counting/derangements]
+        covers: [math/combinatorics/foundations/derangements]
       - id: "8.5"
         title: "Selection"
-        covers: [math/discrete/counting/selection]
+        covers: [math/combinatorics/foundations/selection]
       - id: "8.6"
         title: "Ordered selection with replacement"
-        covers: [math/discrete/counting/selection]
+        covers: [math/combinatorics/foundations/selection]
       - id: "8.7"
         title: "Ordered selection without replacement"
-        covers: [math/discrete/counting/selection]
+        covers: [math/combinatorics/foundations/selection]
       - id: "8.8"
         title: "Unordered selection without replacement"
-        covers: [math/discrete/counting/combinations]
+        covers: [math/combinatorics/foundations/combinations]
       - id: "8.9"
         title: "Unordered selection with replacement"
-        covers: [math/discrete/counting/stars-and-bars]
+        covers: [math/combinatorics/foundations/stars-and-bars]
   - num: 9
     title: "Discrete Probability I"
     points:

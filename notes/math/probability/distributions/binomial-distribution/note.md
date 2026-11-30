@@ -1,7 +1,7 @@
 ---
 title: "Binomial Distribution"
 sources: [fit1058-cn-10.8, cs70-13.3.1, cs70-15.2]
-requires: [math/probability/random-variables/expectation-and-variance, math/discrete/counting/combinations]
+requires: [math/probability/random-variables/expectation-and-variance, math/combinatorics/foundations/combinations]
 aliases: [math/probability/binomial-distribution, math/probability/discrete/binomial-distribution]   # old ids (moved)
 status: draft
 ---
@@ -103,7 +103,7 @@ The probabilities of $\operatorname{Bin}(10,0.3)$. They peak near the mean $np=3
 
 ::: {#rmk-standard-distributions-1 .remark name="Where the formula comes from"}
 
-$\binom nk$ counts the ways to choose which $k$ of the $n$ trials succeed (@sec-math-discrete-counting-combinations), and each such outcome has probability $p^k(1-p)^{n-k}$ by independence.
+$\binom nk$ counts the ways to choose which $k$ of the $n$ trials succeed (@sec-math-combinatorics-foundations-combinations), and each such outcome has probability $p^k(1-p)^{n-k}$ by independence.
 
 :::
 

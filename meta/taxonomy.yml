@@ -105,19 +105,6 @@ parts:
           - primitive-roots
           - diffie-hellman
           - rsa
-      - id: math/discrete/counting
-        title: Counting
-        desc: Counting rules, inclusion–exclusion, selections
-        notes:   # topic order on the website
-          - sum-and-product-rules
-          - inclusion-exclusion
-          - derangements
-          - selection
-          - combinations
-          - catalan-numbers
-          - burnside-lemma
-          - stars-and-bars
-          - generating-functions
       - id: math/discrete/graph
         title: Graph Theory
         desc: Paths, connectivity, trees, planarity
@@ -151,6 +138,96 @@ parts:
           - secret-sharing
           - erasure-codes
           - reed-solomon-codes
+  - title: Combinatorics
+    field: Mathematics
+    branches:
+      - id: math/combinatorics/foundations
+        title: Counting Foundations
+        desc: Counting rules, inclusion–exclusion, selections
+        notes:   # topic order on the website
+          - sum-and-product-rules
+          - inclusion-exclusion
+          - derangements
+          - selection
+          - combinations
+          - catalan-numbers
+          - burnside-lemma
+          - stars-and-bars
+          - generating-functions
+          - catalan-generating-function
+          - catalan-interpretations
+      - id: math/combinatorics/permutations-and-statistics
+        title: Permutations and Statistics
+        desc: Notations, pattern avoidance, inversions, cycles, descents, Stirling and Eulerian numbers, set partitions
+        notes:   # topic order on the website
+          - permutations
+          - pattern-avoidance
+          - inversions
+          - cycles-and-records
+          - descents-and-major-index
+          - stirling-numbers
+          - set-partitions-and-rooks
+          - eulerian-numbers
+          - alternating-permutations
+      - id: math/combinatorics/young-tableaux
+        title: Young Tableaux
+        desc: Young diagrams, the hook length formula, the Schensted correspondence, increasing subsequences
+        notes:   # topic order on the website
+          - young-diagrams-and-tableaux
+          - hook-length-formula
+          - hook-walk
+          - schensted-correspondence
+          - longest-increasing-subsequence
+      - id: math/combinatorics/q-analogues
+        title: q-Analogues
+        desc: q-numbers, Gaussian coefficients, diagrams in a box, subspaces over finite fields, q-multinomials
+        notes:   # topic order on the website
+          - q-binomial-coefficients
+          - q-binomials-and-young-diagrams
+          - grassmannians-over-finite-fields
+          - q-multinomial-coefficients
+      - id: math/combinatorics/posets-and-lattices
+        title: Posets and Lattices
+        desc: Linear extensions, lattices, distributive lattices, Sperner theory
+        notes:   # topic order on the website
+          - linear-extensions
+          - lattices
+          - distributive-lattices
+          - ranked-posets-and-sperner
+          - dilworth-and-greene
+          - differential-posets
+          - gaussian-unimodality
+      - id: math/combinatorics/partitions
+        title: Integer Partitions
+        desc: Generating function of partitions, Euler's pentagonal number theorem, Jacobi's triple product
+        notes:   # topic order on the website
+          - integer-partitions
+          - pentagonal-number-theorem
+          - jacobi-triple-product
+      - id: math/combinatorics/trees-and-determinants
+        title: Trees and Determinants
+        desc: Cayley's formula, parking functions, the matrix tree theorem, electrical networks, Eulerian cycles
+        notes:   # topic order on the website
+          - cayley-formula
+          - parking-functions
+          - matrix-tree-theorem
+          - cauchy-binet
+          - spanning-tree-counts
+          - electrical-networks
+          - eulerian-cycles-and-best
+      - id: math/combinatorics/lattice-paths-and-tilings
+        title: Lattice Paths and Tilings
+        desc: The Lindström–Gessel–Viennot lemma, plane partitions, domino tilings
+        notes:   # topic order on the website
+          - lindstrom-gessel-viennot
+          - plane-partitions
+          - domino-tilings
+      - id: math/combinatorics/symmetric-functions
+        title: Symmetric Functions
+        desc: Symmetric polynomials, Schur polynomials, Jacobi–Trudi, hook-content formula
+        notes:   # topic order on the website
+          - symmetric-polynomials
+          - schur-polynomials
   - title: Single Variable Calculus
     field: Mathematics
     branches:

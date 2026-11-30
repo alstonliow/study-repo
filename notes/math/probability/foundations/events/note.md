@@ -1,7 +1,7 @@
 ---
 title: "Events"
 sources: [fit1058-cn-9.4, fit1058-cn-9.5, fit1058-cn-9.6, cs70-13.3.5, cs70-14.4.3]
-requires: [math/probability/foundations/sample-spaces, math/discrete/counting/inclusion-exclusion]
+requires: [math/probability/foundations/sample-spaces, math/combinatorics/foundations/inclusion-exclusion]
 aliases: [math/probability/events, math/probability/discrete/events]   # old ids (moved)
 status: draft
 ---
@@ -154,7 +154,7 @@ Inclusion–exclusion for three events: a point in all three is counted $3$ time
 
 ::: {#rmk-events-2 .remark name="Same proof as for counting"}
 
-The proof is the same as for inclusion-exclusion on set sizes (@sec-math-discrete-counting-inclusion-exclusion), with $\Pr$ in place of $|\cdot|$.
+The proof is the same as for inclusion-exclusion on set sizes (@sec-math-combinatorics-foundations-inclusion-exclusion), with $\Pr$ in place of $|\cdot|$.
 
 :::
 

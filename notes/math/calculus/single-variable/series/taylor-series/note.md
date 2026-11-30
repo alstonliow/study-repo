@@ -4,7 +4,7 @@ sources: [mit1801-37]
 requires: [math/calculus/single-variable/series/infinite-series, math/calculus/single-variable/applications-of-derivatives/linear-and-quadratic-approximation]
 aliases: [math/calculus/series/taylor-series]   # old ids (moved)
 relations:
-  related: [math/discrete/counting/generating-functions]
+  related: [math/combinatorics/foundations/generating-functions]
 status: draft
 ---
 

@@ -10,6 +10,8 @@ outline_from: MIT 18.05 Introduction to Probability and Statistics, Spring 2022 
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # MIT 18.212 problems in shared notes (2026-11-30)
+  - prob-mit18212ps-1-q19
   # Cambridge IB Statistics example-sheet problems (added 2026-11-28) are outside this course.
   - prob-camib-sts-1-q7
   - prob-camib-sts-2-q10
@@ -185,16 +187,16 @@ chapters:
   points:
   - id: '1.1'
     title: Product rule
-    covers: [math/discrete/counting/sum-and-product-rules]
+    covers: [math/combinatorics/foundations/sum-and-product-rules]
   - id: '1.2'
     title: Inclusion-exclusion
-    covers: [math/discrete/counting/inclusion-exclusion]
+    covers: [math/combinatorics/foundations/inclusion-exclusion]
   - id: '1.3'
     title: Permutations
-    covers: [math/discrete/counting/selection]
+    covers: [math/combinatorics/foundations/selection]
   - id: '1.4'
     title: Combinations
-    covers: [math/discrete/counting/combinations]
+    covers: [math/combinatorics/foundations/combinations]
 - num: 2
   title: Probability terminology
   points:

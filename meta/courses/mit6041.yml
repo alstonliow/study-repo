@@ -10,6 +10,8 @@ outline_from: MIT 6.041 Probabilistic Systems Analysis and Applied Probability, 
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # MIT 18.212 problems in shared notes (2026-11-30)
+  - prob-mit18212ps-1-q19
   # Cambridge IB Statistics example-sheet problems (added 2026-11-28) are outside this course.
   - prob-camib-sts-1-q10
   - prob-camib-sts-2-q1
@@ -225,13 +227,13 @@ chapters:
   points:
   - id: '4.1'
     title: Product rule
-    covers: [math/discrete/counting/sum-and-product-rules]
+    covers: [math/combinatorics/foundations/sum-and-product-rules]
   - id: '4.2'
     title: Permutations and ordered selection
-    covers: [math/discrete/counting/selection]
+    covers: [math/combinatorics/foundations/selection]
   - id: '4.3'
     title: Combinations and partitions
-    covers: [math/discrete/counting/combinations]
+    covers: [math/combinatorics/foundations/combinations]
 - num: 5
   title: Discrete random variables
   points:

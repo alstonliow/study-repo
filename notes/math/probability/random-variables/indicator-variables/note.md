@@ -1,7 +1,7 @@
 ---
 title: "Indicator Variables and Linearity"
 sources: [cs70-15.4.2, cs70-15.4.3]
-requires: [math/probability/random-variables/expectation-and-variance, math/discrete/counting/derangements]
+requires: [math/probability/random-variables/expectation-and-variance, math/combinatorics/foundations/derangements]
 aliases: [math/probability/indicator-variables, math/probability/discrete/indicator-variables]   # old ids (moved)
 status: draft
 ---
@@ -103,6 +103,6 @@ A permutation of $5$ items with one fixed point (highlighted). The indicator $I_
 
 ::: {#rmk-indicator-variables-2 .remark name="Handing back homework"}
 
-If $n$ students' homework is handed back at random, on average exactly one student gets their own, whatever the size of the class. Compare @sec-math-discrete-counting-derangements, which counts the permutations with no fixed point.
+If $n$ students' homework is handed back at random, on average exactly one student gets their own, whatever the size of the class. Compare @sec-math-combinatorics-foundations-derangements, which counts the permutations with no fixed point.
 
 :::

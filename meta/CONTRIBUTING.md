@@ -7,7 +7,7 @@ summary. For what the project is, see the [README](../README.md).
 ## How the notes are organised
 
 - Each knowledge point is one folder under `notes/`, e.g.
-  `notes/math/discrete/counting/derangements/`:
+  `notes/math/combinatorics/foundations/derangements/`:
   - `note.md` – definitions, theorems, proofs, examples
   - `exercise.md` – problems
   - `solution.md` – solutions, paired with problems by id

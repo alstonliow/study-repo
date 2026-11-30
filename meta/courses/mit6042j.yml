@@ -13,6 +13,8 @@ outline_from: "Mathematics for Computer Science, 2015 edition, Chapters 1-21"
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # MIT 18.212 problems in shared notes (2026-11-30)
+  - prob-mit18212ps-1-q19
   # Stanford CS 97SI additions (2026-11-26) in shared notes
   - prp-fibonacci-matrix-power
   - prp-pascal-table
@@ -550,22 +552,22 @@ chapters:
     points:
       - id: "14.2"
         title: "Counting sequences"
-        covers: [math/discrete/counting/sum-and-product-rules, math/discrete/counting/selection]
+        covers: [math/combinatorics/foundations/sum-and-product-rules, math/combinatorics/foundations/selection]
       - id: "14.5"
         title: "Counting subsets"
-        covers: [math/discrete/counting/combinations]
+        covers: [math/combinatorics/foundations/combinations]
       - id: "14.6"
         title: "Sequences with repetitions"
-        covers: [math/discrete/counting/stars-and-bars]
+        covers: [math/combinatorics/foundations/stars-and-bars]
       - id: "14.9"
         title: "Inclusion-exclusion"
-        covers: [math/discrete/counting/inclusion-exclusion, math/discrete/counting/derangements]
+        covers: [math/combinatorics/foundations/inclusion-exclusion, math/combinatorics/foundations/derangements]
   - num: 15
     title: "Generating functions"
     points:
       - id: "15.2"
         title: "Generating functions"
-        covers: [math/discrete/counting/generating-functions]
+        covers: [math/combinatorics/foundations/generating-functions]
   - num: 16
     title: "Events and probability spaces"
     points:
