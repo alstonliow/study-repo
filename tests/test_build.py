@@ -1136,6 +1136,22 @@ class TestPractice(Repo):
         (self.root / self.RES).write_text(text.replace("  rating: 3\n", ""))
         self.assertIn("res-judge-two-gadgets: a problem node needs a difficulty or a rating", self.check().stdout)
 
+    def test_cf_rating(self):
+        text = ("id: res-judge\nkind: problem-set\ntitle: Judge\nurl: https://judge.example/\n"
+                "editions:\n- id: web\n  current: true\nnodes:\n"
+                "- id: res-judge-two-gadgets\n  kind: problem\n  title: Two Gadgets\n  at: {web: '7A'}\n"
+                "  url: https://judge.example/p/7/A\n  cf_rating: 1400\n  practises: [t/alpha/first]\n")
+        (self.root / self.RES).write_text(text)
+        self.assertEqual(self.check().returncode, 0, self.check().stdout)
+        first = (generate(self.root) / "notes/t/alpha/first.qmd").read_text()
+        self.assertIn('<span class="lc-rating" title="Official Codeforces problem rating">1400</span>', first)
+        (self.root / self.RES).write_text(text.replace("1400", "1450"))
+        self.assertIn("res-judge-two-gadgets: cf_rating must be a multiple of 100 from 800 to 3500", self.check().stdout)
+        (self.root / self.RES).write_text(text.replace("1400", "700"))
+        self.assertIn("cf_rating must be a multiple of 100", self.check().stdout)
+        (self.root / self.RES).write_text(text.replace("  cf_rating: 1400\n", "  cf_rating: 1400\n  difficulty: easy\n"))
+        self.assertIn("cf_rating cannot be combined with difficulty or rating", self.check().stdout)
+
     def test_unrated_judge_by_section(self):
         text = ("id: res-judge\nkind: problem-set\ntitle: Judge\nurl: https://judge.example/\nunrated: true\n"
                 "editions:\n- id: web\n  current: true\nnodes:\n"

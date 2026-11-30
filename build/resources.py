@@ -186,12 +186,18 @@ def parse(path: Path) -> Resource:
                 if "difficulty" in item and str(item["difficulty"]) not in DIFFICULTIES:
                     problems.append(f"{nid}: difficulty must be one of {', '.join(DIFFICULTIES)}")
                 if d.get("unrated"):           # a judge left unscored (CSES): grouped by its sections
-                    if "difficulty" in item or "rating" in item:
+                    if "difficulty" in item or "rating" in item or "cf_rating" in item:
                         problems.append(f"{nid}: an unrated resource has no difficulty or rating")
                     if parent not in nodes or nodes[parent].kind != "section":
                         problems.append(f"{nid}: a problem of an unrated resource sits under a section node")
-                elif "difficulty" not in item and "rating" not in item:
+                elif "difficulty" not in item and "rating" not in item and "cf_rating" not in item:
                     problems.append(f"{nid}: a problem node needs a difficulty or a rating")
+                if "cf_rating" in item:        # Codeforces' official problem rating (owner decision, 2026-11-30)
+                    c = item["cf_rating"]
+                    if not isinstance(c, int) or isinstance(c, bool) or c % 100 or not 800 <= c <= 3500:
+                        problems.append(f"{nid}: cf_rating must be a multiple of 100 from 800 to 3500")
+                    if "difficulty" in item or "rating" in item:
+                        problems.append(f"{nid}: cf_rating cannot be combined with difficulty or rating")
                 if "rating" in item:
                     r = item["rating"]
                     if not isinstance(r, int) or isinstance(r, bool) or not 0 <= r <= 10:
@@ -200,7 +206,7 @@ def parse(path: Path) -> Resource:
                         problems.append(f"{nid}: a rating needs rating_from on the resource (who rated it)")
                 if item.get("nodes"):
                     problems.append(f"{nid}: a problem node has no child nodes")
-            elif "difficulty" in item or "rating" in item:
+            elif "difficulty" in item or "rating" in item or "cf_rating" in item:
                 problems.append(f"{nid}: difficulty and rating are only for problem nodes")
             nodes[nid].children = walk(item.get("nodes"), nid)
             ids.append(nid)

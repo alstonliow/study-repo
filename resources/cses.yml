@@ -9,6 +9,7 @@
 # in the MIT 6.851 / 18.433 / CS 97SI notes, and with notes written for CSES (segment trees, lazy
 # propagation, sieve, bridges, 2-SAT, coin change, edit distance, Catalan numbers, Burnside, Manacher,
 # centroid decomposition, XOR basis, convex hull trick, digit DP).
+# USACO Guide (list `usaco-guide`, 2026-11-30): problems of its General, Bronze, Silver and Gold modules that have no note yet were left out (module and number of CSES problems skipped): (Optional) Euler Tour Technique (3), (Optional) Meet In The Middle (1), Additional Practice for USACO Bronze (3), Additional Practice for USACO Silver (3), Input & Output (1).
 # Node ids are the problem's title slug, never its number, and are never renamed.
 id: res-cses
 kind: problem-set
@@ -155,6 +156,13 @@ nodes:
     url: https://cses.fi/problemset/task/1073
     lists: [usaco-guide]
     practises: [cs/algorithm-design/lis]
+  - id: res-cses-traffic-lights
+    kind: problem
+    title: Traffic Lights
+    at: {web: '1163'}
+    url: https://cses.fi/problemset/task/1163
+    lists: [usaco-guide]
+    practises: [cs/data-structures/red-black-trees]
   - id: res-cses-distinct-values-subarrays
     kind: problem
     title: Distinct Values Subarrays
@@ -207,6 +215,13 @@ nodes:
     url: https://cses.fi/problemset/task/1641
     lists: [usaco-guide]
     practises: [cs/algorithm-patterns/two-pointers]
+  - id: res-cses-sum-of-four-values
+    kind: problem
+    title: Sum of Four Values
+    at: {web: '1642'}
+    url: https://cses.fi/problemset/task/1642
+    lists: [usaco-guide]
+    practises: [cs/data-structures/hashing]
   - id: res-cses-nearest-smaller-values
     kind: problem
     title: Nearest Smaller Values
@@ -295,6 +310,13 @@ nodes:
     url: https://cses.fi/problemset/task/1636
     lists: [usaco-guide]
     practises: [cs/algorithm-design/coin-change]
+  - id: res-cses-grid-paths-i
+    kind: problem
+    title: Grid Paths I
+    at: {web: '1638'}
+    url: https://cses.fi/problemset/task/1638
+    lists: [usaco-guide]
+    practises: [cs/algorithm-design/subproblem-design]
   - id: res-cses-book-shop
     kind: problem
     title: Book Shop
@@ -302,6 +324,13 @@ nodes:
     url: https://cses.fi/problemset/task/1158
     lists: [usaco-guide]
     practises: [cs/algorithm-design/knapsack]
+  - id: res-cses-array-description
+    kind: problem
+    title: Array Description
+    at: {web: '1746'}
+    url: https://cses.fi/problemset/task/1746
+    lists: [usaco-guide]
+    practises: [cs/algorithm-design/subproblem-design]
   - id: res-cses-edit-distance
     kind: problem
     title: Edit Distance
@@ -315,6 +344,13 @@ nodes:
     at: {web: '3403'}
     url: https://cses.fi/problemset/task/3403
     practises: [cs/algorithm-design/lcs]
+  - id: res-cses-minimal-grid-path
+    kind: problem
+    title: Minimal Grid Path
+    at: {web: '3359'}
+    url: https://cses.fi/problemset/task/3359
+    lists: [usaco-guide]
+    practises: [cs/algorithm-design/subproblem-design]
   - id: res-cses-money-sums
     kind: problem
     title: Money Sums
@@ -518,6 +554,13 @@ nodes:
     url: https://cses.fi/problemset/task/1160
     lists: [usaco-guide]
     practises: [cs/range-queries/level-ancestors]
+  - id: res-cses-planets-cycles
+    kind: problem
+    title: Planets Cycles
+    at: {web: '1751'}
+    url: https://cses.fi/problemset/task/1751
+    lists: [usaco-guide]
+    practises: [math/discrete/functions/iterated-functions]
   - id: res-cses-road-reparation
     kind: problem
     title: Road Reparation
@@ -717,6 +760,13 @@ nodes:
     url: https://cses.fi/problemset/task/1734
     lists: [usaco-guide]
     practises: [cs/range-queries/fenwick-trees]
+  - id: res-cses-increasing-array-queries
+    kind: problem
+    title: Increasing Array Queries
+    at: {web: '2416'}
+    url: https://cses.fi/problemset/task/2416
+    lists: [usaco-guide]
+    practises: [cs/data-structures/stacks-and-queues]
   - id: res-cses-forest-queries-ii
     kind: problem
     title: Forest Queries II
@@ -885,6 +935,20 @@ nodes:
     url: https://cses.fi/problemset/task/1081
     lists: [usaco-guide]
     practises: [math/discrete/number-theory/sieve-of-eratosthenes]
+  - id: res-cses-sum-of-divisors
+    kind: problem
+    title: Sum of Divisors
+    at: {web: '1082'}
+    url: https://cses.fi/problemset/task/1082
+    lists: [usaco-guide]
+    practises: [math/discrete/number-theory/divisibility-and-primes, math/discrete/number-theory/sieve-of-eratosthenes]
+  - id: res-cses-divisor-analysis
+    kind: problem
+    title: Divisor Analysis
+    at: {web: '2182'}
+    url: https://cses.fi/problemset/task/2182
+    lists: [usaco-guide]
+    practises: [math/discrete/number-theory/modular-arithmetic]
   - id: res-cses-prime-multiples
     kind: problem
     title: Prime Multiples
@@ -932,6 +996,13 @@ nodes:
     at: {web: '1717'}
     url: https://cses.fi/problemset/task/1717
     practises: [math/combinatorics/foundations/derangements]
+  - id: res-cses-permutation-rounds
+    kind: problem
+    title: Permutation Rounds
+    at: {web: '3398'}
+    url: https://cses.fi/problemset/task/3398
+    lists: [usaco-guide]
+    practises: [math/discrete/number-theory/divisibility-and-primes, math/discrete/number-theory/sieve-of-eratosthenes]
   - id: res-cses-bracket-sequences-i
     kind: problem
     title: Bracket Sequences I
@@ -1384,6 +1455,13 @@ nodes:
     url: https://cses.fi/problemset/task/1076
     lists: [usaco-guide]
     practises: [cs/data-structures/order-statistic-trees, cs/algorithm-patterns/sliding-window]
+  - id: res-cses-sliding-window-cost
+    kind: problem
+    title: Sliding Window Cost
+    at: {web: '1077'}
+    url: https://cses.fi/problemset/task/1077
+    lists: [usaco-guide]
+    practises: [cs/algorithm-patterns/sliding-window]
   - id: res-cses-sliding-window-inversions
     kind: problem
     title: Sliding Window Inversions
@@ -1429,6 +1507,13 @@ nodes:
     at: {web: '3192'}
     url: https://cses.fi/problemset/task/3192
     practises: [cs/algorithm-topics/xor-basis]
+  - id: res-cses-xor-pyramid-peak
+    kind: problem
+    title: Xor Pyramid Peak
+    at: {web: '2419'}
+    url: https://cses.fi/problemset/task/2419
+    lists: [usaco-guide]
+    practises: [math/combinatorics/foundations/combinations]
 - id: res-cses-advanced-graph-problems
   kind: section
   title: Advanced Graph Problems
@@ -1458,6 +1543,13 @@ nodes:
     at: {web: '1756'}
     url: https://cses.fi/problemset/task/1756
     practises: [cs/graph-algorithms/topological-sort]
+  - id: res-cses-even-outdegree-edges
+    kind: problem
+    title: Even Outdegree Edges
+    at: {web: '2179'}
+    url: https://cses.fi/problemset/task/2179
+    lists: [usaco-guide]
+    practises: [math/discrete/graph/trees, cs/graph-algorithms/depth-first-search]
   - id: res-cses-graph-girth
     kind: problem
     title: Graph Girth
@@ -1507,6 +1599,13 @@ nodes:
     at: {web: '1203'}
     url: https://cses.fi/problemset/task/1203
     practises: [cs/graph-algorithms/dijkstra]
+  - id: res-cses-creating-offices
+    kind: problem
+    title: Creating Offices
+    at: {web: '1752'}
+    url: https://cses.fi/problemset/task/1752
+    lists: [usaco-guide]
+    practises: [cs/algorithm-design/tree-dp]
   - id: res-cses-new-flight-routes
     kind: problem
     title: New Flight Routes
@@ -1548,6 +1647,13 @@ nodes:
     url: https://cses.fi/problemset/task/1670
     lists: [usaco-guide]
     practises: [cs/graph-algorithms/breadth-first-search]
+  - id: res-cses-beautiful-permutation-ii
+    kind: problem
+    title: Beautiful Permutation II
+    at: {web: '3175'}
+    url: https://cses.fi/problemset/task/3175
+    lists: [usaco-guide]
+    practises: [cs/algorithm-patterns/backtracking]
   - id: res-cses-multiplication-table
     kind: problem
     title: Multiplication Table
@@ -1555,6 +1661,13 @@ nodes:
     url: https://cses.fi/problemset/task/2422
     lists: [usaco-guide]
     practises: [cs/sorting/binary-search]
+  - id: res-cses-bubble-sort-rounds-ii
+    kind: problem
+    title: Bubble Sort Rounds II
+    at: {web: '3152'}
+    url: https://cses.fi/problemset/task/3152
+    lists: [usaco-guide]
+    practises: [cs/data-structures/binary-heaps]
   - id: res-cses-advertisement
     kind: problem
     title: Advertisement
@@ -1562,6 +1675,27 @@ nodes:
     url: https://cses.fi/problemset/task/1142
     lists: [usaco-guide]
     practises: [cs/data-structures/stacks-and-queues]
+  - id: res-cses-subarray-sum-constraints
+    kind: problem
+    title: Subarray Sum Constraints
+    at: {web: '3294'}
+    url: https://cses.fi/problemset/task/3294
+    lists: [usaco-guide]
+    practises: [cs/graph-algorithms/depth-first-search, cs/graph-algorithms/breadth-first-search]
+  - id: res-cses-pyramid-array
+    kind: problem
+    title: Pyramid Array
+    at: {web: '1747'}
+    url: https://cses.fi/problemset/task/1747
+    lists: [usaco-guide]
+    practises: [cs/range-queries/fenwick-trees, cs/range-queries/segment-trees]
+  - id: res-cses-bit-inversions
+    kind: problem
+    title: Bit Inversions
+    at: {web: '1188'}
+    url: https://cses.fi/problemset/task/1188
+    lists: [usaco-guide]
+    practises: [cs/data-structures/red-black-trees]
   - id: res-cses-maximum-building-i
     kind: problem
     title: Maximum Building I
@@ -1611,3 +1745,25 @@ nodes:
     at: {web: '1159'}
     url: https://cses.fi/problemset/task/1159
     practises: [cs/algorithm-design/knapsack]
+
+  - id: res-cses-maximum-building-ii
+    kind: problem
+    title: Maximum Building II
+    at: {web: '1148'}
+    url: https://cses.fi/problemset/task/1148
+    lists: [usaco-guide]
+    practises: [cs/data-structures/stacks-and-queues]
+  - id: res-cses-stick-divisions
+    kind: problem
+    title: Stick Divisions
+    at: {web: '1161'}
+    url: https://cses.fi/problemset/task/1161
+    lists: [usaco-guide]
+    practises: [cs/data-structures/binary-heaps]
+  - id: res-cses-coding-company
+    kind: problem
+    title: Coding Company
+    at: {web: '1665'}
+    url: https://cses.fi/problemset/task/1665
+    lists: [usaco-guide]
+    practises: [cs/algorithm-design/knapsack, cs/algorithm-design/coin-change]

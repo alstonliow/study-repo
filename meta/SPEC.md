@@ -1247,6 +1247,19 @@ and `meta/sources.yml` was removed.
      order. A section node's title is the judge's section name, which counts as
      a name (like official titles). Cards show the section name where the
      difficulty would go, and sort by section and then by the judge's order.
+     Codeforces (owner decision, 2026-11-30) stores the site's official
+     problem rating as `cf_rating` instead of `difficulty` or `rating`: a whole
+     number, a multiple of 100, from 800 to 3500, only on problem nodes and
+     never together with `difficulty`, `rating` or `unrated`. Cards show it as
+     "1400". Every Codeforces problem has one; problems with no official rating
+     on Codeforces are left out. USACO (usaco.org) is `unrated: true`, with one
+     section node per contest division (Bronze, Silver, Gold, Platinum, in that
+     order); a problem sits in its official contest division, older contests
+     with other names ("Old Bronze") map to the nearest division, and a source
+     that fits none gets a section named exactly as the source says, after the
+     four. Problems taken from the USACO Guide carry the list `usaco-guide`;
+     only the references (title, link) are taken from it. Its difficulty
+     labels, module texts, hints and solutions are never copied (CC BY-NC-SA).
    - **Named lists** (owner decision, 2026-11-26), such as LeetCode's Top 100
      Liked ("Hot 100"): declared once in the resource file under `lists:`
      (`id`, `label`, `title`, `url`), and named on a node with
