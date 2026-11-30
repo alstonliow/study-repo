@@ -1,0 +1,299 @@
+# Enumerative Combinatorics, volume 1, 2nd edition (2012), by Richard P. Stanley, as a resource
+# (meta/SPEC.md §17.12). DRAFT for owner review.
+# Kept locally in raw/Stanley_EC (the author's public manuscript of 15 July 2011, from his MIT home page;
+# it differs slightly from the printed edition). Locators are <chapter>.<section> of the 2nd edition.
+# Selective (owner decision, 2026-11-30): chapters 1-4 of volume 1. Planned: chapter 5 of volume 2 (trees,
+# the exponential formula, Lagrange inversion) once the owner supplies volume 2 in raw/Stanley_EC;
+# it will be added to this file (volume 2 gets its own edition-style prefix then). Left out: the appendix.
+# Sections without `covers` have no note yet.
+# No exercises and no solutions of the book are used (textbook text). Titles are our own short titles.
+# Node ids are stable: never renamed when a title or a locator changes.
+id: res-stanley-ec
+kind: textbook
+title: Enumerative Combinatorics (Stanley)
+status: draft
+authors: [Richard P. Stanley]
+year: 2012
+editions:
+- id: ec1-2e
+  current: true
+legacy_keys:
+  prefix: stanley-ec1-
+  edition: ec1-2e
+  pattern: ^stanley-ec1-(?P<section>\d+\.\d+)$
+  label: EC1 {section}
+nodes:
+- id: res-stanley-ec-what-is-enumerative-combinatorics
+  kind: chapter
+  title: What is enumerative combinatorics
+  at:
+    ec1-2e: '1'
+  nodes:
+  - id: res-stanley-ec-how-to-count
+    kind: section
+    title: 'How to count'
+    at:
+      ec1-2e: '1.1'
+    covers: [math/combinatorics/foundations/sum-and-product-rules, math/combinatorics/foundations/selection]
+  - id: res-stanley-ec-sets-and-multisets
+    kind: section
+    title: 'Sets and multisets'
+    at:
+      ec1-2e: '1.2'
+    covers: [math/combinatorics/foundations/combinations, math/combinatorics/foundations/stars-and-bars]
+  - id: res-stanley-ec-cycles-and-inversions
+    kind: section
+    title: 'Cycles and inversions'
+    at:
+      ec1-2e: '1.3'
+    covers: [math/combinatorics/permutations-and-statistics/permutations, math/combinatorics/permutations-and-statistics/cycles-and-records, math/combinatorics/permutations-and-statistics/inversions, math/combinatorics/permutations-and-statistics/stirling-numbers]
+  - id: res-stanley-ec-descents
+    kind: section
+    title: 'Descents'
+    at:
+      ec1-2e: '1.4'
+    covers: [math/combinatorics/permutations-and-statistics/descents-and-major-index, math/combinatorics/permutations-and-statistics/eulerian-numbers]
+  - id: res-stanley-ec-geometric-representations-of-permutations
+    kind: section
+    title: 'Geometric pictures of permutations'
+    at:
+      ec1-2e: '1.5'
+  - id: res-stanley-ec-alternating-permutations-and-cd-index
+    kind: section
+    title: 'Alternating permutations and Euler numbers'
+    at:
+      ec1-2e: '1.6'
+    covers: [math/combinatorics/permutations-and-statistics/alternating-permutations]
+  - id: res-stanley-ec-permutations-of-multisets
+    kind: section
+    title: 'Permutations of multisets'
+    at:
+      ec1-2e: '1.7'
+    covers: [math/combinatorics/q-analogues/q-multinomial-coefficients]
+  - id: res-stanley-ec-partition-identities
+    kind: section
+    title: 'Partition identities'
+    at:
+      ec1-2e: '1.8'
+    covers: [math/combinatorics/partitions/integer-partitions, math/combinatorics/partitions/pentagonal-number-theorem]
+  - id: res-stanley-ec-twelvefold-way
+    kind: section
+    title: 'The Twelvefold Way'
+    at:
+      ec1-2e: '1.9'
+    covers: [math/combinatorics/foundations/twelvefold-way]
+  - id: res-stanley-ec-q-analogues-of-permutations
+    kind: section
+    title: 'q-analogues of permutations'
+    at:
+      ec1-2e: '1.10'
+- id: res-stanley-ec-sieve-methods
+  kind: chapter
+  title: Sieve methods
+  at:
+    ec1-2e: '2'
+  nodes:
+  - id: res-stanley-ec-inclusion-exclusion
+    kind: section
+    title: 'Inclusion-exclusion'
+    at:
+      ec1-2e: '2.1'
+    covers: [math/combinatorics/foundations/inclusion-exclusion]
+  - id: res-stanley-ec-examples-of-inclusion-exclusion
+    kind: section
+    title: 'Examples and special cases'
+    at:
+      ec1-2e: '2.2'
+    covers: [math/combinatorics/foundations/derangements]
+  - id: res-stanley-ec-restricted-positions
+    kind: section
+    title: 'Permutations with restricted positions'
+    at:
+      ec1-2e: '2.3'
+    covers: [math/combinatorics/permutations-and-statistics/rook-polynomials-and-ferrers-boards]
+  - id: res-stanley-ec-ferrers-boards
+    kind: section
+    title: 'Ferrers boards'
+    at:
+      ec1-2e: '2.4'
+    covers: [math/combinatorics/permutations-and-statistics/rook-polynomials-and-ferrers-boards]
+  - id: res-stanley-ec-v-partitions-and-unimodal-sequences
+    kind: section
+    title: 'V-partitions and unimodal sequences'
+    at:
+      ec1-2e: '2.5'
+  - id: res-stanley-ec-involutions
+    kind: section
+    title: 'Involutions'
+    at:
+      ec1-2e: '2.6'
+    covers: [math/combinatorics/foundations/sign-reversing-involutions]
+  - id: res-stanley-ec-determinants
+    kind: section
+    title: 'Determinants and non-intersecting paths'
+    at:
+      ec1-2e: '2.7'
+    covers: [math/combinatorics/lattice-paths-and-tilings/lindstrom-gessel-viennot]
+- id: res-stanley-ec-partially-ordered-sets
+  kind: chapter
+  title: Partially ordered sets
+  at:
+    ec1-2e: '3'
+  nodes:
+  - id: res-stanley-ec-poset-basics
+    kind: section
+    title: 'Basic concepts'
+    at:
+      ec1-2e: '3.1'
+    covers: [math/discrete/relations/partial-orders]
+  - id: res-stanley-ec-new-posets-from-old
+    kind: section
+    title: 'New posets from old'
+    at:
+      ec1-2e: '3.2'
+    covers: [math/combinatorics/posets-and-lattices/new-posets-from-old]
+  - id: res-stanley-ec-lattices
+    kind: section
+    title: 'Lattices'
+    at:
+      ec1-2e: '3.3'
+    covers: [math/combinatorics/posets-and-lattices/lattices]
+  - id: res-stanley-ec-distributive-lattices
+    kind: section
+    title: 'Distributive lattices'
+    at:
+      ec1-2e: '3.4'
+    covers: [math/combinatorics/posets-and-lattices/distributive-lattices]
+  - id: res-stanley-ec-chains-in-distributive-lattices
+    kind: section
+    title: 'Chains in distributive lattices'
+    at:
+      ec1-2e: '3.5'
+  - id: res-stanley-ec-incidence-algebras
+    kind: section
+    title: 'Incidence algebras'
+    at:
+      ec1-2e: '3.6'
+    covers: [math/combinatorics/mobius-inversion/incidence-algebra]
+  - id: res-stanley-ec-mobius-inversion
+    kind: section
+    title: 'The Möbius inversion formula'
+    at:
+      ec1-2e: '3.7'
+    covers: [math/combinatorics/mobius-inversion/mobius-inversion-formula]
+  - id: res-stanley-ec-computing-mobius-functions
+    kind: section
+    title: 'Techniques for computing Möbius functions'
+    at:
+      ec1-2e: '3.8'
+    covers: [math/combinatorics/mobius-inversion/mobius-inversion-formula]
+  - id: res-stanley-ec-mobius-functions-of-lattices
+    kind: section
+    title: 'Lattices and their Möbius functions'
+    at:
+      ec1-2e: '3.9'
+    covers: [math/combinatorics/mobius-inversion/mobius-functions-of-lattices]
+  - id: res-stanley-ec-semimodular-lattices
+    kind: section
+    title: 'Möbius function of a semimodular lattice'
+    at:
+      ec1-2e: '3.10'
+  - id: res-stanley-ec-hyperplane-arrangements
+    kind: section
+    title: 'Hyperplane arrangements'
+    at:
+      ec1-2e: '3.11'
+  - id: res-stanley-ec-zeta-polynomials
+    kind: section
+    title: 'Zeta polynomials'
+    at:
+      ec1-2e: '3.12'
+  - id: res-stanley-ec-rank-selection
+    kind: section
+    title: 'Rank selection'
+    at:
+      ec1-2e: '3.13'
+  - id: res-stanley-ec-r-labelings
+    kind: section
+    title: 'R-labelings'
+    at:
+      ec1-2e: '3.14'
+  - id: res-stanley-ec-p-omega-partitions
+    kind: section
+    title: '(P, omega)-partitions'
+    at:
+      ec1-2e: '3.15'
+  - id: res-stanley-ec-eulerian-posets
+    kind: section
+    title: 'Eulerian posets'
+    at:
+      ec1-2e: '3.16'
+  - id: res-stanley-ec-cd-index
+    kind: section
+    title: 'The cd-index of an Eulerian poset'
+    at:
+      ec1-2e: '3.17'
+  - id: res-stanley-ec-binomial-posets
+    kind: section
+    title: 'Binomial posets and generating functions'
+    at:
+      ec1-2e: '3.18'
+  - id: res-stanley-ec-permutation-enumeration-application
+    kind: section
+    title: 'An application to permutation enumeration'
+    at:
+      ec1-2e: '3.19'
+  - id: res-stanley-ec-promotion-and-evacuation
+    kind: section
+    title: 'Promotion and evacuation'
+    at:
+      ec1-2e: '3.20'
+  - id: res-stanley-ec-differential-posets
+    kind: section
+    title: 'Differential posets'
+    at:
+      ec1-2e: '3.21'
+    covers: [math/combinatorics/posets-and-lattices/differential-posets]
+- id: res-stanley-ec-rational-generating-functions
+  kind: chapter
+  title: Rational generating functions
+  at:
+    ec1-2e: '4'
+  nodes:
+  - id: res-stanley-ec-rational-power-series
+    kind: section
+    title: 'Rational power series in one variable'
+    at:
+      ec1-2e: '4.1'
+    covers: [math/combinatorics/foundations/rational-generating-functions]
+  - id: res-stanley-ec-further-ramifications
+    kind: section
+    title: 'Further ramifications'
+    at:
+      ec1-2e: '4.2'
+  - id: res-stanley-ec-polynomial-sequences
+    kind: section
+    title: 'Polynomials'
+    at:
+      ec1-2e: '4.3'
+  - id: res-stanley-ec-quasipolynomials
+    kind: section
+    title: 'Quasipolynomials'
+    at:
+      ec1-2e: '4.4'
+  - id: res-stanley-ec-linear-diophantine-equations
+    kind: section
+    title: 'Linear homogeneous Diophantine equations'
+    at:
+      ec1-2e: '4.5'
+  - id: res-stanley-ec-magic-squares-and-ehrhart
+    kind: section
+    title: 'Applications: magic squares and Ehrhart quasipolynomials'
+    at:
+      ec1-2e: '4.6'
+  - id: res-stanley-ec-transfer-matrix-method
+    kind: section
+    title: 'The transfer-matrix method'
+    at:
+      ec1-2e: '4.7'
+    covers: [math/combinatorics/foundations/transfer-matrix-method]

@@ -156,6 +156,10 @@ parts:
           - generating-functions
           - catalan-generating-function
           - catalan-interpretations
+          - twelvefold-way
+          - sign-reversing-involutions
+          - rational-generating-functions
+          - transfer-matrix-method
       - id: math/combinatorics/permutations-and-statistics
         title: Permutations and Statistics
         desc: Notations, pattern avoidance, inversions, cycles, descents, Stirling and Eulerian numbers, set partitions
@@ -167,6 +171,7 @@ parts:
           - descents-and-major-index
           - stirling-numbers
           - set-partitions-and-rooks
+          - rook-polynomials-and-ferrers-boards
           - eulerian-numbers
           - alternating-permutations
       - id: math/combinatorics/young-tableaux
@@ -191,12 +196,20 @@ parts:
         desc: Linear extensions, lattices, distributive lattices, Sperner theory
         notes:   # topic order on the website
           - linear-extensions
+          - new-posets-from-old
           - lattices
           - distributive-lattices
           - ranked-posets-and-sperner
           - dilworth-and-greene
           - differential-posets
           - gaussian-unimodality
+      - id: math/combinatorics/mobius-inversion
+        title: Möbius Inversion
+        desc: The incidence algebra of a poset, the Möbius function and inversion, Möbius functions of the Boolean, partition and subspace lattices
+        notes:   # topic order on the website
+          - incidence-algebra
+          - mobius-inversion-formula
+          - mobius-functions-of-lattices
       - id: math/combinatorics/partitions
         title: Integer Partitions
         desc: Generating function of partitions, Euler's pentagonal number theorem, Jacobi's triple product
