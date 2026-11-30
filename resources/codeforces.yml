@@ -10,6 +10,7 @@
 # no note yet were left out (module and number of Codeforces problems skipped): (Optional) Meet In The Middle (4), Additional Practice for USACO Bronze (7), Additional Practice for USACO Gold (37), Additional Practice for USACO Silver (51), Basic Complete Search (1), Casework (1), Expected Knowledge (3), Fast Input & Output (1), Rectangle Geometry (2).
 # Node ids are the problem's title slug, never its number (numbers spelled out, a repeat gets -ii, -iii),
 # and are never renamed.
+# Scope extended 2026-11-30 (owner decision): problems outside the USACO Guide are included when they practise a math note (counting, trees and determinants, number theory, probability, Markov chains); they have no `lists` entry. The first note of `practises` is the one the problem mainly exercises.
 id: res-codeforces
 kind: problem-set
 title: Codeforces
@@ -127,7 +128,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/839/C
   cf_rating: 1500
   lists: [usaco-guide]
-  practises: [math/discrete/graph/trees, cs/graph-algorithms/depth-first-search]
+  practises: [math/discrete/graph/trees, cs/graph-algorithms/depth-first-search, math/probability/markov-chains/finite-markov-chains]
 - id: res-codeforces-kayaking
   kind: problem
   title: Kayaking
@@ -424,6 +425,13 @@ nodes:
   cf_rating: 1700
   lists: [usaco-guide]
   practises: [cs/data-representation/bits-and-bit-operations]
+- id: res-codeforces-bag-of-mice
+  kind: problem
+  title: Bag of mice
+  at: {web: '148D'}
+  url: https://codeforces.com/problemset/problem/148/D
+  cf_rating: 1800
+  practises: [math/probability/foundations/conditional-probability]
 - id: res-codeforces-distance-in-tree
   kind: problem
   title: Distance in Tree
@@ -488,6 +496,13 @@ nodes:
   cf_rating: 1800
   lists: [usaco-guide]
   practises: [cs/data-representation/bits-and-bit-operations]
+- id: res-codeforces-three-cycles
+  kind: problem
+  title: 3-cycles
+  at: {web: '41E'}
+  url: https://codeforces.com/problemset/problem/41/E
+  cf_rating: 1900
+  practises: [math/combinatorics/extremal-graph-theory/mantel-theorem]
 - id: res-codeforces-ciel-and-duel
   kind: problem
   title: Ciel and Duel
@@ -504,6 +519,13 @@ nodes:
   cf_rating: 1900
   lists: [usaco-guide]
   practises: [cs/graph-algorithms/minimum-spanning-trees]
+- id: res-codeforces-bad-luck-island
+  kind: problem
+  title: Bad Luck Island
+  at: {web: '540D'}
+  url: https://codeforces.com/problemset/problem/540/D
+  cf_rating: 1900
+  practises: [math/probability/foundations/conditional-probability]
 - id: res-codeforces-mike-and-feet
   kind: problem
   title: Mike and Feet
@@ -624,6 +646,13 @@ nodes:
   cf_rating: 2000
   lists: [usaco-guide]
   practises: [cs/data-structures/hashing]
+- id: res-codeforces-the-football-season
+  kind: problem
+  title: The Football Season
+  at: {web: '1244C'}
+  url: https://codeforces.com/problemset/problem/1244/C
+  cf_rating: 2000
+  practises: [math/discrete/number-theory/extended-euclidean-algorithm]
 - id: res-codeforces-directing-edges
   kind: problem
   title: Directing Edges
@@ -776,6 +805,20 @@ nodes:
   cf_rating: 2100
   lists: [usaco-guide]
   practises: [cs/sorting/binary-search]
+- id: res-codeforces-bath-queue
+  kind: problem
+  title: Bath Queue
+  at: {web: '28C'}
+  url: https://codeforces.com/problemset/problem/28/C
+  cf_rating: 2200
+  practises: [math/probability/distributions/multinomial-distribution, math/probability/random-variables/expectation-and-variance]
+- id: res-codeforces-game-on-tree
+  kind: problem
+  title: Game on Tree
+  at: {web: '280C'}
+  url: https://codeforces.com/problemset/problem/280/C
+  cf_rating: 2200
+  practises: [math/probability/random-variables/indicator-variables, math/probability/random-variables/expectation-and-variance]
 - id: res-codeforces-berland-federalization
   kind: problem
   title: Berland Federalization
@@ -832,6 +875,13 @@ nodes:
   cf_rating: 2300
   lists: [usaco-guide]
   practises: [math/combinatorics/foundations/combinations]
+- id: res-codeforces-broken-robot
+  kind: problem
+  title: Broken robot
+  at: {web: '24D'}
+  url: https://codeforces.com/problemset/problem/24/D
+  cf_rating: 2400
+  practises: [math/probability/markov-chains/hitting-times, math/probability/markov-chains/finite-markov-chains]
 - id: res-codeforces-simple-skewness
   kind: problem
   title: Simple Skewness
@@ -864,6 +914,20 @@ nodes:
   cf_rating: 2400
   lists: [usaco-guide]
   practises: [cs/strings/rabin-karp]
+- id: res-codeforces-clues
+  kind: problem
+  title: Clues
+  at: {web: '156D'}
+  url: https://codeforces.com/problemset/problem/156/D
+  cf_rating: 2500
+  practises: [math/combinatorics/trees-and-determinants/cayley-formula, math/combinatorics/trees-and-determinants/spanning-tree-counts]
+- id: res-codeforces-turtles
+  kind: problem
+  title: Turtles
+  at: {web: '348D'}
+  url: https://codeforces.com/problemset/problem/348/D
+  cf_rating: 2500
+  practises: [math/combinatorics/lattice-paths-and-tilings/lindstrom-gessel-viennot]
 - id: res-codeforces-make-it-one
   kind: problem
   title: Make It One
@@ -888,6 +952,20 @@ nodes:
   cf_rating: 2500
   lists: [usaco-guide]
   practises: [cs/algorithm-design/tree-dp]
+- id: res-codeforces-the-sum-of-the-k-th-powers
+  kind: problem
+  title: The Sum of the k-th Powers
+  at: {web: '622F'}
+  url: https://codeforces.com/problemset/problem/622/F
+  cf_rating: 2600
+  practises: [math/discrete/polynomials/interpolation]
+- id: res-codeforces-stranger-trees
+  kind: problem
+  title: Stranger Trees
+  at: {web: '917D'}
+  url: https://codeforces.com/problemset/problem/917/D
+  cf_rating: 2600
+  practises: [math/combinatorics/trees-and-determinants/matrix-tree-theorem, math/combinatorics/trees-and-determinants/cayley-formula]
 - id: res-codeforces-star-trek
   kind: problem
   title: Star Trek
@@ -904,6 +982,13 @@ nodes:
   cf_rating: 2600
   lists: [usaco-guide]
   practises: [cs/data-structures/binary-heaps]
+- id: res-codeforces-museum
+  kind: problem
+  title: Museum
+  at: {web: '113D'}
+  url: https://codeforces.com/problemset/problem/113/D
+  cf_rating: 2700
+  practises: [math/probability/markov-chains/finite-markov-chains, math/probability/markov-chains/hitting-times]
 - id: res-codeforces-tournament
   kind: problem
   title: Tournament
@@ -928,6 +1013,13 @@ nodes:
   cf_rating: 2800
   lists: [usaco-guide]
   practises: [cs/algorithm-design/tree-dp]
+- id: res-codeforces-the-child-and-binary-tree
+  kind: problem
+  title: The Child and Binary Tree
+  at: {web: '438E'}
+  url: https://codeforces.com/problemset/problem/438/E
+  cf_rating: 3100
+  practises: [math/combinatorics/foundations/generating-functions]
 - id: res-codeforces-professional-layer
   kind: problem
   title: Professional layer

@@ -190,7 +190,8 @@ def parse(path: Path) -> Resource:
                         problems.append(f"{nid}: an unrated resource has no difficulty or rating")
                     if parent not in nodes or nodes[parent].kind != "section":
                         problems.append(f"{nid}: a problem of an unrated resource sits under a section node")
-                elif "difficulty" not in item and "rating" not in item and "cf_rating" not in item:
+                elif ("difficulty" not in item and "rating" not in item and "cf_rating" not in item
+                      and not d.get("rating_from")):      # a rating_from judge may leave a problem unrated (POJ, 2026-11-30)
                     problems.append(f"{nid}: a problem node needs a difficulty or a rating")
                 if "cf_rating" in item:        # Codeforces' official problem rating (owner decision, 2026-11-30)
                     c = item["cf_rating"]

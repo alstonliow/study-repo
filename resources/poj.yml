@@ -7,6 +7,7 @@
 # (first = the note it is listed under). Problems whose intended solution has no note yet
 # (segment trees, sieves, bridges, ad-hoc and big-number problems) are left out.
 # POJ serves only http. Node ids are the problem's title slug, never its number, and are never renamed.
+# Extended 2026-11-30 (owner decision): problems that practise math or advanced-algorithm notes (number theory, Möbius inversion, Dilworth, partitions, source coding, minimum cut, stable matching, point location) are included with no `rating` and no `lists` entry, since they are not in the CS 97SI lists; the first note of `practises` is the one the problem mainly exercises. Existing problems also got secondary links to such notes. POJ titles in Chinese get a pinyin node id.
 id: res-poj
 kind: problem-set
 title: POJ
@@ -69,7 +70,7 @@ nodes:
   url: http://poj.org/problem?id=1195
   rating: 8
   lists: [cs97si, cs97si-challenge]
-  practises: [cs/range-queries/fenwick-trees]
+  practises: [cs/range-queries/fenwick-trees, cs/range-queries/range-trees]
 - id: res-poj-nearest-common-ancestors
   kind: problem
   title: 'Nearest Common Ancestors'
@@ -173,7 +174,7 @@ nodes:
   url: http://poj.org/problem?id=2663
   rating: 1
   lists: [cs97si]
-  practises: [cs/algorithm-design/tri-tiling]
+  practises: [cs/algorithm-design/tri-tiling, math/combinatorics/lattice-paths-and-tilings/domino-tilings]
 - id: res-poj-number-game
   kind: problem
   title: 'Number Game'
@@ -301,7 +302,7 @@ nodes:
   url: http://poj.org/problem?id=1125
   rating: 1
   lists: [cs97si]
-  practises: [cs/algorithm-design/floyd-warshall]
+  practises: [cs/algorithm-design/floyd-warshall, cs/graph-algorithms/all-pairs-shortest-paths]
 - id: res-poj-the-doors
   kind: problem
   title: 'The Doors'
@@ -397,7 +398,7 @@ nodes:
   url: http://poj.org/problem?id=2195
   rating: 6
   lists: [cs97si]
-  practises: [cs/graph-optimization/min-cost-flow]
+  practises: [cs/graph-optimization/min-cost-flow, cs/graph-optimization/min-cost-circulation]
 - id: res-poj-muddy-fields
   kind: problem
   title: 'Muddy Fields'
@@ -517,7 +518,7 @@ nodes:
   url: http://poj.org/problem?id=2318
   rating: 3
   lists: [cs97si]
-  practises: [cs/computational-geometry/vector-geometry]
+  practises: [cs/computational-geometry/vector-geometry, cs/computational-geometry/planar-point-location]
 - id: res-poj-hotter-colder
   kind: problem
   title: 'Hotter Colder'
@@ -614,3 +615,75 @@ nodes:
   rating: 7
   lists: [cs97si]
   practises: [cs/data-structures/hashing]
+- id: res-poj-qing-wa-de-yue-hui
+  kind: problem
+  title: '青蛙的约会'
+  at: {web: '1061'}
+  url: http://poj.org/problem?id=1061
+  practises: [math/discrete/number-theory/extended-euclidean-algorithm]
+- id: res-poj-strange-way-to-express-integers
+  kind: problem
+  title: 'Strange Way to Express Integers'
+  at: {web: '2891'}
+  url: http://poj.org/problem?id=2891
+  practises: [math/discrete/number-theory/chinese-remainder-theorem, math/discrete/number-theory/extended-euclidean-algorithm]
+- id: res-poj-biorhythms
+  kind: problem
+  title: 'Biorhythms'
+  at: {web: '1006'}
+  url: http://poj.org/problem?id=1006
+  practises: [math/discrete/number-theory/chinese-remainder-theorem]
+- id: res-poj-sky-code
+  kind: problem
+  title: 'Sky Code'
+  at: {web: '3904'}
+  url: http://poj.org/problem?id=3904
+  practises: [math/combinatorics/mobius-inversion/mobius-inversion-formula, math/combinatorics/foundations/inclusion-exclusion]
+- id: res-poj-wooden-sticks
+  kind: problem
+  title: 'Wooden Sticks'
+  at: {web: '1065'}
+  url: http://poj.org/problem?id=1065
+  practises: [math/combinatorics/posets-and-lattices/dilworth-and-greene, cs/algorithm-design/lis]
+- id: res-poj-mondriaans-dream
+  kind: problem
+  title: "Mondriaan's Dream"
+  at: {web: '2411'}
+  url: http://poj.org/problem?id=2411
+  practises: [math/combinatorics/lattice-paths-and-tilings/domino-tilings, cs/algorithm-design/bitmask-dp]
+- id: res-poj-fang-ping-guo
+  kind: problem
+  title: '放苹果'
+  at: {web: '1664'}
+  url: http://poj.org/problem?id=1664
+  practises: [math/combinatorics/partitions/integer-partitions]
+- id: res-poj-fence-repair
+  kind: problem
+  title: 'Fence Repair'
+  at: {web: '3253'}
+  url: http://poj.org/problem?id=3253
+  practises: [math/probability/information-theory/source-coding, cs/data-structures/binary-heaps]
+- id: res-poj-minimum-cut
+  kind: problem
+  title: 'Minimum Cut'
+  at: {web: '2914'}
+  url: http://poj.org/problem?id=2914
+  practises: [cs/graph-optimization/global-minimum-cut]
+- id: res-poj-sightseeing-cows
+  kind: problem
+  title: 'Sightseeing Cows'
+  at: {web: '3621'}
+  url: http://poj.org/problem?id=3621
+  practises: [cs/graph-optimization/min-mean-cycle-cancelling]
+- id: res-poj-the-stable-marriage-problem
+  kind: problem
+  title: 'The Stable Marriage Problem'
+  at: {web: '3487'}
+  url: http://poj.org/problem?id=3487
+  practises: [cs/graph-optimization/stable-matching]
+- id: res-poj-toy-storage
+  kind: problem
+  title: 'Toy Storage'
+  at: {web: '2398'}
+  url: http://poj.org/problem?id=2398
+  practises: [cs/computational-geometry/planar-point-location]
