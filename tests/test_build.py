@@ -667,21 +667,52 @@ class TestSelection(Repo):
         self.assertNotIn("Use @thm-widget", md)              # proofs left out
         self.assertNotIn("Beyond the course", md)            # remarks left out
 
+    @staticmethod
+    def heads(md: str) -> int:
+        return md.count("\\exnum{") + md.count("\\exercisehead{")
+
     def test_exercise_numbers_start_at_one(self):
         md = self.assemble("--only", "exercises", "--solutions", "none")
-        self.assertIn("\\exercisehead{1}{", md)             # plain "1.", no "Exercise"
-        self.assertIn("\\exercisehead{2}{", md)
-        self.assertIn("\\exercisehead{1.1}{", md)
+        # plain "1." starting the statement, source flush right on its last line
+        self.assertIn("`\\exnum{1}`{=latex}Show that a widget is a widget.`\\exsource{DEMO 1.1 Q1 · medium}`{=latex}", md)
+        self.assertIn("\\exnum{2}", md)
+        self.assertIn("\\exnum{1.1}", md)
+        self.assertIn("\\exsourceline{DEMO 1.10 Basics exercises}", md)   # after a code block: own line
+
+    def test_exercise_starting_with_a_list(self):
+        self.edit("notes/t/alpha/first/exercise.md", "Show that a widget is a widget.",
+                  "(a) Show that a widget is a widget.\n\n(b) And a gadget.")
+        md = self.assemble("--only", "exercises", "--solutions", "none")
+        self.assertIn("\\exercisehead{1}{DEMO 1.1 Q1 · medium}", md)   # heading line, then the list
 
     def test_solved_filter(self):
-        every = self.assemble("--only", "exercises", "--solutions", "none").count("\\exercisehead{")
+        every = self.heads(self.assemble("--only", "exercises", "--solutions", "none"))
         solved = self.assemble("--only", "exercises", "--solved", "yes", "--solutions", "end")
         unsolved = self.assemble("--only", "exercises", "--solved", "no", "--solutions", "end")
         self.assertNotIn("# Solutions", unsolved)
         self.assertIn("\\begin{probbox}", solved)
         # a solved exercise is printed twice (in the text and with its solution)
-        self.assertGreater(unsolved.count("\\exercisehead{"), 0)
-        self.assertEqual(solved.count("\\exercisehead{") // 2 + unsolved.count("\\exercisehead{"), every)
+        self.assertGreater(self.heads(unsolved), 0)
+        self.assertEqual(self.heads(solved) // 2 + self.heads(unsolved), every)
+
+    def test_numbering_new_for_a_selection(self):
+        md = self.assemble("--notes", "t/alpha/second")                # auto: a choice of notes
+        self.assertIn("# 1 Alpha", md)
+        self.assertIn("## 1.1 Second note", md)
+        self.assertIn("**Theorem 1.1.1** (Gadget theorem)", md)        # renumbered in print order
+        self.assertIn("Use Theorem *Widget theorem*.", md)            # not printed: words, no number
+        orig = self.assemble("--notes", "t/alpha/second", "--numbering", "original")
+        self.assertIn("## 1.2 Second note", orig)
+        self.assertIn("**Theorem 1.2.1** (Gadget theorem)", orig)
+        self.assertIn("Use Theorem 1.1.1.", orig)
+
+    def test_numbering_original_for_the_whole(self):
+        self.assertIn("## 1.2 Second note", self.assemble())
+        self.assertIn("## 1.2 Second note", self.assemble("--numbering", "auto", "--scope", "book"))
+
+    def test_default_title(self):
+        self.assertTrue(self.assemble("--branches", "alpha").startswith("% Alpha\n"))
+        self.assertTrue(self.assemble("--branches", "alpha,beta").startswith("% Testing\n"))   # their part
 
     def test_unknown_note_is_refused(self):
         r = run("make_pdf.py", self.root, "--markdown-only", "--notes", "t/nope")

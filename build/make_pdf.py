@@ -19,13 +19,23 @@ Options
                               def,result,proof,example,remark,figure,exercise,synthesis
                               (default: all of them)
   --toc yes | no              table of contents                      (default: yes)
+  --numbering auto | original | new
+                              original: the website's numbers; new: chapters 1, 2, ...
+                              in print order, references to content not printed
+                              without numbers; auto: original for the whole
+                              collection or a course, new for chosen branches or
+                              notes                                  (default: auto)
   --only all | summaries | exercises                         (default: all)
   --level easy,medium,hard,unrated   which exercises to print (default: all)
   --solved all | yes | no     exercises with a solution (yes), without (no) (default: all)
   --paper a4 | letter                                        (default: a4)
   --layout book | document    book: chapters start on a new page, two-sided, title
                               page; document: article style, compact (default: book)
-  --margin <cm>               page margins in centimetres            (default: 2.2)
+  --margin <cm>               side margins in centimetres            (default: 3)
+  --font cm | pagella | stix  cm: New Computer Modern; pagella: Palatino-like;
+                              stix: Times-like; text and maths match  (default: cm)
+  --openright yes | no        book layout: chapters start on a right-hand page,
+                              leaving blank pages                     (default: no)
   --style color | plain       color: the website's look (coloured left rule and tint
                               for definitions, results and examples; grey exercises);
                               plain: black and white                  (default: color)
@@ -48,6 +58,7 @@ from __future__ import annotations
 
 import argparse
 import re
+from datetime import date
 import shutil
 import subprocess
 import sys
@@ -56,6 +67,7 @@ from pathlib import Path
 import yaml
 
 import kinds
+import transforms
 from model import ROOT, load
 
 OUT = ROOT / "out" / "pdf"
@@ -65,25 +77,107 @@ HEADER = FIGURES + r"""
 \usepackage{algorithmic}
 \providecommand{\INPUT}{\item[\textbf{Input:}]}
 \providecommand{\OUTPUT}{\item[\textbf{Output:}]}
-% exercises in the text: "n." in bold (accent colour in the colour style), source
-% and level small and italic on the right; space between exercises, no boxes
-\providecommand{\exercisecolor}{black}
-\newcommand{\exercisehead}[2]{\par\bigskip\noindent
-  {\bfseries\color{\exercisecolor}#1.}\hfill{\small\itshape #2}\par\nopagebreak\smallskip}
-% solutions sections: the statement again, in a grey box as on the website
+\usepackage{needspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{titling}
 \usepackage[most]{tcolorbox}
+% ---- exercises: "n." in bold (accent colour in the colour style) starting the
+% statement; source and level small and italic, flush right on its last line.
+% \exercisehead is the fallback when a statement starts with a list or display.
+\providecommand{\exercisecolor}{black}
+\makeatletter
+\newcommand{\exbreak}{\par\if@nobreak\else\addvspace{\medskipamount}\needspace{3\baselineskip}\fi}
+\makeatother
+\newcommand{\exnum}[1]{{\bfseries\color{\exercisecolor}#1.}\enspace}
+\newcommand{\exsource}[1]{{\unskip\nobreak\hfil\penalty50\hskip1.5em\hbox{}\nobreak\hfill\hbox{\small\itshape #1}}}
+\newcommand{\exsourceline}[1]{\par\nopagebreak{\raggedleft\small\itshape #1\par}}
+\newcommand{\exercisehead}[2]{\exbreak\noindent{\bfseries\color{\exercisecolor}#1.}\hfill{\small\itshape #2}\par\nopagebreak}
+% solutions sections: the statement again, in a grey box as on the website
 \definecolor{probbg}{HTML}{F1EFEA}
 \newtcolorbox{probbox}{enhanced, breakable, frame hidden, sharp corners, boxrule=0pt,
-  colback=probbg, left=8pt, right=8pt, top=5pt, bottom=5pt, before skip=4pt, after skip=8pt}
+  colback=probbg, left=11pt, right=11pt, top=8pt, bottom=8pt, before skip=12pt, after skip=8pt,
+  fontupper=\linespread{1.18}\selectfont, before={\par\needspace{5\baselineskip}}}
+% ---- spacing: a little more leading; list items not packed together
+\linespread{1.08}
+\AtBeginDocument{\renewcommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}}
 % numbered titles are written by numbering.py; thmheadc colours them
 \colorlet{thmheadc}{black}
+% ---- headings: chapter (book) or top level (document) large with a thin rule
+\colorlet{rulec}{black!25}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{2.5ex plus 1ex minus .2ex}{0.8ex plus .2ex}
+\makeatletter
+\@ifundefined{chapter}{%
+  \titleformat{\section}{\normalfont\LARGE\bfseries}{}{0pt}{}[\vspace{3pt}{\color{rulec}\titlerule[0.6pt]}]
+  \titlespacing*{\section}{0pt}{5ex plus 1ex minus .2ex}{2.5ex plus .3ex}
+  \titleformat{\subsection}{\normalfont\Large\bfseries}{}{0pt}{}
+  \titlespacing*{\subsection}{0pt}{3.5ex plus 1ex minus .2ex}{1.2ex plus .2ex}
+  \renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+  \renewcommand{\subsectionmark}[1]{\markright{#1}}
+  \newcommand{\studytitleskip}{0pt}
+  \newcommand{\studytitlefont}{\fontsize{22}{27}\selectfont\bfseries}
+}{%
+  \titleformat{\chapter}[block]{\normalfont\fontsize{26}{31}\selectfont\bfseries}{}{0pt}{}[\vspace{6pt}{\color{rulec}\titlerule[0.8pt]}]
+  \titlespacing*{\chapter}{0pt}{0pt}{32pt}
+  \titleformat{\section}{\normalfont\Large\bfseries}{}{0pt}{}
+  \titlespacing*{\section}{0pt}{4.5ex plus 1ex minus .2ex}{1.8ex plus .2ex}
+  \titleformat{\subsection}{\normalfont\large\bfseries}{}{0pt}{}
+  \titlespacing*{\subsection}{0pt}{3ex plus 1ex minus .2ex}{1ex plus .2ex}
+  \renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+  \renewcommand{\sectionmark}[1]{\markright{#1}}
+  \newcommand{\studytitleskip}{0.25\textheight}
+  \newcommand{\studytitlefont}{\fontsize{30}{36}\selectfont\bfseries}
+}
+\makeatother
+% ---- no blank pages unless the class asks for openright (also after the contents)
+\makeatletter
+\@ifundefined{if@openright}{}{\if@openright\else\let\cleardoublepage\clearpage\fi}
+\makeatother
+% ---- running heads: chapter on the left, topic on the right; page number below
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[LE,L]{\small\itshape\nouppercase{\leftmark}}
+\fancyhead[RO,R]{\small\itshape\nouppercase{\rightmark}}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}}
+% ---- title: title, a rule, what the document holds, the date
+\providecommand{\studysubtitle}{}
+\pretitle{\begin{center}\vspace*{\studytitleskip}\studytitlefont}
+\posttitle{\par\end{center}\vspace{4pt}{\centering\color{rulec}\rule{0.3\textwidth}{0.8pt}\par}
+  \vspace{8pt}{\centering\large\studysubtitle\par}}
+\preauthor{}\postauthor{}
+\predate{\vspace{6pt}\begin{center}\normalsize\itshape}\postdate{\end{center}}
 """
+# --font: text and maths fonts with Greek letters (σ, π in titles and text)
+FONTS = {
+    "cm": r"""\setmainfont{NewCM10}[Extension=.otf, UprightFont=*-Book, ItalicFont=*-BookItalic,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldItalic]
+\setmathfont{NewCMMath-Book.otf}
+""",
+    "pagella": r"""\setmainfont{texgyrepagella}[Extension=.otf, UprightFont=*-regular, ItalicFont=*-italic,
+  BoldFont=*-bold, BoldItalicFont=*-bolditalic]
+\setmathfont{texgyrepagella-math.otf}
+""",
+    "stix": r"""\setmainfont{STIXTwoText}[Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldItalic]
+\setmathfont{STIXTwoMath-Regular.otf}
+""",
+}
+FONT_COMMON = r"""\setsansfont{NewCMSans10}[Extension=.otf, UprightFont=*-Book, ItalicFont=*-BookOblique,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldOblique]
+\setmonofont{NewCMMono10}[Extension=.otf, UprightFont=*-Book, ItalicFont=*-BookItalic,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldOblique]
+"""
+MARGIN = 3.0
 # --style color: the website's look. Colours are the ones in figures.tex
 # (defc blue, thmc terracotta, exc green), so web, figures and PDF match.
 COLOR_HEADER = r"""
 \newtcolorbox{stbox}[1]{enhanced, breakable, frame hidden, sharp corners, boxrule=0pt,
-  colback=#1!5!white, borderline west={2pt}{0pt}{#1}, left=8pt, right=6pt, top=3pt, bottom=3pt,
-  before skip=8pt, after skip=8pt, before upper={\colorlet{thmheadc}{#1}}}
+  colback=#1!5!white, borderline west={2pt}{0pt}{#1}, left=12pt, right=11pt, top=8pt, bottom=8pt,
+  before skip=12pt, after skip=12pt, fontupper=\linespread{1.18}\selectfont,
+  before upper={\colorlet{thmheadc}{#1}}}
 \renewcommand{\exercisecolor}{thmc}
 """
 LEVELS = ("easy", "medium", "hard", "unrated")
@@ -102,7 +196,9 @@ class Options(argparse.Namespace):
     paper = "a4"
     style = "color"
     layout = "book"
-    margin = 2.2
+    margin = MARGIN
+    font = "cm"
+    openright = "no"
     name: str | None = None
     title: str | None = None
     solved = "all"
@@ -114,6 +210,7 @@ class Options(argparse.Namespace):
     notes = ""
     include = ",".join(("def", "result", "proof", "example", "remark", "figure", "exercise", "synthesis"))
     toc = "yes"
+    numbering = "auto"
 
 
 def parse(argv: list[str]) -> Options:
@@ -127,7 +224,9 @@ def parse(argv: list[str]) -> Options:
     ap.add_argument("--paper", choices=["a4", "letter"], default="a4")
     ap.add_argument("--style", choices=["color", "plain"], default="color")
     ap.add_argument("--layout", choices=["book", "document"], default="book")
-    ap.add_argument("--margin", type=float, default=2.2)
+    ap.add_argument("--margin", type=float, default=MARGIN)
+    ap.add_argument("--font", choices=sorted(FONTS), default="cm")
+    ap.add_argument("--openright", choices=["yes", "no"], default="no")
     ap.add_argument("--name")
     ap.add_argument("--title")
     ap.add_argument("--solved", choices=["all", "yes", "no"], default="all")
@@ -139,6 +238,7 @@ def parse(argv: list[str]) -> Options:
     ap.add_argument("--notes", default="")
     ap.add_argument("--include", default=Options.include)
     ap.add_argument("--toc", choices=["yes", "no"], default="yes")
+    ap.add_argument("--numbering", choices=["auto", "original", "new"], default="auto")
     return ap.parse_args(argv, namespace=Options())
 
 
@@ -167,12 +267,14 @@ def default_name(o: Options) -> str:
         parts.append(o.style)
     if o.layout != "book":
         parts.append(o.layout)
-    if o.margin != 2.2:
+    if o.margin != MARGIN:
         parts.append(f"margin{o.margin:g}")
+    if o.font != "cm":
+        parts.append(o.font)
     return "-".join(parts)
 
 
-def render(md: str, title: str, name: str, o: Options) -> Path:
+def render(md: str, title: str, name: str, o: Options, subtitle: str = "") -> Path:
     if o.markdown_only:
         dest = OUT / f"{name}.qmd"
         dest.write_text(f"% {title}\n\n" + md, encoding="utf-8")
@@ -181,22 +283,26 @@ def render(md: str, title: str, name: str, o: Options) -> Path:
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
-    header = HEADER + (COLOR_HEADER if o.style == "color" else "")
+    header = HEADER + FONTS[o.font] + FONT_COMMON + (COLOR_HEADER if o.style == "color" else "")
+    per_doc = {"text": "\\renewcommand{\\studysubtitle}{" + transforms.tex_escape(subtitle) + "}"}
     if o.tex:                                    # a self-contained folder: main .tex + study.sty + latexmkrc
         (work / "study.sty").write_text(
             "\\NeedsTeXFormat{LaTeX2e}\n\\ProvidesPackage{study}[Study notes preamble]\n"
-            + re.sub(r"\\usepackage(?=[\[{])", r"\\RequirePackage", header) + "\n\\endinput\n", encoding="utf-8")
+            + re.sub(r"\\usepackage(?=[\[{])", r"\\RequirePackage",
+                     re.sub(r"(?m)^\\make(atletter|atother)\n", "", header))   # @ is a letter in a .sty
+            + "\n\\endinput\n", encoding="utf-8")
         (work / "latexmkrc").write_text("$pdf_mode = 5;   # xelatex\n", encoding="utf-8")
     else:
         (work / "header.tex").write_text(header, encoding="utf-8")
-    front = {"title": title, "format": {("latex" if o.tex else "pdf"): {
+    front = {"title": title, "date": date.today().isoformat(), "date-format": "D MMMM YYYY", "format": {("latex" if o.tex else "pdf"): {
         "documentclass": "book" if o.layout == "book" else "article",
+        "classoption": ["openright" if o.openright == "yes" else "openany"] if o.layout == "book" else [],
         "geometry": (["inner=" + str(o.margin + 0.4) + "cm", "outer=" + str(o.margin) + "cm"]
                      if o.layout == "book" else ["left=" + str(o.margin) + "cm", "right=" + str(o.margin) + "cm"])
-                    + ["top=" + str(o.margin + 0.3) + "cm", "bottom=" + str(o.margin + 0.5) + "cm"],
+                    + [f"top={o.margin - 0.2:g}cm", f"bottom={o.margin + 0.2:g}cm"],
         "papersize": o.paper, "toc": o.toc == "yes", "toc-depth": 2,
         "number-sections": False, "toc-title": "Contents", "pdf-engine": "xelatex",
-        "include-in-header": {"text": "\\usepackage{study}"} if o.tex else "header.tex",
+        "include-in-header": [{"text": "\\usepackage{study}"} if o.tex else "header.tex", per_doc],
         "fontsize": "11pt", "linkcolor": "black", "urlcolor": "black", "colorlinks": True,
         "keep-tex": bool(o.keep)}},
         "crossref": {"chapters": False}}
@@ -232,11 +338,11 @@ def build(o: Options) -> list[Path]:
     book = Book(repo, o)
     name = o.name or default_name(o)
     title = o.title or book.default_title()
-    kind = {"all": "", "summaries": "Summaries", "exercises": "Exercises"}[o.only]
-    out = [render(book.markdown(), title + (f" — {kind}" if kind and not o.title else ""), name, o)]
+    md = book.markdown()
+    out = [render(md, title, name, o, book.subtitle())]
     if o.solutions == "separate" and book.sol_groups:
-        sol_title = title + (f" — {kind}, solutions" if kind and not o.title else " — Solutions")
-        out.append(render(book.finish(book.solutions_markdown(separate=True)), sol_title, name + "-solutions", o))
+        out.append(render(book.finish(book.solutions_markdown(separate=True)), title + " — Solutions",
+                          name + "-solutions", o, book.subtitle(solutions_file=True)))
     return out
 
 

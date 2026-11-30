@@ -69,6 +69,14 @@ def topic(repo) -> Outline:
     return Outline("topic", chapters)
 
 
+def selection(chapters) -> Outline:
+    """A printed selection numbered afresh (PDF --numbering new, SPEC §15):
+    chapters 1, 2, ... in print order, from [(title, notes, review folders)].
+    No books, so no cross-book labels."""
+    return Outline("selection", [Chapter(f"selection:{k}", str(k), title, "", list(notes), list(reviews))
+                                 for k, (title, notes, reviews) in enumerate(chapters, 1)])
+
+
 def course(repo, c, only_in_scope: bool = False) -> Outline:
     """Course order. A branch's synthesis problems close the last course chapter
     that uses the branch."""

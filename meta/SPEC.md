@@ -671,17 +671,29 @@ page prints what is shown.
 Options: scope (book, branch, course), solutions (inline, end, separate,
 none), extra content (include, omit; needs a course), content (all, summaries,
 exercises), exercise levels, exercises with or without a solution, paper
-(A4, Letter), layout (book, document), margins, style (color = the website's
-look; plain = black and white), title and file name.
+(A4, Letter), layout (book, document), margins (default 3 cm), font
+(New Computer Modern, Pagella, STIX Two; all with Greek letters), chapters on
+right-hand pages or not (default not), style (color = the website's look;
+plain = black and white), numbering, title and file name.
 Selection: branches, course chapters, single knowledge points, and block types
 (definitions, results, proofs, examples, remarks, figures, exercises, synthesis
 problems); table of contents on or off. Exercises are numbered 1, 2, 3, ... per
 knowledge point, everywhere, with their source beside the number; in the text
-they have no box. Solutions printed at the end or in a separate file are grouped
+they have no box: the number starts the statement and the source and level
+stand small and flush right on its last line. Solutions printed at the end or in a separate file are grouped
 by chapter and knowledge point, each with its statement again in a grey box as
 on the website (owner decision, 2026-11-30). Topics and chapters left empty by
 the choices are not printed. The title defaults to the course, the one branch
-printed, or "Study Notes".
+printed, the part (or up to three parts) the branches belong to, or "Study
+Notes"; the title page adds what the document holds (content, chapters,
+topics) and the date.
+Numbering (owner decision, 2026-11-30): `original` keeps the website's numbers;
+`new` numbers the printed chapters 1, 2, 3, ... in print order (from an outline
+of the selection, through `build/numbering.py`), with no gaps for skipped
+topics, and prints references to content outside the document as words
+without a number ("Theorem *Name*"); `auto`, the default, is `original` for the
+whole collection or a course (all or some of its chapters) and `new` for a
+choice of branches, one branch, or single knowledge points.
 `--tex` writes the LaTeX source instead of compiling it: a self-contained folder `out/pdf/<name>-tex/` with `<name>.tex`, the preamble as `study.sty`, and a `latexmkrc` for XeLaTeX, so `latexmk` in that folder builds the PDF.
 No PDFs are built automatically or published (owner decision, 2026-11-30).
 

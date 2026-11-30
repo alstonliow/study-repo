@@ -84,10 +84,14 @@
   const DEFAULT = { mode: "branch", course: "", branches: [], chapters: [], notes: {}, types: TYPES.map(t => t[0]),
     only: "all", solutions: "end", solved: "all", levels: ["easy", "medium", "hard", "unrated"],
     states: ["new", "learned", "reviewing", "mastered"], courseOnly: false, style: "color", paper: "a4", toc: true,
-    newpage: true, layout: "book", margin: 2.2, title: "", name: "" };
+    newpage: true, layout: "book", margin: 3, font: "cm", numbering: "auto", openright: false, title: "", name: "" };
 
   function load() {
-    try { return Object.assign({}, DEFAULT, JSON.parse(localStorage.getItem(KEY) || "{}")); }
+    try {
+      const s = Object.assign({}, DEFAULT, JSON.parse(localStorage.getItem(KEY) || "{}"));
+      if (s.margin === 2.2) s.margin = 3;            // the old default
+      return s;
+    }
     catch (e) { return Object.assign({}, DEFAULT); }
   }
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode */ } }
@@ -318,7 +322,16 @@
       r4.append(check("ex-layout", v, s.layout === v, t, () => { s.layout = v; change(); }, "radio")));
     const margin = el("input", { type: "number", min: "1", max: "5", step: "0.1", value: String(s.margin), class: "ex-num" });
     margin.addEventListener("input", () => { const v = parseFloat(margin.value); if (v >= 1 && v <= 5) { s.margin = v; change(); } });
-    const r5 = el("div", { class: "ex-row" }, el("b", {}, "Margins"), margin, el("span", { class: "ex-note" }, " cm"));
+    const r5 = el("div", { class: "ex-row" }, el("b", {}, "Margins"), margin, el("span", { class: "ex-note" }, " cm"),
+      check("ex-openright", "1", s.openright, "Book: chapters on right-hand pages (blank pages)",
+        ev => { s.openright = ev.target.checked; change(); }));
+    const r6 = el("div", { class: "ex-row" }, el("b", {}, "Font"));
+    [["cm", "Computer Modern"], ["pagella", "Palatino (Pagella)"], ["stix", "Times (STIX Two)"]].forEach(([v, t]) =>
+      r6.append(check("ex-font", v, s.font === v, t, () => { s.font = v; change(); }, "radio")));
+    const r7 = el("div", { class: "ex-row" }, el("b", {}, "Numbering"));
+    [["auto", "Auto (whole course or collection: as on the website; your own pick: 1, 2, 3, …)"],
+     ["original", "As on the website"], ["new", "Renumber 1, 2, 3, …"]].forEach(([v, t]) =>
+      r7.append(check("ex-numbering", v, s.numbering === v, t, () => { s.numbering = v; change(); }, "radio")));
     const copied = el("span", { class: "ex-status" });
     function command(label, note) {
       const area = el("textarea", { rows: 3, readOnly: true, spellcheck: false });
@@ -331,7 +344,7 @@
         area, el("div", { class: "ex-actions" }, btn));
       return area;
     }
-    tex.append(r4, r5, el("div", { class: "ex-note ex-cmd" }, "Copy a command and run it in a terminal at the repository root."));
+    tex.append(r4, r5, r6, r7, el("div", { class: "ex-note ex-cmd" }, "Copy a command and run it in a terminal at the repository root."));
     const args = command("PDF", "writes out/pdf/<name>.pdf");
     const texArgs = command("TeX", "writes out/pdf/<name>-tex/: the .tex, study.sty and latexmkrc (run latexmk there)");
     tex.append(copied);
@@ -369,7 +382,10 @@
       }
       if (s.solved !== "all") a.push(`--solved ${s.solved}`);
       a.push(`--style ${s.style}`, `--paper ${s.paper}`, `--layout ${s.layout}`, `--toc ${s.toc ? "yes" : "no"}`);
-      if (s.margin !== 2.2) a.push(`--margin ${s.margin}`);
+      if (s.margin !== 3) a.push(`--margin ${s.margin}`);
+      if (s.font !== "cm") a.push(`--font ${s.font}`);
+      if (s.numbering !== "auto") a.push(`--numbering ${s.numbering}`);
+      if (s.openright && s.layout === "book") a.push("--openright yes");
       if (s.title) a.push(`--title '${s.title.replace(/'/g, "'\\''")}'`);
       if (s.name) a.push(`--name ${s.name}`);
       ftitle.placeholder = docTitle(data, s, course) + " (default)";
@@ -412,10 +428,15 @@
   // the document's title: the one typed, else the course, the one branch, or "Study Notes"
   function docTitle(data, s, course) {
     if (s.title) return s.title;
-    let base = "Study Notes";
-    if (s.mode === "course" && course) base = course.code;
-    else if (s.branches.length === 1) base = (data.branchTitles[s.branches[0]] || base).replace(/^[\d.]+\s+/, "");
-    return base + ({ summaries: " — Summaries", exercises: " — Exercises" }[s.only] || "");
+    // as make_pdf.py: the course; one branch; its part, or up to three parts joined
+    if (s.mode === "course" && course) return course.code;
+    const picked = Object.keys(s.notes).filter(k => k.startsWith("b:") && s.notes[k].length).map(k => k.slice(2));
+    const bs = (data.parts || []).flatMap(p => p.branches).filter(b => s.branches.includes(b) || picked.includes(b));
+    if (bs.length === 1) return (data.branchTitles[bs[0]] || "Study Notes").replace(/^[\d.]+\s+/, "");
+    const parts = (data.parts || []).filter(p => p.branches.some(b => bs.includes(b))).map(p => p.title);
+    if (parts.length >= 1 && parts.length <= 3)
+      return parts.length === 1 ? parts[0] : parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1];
+    return "Study Notes";
   }
 
   // ---------------------------------------------------------------- assembly

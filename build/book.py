@@ -42,7 +42,14 @@ class Book:
             raise SystemExit(f"--include: unknown {', '.join(sorted(bad))}; use {','.join(TYPES)}")
         self.outline = None
         self.chapters = self.select(self.plan())
-        self.numbering = numbering.build(repo, self.outline)    # topic or course numbers
+        self.renumber = self.numbering_mode() == "new"
+        if self.renumber:                   # chapters 1, 2, ... in print order; no gaps
+            sel = outline.selection([(label.split(" ", 1)[-1], ns, rv) for label, ns, rv in self.printable()])
+            sel.apply()
+            self.chapters = [(ch.label, ch.notes, ch.reviews) for ch in sel.chapters]
+            self.numbering = numbering.build(repo, sel, books=sel)
+        else:
+            self.numbering = numbering.build(repo, self.outline)    # topic or course numbers
         self.printed: set[str] = set()      # labels present in the document
         # solutions printed after the text or in a separate file, grouped by chapter
         # and topic: [(chapter title, [(topic title, [items])])]
@@ -89,6 +96,30 @@ class Book:
         if not chapters:
             raise SystemExit("nothing selected")
         return chapters
+
+    def numbering_mode(self) -> str:
+        """original: the website's numbers; new: 1, 2, ... in print order. auto:
+        original for the whole collection or a course (all or some chapters),
+        new for a selection of branches, a single branch or chosen notes."""
+        o = self.o
+        if o.numbering != "auto":
+            return o.numbering
+        whole = (o.scope == "book" and not o.branches) or o.scope.startswith("course:")
+        return "original" if whole and not o.notes else "new"
+
+    def printable(self):
+        """The chapters without the topics and chapters that will print nothing,
+        so a fresh numbering has no gaps (markdown() skips the same ones)."""
+        out = []
+        for label, notes, reviews in self.chapters:
+            if self.o.only == "exercises":
+                notes = [n for n in notes if self.filter.shows("exercise") and self.kept_problems(n)]
+                reviews = [rv for rv in reviews if self.filter.shows("synthesis") and self.kept_problems(rv)]
+            if notes or reviews:
+                out.append((label, notes, reviews))
+        if not out:
+            raise SystemExit("nothing to print with these options")
+        return out
 
     def keep(self, note, bid) -> bool:
         return self.filter.in_scope(note, bid)
@@ -137,12 +168,31 @@ class Book:
     no_headings = staticmethod(transforms.no_headings)
 
     def default_title(self) -> str:
-        """The course, the one branch printed, or 'Study Notes'."""
+        """The course; the one branch printed; the part, or up to three parts
+        joined, that the branches belong to; else 'Study Notes'."""
         if self.o.scope.startswith("course:") and self.course:
             return self.course.code
         if len(self.chapters) == 1:
             return re.sub(r"^[\d.]+\s+", "", self.chapters[0][0])
+        part_of = {bid: pt for pt, bs in self.repo.parts for bid, _ in bs}
+        parts: list[str] = []
+        for _, notes, _ in self.chapters:
+            pt = part_of.get(notes[0].branch) if notes else None
+            if pt and pt not in parts:
+                parts.append(pt)
+        if 1 <= len(parts) <= 3:
+            return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
         return "Study Notes"
+
+    def subtitle(self, solutions_file: bool = False) -> str:
+        """'Exercises · 4 chapters · 32 topics' for the title page."""
+        ch, tp = self.counts
+        what = "Solutions" if solutions_file else \
+            {"all": "Notes and exercises", "summaries": "Summaries", "exercises": "Exercises"}[self.o.only]
+        bits = [what, f"{ch} chapter{'s' * (ch != 1)}", f"{tp} topic{'s' * (tp != 1)}"]
+        if not solutions_file and self.sol_groups and self.o.solutions == "end":
+            bits.append("solutions at the end")
+        return " · ".join(bits)
 
     def add_solution(self, heading: str, item: str) -> None:
         if not self.sol_groups or self.sol_groups[-1][0] != self.chapter_title:
@@ -166,29 +216,34 @@ class Book:
                 out += [f"{h2} {topic}{tail}", ""] + items
         return "\n".join(out)
 
-    def problems(self, note, heading: str) -> str:
+    def kept_problems(self, note):
+        """[(problem, solution div or None, solved)] that pass the level, scope and --solved filters."""
         sols = {d.attrs.get("for"): d for d in note.solution_divs}
         out = []
-        for k, p in enumerate(note.problems, 1):
-            pid, lv = p.id, p.attrs.get("level", "")
-            if not self.keep_problem(note, pid, lv):
+        for p in note.problems:
+            if not self.keep_problem(note, p.id, p.attrs.get("level", "")):
                 continue
-            num = self.numbering.exercise(note, pid, on_page=True)  # 1, 2, 3 (or 8.1 for a review)
-            src = p.attrs.get("source", "")
-            label = self.repo.sources.label(src) if src else ""
-            sol = sols.get(pid)
+            sol = sols.get(p.id)
             solved = bool(sol is not None and sol.body.strip())
             if (self.o.solved == "yes" and not solved) or (self.o.solved == "no" and solved):
                 continue
-            # textbook layout: "n." on the left, source and level small on the right
-            side = " · ".join(x for x in (label, lv) if x)
-            head = (f"\\exercisehead{{{num}}}{{{transforms.tex_escape(side)}}}")
+            out.append((p, sol, solved))
+        return out
+
+    def problems(self, note, heading: str) -> str:
+        out = []
+        for p, sol, solved in self.kept_problems(note):
+            pid, lv = p.id, p.attrs.get("level", "")
+            num = self.numbering.exercise(note, pid, on_page=True)  # 1, 2, 3 (or 8.1 for a review)
+            src = p.attrs.get("source", "")
+            label = self.repo.sources.label(src) if src else ""
+            side = transforms.tex_escape(" · ".join(x for x in (label, lv) if x))
             body = p.body.strip()
             coding = note.coding.get(pid)
             if coding:                    # statement and starter; the tests are not printed (SPEC §6.4)
                 body = f"{coding.statement}\n\n```{coding.lang}\n{coding.starter}\n```"
-            stmt = (f"[]{{#{pid}}}\n```{{=latex}}\n{head}\n```\n\n"
-                    f"{self.no_headings(body)}\n")
+            body = self.no_headings(body)
+            stmt = "```{=latex}\n\\exbreak\n```\n\n" + exercise_block(num, side, body, f"[]{{#{pid}}}")
             self.printed.add(pid)
             out.append(stmt)
             if sol is None or not solved or self.o.solutions == "none":
@@ -198,8 +253,9 @@ class Book:
             if self.o.solutions == "inline":
                 out.append(text)
             else:                         # end or separate: statement again, in a grey box
-                self.add_solution(heading, f"```{{=latex}}\n{head}\n\\begin{{probbox}}\n```\n\n"
-                                           f"{self.no_headings(body)}\n\n```{{=latex}}\n\\end{{probbox}}\n```\n\n{text}")
+                self.add_solution(heading, f"```{{=latex}}\n\\begin{{probbox}}\n```\n\n"
+                                           f"{exercise_block(num, side, body)}\n\n"
+                                           f"```{{=latex}}\n\\end{{probbox}}\n```\n\n{text}")
         return "\n\n".join(out)
 
     def statements_of(self, note) -> str:
@@ -216,6 +272,7 @@ class Book:
     def markdown(self) -> str:
         o = self.o
         lines = []
+        self.counts = [0, 0]                       # chapters and topics printed, for the title page
         for title, notes, reviews in self.chapters:
             self.chapter_title = title
             body: list[str] = []
@@ -228,6 +285,7 @@ class Book:
                 if any(p for _, p in ex):
                     body += ["## Exercises {.unnumbered .unlisted}", ""]
                     body += [y for n, p in ex if p for y in (f"### {n.display_title}", "", p, "")]
+                self.counts[1] += len({n.id for n, x in st if x} | {n.id for n, p in ex if p})
             else:
                 for n in notes:
                     text = self.note_body(n) if o.only == "all" else ""
@@ -235,6 +293,7 @@ class Book:
                     if o.only == "exercises" and not probs:
                         continue                   # nothing of this topic to print
                     self.printed.add(n.sec_label)
+                    self.counts[1] += 1
                     body += [f"## {n.display_title} {{#{n.sec_label}}}", ""]
                     if text:
                         body += [text, ""]
@@ -245,6 +304,7 @@ class Book:
             if syn:
                 body += ["## Synthesis problems", ""] + syn + [""]
             if body:                               # chapters left empty are not printed
+                self.counts[0] += 1
                 lines += [f"# {title}", ""] + body
         if not lines:
             raise SystemExit("nothing to print with these options")
@@ -274,6 +334,8 @@ class Book:
             t = resolver.find(r)
             if t is None:
                 return kinds.word(r)
+            if self.renumber and not self.selected(t.note):   # no number from outside this document
+                return self.outside(t, resolver)
             if t.is_note:
                 text = resolver.describe(t)
                 return f"[{text}](#{r})" if r in self.printed else text
@@ -293,6 +355,20 @@ class Book:
                 here[0] = t0.note if t0 else None
             out.append(REF.sub(plain, line) if OPEN.match(line) else REF.sub(ref, line))
         return "\n".join(out)
+
+    def selected(self, note) -> bool:
+        nb = self.numbering
+        return note.id in nb.section or note.id in nb.chapter_of_review
+
+    @staticmethod
+    def outside(t, resolver) -> str:
+        """A reference to content outside a renumbered document: words, no number."""
+        title = getattr(t.note, "title", "") or ""
+        if t.is_note:
+            return title
+        word = t.kind.word if t.kind else ""
+        name = REF.sub(lambda m: resolver.title(m.group(1)), t.name or "")
+        return f"{word} *{name}*" if name else (f"{word} in *{title}*" if title else word)
 
     def block_title(self, d) -> str:
         """LaTeX title of a numbered block: 'Theorem 8.1.2 (Name).'"""
@@ -320,6 +396,31 @@ def italic_results(md: str) -> str:
         lines[i] += "\n\n```{=latex}\n\\begingroup\\itshape\n```\n"
         lines[j] = "\n```{=latex}\n\\endgroup\n```\n\n" + lines[j]
     return "\n".join(lines)
+
+
+# a statement whose first line starts a list, a display, a table, a fence or a div
+# cannot take the number inline; one whose last line closes one cannot take the source
+BLOCK_START = re.compile(r"^\s*([-*+]\s|\d+[.)]\s|\(?[A-Za-z0-9]{1,4}\)\s|#|\$\$|```|~~~|:::|\||>|\\\[|\\begin|<|!\[)")
+BLOCK_END = re.compile(r"(^\s*(\$\$|```|~~~|:::|\|)|\$\$\s*$|\\\]\s*$|\\end\{\w+\*?\}\s*$)")
+
+
+def exercise_block(num: str, side: str, body: str, anchor: str = "") -> str:
+    """Textbook layout: '**n.** Statement ...' with the source and level small and
+    flush right on the last line. Falls back to a heading line ('n.' left,
+    source right) when the statement starts with a list or display."""
+    lines = body.split("\n")
+    nonblank = [i for i, x in enumerate(lines) if x.strip()]
+    if not nonblank or BLOCK_START.match(lines[nonblank[0]]):
+        head = f"```{{=latex}}\n\\exercisehead{{{num}}}{{{side}}}\n```\n\n"
+        return (anchor + "\n" if anchor else "") + head + body + "\n"
+    first, last = nonblank[0], nonblank[-1]
+    lines[first] = f"{anchor}`\\exnum{{{num}}}`{{=latex}}{lines[first].lstrip()}"
+    if side:
+        if BLOCK_END.search(lines[last]):
+            lines.append(f"\n```{{=latex}}\n\\exsourceline{{{side}}}\n```")
+        else:
+            lines[last] = lines[last].rstrip() + f"`\\exsource{{{side}}}`{{=latex}}"
+    return "\n".join(lines) + "\n"
 
 
 def boxed(md: str) -> str:

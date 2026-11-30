@@ -118,8 +118,10 @@ class Numbering:
         return dict(self.section)
 
 
-def build(repo: "Repo", outline: "Outline | None" = None) -> Numbering:
+def build(repo: "Repo", outline: "Outline | None" = None, books: "Outline | None" = None) -> Numbering:
+    """Numbers from `outline` (default: the topic outline); `books` decides
+    cross-book labels (default: the topic outline's books)."""
     import outline as outlines
     from model import META
     topic = outlines.topic(repo)
-    return Numbering(repo, outline or topic, topic, Formats.load(META))
+    return Numbering(repo, outline or topic, books or topic, Formats.load(META))
