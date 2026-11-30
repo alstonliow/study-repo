@@ -16,16 +16,5 @@ website:
     style: docked
     collapse-level: 2
     contents:
-    - section: Testing
-      contents:
-      - section: 1 Alpha
-        href: notes/t/alpha/index.qmd
-        contents:
-        - notes/t/alpha/first.qmd
-        - notes/t/alpha/second.qmd
-        - notes/t/alpha/summary.qmd
-      - section: 2 Beta
-        href: notes/t/beta/index.qmd
-        contents:
-        - notes/t/beta/third.qmd
-        - notes/t/beta/summary.qmd
+    - href: index.qmd
+      text: Contents

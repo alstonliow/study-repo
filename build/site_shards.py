@@ -2,11 +2,11 @@
 """Render the website in parallel shards and merge them (CI speed-up).
 
 Rendering every page in one `quarto render` takes most of the publish time, one
-page after another. The generated site/ is split into units (a notes area, a
+page after another. The generated site/ is split into units (a notes branch, a
 course, the library, each top-level page), the units are spread over N shards
-by page count, and each shard renders its units with `quarto render <unit>` in
-its own copy of site/. Quarto knows every page in each copy, so links and the
-sidebar are the same as in a full render; each shard writes only its own pages
+by estimated time (pages plus a start-up cost per unit), and each shard renders
+its units with `quarto render <unit>` in its own copy of site/. Quarto knows
+every page in each copy, so links are the same as in a full render; each shard writes only its own pages
 and their entries in search.json and sitemap.xml. `merge` joins the shards.
 
     python3 build/site_shards.py plan   [--site site] --of N
@@ -50,10 +50,11 @@ def pages(site: Path) -> list[str]:
 
 
 def folder_of(page: str) -> str:
-    """The folder a page is rendered with: notes/<field>/<area>, else the first
-    folder level (courses/<id>, library); "" for a top-level page."""
+    """The folder a page is rendered with: notes/<field>/<area>/<branch> (one
+    branch, so no unit is much larger than a shard), else the first folder level
+    (courses/<id>, library); "" for a top-level page."""
     parts = page.split("/")[:-1]
-    return "/".join(parts[:3] if parts[:1] == ["notes"] else parts[:2])
+    return "/".join(parts[:4] if parts[:1] == ["notes"] else parts[:2])
 
 
 def units(all_pages: list[str]) -> dict[str, str]:
@@ -66,8 +67,12 @@ def units(all_pages: list[str]) -> dict[str, str]:
     return {p: p if folder_of(p) in nested | {""} else folder_of(p) for p in all_pages}
 
 
+STARTUP = 5   # one `quarto render` call costs about as much as this many pages
+
+
 def plan(site: Path, n: int) -> list[list[str]]:
-    """Units per shard: largest first, each to the shard with the fewest pages."""
+    """Units per shard: costliest first, each to the shard with the least work
+    (its pages plus STARTUP per unit, since every unit is a separate call)."""
     size: dict[str, int] = {}
     for u in units(pages(site)).values():
         size[u] = size.get(u, 0) + 1
@@ -76,7 +81,7 @@ def plan(site: Path, n: int) -> list[list[str]]:
     for u in sorted(size, key=lambda u: (-size[u], u)):
         k = load.index(min(load))
         shards[k].append(u)
-        load[k] += size[u]
+        load[k] += size[u] + STARTUP
     return [sorted(s) for s in shards]
 
 

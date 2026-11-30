@@ -1,0 +1,177 @@
+<!-- The sidebar, built in the browser from sidebar.json (build/make_site.py).
+     Quarto renders only a one-item placeholder: the full tree in every page made
+     rendering about 4x slower and each page about 500 KB larger. This script
+     rebuilds Quarto's own markup (so Bootstrap collapse, filter.html and
+     progress.html work unchanged), the breadcrumbs and the previous/next links,
+     and adds the button that hides the sidebar (remembered in localStorage).
+     Included right after site-data.html: StudySite.data resolves only after the
+     sidebar is built, so every script that waits for it sees the full tree; the
+     "study-sidebar-built" event fires just before (progress.html adds its dots). -->
+<style>
+  .sb-toggle { background: none; border: 0; color: inherit; opacity: 0.65; padding: 0.15rem 0.4rem;
+               border-radius: 0.375rem; line-height: 1; font-size: 1.05rem; cursor: pointer; }
+  .sb-toggle:hover { opacity: 1; background: rgba(127, 127, 127, 0.15); }
+  #quarto-sidebar .sb-toggle-row { display: flex; justify-content: flex-end; margin: 0.25rem 0 -0.25rem; }
+  .sb-show { display: none; position: fixed; left: 0.75rem; top: 4.25rem; z-index: 1030;
+             background: var(--bs-body-bg, #fff); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); opacity: 0.9; }
+  @media (min-width: 992px) {
+    html.sb-hidden #quarto-sidebar { display: none !important; }
+    html.sb-hidden .sb-show { display: block; }
+    /* the article moves into the freed sidebar column, as with no sidebar at all */
+    html.sb-hidden #quarto-content.page-columns > main { grid-column: body-content-start / body-content-end; }
+    html.sb-hidden #quarto-content.page-columns { grid-template-columns:
+      [screen-start] 1.5em [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start]
+      minmax(500px, calc(1000px - 3em)) [body-content-end] 2rem [body-end body-end-outset margin-start page-end-inset] 240px
+      [margin-end page-end screen-end-inset] 1.5em [screen-end]; justify-content: center; }
+  }
+</style>
+<script>
+(function () {
+  const S = window.StudySite;
+  const here = S.sitePath(window.location.href);
+  const url = h => new URL(h, S.root).href;
+  let seq = 0;
+
+  function leaf(n, active) {
+    const li = document.createElement("li");
+    li.className = "sidebar-item";
+    li.innerHTML = '<div class="sidebar-item-container"><a class="sidebar-item-text sidebar-link' +
+      (active ? ' active' : '') + '" href="' + url(n.h) + '"><span class="menu-text">' + n.t + "</span></a></div>";
+    return li;
+  }
+
+  // A section in Quarto's markup: a linked title plus a chevron, or a title that toggles.
+  function section(n, depth, open, active) {
+    const id = "quarto-sidebar-section-" + (++seq);
+    const li = document.createElement("li");
+    li.className = "sidebar-item sidebar-item-section";
+    const t = '<span class="menu-text" id="' + id + '-label">' + n.t + "</span>";
+    const tog = ' data-bs-toggle="collapse" data-bs-target="#' + id + '" aria-controls="' + id +
+      '" aria-expanded="' + open + '"';
+    li.innerHTML = '<div class="sidebar-item-container">' + (n.h
+      ? '<a href="' + url(n.h) + '" class="sidebar-item-text sidebar-link' + (active ? " active" : "") + '">' + t +
+        '</a><button type="button" class="sidebar-item-toggle text-start' + (open ? "" : " collapsed") + '"' + tog +
+        ' aria-label="Toggle section"><i class="bi bi-chevron-right ms-2" aria-hidden="true"></i></button>'
+      : '<button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start' +
+        (open ? "" : " collapsed") + '"' + tog + ">" + t + '<i class="bi bi-chevron-right" aria-hidden="true"></i></button>') +
+      '</div><ul id="' + id + '" aria-labelledby="' + id + '-label" class="collapse list-unstyled sidebar-section depth' +
+      depth + (open ? " show" : "") + '"></ul>';
+    return [li, li.lastChild];
+  }
+
+  // path: the nodes from the top down to the current page (empty if it is not in the tree)
+  function find(nodes, path) {
+    for (const n of nodes) {
+      if (n.h === here) return path.concat([n]);
+      if (n.c) { const p = find(n.c, path.concat([n])); if (p) return p; }
+    }
+    return null;
+  }
+
+  function fill(ul, nodes, depth, path) {
+    for (const n of nodes) {
+      const active = n.h === here;
+      if (!n.c) { ul.appendChild(leaf(n, active)); continue; }
+      // collapse-level 2: the top level starts open, deeper sections only on the current page's path
+      const [li, sub] = section(n, depth, depth < 2 || path.includes(n), active);
+      fill(sub, n.c, depth + 1, path);
+      ul.appendChild(li);
+    }
+  }
+
+  function crumbs(path, cls) {
+    const nav = document.createElement("nav");
+    nav.className = "quarto-page-breadcrumbs" + cls;
+    nav.setAttribute("aria-label", "Breadcrumbs");
+    nav.innerHTML = '<ol class="breadcrumb">' + path.map(n => '<li class="breadcrumb-item">' +
+      (n.h ? '<a href="' + url(n.h) + '">' + n.t + "</a>" : n.t) + "</li>").join("") + "</ol>";
+    return nav;
+  }
+
+  function pageNav(nodes) {
+    const flat = [];
+    (function walk(ns) { for (const n of ns) { if (n.h) flat.push(n); if (n.c) walk(n.c); } })(nodes);
+    const i = flat.findIndex(n => n.h === here);
+    if (i < 0) return;
+    const link = (n, side) => '<div class="nav-page nav-page-' + side + '">' + (n
+      ? '<a href="' + url(n.h) + '" class="pagination-link">' + (side === "previous"
+        ? '<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">' + n.t + "</span>"
+        : '<span class="nav-page-text">' + n.t + '</span> <i class="bi bi-arrow-right-short"></i>') + "</a>" : "") + "</div>";
+    let nav = document.querySelector("nav.page-navigation");
+    if (!nav) {
+      nav = document.createElement("nav");
+      nav.className = "page-navigation";
+      nav.setAttribute("aria-label", "Page");
+      const main = document.querySelector("#quarto-content > main");
+      if (!main) return;
+      main.after(nav);
+    }
+    nav.innerHTML = link(flat[i - 1], "previous") + link(flat[i + 1], "next");
+    return nav;
+  }
+
+  function build(tree) {
+    const box = document.getElementById("quarto-sidebar");
+    const menu = box && box.querySelector(".sidebar-menu-container");
+    if (!menu || !tree) return;
+    const path = find(tree, []) || [];
+    const ul = document.createElement("ul");
+    ul.className = "list-unstyled mt-1";
+    fill(ul, tree, 1, path);
+    const old = menu.querySelector(":scope > ul");
+    old ? old.replaceWith(ul) : menu.prepend(ul);
+    const typeset = [ul];
+    if (path.length) {
+      const header = document.getElementById("title-block-header");
+      if (header && !header.querySelector(".quarto-title-breadcrumbs")) {
+        const c = crumbs(path, " quarto-title-breadcrumbs d-none d-lg-block");
+        header.prepend(c); typeset.push(c);
+      }
+      const bar = document.querySelector(".quarto-secondary-nav .container-fluid, .quarto-secondary-nav");
+      const mob = bar && bar.querySelector(".quarto-page-breadcrumbs");
+      if (mob) { const c = crumbs(path, ""); mob.replaceWith(c); typeset.push(c); }
+      const nav = pageNav(tree);
+      if (nav) typeset.push(nav);
+    }
+    const a = ul.querySelector("a.sidebar-link.active");
+    if (a) box.scrollTop = Math.max(0, a.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 3);
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise)
+      MathJax.startup.promise.then(() => MathJax.typesetPromise && MathJax.typesetPromise(typeset)).catch(() => {});
+  }
+
+  // hide / show the sidebar (wide screens; on narrow ones Quarto has its own toggle)
+  function toggles() {
+    const box = document.getElementById("quarto-sidebar");
+    if (!box) return;
+    const set = hidden => {
+      document.documentElement.classList.toggle("sb-hidden", hidden);
+      try { localStorage.setItem("sidebar-hidden", hidden ? "1" : ""); } catch (e) {}
+    };
+    const row = document.createElement("div");
+    row.className = "sb-toggle-row d-none d-lg-flex";
+    row.innerHTML = '<button type="button" class="sb-toggle" title="Hide sidebar" aria-label="Hide sidebar">' +
+      '<i class="bi bi-layout-sidebar"></i></button>';
+    row.firstChild.addEventListener("click", () => set(true));
+    box.prepend(row);
+    const show = document.createElement("button");
+    show.type = "button";
+    show.className = "sb-toggle sb-show";
+    show.title = show.ariaLabel = "Show sidebar";
+    show.innerHTML = '<i class="bi bi-layout-sidebar-inset"></i>';
+    show.addEventListener("click", () => set(false));
+    document.body.appendChild(show);
+  }
+
+  const built = fetch(url("sidebar.json"))
+    .then(r => (r.ok ? r.json() : null))
+    .catch(() => null)
+    .then(tree => new Promise(res => {
+      const go = () => {
+        try { build(tree); document.dispatchEvent(new CustomEvent("study-sidebar-built")); } finally { res(); }
+      };
+      document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();
+    }));
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", toggles); else toggles();
+  S.data = Promise.all([S.data, built]).then(([d]) => d);
+})();
+</script>

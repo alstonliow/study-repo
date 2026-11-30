@@ -48,7 +48,7 @@ def generate(root: Path, private: bool = False) -> Path:
 
 
 GENERATED = ["notes", "courses", "library", "library.qmd", "projects", "projects.qmd", "index.qmd",
-             "_nav.yml", "site-data.json"]
+             "_nav.yml", "sidebar.json", "site-data.json"]
 
 
 def copy_generated(site: Path, dest: Path) -> None:
@@ -389,7 +389,7 @@ class TestSiteShards(unittest.TestCase):
         self.assertEqual(units["courses/c1.qmd"], "courses/c1.qmd")      # beside courses/c1/
         self.assertEqual(units["courses/c1/chapter-1.qmd"], "courses/c1")
         self.assertEqual(units["library/res-a.qmd"], "library")
-        self.assertEqual(units["notes/math/discrete/sets/subsets.qmd"], "notes/math/discrete")
+        self.assertEqual(units["notes/math/discrete/sets/subsets.qmd"], "notes/math/discrete/sets")
         folders = {u for u in units.values() if not u.endswith(".qmd")}
         for u in set(units.values()):
             self.assertFalse(any(u.startswith(f + "/") for f in folders), u)
@@ -572,8 +572,8 @@ class TestPages(Repo):
         self.assertIn('data-item="prob-first-01" data-level="medium"', page)
         self.assertIn("## Synthesis problems", page)
         self.assertIn(".problem-group .synthesis", page)
-        nav = (site / "_nav.yml").read_text()
-        self.assertIn("notes/t/alpha/summary.qmd", nav)
+        nav = (site / "sidebar.json").read_text()                # the sidebar is built in the browser
+        self.assertIn('"notes/t/alpha/summary.html"', nav)
 
     def test_course_chapter_summary_keeps_scope(self):
         site = generate(self.root)

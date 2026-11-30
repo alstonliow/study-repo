@@ -229,12 +229,6 @@ window.STUDY_PROGRESS_CONFIG = {
       const slot = c.querySelector(".lc-mark-slot");
       if (slot) slot.appendChild(mark(c.dataset.item));
     });
-    // sidebar
-    document.querySelectorAll("#quarto-sidebar a.sidebar-link").forEach(a => {
-      const id = noteIdOf(a.getAttribute("href") || "");
-      const text = a.querySelector(".menu-text");
-      if (id && text) text.insertBefore(dot(id), text.firstChild);
-    });
     // branch page: dots and summary
     document.querySelectorAll(".branch-toc li > a").forEach(a => {
       const id = noteIdOf(a.getAttribute("href") || "");
@@ -304,6 +298,15 @@ window.STUDY_PROGRESS_CONFIG = {
   // another tab changed the marks
   window.addEventListener("storage", e => { if (e.key === KEY) { store = load(); render(); } });
 
+  // the sidebar is built by sidebar.html once StudySite.data resolves
+  function decorateSidebar() {
+    document.querySelectorAll("#quarto-sidebar a.sidebar-link").forEach(a => {
+      const id = noteIdOf(a.getAttribute("href") || "");
+      const text = a.querySelector(".menu-text");
+      if (id && text && !text.querySelector(".pg-dot")) text.insertBefore(dot(id), text.firstChild);
+    });
+  }
+
   function start() {
     decorate();
     authLine();
@@ -314,6 +317,8 @@ window.STUDY_PROGRESS_CONFIG = {
       render();
     });
   }
+  // fired by sidebar.html right after it builds the sidebar, before StudySite.data resolves
+  document.addEventListener("study-sidebar-built", () => { decorateSidebar(); render(); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();

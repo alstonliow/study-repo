@@ -7,6 +7,7 @@ project:
   output-dir: _site
   resources:
     - site-data.json
+    - sidebar.json
     - pdf/*.pdf
 
 metadata-files:
@@ -30,8 +31,10 @@ format:
     css: _assets/styles.css
     include-in-header:
       - _assets/mathjax-config.html
+      - _assets/sidebar-state.html
     include-after-body:
       - _assets/site-data.html
+      - _assets/sidebar.html
       - _assets/filter.html
       - _assets/progress.html
       - _assets/summary.html
