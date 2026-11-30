@@ -658,8 +658,16 @@ class Repo:
         return [r for r in self.notes[nid].front.get("requires") or [] if r in self.notes]
 
     def dependents(self, nid: str) -> list[str]:
-        """Notes that list nid as a direct prerequisite, in topic order."""
-        return [m for m in self.topic_order() if nid in self.requires(m)]
+        """Notes that list nid as a direct prerequisite, in topic order. The
+        inverse index is built once (per page it made the site build O(n²))."""
+        index: dict[str, list[str]] | None = self.__dict__.get("_dependents")
+        if index is None:
+            index = {}
+            for m in self.topic_order():
+                for r in dict.fromkeys(self.requires(m)):
+                    index.setdefault(r, []).append(m)
+            self.__dict__["_dependents"] = index
+        return list(index.get(nid, []))
 
     def ancestors(self, nid: str) -> set[str]:
         seen: set[str] = set()
