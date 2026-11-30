@@ -182,8 +182,9 @@ window.STUDY_PROGRESS_CONFIG = {
     // practice cards: state on the card, and "x/n studied" per grid (the Practice page also in total)
     document.querySelectorAll(".lc-card[data-item]").forEach(c => { c.dataset.state = stateOf(c.dataset.item); });
     document.querySelectorAll(".lc-progress").forEach(el => {
-      const scope = el.classList.contains("lc-progress-all") ? document : el.closest(".lc-head").nextElementSibling;
-      const items = scope ? [...scope.querySelectorAll(".lc-card[data-item]")].map(c => c.dataset.item) : [];
+      const all = el.classList.contains("lc-progress-all");   // the Practice page total: cards the filter shows
+      const scope = all ? document : el.closest(".lc-head").nextElementSibling;
+      const items = scope ? [...scope.querySelectorAll(all ? ".lc-card[data-item]:not(.lc-off)" : ".lc-card[data-item]")].map(c => c.dataset.item) : [];
       const c = tally(items), done = items.length - c.new;
       el.textContent = done ? `${done}/${items.length} studied` + (c.mastered ? ` · ${c.mastered} mastered` : "") : "";
     });
@@ -297,8 +298,8 @@ window.STUDY_PROGRESS_CONFIG = {
     }
   }
 
-  // read-only access for other page scripts (summary filters)
-  window.StudyProgress = { stateOf };
+  // read-only access for other page scripts (summary filters); refresh redraws counts after a filter change
+  window.StudyProgress = { stateOf, refresh: () => render() };
 
   // another tab changed the marks
   window.addEventListener("storage", e => { if (e.key === KEY) { store = load(); render(); } });

@@ -496,8 +496,13 @@ body.quarto-dark {
 .lc-ext { width: 0.95rem; height: 0.95rem; transition: transform .15s ease, color .15s ease; }
 .lc-card:hover .lc-ext { transform: translate(2px, -2px); color: var(--c); }
 
-.lc-filter { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.6rem 0 0.4rem; position: sticky; top: 3.6rem; z-index: 5;
-  padding: 0.45rem 0; background: var(--bs-body-bg); }
+.lc-filter-main { margin-top: 0.6rem; position: sticky; top: 3.6rem; z-index: 5; padding: 0.15rem 0; background: var(--bs-body-bg); }
+.lc-filter-more { margin-bottom: 0.4rem; }
+.lc-row { display: flex; align-items: baseline; gap: 0.45rem; padding: 0.3rem 0; }
+.lc-chips { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+.lc-row-label { flex: 0 0 8.5rem; font: 600 0.72rem/1 "Source Sans 3", system-ui, sans-serif; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--notec); }
+@media (max-width: 640px) { .lc-row { flex-wrap: wrap; } .lc-row-label { flex-basis: 100%; } }
 .lc-chip { font: 600 0.82rem/1 "Source Sans 3", system-ui, sans-serif; padding: 0.42rem 0.85rem; border-radius: 999px;
   border: 1px solid var(--rule); background: transparent; color: var(--probfg); cursor: pointer; transition: all .15s ease; }
 .lc-chip b { font-weight: 600; opacity: .6; margin-left: 0.25em; font-variant-numeric: tabular-nums; }
@@ -506,10 +511,10 @@ body.quarto-dark {
 .lc-chip:hover { border-color: var(--c); color: var(--c); }
 .lc-chip.active { background: var(--c); border-color: var(--c); color: var(--bs-body-bg); }
 .lc-chip.active b { opacity: .85; }
+.lc-chip.lc-zero:not(.active) { opacity: .4; }   /* no card left under the other rows' choices */
 .lc-card.lc-off { display: none; }
 .lc-top .lc-num { margin-right: auto; }
 .lc-tag { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em; padding: 0.06rem 0.45rem; border-radius: 4px;
   color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
-.lc-sep { width: 1px; align-self: stretch; margin: 0.15rem 0.2rem; background: var(--rule); }
 .lc-chip.lc-list { --c: var(--accent); }
 .lc-empty { display: none; }

@@ -1094,11 +1094,12 @@ class TestPractice(Repo):
         site = generate(self.root)
         first = (site / "notes/t/alpha/first.qmd").read_text()
         self.assertIn("## Practice", first)
-        self.assertIn('<div class="lc-card lc-hard" data-lc="hard" data-lists="" data-item="res-judge-two-gadgets">', first)
+        self.assertIn('<div class="lc-card lc-hard" data-f="diff:hard judge:judge" data-item="res-judge-two-gadgets">', first)
         self.assertIn('<a class="lc-title" href="https://judge.example/p/two-gadgets/" target="_blank"', first)
         self.assertIn('<span class="lc-num">#7</span>', first)
         page = (site / "practice.qmd").read_text()
-        self.assertIn('data-lc="hard">Hard <b>1</b>', page)
+        self.assertIn('data-g="diff" data-v="hard">Hard <b>1</b>', page)
+        self.assertIn('data-g="judge" data-v="judge">Judge <b>1</b>', page)
         self.assertIn("Two Gadgets", page)
         self.assertNotIn("## Practice", (site / "notes/t/alpha/second.qmd").read_text())
 
@@ -1110,7 +1111,7 @@ class TestPractice(Repo):
         self.assertEqual(self.check().returncode, 0)
         site = generate(self.root)
         self.assertIn('<span class="lc-tag">Top 1</span>', (site / "notes/t/alpha/first.qmd").read_text())
-        self.assertIn('data-list="top">Top 1 <b>1</b>', (site / "practice.qmd").read_text())
+        self.assertIn('data-g="list" data-v="top">Top 1 <b>1</b>', (site / "practice.qmd").read_text())
 
     def test_problem_fields_are_checked(self):
         self.write(difficulty="tricky", url="judge.example/p")
@@ -1145,6 +1146,7 @@ class TestPractice(Repo):
         self.assertEqual(self.check().returncode, 0, self.check().stdout)
         first = (generate(self.root) / "notes/t/alpha/first.qmd").read_text()
         self.assertIn('<span class="lc-rating" title="Official Codeforces problem rating">1400</span>', first)
+        self.assertIn('data-f="judge:judge cf:1300-1600"', first)                  # the rating band filter
         (self.root / self.RES).write_text(text.replace("1400", "1450"))
         self.assertIn("res-judge-two-gadgets: cf_rating must be a multiple of 100 from 800 to 3500", self.check().stdout)
         (self.root / self.RES).write_text(text.replace("1400", "700"))
@@ -1166,6 +1168,10 @@ class TestPractice(Repo):
         self.assertIn('<span class="lc-section">Basic Tasks</span>', first)
         self.assertNotIn('class="lc-diff"', first)
         self.assertLess(first.index("Two Gadgets"), first.index("One Gadget"))      # the judge's order, not the number
+        self.assertIn('data-f="judge:judge sec-judge:basics"', first)                   # section filter, a row named after the judge
+        page = (generate(self.root) / "practice.qmd").read_text()
+        self.assertIn('<span class="lc-row-label">Judge</span><span class="lc-chips"><button type="button" '
+                      'class="lc-chip lc-list" data-g="sec-judge" data-v="basics">Basic Tasks <b>2</b>', page)
         (self.root / self.RES).write_text(text.replace("    practises: [t/alpha/first]\n", "    difficulty: easy\n    practises: [t/alpha/first]\n", 1))
         self.assertIn("res-judge-two-gadgets: an unrated resource has no difficulty or rating", self.check().stdout)
         flat = text.replace("- id: res-judge-basics\n  kind: section\n  title: Basic Tasks\n  nodes:\n", "")

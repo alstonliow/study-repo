@@ -397,6 +397,31 @@ def practice_nodes(target: str | None = None) -> list:
     return sorted(out, key=key)
 
 
+CF_BANDS = ((1200, "le1200", "≤1200"), (1600, "1300-1600", "1300–1600"),
+            (2000, "1700-2000", "1700–2000"), (10**9, "2100-plus", "2100+"))   # Codeforces rating bands
+
+
+def practice_facets(res, n) -> list[tuple[str, str, str]]:
+    """The filter values of one practice problem as (group, value, chip label):
+    difficulty, judge, named lists, the judge's section (USACO division, CSES
+    section) and the Codeforces rating band. Cards carry them as `group:value`."""
+    out = []
+    d = n.extra.get("difficulty")
+    if d:
+        out.append(("diff", str(d), str(d).capitalize()))
+    slug = res.id.removeprefix("res-")
+    out.append(("judge", slug, res.title))
+    labels = {str(x["id"]): str(x["label"]) for x in res.meta.get("lists") or []}
+    out += [("list", str(x), labels.get(str(x), str(x))) for x in n.extra.get("lists") or []]
+    sec = res.nodes.get(n.parent) if n.parent else None
+    if sec is not None and sec.kind == "section":
+        out.append(("sec-" + slug, sec.id.removeprefix(res.id + "-"), sec.title))
+    r = n.extra.get("cf_rating")
+    if isinstance(r, int):
+        out.append(next(("cf", v, lab) for top, v, lab in CF_BANDS if r <= top))
+    return out
+
+
 def practice_cards(items: list, filter_bar: bool = False, grid: bool = True) -> str:
     """Cards linking out to online practice problems: number, official title,
     the site's difficulty; the whole card opens the problem in a new tab."""
@@ -406,19 +431,29 @@ def practice_cards(items: list, filter_bar: bool = False, grid: bool = True) -> 
     dist = "".join(f'<span class="lc-dot lc-{d}">{counts[d]} {words[d]}</span>' for d in counts if counts[d])
     head = (f'<div class="lc-head"><span class="lc-total">{len(items)} problem{"s" if len(items) != 1 else ""}</span>'
             f'{dist}<span class="lc-progress"></span></div>')
-    if filter_bar:                    # the Practice page: counts plus chips that filter every grid below
-        head = ('<div class="lc-filter" role="group" aria-label="Filter by difficulty">'
-                + f'<button type="button" class="lc-chip active" data-lc="all">All <b>{len(items)}</b></button>'
-                + "".join(f'<button type="button" class="lc-chip lc-{d}" data-lc="{d}">{words[d]} <b>{counts[d]}</b></button>'
-                          for d in counts if counts[d]))
-        named: dict[str, list] = {}                       # problem lists (Hot 100, ...): label, count
+    if filter_bar:                    # the Practice page: chip rows by group that filter every grid below
+        groups: dict[str, dict[str, list]] = {}          # group -> value -> [label, count], in first-seen order
+        names: dict[str, str] = {"diff": "Difficulty", "judge": "Judge", "list": "List", "cf": "Codeforces rating"}
         for res, n in items:
-            labels = {str(x["id"]): str(x["label"]) for x in res.meta.get("lists") or []}
-            for x in n.extra.get("lists") or []:
-                named.setdefault(str(x), [labels.get(str(x), str(x)), 0])[1] += 1
-        head += "".join(f'<span class="lc-sep"></span><button type="button" class="lc-chip lc-list" data-list="{e(k)}">'
-                        f'{e(v[0])} <b>{v[1]}</b></button>' for k, v in named.items())
-        head += '<span class="lc-progress lc-progress-all"></span></div>'
+            for g, v, lab in practice_facets(res, n):
+                groups.setdefault(g, {}).setdefault(v, [lab, 0])[1] += 1
+                names.setdefault(g, res.title)           # section rows are named after their judge
+        order = {"diff": ("easy", "medium", "hard"), "cf": tuple(v for _, v, _ in CF_BANDS)}
+        def row(g: str, lead: str = "", tail: str = "") -> str:
+            vals = groups.get(g, {})
+            keys = (sorted(vals, key=order[g].index) if g in order
+                    else sorted(vals, key=lambda v: vals[v][0].lower()) if g == "judge" else list(vals))
+            chips = "".join(f'<button type="button" class="lc-chip{" lc-" + e(v) if g == "diff" else " lc-list"}" '
+                            f'data-g="{e(g)}" data-v="{e(v)}">{e(vals[v][0])} <b>{vals[v][1]}</b></button>' for v in keys)
+            return (f'<div class="lc-row" role="group" aria-label="{e(names[g])}">'
+                    f'<span class="lc-row-label">{e(names[g])}</span><span class="lc-chips">{lead}{chips}{tail}</span></div>')
+        sections = [g for g in groups if g not in ("diff", "judge", "list", "cf")]
+        head = ('<div class="lc-filter lc-filter-main">'     # All + difficulty: sticky while scrolling
+                + row("diff", f'<button type="button" class="lc-chip active" data-g="all">All <b>{len(items)}</b></button>',
+                      '<span class="lc-progress lc-progress-all"></span>')
+                + '</div><div class="lc-filter lc-filter-more">'
+                + "".join(row(g) for g in ("judge", "list", *sections, "cf") if g in groups)
+                + "</div>")
     if not grid:
         return "```{=html}\n" + head + "\n```"
     cards = []
@@ -429,7 +464,8 @@ def practice_cards(items: list, filter_bar: bool = False, grid: bool = True) -> 
         lids = [str(x) for x in n.extra.get("lists") or []]
         tags = "".join(f'<span class="lc-tag">{e(labels.get(x, x))}</span>' for x in lids)
         cards.append(                 # the title link covers the card; the progress mark sits above it
-            f'<div class="lc-card lc-{d}" data-lc="{d}" data-lists="{e(" ".join(lids))}" data-item="{e(n.id)}">'
+            f'<div class="lc-card lc-{d}" data-f="{e(" ".join(g + ":" + v for g, v, _ in practice_facets(res, n)))}" '
+            f'data-item="{e(n.id)}">'
             f'<span class="lc-top"><span class="lc-num">{"#" + e(loc) if loc else e(res.title)}</span>{tags}'
             + (f'<span class="lc-diff">{words.get(d, d)}</span>' if d else "")
             + (f'<span class="lc-section">{e(res.nodes[n.parent].title)}</span>'

@@ -1,38 +1,58 @@
-<!-- Practice page (meta/SPEC.md §17.12.7 item 6): chips filter the problem cards by
-     difficulty and by named list (Hot 100, ...); branches and parts left empty are hidden.
-     The filter is kept in the URL hash, e.g. #hard+hot100. -->
+<!-- Practice page (meta/SPEC.md §17.12.7 item 6): chip rows filter the problem cards by
+     difficulty, judge, named list (Hot 100, ...), a judge's section (USACO division,
+     CSES section) and Codeforces rating band. Chips in one row combine with OR, rows
+     with AND; chip counts follow the other rows' choices. Branches and parts left
+     empty are hidden. The filter is kept in the URL hash, e.g. #diff:hard+list:hot100 or #sec-usaco:gold. -->
 <script>
 (() => {
-  const bar = document.querySelector(".lc-filter");
-  if (!bar) return;
-  let diff = "all", list = "";
+  const bars = [...document.querySelectorAll(".lc-filter")];
+  if (!bars.length) return;
+  const allChip = document.querySelector('.lc-filter .lc-chip[data-g="all"]');
+  const cards = [...document.querySelectorAll(".lc-card")].map((c) => ({ el: c, f: (c.dataset.f || "").split(" ") }));
+  const chips = [...document.querySelectorAll(".lc-filter .lc-chip[data-v]")];
+  const sel = new Map();                       // group -> Set of values
+  const has = (card, g, set) => [...set].some((v) => card.f.includes(g + ":" + v));
+  const passes = (card, skip) => [...sel].every(([g, set]) => g === skip || has(card, g, set));
   const apply = () => {
-    bar.querySelectorAll(".lc-chip[data-lc]").forEach((b) => b.classList.toggle("active", b.dataset.lc === diff));
-    bar.querySelectorAll(".lc-chip[data-list]").forEach((b) => b.classList.toggle("active", b.dataset.list === list));
-    document.querySelectorAll(".lc-card").forEach((c) => c.classList.toggle("lc-off",
-      (diff !== "all" && c.dataset.lc !== diff) || (list && !(c.dataset.lists || "").split(" ").includes(list))));
+    cards.forEach((c) => c.el.classList.toggle("lc-off", !passes(c)));
+    allChip.classList.toggle("active", sel.size === 0);
+    chips.forEach((b) => {
+      const g = b.dataset.g, tok = g + ":" + b.dataset.v;
+      b.classList.toggle("active", !!sel.get(g)?.has(b.dataset.v));
+      const n = cards.filter((c) => c.f.includes(tok) && passes(c, g)).length;
+      b.querySelector("b").textContent = n;
+      b.classList.toggle("lc-zero", n === 0);
+    });
+    allChip.querySelector("b").textContent = cards.filter((c) => passes(c)).length;
     document.querySelectorAll("main section.level3, main section.level2").forEach((s) => {
       if (s.querySelector(".lc-card")) s.style.display = s.querySelector(".lc-card:not(.lc-off)") ? "" : "none";
     });
-    const all = diff === "all" && !list;
     document.querySelectorAll(".lc-grid").forEach((g) => {
       const head = g.previousElementSibling;
-      if (head && head.classList.contains("lc-head")) head.style.display = all ? "" : "none";
+      if (head && head.classList.contains("lc-head")) head.style.display = sel.size ? "none" : "";
     });
-    const h = [diff !== "all" ? diff : "", list].filter(Boolean).join("+");
+    const h = [...sel].flatMap(([g, set]) => [...set].map((v) => g + ":" + v)).join("+");
     history.replaceState(null, "", h ? "#" + h : location.pathname);
+    window.StudyProgress?.refresh?.();          // "N/M studied" counts only the cards shown
   };
-  bar.addEventListener("click", (e) => {
+  const click = (e) => {
     const b = e.target.closest(".lc-chip");
     if (!b) return;
-    if (b.dataset.lc) diff = b.dataset.lc;
-    else list = list === b.dataset.list ? "" : b.dataset.list;
+    if (b.dataset.g === "all") sel.clear();
+    else {
+      const set = sel.get(b.dataset.g) || new Set();
+      set.has(b.dataset.v) ? set.delete(b.dataset.v) : set.add(b.dataset.v);
+      set.size ? sel.set(b.dataset.g, set) : sel.delete(b.dataset.g);
+    }
     apply();
-  });
-  for (const part of location.hash.slice(1).split("+")) {
-    if (["easy", "medium", "hard"].includes(part)) diff = part;
-    else if (bar.querySelector(`.lc-chip[data-list="${CSS.escape(part)}"]`)) list = part;
+  };
+  bars.forEach((b) => b.addEventListener("click", click));
+  const legacy = { easy: "diff", medium: "diff", hard: "diff" };   // old hashes: #hard+hot100
+  for (const part of decodeURIComponent(location.hash.slice(1)).split("+").filter(Boolean)) {
+    let [g, v] = part.includes(":") ? part.split(":") : [legacy[part] || "list", part];
+    if (!chips.some((b) => b.dataset.g === g && b.dataset.v === v)) continue;
+    sel.set(g, (sel.get(g) || new Set()).add(v));
   }
-  if (location.hash) apply();
+  apply();
 })();
 </script>
