@@ -40,13 +40,41 @@ $$
 
 ::: {#exm-burnside-lemma-1 .example name="Necklaces"}
 
-Colour the $n$ beads of a necklace with $k$ colours, where rotations count as the same. The rotation by $i$ positions splits the beads into $\gcd(i,n)$ cycles, and a colouring is fixed iff each cycle is monochromatic, so $|\operatorname{Fix}|=k^{\gcd(i,n)}$ and the number of necklaces is
+Colour the $n$ beads of a necklace with $k$ colours, where two colourings that differ by a rotation count as the same necklace. The number of necklaces is
 
 $$
-\frac1n\sum_{i=0}^{n-1}k^{\gcd(i,n)}=\frac1n\sum_{d\mid n}\varphi(d)\,k^{n/d}.
+N(n,k)=\frac1n\sum_{i=0}^{n-1}k^{\gcd(i,n)}=\frac1n\sum_{d\mid n}\varphi(d)\,k^{n/d},
 $$
 
-For $n=4$, $k=2$: $\frac14(2^4+2^1+2^2+2^1)=6$.
+with the convention $\gcd(0,n)=n$.
+
+1. *Setting.* Number the positions $0,1,\dots,n-1$. Then $X$ is the set of all $k^n$ colourings $(c_0,\dots,c_{n-1})$, and $G=\{r^0,r^1,\dots,r^{n-1}\}$, where $r^i$ moves the bead at position $j$ to position $j+i \pmod n$. So $|G|=n$, and by @thm-burnside the number of necklaces is $\frac1n\sum_{i=0}^{n-1}|\operatorname{Fix}(r^i)|$.
+
+2. *Cycles of a rotation.* Starting at position $j$, the rotation $r^i$ visits $j,\ j+i,\ j+2i,\dots \pmod n$. It returns to $j$ after $t$ steps iff $ti\equiv 0\pmod n$, and the least such $t\ge 1$ is $n/\gcd(i,n)$. So every cycle has length $n/\gcd(i,n)$, and the $n$ positions split into $\gcd(i,n)$ cycles. For example, with $n=6$ and $i=2$ the cycles are $(0\ 2\ 4)$ and $(1\ 3\ 5)$.
+
+3. *Fixed colourings.* If $r^i$ fixes a colouring, the colour at $j$ moves to $j+i$ and must equal the colour already there, so $c_j=c_{j+i}$; hence each cycle is monochromatic. Conversely, a colouring that is constant on every cycle is fixed. Each of the $\gcd(i,n)$ cycles takes one of $k$ colours independently, so
+$$
+|\operatorname{Fix}(r^i)|=k^{\gcd(i,n)}.
+$$
+For $i=0$ this gives $k^n$, as it should for the identity. This proves the first formula.
+
+4. *Grouping by the gcd.* Every value $d=\gcd(i,n)$ divides $n$. Fix $d\mid n$ and write $n=dm$. Then $\gcd(i,n)=d$ iff $i=dj$ with $0\le j<m$ and $\gcd(dj,dm)=d\gcd(j,m)=d$, that is $\gcd(j,m)=1$. There are $\varphi(m)=\varphi(n/d)$ such $j$ (for $m=1$ the only one is $j=0$). Hence
+$$
+\sum_{i=0}^{n-1}k^{\gcd(i,n)}=\sum_{d\mid n}\varphi\Bigl(\frac nd\Bigr)k^{d}.
+$$
+
+5. *Reindexing.* As $d$ runs over the divisors of $n$, so does $q=n/d$, and $d=n/q$. Renaming $q$ as $d$ turns the sum into $\sum_{d\mid n}\varphi(d)\,k^{n/d}$, the second formula.
+
+For $n=4$, $k=2$:
+
+| rotation $i$ | $\gcd(i,4)$ | $\lvert\operatorname{Fix}(r^i)\rvert$ |
+|:-:|:-:|:-:|
+| 0 | 4 | $2^4=16$ |
+| 1 | 1 | $2^1=2$ |
+| 2 | 2 | $2^2=4$ |
+| 3 | 1 | $2^1=2$ |
+
+so $N(4,2)=\frac14(16+2+4+2)=6$. The divisor form agrees: the divisors of $4$ are $1,2,4$, and $\frac14\bigl(\varphi(1)2^4+\varphi(2)2^2+\varphi(4)2^1\bigr)=\frac14(16+4+4)=6$.
 
 :::
 
