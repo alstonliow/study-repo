@@ -7,9 +7,6 @@ name: Publish site
 # - Rendering the pages is most of the time, so it runs in parallel: `prepare`
 #   checks the notes and generates site/, `render` renders it in SHARDS parallel
 #   jobs (build/site_shards.py), `publish` merges their output and deploys.
-# - PDFs are slow (about 15 minutes), so a push does not rebuild them. They are
-#   rebuilt every Monday and when the workflow is run by hand with "Build PDFs"
-#   ticked; other runs reuse the last PDFs from the cache.
 # - Pushes that change only the files under paths-ignore (README, guides,
 #   licences) do not publish. A commit whose message contains [skip ci] does not
 #   trigger this workflow at all.
@@ -26,15 +23,7 @@ on:
       - meta/PLAN.md
       - meta/PLAN.zh.md
       - meta/ideas.md
-      - .github/workflows/pdf.yml
-  schedule:
-    - cron: "0 3 * * 1"   # Mondays 03:00 UTC
   workflow_dispatch:
-    inputs:
-      pdfs:
-        description: "Build PDFs"
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -88,31 +77,6 @@ jobs:
 
       - name: Check notes
         run: make check
-
-      - name: Decide whether to build PDFs
-        id: pdfs
-        run: echo "build=${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.pdfs) }}" >> "$GITHUB_OUTPUT"
-
-      - name: Restore last PDFs
-        if: steps.pdfs.outputs.build != 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: out/pdf
-          key: pdfs-${{ github.run_id }}
-          restore-keys: pdfs-
-
-      # PDFs are optional: if LaTeX fails, the website is still published
-      - name: Build PDFs
-        if: steps.pdfs.outputs.build == 'true'
-        run: make pdf
-        continue-on-error: true
-
-      - name: Save PDFs
-        if: steps.pdfs.outputs.build == 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: out/pdf
-          key: pdfs-${{ github.run_id }}
 
       - name: Generate site pages
         run: python3 build/make_site.py

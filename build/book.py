@@ -44,8 +44,10 @@ class Book:
         self.chapters = self.select(self.plan())
         self.numbering = numbering.build(repo, self.outline)    # topic or course numbers
         self.printed: set[str] = set()      # labels present in the document
-        self.solutions_end: list[str] = []
-        self.solutions_only: list[str] = []
+        # solutions printed after the text or in a separate file, grouped by chapter
+        # and topic: [(chapter title, [(topic title, [items])])]
+        self.sol_groups: list[tuple[str, list[tuple[str, list[str]]]]] = []
+        self.chapter_title = ""
 
     # which notes, grouped into chapters: [(title, [notes], [review folders])]
     def plan(self):
@@ -134,6 +136,36 @@ class Book:
 
     no_headings = staticmethod(transforms.no_headings)
 
+    def default_title(self) -> str:
+        """The course, the one branch printed, or 'Study Notes'."""
+        if self.o.scope.startswith("course:") and self.course:
+            return self.course.code
+        if len(self.chapters) == 1:
+            return re.sub(r"^[\d.]+\s+", "", self.chapters[0][0])
+        return "Study Notes"
+
+    def add_solution(self, heading: str, item: str) -> None:
+        if not self.sol_groups or self.sol_groups[-1][0] != self.chapter_title:
+            self.sol_groups.append((self.chapter_title, []))
+        topics = self.sol_groups[-1][1]
+        if not topics or topics[-1][0] != heading:
+            topics.append((heading, []))
+        topics[-1][1].append(item)
+
+    def solutions_markdown(self, separate: bool) -> str:
+        """Solutions grouped by chapter and topic; each with its statement in a grey box.
+        At the end of the text the group headings stay out of the table of contents."""
+        if separate:
+            h1, h2, out = "#", "##", []
+        else:
+            h1, h2, out = "##", "###", ["# Solutions", ""]
+        tail = "" if separate else " {.unnumbered .unlisted}"
+        for chapter, topics in self.sol_groups:
+            out += [f"{h1} {chapter}{tail}", ""]
+            for topic, items in topics:
+                out += [f"{h2} {topic}{tail}", ""] + items
+        return "\n".join(out)
+
     def problems(self, note, heading: str) -> str:
         sols = {d.attrs.get("for"): d for d in note.solution_divs}
         out = []
@@ -141,14 +173,16 @@ class Book:
             pid, lv = p.id, p.attrs.get("level", "")
             if not self.keep_problem(note, pid, lv):
                 continue
-            word = self.numbering.exercise_word(note)              # Exercise, or Review for synthesis
             num = self.numbering.exercise(note, pid, on_page=True)  # 1, 2, 3 (or 8.1 for a review)
-            full = self.numbering.label(pid, note)                   # Exercise 8.1.3 / Review 8.1
             src = p.attrs.get("source", "")
             label = self.repo.sources.label(src) if src else ""
-            # textbook layout: "Exercise n" on the left, source and level small on the right
+            sol = sols.get(pid)
+            solved = bool(sol is not None and sol.body.strip())
+            if (self.o.solved == "yes" and not solved) or (self.o.solved == "no" and solved):
+                continue
+            # textbook layout: "n." on the left, source and level small on the right
             side = " · ".join(x for x in (label, lv) if x)
-            head = (f"\\exercisehead{{{word}}}{{{num}}}{{{transforms.tex_escape(side)}}}")
+            head = (f"\\exercisehead{{{num}}}{{{transforms.tex_escape(side)}}}")
             body = p.body.strip()
             coding = note.coding.get(pid)
             if coding:                    # statement and starter; the tests are not printed (SPEC §6.4)
@@ -157,17 +191,15 @@ class Book:
                     f"{self.no_headings(body)}\n")
             self.printed.add(pid)
             out.append(stmt)
-            sol = sols.get(pid)
-            if sol is None or not sol.body.strip() or self.o.solutions == "none":
+            if sol is None or not solved or self.o.solutions == "none":
                 continue
             draft = " (draft)" if sol.attrs.get("status") == "draft" else ""
             text = f"*Solution{draft}.*\n\n{self.no_headings(sol.body.strip())}\n"
             if self.o.solutions == "inline":
                 out.append(text)
-            elif self.o.solutions == "end":
-                self.solutions_end.append(f"**{full}.**\n\n{text}")
-            else:
-                self.solutions_only.append(f"**{full}.**\n\n{body}\n\n{text}")
+            else:                         # end or separate: statement again, in a grey box
+                self.add_solution(heading, f"```{{=latex}}\n{head}\n\\begin{{probbox}}\n```\n\n"
+                                           f"{self.no_headings(body)}\n\n```{{=latex}}\n\\end{{probbox}}\n```\n\n{text}")
         return "\n\n".join(out)
 
     def statements_of(self, note) -> str:
@@ -185,34 +217,39 @@ class Book:
         o = self.o
         lines = []
         for title, notes, reviews in self.chapters:
-            lines += [f"# {title}", ""]
+            self.chapter_title = title
+            body: list[str] = []
             if o.only == "summaries":
-                lines += ["## Definitions and results", ""]
-                for n in notes:
-                    st = self.statements_of(n)
-                    if st:
-                        lines += [f"### {n.display_title}", "", st, ""]
+                st = [(n, self.statements_of(n)) for n in notes]
+                if any(x for _, x in st):
+                    body += ["## Definitions and results {.unnumbered .unlisted}", ""]
+                    body += [y for n, x in st if x for y in (f"### {n.display_title}", "", x, "")]
                 ex = [(n, self.problems(n, n.display_title) if self.filter.shows("exercise") else "") for n in notes]
                 if any(p for _, p in ex):
-                    lines += ["## Exercises", ""]
-                    for n, p in ex:
-                        if p:
-                            lines += [f"### {n.display_title}", "", p, ""]
+                    body += ["## Exercises {.unnumbered .unlisted}", ""]
+                    body += [y for n, p in ex if p for y in (f"### {n.display_title}", "", p, "")]
             else:
                 for n in notes:
-                    self.printed.add(n.sec_label)
-                    lines += [f"## {n.display_title} {{#{n.sec_label}}}", ""]
-                    if o.only == "all":
-                        lines += [self.note_body(n), ""]
+                    text = self.note_body(n) if o.only == "all" else ""
                     probs = self.problems(n, n.display_title) if self.filter.shows("exercise") else ""
+                    if o.only == "exercises" and not probs:
+                        continue                   # nothing of this topic to print
+                    self.printed.add(n.sec_label)
+                    body += [f"## {n.display_title} {{#{n.sec_label}}}", ""]
+                    if text:
+                        body += [text, ""]
                     if probs:
-                        lines += (["### Exercises", ""] if o.only == "all" else []) + [probs, ""]
-            syn = [self.problems(rv, f"{title}, synthesis") for rv in reviews] if self.filter.shows("synthesis") else []
-            syn = [s for s in syn if s]
+                        body += (["### Exercises", ""] if o.only == "all" else []) + [probs, ""]
+            syn = [self.problems(rv, "Synthesis problems") for rv in reviews] if self.filter.shows("synthesis") else []
+            syn = [x for x in syn if x]
             if syn:
-                lines += ["## Synthesis problems", ""] + syn + [""]
-        if self.solutions_end:
-            lines += ["# Solutions", ""] + self.solutions_end
+                body += ["## Synthesis problems", ""] + syn + [""]
+            if body:                               # chapters left empty are not printed
+                lines += [f"# {title}", ""] + body
+        if not lines:
+            raise SystemExit("nothing to print with these options")
+        if o.solutions == "end" and self.sol_groups:
+            lines += [self.solutions_markdown(separate=False)]
         return self.finish("\n".join(lines))
 
     def finish(self, md: str) -> str:

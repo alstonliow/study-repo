@@ -192,12 +192,11 @@ follow. Add `--dry-run` to see what it would change.
 - Synthesis problems for a branch go in `notes/<branch>/review/exercise.md` and
   `solution.md`; they appear at the end of the branch's summary page.
 - Summary pages (one per branch, one per course chapter) are generated.
-- PDFs: on the website, **Export** lets you tick what to print and save it as a
-  PDF from the browser, or copy the options for a LaTeX PDF built on GitHub
-  (Actions → Build PDF → Run workflow). Locally:
+- PDFs: nothing builds them automatically. On the website, the **PDF** page lets
+  you tick what to print and save it as a PDF from the browser, or copy a
+  command that builds a LaTeX PDF (or, with `--tex`, its LaTeX source) locally:
 
   ```bash
-  make pdf                                   # the common versions, into out/pdf/
   python3 build/make_pdf.py --help           # every option
   python3 build/make_pdf.py --scope course:fit1058 --extra omit --solutions separate --layout document --style plain
   ```
@@ -207,7 +206,6 @@ follow. Add `--dry-run` to see what it would change.
 ```bash
 make check   # must report 0 errors; warnings are open TODOs
 make test    # only needed after changing build/ or site/ scripts
-make pdf     # optional: PDFs (CI builds them too)
 make site    # optional local preview
 ```
 
@@ -242,9 +240,9 @@ GitHub (link at the bottom of the sidebar). Sync uses Supabase:
 | `build/` | `model.py` (the one parser), registries (`kinds.py`, `sources.py`), `outline.py` and `numbering.py`, `refs.py`, `filters.py`, `transforms.py`; site (`make_site.py`, `web.py`, `summaries.py`, `graphs.py`, `tikz.py`), PDF (`make_pdf.py`, `book.py`), shared figure styles (`figures.tex`), checks (`check.py`), `move_note.py` |
 | `site/` | Quarto website: `_quarto.yml` and `_assets/` (themes, styles, page scripts, Lua filter, favicon) are hand-written; everything else there is generated and not committed |
 | `tests/` | Tests of the build scripts on a small fixture (`make test`) |
-| `.github/workflows/` | Publishes the website on every push to `main` (pages rendered in parallel shards by `build/site_shards.py`; pushes that touch only the README, guides or licences are skipped); rebuilds the PDFs weekly or on demand |
+| `.github/workflows/` | Publishes the website on every push to `main` (pages rendered in parallel shards by `build/site_shards.py`; pushes that touch only the README, guides or licences are skipped) |
 
-Local only, never committed: `raw/` (reference material: course notes and solutions, one folder per course), `out/` (built PDFs), `private/` (the private store).
+Local only, never committed: `raw/` (reference material: course notes and solutions, one folder per course), `out/` (PDFs and LaTeX sources you build), `private/` (the private store).
 
 ## Building
 
@@ -256,7 +254,6 @@ make check     # validate notes (ids, references, YAML, problem/solution pairs)
 make site      # generate and render the website into site/_site/
 make preview   # live local preview
 make test      # type checks and tests of the build scripts
-make pdf       # PDFs into out/pdf/
 make clean-site  # remove the generated website files
 ```
 

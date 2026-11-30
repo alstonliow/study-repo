@@ -1,5 +1,5 @@
 """Website page rendering: note pages, exercises, scope folds, branch pages,
-prerequisite graphs and the downloads page. make_site.py calls setup() once,
+prerequisite graphs and the PDF page. make_site.py calls setup() once,
 then these page functions; shared logic lives in the model and its helpers
 (outline, refs, filters, transforms, summaries, tikz)."""
 
@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import os
 import html
-import shutil
 import textwrap
 from pathlib import Path
 
@@ -804,55 +803,17 @@ def projects_page() -> str:
     return "\n".join(out)
 
 
-@page("export.qmd", nav="Export")
+@page("export.qmd", nav="PDF")
 def export_page() -> str:
-    return ("---\ntitle: Export\n---\n\n"
+    """PDF page: the Export builder. It prints the chosen content from the browser and
+    writes build/make_pdf.py commands (PDF or LaTeX source) to run locally. The site
+    offers no ready-made PDFs (owner decision, 2026-11-30)."""
+    return ("---\ntitle: PDF\n---\n\n"
             "[Choose what to print. **Save as PDF** prints from the browser, at once and in any combination "
-            "(including your progress marks). **LaTeX PDF** gives the options for a typeset PDF built on GitHub.]"
-            "{.summary-intro}\n\n"
+            "(including your progress marks). The **commands** build a typeset PDF, or its LaTeX source, "
+            "with the same choices: run them in a terminal at the repository root.]{.summary-intro}\n\n"
             "[$\\,$]{.d-none}\n\n"                       # loads MathJax for the assembled content
             "```{=html}\n<div class=\"export-builder\"></div>\n<div id=\"export-output\"></div>\n```\n")
-
-
-@page("downloads.qmd", nav="PDF")
-def downloads_page() -> str:
-    """Downloads page for the PDFs in out/pdf/ (built by build/make_pdf.py),
-    copied to site/pdf/. Only PDFs that exist are listed."""
-    import make_pdf
-    src, dest = ROOT / "out" / "pdf", SITE / "pdf"
-    if dest.exists():
-        shutil.rmtree(dest)
-    dest.mkdir(parents=True)
-    rows = []
-    for name in make_pdf.all_presets():
-        pdf = src / f"{name}.pdf"
-        if not pdf.exists():
-            continue
-        shutil.copy2(pdf, dest / pdf.name)
-        desc = make_pdf.describe(name)
-        extra = ""
-        sol = src / f"{name}-solutions.pdf"
-        if sol.exists():
-            shutil.copy2(sol, dest / sol.name)
-            extra = f" · [solutions](pdf/{sol.name})"
-        rows.append(f"| [{name}.pdf](pdf/{pdf.name}){extra} | {desc} | {pdf.stat().st_size // 1024} KB |")
-    lines = ["---", "title: PDF downloads", "---", "",
-             "Printable versions of the notes, rebuilt with every update of the website.", ""]
-    if rows:
-        lines += ["| File | Contents | Size |", "|---|---|---|"] + rows
-    else:
-        lines += ["*No PDFs have been built yet.* Run `make pdf` to build them locally."]
-    lines += ["", "## Other combinations", "",
-              "Use the [Export](export.qmd) page to tick exactly what you want: save it as a PDF from the "
-              "browser, or copy the options for a LaTeX PDF built on GitHub. The same options work locally:", "",
-              "```bash",
-              "python3 build/make_pdf.py --scope course:fit1058 --solutions separate --extra omit --style plain",
-              "python3 build/make_pdf.py --scope branch:math/discrete/graph --only exercises --level medium,hard",
-              "```", "",
-              "Options: `--scope` book, branch or course · `--solutions` inline, end, separate or none · "
-              "`--extra` include or omit · `--only` all, summaries or exercises · `--level` · "
-              "`--paper` a4 or letter · `--style` color or plain. See `python3 build/make_pdf.py --help`.", ""]
-    return "\n".join(lines)
 
 
 def ctx():
@@ -867,7 +828,7 @@ def ctx():
 HOME_LINKS = [("map.qmd", "Map", "How the topics build on each other", "diagram-3"),
               ("library.qmd", "Library", "Books and course notes behind the notes", "book"),
               ("practice.qmd", "Practice", "Online judge problems by topic", "code-square"),
-              ("export.qmd", "Export", "Print any selection as a PDF", "printer")]
+              ("export.qmd", "PDF", "Print any selection, or get its LaTeX command", "printer")]
 
 
 def field_colour(field: str) -> str:

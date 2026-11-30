@@ -193,6 +193,16 @@
   "t/alpha": "1 Alpha",
   "t/beta": "2 Beta"
  },
+ "parts": [
+  {
+   "title": "Testing",
+   "field": "",
+   "branches": [
+    "t/alpha",
+    "t/beta"
+   ]
+  }
+ ],
  "reviews": [
   "t/alpha"
  ],

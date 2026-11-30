@@ -669,9 +669,19 @@ class TestSelection(Repo):
 
     def test_exercise_numbers_start_at_one(self):
         md = self.assemble("--only", "exercises", "--solutions", "none")
-        self.assertIn("\\exercisehead{Exercise}{1}", md)
-        self.assertIn("\\exercisehead{Exercise}{2}", md)
-        self.assertIn("\\exercisehead{Review}{1.1}", md)
+        self.assertIn("\\exercisehead{1}{", md)             # plain "1.", no "Exercise"
+        self.assertIn("\\exercisehead{2}{", md)
+        self.assertIn("\\exercisehead{1.1}{", md)
+
+    def test_solved_filter(self):
+        every = self.assemble("--only", "exercises", "--solutions", "none").count("\\exercisehead{")
+        solved = self.assemble("--only", "exercises", "--solved", "yes", "--solutions", "end")
+        unsolved = self.assemble("--only", "exercises", "--solved", "no", "--solutions", "end")
+        self.assertNotIn("# Solutions", unsolved)
+        self.assertIn("\\begin{probbox}", solved)
+        # a solved exercise is printed twice (in the text and with its solution)
+        self.assertGreater(unsolved.count("\\exercisehead{"), 0)
+        self.assertEqual(solved.count("\\exercisehead{") // 2 + unsolved.count("\\exercisehead{"), every)
 
     def test_unknown_note_is_refused(self):
         r = run("make_pdf.py", self.root, "--markdown-only", "--notes", "t/nope")
@@ -721,8 +731,10 @@ class TestNumbering(Repo):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         md = (self.root / "out/pdf/t.qmd").read_text()
         self.assertIn("**Theorem 1.1.1**", md)
-        self.assertIn("**Exercise 1.1.1.**", md)              # solutions at the end use full numbers
-        self.assertIn("**Review 1.1.**", md)
+        sols = md.split("\n# Solutions\n", 1)[1]              # grouped by chapter and topic
+        self.assertIn("### 1.1 First note {.unnumbered .unlisted}", sols)
+        self.assertIn("### Synthesis problems {.unnumbered .unlisted}", sols)
+        self.assertIn("\\begin{probbox}", sols)                # the statement again, in a grey box
 
     def test_cross_book_label(self):
         code = ("import model, numbering; r = model.Repo(); nb = numbering.build(r); "

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Build PDFs of the notes with Quarto and LaTeX (meta/SPEC.md §15).
 
-    python3 build/make_pdf.py [options]          # one PDF
-    python3 build/make_pdf.py --preset NAME      # a named set of options
-    python3 build/make_pdf.py --all-presets      # every preset (what CI publishes)
+    python3 build/make_pdf.py [options]          # one PDF (or --tex: its LaTeX source)
+
+The website's PDF page writes these commands for any selection. Nothing builds
+PDFs automatically.
 
 Options
   --scope book | branch:<branch id> | course:<course id>     (default: book)
@@ -20,6 +21,7 @@ Options
   --toc yes | no              table of contents                      (default: yes)
   --only all | summaries | exercises                         (default: all)
   --level easy,medium,hard,unrated   which exercises to print (default: all)
+  --solved all | yes | no     exercises with a solution (yes), without (no) (default: all)
   --paper a4 | letter                                        (default: a4)
   --layout book | document    book: chapters start on a new page, two-sided, title
                               page; document: article style, compact (default: book)
@@ -27,11 +29,15 @@ Options
   --style color | plain       color: the website's look (coloured left rule and tint
                               for definitions, results and examples; grey exercises);
                               plain: black and white                  (default: color)
+  --title <text>              title of the document (default: from the selection)
   --name <file name>          output name without .pdf (default: from the options)
   --keep                      keep the generated .qmd/.tex next to the PDF
+  --tex                       write the LaTeX source instead of a PDF: the folder
+                              out/pdf/<name>-tex/ with <name>.tex and its files
   --markdown-only             write out/pdf/<name>.qmd only, no LaTeX (used by tests)
 
-Output: out/pdf/<name>.pdf (and <name>-solutions.pdf with --solutions separate).
+Output: out/pdf/<name>.pdf (and <name>-solutions.pdf with --solutions separate);
+with --tex, out/pdf/<name>-tex/ (and <name>-solutions-tex/).
 Figures use the shared styles in build/figures.tex; algorithms use the
 `algorithmic` package. References to content that is not printed become plain
 text. Read-only with respect to notes/; never runs git.
@@ -57,18 +63,22 @@ HEADER = FIGURES + r"""
 \usepackage{algorithmic}
 \providecommand{\INPUT}{\item[\textbf{Input:}]}
 \providecommand{\OUTPUT}{\item[\textbf{Output:}]}
-% exercises: "Exercise n" in bold (accent colour in the colour style), source and
-% level small and italic on the right; space between exercises, no boxes
+% exercises in the text: "n." in bold (accent colour in the colour style), source
+% and level small and italic on the right; space between exercises, no boxes
 \providecommand{\exercisecolor}{black}
-\newcommand{\exercisehead}[3]{\par\bigskip\noindent
-  {\bfseries\color{\exercisecolor}#1 #2}\hfill{\small\itshape #3}\par\nopagebreak\smallskip}
+\newcommand{\exercisehead}[2]{\par\bigskip\noindent
+  {\bfseries\color{\exercisecolor}#1.}\hfill{\small\itshape #2}\par\nopagebreak\smallskip}
+% solutions sections: the statement again, in a grey box as on the website
+\usepackage[most]{tcolorbox}
+\definecolor{probbg}{HTML}{F1EFEA}
+\newtcolorbox{probbox}{enhanced, breakable, frame hidden, sharp corners, boxrule=0pt,
+  colback=probbg, left=8pt, right=8pt, top=5pt, bottom=5pt, before skip=4pt, after skip=8pt}
 % numbered titles are written by numbering.py; thmheadc colours them
 \colorlet{thmheadc}{black}
 """
 # --style color: the website's look. Colours are the ones in figures.tex
 # (defc blue, thmc terracotta, exc green), so web, figures and PDF match.
 COLOR_HEADER = r"""
-\usepackage[most]{tcolorbox}
 \newtcolorbox{stbox}[1]{enhanced, breakable, frame hidden, sharp corners, boxrule=0pt,
   colback=#1!5!white, borderline west={2pt}{0pt}{#1}, left=8pt, right=6pt, top=3pt, bottom=3pt,
   before skip=8pt, after skip=8pt, before upper={\colorlet{thmheadc}{#1}}}
@@ -76,46 +86,6 @@ COLOR_HEADER = r"""
 """
 LEVELS = ("easy", "medium", "hard", "unrated")
 TYPES = tuple(g for g, _ in kinds.GROUPS)
-
-# Common versions, built by CI and linked from the website's Downloads page.
-PRESETS = {
-    "notes-book": dict(scope="book", solutions="end"),
-}
-# Every course gets the same three PDFs: <course id><suffix> (meta/courses/*.yml).
-COURSE_PRESETS = {
-    "": dict(solutions="end", extra="omit"),
-    "-summaries": dict(only="summaries", solutions="none", extra="omit"),
-    "-exercises": dict(only="exercises", solutions="separate", extra="omit"),
-}
-BRANCH_PRESETS = True   # plus one PDF per branch: branch-<last part of id>
-DESCRIPTIONS = {
-    "notes-book": "All notes, every branch, solutions at the end",
-}
-COURSE_DESCRIPTIONS = {
-    "": "{code} in course order, course content only, solutions at the end",
-    "-summaries": "{code} chapter summaries: definitions, results and exercises",
-    "-exercises": "{code} exercises only (solutions in a separate file)",
-}
-
-
-def course_preset(name: str):
-    """(course, suffix) when name is a course preset, else None."""
-    for c in load().courses:
-        for suffix in COURSE_PRESETS:
-            if name == c.id + suffix:
-                return c, suffix
-    return None
-
-
-def describe(name: str) -> str:
-    """The Downloads page's description of a preset."""
-    if name in DESCRIPTIONS:
-        return DESCRIPTIONS[name]
-    cp = course_preset(name)
-    if cp:
-        return COURSE_DESCRIPTIONS[cp[1]].format(code=cp[0].code)
-    return "Branch: " + name[len("branch-"):].replace("-", " ").capitalize()
-
 
 from book import Book  # noqa: E402
 
@@ -132,7 +102,10 @@ class Options(argparse.Namespace):
     layout = "book"
     margin = 2.2
     name: str | None = None
+    title: str | None = None
+    solved = "all"
     keep = False
+    tex = False
     markdown_only = False
     branches = ""
     chapters = ""
@@ -141,7 +114,7 @@ class Options(argparse.Namespace):
     toc = "yes"
 
 
-def parse(argv: list[str]) -> tuple[Options, list[str]]:
+def parse(argv: list[str]) -> Options:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scope", default="book")
     ap.add_argument("--solutions", choices=["inline", "end", "separate", "none"], default="end")
@@ -154,56 +127,28 @@ def parse(argv: list[str]) -> tuple[Options, list[str]]:
     ap.add_argument("--layout", choices=["book", "document"], default="book")
     ap.add_argument("--margin", type=float, default=2.2)
     ap.add_argument("--name")
+    ap.add_argument("--title")
+    ap.add_argument("--solved", choices=["all", "yes", "no"], default="all")
     ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--tex", action="store_true")
     ap.add_argument("--markdown-only", action="store_true")
     ap.add_argument("--branches", default="")
     ap.add_argument("--chapters", default="")
     ap.add_argument("--notes", default="")
     ap.add_argument("--include", default=Options.include)
     ap.add_argument("--toc", choices=["yes", "no"], default="yes")
-    ap.add_argument("--preset", action="append", default=[])
-    ap.add_argument("--all-presets", action="store_true")
-    ns = ap.parse_args(argv, namespace=Options())
-    presets = list(ns.preset)
-    if ns.all_presets:
-        presets = all_presets()
-    return ns, presets
-
-
-def all_presets() -> list[str]:
-    repo = load()
-    names = list(PRESETS) + [c.id + s for c in repo.courses for s in COURSE_PRESETS]
-    if BRANCH_PRESETS:
-        names += [f"branch-{bid.rsplit('/', 1)[-1]}" for _, bs in repo.parts for bid, _ in bs
-                  if repo.branch_members(bid)]
-    return names
-
-
-def preset_options(name: str) -> Options:
-    o = Options()
-    cp = course_preset(name)
-    if name in PRESETS:
-        for k, v in PRESETS[name].items():
-            setattr(o, k, v)
-    elif cp:
-        o.scope = f"course:{cp[0].id}"
-        for k, v in COURSE_PRESETS[cp[1]].items():
-            setattr(o, k, v)
-    elif name.startswith("branch-"):
-        repo = load()
-        slug = name[len("branch-"):]
-        bid = next((b for _, bs in repo.parts for b, _ in bs if b.rsplit("/", 1)[-1] == slug), None)
-        if not bid:
-            raise SystemExit(f"unknown preset {name}")
-        o.scope, o.solutions = f"branch:{bid}", "end"
-    else:
-        raise SystemExit(f"unknown preset {name}; known: {', '.join(all_presets())}")
-    o.name = name
-    return o
+    return ap.parse_args(argv, namespace=Options())
 
 
 def default_name(o: Options) -> str:
     parts = [o.scope.replace("course:", "").replace("branch:", "branch-").replace("/", "-")]
+    if o.branches:
+        bs = [b.strip().rsplit("/", 1)[-1] for b in o.branches.split(",") if b.strip()]
+        parts = bs[:3] + ([f"and-{len(bs) - 3}-more"] if len(bs) > 3 else [])
+    if o.chapters:
+        parts.append("ch" + "-".join(x.strip() for x in o.chapters.split(",") if x.strip()))
+    if o.notes:
+        parts.append("selection")
     if o.only != "all":
         parts.append(o.only)
     if o.extra == "omit":
@@ -212,6 +157,8 @@ def default_name(o: Options) -> str:
         parts.append(f"solutions-{o.solutions}")
     if set(o.level.split(",")) != set(LEVELS):
         parts.append(o.level.replace(",", "-"))
+    if o.solved != "all":
+        parts.append("solved" if o.solved == "yes" else "unsolved")
     if o.paper != "a4":
         parts.append(o.paper)
     if o.style != "color":
@@ -233,7 +180,7 @@ def render(md: str, title: str, name: str, o: Options) -> Path:
         shutil.rmtree(work)
     work.mkdir(parents=True)
     (work / "header.tex").write_text(HEADER + (COLOR_HEADER if o.style == "color" else ""), encoding="utf-8")
-    front = {"title": title, "format": {"pdf": {
+    front = {"title": title, "format": {("latex" if o.tex else "pdf"): {
         "documentclass": "book" if o.layout == "book" else "article",
         "geometry": (["inner=" + str(o.margin + 0.4) + "cm", "outer=" + str(o.margin) + "cm"]
                      if o.layout == "book" else ["left=" + str(o.margin) + "cm", "right=" + str(o.margin) + "cm"])
@@ -246,6 +193,17 @@ def render(md: str, title: str, name: str, o: Options) -> Path:
     qmd = work / f"{name}.qmd"
     qmd.write_text("---\n" + yaml.safe_dump(front, allow_unicode=True, sort_keys=False) + "---\n\n" + md,
                    encoding="utf-8")
+    if o.tex:                                    # LaTeX source only, no compilation
+        r = subprocess.run(["quarto", "render", qmd.name, "--to", "latex"], cwd=work, capture_output=True, text=True)
+        if r.returncode != 0 or not (work / f"{name}.tex").exists():
+            print("\n".join((r.stdout + r.stderr).strip().splitlines()[-25:]), file=sys.stderr)
+            raise SystemExit(f"LaTeX build failed for {name} (sources kept in {work})")
+        qmd.unlink()
+        dest_dir = OUT / f"{name}-tex"
+        if dest_dir.exists():
+            shutil.rmtree(dest_dir)
+        work.rename(dest_dir)
+        return dest_dir / f"{name}.tex"
     r = subprocess.run(["quarto", "render", qmd.name, "--to", "pdf"], cwd=work, capture_output=True, text=True)
     pdf = work / f"{name}.pdf"
     if r.returncode != 0 or not pdf.exists():
@@ -263,25 +221,20 @@ def build(o: Options) -> list[Path]:
     repo = load()
     book = Book(repo, o)
     name = o.name or default_name(o)
-    scope_title = {"book": "Study Notes"}.get(o.scope) or (
-        book.course.code if (o.scope.startswith("course:") and book.course) else book.chapters[0][0])
-    kind = {"all": "", "summaries": ": Chapter summaries", "exercises": ": Exercises"}[o.only]
-    out = [render(book.markdown(), scope_title + kind, name, o)]
-    if o.solutions == "separate" and book.solutions_only:
-        out.append(render(book.finish("# Solutions\n\n" + "\n\n".join(book.solutions_only)),
-                          scope_title + kind + ": Solutions", name + "-solutions", o))
+    title = o.title or book.default_title()
+    kind = {"all": "", "summaries": "Summaries", "exercises": "Exercises"}[o.only]
+    out = [render(book.markdown(), title + (f" — {kind}" if kind and not o.title else ""), name, o)]
+    if o.solutions == "separate" and book.sol_groups:
+        sol_title = title + (f" — {kind}, solutions" if kind and not o.title else " — Solutions")
+        out.append(render(book.finish(book.solutions_markdown(separate=True)), sol_title, name + "-solutions", o))
     return out
 
 
 def main(argv: list[str]) -> int:
-    o, presets = parse(argv)
+    o = parse(argv)
     OUT.mkdir(parents=True, exist_ok=True)
-    runs = [preset_options(p) for p in presets] or [o]
-    for opts in runs:
-        if presets:
-            opts.keep, opts.markdown_only = o.keep, o.markdown_only
-        for path in build(opts):
-            print(f"wrote {path.relative_to(ROOT)}")
+    for path in build(o):
+        print(f"wrote {path.relative_to(ROOT)}")
     return 0
 
 

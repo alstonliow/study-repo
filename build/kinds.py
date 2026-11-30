@@ -38,7 +38,7 @@ KINDS: tuple[Kind, ...] = (
 BY_PREFIX = {k.prefix: k for k in KINDS}
 BY_CLASS = {k.cls: k for k in KINDS if k.cls}
 
-# groups a reader can switch on and off (summaries, PDF, Export page), in order
+# groups a reader can switch on and off (summaries, make_pdf.py, the PDF page), in order
 GROUPS: tuple[tuple[str, str], ...] = (
     ("def", "Definitions"), ("result", "Theorems, propositions, lemmas"), ("proof", "Proofs"),
     ("example", "Examples"), ("remark", "Remarks"), ("figure", "Figures"),

@@ -1,9 +1,9 @@
-<!-- Export page (site/export.qmd, meta/SPEC.md §15). Active only on pages with
+<!-- PDF page builder (site/export.qmd, meta/SPEC.md §15). Active only on pages with
      .export-builder. The reader ticks what to print; "Preview" fetches the
      chosen note pages, keeps the chosen blocks and assembles one document in
      #export-output; "Save as PDF" prints it with the browser. The same choices
-     are also written as options for build/make_pdf.py, to build a LaTeX PDF on
-     GitHub (.github/workflows/pdf.yml). Choices are kept per browser.
+     are also written as a build/make_pdf.py command, to run in a terminal at the
+     repository root for a LaTeX PDF. Choices are kept per browser.
      (Not named export.html: Quarto would treat it as the output of export.qmd.) -->
 <style>
   .export-builder { font: 0.88rem/1.5 "Source Sans 3", system-ui, sans-serif; margin: 0.6rem 0 1.4rem; }
@@ -25,6 +25,18 @@
     background: none; color: inherit; cursor: pointer; }
   .export-builder button.primary { border-color: var(--accent, #2f5d8f); color: var(--accent, #2f5d8f); font-weight: 600; }
   .export-builder .ex-status { color: var(--notec, #777); }
+  .export-builder select, .export-builder .ex-text, .export-builder .ex-num { font: inherit; padding: 0.15rem 0.4rem;
+    border: 1px solid var(--rule, #ccc); border-radius: 3px; background: none; color: inherit; }
+  .export-builder select { max-width: 100%; }
+  .export-builder .ex-num { width: 4.5rem; }
+  .export-builder .ex-text { width: 16rem; }
+  .export-builder .ex-wide { width: 26rem; max-width: 100%; }
+  .export-builder button.ex-small { padding: 0.1rem 0.6rem; font-size: 0.8rem; }
+  .export-builder .ex-tools { margin: 0.3rem 0; }
+  .export-builder .ex-field { font-weight: 700; margin: 0.5rem 0 0.1rem; color: var(--notec, #777); font-size: 0.78rem;
+    letter-spacing: 0.05em; text-transform: uppercase; }
+  .export-builder .ex-part { padding-left: 1.4rem; }
+  .export-builder .ex-cmd { margin-top: 0.6rem; }
   .export-builder textarea { width: 100%; font: 0.8rem/1.4 ui-monospace, Menlo, monospace; padding: 0.4rem; margin-top: 0.3rem;
     border: 1px solid var(--rule, #ccc); border-radius: 3px; background: none; color: inherit; }
   #export-output .ex-doc-title { font-size: 2rem; margin: 1rem 0 0.5rem; }
@@ -33,6 +45,12 @@
   #export-output h1.ex-chapter { font-size: 1.7rem; margin-top: 2.4rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.2rem; }
   #export-output h2.ex-note { font-size: 1.3rem; margin-top: 1.8rem; }
   #export-output .ex-solution-label { font-style: italic; }
+  /* solutions after the text: the statement again, in a grey box as on the website */
+  #export-output .ex-probbox { background: var(--probbg, #f1efea); padding: 0.6em 1em; border-radius: 2px; margin: 0.3rem 0 0.6rem;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #export-output .ex-probbox > :last-child { margin-bottom: 0; }
+  #export-output h2.ex-sol-chapter { font-size: 1.25rem; margin-top: 1.8rem; }
+  #export-output h3.ex-sol-topic { font-size: 1.05rem; margin-top: 1.2rem; color: var(--notec); }
   /* exercises as in a textbook: no grey boxes; number left, source right */
   #export-output .problem { background: none !important; padding: 0 !important; }
   #export-output .problem-group { margin: 0.4rem 0 1.2rem; }
@@ -63,9 +81,10 @@
   const TYPES = [["def", "Definitions"], ["result", "Theorems, propositions, lemmas"], ["proof", "Proofs"],
                  ["example", "Examples"], ["remark", "Remarks"], ["figure", "Figures"],
                  ["exercise", "Exercises"], ["synthesis", "Synthesis problems"]];
-  const DEFAULT = { mode: "branch", branches: [], chapters: [], notes: {}, types: TYPES.map(t => t[0]),
-    solutions: "end", levels: ["easy", "medium", "hard", "unrated"], states: ["new", "learned", "reviewing", "mastered"],
-    courseOnly: false, style: "color", paper: "a4", toc: true, newpage: true, layout: "book" };
+  const DEFAULT = { mode: "branch", course: "", branches: [], chapters: [], notes: {}, types: TYPES.map(t => t[0]),
+    only: "all", solutions: "end", solved: "all", levels: ["easy", "medium", "hard", "unrated"],
+    states: ["new", "learned", "reviewing", "mastered"], courseOnly: false, style: "color", paper: "a4", toc: true,
+    newpage: true, layout: "book", margin: 2.2, title: "", name: "" };
 
   function load() {
     try { return Object.assign({}, DEFAULT, JSON.parse(localStorage.getItem(KEY) || "{}")); }
@@ -87,94 +106,174 @@
   }
 
   // ---------------------------------------------------------------- the form
+  const LEVELS = [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"], ["unrated", "Unrated"]];
+  const STATES = [["new", "New"], ["learned", "Learned"], ["reviewing", "Reviewing"], ["mastered", "Mastered"]];
+  // block types each kind of content keeps (make_pdf.py --only)
+  const ONLY = { all: null, summaries: ["def", "result", "exercise", "synthesis"], exercises: ["exercise", "synthesis"] };
+  // the choices with --only applied: what the browser prints
+  const effective = s => Object.assign({}, s, {
+    types: s.types.filter(t => !ONLY[s.only] || ONLY[s.only].includes(t)),
+    solutions: s.solutions === "separate" ? "end" : s.solutions });
+  const idsOf = ch => ch.pages.map(p => p.replace(/^notes\//, "").replace(/\.html$/, ""));
+  function sidebarCourses() {        // the courses chosen in the sidebar's "Filter by course"
+    try { return JSON.parse(localStorage.getItem("study-course-filter") || "[]"); } catch (e) { return []; }
+  }
+
   function build(box, data) {
     // the kinds of block a reader can switch, from the registry (build/kinds.py)
     if (data.groups) TYPES.splice(0, TYPES.length, ...data.groups);
     const s = load();
-    const course = data.courses[0];
-    const branches = Object.keys(data.branchTitles);
+    const byId = Object.fromEntries(data.courses.map(c => [c.id, c]));
+    const dropCourseNotes = () => Object.keys(s.notes).forEach(k => { if (k.startsWith("c:")) delete s.notes[k]; });
+    if (!byId[s.course]) {           // first visit, or the course is gone: follow the sidebar
+      s.course = sidebarCourses().find(id => byId[id]) || (data.courses[0] || {}).id;
+      s.chapters = []; dropCourseNotes();
+    }
+    let course = byId[s.course];
+    const parts = data.parts || [{ title: "Branches", field: "", branches: Object.keys(data.branchTitles) }];
+    const branches = parts.flatMap(p => p.branches);
+    s.branches = s.branches.filter(b => branches.includes(b));
     if (!s.branches.length && !s.chapters.length) s.branches = branches.slice(0, 1);
     const change = () => { save(s); updateArgs(); };
 
-    // what: branches or course chapters, each expandable to its notes
+    // ---- what: branches (grouped by part) or the chapters of any course, each expandable to its notes
     const what = el("fieldset", {}, el("legend", {}, "What"));
-    const modeRow = el("div", { class: "ex-row" });
-    modeRow.append(check("ex-mode", "branch", s.mode === "branch", "By branch", () => { s.mode = "branch"; drawTree(); change(); }, "radio"));
-    if (course) modeRow.append(check("ex-mode", "course", s.mode === "course", `By ${course.code} chapter (course order)`,
-      () => { s.mode = "course"; drawTree(); change(); }, "radio"));
+    const courseSel = el("select", { class: "ex-select" });
+    const fields = [...new Set([...(data.fields || []), ...data.courses.map(c => c.field || "")])];
+    fields.forEach(fd => {
+      const cs = data.courses.filter(c => (c.field || "") === fd);
+      if (!cs.length) return;
+      const og = el("optgroup", { label: fd || "Other" });
+      cs.forEach(c => og.append(el("option", { value: c.id, selected: c.id === s.course }, `${c.code}: ${c.name}`)));
+      courseSel.append(og);
+    });
+    courseSel.addEventListener("change", () => {
+      s.course = courseSel.value; course = byId[s.course];
+      s.chapters = []; dropCourseNotes();
+      courseLabel.textContent = course.code;
+      drawTree(); change();
+    });
+    const modeRow = el("div", { class: "ex-row" },
+      check("ex-mode", "branch", s.mode === "branch", "By branch", () => { s.mode = "branch"; drawTree(); change(); }, "radio"),
+      check("ex-mode", "course", s.mode === "course", "By course chapter (course order)", () => { s.mode = "course"; drawTree(); change(); }, "radio"));
+    const courseRow = el("div", { class: "ex-row" }, el("b", {}, "Course"), courseSel,
+      el("span", { class: "ex-note" }, " for course chapters, course numbering and the course filter"));
+    const tools = el("div", { class: "ex-actions ex-tools" });
     const tree = el("div", { class: "ex-tree" });
-    what.append(modeRow, tree);
+    what.append(modeRow, courseRow, tools, tree);
 
     const openGroups = new Set();   // keep expanded groups open across redraws
-    function group(key, title, noteIds, selected, onToggle) {
+    function details(key, summary, body) {
       const det = el("details", { open: openGroups.has(key) });
       det.addEventListener("toggle", () => { det.open ? openGroups.add(key) : openGroups.delete(key); });
-      const all = el("input", { type: "checkbox", checked: selected });
-      all.addEventListener("click", ev => ev.stopPropagation());
-      all.addEventListener("change", () => { onToggle(all.checked); s.notes[key] = null; drawTree(); change(); });
+      det.append(el("summary", {}, ...summary), body);
+      return det;
+    }
+    function boxFor(checked, partial, onChange) {
+      const b = el("input", { type: "checkbox", checked });
+      b.indeterminate = !!partial;
+      b.addEventListener("click", ev => ev.stopPropagation());
+      b.addEventListener("change", () => onChange(b.checked));
+      return b;
+    }
+    function group(key, title, noteIds, selected, onToggle) {
       const picked = s.notes[key];
-      det.append(el("summary", {}, all, " " + title,
-        el("span", { class: "ex-note" }, picked ? `  (${picked.length} of ${noteIds.length} topics)` : `  (${noteIds.length} topics)`)));
+      const all = boxFor(selected, selected && picked && picked.length < noteIds.length,
+        on => { onToggle(on); delete s.notes[key]; drawTree(); change(); });
       const list = el("div", { class: "ex-notes" });
       noteIds.forEach(nid => {
         const on = selected && (!picked || picked.includes(nid));
         list.append(check("ex-note", nid, on, data.titles[nid] || nid, ev => {
-          let cur = s.notes[key] || noteIds.slice();
+          let cur = selected ? (s.notes[key] || noteIds.slice()) : [];
           cur = ev.target.checked ? [...new Set([...cur, nid])] : cur.filter(x => x !== nid);
-          s.notes[key] = cur.length === noteIds.length ? null : cur;
-          if (cur.length && !selected) onToggle(true);
+          if (cur.length === noteIds.length) delete s.notes[key]; else s.notes[key] = cur;
+          onToggle(cur.length > 0);
           drawTree(); change();
         }));
       });
-      det.append(list);
-      return det;
+      return details(key, [all, " " + title, el("span", { class: "ex-note" },
+        selected && picked ? `  (${picked.length} of ${noteIds.length} topics)` : `  (${noteIds.length} topics)`)], list);
+    }
+    function setBranches(ids, on) {
+      s.branches = on ? [...new Set([...s.branches, ...ids])] : s.branches.filter(x => !ids.includes(x));
+      ids.forEach(b => delete s.notes["b:" + b]);
     }
     function drawTree() {
       tree.innerHTML = "";
+      courseRow.style.opacity = s.mode === "course" || s.courseOnly ? "1" : "0.6";
       if (s.mode === "branch") {
-        branches.forEach(b => tree.append(group("b:" + b, data.branchTitles[b], data.branches[b] || [], s.branches.includes(b),
-          on => { s.branches = on ? [...new Set([...s.branches, b])] : s.branches.filter(x => x !== b); })));
-      } else {
-        (data.order[course.id] || []).forEach(ch => {
-          const ids = ch.pages.map(p => p.replace(/^notes\//, "").replace(/\.html$/, ""));
-          tree.append(group("c:" + ch.num, ch.title, ids, s.chapters.includes(ch.num),
-            on => { s.chapters = on ? [...new Set([...s.chapters, ch.num])] : s.chapters.filter(x => x !== ch.num); }));
+        let field = null;
+        parts.forEach(pt => {
+          if (pt.field && pt.field !== field) { field = pt.field; tree.append(el("div", { class: "ex-field" }, field)); }
+          const n = pt.branches.filter(b => s.branches.includes(b)).length;
+          const body = el("div", { class: "ex-part" });
+          pt.branches.forEach(b => body.append(group("b:" + b, data.branchTitles[b], data.branches[b] || [], s.branches.includes(b),
+            on => { s.branches = on ? [...new Set([...s.branches, b])] : s.branches.filter(x => x !== b); })));
+          tree.append(details("p:" + pt.title, [
+            boxFor(n === pt.branches.length, n > 0 && n < pt.branches.length, on => { setBranches(pt.branches, on); drawTree(); change(); }),
+            " " + pt.title, el("span", { class: "ex-note" }, `  (${n ? n + " of " : ""}${pt.branches.length} branches)`)], body));
         });
+      } else {
+        (data.order[course.id] || []).forEach(ch => tree.append(group("c:" + ch.num, ch.title, idsOf(ch), s.chapters.includes(ch.num),
+          on => { s.chapters = on ? [...new Set([...s.chapters, ch.num])] : s.chapters.filter(x => x !== ch.num); })));
       }
     }
+    const tool = (text, fn) => { const b = el("button", { type: "button", class: "ex-small" }, text); b.addEventListener("click", fn); return b; };
+    tools.append(
+      tool("Select all", () => {
+        if (s.mode === "branch") { s.branches = branches.slice(); Object.keys(s.notes).forEach(k => k.startsWith("b:") && delete s.notes[k]); }
+        else { s.chapters = (data.order[course.id] || []).map(ch => ch.num); dropCourseNotes(); }
+        drawTree(); change();
+      }),
+      tool("Clear", () => {
+        if (s.mode === "branch") { s.branches = []; Object.keys(s.notes).forEach(k => k.startsWith("b:") && delete s.notes[k]); }
+        else { s.chapters = []; dropCourseNotes(); }
+        drawTree(); change();
+      }),
+      tool("Expand all", () => { tree.querySelectorAll("details").forEach(d => { d.open = true; }); }),
+      tool("Collapse all", () => { tree.querySelectorAll("details").forEach(d => { d.open = false; }); }));
     drawTree();
 
-    // include
-    const inc = el("fieldset", {}, el("legend", {}, "Include"));
-    TYPES.forEach(([v, t]) => inc.append(check("ex-type", v, s.types.includes(v), t, ev => {
+    // ---- content
+    const inc = el("fieldset", {}, el("legend", {}, "Content"));
+    const onlyRow = el("div", { class: "ex-row" }, el("b", {}, "Print"));
+    [["all", "Full notes"], ["summaries", "Summaries (statements and exercises)"], ["exercises", "Exercises only"]].forEach(([v, t]) =>
+      onlyRow.append(check("ex-only", v, s.only === v, t, () => { s.only = v; change(); }, "radio")));
+    const typeRow = el("div", { class: "ex-row" }, el("b", {}, "Blocks"));
+    TYPES.forEach(([v, t]) => typeRow.append(check("ex-type", v, s.types.includes(v), t, ev => {
       s.types = ev.target.checked ? [...s.types, v] : s.types.filter(x => x !== v); change();
     })));
+    const courseLabel = el("span", {}, course ? course.code : "");
+    const scopeRow = el("div", { class: "ex-row" }, el("b", {}, "Course scope"),
+      check("ex-course", "1", s.courseOnly, el("span", {}, "Only content in ", courseLabel, " (leave out extra)"),
+        ev => { s.courseOnly = ev.target.checked; drawTree(); change(); }));
+    inc.append(onlyRow, typeRow, scopeRow);
 
-    // exercises
+    // ---- exercises
     const ex = el("fieldset", {}, el("legend", {}, "Exercises"));
     const solRow = el("div", { class: "ex-row" }, el("b", {}, "Solutions"));
-    [["inline", "after each exercise"], ["end", "at the end"], ["none", "none"]].forEach(([v, t]) =>
+    [["inline", "after each exercise"], ["end", "at the end"], ["separate", "separate file"], ["none", "none"]].forEach(([v, t]) =>
       solRow.append(check("ex-sol", v, s.solutions === v, t, () => { s.solutions = v; change(); }, "radio")));
+    solRow.append(el("span", { class: "ex-note" }, "separate file: LaTeX only (the browser puts them at the end)"));
     const lvRow = el("div", { class: "ex-row" }, el("b", {}, "Levels"));
-    [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"], ["unrated", "Unrated"]].forEach(([v, t]) =>
-      lvRow.append(check("ex-level", v, s.levels.includes(v), t, ev => {
-        s.levels = ev.target.checked ? [...s.levels, v] : s.levels.filter(x => x !== v); change();
-      })));
-    ex.append(solRow, lvRow);
+    LEVELS.forEach(([v, t]) => lvRow.append(check("ex-level", v, s.levels.includes(v), t, ev => {
+      s.levels = ev.target.checked ? [...s.levels, v] : s.levels.filter(x => x !== v); change();
+    })));
+    const svRow = el("div", { class: "ex-row" }, el("b", {}, "Which"));
+    [["all", "All exercises"], ["yes", "Only with a solution"], ["no", "Only without a solution"]].forEach(([v, t]) =>
+      svRow.append(check("ex-solved", v, s.solved === v, t, () => { s.solved = v; change(); }, "radio")));
+    ex.append(solRow, lvRow, svRow);
 
-    // filters
-    const fl = el("fieldset", {}, el("legend", {}, "Filters"));
-    const stRow = el("div", { class: "ex-row" }, el("b", {}, "Progress"));
-    [["new", "New"], ["learned", "Learned"], ["reviewing", "Reviewing"], ["mastered", "Mastered"]].forEach(([v, t]) =>
-      stRow.append(check("ex-state", v, s.states.includes(v), t, ev => {
-        s.states = ev.target.checked ? [...s.states, v] : s.states.filter(x => x !== v); change();
-      })));
-    stRow.append(el("span", { class: "ex-note" }, "browser PDF only"));
+    // ---- progress
+    const fl = el("fieldset", {}, el("legend", {}, "Progress"));
+    const stRow = el("div", { class: "ex-row" }, el("b", {}, "Marked as"));
+    STATES.forEach(([v, t]) => stRow.append(check("ex-state", v, s.states.includes(v), t, ev => {
+      s.states = ev.target.checked ? [...s.states, v] : s.states.filter(x => x !== v); change();
+    })));
+    stRow.append(el("span", { class: "ex-note" }, "commands: by topic; browser: also by exercise"));
     fl.append(stRow);
-    if (course) fl.append(el("div", { class: "ex-row" }, el("b", {}, "Scope"),
-      check("ex-course", "1", s.courseOnly, `Only ${course.code} content (leave out extra)`, ev => { s.courseOnly = ev.target.checked; change(); })));
 
-    // layout
+    // ---- layout (both)
     const lay = el("fieldset", {}, el("legend", {}, "Layout"));
     const r1 = el("div", { class: "ex-row" }, el("b", {}, "Style"));
     [["color", "Colour (as the website)"], ["plain", "Black and white"]].forEach(([v, t]) =>
@@ -183,73 +282,123 @@
     [["a4", "A4"], ["letter", "Letter"]].forEach(([v, t]) =>
       r2.append(check("ex-paper", v, s.paper === v, t, () => { s.paper = v; change(); }, "radio")));
     const r3 = el("div", { class: "ex-row" }, el("b", {}, "Pages"),
-      check("ex-toc", "1", s.toc, "Table of contents", ev => { s.toc = ev.target.checked; change(); }),
-      check("ex-newpage", "1", s.newpage, "Each chapter on a new page", ev => { s.newpage = ev.target.checked; change(); }));
-    const r4 = el("div", { class: "ex-row" }, el("b", {}, "LaTeX layout"));
-    [["book", "Book"], ["document", "Document"]].forEach(([v, t]) =>
-      r4.append(check("ex-layout", v, s.layout === v, t, () => { s.layout = v; change(); }, "radio")));
-    r4.append(el("span", { class: "ex-note" }, "LaTeX PDF only"));
-    lay.append(r1, r2, r3, r4);
+      check("ex-toc", "1", s.toc, "Table of contents", ev => { s.toc = ev.target.checked; change(); }));
+    lay.append(r1, r2, r3);
 
-    // actions
+    // ---- title and file name (both outputs)
+    const ftitle = el("input", { type: "text", value: s.title, placeholder: "", class: "ex-text ex-wide" });
+    ftitle.addEventListener("input", () => { s.title = ftitle.value.replace(/\s+/g, " ").trim(); change(); });
+    const fname = el("input", { type: "text", value: s.name, placeholder: "", class: "ex-text" });
+    fname.addEventListener("input", () => { s.name = fname.value.trim().replace(/[^A-Za-z0-9._-]+/g, "-"); change(); });
+    lay.append(el("div", { class: "ex-row" }, el("b", {}, "Title"), ftitle),
+      el("div", { class: "ex-row" }, el("b", {}, "File name"), fname, el("span", { class: "ex-note" }, " without .pdf")));
+
+    // ---- browser PDF
+    const web = el("fieldset", {}, el("legend", {}, "Save as PDF (browser)"));
     const status = el("span", { class: "ex-status" });
     const preview = el("button", { type: "button" }, "Preview");
     const print = el("button", { type: "button", class: "primary" }, "Save as PDF");
-    preview.addEventListener("click", () => assemble(data, s, status));
-    print.addEventListener("click", async () => { await assemble(data, s, status); printNow(s); });
-    const acts = el("div", { class: "ex-actions" }, preview, print, status);
+    const ready = () => {
+      if (!selection(data, s, course).length) { status.textContent = "Choose at least one branch or chapter."; return null; }
+      return effective(s);
+    };
+    preview.addEventListener("click", () => { const e = ready(); if (e) assemble(data, e, course, status); });
+    print.addEventListener("click", async () => {
+      const e = ready();
+      if (e) { await assemble(data, e, course, status); printNow(e, s.name || docTitle(data, s, course)); }
+    });
+    web.append(el("div", { class: "ex-row" }, el("b", {}, "Pages"),
+      check("ex-newpage", "1", s.newpage, "Each chapter on a new page", ev => { s.newpage = ev.target.checked; change(); })),
+      el("div", { class: "ex-actions" }, preview, print, status));
 
-    // LaTeX options
-    const tex = el("fieldset", {}, el("legend", {}, "LaTeX PDF (built on GitHub)"));
-    const args = el("textarea", { rows: 3, readOnly: true });
-    const copy = el("button", { type: "button" }, "Copy options");
-    copy.addEventListener("click", () => { args.select(); navigator.clipboard && navigator.clipboard.writeText(args.value); });
-    const repo = (data.repoUrl || "").replace(/\/$/, "");
-    tex.append(el("div", { class: "ex-note" },
-      "Copy the options, open the workflow, choose Run workflow, paste them and run. The PDF appears under Artifacts when the run finishes (about two minutes). Only the repository owner can run it."),
-      args, el("div", { class: "ex-actions" }, copy,
-        repo ? el("a", { href: repo + "/actions/workflows/pdf.yml", target: "_blank", rel: "noopener" }, "Open the Build PDF workflow →") : ""));
+    // ---- commands (LaTeX)
+    const tex = el("fieldset", {}, el("legend", {}, "Commands (LaTeX, run in your terminal)"));
+    const r4 = el("div", { class: "ex-row" }, el("b", {}, "LaTeX layout"));
+    [["book", "Book (two-sided, chapters on new pages)"], ["document", "Document (compact)"]].forEach(([v, t]) =>
+      r4.append(check("ex-layout", v, s.layout === v, t, () => { s.layout = v; change(); }, "radio")));
+    const margin = el("input", { type: "number", min: "1", max: "5", step: "0.1", value: String(s.margin), class: "ex-num" });
+    margin.addEventListener("input", () => { const v = parseFloat(margin.value); if (v >= 1 && v <= 5) { s.margin = v; change(); } });
+    const r5 = el("div", { class: "ex-row" }, el("b", {}, "Margins"), margin, el("span", { class: "ex-note" }, " cm"));
+    const copied = el("span", { class: "ex-status" });
+    function command(label, note) {
+      const area = el("textarea", { rows: 3, readOnly: true, spellcheck: false });
+      const btn = el("button", { type: "button" }, "Copy");
+      btn.addEventListener("click", () => {
+        area.select();
+        if (navigator.clipboard) navigator.clipboard.writeText(area.value).then(() => { copied.textContent = label + " command copied"; });
+      });
+      tex.append(el("div", { class: "ex-row ex-cmd" }, el("b", {}, label), el("span", { class: "ex-note" }, note)),
+        area, el("div", { class: "ex-actions" }, btn));
+      return area;
+    }
+    tex.append(r4, r5, el("div", { class: "ex-note ex-cmd" }, "Copy a command and run it in a terminal at the repository root."));
+    const args = command("PDF", "writes out/pdf/<name>.pdf");
+    const texArgs = command("TeX", "writes out/pdf/<name>-tex/ with the .tex source, not compiled");
+    tex.append(copied);
 
     function updateArgs() {
+      copied.textContent = "";
+      const chosen = selection(data, s, course);
+      const stop = msg => { args.value = texArgs.value = "# " + msg; };
+      if (!chosen.length) return stop("Choose at least one branch or chapter.");
+      const e = effective(s);
+      if (!e.types.length) return stop("Choose at least one kind of block (Content).");
       const a = [];
-      if (s.mode === "course" && course) {
+      if (s.mode === "course") {
         a.push(`--scope course:${course.id}`);
-        if (s.chapters.length) a.push(`--chapters ${s.chapters.slice().sort((x, y) => x - y).join(",")}`);
+        if (s.chapters.length < (data.order[course.id] || []).length)
+          a.push(`--chapters ${s.chapters.slice().sort((x, y) => x - y).join(",")}`);
       } else {
         a.push("--scope book");
-        if (s.branches.length) a.push(`--branches ${s.branches.join(",")}`);
+        if (s.branches.length < branches.length) a.push(`--branches ${branches.filter(b => s.branches.includes(b)).join(",")}`);
         if (s.courseOnly && course) a.push(`--course ${course.id}`);
       }
-      const picked = selectedNotes(data, s, true);
-      if (picked) a.push(`--notes ${picked.join(",")}`);
+      const partial = Object.entries(s.notes).some(([k, v]) => v && k.startsWith(s.mode === "course" ? "c:" : "b:"));
+      if (partial || s.states.length < STATES.length) {
+        const ids = chosen.flatMap(c => c.notes).filter(n => s.states.includes(stateOf(n)));
+        if (!ids.length) return stop("No topics match the progress filter.");
+        a.push(`--notes ${ids.join(",")}`);
+      }
+      if (s.only !== "all") a.push(`--only ${s.only}`);
       if (s.types.length !== TYPES.length) a.push(`--include ${s.types.join(",")}`);
       a.push(`--solutions ${s.solutions}`);
       if (s.courseOnly) a.push("--extra omit");
-      if (s.levels.length !== 4) a.push(`--level ${s.levels.join(",")}`);
+      if (s.levels.length !== LEVELS.length) {
+        if (!s.levels.length) return stop("Choose at least one exercise level (or untick Exercises under Blocks).");
+        a.push(`--level ${s.levels.join(",")}`);
+      }
+      if (s.solved !== "all") a.push(`--solved ${s.solved}`);
       a.push(`--style ${s.style}`, `--paper ${s.paper}`, `--layout ${s.layout}`, `--toc ${s.toc ? "yes" : "no"}`);
-      args.value = a.join(" ");
+      if (s.margin !== 2.2) a.push(`--margin ${s.margin}`);
+      if (s.title) a.push(`--title '${s.title.replace(/'/g, "'\\''")}'`);
+      if (s.name) a.push(`--name ${s.name}`);
+      ftitle.placeholder = docTitle(data, s, course) + " (default)";
+      fname.placeholder = "default: from the options";
+      args.value = "python3 build/make_pdf.py " + a.join(" ");
+      texArgs.value = args.value + " --tex";
     }
-    box.append(what, inc, ex, fl, lay, acts, tex);
+    document.addEventListener("study-progress-change", updateArgs);
+    box.append(what, inc, ex, fl, lay, web, tex);
     updateArgs();
   }
 
-  // chosen chapters: [{title, notes: [ids], branch?}]
-  function selection(data, s) {
+  // chosen chapters: [{title, notes: [ids], branch?, nums?}]
+  function selection(data, s, course) {
     const out = [];
     if (s.mode === "course") {
-      const c = data.courses[0];
-      (data.order[c.id] || []).forEach(ch => {
+      if (!course) return out;
+      (data.order[course.id] || []).forEach(ch => {
         if (!s.chapters.includes(ch.num)) return;
-        let ids = ch.pages.map(p => p.replace(/^notes\//, "").replace(/\.html$/, ""));
+        const all = idsOf(ch);
         const picked = s.notes["c:" + ch.num];
-        if (picked) ids = ids.filter(i => picked.includes(i));
+        const ids = picked ? all.filter(i => picked.includes(i)) : all;
         // course numbering (chapter.k by position in the chapter), as on the website when filtered
-        const all = ch.pages.map(p => p.replace(/^notes\//, "").replace(/\.html$/, ""));
         const nums = Object.fromEntries(all.map((id, k) => [id, `${ch.num}.${k + 1}`]));
-        out.push({ title: ch.title, notes: ids, nums });
+        out.push({ title: ch.title, num: ch.num, notes: ids, nums });
       });
     } else {
-      Object.keys(data.branchTitles).forEach(b => {
+      const parts = data.parts || [{ branches: Object.keys(data.branchTitles) }];
+      parts.flatMap(p => p.branches).forEach(b => {
         if (!s.branches.includes(b)) return;
         let ids = data.branches[b] || [];
         const picked = s.notes["b:" + b];
@@ -259,11 +408,14 @@
     }
     return out;
   }
-  // the explicit --notes list, or null when only whole chapters are chosen
-  function selectedNotes(data, s, onlyPartial) {
-    const keys = Object.entries(s.notes).filter(([k, v]) => v && (s.mode === "course" ? k.startsWith("c:") : k.startsWith("b:")));
-    if (onlyPartial && !keys.length) return null;
-    return selection(data, s).flatMap(c => c.notes);
+
+  // the document's title: the one typed, else the course, the one branch, or "Study Notes"
+  function docTitle(data, s, course) {
+    if (s.title) return s.title;
+    let base = "Study Notes";
+    if (s.mode === "course" && course) base = course.code;
+    else if (s.branches.length === 1) base = (data.branchTitles[s.branches[0]] || base).replace(/^[\d.]+\s+/, "");
+    return base + ({ summaries: " — Summaries", exercises: " — Exercises" }[s.only] || "");
   }
 
   // ---------------------------------------------------------------- assembly
@@ -285,7 +437,8 @@
     return main;
   }
 
-  function filterNote(main, s, course, solutionsOut, noteTitle) {
+  // keep the chosen blocks and exercises of one note; solutions go to `sols` when they are printed later
+  function filterNote(main, s, course, sols, where) {
     main.querySelectorAll("#title-block-header, .note-meta, nav.page-navigation, .quarto-title-banner").forEach(e => e.remove());
     if (s.courseOnly && course) {                      // course scope
       main.querySelectorAll(".scope-block[data-courses], .problem-group[data-courses]").forEach(e => {
@@ -304,30 +457,43 @@
       });
     }
     if (!s.types.includes("proof")) main.querySelectorAll(".proof:not(.remark)").forEach(e => { if (outside(e)) e.remove(); });
+    let kept = 0;
     main.querySelectorAll(".problem-group").forEach(g => {
-      const keep = s.types.includes("exercise") && s.levels.includes(g.dataset.level || "unrated")
-        && s.states.includes(stateOf(g.dataset.item));
-      if (!keep) g.remove(); else formatExercise(g, s, solutionsOut, noteTitle);
+      const solved = !!g.querySelector(".callout");
+      const keep = s.types.includes(g.classList.contains("synthesis") ? "synthesis" : "exercise")
+        && s.levels.includes(g.dataset.level || "unrated")
+        && s.states.includes(stateOf(g.dataset.item))
+        && (s.solved === "all" || solved === (s.solved === "yes"));
+      if (!keep) g.remove(); else { kept++; formatExercise(g, s, sols, where); }
     });
     main.querySelectorAll("section").forEach(sec => {  // sections left empty
       const h = sec.querySelector(":scope > h2");
       if (h && /(^|\s)(Examples|Exercises)$/.test(h.textContent.trim()) &&
           !sec.querySelector(".example, .problem-group")) sec.remove();
     });
-    return main;
+    if (s.only !== "all") {                            // summaries and exercises: no running text
+      const keepSel = ".problem-group, .definition, .theorem, .proposition, .lemma, .corollary";
+      main.querySelectorAll("p, ul, ol, dl, pre, table, figure, blockquote, .cell, .math.display, .callout, .proof, .example, .remark, .st-figure")
+        .forEach(e => { if (e.isConnected && !e.closest(keepSel)) e.remove(); });
+      [...main.querySelectorAll("section")].reverse().forEach(sec => { if (!sec.querySelector(keepSel)) sec.remove(); });
+    }
+    return kept;
   }
 
-  function formatExercise(g, s, solutionsOut, noteTitle) {
+  // textbook layout in the text: "n." on the left, source and level on the right, no box
+  function formatExercise(g, s, sols, where) {
     const prob = g.querySelector(".problem");
     const title = prob && prob.querySelector(".problem-title");
     const source = prob && prob.querySelector(".problem-source");
     const level = prob && prob.querySelector(".level-badge");
+    const full = title ? title.textContent.trim() : "";
+    const nums = (full.match(/[\d.]+$/) || [""])[0];
+    const n = g.classList.contains("synthesis") ? nums : nums.split(".").pop();
+    const side = [source && source.textContent.trim(), level && level.textContent.trim()].filter(Boolean).join(" · ");
+    const headOf = () => el("div", { class: "ex-exercise-head" }, el("span", {}, (n || "•") + "."), el("span", {}, side));
     if (title) {
-      const from = g.classList.contains("synthesis") ? "" : "from " + noteTitle;   // where it comes from
-      const head = el("div", { class: "ex-exercise-head" }, el("span", {}, title.textContent),
-        el("span", {}, [from, source && source.textContent, level && level.textContent].filter(Boolean).join(" · ")));
       const p = title.closest("p");
-      if (p) p.replaceWith(head); else prob.prepend(head);
+      if (p && prob.contains(p)) p.replaceWith(headOf()); else { title.remove(); prob.prepend(headOf()); }
     }
     g.querySelectorAll(".callout").forEach(c => {
       const body = c.querySelector(".callout-body-container, .callout-body") || c;
@@ -335,30 +501,31 @@
       const label = raw.trim().replace(/^(Tip|Note|Warning|Important|Caution)(?=[A-Z])/, "");  // hidden icon text
       const sol = el("div", { class: "ex-solution" }, el("p", { class: "ex-solution-label" }, label.trim().replace(/\s+/g, " ") + "."));
       sol.append(...body.childNodes);
-      if (s.solutions === "inline") c.replaceWith(sol);
-      else {
-        c.remove();
-        if (s.solutions === "end") solutionsOut.push(
-          el("p", {}, el("strong", {}, `${noteTitle}, ${title ? title.textContent : "exercise"}`)), sol);
-      }
+      if (s.solutions === "inline") { c.replaceWith(sol); return; }
+      c.remove();
+      if (s.solutions !== "end") return;
+      // later, with the statement again in a grey box as on the website (ids dropped: no duplicates)
+      const box = el("div", { class: "ex-probbox" });
+      [...prob.childNodes].forEach(k => { if (!(k.classList && k.classList.contains("ex-exercise-head"))) box.append(k.cloneNode(true)); });
+      box.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+      sols.push({ chapter: where.chapter, topic: where.topic, nodes: [headOf(), box, sol] });
     });
   }
 
-  async function assemble(data, s, status) {
+  async function assemble(data, s, course, status) {
     const out = document.getElementById("export-output");
-    const course = data.courses[0];
-    const chapters = selection(data, s);
+    const chapters = selection(data, s, course);
     if (!chapters.length) { status.textContent = "Choose at least one branch or chapter."; return; }
     status.textContent = "Assembling…";
     out.innerHTML = "";
     out.className = (s.style === "plain" ? "ex-plain" : "") + (s.newpage ? " ex-newpage" : "");
     const root = window.StudySite.root;
-    const solutions = [];
+    const sols = [];
     const tocList = el("ol");
     let count = 0;
     for (const ch of chapters) {
-      out.append(el("h1", { class: "ex-chapter" }, ch.title));
-      const sub = el("ol");
+      const chTitle = ch.num ? `${ch.num} ${ch.title.replace(/^Chapter\s+[\d.]+\s*·\s*/, "")}` : ch.title;
+      const parts = [], sub = el("ol");
       for (const nid of ch.notes) {
         if (!s.states.includes(stateOf(nid))) continue;
         try {
@@ -373,8 +540,10 @@
               if (a && b && e.textContent.startsWith(a)) e.textContent = b + e.textContent.slice(a.length);
             });
           }
-          filterNote(main, s, course, solutions, title);
-          out.append(el("h2", { class: "ex-note" }, title), ...main.childNodes);
+          const kept = filterNote(main, s, course, sols, { chapter: chTitle, topic: title });
+          if (s.only === "exercises" && !kept) continue;        // nothing of this topic to print
+          if (s.only === "summaries" && !main.children.length) continue;
+          parts.push(el("h2", { class: "ex-note" }, title), ...main.childNodes);
           sub.append(el("li", {}, title));
           status.textContent = `Assembling… ${++count} topics`;
         } catch (e) { console.warn("export: could not load", nid, e); }
@@ -384,27 +553,44 @@
           const main = await fetchMain(new URL(`notes/${ch.branch}/summary.html`, root).href);
           const holder = el("div");
           main.querySelectorAll(".problem-group.synthesis").forEach(g => holder.append(g));
-          filterNote(holder, s, course, solutions, ch.title + ", synthesis");
-          if (holder.children.length) out.append(el("h2", { class: "ex-note" }, "Synthesis problems"), ...holder.childNodes);
+          if (filterNote(holder, s, course, sols, { chapter: chTitle, topic: "Synthesis problems" }))
+            parts.push(el("h2", { class: "ex-note" }, "Synthesis problems"), ...holder.childNodes);
         } catch (e) { console.warn("export: no synthesis page for", ch.branch); }
       }
-      tocList.append(el("li", {}, ch.title, sub));
+      if (!parts.length) continue;                     // chapters left empty are not printed
+      out.append(el("h1", { class: "ex-chapter" }, chTitle), ...parts);
+      tocList.append(el("li", {}, chTitle, sub));
     }
-    if (solutions.length) out.append(el("h1", { class: "ex-chapter" }, "Solutions"), ...solutions);
+    if (!count) { status.textContent = "Nothing to print with these choices."; return; }
+    if (sols.length) {                                 // grouped by chapter and topic
+      out.append(el("h1", { class: "ex-chapter" }, "Solutions"));
+      let ch = null, tp = null;
+      sols.forEach(x => {
+        if (x.chapter !== ch) { ch = x.chapter; tp = null; out.append(el("h2", { class: "ex-sol-chapter" }, ch)); }
+        if (x.topic !== tp) { tp = x.topic; out.append(el("h3", { class: "ex-sol-topic" }, tp)); }
+        out.append(...x.nodes);
+      });
+      tocList.append(el("li", {}, "Solutions"));
+    }
     if (s.toc) out.prepend(el("div", { class: "ex-toc" }, tocList));
-    out.prepend(el("div", { class: "ex-doc-title" }, "Study Notes"));
+    out.prepend(el("div", { class: "ex-doc-title" }, docTitle(data, s, course)));
     // typeset algorithms and maths in the new content
     try { window.pseudocode && window.pseudocode.renderClass("pseudocode", { lineNumber: true, lineNumberPunc: "", scopeLines: true }); } catch (e) { /* optional */ }
     if (window.MathJax && window.MathJax.typesetPromise) await window.MathJax.typesetPromise([out]);
     status.textContent = `${count} topics ready.`;
   }
 
-  function printNow(s) {
+  function printNow(s, fileName) {
     let page = document.getElementById("ex-page-size");
     if (!page) { page = el("style", { id: "ex-page-size" }); document.head.append(page); }
     page.textContent = `@page { size: ${s.paper === "letter" ? "letter" : "A4"}; margin: 2cm 2.2cm; }`;
     document.body.classList.add("ex-printing");
-    const done = () => { document.body.classList.remove("ex-printing"); window.removeEventListener("afterprint", done); };
+    const before = document.title;
+    document.title = fileName;                         // the browser suggests it as the file name
+    const done = () => {
+      document.body.classList.remove("ex-printing"); document.title = before;
+      window.removeEventListener("afterprint", done);
+    };
     window.addEventListener("afterprint", done);
     window.print();
   }

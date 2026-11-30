@@ -2,8 +2,6 @@
 website:
   navbar:
     left:
-    - href: index.qmd
-      text: Home
     - href: map.qmd
       text: Map
     - href: library.qmd
@@ -13,8 +11,6 @@ website:
     - href: projects.qmd
       text: Projects
     - href: export.qmd
-      text: Export
-    - href: downloads.qmd
       text: PDF
   sidebar:
     style: docked

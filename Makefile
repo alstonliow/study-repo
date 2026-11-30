@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: check readme test site pdf preview clean-site check-private site-private preview-private private-site-src
+.PHONY: check readme test site preview clean-site check-private site-private preview-private private-site-src
 
 check:
 	$(PYTHON) build/check.py
@@ -41,11 +41,6 @@ test:
 site:
 	$(PYTHON) build/make_site.py
 	quarto render site
-
-# PDFs: the common versions (what the website offers) into out/pdf/.
-# Other combinations: python3 build/make_pdf.py --help
-pdf:
-	$(PYTHON) build/make_pdf.py --all-presets
 
 # Live local preview (regenerates pages first)
 preview:

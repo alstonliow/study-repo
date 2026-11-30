@@ -2,7 +2,7 @@
 
 One Filter combines the reader's choices: kinds of block (groups from
 kinds.GROUPS), exercise levels, and a course whose scope must be kept. Chapter
-summaries and PDFs use it; the Export page applies the same rules in the browser
+summaries and PDFs use it; the PDF page (export.qmd) applies the same rules in the browser
 from site-data.json.
 """
 

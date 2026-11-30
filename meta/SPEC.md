@@ -670,22 +670,28 @@ page prints what is shown.
 `build/make_pdf.py` builds PDFs from the same model with Quarto and XeLaTeX.
 Options: scope (book, branch, course), solutions (inline, end, separate,
 none), extra content (include, omit; needs a course), content (all, summaries,
-exercises), exercise levels, paper (A4, Letter), layout (book, document),
-margins, and style (color = the website's look; plain = black and white).
+exercises), exercise levels, exercises with or without a solution, paper
+(A4, Letter), layout (book, document), margins, style (color = the website's
+look; plain = black and white), title and file name.
 Selection: branches, course chapters, single knowledge points, and block types
 (definitions, results, proofs, examples, remarks, figures, exercises, synthesis
 problems); table of contents on or off. Exercises are numbered 1, 2, 3, ... per
-knowledge point, everywhere, with their source beside the number.
-`make pdf` builds the common versions (presets in `make_pdf.py`; every course in
-`meta/courses/` gets the same three: full, summaries, exercises), which CI
-publishes on the website's PDF page.
+knowledge point, everywhere, with their source beside the number; in the text
+they have no box. Solutions printed at the end or in a separate file are grouped
+by chapter and knowledge point, each with its statement again in a grey box as
+on the website (owner decision, 2026-11-30). Topics and chapters left empty by
+the choices are not printed. The title defaults to the course, the one branch
+printed, or "Study Notes".
+`--tex` writes the LaTeX source (`out/pdf/<name>-tex/`) instead of compiling it.
+No PDFs are built automatically or published (owner decision, 2026-11-30).
 
-The website's **Export** page offers the same choices as checkboxes. It
-assembles the chosen content in the browser (also filtering by progress
-marks) and prints it with "Save as PDF"; it also writes the matching
-`make_pdf.py` options, which the owner can run on GitHub
-(`.github/workflows/pdf.yml`, "Build PDF") to get a LaTeX PDF of any
-combination.
+The website's **PDF** page offers the same choices as checkboxes: any course
+or branches (grouped by part), chapters and single knowledge points, block
+types, content (all, summaries, exercises), solutions, levels, progress marks
+and layout. It assembles the chosen content in the browser and prints it with
+"Save as PDF"; it also writes the matching `make_pdf.py` commands, one for a
+PDF and one for the LaTeX source, to run locally. Progress marks reach the
+commands as a `--notes` list.
 Figures use `build/figures.tex`, shared with the website. References to content
 that a PDF leaves out are printed as plain text.
 

@@ -117,8 +117,9 @@ file in [`meta/courses/`](meta/courses/).
   **runnable code** with tests.
 - **Library** lists the books and lecture notes behind the notes and what each
   section covers.
-- **Export** builds a PDF of any selection: a branch, a course, with or without
-  solutions.
+- **PDF** prints any selection from the browser (a course, branches, single
+  topics, with or without solutions) and gives the commands for a LaTeX PDF or
+  its source.
 - **Progress marks** (New → Learned → Reviewing → Mastered) on every note and
   exercise, saved in the browser and optionally synced.
 
@@ -130,7 +131,6 @@ and Poppler (`pdftocairo`).
 ```bash
 make check    # validate notes, references and course files
 make preview  # live local preview of the website
-make pdf      # PDFs into out/pdf/
 ```
 
 How the repository is laid out and how to add notes, problems, figures and
