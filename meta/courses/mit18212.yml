@@ -10,7 +10,28 @@ outline_from: MIT 18.212 Algebraic Combinatorics, Spring 2019 lecture notes (scr
   Alexander Postnikov's lectures)
 status: draft  # draft until the owner has reviewed the mapping
 
-exclude: []
+exclude:
+  # MIT 6.042J (MCS) problems in shared notes (2026-11-30)
+  - prob-mcs-15-q1
+  - prob-mcs-15-q2
+  - prob-mcs-15-q3
+  - prob-mcs-15-q4
+  - prob-mcs-15-q5
+  - prob-mcs-15-q6
+  - prob-mcs-15-q7
+  - prob-mcs-15-q8
+  - prob-mcs-15-q9
+  - prob-mcs-15-q10
+  - prob-mcs-15-q11
+  - prob-mcs-15-q14
+  - prob-mcs-15-q15
+  - prob-mcs-15-q16
+  - prob-mcs-15-q17
+  - prob-mcs-15-q18
+  - prob-mcs-15-q19
+  - prob-mcs-15-q24
+  - prob-mcs-15-q25
+  - prob-mcs-15-q26
 
 chapters:
 - num: 1

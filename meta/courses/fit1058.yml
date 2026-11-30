@@ -12,6 +12,8 @@ outline_from: "FIT1058 Course Notes (16 June 2026), table of contents"
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # MIT 6.042J (MCS) problems in shared notes (2026-11-30)
+  - prob-mcs-14-q53
   # MIT 18.212 problems in shared notes (2026-11-30)
   - prob-mit18212ps-1-q19
   # Cambridge IB Statistics example-sheet problems (added 2026-11-28) are outside this course.
