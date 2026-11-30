@@ -1,0 +1,599 @@
+# MIT 18.225 Graph Theory and Additive Combinatorics (Fall 2023), the full lecture notes, which are the author's
+# textbook (Zhao, Graph Theory and Additive Combinatorics, CUP 2023; version of 18 June 2024) as a resource. DRAFT for owner review.
+# Kept locally in raw/MIT_18225/fall-2023/main (MIT OpenCourseWare, CC BY-NC-SA). Locators are <chapter>.<section>.
+# The chapter exercises of the notes are not used (textbook problems); the course problem sets are a separate resource.
+# Sections without `covers` have no note yet. Titles are our own short titles.
+id: res-mit-18225-lectures
+kind: course-notes
+title: MIT 18.225 Lecture Notes (Fall 2023)
+status: draft
+courses:
+- mit18225
+editions:
+- id: 2023-fall
+  current: true
+legacy_keys:
+  prefix: mit18225-
+  edition: 2023-fall
+  pattern: ^mit18225-(?P<section>\d+\.\d+)(?:-q(?P<n>\d+))?$
+  label: 18.225 §{section}
+  problem_label: 18.225 §{section} Q{n}
+nodes:
+- id: res-mit-18225-lectures-appetizer-triangles-and-equations
+  kind: chapter
+  title: 'Appetizer: triangles and equations'
+  at:
+    2023-fall: '0'
+  nodes:
+  - id: res-mit-18225-lectures-schur-s-theorem
+    kind: section
+    title: Schur's theorem
+    at:
+      2023-fall: '0.1'
+    covers:
+    - math/combinatorics/extremal-graph-theory/ramsey-numbers
+    - math/combinatorics/extremal-graph-theory/schur-theorem
+  - id: res-mit-18225-lectures-progressions
+    kind: section
+    title: Progressions
+    at:
+      2023-fall: '0.2'
+    covers:
+    - math/combinatorics/fourier-and-roth/progressions-and-szemeredi
+  - id: res-mit-18225-lectures-outlook
+    kind: section
+    title: Outlook
+    at:
+      2023-fall: '0.3'
+- id: res-mit-18225-lectures-forbidding-a-subgraph
+  kind: chapter
+  title: Forbidding a subgraph
+  at:
+    2023-fall: '1'
+  nodes:
+  - id: res-mit-18225-lectures-mantel-s-theorem
+    kind: section
+    title: Mantel's theorem
+    at:
+      2023-fall: '1.1'
+    covers:
+    - math/combinatorics/extremal-graph-theory/mantel-theorem
+  - id: res-mit-18225-lectures-tur-n-s-theorem
+    kind: section
+    title: Turán's theorem
+    at:
+      2023-fall: '1.2'
+    covers:
+    - math/combinatorics/extremal-graph-theory/turan-theorem
+  - id: res-mit-18225-lectures-tur-n-density-and-supersaturation
+    kind: section
+    title: Turán density and supersaturation
+    at:
+      2023-fall: '1.3'
+    covers:
+    - math/combinatorics/extremal-graph-theory/turan-density-and-supersaturation
+  - id: res-mit-18225-lectures-k-v-ri-s-s-tur-n
+    kind: section
+    title: Kővári–Sós–Turán
+    at:
+      2023-fall: '1.4'
+    covers:
+    - math/combinatorics/extremal-graph-theory/kovari-sos-turan
+  - id: res-mit-18225-lectures-erd-s-stone-simonovits
+    kind: section
+    title: Erdős–Stone–Simonovits
+    at:
+      2023-fall: '1.5'
+    covers:
+    - math/combinatorics/extremal-graph-theory/hypergraph-kst
+    - math/combinatorics/extremal-graph-theory/erdos-stone-simonovits
+  - id: res-mit-18225-lectures-forbidding-a-cycle
+    kind: section
+    title: Forbidding a cycle
+    at:
+      2023-fall: '1.6'
+    covers:
+    - math/combinatorics/extremal-graph-theory/forbidding-cycles
+  - id: res-mit-18225-lectures-dependent-random-choice
+    kind: section
+    title: Dependent random choice
+    at:
+      2023-fall: '1.7'
+    covers:
+    - math/combinatorics/extremal-graph-theory/dependent-random-choice
+  - id: res-mit-18225-lectures-lower-bound-constructions-overview
+    kind: section
+    title: Lower-bound constructions overview
+    at:
+      2023-fall: '1.8'
+  - id: res-mit-18225-lectures-randomized-constructions
+    kind: section
+    title: Randomized constructions
+    at:
+      2023-fall: '1.9'
+  - id: res-mit-18225-lectures-algebraic-constructions
+    kind: section
+    title: Algebraic constructions
+    at:
+      2023-fall: '1.10'
+    covers:
+    - math/combinatorics/extremal-graph-theory/polarity-graph
+    - math/combinatorics/extremal-graph-theory/norm-graphs
+    - math/combinatorics/extremal-graph-theory/even-cycle-constructions
+  - id: res-mit-18225-lectures-randomized-algebraic-constructions
+    kind: section
+    title: Randomized algebraic constructions
+    at:
+      2023-fall: '1.11'
+- id: res-mit-18225-lectures-graph-regularity-method
+  kind: chapter
+  title: Graph regularity method
+  at:
+    2023-fall: '2'
+  nodes:
+  - id: res-mit-18225-lectures-regularity-lemma
+    kind: section
+    title: Regularity lemma
+    at:
+      2023-fall: '2.1'
+    covers:
+    - math/combinatorics/graph-regularity/regularity-lemma
+  - id: res-mit-18225-lectures-triangle-counting-lemma
+    kind: section
+    title: Triangle counting lemma
+    at:
+      2023-fall: '2.2'
+    covers:
+    - math/combinatorics/graph-regularity/triangle-counting-lemma
+  - id: res-mit-18225-lectures-triangle-removal-lemma
+    kind: section
+    title: Triangle removal lemma
+    at:
+      2023-fall: '2.3'
+    covers:
+    - math/combinatorics/graph-regularity/triangle-removal-lemma
+  - id: res-mit-18225-lectures-roth-s-theorem-by-graphs
+    kind: section
+    title: Roth's theorem by graphs
+    at:
+      2023-fall: '2.4'
+    covers:
+    - math/combinatorics/graph-regularity/roth-by-graph-regularity
+  - id: res-mit-18225-lectures-behrend-s-construction
+    kind: section
+    title: Behrend's construction
+    at:
+      2023-fall: '2.5'
+    covers:
+    - math/combinatorics/graph-regularity/behrend-construction
+  - id: res-mit-18225-lectures-graph-counting-and-removal-lemmas
+    kind: section
+    title: Graph counting and removal lemmas
+    at:
+      2023-fall: '2.6'
+    covers:
+    - math/combinatorics/graph-regularity/graph-counting-and-removal
+  - id: res-mit-18225-lectures-exercises-on-applying-regularity
+    kind: section
+    title: Exercises on applying regularity
+    at:
+      2023-fall: '2.7'
+  - id: res-mit-18225-lectures-induced-removal-and-strong-regularity
+    kind: section
+    title: Induced removal and strong regularity
+    at:
+      2023-fall: '2.8'
+    covers:
+    - math/combinatorics/graph-regularity/strong-regularity-lemma
+    - math/combinatorics/graph-regularity/induced-graph-removal
+  - id: res-mit-18225-lectures-property-testing
+    kind: section
+    title: Property testing
+    at:
+      2023-fall: '2.9'
+    covers:
+    - math/combinatorics/graph-regularity/graph-property-testing
+  - id: res-mit-18225-lectures-hypergraph-removal-and-szemer-di
+    kind: section
+    title: Hypergraph removal and Szemerédi
+    at:
+      2023-fall: '2.10'
+    covers:
+    - math/combinatorics/graph-regularity/hypergraph-removal
+  - id: res-mit-18225-lectures-hypergraph-regularity
+    kind: section
+    title: Hypergraph regularity
+    at:
+      2023-fall: '2.11'
+    covers:
+    - math/combinatorics/graph-regularity/hypergraph-regularity
+- id: res-mit-18225-lectures-pseudorandom-graphs
+  kind: chapter
+  title: Pseudorandom graphs
+  at:
+    2023-fall: '3'
+  nodes:
+  - id: res-mit-18225-lectures-quasirandom-graphs
+    kind: section
+    title: Quasirandom graphs
+    at:
+      2023-fall: '3.1'
+    covers:
+    - math/combinatorics/pseudorandom-graphs/quasirandom-graphs
+  - id: res-mit-18225-lectures-expander-mixing-lemma
+    kind: section
+    title: Expander mixing lemma
+    at:
+      2023-fall: '3.2'
+    covers:
+    - math/combinatorics/pseudorandom-graphs/expander-mixing-lemma
+  - id: res-mit-18225-lectures-abelian-cayley-graphs-and-eigenvalues
+    kind: section
+    title: Abelian Cayley graphs and eigenvalues
+    at:
+      2023-fall: '3.3'
+    covers:
+    - math/combinatorics/pseudorandom-graphs/abelian-cayley-graphs
+  - id: res-mit-18225-lectures-quasirandom-groups
+    kind: section
+    title: Quasirandom groups
+    at:
+      2023-fall: '3.4'
+    covers:
+    - math/combinatorics/pseudorandom-graphs/quasirandom-groups
+  - id: res-mit-18225-lectures-quasirandom-cayley-graphs-and-grothendieck
+    kind: section
+    title: Quasirandom Cayley graphs and Grothendieck
+    at:
+      2023-fall: '3.5'
+    covers:
+    - math/combinatorics/pseudorandom-graphs/sparse-quasirandom-cayley-graphs
+  - id: res-mit-18225-lectures-alon-boppana-bound
+    kind: section
+    title: Alon–Boppana bound
+    at:
+      2023-fall: '3.6'
+    covers:
+    - math/combinatorics/pseudorandom-graphs/alon-boppana-bound
+- id: res-mit-18225-lectures-graph-limits
+  kind: chapter
+  title: Graph limits
+  at:
+    2023-fall: '4'
+  nodes:
+  - id: res-mit-18225-lectures-graphons
+    kind: section
+    title: Graphons
+    at:
+      2023-fall: '4.1'
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/graphons
+  - id: res-mit-18225-lectures-cut-distance
+    kind: section
+    title: Cut distance
+    at:
+      2023-fall: '4.2'
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/cut-distance
+  - id: res-mit-18225-lectures-homomorphism-density
+    kind: section
+    title: Homomorphism density
+    at:
+      2023-fall: '4.3'
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/homomorphism-density
+  - id: res-mit-18225-lectures-w-random-graphs
+    kind: section
+    title: W-random graphs
+    at:
+      2023-fall: '4.4'
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/w-random-graphs
+  - id: res-mit-18225-lectures-counting-lemma-for-graphons
+    kind: section
+    title: Counting lemma for graphons
+    at:
+      2023-fall: '4.5'
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/graphon-counting-lemma
+  - id: res-mit-18225-lectures-weak-regularity-lemma
+    kind: section
+    title: Weak regularity lemma
+    at:
+      2023-fall: '4.6'
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/weak-regularity-lemma
+  - id: res-mit-18225-lectures-martingale-convergence
+    kind: section
+    title: Martingale convergence
+    at:
+      2023-fall: '4.7'
+    covers:
+    - thm-martingale-convergence-as
+  - id: res-mit-18225-lectures-compactness-of-the-graphon-space
+    kind: section
+    title: Compactness of the graphon space
+    at:
+      2023-fall: '4.8'
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/compactness-of-graphon-space
+  - id: res-mit-18225-lectures-equivalence-of-convergence
+    kind: section
+    title: Equivalence of convergence
+    at:
+      2023-fall: '4.9'
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/equivalence-of-graphon-convergence
+- id: res-mit-18225-lectures-graph-homomorphism-inequalities
+  kind: chapter
+  title: Graph homomorphism inequalities
+  at:
+    2023-fall: '5'
+  nodes:
+  - id: res-mit-18225-lectures-edge-versus-triangle-densities
+    kind: section
+    title: Edge versus triangle densities
+    at:
+      2023-fall: '5.1'
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/edge-triangle-density
+  - id: res-mit-18225-lectures-cauchy-schwarz
+    kind: section
+    title: Cauchy–Schwarz
+    at:
+      2023-fall: '5.2'
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/cauchy-schwarz-density-inequalities
+  - id: res-mit-18225-lectures-h-lder
+    kind: section
+    title: Hölder
+    at:
+      2023-fall: '5.3'
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/holder-density-inequalities
+    - thm-kahn-zhao
+  - id: res-mit-18225-lectures-lagrangian
+    kind: section
+    title: Lagrangian
+    at:
+      2023-fall: '5.4'
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/lagrangian-method
+  - id: res-mit-18225-lectures-entropy
+    kind: section
+    title: Entropy
+    at:
+      2023-fall: '5.5'
+    covers:
+    - math/combinatorics/concentration-and-entropy/shearers-lemma
+    - math/combinatorics/concentration-and-entropy/sidorenko-by-entropy
+    - math/probability/information-theory/entropy
+- id: res-mit-18225-lectures-forbidding-3-term-progressions
+  kind: chapter
+  title: Forbidding 3-term progressions
+  at:
+    2023-fall: '6'
+  nodes:
+  - id: res-mit-18225-lectures-fourier-analysis-on-finite-field-vector-spaces
+    kind: section
+    title: Fourier analysis on finite field vector spaces
+    at:
+      2023-fall: '6.1'
+    covers:
+    - math/combinatorics/fourier-and-roth/fourier-analysis-on-finite-field-spaces
+  - id: res-mit-18225-lectures-roth-s-theorem-in-the-finite-field-model
+    kind: section
+    title: Roth's theorem in the finite field model
+    at:
+      2023-fall: '6.2'
+    covers:
+    - math/combinatorics/fourier-and-roth/roth-in-the-finite-field-model
+  - id: res-mit-18225-lectures-fourier-analysis-on-the-integers
+    kind: section
+    title: Fourier analysis on the integers
+    at:
+      2023-fall: '6.3'
+    covers:
+    - math/combinatorics/fourier-and-roth/fourier-analysis-on-the-integers
+  - id: res-mit-18225-lectures-roth-s-theorem-in-the-integers
+    kind: section
+    title: Roth's theorem in the integers
+    at:
+      2023-fall: '6.4'
+    covers:
+    - math/combinatorics/fourier-and-roth/roth-in-the-integers
+  - id: res-mit-18225-lectures-polynomial-method
+    kind: section
+    title: Polynomial method
+    at:
+      2023-fall: '6.5'
+    covers:
+    - math/combinatorics/fourier-and-roth/polynomial-method-cap-sets
+  - id: res-mit-18225-lectures-arithmetic-regularity
+    kind: section
+    title: Arithmetic regularity
+    at:
+      2023-fall: '6.6'
+    covers:
+    - math/combinatorics/fourier-and-roth/arithmetic-regularity-lemma
+  - id: res-mit-18225-lectures-popular-common-difference
+    kind: section
+    title: Popular common difference
+    at:
+      2023-fall: '6.7'
+    covers:
+    - math/combinatorics/fourier-and-roth/popular-common-difference
+- id: res-mit-18225-lectures-structure-of-set-addition
+  kind: chapter
+  title: Structure of set addition
+  at:
+    2023-fall: '7'
+  nodes:
+  - id: res-mit-18225-lectures-small-doubling-and-freiman
+    kind: section
+    title: Small doubling and Freiman
+    at:
+      2023-fall: '7.1'
+    covers:
+    - math/combinatorics/additive-structure/small-doubling-and-freiman
+  - id: res-mit-18225-lectures-ruzsa-triangle-inequality
+    kind: section
+    title: Ruzsa triangle inequality
+    at:
+      2023-fall: '7.2'
+    covers:
+    - math/combinatorics/additive-structure/ruzsa-triangle-inequality
+  - id: res-mit-18225-lectures-pl-nnecke-s-inequality
+    kind: section
+    title: Plünnecke's inequality
+    at:
+      2023-fall: '7.3'
+    covers:
+    - math/combinatorics/additive-structure/plunnecke-inequality
+  - id: res-mit-18225-lectures-covering-lemma
+    kind: section
+    title: Covering lemma
+    at:
+      2023-fall: '7.4'
+    covers:
+    - math/combinatorics/additive-structure/ruzsa-covering-lemma
+  - id: res-mit-18225-lectures-freiman-in-bounded-exponent-groups
+    kind: section
+    title: Freiman in bounded-exponent groups
+    at:
+      2023-fall: '7.5'
+    covers:
+    - math/combinatorics/additive-structure/freiman-bounded-exponent
+  - id: res-mit-18225-lectures-freiman-homomorphisms
+    kind: section
+    title: Freiman homomorphisms
+    at:
+      2023-fall: '7.6'
+    covers:
+    - math/combinatorics/additive-structure/freiman-homomorphisms
+  - id: res-mit-18225-lectures-modeling-lemma
+    kind: section
+    title: Modeling lemma
+    at:
+      2023-fall: '7.7'
+    covers:
+    - math/combinatorics/additive-structure/ruzsa-modeling-lemma
+  - id: res-mit-18225-lectures-bogolyubov-s-lemma
+    kind: section
+    title: Bogolyubov's lemma
+    at:
+      2023-fall: '7.8'
+    covers:
+    - math/combinatorics/additive-structure/bogolyubov-lemma
+  - id: res-mit-18225-lectures-geometry-of-numbers
+    kind: section
+    title: Geometry of numbers
+    at:
+      2023-fall: '7.9'
+    covers:
+    - math/combinatorics/additive-structure/geometry-of-numbers
+  - id: res-mit-18225-lectures-gaps-in-bohr-sets
+    kind: section
+    title: GAPs in Bohr sets
+    at:
+      2023-fall: '7.10'
+    covers:
+    - math/combinatorics/additive-structure/gap-in-bohr-set
+  - id: res-mit-18225-lectures-proof-of-freiman-s-theorem
+    kind: section
+    title: Proof of Freiman's theorem
+    at:
+      2023-fall: '7.11'
+    covers:
+    - math/combinatorics/additive-structure/freiman-theorem-proof
+  - id: res-mit-18225-lectures-polynomial-freiman-ruzsa-conjecture
+    kind: section
+    title: Polynomial Freiman–Ruzsa conjecture
+    at:
+      2023-fall: '7.12'
+    covers:
+    - math/combinatorics/additive-structure/polynomial-freiman-ruzsa
+  - id: res-mit-18225-lectures-energy-and-balog-szemer-di-gowers
+    kind: section
+    title: Energy and Balog–Szemerédi–Gowers
+    at:
+      2023-fall: '7.13'
+    covers:
+    - math/combinatorics/additive-structure/additive-energy-and-bsg
+- id: res-mit-18225-lectures-sum-product-problem
+  kind: chapter
+  title: Sum-product problem
+  at:
+    2023-fall: '8'
+  nodes:
+  - id: res-mit-18225-lectures-multiplication-table-problem
+    kind: section
+    title: Multiplication table problem
+    at:
+      2023-fall: '8.1'
+    covers:
+    - math/combinatorics/additive-structure/multiplication-table-problem
+    - math/combinatorics/probabilistic-method/hardy-ramanujan
+  - id: res-mit-18225-lectures-crossing-numbers-and-incidences
+    kind: section
+    title: Crossing numbers and incidences
+    at:
+      2023-fall: '8.2'
+    covers:
+    - math/combinatorics/additive-structure/szemeredi-trotter-and-elekes
+    - math/combinatorics/probabilistic-method/crossing-number-inequality
+  - id: res-mit-18225-lectures-sum-product-via-energy
+    kind: section
+    title: Sum-product via energy
+    at:
+      2023-fall: '8.3'
+    covers:
+    - math/combinatorics/additive-structure/solymosi-sum-product
+- id: res-mit-18225-lectures-progressions-in-sparse-pseudorandom-sets
+  kind: chapter
+  title: Progressions in sparse pseudorandom sets
+  at:
+    2023-fall: '9'
+  nodes:
+  - id: res-mit-18225-lectures-green-tao-theorem
+    kind: section
+    title: Green–Tao theorem
+    at:
+      2023-fall: '9.1'
+    covers:
+    - math/combinatorics/additive-structure/green-tao-theorem
+  - id: res-mit-18225-lectures-relative-szemer-di
+    kind: section
+    title: Relative Szemerédi
+    at:
+      2023-fall: '9.2'
+    covers:
+    - math/combinatorics/additive-structure/relative-szemeredi-theorem
+  - id: res-mit-18225-lectures-transference-principle
+    kind: section
+    title: Transference principle
+    at:
+      2023-fall: '9.3'
+    covers:
+    - math/combinatorics/additive-structure/transference-principle
+  - id: res-mit-18225-lectures-dense-model-theorem
+    kind: section
+    title: Dense model theorem
+    at:
+      2023-fall: '9.4'
+    covers:
+    - math/combinatorics/additive-structure/dense-model-theorem
+  - id: res-mit-18225-lectures-sparse-counting-lemma
+    kind: section
+    title: Sparse counting lemma
+    at:
+      2023-fall: '9.5'
+    covers:
+    - math/combinatorics/additive-structure/sparse-triangle-counting-lemma
+  - id: res-mit-18225-lectures-relative-roth-theorem
+    kind: section
+    title: Relative Roth theorem
+    at:
+      2023-fall: '9.6'
+    covers:
+    - math/combinatorics/additive-structure/relative-roth-theorem

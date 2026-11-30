@@ -1,0 +1,63 @@
+# MIT 18.225 Problem Set (Fall 2023) (MIT OpenCourseWare, CC BY-NC-SA), as a resource (meta/SPEC.md §17.12).
+# DRAFT for owner review. Kept locally in raw/MIT_18225/fall-2023/problem-sets. The file is one list of problems grouped
+# in sections A-H by topic; each problem has a label such as B12. Only the problems marked as assigned in one of six problem
+# sets (ps1 ... ps6) are used here; the others are a problem bank. Locator = section letter (lower case); a source key is
+# mit18225ps-b-q12 for problem B12. Titles are our own short titles. Node ids are stable.
+# Assigned: ps1 A3 A4 B1 B3-B9 B12; ps2 B14 B15 B20-B23 C4 C5 C6 C7; ps3 C8-C18; ps4 D1 D3 D5 D7 D8 D11 D12 D14 D16 D17 E2 E3 E4;
+# ps5 E6 E7 F2 F3 F11-F14 G1-G3 G5 G6; ps6 G7 H1-H4 H6-H9 H11 H12.
+id: res-mit-18225-f23-psets
+kind: homework
+title: MIT 18.225 Problem Sets (Fall 2023)
+status: draft
+courses:
+- mit18225
+editions:
+- id: 2023-fall
+  current: true
+legacy_keys:
+  prefix: mit18225ps-
+  edition: 2023-fall
+  pattern: ^mit18225ps-(?P<section>[a-h])(?:-q(?P<n>\d+))?$
+  label: 18.225 F23 section {section}
+  problem_label: 18.225 F23 problem {section}{n}
+nodes:
+- id: res-mit-18225-f23-psets-a
+  kind: homework
+  title: Ramsey
+  at:
+    2023-fall: a
+- id: res-mit-18225-f23-psets-b
+  kind: homework
+  title: Forbidding a subgraph
+  at:
+    2023-fall: b
+- id: res-mit-18225-f23-psets-c
+  kind: homework
+  title: Graph regularity
+  at:
+    2023-fall: c
+- id: res-mit-18225-f23-psets-d
+  kind: homework
+  title: Pseudorandom graphs
+  at:
+    2023-fall: d
+- id: res-mit-18225-f23-psets-e
+  kind: homework
+  title: Graph limits
+  at:
+    2023-fall: e
+- id: res-mit-18225-f23-psets-f
+  kind: homework
+  title: Graph homomorphism inequalities
+  at:
+    2023-fall: f
+- id: res-mit-18225-f23-psets-g
+  kind: homework
+  title: Forbidding 3-term progressions
+  at:
+    2023-fall: g
+- id: res-mit-18225-f23-psets-h
+  kind: homework
+  title: Structure of set addition
+  at:
+    2023-fall: h

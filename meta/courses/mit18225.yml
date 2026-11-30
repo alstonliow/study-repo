@@ -1,0 +1,340 @@
+# MIT 18.225 course scope (meta/SPEC.md §13), drafted by Claude for owner review.
+# Chapter = chapter of the lecture notes (Zhao's textbook), point = section. Sections without a note yet are omitted.
+id: mit18225
+code: MIT 18.225
+name: Graph Theory and Additive Combinatorics
+institution: MIT
+source_prefix: mit18225
+outline_from: MIT 18.225 Graph Theory and Additive Combinatorics, Fall 2023 lecture notes (Zhao)
+status: draft
+exclude:
+  # Problems of other courses that sit in notes this course covers as a whole (the entropy notes of Section 5.5; scope_excludes.py, 2026-11-30)
+  - prob-eecs126hw-10-q2
+  - prob-eecs126hw-10-q3
+  - prob-eecs126hw-10-q4
+  - prob-mit18226f22-9-q1
+  - prob-mit18226f22-9-q10
+  - prob-mit18226f22-9-q2
+  - prob-mit18226f22-9-q3
+  - prob-mit18226f22-9-q5
+  - prob-mit18226f22-9-q6
+  - prob-mit18226f22-9-q7
+  - prob-mit18226f22-9-q8
+  - prob-mit18226f22-9-q9
+chapters:
+- num: 0
+  title: 'Appetizer: triangles and equations'
+  points:
+  - id: '0.1'
+    title: Schur's theorem
+    covers:
+    - math/combinatorics/extremal-graph-theory/ramsey-numbers
+    - math/combinatorics/extremal-graph-theory/schur-theorem
+  - id: '0.2'
+    title: Progressions
+    covers:
+    - math/combinatorics/fourier-and-roth/progressions-and-szemeredi
+- num: 1
+  title: Forbidding a subgraph
+  points:
+  - id: '1.1'
+    title: Mantel's theorem
+    covers:
+    - math/combinatorics/extremal-graph-theory/mantel-theorem
+  - id: '1.2'
+    title: Turán's theorem
+    covers:
+    - math/combinatorics/extremal-graph-theory/turan-theorem
+  - id: '1.3'
+    title: Turán density and supersaturation
+    covers:
+    - math/combinatorics/extremal-graph-theory/turan-density-and-supersaturation
+  - id: '1.4'
+    title: Kővári–Sós–Turán
+    covers:
+    - math/combinatorics/extremal-graph-theory/kovari-sos-turan
+  - id: '1.5'
+    title: Erdős–Stone–Simonovits
+    covers:
+    - math/combinatorics/extremal-graph-theory/hypergraph-kst
+    - math/combinatorics/extremal-graph-theory/erdos-stone-simonovits
+  - id: '1.6'
+    title: Forbidding a cycle
+    covers:
+    - math/combinatorics/extremal-graph-theory/forbidding-cycles
+  - id: '1.7'
+    title: Dependent random choice
+    covers:
+    - math/combinatorics/extremal-graph-theory/dependent-random-choice
+  - id: '1.10'
+    title: Algebraic constructions
+    covers:
+    - math/combinatorics/extremal-graph-theory/polarity-graph
+    - math/combinatorics/extremal-graph-theory/norm-graphs
+    - math/combinatorics/extremal-graph-theory/even-cycle-constructions
+- num: 2
+  title: Graph regularity method
+  points:
+  - id: '2.1'
+    title: Regularity lemma
+    covers:
+    - math/combinatorics/graph-regularity/regularity-lemma
+  - id: '2.2'
+    title: Triangle counting lemma
+    covers:
+    - math/combinatorics/graph-regularity/triangle-counting-lemma
+  - id: '2.3'
+    title: Triangle removal lemma
+    covers:
+    - math/combinatorics/graph-regularity/triangle-removal-lemma
+  - id: '2.4'
+    title: Roth's theorem by graphs
+    covers:
+    - math/combinatorics/graph-regularity/roth-by-graph-regularity
+  - id: '2.5'
+    title: Behrend's construction
+    covers:
+    - math/combinatorics/graph-regularity/behrend-construction
+  - id: '2.6'
+    title: Graph counting and removal lemmas
+    covers:
+    - math/combinatorics/graph-regularity/graph-counting-and-removal
+  - id: '2.8'
+    title: Induced removal and strong regularity
+    covers:
+    - math/combinatorics/graph-regularity/strong-regularity-lemma
+    - math/combinatorics/graph-regularity/induced-graph-removal
+  - id: '2.9'
+    title: Property testing
+    covers:
+    - math/combinatorics/graph-regularity/graph-property-testing
+  - id: '2.10'
+    title: Hypergraph removal and Szemerédi
+    covers:
+    - math/combinatorics/graph-regularity/hypergraph-removal
+  - id: '2.11'
+    title: Hypergraph regularity
+    covers:
+    - math/combinatorics/graph-regularity/hypergraph-regularity
+- num: 3
+  title: Pseudorandom graphs
+  points:
+  - id: '3.1'
+    title: Quasirandom graphs
+    covers:
+    - math/combinatorics/pseudorandom-graphs/quasirandom-graphs
+  - id: '3.2'
+    title: Expander mixing lemma
+    covers:
+    - math/combinatorics/pseudorandom-graphs/expander-mixing-lemma
+  - id: '3.3'
+    title: Abelian Cayley graphs and eigenvalues
+    covers:
+    - math/combinatorics/pseudorandom-graphs/abelian-cayley-graphs
+  - id: '3.4'
+    title: Quasirandom groups
+    covers:
+    - math/combinatorics/pseudorandom-graphs/quasirandom-groups
+  - id: '3.5'
+    title: Quasirandom Cayley graphs and Grothendieck
+    covers:
+    - math/combinatorics/pseudorandom-graphs/sparse-quasirandom-cayley-graphs
+  - id: '3.6'
+    title: Alon–Boppana bound
+    covers:
+    - math/combinatorics/pseudorandom-graphs/alon-boppana-bound
+- num: 4
+  title: Graph limits
+  points:
+  - id: '4.1'
+    title: Graphons
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/graphons
+  - id: '4.2'
+    title: Cut distance
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/cut-distance
+  - id: '4.3'
+    title: Homomorphism density
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/homomorphism-density
+  - id: '4.4'
+    title: W-random graphs
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/w-random-graphs
+  - id: '4.5'
+    title: Counting lemma for graphons
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/graphon-counting-lemma
+  - id: '4.6'
+    title: Weak regularity lemma
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/weak-regularity-lemma
+  - id: '4.7'
+    title: Martingale convergence
+    covers:
+    - thm-martingale-convergence-as
+  - id: '4.8'
+    title: Compactness of the graphon space
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/compactness-of-graphon-space
+  - id: '4.9'
+    title: Equivalence of convergence
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/equivalence-of-graphon-convergence
+- num: 5
+  title: Graph homomorphism inequalities
+  points:
+  - id: '5.1'
+    title: Edge versus triangle densities
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/edge-triangle-density
+  - id: '5.2'
+    title: Cauchy–Schwarz
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/cauchy-schwarz-density-inequalities
+  - id: '5.3'
+    title: Hölder
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/holder-density-inequalities
+    - thm-kahn-zhao
+  - id: '5.4'
+    title: Lagrangian
+    covers:
+    - math/combinatorics/graph-limits-and-inequalities/lagrangian-method
+  - id: '5.5'
+    title: Entropy
+    covers:
+    - math/combinatorics/concentration-and-entropy/shearers-lemma
+    - math/combinatorics/concentration-and-entropy/sidorenko-by-entropy
+    - math/probability/information-theory/entropy
+- num: 6
+  title: Forbidding 3-term progressions
+  points:
+  - id: '6.1'
+    title: Fourier analysis on finite field vector spaces
+    covers:
+    - math/combinatorics/fourier-and-roth/fourier-analysis-on-finite-field-spaces
+  - id: '6.2'
+    title: Roth's theorem in the finite field model
+    covers:
+    - math/combinatorics/fourier-and-roth/roth-in-the-finite-field-model
+  - id: '6.3'
+    title: Fourier analysis on the integers
+    covers:
+    - math/combinatorics/fourier-and-roth/fourier-analysis-on-the-integers
+  - id: '6.4'
+    title: Roth's theorem in the integers
+    covers:
+    - math/combinatorics/fourier-and-roth/roth-in-the-integers
+  - id: '6.5'
+    title: Polynomial method
+    covers:
+    - math/combinatorics/fourier-and-roth/polynomial-method-cap-sets
+  - id: '6.6'
+    title: Arithmetic regularity
+    covers:
+    - math/combinatorics/fourier-and-roth/arithmetic-regularity-lemma
+  - id: '6.7'
+    title: Popular common difference
+    covers:
+    - math/combinatorics/fourier-and-roth/popular-common-difference
+- num: 7
+  title: Structure of set addition
+  points:
+  - id: '7.1'
+    title: Small doubling and Freiman
+    covers:
+    - math/combinatorics/additive-structure/small-doubling-and-freiman
+  - id: '7.2'
+    title: Ruzsa triangle inequality
+    covers:
+    - math/combinatorics/additive-structure/ruzsa-triangle-inequality
+  - id: '7.3'
+    title: Plünnecke's inequality
+    covers:
+    - math/combinatorics/additive-structure/plunnecke-inequality
+  - id: '7.4'
+    title: Covering lemma
+    covers:
+    - math/combinatorics/additive-structure/ruzsa-covering-lemma
+  - id: '7.5'
+    title: Freiman in bounded-exponent groups
+    covers:
+    - math/combinatorics/additive-structure/freiman-bounded-exponent
+  - id: '7.6'
+    title: Freiman homomorphisms
+    covers:
+    - math/combinatorics/additive-structure/freiman-homomorphisms
+  - id: '7.7'
+    title: Modeling lemma
+    covers:
+    - math/combinatorics/additive-structure/ruzsa-modeling-lemma
+  - id: '7.8'
+    title: Bogolyubov's lemma
+    covers:
+    - math/combinatorics/additive-structure/bogolyubov-lemma
+  - id: '7.9'
+    title: Geometry of numbers
+    covers:
+    - math/combinatorics/additive-structure/geometry-of-numbers
+  - id: '7.10'
+    title: GAPs in Bohr sets
+    covers:
+    - math/combinatorics/additive-structure/gap-in-bohr-set
+  - id: '7.11'
+    title: Proof of Freiman's theorem
+    covers:
+    - math/combinatorics/additive-structure/freiman-theorem-proof
+  - id: '7.12'
+    title: Polynomial Freiman–Ruzsa conjecture
+    covers:
+    - math/combinatorics/additive-structure/polynomial-freiman-ruzsa
+  - id: '7.13'
+    title: Energy and Balog–Szemerédi–Gowers
+    covers:
+    - math/combinatorics/additive-structure/additive-energy-and-bsg
+- num: 8
+  title: Sum-product problem
+  points:
+  - id: '8.1'
+    title: Multiplication table problem
+    covers:
+    - math/combinatorics/additive-structure/multiplication-table-problem
+    - math/combinatorics/probabilistic-method/hardy-ramanujan
+  - id: '8.2'
+    title: Crossing numbers and incidences
+    covers:
+    - math/combinatorics/additive-structure/szemeredi-trotter-and-elekes
+    - math/combinatorics/probabilistic-method/crossing-number-inequality
+  - id: '8.3'
+    title: Sum-product via energy
+    covers:
+    - math/combinatorics/additive-structure/solymosi-sum-product
+- num: 9
+  title: Progressions in sparse pseudorandom sets
+  points:
+  - id: '9.1'
+    title: Green–Tao theorem
+    covers:
+    - math/combinatorics/additive-structure/green-tao-theorem
+  - id: '9.2'
+    title: Relative Szemerédi
+    covers:
+    - math/combinatorics/additive-structure/relative-szemeredi-theorem
+  - id: '9.3'
+    title: Transference principle
+    covers:
+    - math/combinatorics/additive-structure/transference-principle
+  - id: '9.4'
+    title: Dense model theorem
+    covers:
+    - math/combinatorics/additive-structure/dense-model-theorem
+  - id: '9.5'
+    title: Sparse counting lemma
+    covers:
+    - math/combinatorics/additive-structure/sparse-triangle-counting-lemma
+  - id: '9.6'
+    title: Relative Roth theorem
+    covers:
+    - math/combinatorics/additive-structure/relative-roth-theorem

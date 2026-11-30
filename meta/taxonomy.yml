@@ -241,6 +241,163 @@ parts:
         notes:   # topic order on the website
           - symmetric-polynomials
           - schur-polynomials
+  - title: Extremal and Probabilistic Combinatorics
+    field: Mathematics
+    branches:
+      - id: math/combinatorics/extremal-graph-theory
+        title: Extremal Graph Theory
+        desc: Ramsey numbers, Schur's theorem, Turán-type problems, forbidden subgraphs, dependent random choice
+        notes:   # topic order on the website
+          - ramsey-numbers
+          - schur-theorem
+          - mantel-theorem
+          - turan-theorem
+          - turan-density-and-supersaturation
+          - kovari-sos-turan
+          - hypergraph-kst
+          - erdos-stone-simonovits
+          - forbidding-cycles
+          - dependent-random-choice
+          - polarity-graph
+          - norm-graphs
+          - even-cycle-constructions
+      - id: math/combinatorics/probabilistic-method
+        title: The Probabilistic Method
+        desc: First and second moment methods, alterations, random constructions
+        notes:   # topic order on the website
+          - first-moment-method
+          - ramsey-lower-bounds
+          - lym-inequality
+          - bollobas-two-families
+          - erdos-ko-rado
+          - property-b
+          - list-colouring-bipartite
+          - hamilton-paths-in-tournaments
+          - sum-free-subsets
+          - caro-wei
+          - sampling-bounds
+          - unbalancing-lights
+          - crossing-number-inequality
+          - dominating-sets
+          - heilbronn-triangle-problem
+          - high-girth-high-chromatic
+          - random-greedy-colouring
+          - second-moment-method
+          - subgraph-thresholds
+          - monotone-thresholds
+          - clique-number-of-random-graph
+          - hardy-ramanujan
+          - distinct-subset-sums
+          - discrepancy
+          - nearly-equiangular-vectors
+          - hajos-conjecture
+      - id: math/combinatorics/local-lemma-and-correlation
+        title: Local Lemma and Correlation Inequalities
+        desc: The Lovász local lemma, correlation inequalities
+        notes:   # topic order on the website
+          - lovasz-local-lemma
+          - lll-hypergraph-colouring
+          - independent-transversal
+          - directed-cycles-divisible-by-k
+          - lopsided-local-lemma
+          - moser-tardos-algorithm
+          - harris-fkg-inequality
+          - janson-inequalities
+          - chromatic-number-of-random-graph
+      - id: math/combinatorics/concentration-and-entropy
+        title: Concentration and Entropy
+        desc: Concentration inequalities and entropy methods in combinatorics
+        notes:   # topic order on the website
+          - bounded-differences-inequality
+          - chromatic-number-concentration
+          - concentration-of-measure
+          - talagrand-inequality
+          - euclidean-tsp-concentration
+          - shearers-lemma
+          - bregman-minc-permanent
+          - counting-steiner-triple-systems
+          - sidorenko-by-entropy
+          - independent-sets-in-regular-graphs
+          - hypergraph-containers
+      - id: math/combinatorics/graph-regularity
+        title: Graph Regularity
+        desc: Szemerédi's regularity lemma, counting and removal lemmas, Roth's theorem by graphs
+        notes:   # topic order on the website
+          - regularity-lemma
+          - triangle-counting-lemma
+          - triangle-removal-lemma
+          - roth-by-graph-regularity
+          - behrend-construction
+          - graph-counting-and-removal
+          - strong-regularity-lemma
+          - induced-graph-removal
+          - graph-property-testing
+          - hypergraph-removal
+          - hypergraph-regularity
+      - id: math/combinatorics/pseudorandom-graphs
+        title: Pseudorandom Graphs
+        desc: Quasirandomness, expander mixing, Cayley graphs, Alon–Boppana
+        notes:   # topic order on the website
+          - quasirandom-graphs
+          - expander-mixing-lemma
+          - abelian-cayley-graphs
+          - quasirandom-groups
+          - sparse-quasirandom-cayley-graphs
+          - alon-boppana-bound
+      - id: math/combinatorics/graph-limits-and-inequalities
+        title: Graph Limits and Homomorphism Inequalities
+        desc: Graphons, cut distance, homomorphism densities, inequalities between densities
+        notes:   # topic order on the website
+          - graphons
+          - cut-distance
+          - homomorphism-density
+          - w-random-graphs
+          - graphon-counting-lemma
+          - weak-regularity-lemma
+          - compactness-of-graphon-space
+          - equivalence-of-graphon-convergence
+          - edge-triangle-density
+          - cauchy-schwarz-density-inequalities
+          - holder-density-inequalities
+          - lagrangian-method
+      - id: math/combinatorics/fourier-and-roth
+        title: Fourier Analysis and Roth's Theorem
+        desc: Fourier analysis on groups, Roth's theorem in finite fields and integers, arithmetic regularity
+        notes:   # topic order on the website
+          - progressions-and-szemeredi
+          - fourier-analysis-on-finite-field-spaces
+          - roth-in-the-finite-field-model
+          - fourier-analysis-on-the-integers
+          - roth-in-the-integers
+          - polynomial-method-cap-sets
+          - arithmetic-regularity-lemma
+          - popular-common-difference
+      - id: math/combinatorics/additive-structure
+        title: Structure of Set Addition
+        desc: Sumsets, Freiman's theorem, sum-product, Green–Tao
+        notes:   # topic order on the website
+          - small-doubling-and-freiman
+          - ruzsa-triangle-inequality
+          - plunnecke-inequality
+          - ruzsa-covering-lemma
+          - freiman-bounded-exponent
+          - freiman-homomorphisms
+          - ruzsa-modeling-lemma
+          - bogolyubov-lemma
+          - geometry-of-numbers
+          - gap-in-bohr-set
+          - freiman-theorem-proof
+          - polynomial-freiman-ruzsa
+          - additive-energy-and-bsg
+          - multiplication-table-problem
+          - szemeredi-trotter-and-elekes
+          - solymosi-sum-product
+          - green-tao-theorem
+          - relative-szemeredi-theorem
+          - transference-principle
+          - dense-model-theorem
+          - sparse-triangle-counting-lemma
+          - relative-roth-theorem
   - title: Single Variable Calculus
     field: Mathematics
     branches:
