@@ -13,7 +13,7 @@
 # Statements, hints and solutions are never copied; from the USACO Guide only the problem references
 # are taken (its difficulty labels, module texts, hints and solutions are not; CC BY-NC-SA).
 # Each node names the notes it practises (first = primary). Problems of USACO Guide modules that have
-# no note yet were left out (module and number of Codeforces problems skipped): (Optional) Meet In The Middle (4), Additional Practice for USACO Bronze (7), Additional Practice for USACO Gold (37), Additional Practice for USACO Silver (51), Basic Complete Search (1), Casework (1), Expected Knowledge (3), Fast Input & Output (1), Rectangle Geometry (2).
+# no note yet were left out (module and number of Codeforces problems skipped): Additional Practice for USACO Bronze (7), Additional Practice for USACO Gold (37), Additional Practice for USACO Silver (51), Basic Complete Search (1), Casework (1), Expected Knowledge (3), Fast Input & Output (1), Rectangle Geometry (2).
 # Node ids are the problem's title slug, never its number (numbers spelled out, a repeat gets -ii, -iii),
 # and are never renamed.
 # The first note of `practises` is the one the problem mainly exercises.
@@ -1008,6 +1008,14 @@ nodes:
   cf_rating: 1800
   lists: [usaco-guide]
   practises: [cs/sorting/binary-search]
+- id: res-codeforces-maximum-subsequence
+  kind: problem
+  title: Maximum Subsequence
+  at: {web: '888E'}
+  url: https://codeforces.com/problemset/problem/888/E
+  cf_rating: 1800
+  lists: [usaco-guide]
+  practises: [cs/algorithm-patterns/meet-in-the-middle]
 - id: res-codeforces-power-products
   kind: problem
   title: Power Products
@@ -1516,6 +1524,14 @@ nodes:
   cf_rating: 2100
   lists: [usaco-guide]
   practises: [cs/graph-algorithms/depth-first-search, cs/graph-algorithms/breadth-first-search]
+- id: res-codeforces-xor-paths
+  kind: problem
+  title: Xor-Paths
+  at: {web: '1006F'}
+  url: https://codeforces.com/problemset/problem/1006/F
+  cf_rating: 2100
+  lists: [usaco-guide]
+  practises: [cs/algorithm-patterns/meet-in-the-middle]
 - id: res-codeforces-check-transcription
   kind: problem
   title: Check Transcription
@@ -1704,6 +1720,14 @@ nodes:
   url: https://codeforces.com/problemset/problem/558/E
   cf_rating: 2300
   practises: [cs/range-queries/segment-trees, cs/range-queries/lazy-propagation]
+- id: res-codeforces-lizard-era-beginning
+  kind: problem
+  title: 'Lizard Era: Beginning'
+  at: {web: '585D'}
+  url: https://codeforces.com/problemset/problem/585/D
+  cf_rating: 2300
+  lists: [usaco-guide]
+  practises: [cs/algorithm-patterns/meet-in-the-middle]
 - id: res-codeforces-nearest-vectors
   kind: problem
   title: Nearest vectors
@@ -1814,6 +1838,14 @@ nodes:
   cf_rating: 2400
   lists: [usaco-guide]
   practises: [cs/strings/rabin-karp]
+- id: res-codeforces-prime-gift
+  kind: problem
+  title: Prime Gift
+  at: {web: '912E'}
+  url: https://codeforces.com/problemset/problem/912/E
+  cf_rating: 2400
+  lists: [usaco-guide]
+  practises: [cs/algorithm-patterns/meet-in-the-middle]
 - id: res-codeforces-team-work
   kind: problem
   title: Team Work

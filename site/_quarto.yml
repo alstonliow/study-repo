@@ -8,6 +8,7 @@ project:
   resources:
     - site-data.json
     - sidebar.json
+    - bundle/*
     - pdf/*.pdf
 
 metadata-files:
@@ -32,19 +33,9 @@ format:
     include-in-header:
       - _assets/mathjax-config.html
       - _assets/sidebar-state.html
+      - _bundle-head.html
     include-after-body:
-      - _assets/site-data.html
-      - _assets/sidebar.html
-      - _assets/filter.html
-      - _assets/progress.html
-      - _assets/summary.html
-      - _assets/export-builder.html
-      - _assets/pseudocode.html
-      - _assets/widgets.html
-      - _assets/runnable.html
-      - _assets/copy-tex.html
-      - _assets/map.html
-      - _assets/practice.html
+      - _bundle-body.html
     filters:
       - _assets/list-delims.lua
     grid:

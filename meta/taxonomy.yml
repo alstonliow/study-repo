@@ -1324,7 +1324,10 @@ parts:
           - strongly-connected-components
           - two-satisfiability
           - bridges-and-articulation-points
+          - block-cut-trees
+          - tree-hashing
           - centroid-decomposition
+          - small-to-large-merging
           - eulerian-circuits
           - weighted-shortest-paths
           - dag-shortest-paths
@@ -1345,11 +1348,13 @@ parts:
           - fenwick-trees
           - segment-trees
           - lazy-propagation
+          - heavy-light-decomposition
           - range-trees
           - cartesian-trees
           - lowest-common-ancestor
           - range-minimum-query
           - level-ancestors
+          - euler-tour-technique
       - id: cs/algorithm-design
         title: Dynamic Programming
         desc: Recursive algorithm design, subproblems, classic dynamic programs, pseudopolynomial time, tree and bitmask DP
@@ -1371,12 +1376,15 @@ parts:
           - coin-change
           - edit-distance
           - digit-dp
+          - divide-and-conquer-dp
           - interval-subproblems
+          - knuth-optimization
           - longest-palindromic-subsequence
           - optimal-bst
           - tri-tiling
           - tree-dp
           - bitmask-dp
+          - sos-dp
       - id: cs/algorithm-patterns
         title: Techniques
         desc: Greedy algorithms, interval scheduling, two pointers, sliding windows, backtracking, in-place array and matrix techniques
@@ -1387,6 +1395,8 @@ parts:
           - sliding-window
           - backtracking
           - array-techniques
+          - meet-in-the-middle
+          - bitset-optimization
   - title: Advanced Data Structures
     field: Computer Science
     branches:
@@ -1457,6 +1467,7 @@ parts:
           - string-matching-automaton
           - knuth-morris-pratt
           - manacher
+          - minimal-rotation
           - suffix-tries
           - suffix-arrays
           - suffix-trees
