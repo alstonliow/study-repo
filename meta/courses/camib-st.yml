@@ -82,19 +82,19 @@ chapters:
     covers: [def-estimator-properties, prp-mse-bias-variance]
   - id: '2.2'
     title: Biased estimators, unbiasedness too strong, decision theory
-    covers: [math/statistics/inference/unbiased-estimators]
+    covers: [math/statistics/point-estimation/unbiased-estimators]
 - num: 3
   title: Sufficiency
   points:
   - id: '3.1'
     title: Sufficient statistics and factorisation
-    covers: [math/statistics/inference/sufficient-statistics]
+    covers: [math/statistics/point-estimation/sufficient-statistics]
   - id: '3.2'
     title: Minimal sufficiency
-    covers: [math/statistics/inference/minimal-sufficiency]
+    covers: [math/statistics/point-estimation/minimal-sufficiency]
   - id: '3.3'
     title: Rao-Blackwell theorem
-    covers: [math/statistics/inference/rao-blackwell]
+    covers: [math/statistics/point-estimation/rao-blackwell]
 - num: 4
   title: Maximum likelihood estimator
   points:
@@ -106,7 +106,7 @@ chapters:
     covers: [prp-mle-sufficient]
   - id: '4.3'
     title: Asymptotic normality and Fisher information
-    covers: [math/statistics/inference/fisher-information]
+    covers: [math/statistics/point-estimation/fisher-information]
 - num: 5
   title: Confidence intervals
   points:
@@ -115,10 +115,10 @@ chapters:
     covers: [def-confidence-interval, rmk-confidence-misreading]
   - id: '5.2'
     title: Pivots and exact intervals
-    covers: [math/statistics/inference/pivotal-quantities]
+    covers: [math/statistics/interval-estimation/pivotal-quantities]
   - id: '5.3'
     title: Intervals for normal data and for a proportion
-    covers: [thm-normal-confidence-intervals, math/statistics/inference/asymptotic-confidence-intervals]
+    covers: [thm-normal-confidence-intervals, math/statistics/interval-estimation/asymptotic-confidence-intervals]
 - num: 6
   title: Bayesian inference
   points:
@@ -157,7 +157,7 @@ chapters:
   points:
   - id: '8.1'
     title: Power functions and UMP tests
-    covers: [math/statistics/inference/composite-hypotheses]
+    covers: [math/statistics/hypothesis-testing/composite-hypotheses]
   - id: '8.2'
     title: Asymptotics of the generalised likelihood ratio
     covers: [thm-likelihood-ratio-test]
@@ -178,10 +178,10 @@ chapters:
   points:
   - id: '10.1'
     title: Contingency tables, independence, homogeneity, composite null
-    covers: [math/statistics/frequentist/contingency-tables]
+    covers: [math/statistics/hypothesis-testing/contingency-tables]
   - id: '10.2'
     title: Permutation tests and Fisher's exact test
-    covers: [math/statistics/frequentist/exact-tests]
+    covers: [math/statistics/hypothesis-testing/exact-tests]
 - num: 11
   title: Student's t-test
   points:
@@ -190,7 +190,7 @@ chapters:
     covers: [def-jointly-gaussian, thm-jointly-gaussian-properties]
   - id: '11.2'
     title: Projections of Gaussian noise
-    covers: [math/statistics/frequentist/gaussian-projections]
+    covers: [math/statistics/foundations/gaussian-projections]
   - id: '11.3'
     title: Normal samples and the t-distribution
     covers: [thm-normal-sample-theory, def-t-distribution, def-one-sample-t-test]
@@ -199,7 +199,7 @@ chapters:
   points:
   - id: '12.1'
     title: F distribution and balanced one-way ANOVA
-    covers: [def-f-distribution, def-one-way-anova]
+    covers: [def-f-distribution]
   - id: '12.2'
     title: One-way ANOVA with unequal group sizes
     covers: [def-anova-one-way, thm-anova-f-test]
@@ -214,7 +214,7 @@ chapters:
     covers: [def-linear-model, thm-gaussian-linear-model]
   - id: '13.2'
     title: Gauss-Markov theorem
-    covers: [math/statistics/frequentist/gauss-markov]
+    covers: [math/statistics/linear-models/gauss-markov]
   - id: '13.3'
     title: Orthogonal projection matrices
     covers: [math/linear-algebra/orthogonality/projections]
@@ -226,7 +226,7 @@ chapters:
     covers: [thm-gaussian-linear-model]
   - id: '14.2'
     title: t-tests and confidence ellipsoids
-    covers: [thm-coefficient-t-test, math/statistics/frequentist/linear-model-confidence-sets]
+    covers: [thm-coefficient-t-test, math/statistics/linear-models/linear-model-confidence-sets]
   - id: '14.3'
     title: Two-sample t-test as a linear model
     covers: [prp-two-sample-t-f]

@@ -274,7 +274,7 @@ chapters:
   points:
   - id: '10.1'
     title: Maximum likelihood estimates
-    covers: [math/probability/estimation/classical-estimation]
+    covers: [math/statistics/point-estimation/classical-estimation]
 - num: 11
   title: Bayesian updating with discrete priors
   points:
@@ -292,7 +292,7 @@ chapters:
   points:
   - id: '13.1'
     title: Continuous priors and posteriors
-    covers: [math/probability/estimation/bayesian-inference]
+    covers: [math/statistics/bayesian/bayesian-inference]
 - num: 15
   title: Conjugate priors
   points:
@@ -310,31 +310,31 @@ chapters:
   points:
   - id: '17.1'
     title: Null hypothesis significance testing
-    covers: [math/statistics/frequentist/significance-testing]
+    covers: [math/statistics/hypothesis-testing/significance-testing]
 - num: 19
   title: Gallery of significance tests
   points:
   - id: '19.1'
     title: t-tests
-    covers: [math/statistics/frequentist/t-tests]
+    covers: [math/statistics/hypothesis-testing/t-tests]
   - id: '19.2'
     title: Chi-square and F tests
-    covers: [math/statistics/frequentist/chi-square-and-f-tests]
+    covers: [math/statistics/hypothesis-testing/chi-square-and-f-tests]
 - num: 22
   title: Confidence intervals
   points:
   - id: '22.1'
     title: Confidence intervals for normal and large-sample data
-    covers: [math/statistics/frequentist/confidence-intervals]
+    covers: [math/statistics/interval-estimation/confidence-intervals]
 - num: 24
   title: Bootstrap
   points:
   - id: '24.1'
     title: Bootstrap confidence intervals
-    covers: [math/statistics/frequentist/bootstrap]
+    covers: [math/statistics/interval-estimation/bootstrap]
 - num: 26
   title: Linear regression
   points:
   - id: '26.1'
     title: Least squares regression
-    covers: [math/statistics/frequentist/least-squares-regression]
+    covers: [math/statistics/linear-models/least-squares-regression]

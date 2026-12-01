@@ -1,7 +1,7 @@
 ---
 title: "Regularization and Model Selection"
 sources: [cs229-9, camii-sms-2-q2]
-requires: [ai/machine-learning/bias-variance-tradeoff, math/probability/estimation/bayesian-inference, math/linear-algebra/matrix-methods/matrix-derivatives]
+requires: [ai/machine-learning/bias-variance-tradeoff, math/statistics/bayesian/bayesian-inference, math/linear-algebra/matrix-methods/matrix-derivatives]
 status: draft
 ---
 
@@ -196,6 +196,6 @@ Assume $y^{(i)}=\boldsymbol\theta^{\mathsf T}\mathbf{x}^{(i)}+\xi^{(i)}$ with in
 
 ::: {#rmk-regularization-bayes .remark name="Frequentist and Bayesian views"}
 
-Maximum likelihood treats $\boldsymbol\theta$ as an unknown constant; the Bayesian view treats it as random with a prior (@sec-math-probability-estimation-classical-estimation). A strong prior (small $\tau$) means a large $\lambda$. A Laplace prior gives $\ell_1$ regularization in the same way. The fully Bayesian prediction averages over the posterior, $p(y\mid\mathbf{x},S)=\int p(y\mid\mathbf{x},\boldsymbol\theta)\,p(\boldsymbol\theta\mid S)\,d\boldsymbol\theta$, which is usually intractable; MAP replaces the posterior by its mode.
+Maximum likelihood treats $\boldsymbol\theta$ as an unknown constant; the Bayesian view treats it as random with a prior (@sec-math-statistics-point-estimation-classical-estimation). A strong prior (small $\tau$) means a large $\lambda$. A Laplace prior gives $\ell_1$ regularization in the same way. The fully Bayesian prediction averages over the posterior, $p(y\mid\mathbf{x},S)=\int p(y\mid\mathbf{x},\boldsymbol\theta)\,p(\boldsymbol\theta\mid S)\,d\boldsymbol\theta$, which is usually intractable; MAP replaces the posterior by its mode.
 
 :::

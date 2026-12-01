@@ -397,4 +397,4 @@ chapters:
   points:
   - id: '25.1'
     title: Binary hypothesis testing
-    covers: [math/probability/estimation/hypothesis-testing]
+    covers: [math/statistics/hypothesis-testing/hypothesis-testing]

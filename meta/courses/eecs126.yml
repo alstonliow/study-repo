@@ -276,7 +276,7 @@ chapters:
   points:
   - id: '9.1'
     title: MAP, ML and Neyman–Pearson
-    covers: [math/probability/estimation/hypothesis-testing]
+    covers: [math/statistics/hypothesis-testing/hypothesis-testing]
 - num: 10
   title: Estimation
   points:

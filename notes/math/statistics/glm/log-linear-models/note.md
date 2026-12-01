@@ -1,7 +1,7 @@
 ---
 title: "Log-Linear Models and Contingency Tables"
 sources: [camii-sm-18, camii-sms-4-q10]
-requires: [math/statistics/glm/poisson-trick, math/statistics/glm/analysis-of-deviance, math/statistics/frequentist/contingency-tables]
+requires: [math/statistics/glm/poisson-trick, math/statistics/glm/analysis-of-deviance, math/statistics/hypothesis-testing/contingency-tables]
 status: draft
 ---
 

@@ -1013,76 +1013,83 @@ parts:
     field: Mathematics
     group: Statistics
     branches:
-      - id: math/probability/estimation
-        title: Estimation and Detection
-        desc: Hypothesis testing, linear and MMSE estimation, Bayesian and classical estimation, jointly Gaussian vectors, Kalman filter
+      - id: math/statistics/foundations
+        title: Statistical Models and Sampling
+        desc: Statistical models, sampling distributions of the normal sample, Gaussian projections, the empirical distribution function, Slutsky and the delta method
+        notes:   # topic order on the website
+          - statistical-models
+          - sampling-distributions
+          - gaussian-projections
+          - empirical-cdf
+          - slutsky-and-delta-method
+      - id: math/statistics/point-estimation
+        title: Point Estimation
+        desc: Estimators and their properties, maximum likelihood, method of moments, unbiased estimation, Fisher information, sufficiency, Rao-Blackwell, exponential families
+        notes:   # topic order on the website
+          - classical-estimation
+          - unbiased-estimators
+          - method-of-moments
+          - kl-divergence-and-likelihood
+          - fisher-information
+          - sufficient-statistics
+          - minimal-sufficiency
+          - rao-blackwell
+          - exponential-family-inference
+      - id: math/statistics/interval-estimation
+        title: Confidence Intervals
+        desc: Confidence intervals, pivotal quantities, asymptotic intervals, the bootstrap
+        notes:   # topic order on the website
+          - confidence-intervals
+          - pivotal-quantities
+          - asymptotic-confidence-intervals
+          - bootstrap
+      - id: math/statistics/hypothesis-testing
+        title: Hypothesis Testing
+        desc: Significance testing, the Neyman-Pearson lemma, composite hypotheses, Wald and likelihood ratio tests, t, chi-square and F tests, power, goodness of fit, contingency tables, exact tests
         notes:   # topic order on the website
           - hypothesis-testing
-          - linear-estimation
-          - bayesian-inference
-          - classical-estimation
-          - jointly-gaussian
-          - kalman-filter
+          - significance-testing
+          - t-tests
+          - chi-square-and-f-tests
+          - parametric-tests
+          - composite-hypotheses
+          - goodness-of-fit
+          - contingency-tables
+          - exact-tests
+          - two-sample-power
       - id: math/statistics/bayesian
         title: Bayesian Statistics
         desc: Bayesian updating, predictive probabilities, odds and Bayes factors, conjugate priors, choosing priors, credible intervals
         notes:   # topic order on the website
+          - bayesian-inference
           - bayesian-updating
           - odds-and-prediction
           - conjugate-priors
           - credible-intervals
+          - bayesian-estimators
           - tweedies-formula
-      - id: math/statistics/frequentist
-        title: Frequentist Statistics
-        desc: Significance testing, p-values, t, chi-square and F tests, confidence intervals, the bootstrap, least squares regression, the linear model and its tests, nonparametric regression
+      - id: math/statistics/linear-models
+        title: Linear Models
+        desc: Least squares regression, the linear model and its tests, ANOVA, diagnostics, model selection, nonparametric regression
         notes:   # topic order on the website
-          - significance-testing
-          - t-tests
-          - chi-square-and-f-tests
-          - contingency-tables
-          - exact-tests
-          - confidence-intervals
-          - bootstrap
           - least-squares-regression
           - multiple-linear-regression
           - gauss-markov
           - regression-inference
-          - gaussian-projections
-          - anova-nested-models
           - linear-model-confidence-sets
-          - two-sample-power
-          - nonparametric-regression
-          - misspecified-linear-models
+          - anova-nested-models
           - leverage-and-influence
+          - misspecified-linear-models
+          - box-cox-transformation
           - prediction-error-in-linear-models
           - model-selection-criteria
-          - box-cox-transformation
-      - id: math/statistics/inference
-        title: Statistical Inference
-        desc: Statistical models, Slutsky and the delta method, asymptotic intervals, KL divergence and maximum likelihood, Fisher information, method of moments, Wald and likelihood ratio tests, goodness of fit, Jeffreys priors
-        notes:   # topic order on the website
-          - statistical-models
-          - unbiased-estimators
-          - sufficient-statistics
-          - minimal-sufficiency
-          - rao-blackwell
-          - slutsky-and-delta-method
-          - asymptotic-confidence-intervals
-          - pivotal-quantities
-          - kl-divergence-and-likelihood
-          - fisher-information
-          - method-of-moments
-          - parametric-tests
-          - composite-hypotheses
-          - goodness-of-fit
-          - bayesian-estimators
-          - exponential-family-inference
-          - deviance
+          - nonparametric-regression
       - id: math/statistics/glm
         title: Generalized Linear Models
         desc: Canonical-link GLMs and their normal equations, overdispersion, analysis of deviance, GLM diagnostics, binomial and Poisson regression, the Poisson trick, log-linear models for contingency tables
         notes:   # topic order on the website
           - glm-canonical-form
+          - deviance
           - overdispersion
           - analysis-of-deviance
           - glm-diagnostics
@@ -1090,6 +1097,13 @@ parts:
           - poisson-regression
           - poisson-trick
           - log-linear-models
+      - id: math/probability/estimation
+        title: Linear Estimation and Filtering
+        desc: Linear and MMSE estimation, jointly Gaussian vectors, the Kalman filter
+        notes:   # topic order on the website
+          - linear-estimation
+          - jointly-gaussian
+          - kalman-filter
   - title: Convex Optimization
     field: Mathematics
     group: Optimization

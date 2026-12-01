@@ -1,13 +1,13 @@
 ---
 title: "Diagnostics and Model Selection for GLMs"
 sources: [camii-sm-15]
-requires: [math/statistics/glm/glm-canonical-form, math/statistics/inference/deviance, math/statistics/frequentist/model-selection-criteria]
+requires: [math/statistics/glm/glm-canonical-form, math/statistics/glm/deviance, math/statistics/linear-models/model-selection-criteria]
 status: draft
 ---
 
 <!-- Added 2026-11-28 from Cambridge Part II Statistical Modelling (Michaelmas 2024, lecturer's notes), Section 4.6, in our own wording. The key identity (Pearson residuals as least squares residuals) is written out in steps; the variance statement is the approximation of the source and is not proved. The Poisson example is our own and checked by computation (an IRLS fit). -->
 
-Iteratively reweighted least squares (@prp-irls) shows that the final step of fitting a GLM is a weighted linear regression. This lets the diagnostics of @sec-math-statistics-frequentist-leverage-and-influence be carried over.
+Iteratively reweighted least squares (@prp-irls) shows that the final step of fitting a GLM is a weighted linear regression. This lets the diagnostics of @sec-math-statistics-linear-models-leverage-and-influence be carried over.
 
 Let $\hat\mu_i,\hat W_i$ denote the fitted mean and weight at the MLE, with $W_i=w_i/\{\phi V(\mu_i)g'(\mu_i)^2\}$ as in @thm-glm-score-information, and let $\hat Z_i=X_i^{\mathsf T}\hat\beta+g'(\hat\mu_i)(Y_i-\hat\mu_i)$ be the *adjusted response* of the last IRLS step.
 

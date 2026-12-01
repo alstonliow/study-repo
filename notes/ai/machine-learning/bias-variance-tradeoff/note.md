@@ -1,7 +1,7 @@
 ---
 title: "The Bias-Variance Tradeoff and Double Descent"
 sources: [cs229-8]
-requires: [ai/machine-learning/generalization, math/probability/estimation/classical-estimation]
+requires: [ai/machine-learning/generalization, math/statistics/point-estimation/classical-estimation]
 status: draft
 ---
 

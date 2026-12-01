@@ -1,7 +1,7 @@
 ---
 title: "Nested GLMs and Analysis of Deviance"
 sources: [camii-sm-13, camii-sms-4-q6]
-requires: [math/statistics/inference/deviance, math/statistics/glm/glm-canonical-form, math/statistics/frequentist/anova-nested-models]
+requires: [math/statistics/glm/deviance, math/statistics/glm/glm-canonical-form, math/statistics/linear-models/anova-nested-models]
 status: draft
 ---
 

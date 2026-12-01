@@ -16,7 +16,9 @@ Generated from the notes by `make readme`:
 
 | Field | Part | Branches | Notes | Exercises | Figures |
 |---|---|--:|--:|--:|--:|
-| Mathematics | Discrete Mathematics | 11 | 101 | 272 | 87 |
+| Mathematics | Discrete Mathematics | 10 | 92 | 245 | 79 |
+|  | Combinatorics | 10 | 60 | 99 | 58 |
+|  | Extremal and Probabilistic Combinatorics | 9 | 118 | 164 | 117 |
 |  | Single Variable Calculus | 7 | 36 | 214 | 7 |
 |  | Linear Algebra | 13 | 66 | 226 | 262 |
 |  | Multivariable Calculus | 5 | 30 | 198 | 90 |
@@ -25,13 +27,13 @@ Generated from the notes by `make readme`:
 |  | Real Analysis | 15 | 72 | 171 | 155 |
 |  | Probability | 7 | 47 | 232 | 126 |
 |  | Advanced Probability | 6 | 38 | 25 | 38 |
-|  | Statistics | 5 | 57 | 153 | 44 |
+|  | Statistics | 8 | 59 | 153 | 44 |
 |  | Convex Optimization | 6 | 41 | 18 | 117 |
 |  | Combinatorial Optimization | 3 | 23 | 69 | 23 |
 |  | Numerical Analysis | 7 | 32 | 10 | 60 |
-| Computer Science | Algorithms | 7 | 94 | 75 | 119 |
+| Computer Science | Algorithms | 7 | 104 | 75 | 119 |
 |  | Advanced Data Structures | 4 | 25 | 17 | 21 |
-|  | Advanced Algorithms | 5 | 44 | 41 | 49 |
+|  | Advanced Algorithms | 5 | 45 | 41 | 49 |
 |  | Theory of Computation | 2 | 32 | 53 | 59 |
 |  | Cryptography | 1 | 2 | 0 | 1 |
 |  | Computer Systems | 8 | 51 | 21 | 165 |
@@ -40,9 +42,9 @@ Generated from the notes by `make readme`:
 |  | Search and Constraint Satisfaction | 2 | 10 | 11 | 13 |
 |  | Reinforcement Learning and Games | 2 | 20 | 23 | 16 |
 |  | Probabilistic Reasoning | 3 | 15 | 18 | 13 |
-| **Total** | | **135** | **942** | **1969** | **1674** |
+| **Total** | | **156** | **1124** | **2205** | **1841** |
 
-37 courses are mapped onto the topic tree:
+40 courses are mapped onto the topic tree:
 
 | Course | Title | Institution |
 |---|---|---|
@@ -59,6 +61,9 @@ Generated from the notes by `make readme`:
 | MIT 18.05 | Introduction to Probability and Statistics | MIT |
 | MIT 18.06 | Linear Algebra | MIT |
 | MIT 18.065 | Matrix Methods in Data Analysis, Signal Processing, and Machine Learning | MIT |
+| MIT 18.212 | Algebraic Combinatorics | MIT |
+| MIT 18.225 | Graph Theory and Additive Combinatorics | MIT |
+| MIT 18.226 | Probabilistic Methods in Combinatorics | MIT |
 | MIT 18.335J | Introduction to Numerical Methods | MIT |
 | MIT 18.404J | Theory of Computation | MIT |
 | MIT 18.433 | Combinatorial Optimization | MIT |

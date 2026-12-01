@@ -1,7 +1,7 @@
 ---
 title: "Poisson Regression"
 sources: [camii-sm-17]
-requires: [math/statistics/glm/glm-canonical-form, math/statistics/inference/deviance]
+requires: [math/statistics/glm/glm-canonical-form, math/statistics/glm/deviance]
 status: draft
 ---
 

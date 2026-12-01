@@ -1,7 +1,7 @@
 ---
 title: "Bayesian Updating"
 sources: [mit1805-11, mit1805-13]
-requires: [math/probability/estimation/bayesian-inference]
+requires: [math/statistics/bayesian/bayesian-inference]
 status: draft
 ---
 

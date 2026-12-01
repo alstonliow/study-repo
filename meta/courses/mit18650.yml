@@ -75,7 +75,7 @@ chapters:
       rmk-concave-log-likelihood]
   - id: '3.4'
     title: Fisher information and asymptotic normality
-    covers: [math/statistics/inference/fisher-information]
+    covers: [math/statistics/point-estimation/fisher-information]
 - num: 4
   title: The method of moments
   points:
@@ -145,10 +145,10 @@ chapters:
     covers: [def-linear-model, thm-gaussian-linear-model, exm-linear-model-six-points, rmk-random-design]
   - id: '7.3'
     title: Significance tests, Bonferroni and F tests
-    covers: [math/statistics/frequentist/regression-inference, def-f-distribution]
+    covers: [math/statistics/linear-models/regression-inference, def-f-distribution]
   - id: '7.4'
     title: Nonparametric regression
-    covers: [math/statistics/frequentist/nonparametric-regression]
+    covers: [math/statistics/linear-models/nonparametric-regression]
 - num: 8
   title: Bayesian statistics
   points:
@@ -157,7 +157,7 @@ chapters:
     covers: [def-bayesian-model, def-beta-distribution, thm-beta-binomial-update]
   - id: '8.2'
     title: Improper and Jeffreys priors, Bayes estimators
-    covers: [math/statistics/inference/bayesian-estimators]
+    covers: [math/statistics/bayesian/bayesian-estimators]
 - num: 9
   title: Principal component analysis
   points:
