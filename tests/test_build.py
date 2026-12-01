@@ -48,7 +48,7 @@ def generate(root: Path, private: bool = False) -> Path:
 
 
 GENERATED = ["notes", "courses", "library", "library.qmd", "projects", "projects.qmd", "index.qmd",
-             "_nav.yml", "sidebar.json", "site-data.json"]
+             "_nav.yml", "sidebar.json", "site-data.json", "bundle", "_bundle-head.html", "_bundle-body.html"]
 
 
 def copy_generated(site: Path, dest: Path) -> None:
@@ -449,6 +449,105 @@ class TestSiteShards(unittest.TestCase):
         self.assertEqual(self.ss.merge(self.site, 2, self.tmp / "merged", shards), 1)
 
 
+class TestIncremental(unittest.TestCase):
+    """site_shards.py incremental/store on a fake site, with a fake Quarto."""
+
+    def setUp(self):
+        sys.path.insert(0, str(BUILD))
+        import site_shards
+        self.ss = site_shards
+        self.tmp = Path(tempfile.mkdtemp(prefix="study-inc-"))
+        self.site = self.tmp / "site"
+        self.cache = self.tmp / "cache"
+        (self.site / "_assets").mkdir(parents=True)
+        (self.site / "_assets" / "styles.css").write_text("a {}", encoding="utf-8")
+        (self.site / "_assets" / "widgets.html").write_text("<script>1</script>", encoding="utf-8")
+        (self.site / "_quarto.yml").write_text("project:\n  resources:\n    - data.json\n    - bundle/*\n"
+                                               "format:\n  html:\n    css: _assets/styles.css\n", encoding="utf-8")
+        (self.site / "bundle").mkdir()
+        (self.site / "bundle" / "widgets.js").write_text("1", encoding="utf-8")
+        (self.site / "data.json").write_text("{}", encoding="utf-8")
+        for p in ("index.qmd", "notes/a/x.qmd", "notes/a/y.qmd", "notes/b/z.qmd"):
+            self.write(p, f"page {p}")
+        self.rendered: list[list[str]] = []
+        built = self.tmp / "full"
+        self.fake_quarto(self.site, self.ss.pages(self.site), out=built)
+        self.ss.store(self.site, self.cache, built)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def write(self, page: str, text: str) -> None:
+        f = self.site / page
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text, encoding="utf-8")
+
+    def fake_quarto(self, site: Path, todo: list[str], out: Path | None = None) -> int:
+        """Like a render with a render list: the listed pages, a stub index.html,
+        their search entries and sitemap urls, and the resources."""
+        out = out or site / "_site"
+        self.rendered.append(list(todo))
+        for p in todo:
+            f = out / (p[:-4] + ".html")
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text("html of " + (site / p).read_text(encoding="utf-8"), encoding="utf-8")
+        if "index.qmd" not in todo:
+            (out / "index.html").write_text("stub", encoding="utf-8")
+        html = [p[:-4] + ".html" for p in todo]
+        (out / "search.json").write_text(json.dumps([{"objectID": h, "href": h, "text": h} for h in html]))
+        (out / "sitemap.xml").write_text(
+            f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="{self.ss.SITEMAP_NS}">'
+            + "".join(f"<url><loc>https://x/{h}</loc></url>" for h in html) + "</urlset>\n")
+        shutil.copy2(site / "data.json", out / "data.json")
+        return 0
+
+    def run_inc(self) -> str:
+        return self.ss.incremental(self.site, self.cache, quarto=self.fake_quarto)
+
+    def test_nothing_changed(self):
+        self.assertEqual(self.run_inc(), "incremental")
+        self.assertEqual(self.rendered[1:], [])                  # quarto not run at all
+
+    def test_changed_and_removed_pages(self):
+        self.write("notes/a/x.qmd", "new text")
+        (self.site / "notes/b/z.qmd").unlink()
+        (self.site / "data.json").write_text('{"v": 2}', encoding="utf-8")
+        (self.site / "bundle" / "widgets.js").unlink()
+        (self.site / "bundle" / "map.js").write_text("2", encoding="utf-8")
+        self.assertEqual(self.run_inc(), "incremental")
+        self.assertEqual(self.rendered[-1], ["notes/a/x.qmd"])
+        out = self.cache / "_site"
+        self.assertEqual((out / "notes/a/x.html").read_text(), "html of new text")
+        self.assertEqual((out / "index.html").read_text(), "html of page index.qmd")   # the stub never wins
+        self.assertFalse((out / "notes/b/z.html").exists())
+        self.assertEqual((out / "data.json").read_text(), '{"v": 2}')
+        self.assertEqual(sorted(f.name for f in (out / "bundle").iterdir()), ["map.js"])
+        hrefs = sorted(e["href"] for e in json.loads((out / "search.json").read_text()))
+        self.assertEqual(hrefs, ["index.html", "notes/a/x.html", "notes/a/y.html"])
+        self.assertNotIn("z.html", (out / "sitemap.xml").read_text())
+        self.assertEqual(self.run_inc(), "incremental")           # the manifest was updated
+        self.assertEqual(self.rendered[-1], ["notes/a/x.qmd"])     # (no new render call)
+        self.assertEqual(len(self.rendered), 2)
+
+    def test_shared_change_needs_full_render(self):
+        (self.site / "_assets" / "styles.css").write_text("b {}", encoding="utf-8")
+        self.assertEqual(self.run_inc(), "full")
+
+    def test_page_script_change_does_not(self):
+        (self.site / "_assets" / "widgets.html").write_text("<script>2</script>", encoding="utf-8")
+        self.assertEqual(self.run_inc(), "incremental")
+        self.assertEqual(self.rendered[1:], [])
+
+    def test_salt_and_missing_cache(self):
+        self.assertEqual(self.ss.incremental(self.site, self.cache, "other", quarto=self.fake_quarto), "full")
+        self.assertEqual(self.ss.incremental(self.site, self.tmp / "none", quarto=self.fake_quarto), "full")
+
+    def test_too_many_changes(self):
+        for k in range(self.ss.LIMIT + 1):
+            self.write(f"notes/c/p{k}.qmd", "x")
+        self.assertEqual(self.run_inc(), "full")
+
+
 class TestMove(Repo):
     def move(self, old: str, new: str) -> subprocess.CompletedProcess:
         r = run("move_note.py", self.root, old, new)
@@ -742,7 +841,7 @@ class TestNumbering(Repo):
     def test_references_use_numbers(self):
         site = generate(self.root)
         second = (site / "notes/t/alpha/second.qmd").read_text()
-        self.assertIn('[Definition [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.qmd#def-widget)', second)
+        self.assertIn('[Definition [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.html#def-widget)', second)
 
     def test_course_numbers_in_site_data(self):
         site = generate(self.root)
@@ -799,10 +898,10 @@ class TestRelations(Repo):
         self.assertCheck(0, "relationships: 4 typed")
         site = generate(self.root)
         third = (site / "notes/t/beta/third.qmd").read_text()
-        self.assertIn("Uses: [1.2 Second note](/notes/t/alpha/second.qmd)", third)
+        self.assertIn("Uses: [1.2 Second note](/notes/t/alpha/second.html)", third)
         self.assertIn("(#prp-third) *uses* [Definition [1.1.1]", third)
         second = (site / "notes/t/alpha/second.qmd").read_text()
-        self.assertIn("- This topic *used by* [2.1 Third note](/notes/t/beta/third.qmd)", second)
+        self.assertIn("- This topic *used by* [2.1 Third note](/notes/t/beta/third.html)", second)
         first = (site / "notes/t/alpha/first.qmd").read_text()
         self.assertIn("(#def-widget) *used by* [Proposition [2.1.1]", first)
 
@@ -988,16 +1087,16 @@ class TestLibrary(Repo):
         self.assertEqual(self.check().returncode, 0)
         site = generate(self.root)
         lib = (site / "library/demo.qmd").read_text()
-        self.assertIn("Covers: [1.1 First note](/notes/t/alpha/first.qmd), [Theorem [1.2.1]", lib)
+        self.assertIn("Covers: [1.1 First note](/notes/t/alpha/first.html), [Theorem [1.2.1]", lib)
         second = (site / "notes/t/alpha/second.qmd").read_text()
-        self.assertIn("(#thm-gadget) *covered in* [DEMO 1.1 Widgets](/library/demo.qmd#res-demo-widgets)", second)
+        self.assertIn("(#thm-gadget) *covered in* [DEMO 1.1 Widgets](/library/demo.html#res-demo-widgets)", second)
         first = (site / "notes/t/alpha/first.qmd").read_text()
         self.assertIn("- This topic *covered in* [DEMO 1.1 Widgets]", first)
 
     def test_citations_are_not_covers(self):
         site = generate(self.root)
         lib = (site / "library/demo.qmd").read_text()
-        self.assertIn("Cited by: [1.1 First note](/notes/t/alpha/first.qmd), [Exercise [1.1.1]", lib)
+        self.assertIn("Cited by: [1.1 First note](/notes/t/alpha/first.html), [Exercise [1.1.1]", lib)
         self.assertNotIn("Covers:", lib)
         self.assertNotIn("covered in", (site / "notes/t/alpha/first.qmd").read_text())
 
@@ -1020,7 +1119,7 @@ class TestLibrary(Repo):
         r = self.check()
         self.assertEqual(r.returncode, 0, r.stdout)
         third = (generate(self.root) / "notes/t/beta/third.qmd").read_text()
-        self.assertIn("- This topic *covered in* [A website](/library/site.qmd)", third)
+        self.assertIn("- This topic *covered in* [A website](/library/site.html)", third)
 
     def test_root_covers_with_nodes_is_an_error(self):
         self.edit(self.RES, "courses: [demo]", "courses: [demo]\ncovers: [t/alpha/first]")
@@ -1044,7 +1143,7 @@ class TestLibrary(Repo):
         self.assertEqual(self.check().returncode, 0)
         site = generate(self.root)
         third = (site / "notes/t/beta/third.qmd").read_text()
-        self.assertIn("Read [DEMO 1.2 Gadgets](/library/demo.qmd#res-demo-gadgets)", third)
+        self.assertIn("Read [DEMO 1.2 Gadgets](/library/demo.html#res-demo-gadgets)", third)
         lib = (site / "library/demo.qmd").read_text()
         self.assertIn("Referenced by: [Definition [2.1.1]", lib)
         r = run("make_pdf.py", self.root, "--markdown-only", "--name", "t")
@@ -1060,8 +1159,8 @@ class TestLibrary(Repo):
         lib = (site / "library/demo.qmd").read_text()
         self.assertIn("## 1 Basics {#res-demo-basics}", lib)
         self.assertIn("[1.10]{.node-loc} **Basics exercises**", lib)
-        self.assertIn("[Demo course notes](/library/demo.qmd)", (site / "library.qmd").read_text())
-        self.assertIn("library.qmd", (site / "_nav.yml").read_text())
+        self.assertIn("[Demo course notes](/library/demo.html)", (site / "library.qmd").read_text())
+        self.assertIn("href: library.html", (site / "_nav.yml").read_text())
 
 
 def update_expected() -> None:
@@ -1251,13 +1350,13 @@ class TestProjects(Repo):
     def test_pages(self):
         site = generate(self.root)
         first = (site / "notes/t/alpha/first.qmd").read_text()
-        self.assertIn("**Applied in**\n\n- This topic ← [Demo tool](/projects/demo-tool/index.qmd)", first)
+        self.assertIn("**Applied in**\n\n- This topic ← [Demo tool](/projects/demo-tool/index.html)", first)
         self.assertNotIn("*applied in*", first)                  # not mixed with "Used by"
         page = (site / "projects/demo-tool/index.qmd").read_text()
-        self.assertIn("Assignment: [DEMO 1.1 Widgets](/library/demo.qmd#res-demo-widgets)", page)
-        self.assertIn("Applies: [1.1 First note](/notes/t/alpha/first.qmd)", page)
+        self.assertIn("Assignment: [DEMO 1.1 Widgets](/library/demo.html#res-demo-widgets)", page)
+        self.assertIn("Applies: [1.1 First note](/notes/t/alpha/first.html)", page)
         self.assertIn("A tool that puts [Theorem", page)
-        self.assertIn("## Active\n\n- [Demo tool](/projects/demo-tool/index.qmd)", (site / "projects.qmd").read_text())
+        self.assertIn("## Active\n\n- [Demo tool](/projects/demo-tool/index.html)", (site / "projects.qmd").read_text())
         self.assertIn("## Projects", (site / "courses/demo.qmd").read_text())
 
 
@@ -1443,10 +1542,10 @@ class TestPrivate(Repo):
         self.assertIn("Draft solution", bank)
         self.assertIn("[Exercise 1]{.problem-title}", bank)
         first = (site / "notes/t/alpha/first.qmd").read_text()
-        self.assertIn("题库: [TUT1 Ch 1: 2](/courses/tut/bank-1.qmd?topic=t/alpha/first)", first)
+        self.assertIn("题库: [TUT1 Ch 1: 2](/courses/tut/bank-1.html?topic=t/alpha/first)", first)
         self.assertNotIn("prob-tb-1", first)                 # never among a note's exercises
         self.assertNotIn("practised in", first)
-        self.assertIn("[题库 (3) →](/courses/tut/bank-1.qmd)", (site / "courses/tut.qmd").read_text())
+        self.assertIn("[题库 (3) →](/courses/tut/bank-1.html)", (site / "courses/tut.qmd").read_text())
 
     def test_public_build_has_no_bank(self):
         site = generate(self.root)

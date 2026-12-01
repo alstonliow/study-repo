@@ -5,10 +5,10 @@ title: 2 Beta
 [Second test branch. 1 topics]{.branch-intro}
 
 ::: {.branch-toc}
-- [2.1]{.toc-num} [Third note](/notes/t/beta/third.qmd) [Third · Not covered]{.toc-desc}
+- [2.1]{.toc-num} [Third note](/notes/t/beta/third.html) [Third · Not covered]{.toc-desc}
 :::
 
-[Summary of this branch: definitions, results and all exercises →](summary.qmd){.chapter-summary-link}
+[Summary of this branch: definitions, results and all exercises →](summary.html){.chapter-summary-link}
 
 ## Prerequisites
 

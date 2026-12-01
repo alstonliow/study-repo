@@ -7,17 +7,17 @@ Knowledge points used by DEMO100, in course order. The course filter at the bott
 
 ## Chapter 1 · Basics
 
-[Chapter summary →](/courses/demo/chapter-1.qmd){.chapter-summary-link}
+[Chapter summary →](/courses/demo/chapter-1.html){.chapter-summary-link}
 
-- [1.1 First note](/notes/t/alpha/first.qmd) (4 exercises) [§1.1]{.note-keys}
-- [1.2 Second note](/notes/t/alpha/second.qmd) [§1.2]{.note-keys}
+- [1.1 First note](/notes/t/alpha/first.html) (4 exercises) [§1.1]{.note-keys}
+- [1.2 Second note](/notes/t/alpha/second.html) [§1.2]{.note-keys}
 
 ## Chapter 2 · More
 
-[Chapter summary →](/courses/demo/chapter-2.qmd){.chapter-summary-link}
+[Chapter summary →](/courses/demo/chapter-2.html){.chapter-summary-link}
 
-- [2.1 Third note](/notes/t/beta/third.qmd) [§2.1]{.note-keys}
+- [2.1 Third note](/notes/t/beta/third.html) [§2.1]{.note-keys}
 
 ## Projects
 
-- [Demo tool](/projects/demo-tool/index.qmd) [Course · DEMO100 · active · draft]{.toc-desc}
+- [Demo tool](/projects/demo-tool/index.html) [Course · DEMO100 · active · draft]{.toc-desc}

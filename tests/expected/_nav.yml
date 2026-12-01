@@ -2,19 +2,19 @@
 website:
   navbar:
     left:
-    - href: map.qmd
+    - href: map.html
       text: Map
-    - href: library.qmd
+    - href: library.html
       text: Library
-    - href: practice.qmd
+    - href: practice.html
       text: Practice
-    - href: projects.qmd
+    - href: projects.html
       text: Projects
-    - href: export.qmd
+    - href: export.html
       text: PDF
   sidebar:
     style: docked
     collapse-level: 2
     contents:
-    - href: index.qmd
+    - href: index.html
       text: Contents

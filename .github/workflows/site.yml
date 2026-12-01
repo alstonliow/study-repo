@@ -4,9 +4,13 @@
 name: Publish site
 
 # Speed:
-# - Rendering the pages is most of the time, so it runs in parallel: `prepare`
-#   generates site/, `render` renders it in SHARDS parallel jobs
-#   (build/site_shards.py), `publish` merges their output and deploys.
+# - Incremental: `prepare` generates site/ and restores the last published site
+#   from the cache. If nothing shared by all pages changed (config, styles, Quarto
+#   version) and few pages changed, it renders only those pages, merges them in
+#   and uploads the result; render and publish are skipped.
+# - Full: otherwise `render` renders site/ in SHARDS parallel jobs
+#   (build/site_shards.py) and `publish` merges their output; it also becomes the
+#   cache for the next run.
 # - `check` (make test, make check) runs beside them; `publish` waits for it,
 #   so a failing check still blocks the deploy.
 # - The sidebar is built in the browser from sidebar.json (site/_assets/sidebar.html):
@@ -111,17 +115,53 @@ jobs:
       - name: Generate site pages
         run: python3 build/make_site.py
 
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: ${{ env.QUARTO_VERSION }}
+
+      # The last published site and the manifest of its sources (build/site_shards.py).
+      - name: Restore the last published site
+        uses: actions/cache/restore@v4
+        with:
+          path: .site-cache
+          key: site-${{ github.run_id }}
+          restore-keys: site-
+
+      - name: Render only the changed pages
+        id: inc
+        run: python3 build/site_shards.py incremental --cache .site-cache --salt "$QUARTO_VERSION"
+
+      - name: Keep this site for the next run
+        if: steps.inc.outputs.mode == 'incremental'
+        uses: actions/cache/save@v4
+        with:
+          path: .site-cache
+          key: site-${{ github.run_id }}
+
+      - if: steps.inc.outputs.mode == 'incremental'
+        uses: actions/configure-pages@v5
+
+      - if: steps.inc.outputs.mode == 'incremental'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .site-cache/_site
+
       - name: Show shards
+        if: steps.inc.outputs.mode == 'full'
         run: python3 build/site_shards.py plan --of "$SHARDS"
 
-      - uses: actions/upload-artifact@v4
+      - if: steps.inc.outputs.mode == 'full'
+        uses: actions/upload-artifact@v4
         with:
           name: site-src
           path: site/
           retention-days: 1
+    outputs:
+      mode: ${{ steps.inc.outputs.mode }}
 
   render:
     needs: prepare
+    if: needs.prepare.outputs.mode == 'full'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: true
@@ -149,7 +189,8 @@ jobs:
           retention-days: 1
 
   publish:
-    needs: [check, render]
+    needs: [prepare, render]
+    if: needs.prepare.outputs.mode == 'full'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -169,14 +210,27 @@ jobs:
           dirs=$(for i in $(seq 0 $((SHARDS - 1))); do echo "shards/site-shard-$i"; done)
           python3 build/site_shards.py merge --of "$SHARDS" site/_site $dirs
 
+      - name: Keep this site for the next run (incremental renders start from it)
+        run: python3 build/site_shards.py store --cache .site-cache --salt "$QUARTO_VERSION" site/_site
+
+      - uses: actions/cache/save@v4
+        with:
+          path: .site-cache
+          key: site-${{ github.run_id }}
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site/_site
+          path: .site-cache/_site
 
+  # Deploys what `prepare` (incremental) or `publish` (full) uploaded, once `check` passed.
   deploy:
-    needs: publish
+    needs: [check, prepare, publish]
+    if: >-
+      always() && needs.check.result == 'success' && needs.prepare.result == 'success' &&
+      (needs.publish.result == 'success' ||
+       (needs.prepare.outputs.mode == 'incremental' && needs.publish.result == 'skipped'))
     runs-on: ubuntu-24.04
     environment:
       name: github-pages

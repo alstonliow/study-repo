@@ -2,14 +2,14 @@
 title: 1.2 Second note
 ---
 
-[Sources: `demo-1.2` · Prerequisites: [1.1 First note](/notes/t/alpha/first.qmd) · Status: draft]{.note-meta}
+[Sources: `demo-1.2` · Prerequisites: [1.1 First note](/notes/t/alpha/first.html) · Status: draft]{.note-meta}
 
 ::: {.theorem}
-<span id="thm-gadget" class="anchor"></span>[**Theorem [1.2.1]{.num data-note="t/alpha/second"} (Gadget theorem)**]{.theorem-title} Gadgets follow from [Definition [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.qmd#def-widget).
+<span id="thm-gadget" class="anchor"></span>[**Theorem [1.2.1]{.num data-note="t/alpha/second"} (Gadget theorem)**]{.theorem-title} Gadgets follow from [Definition [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.html#def-widget).
 :::
 
 ::: {.proof}
-1. Use [Theorem [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.qmd#thm-widget).
+1. Use [Theorem [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.html#thm-widget).
 :::
 
 :::: {.scope-block data-courses="" data-kind="rmk" data-label="Remark: Beyond the course"}
@@ -25,11 +25,11 @@ This remark is excluded by the demo course.
 ::: {.connections}
 **Applied in**
 
-- [Theorem [1.2.1]{.num data-note="t/alpha/second"}](#thm-gadget) ← [Demo tool](/projects/demo-tool/index.qmd)
+- [Theorem [1.2.1]{.num data-note="t/alpha/second"}](#thm-gadget) ← [Demo tool](/projects/demo-tool/index.html)
 
 **Referenced by**
 
-- This topic ← [Remark (Aside)](/notes/t/alpha/first.qmd#rmk-first-1)
-- [Theorem [1.2.1]{.num data-note="t/alpha/second"}](#thm-gadget) ← [Remark (Aside)](/notes/t/alpha/first.qmd#rmk-first-1), [Review 1.1](/notes/t/alpha/summary.qmd#prob-alpha-review-01)
+- This topic ← [Remark (Aside)](/notes/t/alpha/first.html#rmk-first-1)
+- [Theorem [1.2.1]{.num data-note="t/alpha/second"}](#thm-gadget) ← [Remark (Aside)](/notes/t/alpha/first.html#rmk-first-1), [Review 1.1](/notes/t/alpha/summary.html#prob-alpha-review-01)
 
 :::

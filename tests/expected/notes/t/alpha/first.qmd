@@ -2,7 +2,7 @@
 title: 1.1 First note
 ---
 
-[Sources: `demo-1.1` · Leads to: [1.2 Second note](/notes/t/alpha/second.qmd), [2.1 Third note](/notes/t/beta/third.qmd) · Status: draft]{.note-meta}
+[Sources: `demo-1.1` · Leads to: [1.2 Second note](/notes/t/alpha/second.html), [2.1 Third note](/notes/t/beta/third.html) · Status: draft]{.note-meta}
 
 ## Part one
 
@@ -23,7 +23,7 @@ $$ w = 1. $$
 
 :::: {#rmk-first-1 .block}
 ::: {.remark name="Aside"}
-See [1.2 Second note](/notes/t/alpha/second.qmd) and [Theorem [1.2.1]{.num data-note="t/alpha/second"}](/notes/t/alpha/second.qmd#thm-gadget).
+See [1.2 Second note](/notes/t/alpha/second.html) and [Theorem [1.2.1]{.num data-note="t/alpha/second"}](/notes/t/alpha/second.html#thm-gadget).
 :::
 ::::
 
@@ -113,12 +113,12 @@ Statement three, whose source forbids published solutions.
 ::: {.connections}
 **Applied in**
 
-- This topic ← [Demo tool](/projects/demo-tool/index.qmd)
+- This topic ← [Demo tool](/projects/demo-tool/index.html)
 
 **Referenced by**
 
-- This topic ← [Definition [2.1.1]{.num data-note="t/beta/third"}](/notes/t/beta/third.qmd#def-third)
-- [Definition [1.1.1]{.num data-note="t/alpha/first"}](#def-widget) ← [Theorem [1.2.1]{.num data-note="t/alpha/second"}](/notes/t/alpha/second.qmd#thm-gadget)
-- [Theorem [1.1.1]{.num data-note="t/alpha/first"}](#thm-widget) ← [Theorem [1.2.1]{.num data-note="t/alpha/second"}](/notes/t/alpha/second.qmd#thm-gadget), [Review 1.1](/notes/t/alpha/summary.qmd#prob-alpha-review-01)
+- This topic ← [Definition [2.1.1]{.num data-note="t/beta/third"}](/notes/t/beta/third.html#def-third)
+- [Definition [1.1.1]{.num data-note="t/alpha/first"}](#def-widget) ← [Theorem [1.2.1]{.num data-note="t/alpha/second"}](/notes/t/alpha/second.html#thm-gadget)
+- [Theorem [1.1.1]{.num data-note="t/alpha/first"}](#thm-widget) ← [Theorem [1.2.1]{.num data-note="t/alpha/second"}](/notes/t/alpha/second.html#thm-gadget), [Review 1.1](/notes/t/alpha/summary.html#prob-alpha-review-01)
 
 :::

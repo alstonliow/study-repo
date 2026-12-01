@@ -22,32 +22,32 @@ title: 'DEMO100 Chapter 1 · Basics: Summary'
 
 ## Definitions and results
 
-### [1.1]{.num data-note="t/alpha/first"} First note [→](/notes/t/alpha/first.qmd){.summary-src title="Open the note"}
+### [1.1]{.num data-note="t/alpha/first"} First note [→](/notes/t/alpha/first.html){.summary-src title="Open the note"}
 
 ::: {.summary-item .k-def data-kind="def" data-item="t/alpha/first"}
-[Definition [1.1.1]{.num data-note="t/alpha/first"}]{.summary-kind} Widget [→](/notes/t/alpha/first.qmd#def-widget){.summary-src title="1.1 First note"}
+[Definition [1.1.1]{.num data-note="t/alpha/first"}]{.summary-kind} Widget [→](/notes/t/alpha/first.html#def-widget){.summary-src title="1.1 First note"}
 
 A *widget* is a thing with
 $$ w = 1. $$
 :::
 
 ::: {.summary-item .k-thm data-kind="result" data-item="t/alpha/first"}
-[Theorem [1.1.1]{.num data-note="t/alpha/first"}]{.summary-kind} Widget theorem [→](/notes/t/alpha/first.qmd#thm-widget){.summary-src title="1.1 First note"}
+[Theorem [1.1.1]{.num data-note="t/alpha/first"}]{.summary-kind} Widget theorem [→](/notes/t/alpha/first.html#thm-widget){.summary-src title="1.1 First note"}
 
 Every widget is a widget.
 :::
 
-### [1.2]{.num data-note="t/alpha/second"} Second note [→](/notes/t/alpha/second.qmd){.summary-src title="Open the note"}
+### [1.2]{.num data-note="t/alpha/second"} Second note [→](/notes/t/alpha/second.html){.summary-src title="Open the note"}
 
 ::: {.summary-item .k-thm data-kind="result" data-item="t/alpha/second"}
-[Theorem [1.2.1]{.num data-note="t/alpha/second"}]{.summary-kind} Gadget theorem [→](/notes/t/alpha/second.qmd#thm-gadget){.summary-src title="1.2 Second note"}
+[Theorem [1.2.1]{.num data-note="t/alpha/second"}]{.summary-kind} Gadget theorem [→](/notes/t/alpha/second.html#thm-gadget){.summary-src title="1.2 Second note"}
 
-Gadgets follow from [Definition [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.qmd#def-widget).
+Gadgets follow from [Definition [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.html#def-widget).
 :::
 
 ## Exercises
 
-### [1.1]{.num data-note="t/alpha/first"} First note [→](/notes/t/alpha/first.qmd){.summary-src title="Open the note"}
+### [1.1]{.num data-note="t/alpha/first"} First note [→](/notes/t/alpha/first.html){.summary-src title="Open the note"}
 
 :::: {.problem-group data-courses="demo" data-item="prob-first-01" data-level="medium" data-kind="written" data-source="res-demo" data-source-label="Demo course notes"}
 ::: {#prob-first-01 .problem}
@@ -57,7 +57,7 @@ Show that a widget is a widget.
 :::
 
 ::: {.callout-tip collapse="true" appearance="simple" title="Draft solution (not yet reviewed)"}
-1. By [Theorem [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.qmd#thm-widget).
+1. By [Theorem [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.html#thm-widget).
 :::
 
 ::::
@@ -129,7 +129,7 @@ Statement three, whose source forbids published solutions.
 ::: {#prob-alpha-review-01 .problem}
 [Review 1.1]{.problem-title}[]{.problem-source} [hard]{.level-badge .level-hard}
 
-Combine [Theorem [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.qmd#thm-widget) and [Theorem [1.2.1]{.num data-note="t/alpha/second"}](/notes/t/alpha/second.qmd#thm-gadget).
+Combine [Theorem [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.html#thm-widget) and [Theorem [1.2.1]{.num data-note="t/alpha/second"}](/notes/t/alpha/second.html#thm-gadget).
 :::
 
 ::: {.callout-tip collapse="true" appearance="simple" title="Draft solution (not yet reviewed)"}

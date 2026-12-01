@@ -62,17 +62,19 @@ BANK_LINKS: dict[str, list[tuple[str, str, int, int]]] = {}   # note id -> (cour
 
 
 def page_url(nid: str) -> str:
-    return f"/notes/{nid}.qmd"
+    """Links are written as .html, not .qmd: Quarto converts a .qmd link only when
+    it renders the target too, and the CI renders only the pages that changed."""
+    return f"/notes/{nid}.html"
 
 
 def library_url(rid: str) -> str:
     """A resource's page in the Library (SPEC §17.12.7)."""
-    return f"/library/{rid[len('res-'):]}.qmd"
+    return f"/library/{rid[len('res-'):]}.html"
 
 
 def project_url(pid: str) -> str:
     """A project's page (SPEC §17.13.5)."""
-    return f"/projects/{pid[len('prj-'):]}/index.qmd"
+    return f"/projects/{pid[len('prj-'):]}/index.html"
 
 
 # ---------------------------------------------------------------- TikZ -> SVG
@@ -121,7 +123,7 @@ def link_for(ref: str, here) -> str:
     if ref in here.blocks:
         return f"[{label}](#{ref})"
     # synthesis problems have no page of their own; they are on the branch summary
-    url = page_url(t.note.id) if t.note.id in REPO.notes else f"/notes/{t.note.branch}/summary.qmd"
+    url = page_url(t.note.id) if t.note.id in REPO.notes else f"/notes/{t.note.branch}/summary.html"
     return f"[{label}]({url}#{ref})"
 
 
@@ -238,7 +240,7 @@ def bank_page(c, chap, banks: list) -> str:
 
 
 def bank_url(cid: str, num) -> str:
-    return f"/courses/{cid}/bank-{num}.qmd"
+    return f"/courses/{cid}/bank-{num}.html"
 
 
 def coding_body(c: Coding) -> str:
@@ -540,7 +542,7 @@ def branch_page(bid: str, btitle: str, members: list, bnum: int) -> str:
         shown = " · ".join(items[:6]) + (" · …" if len(items) > 6 else "")
         lines.append(f"- [{n.num}]{{.toc-num}} [{n.title}]({page_url(n.id)})" +
                      (f" [{shown}]{{.toc-desc}}" if shown else ""))
-    lines += [":::", "", "[Summary of this branch: definitions, results and all exercises →](summary.qmd)"
+    lines += [":::", "", "[Summary of this branch: definitions, results and all exercises →](summary.html)"
               "{.chapter-summary-link}", ""]
     graph = dep_graph([n.id for n in members], f"notes/{bid}/index.html")
     if graph:
@@ -885,8 +887,8 @@ def home_header(stats: list[tuple[int, str, str]], sections: list[str]) -> list[
     have = {pg.file for pg in PAGES}
     stat = "".join(f'<div class="home-stat"><b>{n:,}</b><span>{one if n == 1 else many}</span></div>'
                    for n, one, many in stats)
-    links = "".join(f'<a class="home-link" href="{f.replace(".qmd", ".html")}"><i class="bi bi-{icon}" aria-hidden="true"></i>'
-                    f'<b>{t}</b><span>{d}</span></a>' for f, t, d, icon in HOME_LINKS if f in have)
+    links = "".join(f'<a class="home-link" href="{f.replace(".qmd", ".html")}" title="{d}">'
+                    f'<i class="bi bi-{icon}" aria-hidden="true"></i><b>{t}</b></a>' for f, t, d, icon in HOME_LINKS if f in have)
     jump = "".join(f'<a href="#{re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")}" style="--fc:{field_colour(s)}">'
                    f'{html.escape(s)}</a>' for s in dict.fromkeys(sections))
     return ["---", "pagetitle: Study Notes", "page-layout: full", "toc: false", "---", "",
@@ -901,35 +903,28 @@ def home_header(stats: list[tuple[int, str, str]], sections: list[str]) -> list[
 
 
 def part_cards(heading: str, parts: list[tuple[str, list]]) -> list[str]:
-    """Home page: one card per part (title, counts, branch names) that opens to
-    its branches; parts are (title, branch rows of (href, title, desc, num, meta, note count))."""
+    """Home page: one card per part (its title) that opens to its branches;
+    parts are (title, branch rows of (href, title, desc, num, meta, note count))."""
     import html
     esc = html.escape
     cards = []
     for title, rows in parts:
-        nnotes = sum(r[5] for r in rows)
-        meta = f"{len(rows)} branch{'es' if len(rows) != 1 else ''} · {nnotes} note{'s' if nnotes != 1 else ''}"
         branches = "".join(f'<li><a href="{r[0]}" title="{esc(r[2])}"><span class="contents-num">{r[3]}</span>'
                            f'{esc(r[1])}</a></li>' for r in rows)
-        cards.append(f'<li class="part-card"><details><summary><span class="contents-title">{esc(title)}</span>'
-                     f'<span class="contents-meta">{meta}</span>'
-                     f'<span class="contents-desc">{esc(" · ".join(r[1] for r in rows))}</span></summary>'
+        cards.append(f'<li class="part-card"><details><summary><span class="contents-title">{esc(title)}</span></summary>'
                      f'<ol class="part-branches">{branches}</ol></details></li>')
-    nnotes = sum(r[5] for _, rows in parts for r in rows)
-    meta = f'{len(parts)} part{"s" if len(parts) != 1 else ""} · {nnotes} notes'
     return [f'::: {{.contents-field style="--fc:{field_colour(heading)}"}}', f"## {heading}", "",
-            "```{=html}", f'<p class="field-meta">{meta}</p>',
+            "```{=html}",
             '<ul class="contents-list part-list">\n' + "\n".join(cards) + "\n</ul>", "```", ":::", ""]
 
 
 def contents_block(heading: str, rows: list, level: int = 2) -> list[str]:
-    """A card grid for the home page: rows of (href, title, desc, num[, meta])."""
+    """A card grid for the home page: rows of (href, title, desc, num[, meta]); meta is not shown."""
     import html
     items = "\n".join(
         f'<li><a href="{r[0]}">'
         + (f'<span class="contents-num">{r[3]}</span>' if r[3] else "")
         + f'<span class="contents-title">{html.escape(r[1])}</span>'
-        + (f'<span class="contents-meta">{html.escape(r[4])}</span>' if len(r) > 4 and r[4] else "")
         + (f'<span class="contents-desc">{html.escape(r[2])}</span>' if r[2] else "")
         + "</a></li>"
         for r in rows)
