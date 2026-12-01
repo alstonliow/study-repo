@@ -1013,10 +1013,18 @@ parts:
     field: Mathematics
     group: Statistics
     branches:
+      - id: math/probability/estimation
+        title: Linear Estimation and Filtering
+        desc: Linear and MMSE estimation, jointly Gaussian vectors, the Kalman filter
+        notes:   # topic order on the website
+          - linear-estimation
+          - jointly-gaussian
+          - kalman-filter
       - id: math/statistics/foundations
         title: Statistical Models and Sampling
-        desc: Statistical models, sampling distributions of the normal sample, Gaussian projections, the empirical distribution function, Slutsky and the delta method
+        desc: Estimators and their properties, statistical models, sampling distributions of the normal sample, Gaussian projections, the empirical distribution function, Slutsky and the delta method
         notes:   # topic order on the website
+          - classical-estimation
           - statistical-models
           - sampling-distributions
           - gaussian-projections
@@ -1026,7 +1034,6 @@ parts:
         title: Point Estimation
         desc: Estimators and their properties, maximum likelihood, method of moments, unbiased estimation, Fisher information, sufficiency, Rao-Blackwell, exponential families
         notes:   # topic order on the website
-          - classical-estimation
           - unbiased-estimators
           - method-of-moments
           - kl-divergence-and-likelihood
@@ -1034,7 +1041,6 @@ parts:
           - sufficient-statistics
           - minimal-sufficiency
           - rao-blackwell
-          - exponential-family-inference
       - id: math/statistics/interval-estimation
         title: Confidence Intervals
         desc: Confidence intervals, pivotal quantities, asymptotic intervals, the bootstrap
@@ -1056,7 +1062,6 @@ parts:
           - goodness-of-fit
           - contingency-tables
           - exact-tests
-          - two-sample-power
       - id: math/statistics/bayesian
         title: Bayesian Statistics
         desc: Bayesian updating, predictive probabilities, odds and Bayes factors, conjugate priors, choosing priors, credible intervals
@@ -1078,6 +1083,7 @@ parts:
           - regression-inference
           - linear-model-confidence-sets
           - anova-nested-models
+          - two-sample-power
           - leverage-and-influence
           - misspecified-linear-models
           - box-cox-transformation
@@ -1088,6 +1094,7 @@ parts:
         title: Generalized Linear Models
         desc: Canonical-link GLMs and their normal equations, overdispersion, analysis of deviance, GLM diagnostics, binomial and Poisson regression, the Poisson trick, log-linear models for contingency tables
         notes:   # topic order on the website
+          - exponential-family-inference
           - glm-canonical-form
           - deviance
           - overdispersion
@@ -1097,13 +1104,6 @@ parts:
           - poisson-regression
           - poisson-trick
           - log-linear-models
-      - id: math/probability/estimation
-        title: Linear Estimation and Filtering
-        desc: Linear and MMSE estimation, jointly Gaussian vectors, the Kalman filter
-        notes:   # topic order on the website
-          - linear-estimation
-          - jointly-gaussian
-          - kalman-filter
   - title: Convex Optimization
     field: Mathematics
     group: Optimization

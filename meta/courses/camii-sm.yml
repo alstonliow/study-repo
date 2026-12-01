@@ -112,7 +112,7 @@ chapters:
   points:
   - id: '8.1'
     title: Convexity, mean parametrisation, iid sampling
-    covers: [math/statistics/point-estimation/exponential-family-inference]
+    covers: [math/statistics/glm/exponential-family-inference]
   - id: '8.2'
     title: Posterior and Tweedie's formula
     covers: [math/statistics/bayesian/tweedies-formula]

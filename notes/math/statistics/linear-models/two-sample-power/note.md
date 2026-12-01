@@ -2,7 +2,7 @@
 title: "Two-Sample Problems, Paired Tests and Power"
 sources: [camib-st-16, camib-st-14]
 requires: [math/statistics/linear-models/anova-nested-models, math/statistics/hypothesis-testing/exact-tests]
-aliases: [math/statistics/frequentist/two-sample-power]   # old ids (moved)
+aliases: [math/statistics/frequentist/two-sample-power, math/statistics/hypothesis-testing/two-sample-power]   # old ids (moved)
 status: draft
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "Confidence Intervals"
 sources: [mit1805-22, mit1805-23]
-requires: [math/statistics/hypothesis-testing/chi-square-and-f-tests, math/statistics/point-estimation/classical-estimation]
+requires: [math/statistics/foundations/sampling-distributions, math/statistics/foundations/classical-estimation]
 aliases: [math/statistics/frequentist/confidence-intervals]   # old ids (moved)
 status: draft
 ---

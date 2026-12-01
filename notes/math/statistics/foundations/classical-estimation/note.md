@@ -2,7 +2,7 @@
 title: "Classical Parameter Estimation"
 sources: [mit6041-23, mit6041-24]
 requires: [math/probability/limit-theorems/modes-of-convergence]
-aliases: [math/probability/estimation/classical-estimation]   # old ids (moved)
+aliases: [math/probability/estimation/classical-estimation, math/statistics/point-estimation/classical-estimation]   # old ids (moved)
 status: draft
 ---
 

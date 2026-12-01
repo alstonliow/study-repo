@@ -2,7 +2,7 @@
 title: "Exponential Families: Convexity, Mean Parametrisation and Likelihood Inference"
 sources: [camii-sm-7, camii-sm-8, camii-sm-9, camii-sms-3-q8, camii-sms-3-q10]
 requires: [math/probability/distributions/exponential-family, math/statistics/hypothesis-testing/composite-hypotheses]
-aliases: [math/statistics/inference/exponential-family-inference]   # old ids (moved)
+aliases: [math/statistics/inference/exponential-family-inference, math/statistics/point-estimation/exponential-family-inference]   # old ids (moved)
 status: draft
 ---
 

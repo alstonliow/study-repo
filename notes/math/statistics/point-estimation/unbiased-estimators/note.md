@@ -1,7 +1,7 @@
 ---
 title: "Bias, Mean Squared Error and the Limits of Unbiasedness"
 sources: [camib-st-2, camib-sts-1-q3]
-requires: [math/statistics/point-estimation/classical-estimation, math/probability/distributions/poisson-distribution]
+requires: [math/statistics/foundations/classical-estimation, math/probability/distributions/poisson-distribution]
 aliases: [math/statistics/inference/unbiased-estimators]   # old ids (moved)
 status: draft
 ---

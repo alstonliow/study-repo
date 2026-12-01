@@ -1,7 +1,7 @@
 ---
 title: "Deviance and Deviance Residuals"
 sources: [camii-sm-9, camii-sm-10, camii-sms-3-q7]
-requires: [math/statistics/point-estimation/exponential-family-inference]
+requires: [math/statistics/glm/exponential-family-inference]
 aliases: [math/statistics/inference/deviance]   # old ids (moved)
 status: draft
 ---

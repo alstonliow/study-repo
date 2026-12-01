@@ -1,7 +1,7 @@
 ---
 title: "Statistical Models and Estimators"
 sources: [mit18650-2]
-requires: [math/statistics/point-estimation/classical-estimation]
+requires: [math/statistics/foundations/classical-estimation]
 aliases: [math/statistics/inference/statistical-models]   # old ids (moved)
 status: draft
 ---

@@ -274,7 +274,7 @@ chapters:
   points:
   - id: '10.1'
     title: Maximum likelihood estimates
-    covers: [math/statistics/point-estimation/classical-estimation]
+    covers: [math/statistics/foundations/classical-estimation]
 - num: 11
   title: Bayesian updating with discrete priors
   points:

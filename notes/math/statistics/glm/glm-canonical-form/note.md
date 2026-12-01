@@ -1,7 +1,7 @@
 ---
 title: "Canonical-Link GLMs and the Normal Equations"
 sources: [camii-sm-11, camii-sm-12, camii-sm-14, camii-sms-3-q11, camii-sms-4-q2, camii-sms-4-q3, camii-sms-4-q8]
-requires: [ai/machine-learning/generalized-linear-models, math/statistics/point-estimation/exponential-family-inference]
+requires: [ai/machine-learning/generalized-linear-models, math/statistics/glm/exponential-family-inference]
 status: draft
 ---
 
