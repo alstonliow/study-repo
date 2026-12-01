@@ -127,31 +127,31 @@ chapters:
   points:
   - id: '9.1'
     title: Structured linear equations
-    covers: [math/optimization/algorithms/structured-linear-equations]
+    covers: [math/optimization/descent-newton-interior-point/structured-linear-equations]
 - num: 10
   title: Unconstrained minimization
   points:
   - id: '10.1'
     title: Descent methods
-    covers: [math/optimization/algorithms/descent-methods]
+    covers: [math/optimization/descent-newton-interior-point/descent-methods]
   - id: '10.2'
     title: Newton's method
-    covers: [math/optimization/algorithms/newtons-method-for-minimization]
+    covers: [math/optimization/descent-newton-interior-point/newtons-method-for-minimization]
   - id: '10.3'
     title: Self-concordance
-    covers: [math/optimization/algorithms/self-concordance]
+    covers: [math/optimization/descent-newton-interior-point/self-concordance]
 - num: 11
   title: Equality constrained minimization
   points:
   - id: '11.1'
     title: Newton's method with equality constraints
-    covers: [math/optimization/algorithms/equality-constrained-minimization]
+    covers: [math/optimization/descent-newton-interior-point/equality-constrained-minimization]
 - num: 12
   title: Interior-point methods
   points:
   - id: '12.1'
     title: Barrier method
-    covers: [math/optimization/algorithms/barrier-method]
+    covers: [math/optimization/descent-newton-interior-point/barrier-method]
   - id: '12.2'
     title: Phase I and complexity
-    covers: [math/optimization/algorithms/phase-one-and-complexity]
+    covers: [math/optimization/descent-newton-interior-point/phase-one-and-complexity]

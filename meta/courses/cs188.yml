@@ -263,7 +263,7 @@ chapters:
   points:
   - id: '22.1'
     title: Gradient ascent
-    covers: [ai/machine-learning/gradient-descent]
+    covers: [math/optimization/foundations/gradient-descent]
   - id: '22.2'
     title: Neural networks
     covers: [ai/deep-learning/neural-networks]

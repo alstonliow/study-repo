@@ -6,7 +6,7 @@ status: draft
 ---
 
 <!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on convex sets, in our own wording; proofs written out in steps. -->
-<!-- Merged 2026-11-21 (owner approval): def-convex-set moved here from @sec-ai-machine-learning-convex-optimization (MIT 18.065, Lecture 21); wording from 18.065, display form and notation of this part from EE364A. -->
+<!-- Merged 2026-11-21 (owner approval): def-convex-set moved here from @sec-math-optimization-descent-newton-interior-point-quadratic-rate-and-momentum (MIT 18.065, Lecture 21); wording from 18.065, display form and notation of this part from EE364A. -->
 
 Convex optimization studies sets and functions that behave well under averaging. This note fixes the three basic kinds of set: affine sets (closed under lines), convex sets (closed under segments) and convex cones (closed under nonnegative combinations).
 

@@ -1,7 +1,8 @@
 ---
 title: "Phase I, Complexity and Generalized Inequalities"
 sources: [ee364a-12]
-requires: [math/optimization/algorithms/barrier-method, math/optimization/convex-problems/semidefinite-programs]
+requires: [math/optimization/descent-newton-interior-point/barrier-method, math/optimization/convex-problems/semidefinite-programs]
+aliases: [math/optimization/algorithms/phase-one-and-complexity]   # old ids (moved)
 status: draft
 ---
 
@@ -112,6 +113,6 @@ For the SDP minimize $c^{\mathsf T}x$ subject to $F(x)=\sum_ix_iF_i+G\preceq0$, 
 
 ::: {#rmk-phase-one-and-complexity-1 .remark name="Primal-dual methods"}
 
-Primal-dual interior-point methods update primal and dual variables together, taking one Newton step on the perturbed KKT conditions of the central path (@sec-math-optimization-algorithms-barrier-method) per iteration instead of fully centering. They are often faster than the barrier method, especially when high accuracy is needed, and handle infeasible starting points.
+Primal-dual interior-point methods update primal and dual variables together, taking one Newton step on the perturbed KKT conditions of the central path (@sec-math-optimization-descent-newton-interior-point-barrier-method) per iteration instead of fully centering. They are often faster than the barrier method, especially when high accuracy is needed, and handle infeasible starting points.
 
 :::

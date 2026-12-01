@@ -1,7 +1,7 @@
 ---
 title: "Function Approximation"
 sources: [cs221-10]
-requires: [ai/reinforcement-learning/model-free-rl, ai/machine-learning/gradient-descent]
+requires: [ai/reinforcement-learning/model-free-rl, math/optimization/foundations/gradient-descent]
 status: draft
 ---
 

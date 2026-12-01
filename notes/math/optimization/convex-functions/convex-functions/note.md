@@ -5,8 +5,8 @@ requires: [math/optimization/convex-sets/operations-preserving-convex-sets, math
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on convex functions, in our own wording; proofs written out in steps. The second-order test is in @sec-ai-machine-learning-convex-optimization. -->
-<!-- Merged 2026-11-21 (owner approval): def-convex-function moved here from @sec-ai-machine-learning-convex-optimization (MIT 18.065, Lecture 21) and combined with the EE364A definition (domain, extended-value extension), which replaces def-extended-value-extension; chord wording and strict convexity from 18.065, domain and extension from EE364A. -->
+<!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on convex functions, in our own wording; proofs written out in steps. The second-order test is in @sec-math-optimization-descent-newton-interior-point-quadratic-rate-and-momentum. -->
+<!-- Merged 2026-11-21 (owner approval): def-convex-function moved here from @sec-math-optimization-descent-newton-interior-point-quadratic-rate-and-momentum (MIT 18.065, Lecture 21) and combined with the EE364A definition (domain, extended-value extension), which replaces def-extended-value-extension; chord wording and strict convexity from 18.065, domain and extension from EE364A. -->
 
 A convex function lies below its chords. In optimization a function comes with its domain, convexity can be checked on lines, by the gradient or by the Hessian, and it is equivalent to convexity of the epigraph.
 

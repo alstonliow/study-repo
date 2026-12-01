@@ -1,7 +1,8 @@
 ---
 title: "Newton's Method for Minimization"
 sources: [ee364a-10]
-requires: [math/optimization/algorithms/descent-methods, math/calculus/single-variable/applications-of-derivatives/newtons-method]
+requires: [math/optimization/descent-newton-interior-point/descent-methods, math/calculus/single-variable/applications-of-derivatives/newtons-method]
+aliases: [math/optimization/algorithms/newtons-method-for-minimization]   # old ids (moved)
 status: draft
 ---
 
@@ -174,7 +175,7 @@ Correct digits $-\log_{10}(1-x^{(k)})$ for Newton's method on $x-\log x$ from $x
 
 ::: {#rmk-newtons-method-for-minimization-1 .remark name="Cost per step"}
 
-Each step solves $\nabla^2f(x)\,\Delta x=-\nabla f(x)$, which costs $\frac13n^3$ flops by Cholesky for dense Hessians, and far less when the Hessian is sparse or banded (@sec-math-optimization-algorithms-structured-linear-equations). Gradient descent steps are cheap but many; Newton steps are expensive but few.
+Each step solves $\nabla^2f(x)\,\Delta x=-\nabla f(x)$, which costs $\frac13n^3$ flops by Cholesky for dense Hessians, and far less when the Hessian is sparse or banded (@sec-math-optimization-descent-newton-interior-point-structured-linear-equations). Gradient descent steps are cheap but many; Newton steps are expensive but few.
 
 :::
 

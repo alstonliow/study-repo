@@ -1,7 +1,8 @@
 ---
 title: "Self-Concordant Functions"
 sources: [ee364a-10]
-requires: [math/optimization/algorithms/newtons-method-for-minimization]
+requires: [math/optimization/descent-newton-interior-point/newtons-method-for-minimization]
+aliases: [math/optimization/algorithms/self-concordance]   # old ids (moved)
 status: draft
 ---
 
@@ -118,7 +119,7 @@ Damped Newton on the self-concordant $c^{\mathsf T}x+\phi(x)$ ($\phi$ the pentag
 
 ::: {#rmk-self-concordance-1 .remark name="About the theorem"}
 
-We state @thm-self-concordant-newton without proof. The bound is affine invariant, and in practice it is very pessimistic: the constant $1/\gamma$ is about $375$ for $\alpha=0.1$, $\beta=0.8$, while observed iteration counts are small (often under $20$). Its value is that the count depends only on the initial suboptimality, which interior-point complexity bounds exploit (@sec-math-optimization-algorithms-phase-one-and-complexity).
+We state @thm-self-concordant-newton without proof. The bound is affine invariant, and in practice it is very pessimistic: the constant $1/\gamma$ is about $375$ for $\alpha=0.1$, $\beta=0.8$, while observed iteration counts are small (often under $20$). Its value is that the count depends only on the initial suboptimality, which interior-point complexity bounds exploit (@sec-math-optimization-descent-newton-interior-point-phase-one-and-complexity).
 
 :::
 

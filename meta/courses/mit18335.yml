@@ -206,7 +206,7 @@ chapters:
   points:
   - id: '25.1'
     title: Descent and Newton methods
-    covers: [math/optimization/algorithms/descent-methods, math/optimization/algorithms/newtons-method-for-minimization]
+    covers: [math/optimization/descent-newton-interior-point/descent-methods, math/optimization/descent-newton-interior-point/newtons-method-for-minimization]
   - id: '25.2'
     title: A map of optimization algorithms
     covers: [rmk-trust-region-methods-1]
@@ -254,7 +254,7 @@ chapters:
   points:
   - id: '32.1'
     title: Interpolation models
-    covers: [math/optimization/algorithms/derivative-free-optimization]
+    covers: [math/optimization/further-methods/derivative-free-optimization]
 - num: 33
   title: Numerical integration and the trapezoidal rule
   points:

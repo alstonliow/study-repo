@@ -1,7 +1,8 @@
 ---
 title: "Trust-Region Methods and CCSA"
 sources: [mit18335-28, mit18335-25]
-requires: [math/optimization/algorithms/quasi-newton-methods, math/optimization/duality/lagrange-dual-problem]
+requires: [math/optimization/further-methods/quasi-newton-methods, math/optimization/duality/lagrange-dual-problem]
+aliases: [math/optimization/algorithms/trust-region-methods]   # old ids (moved)
 status: draft
 ---
 
@@ -102,7 +103,7 @@ If the inner step returns $x_{k+1}$ with $g_i(x_{k+1})\ge f_i(x_{k+1})$ for all 
 
 :::
 
-Increasing $\rho_i$ makes $g_i$ larger away from $x_k$, so for large enough $\rho_i$ every approximation becomes conservative near $x_k$ (by Taylor's theorem with a bounded Hessian); the inner loop therefore terminates, and the method converges to a KKT point from any feasible start. It is used for large design problems (topology optimisation) with many variables and few constraints, where each function evaluation is expensive but gradients come cheaply from adjoint methods (@sec-math-optimization-algorithms-adjoint-methods).
+Increasing $\rho_i$ makes $g_i$ larger away from $x_k$, so for large enough $\rho_i$ every approximation becomes conservative near $x_k$ (by Taylor's theorem with a bounded Hessian); the inner loop therefore terminates, and the method converges to a KKT point from any feasible start. It is used for large design problems (topology optimisation) with many variables and few constraints, where each function evaluation is expensive but gradients come cheaply from adjoint methods (@sec-math-optimization-further-methods-adjoint-methods).
 
 ::: {#fig-trust-region-methods-2}
 
@@ -127,6 +128,6 @@ A one-dimensional picture of CCSA: the approximation $g$ (thick) matches $f$ and
 
 ::: {#rmk-trust-region-methods-1 .remark name="A map of optimization algorithms"}
 
-Lecture 25 of the course classifies methods by what they use: *derivative-free* methods (@sec-math-optimization-algorithms-derivative-free-optimization) use only values of $f$; *first-order* methods use gradients (gradient descent, CG, quasi-Newton, CCSA), *second-order* methods also Hessians (Newton, trust-region Newton). Constraints are handled by penalty and barrier methods (@sec-math-optimization-algorithms-barrier-method), by duality, or by sequential approximations such as SQP and CCSA. Local methods find local optima; global optimisation of nonconvex functions needs multistart, branch-and-bound or stochastic search, and for large $n$ one settles for good local optima. Convexity, when present, makes local optima global.
+Lecture 25 of the course classifies methods by what they use: *derivative-free* methods (@sec-math-optimization-further-methods-derivative-free-optimization) use only values of $f$; *first-order* methods use gradients (gradient descent, CG, quasi-Newton, CCSA), *second-order* methods also Hessians (Newton, trust-region Newton). Constraints are handled by penalty and barrier methods (@sec-math-optimization-descent-newton-interior-point-barrier-method), by duality, or by sequential approximations such as SQP and CCSA. Local methods find local optima; global optimisation of nonconvex functions needs multistart, branch-and-bound or stochastic search, and for large $n$ one settles for good local optima. Convexity, when present, makes local optima global.
 
 :::

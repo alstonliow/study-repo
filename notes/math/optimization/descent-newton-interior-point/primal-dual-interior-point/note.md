@@ -1,7 +1,8 @@
 ---
 title: "Primal–Dual Interior-Point Methods for Conic Programs"
 sources: [mit6854-14, mit6854-15]
-requires: [math/optimization/algorithms/barrier-method, math/optimization/convex-problems/semidefinite-programs]
+requires: [math/optimization/descent-newton-interior-point/barrier-method, math/optimization/convex-problems/semidefinite-programs]
+aliases: [math/optimization/algorithms/primal-dual-interior-point]   # old ids (moved)
 status: draft
 ---
 

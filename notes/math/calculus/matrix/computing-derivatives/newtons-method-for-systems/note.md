@@ -120,9 +120,9 @@ $$
 
 ::: {#rmk-newtons-method-for-systems-1 .remark name="Newton, optimization and adjoints"}
 
-1. *Optimization.* Minimizing a smooth $g$ means solving $\nabla g(x)=0$; Newton's method for this system uses the Jacobian of $\nabla g$, the Hessian (@def-hessian-matrix), and is @sec-math-optimization-algorithms-newtons-method-for-minimization.
+1. *Optimization.* Minimizing a smooth $g$ means solving $\nabla g(x)=0$; Newton's method for this system uses the Jacobian of $\nabla g$, the Hessian (@def-hessian-matrix), and is @sec-math-optimization-descent-newton-interior-point-newtons-method-for-minimization.
 
-2. *Large parameter counts.* When an objective $g(x(p))$ depends on many parameters $p$ through the solution of $f(x,p)=0$, applying @prp-implicit-differentiation once per parameter is expensive. Grouping $\tfrac{\partial g}{\partial x}f_x^{-1}$ first needs one solve with $f_x^{\mathsf T}$, the adjoint method (@sec-math-optimization-algorithms-adjoint-methods): the reverse order of @prp-chain-rule-cost.
+2. *Large parameter counts.* When an objective $g(x(p))$ depends on many parameters $p$ through the solution of $f(x,p)=0$, applying @prp-implicit-differentiation once per parameter is expensive. Grouping $\tfrac{\partial g}{\partial x}f_x^{-1}$ first needs one solve with $f_x^{\mathsf T}$, the adjoint method (@sec-math-optimization-further-methods-adjoint-methods): the reverse order of @prp-chain-rule-cost.
 
 3. *Reusing Newton.* The matrix $f_x$ is exactly the Newton matrix at the converged solution, so its factorization can be reused for the adjoint solve.
 

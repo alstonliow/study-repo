@@ -109,6 +109,6 @@ The example: the objective $c=(1,1)$ at the optimal vertex lies in the cone of t
 
 ::: {#rmk-lp-duality-1 .remark name="Algorithms"}
 
-The simplex method walks along vertices of the feasible region (@sec-math-combinatorial-optimization-polyhedra-vertices-of-polyhedra); no variant is known to run in polynomial time. The ellipsoid method (@sec-math-combinatorial-optimization-polyhedra-ellipsoid-method) and interior-point methods (@sec-math-optimization-algorithms-barrier-method) do.
+The simplex method walks along vertices of the feasible region (@sec-math-combinatorial-optimization-polyhedra-vertices-of-polyhedra); no variant is known to run in polynomial time. The ellipsoid method (@sec-math-combinatorial-optimization-polyhedra-ellipsoid-method) and interior-point methods (@sec-math-optimization-descent-newton-interior-point-barrier-method) do.
 
 :::

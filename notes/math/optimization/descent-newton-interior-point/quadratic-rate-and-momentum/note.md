@@ -1,7 +1,8 @@
 ---
-title: "Convexity and Accelerated Gradient Descent"
+title: "Gradient Descent on Quadratics and Momentum"
 sources: [mit18065-21, mit18065-22, mit18065-23]
-requires: [ai/machine-learning/gradient-descent, math/optimization/convex-functions/convex-functions]
+requires: [math/optimization/foundations/gradient-descent, math/optimization/convex-functions/convex-functions]
+aliases: [ai/machine-learning/convex-optimization]   # old ids (moved)
 status: draft
 ---
 

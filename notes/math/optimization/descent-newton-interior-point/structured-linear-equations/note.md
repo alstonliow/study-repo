@@ -2,6 +2,7 @@
 title: "Solving Structured Linear Equations"
 sources: [ee364a-9]
 requires: [math/linear-algebra/positive-definite/positive-definite-matrices]
+aliases: [math/optimization/algorithms/structured-linear-equations]   # old ids (moved)
 status: draft
 ---
 

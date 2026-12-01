@@ -1,7 +1,7 @@
 ---
 title: "Momentum, Adaptive Learning Rates and Adam"
 sources: [cs231n-7, cs231na-1]
-requires: [ai/machine-learning/convex-optimization]
+requires: [math/optimization/descent-newton-interior-point/quadratic-rate-and-momentum]
 status: draft
 ---
 

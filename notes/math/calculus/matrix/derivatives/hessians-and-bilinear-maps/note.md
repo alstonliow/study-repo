@@ -140,6 +140,6 @@ Level curves of the quadratic part $\tfrac12\delta x^{\mathsf T}H\delta x$ near 
 
 ::: {#rmk-hessians-and-bilinear-maps-1 .remark name="Hessians in optimization"}
 
-Newton's method for minimization (@sec-math-optimization-algorithms-newtons-method-for-minimization) solves $H\,\delta x=-\nabla f$ at each step, and quasi-Newton methods such as BFGS build an approximation of $H$ from gradients. For large $n$ one rarely forms $H$: iterative solvers need only *Hessian–vector products* $Hv$, the directional derivative of $\nabla f$ along $v$, which automatic differentiation computes at the cost of a few gradients (@sec-math-calculus-matrix-computing-derivatives-reverse-mode-automatic-differentiation).
+Newton's method for minimization (@sec-math-optimization-descent-newton-interior-point-newtons-method-for-minimization) solves $H\,\delta x=-\nabla f$ at each step, and quasi-Newton methods such as BFGS build an approximation of $H$ from gradients. For large $n$ one rarely forms $H$: iterative solvers need only *Hessian–vector products* $Hv$, the directional derivative of $\nabla f$ along $v$, which automatic differentiation computes at the cost of a few gradients (@sec-math-calculus-matrix-computing-derivatives-reverse-mode-automatic-differentiation).
 
 :::

@@ -1,7 +1,7 @@
 ---
 title: "Logistic Regression"
 sources: [cs221-3]
-requires: [ai/machine-learning/linear-classification, ai/machine-learning/gradient-descent]
+requires: [ai/machine-learning/linear-classification, math/optimization/foundations/gradient-descent]
 status: draft
 ---
 

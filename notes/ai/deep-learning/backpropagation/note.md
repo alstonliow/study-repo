@@ -1,7 +1,7 @@
 ---
 title: "Computation Graphs and Backpropagation"
 sources: [cs221-4, cs231n-4]
-requires: [ai/deep-learning/einsum, ai/machine-learning/gradient-descent, cs/graph-algorithms/topological-sort]
+requires: [ai/deep-learning/einsum, math/optimization/foundations/gradient-descent, cs/graph-algorithms/topological-sort]
 relations:
   related: [math/calculus/matrix/computing-derivatives/reverse-mode-automatic-differentiation]
 status: draft

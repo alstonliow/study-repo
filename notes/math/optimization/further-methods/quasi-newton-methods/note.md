@@ -1,7 +1,8 @@
 ---
 title: "Quasi-Newton Methods and BFGS"
 sources: [mit18335-30, mit18335-31]
-requires: [math/optimization/algorithms/newtons-method-for-minimization]
+requires: [math/optimization/descent-newton-interior-point/newtons-method-for-minimization]
+aliases: [math/optimization/algorithms/quasi-newton-methods]   # old ids (moved)
 status: draft
 ---
 

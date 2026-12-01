@@ -1,7 +1,8 @@
 ---
 title: "Derivative-Free Optimization"
 sources: [mit18335-32]
-requires: [math/optimization/algorithms/trust-region-methods]
+requires: [math/optimization/further-methods/trust-region-methods]
+aliases: [math/optimization/algorithms/derivative-free-optimization]   # old ids (moved)
 status: draft
 ---
 
@@ -105,6 +106,6 @@ One step of a linear-model method in two dimensions: $f$ is evaluated at the thr
 
 ::: {#rmk-derivative-free-optimization-1 .remark name="Nelder–Mead and the cost of not having gradients"}
 
-The popular *Nelder–Mead* simplex method moves a simplex by reflections, expansions and contractions using only comparisons of function values. It is robust and simple; on the Rosenbrock function from $(-1.2,1)$ scipy's implementation needs $249$ function evaluations to reach $f\approx10^{-21}$. But it has no convergence guarantee (it can stall at non-stationary points), and like all derivative-free methods its cost grows quickly with the dimension, since $n+1$ or more values are needed just to see one gradient. When derivatives can be obtained, by hand, by automatic differentiation or by adjoints (@sec-math-optimization-algorithms-adjoint-methods), gradient-based methods are almost always preferable for more than a handful of variables.
+The popular *Nelder–Mead* simplex method moves a simplex by reflections, expansions and contractions using only comparisons of function values. It is robust and simple; on the Rosenbrock function from $(-1.2,1)$ scipy's implementation needs $249$ function evaluations to reach $f\approx10^{-21}$. But it has no convergence guarantee (it can stall at non-stationary points), and like all derivative-free methods its cost grows quickly with the dimension, since $n+1$ or more values are needed just to see one gradient. When derivatives can be obtained, by hand, by automatic differentiation or by adjoints (@sec-math-optimization-further-methods-adjoint-methods), gradient-based methods are almost always preferable for more than a handful of variables.
 
 :::

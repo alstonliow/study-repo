@@ -91,6 +91,6 @@ The two eigenvalues of $A(x)=\begin{bmatrix}x&0.5\\0.5&1-x\end{bmatrix}$. The la
 
 ::: {#rmk-semidefinite-programs-1 .remark name="Why semidefinite programming matters"}
 
-SDPs can be solved by interior-point methods (@sec-math-optimization-algorithms-phase-one-and-complexity) almost as efficiently as LPs, and many nonconvex problems have SDP relaxations that give useful bounds (for instance two-way partitioning, @exm-two-way-partitioning-dual).
+SDPs can be solved by interior-point methods (@sec-math-optimization-descent-newton-interior-point-phase-one-and-complexity) almost as efficiently as LPs, and many nonconvex problems have SDP relaxations that give useful bounds (for instance two-way partitioning, @exm-two-way-partitioning-dual).
 
 :::

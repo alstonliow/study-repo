@@ -122,6 +122,6 @@ For the Gaussian model the MLE is $(\bar X_n,\hat\sigma^2)$ with $\hat\sigma^2=\
 
 ::: {#rmk-concave-log-likelihood .remark name="Concave log-likelihoods"}
 
-In both examples the log-likelihood is strictly concave in the parameter: the second derivative (for vector parameters, the Hessian) is negative (negative definite). A strictly concave function has at most one maximiser, and if one exists it is the unique solution of $\nabla\log L_n(\theta)=0$. When there is no closed form, such a maximiser can be found reliably by convex optimisation methods (@sec-math-optimization-algorithms-newtons-method-for-minimization). Without concavity, numerical methods may stop at a local maximum.
+In both examples the log-likelihood is strictly concave in the parameter: the second derivative (for vector parameters, the Hessian) is negative (negative definite). A strictly concave function has at most one maximiser, and if one exists it is the unique solution of $\nabla\log L_n(\theta)=0$. When there is no closed form, such a maximiser can be found reliably by convex optimisation methods (@sec-math-optimization-descent-newton-interior-point-newtons-method-for-minimization). Without concavity, numerical methods may stop at a local maximum.
 
 :::

@@ -1,7 +1,8 @@
 ---
 title: "Equality Constrained Minimization"
 sources: [ee364a-11]
-requires: [math/optimization/algorithms/newtons-method-for-minimization, math/optimization/duality/kkt-conditions, math/optimization/algorithms/structured-linear-equations]
+requires: [math/optimization/descent-newton-interior-point/newtons-method-for-minimization, math/optimization/duality/kkt-conditions, math/optimization/descent-newton-interior-point/structured-linear-equations]
+aliases: [math/optimization/algorithms/equality-constrained-minimization]   # old ids (moved)
 status: draft
 ---
 

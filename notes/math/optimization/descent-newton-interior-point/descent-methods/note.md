@@ -2,10 +2,11 @@
 title: "Descent Methods for Unconstrained Minimization"
 sources: [ee364a-10]
 requires: [math/optimization/convex-problems/optimization-problems]
+aliases: [math/optimization/algorithms/descent-methods]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on unconstrained minimization, in our own wording; proofs written out in steps. Gradient descent with a fixed step is in @sec-ai-machine-learning-gradient-descent; this note adds line searches and the linear convergence rate under strong convexity. Iterates in the figure computed in Python. -->
+<!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on unconstrained minimization, in our own wording; proofs written out in steps. Gradient descent with a fixed step is in @sec-math-optimization-foundations-gradient-descent; this note adds line searches and the linear convergence rate under strong convexity. Iterates in the figure computed in Python. -->
 
 A descent method moves from $x$ along a direction $\Delta x$ that decreases $f$, with a step size chosen by a line search. Under strong convexity, gradient descent with a backtracking line search converges linearly, with a rate governed by the condition number.
 
@@ -204,6 +205,6 @@ Normalized steepest descent directions: the point of each unit ball (diamond $\e
 
 ::: {#rmk-descent-methods-1 .remark name="Choosing the norm"}
 
-Steepest descent in $\lVert\cdot\rVert_P$ converges fast when $P$ makes the sublevel sets of $f$ nearly round in the new variables, that is, when $P^{-1/2}\nabla^2f(x^\star)P^{-1/2}$ is well conditioned. Taking $P=\nabla^2f(x)$ at each step gives Newton's method (@sec-math-optimization-algorithms-newtons-method-for-minimization).
+Steepest descent in $\lVert\cdot\rVert_P$ converges fast when $P$ makes the sublevel sets of $f$ nearly round in the new variables, that is, when $P^{-1/2}\nabla^2f(x^\star)P^{-1/2}$ is well conditioned. Taking $P=\nabla^2f(x)$ at each step gives Newton's method (@sec-math-optimization-descent-newton-interior-point-newtons-method-for-minimization).
 
 :::

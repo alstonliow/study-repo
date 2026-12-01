@@ -1,7 +1,8 @@
 ---
 title: "Adjoint Methods for Sensitivity Analysis"
 sources: [mit18335-26, mit18335-27]
-requires: [math/optimization/algorithms/trust-region-methods, math/optimization/algorithms/structured-linear-equations]
+requires: [math/optimization/further-methods/trust-region-methods, math/optimization/descent-newton-interior-point/structured-linear-equations]
+aliases: [math/optimization/algorithms/adjoint-methods]   # old ids (moved)
 status: draft
 ---
 

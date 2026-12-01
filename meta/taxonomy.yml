@@ -1108,6 +1108,10 @@ parts:
     field: Mathematics
     group: Optimization
     branches:
+      - id: math/optimization/foundations
+        title: Optimization Foundations
+        desc: Gradient descent, the descent lemma and stochastic gradient descent
+        notes: [gradient-descent]   # topic order on the website
       - id: math/optimization/convex-sets
         title: Convex Sets
         desc: Affine and convex sets, cones, polyhedra, operations preserving convexity, generalized inequalities, separating hyperplanes, dual cones
@@ -1157,22 +1161,14 @@ parts:
           - experiment-design
           - extremal-ellipsoids
           - linear-discrimination
-      - id: math/optimization/algorithms
-        title: Algorithms
-        desc: Structured linear equations, descent and Newton methods, self-concordance, equality constraints, interior-point methods, quasi-Newton and trust-region methods, adjoint gradients, derivative-free methods
-        notes:   # topic order on the website
-          - structured-linear-equations
-          - descent-methods
-          - newtons-method-for-minimization
-          - self-concordance
-          - equality-constrained-minimization
-          - barrier-method
-          - phase-one-and-complexity
-          - primal-dual-interior-point
-          - quasi-newton-methods
-          - trust-region-methods
-          - adjoint-methods
-          - derivative-free-optimization
+      - id: math/optimization/descent-newton-interior-point
+        title: Descent, Newton and Interior-Point Methods
+        desc: Line searches and linear convergence, momentum, structured linear equations, Newton's method, self-concordance, equality constraints, barrier and primal-dual interior-point methods
+        notes: [descent-methods, quadratic-rate-and-momentum, structured-linear-equations, newtons-method-for-minimization, self-concordance, equality-constrained-minimization, barrier-method, phase-one-and-complexity, primal-dual-interior-point]   # topic order on the website
+      - id: math/optimization/further-methods
+        title: Quasi-Newton, Trust-Region and Derivative-Free Methods
+        desc: Quasi-Newton and BFGS, trust regions and CCSA, adjoint gradients, derivative-free methods
+        notes: [quasi-newton-methods, trust-region-methods, adjoint-methods, derivative-free-optimization]   # topic order on the website
   - title: Combinatorial Optimization
     field: Mathematics
     group: Optimization
@@ -1616,7 +1612,7 @@ parts:
       - id: ai/machine-learning
         title: Machine Learning
         desc: Learning problems, linear regression and classification, gradient descent, generalized linear models, generative classifiers, bias and variance, regularization, nearest neighbours, multiclass SVM loss
-        notes: [supervised-learning, generalization, linear-regression, locally-weighted-regression, gradient-descent, convex-optimization, linear-classification, perceptron, logistic-regression, softmax-regression, generalized-linear-models, gaussian-discriminant-analysis, text-representation, decision-trees, bias-variance-tradeoff, regularization-and-model-selection, nearest-neighbors, multiclass-svm-loss]   # topic order on the website
+        notes: [supervised-learning, generalization, linear-regression, locally-weighted-regression, linear-classification, perceptron, logistic-regression, softmax-regression, generalized-linear-models, gaussian-discriminant-analysis, text-representation, decision-trees, bias-variance-tradeoff, regularization-and-model-selection, nearest-neighbors, multiclass-svm-loss]   # topic order on the website
       - id: ai/kernel-methods
         title: Kernel Methods and Support Vector Machines
         desc: Feature maps, kernels, the kernel trick, optimal margin classifiers, soft margins, SMO

@@ -114,6 +114,6 @@ The three training examples of @exm-linear-regression-1, the predictor $w=0$, $b
 
 ::: {#rmk-linear-regression-1 .remark name="Closed form versus gradient descent" related="thm-least-squares-normal-equations"}
 
-For the squared loss the minimizer has a closed form, the solution of the normal equations (@sec-math-linear-algebra-orthogonality-least-squares). Learning uses gradient descent (@sec-ai-machine-learning-gradient-descent) anyway, because it works unchanged for other losses and for hypothesis classes such as neural networks where no closed form exists.
+For the squared loss the minimizer has a closed form, the solution of the normal equations (@sec-math-linear-algebra-orthogonality-least-squares). Learning uses gradient descent (@sec-math-optimization-foundations-gradient-descent) anyway, because it works unchanged for other losses and for hypothesis classes such as neural networks where no closed form exists.
 
 :::

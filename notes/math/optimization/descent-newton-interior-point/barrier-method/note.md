@@ -1,7 +1,8 @@
 ---
 title: "The Barrier Method"
 sources: [ee364a-12]
-requires: [math/optimization/algorithms/equality-constrained-minimization, math/optimization/algorithms/self-concordance]
+requires: [math/optimization/descent-newton-interior-point/equality-constrained-minimization, math/optimization/descent-newton-interior-point/self-concordance]
+aliases: [math/optimization/algorithms/barrier-method]   # old ids (moved)
 status: draft
 ---
 

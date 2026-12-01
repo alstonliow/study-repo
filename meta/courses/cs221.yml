@@ -155,7 +155,7 @@ chapters:
     points:
       - id: "2.1"
         title: "Linear regression"
-        covers: [ai/machine-learning/supervised-learning, ai/machine-learning/linear-regression, ai/machine-learning/gradient-descent, math/calculus/multivariable/differentiation/gradient, math/linear-algebra/orthogonality/least-squares]
+        covers: [ai/machine-learning/supervised-learning, ai/machine-learning/linear-regression, math/optimization/foundations/gradient-descent, math/calculus/multivariable/differentiation/gradient, math/linear-algebra/orthogonality/least-squares]
   - num: 3
     title: "Linear classification"
     points:
