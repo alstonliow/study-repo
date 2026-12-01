@@ -399,8 +399,10 @@ def practice_nodes(target: str | None = None) -> list:
     return sorted(out, key=key)
 
 
-CF_BANDS = ((1200, "le1200", "≤1200"), (1600, "1300-1600", "1300–1600"),
-            (2000, "1700-2000", "1700–2000"), (10**9, "2100-plus", "2100+"))   # Codeforces rating bands
+CF_BANDS = ((1199, "le1199", "≤1199"),) + tuple(
+    (hi, f"{hi - 199}-{hi}", f"{hi - 199}–{hi}") for hi in range(1399, 3000, 200)) + (
+    (10**9, "3000-plus", "3000+"),)                  # Codeforces rating bands, 200 points each
+RATING_BANDS = ((3, "0-3", "0–3"), (6, "4-6", "4–6"), (10, "7-10", "7–10"))   # a course's 0–10 rating (POJ)
 
 
 def practice_facets(res, n) -> list[tuple[str, str, str]]:
@@ -410,7 +412,7 @@ def practice_facets(res, n) -> list[tuple[str, str, str]]:
     out = []
     d = n.extra.get("difficulty")
     if d:
-        out.append(("diff", str(d), str(d).capitalize()))
+        out.append(("diff", str(d), str(d).capitalize()))     # the judge's own label: only LeetCode has one
     slug = res.id.removeprefix("res-")
     out.append(("judge", slug, res.title))
     labels = {str(x["id"]): str(x["label"]) for x in res.meta.get("lists") or []}
@@ -421,6 +423,9 @@ def practice_facets(res, n) -> list[tuple[str, str, str]]:
     r = n.extra.get("cf_rating")
     if isinstance(r, int):
         out.append(next(("cf", v, lab) for top, v, lab in CF_BANDS if r <= top))
+    r = n.extra.get("rating")
+    if isinstance(r, int):
+        out.append(next(("rating-" + slug, v, lab) for top, v, lab in RATING_BANDS if r <= top))
     return out
 
 
@@ -439,8 +444,16 @@ def practice_cards(items: list, filter_bar: bool = False, grid: bool = True) -> 
         for res, n in items:
             for g, v, lab in practice_facets(res, n):
                 groups.setdefault(g, {}).setdefault(v, [lab, 0])[1] += 1
-                names.setdefault(g, res.title)           # section rows are named after their judge
+                if g == "diff":                          # every difficulty label says whose it is
+                    names[g] = f"{res.title} difficulty"
+                elif g.startswith("rating-"):
+                    names.setdefault(g, f"{res.title} rating, 0–10 ({res.meta.get('rating_from')})")
+                else:
+                    names.setdefault(g, res.title)       # section rows are named after their judge
         order = {"diff": ("easy", "medium", "hard"), "cf": tuple(v for _, v, _ in CF_BANDS)}
+        for g in groups:
+            if g.startswith("rating-"):
+                order[g] = tuple(v for _, v, _ in RATING_BANDS)
         def row(g: str, lead: str = "", tail: str = "") -> str:
             vals = groups.get(g, {})
             keys = (sorted(vals, key=order[g].index) if g in order
@@ -450,6 +463,7 @@ def practice_cards(items: list, filter_bar: bool = False, grid: bool = True) -> 
             return (f'<div class="lc-row" role="group" aria-label="{e(names[g])}">'
                     f'<span class="lc-row-label">{e(names[g])}</span><span class="lc-chips">{lead}{chips}{tail}</span></div>')
         sections = [g for g in groups if g not in ("diff", "judge", "list", "cf")]
+        sections = [g for g in sections if g.startswith("rating-")] + [g for g in sections if not g.startswith("rating-")]
         head = ('<div class="lc-filter lc-filter-main">'     # All + difficulty: sticky while scrolling
                 + row("diff", f'<button type="button" class="lc-chip active" data-g="all">All <b>{len(items)}</b></button>',
                       '<span class="lc-progress lc-progress-all"></span>')
@@ -469,7 +483,7 @@ def practice_cards(items: list, filter_bar: bool = False, grid: bool = True) -> 
             f'<div class="lc-card lc-{d}" data-f="{e(" ".join(g + ":" + v for g, v, _ in practice_facets(res, n)))}" '
             f'data-item="{e(n.id)}">'
             f'<span class="lc-top"><span class="lc-num">{"#" + e(loc) if loc else e(res.title)}</span>{tags}'
-            + (f'<span class="lc-diff">{words.get(d, d)}</span>' if d else "")
+            + (f'<span class="lc-diff" title="{e(res.title)} difficulty">{words.get(d, d)}</span>' if d else "")
             + (f'<span class="lc-section">{e(res.nodes[n.parent].title)}</span>'
                if res.meta.get("unrated") and n.parent in res.nodes else "")
             + (f'<span class="lc-rating" title="Rating by {e(str(res.meta.get("rating_from", "")))}, 0 (easiest) to 10">'
@@ -826,6 +840,10 @@ def practice_page() -> str:
                     topics.append(note.id)
             out += ["[Topics: " + ", ".join(f"[{REPO.notes[t].display_title}]({page_url(t)})" for t in topics)
                     + "]{.note-meta}", ""]
+    loose = [rn for rn in items if rn[1].id not in first]      # practise no note (yet): still listed, last
+    if loose:
+        out += ["## No note yet", "", "[Problems whose idea has no note in this repo yet.]{.note-meta}", "",
+                practice_cards(loose), ""]
     return "\n".join(out)
 
 

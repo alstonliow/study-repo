@@ -1245,7 +1245,7 @@ class TestPractice(Repo):
         self.assertEqual(self.check().returncode, 0, self.check().stdout)
         first = (generate(self.root) / "notes/t/alpha/first.qmd").read_text()
         self.assertIn('<span class="lc-rating" title="Official Codeforces problem rating">1400</span>', first)
-        self.assertIn('data-f="judge:judge cf:1300-1600"', first)                  # the rating band filter
+        self.assertIn('data-f="judge:judge cf:1400-1599"', first)                # the rating band filter
         (self.root / self.RES).write_text(text.replace("1400", "1450"))
         self.assertIn("res-judge-two-gadgets: cf_rating must be a multiple of 100 from 800 to 3500", self.check().stdout)
         (self.root / self.RES).write_text(text.replace("1400", "700"))
