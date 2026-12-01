@@ -1275,8 +1275,9 @@ and `meta/sources.yml` was removed.
      what the problem mainly practises, and may be a math note; (6) a candidate
      table is approved by the owner before the nodes are written. (c) Problem-first fill (owner
      decision, 2026-12-01): each 100-rating band is also brought to a target
-     (1200–1300: 10; 1400–2000: 25; 2100–2400: 12; none below 1200 or from
-     2500) by the same API ranking over rated Div.1/Div.2/Educational/Global
+     (1200–1300: 10; 1400–2000: 25; 2100–2400: 30; 2500–2600: 20; 2700–2800: 12;
+     2900–3000: 6; none below 1200 or from 3100; raised for the hard bands by owner
+     decision, 2026-12-01) by the same API ranking over rated Div.1/Div.2/Educational/Global
      round problems, without a curated list; each problem then gets the notes
      it practises, and ideas with no fitting note are skipped, not forced. USACO (usaco.org) is `unrated: true`, with one
      section node per contest division (Bronze, Silver, Gold, Platinum, in that
