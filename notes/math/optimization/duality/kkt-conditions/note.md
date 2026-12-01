@@ -2,6 +2,8 @@
 title: "Optimality Conditions: Complementary Slackness and KKT"
 sources: [ee364a-5]
 requires: [math/optimization/duality/lagrange-dual-problem]
+relations:
+  related: [math/calculus/multivariable/differentiation/lagrange-multipliers]
 status: draft
 ---
 

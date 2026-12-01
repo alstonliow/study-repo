@@ -1,11 +1,12 @@
 ---
 title: "Optimization Problems and Convex Problems"
-sources: [ee364a-4]
+sources: [ee364a-4, mit18065-21]
 requires: [math/optimization/convex-functions/convex-functions]
 status: draft
 ---
 
 <!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on the introduction and on convex optimization problems, in our own wording; proofs written out in steps. -->
+<!-- Merged 2026-12-02 (owner approval): prp-convex-local-is-global (MIT 18.065, Lecture 21, convex functions on a set) merged into thm-convex-local-global; the EE364A statement and proof (radius R, feasible set) were kept, the 18.065 version is the special case of an unconstrained convex function on a convex set. -->
 
 An optimization problem asks for the least value of an objective over the points that satisfy some constraints. When the objective and the inequality constraints are convex and the equality constraints affine, every local solution is global and optimality has a simple first-order description.
 

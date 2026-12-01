@@ -5,8 +5,9 @@ requires: [math/optimization/convex-sets/operations-preserving-convex-sets, math
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on convex functions, in our own wording; proofs written out in steps. The second-order test is in @sec-math-optimization-descent-newton-interior-point-quadratic-rate-and-momentum. -->
+<!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on convex functions, in our own wording; proofs written out in steps. The second-order test (prp-convex-second-derivative) was added from MIT 18.065, Lecture 21; see the merge comment below. -->
 <!-- Merged 2026-11-21 (owner approval): def-convex-function moved here from @sec-math-optimization-descent-newton-interior-point-quadratic-rate-and-momentum (MIT 18.065, Lecture 21) and combined with the EE364A definition (domain, extended-value extension), which replaces def-extended-value-extension; chord wording and strict convexity from 18.065, domain and extension from EE364A. -->
+<!-- Moved 2026-12-02 (owner approval): prp-convex-second-derivative and fig-convex-optimization-1 (MIT 18.065, Lecture 21) moved here from @sec-math-optimization-descent-newton-interior-point-quadratic-rate-and-momentum; block ids unchanged. -->
 
 A convex function lies below its chords. In optimization a function comes with its domain, convexity can be checked on lines, by the gradient or by the Hessian, and it is equivalent to convexity of the epigraph.
 
@@ -109,6 +110,44 @@ First-order condition: the tangent at any point is a global underestimator of a 
 ::: {#cor-convex-stationary-global .corollary name="Stationary points are global minima"}
 
 If $f$ is convex and differentiable and $\nabla f(x)=0$, then $f(y)\ge f(x)$ for all $y\in\operatorname{dom}f$.
+
+:::
+
+::: {#prp-convex-second-derivative .proposition name="Second derivative test for convexity"}
+
+Let $f$ be twice continuously differentiable on an open convex set $K$. Then $f$ is convex if and only if its Hessian $H(\mathbf{x})=\big[\partial^2f/\partial x_i\partial x_j\big]$ is positive semidefinite at every $\mathbf{x}\in K$. For example $f(\mathbf{x})=\frac12\mathbf{x}^{\mathsf T}S\mathbf{x}-\mathbf{b}^{\mathsf T}\mathbf{x}$ is convex exactly when $S$ is positive semidefinite.
+
+:::
+
+::: {.proof}
+
+1. $f$ is convex if and only if every restriction $g(t)=f(\mathbf{x}+t\mathbf{d})$ to a line is convex, because the definition only involves points on one segment. By the chain rule $g''(t)=\mathbf{d}^{\mathsf T}H(\mathbf{x}+t\mathbf{d})\mathbf{d}$.
+
+2. One variable, $g''\ge0\Rightarrow g$ convex: for $a<c<b$ with $c=(1-t)a+tb$, the mean value theorem gives slopes $\frac{g(c)-g(a)}{c-a}=g'(\xi_1)\le g'(\xi_2)=\frac{g(b)-g(c)}{b-c}$ with $\xi_1<c<\xi_2$, since $g'$ is increasing. Rearranging gives $g(c)\le(1-t)g(a)+tg(b)$.
+
+3. One variable, $g$ convex $\Rightarrow g''\ge0$: convexity makes difference quotients increase, so $g'$ is increasing and $g''\ge0$.
+
+4. Combining: $f$ is convex iff $\mathbf{d}^{\mathsf T}H\mathbf{d}\ge0$ for all points and directions, which is positive semidefiniteness (@def-positive-definite).
+
+:::
+
+::: {#fig-convex-optimization-1}
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+\draw[->] (0,0) -- (5.6,0) node[lab, right] {$x$};
+\draw[emph, domain=0:5.3, samples=80, smooth, variable=\x] plot ({\x}, {0.18*(\x-2.6)^2+0.4});
+\draw[hl] (0.8,0.983) -- (4.6,1.12);
+\node[hl dot] at (0.8,0.983) {};
+\node[hl dot] at (4.6,1.12) {};
+\draw (0.8,0) -- (0.8,-0.08) node[tick, below] {$x$};
+\draw (4.6,0) -- (4.6,-0.08) node[tick, below] {$y$};
+\end{tikzpicture}
+\end{center}
+```
+
+A function with $f''\ge0$ is convex: every chord lies on or above the graph
 
 :::
 

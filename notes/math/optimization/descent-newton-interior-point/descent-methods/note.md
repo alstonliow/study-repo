@@ -1,12 +1,13 @@
 ---
 title: "Descent Methods for Unconstrained Minimization"
-sources: [ee364a-10]
+sources: [ee364a-10, mit18065-22]
 requires: [math/optimization/convex-problems/optimization-problems]
 aliases: [math/optimization/algorithms/descent-methods]   # old ids (moved)
 status: draft
 ---
 
 <!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on unconstrained minimization, in our own wording; proofs written out in steps. Gradient descent with a fixed step is in @sec-math-optimization-foundations-gradient-descent; this note adds line searches and the linear convergence rate under strong convexity. Iterates in the figure computed in Python. -->
+<!-- Merged 2026-12-02 (owner approval): the remark rmk-convex-optimization-1 (Zigzag, MIT 18.065 Lecture 22; same κ=10 example and 9/11 factor) merged into exm-gradient-descent-quadratic; the sentence on why the iterates zigzag comes from it. -->
 
 A descent method moves from $x$ along a direction $\Delta x$ that decreases $f$, with a step size chosen by a line search. Under strong convexity, gradient descent with a backtracking line search converges linearly, with a rate governed by the condition number.
 
@@ -137,7 +138,7 @@ $$f(x^+)-p^\star\le\big(1-\min\{2m\alpha,2\beta\alpha m/M\}\big)(f(x)-p^\star).$
 
 Minimize $f(x)=\frac12(x_1^2+\gamma x_2^2)$ with $\gamma>0$ by gradient descent with exact line search from $x^{(0)}=(\gamma,1)$. The iterates are
 $$x^{(k)}=\Big(\frac{\gamma-1}{\gamma+1}\Big)^k\big(\gamma,\,(-1)^k\big),$$
-so convergence is fast when $\gamma\approx1$ and very slow, zigzagging, when $\gamma\gg1$ or $\gamma\ll1$. For $\gamma=10$ the factor is $9/11\approx0.82$ per step.
+so convergence is fast when $\gamma\approx1$ and very slow, zigzagging, when $\gamma\gg1$ or $\gamma\ll1$. The iterates zigzag across the narrow valley because the gradient points mostly across it rather than along it; a fixed step $2/(m+M)$ does no better (@thm-gradient-descent-quadratic-rate). For $\gamma=10$ the factor is $9/11\approx0.82$ per step.
 
 :::
 

@@ -8,60 +8,11 @@ status: draft
 
 <!-- Added 2026-11-20 from MIT 18.065 (Spring 2018), Lectures 21–23 (video lectures and problem sets; no written lecture notes), in our own wording; proofs written out in steps. Numbers checked with numpy. -->
 <!-- Merged 2026-11-21 (owner approval): the definitions def-convex-set and def-convex-function moved to @sec-math-optimization-convex-sets-affine-and-convex-sets and @sec-math-optimization-convex-functions-convex-functions, combined there with the EE364A versions. -->
+<!-- Merged 2026-12-02 (owner approval): prp-convex-second-derivative (with fig-convex-optimization-1) moved to @sec-math-optimization-convex-functions-convex-functions; prp-convex-local-is-global merged into thm-convex-local-global in @sec-math-optimization-convex-problems-optimization-problems (kept the convex-problem version; this note keeps the figure); rmk-convex-optimization-1 (Zigzag) merged into exm-gradient-descent-quadratic in @sec-math-optimization-descent-newton-interior-point-descent-methods. -->
 
 Convex sets (@def-convex-set) and convex functions (@def-convex-function) are defined in the optimization notes. Convex problems are the ones gradient descent solves reliably: every local minimum is global, and projections onto convex constraint sets never push points apart. On a quadratic, the speed of gradient descent is set by the condition number of the Hessian, and a momentum term improves it from $\kappa$ to $\sqrt\kappa$.
 
-::: {#prp-convex-second-derivative .proposition name="Second derivative test for convexity"}
-
-Let $f$ be twice continuously differentiable on an open convex set $K$. Then $f$ is convex if and only if its Hessian $H(\mathbf{x})=\big[\partial^2f/\partial x_i\partial x_j\big]$ is positive semidefinite at every $\mathbf{x}\in K$. For example $f(\mathbf{x})=\frac12\mathbf{x}^{\mathsf T}S\mathbf{x}-\mathbf{b}^{\mathsf T}\mathbf{x}$ is convex exactly when $S$ is positive semidefinite.
-
-:::
-
-::: {.proof}
-
-1. $f$ is convex if and only if every restriction $g(t)=f(\mathbf{x}+t\mathbf{d})$ to a line is convex, because the definition only involves points on one segment. By the chain rule $g''(t)=\mathbf{d}^{\mathsf T}H(\mathbf{x}+t\mathbf{d})\mathbf{d}$.
-
-2. One variable, $g''\ge0\Rightarrow g$ convex: for $a<c<b$ with $c=(1-t)a+tb$, the mean value theorem gives slopes $\frac{g(c)-g(a)}{c-a}=g'(\xi_1)\le g'(\xi_2)=\frac{g(b)-g(c)}{b-c}$ with $\xi_1<c<\xi_2$, since $g'$ is increasing. Rearranging gives $g(c)\le(1-t)g(a)+tg(b)$.
-
-3. One variable, $g$ convex $\Rightarrow g''\ge0$: convexity makes difference quotients increase, so $g'$ is increasing and $g''\ge0$.
-
-4. Combining: $f$ is convex iff $\mathbf{d}^{\mathsf T}H\mathbf{d}\ge0$ for all points and directions, which is positive semidefiniteness (@def-positive-definite).
-
-:::
-
-::: {#fig-convex-optimization-1}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[->] (0,0) -- (5.6,0) node[lab, right] {$x$};
-\draw[emph, domain=0:5.3, samples=80, smooth, variable=\x] plot ({\x}, {0.18*(\x-2.6)^2+0.4});
-\draw[hl] (0.8,0.983) -- (4.6,1.12);
-\node[hl dot] at (0.8,0.983) {};
-\node[hl dot] at (4.6,1.12) {};
-\draw (0.8,0) -- (0.8,-0.08) node[tick, below] {$x$};
-\draw (4.6,0) -- (4.6,-0.08) node[tick, below] {$y$};
-\end{tikzpicture}
-\end{center}
-```
-
-A function with $f''\ge0$ is convex: every chord lies on or above the graph
-
-:::
-
-::: {#prp-convex-local-is-global .proposition name="Local minima of convex functions are global"}
-
-If $f$ is convex on $K$ and $\mathbf{x}^*$ is a local minimum, then $f(\mathbf{x}^*)\le f(\mathbf{y})$ for every $\mathbf{y}\in K$.
-
-:::
-
-::: {.proof}
-
-1. Suppose $f(\mathbf{y})<f(\mathbf{x}^*)$. For small $t>0$ the point $\mathbf{z}=(1-t)\mathbf{x}^*+t\mathbf{y}$ is in $K$ and close to $\mathbf{x}^*$.
-
-2. Convexity gives $f(\mathbf{z})\le(1-t)f(\mathbf{x}^*)+tf(\mathbf{y})<f(\mathbf{x}^*)$, contradicting the local minimum.
-
-:::
+Local minima of a convex function are global (@thm-convex-local-global); this is why descent on a convex function cannot get stuck.
 
 ::: {#fig-convex-optimization-2}
 
@@ -148,12 +99,6 @@ $$\lVert\mathbf{x}_{k+1}-\mathbf{x}^*\rVert\le\frac{M-m}{M+m}\,\lVert\mathbf{x}_
 3. With $s=2/(m+M)$, $1-sm=\frac{M-m}{M+m}$ and $1-sM=-\frac{M-m}{M+m}$; every other $1-s\lambda$ lies in between.
 
 4. Any other step makes one of the two ends larger in absolute value, so this $s$ is the best fixed step.
-
-:::
-
-::: {#rmk-convex-optimization-1 .remark name="Zigzag"}
-
-For $f=\frac12(x^2+10y^2)$ ($\kappa=10$) the error shrinks by at most $9/11\approx0.82$ per step: the iterates zigzag across the narrow valley, because the gradient points mostly across the valley rather than along it. Exact line search does no better in the worst case.
 
 :::
 
