@@ -513,3 +513,71 @@ body.quarto-dark {
   color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
 .lc-chip.lc-list { --c: var(--accent); }
 .lc-empty { display: none; }
+
+/* Difficulty colours, each in the judge's own terms: LeetCode Easy/Medium/Hard
+   (green, amber, red), Codeforces rating bands in Codeforces' rank colours
+   (grey, green, cyan, blue, indigo, violet, orange, then darker reds), USACO
+   divisions as their metals, a course's 0-10 rating (POJ) as LeetCode's three.
+   Chips show a dot in their colour; cards use it for the side bar and the badge. */
+:root {
+  --lv-cf-le1199: #868e96;
+  --lv-cf-1200-1399: #2f9e44;
+  --lv-cf-1400-1599: #0c8599;
+  --lv-cf-1600-1799: #1c64d4;
+  --lv-cf-1800-1999: #4c4fd1;
+  --lv-cf-2000-2199: #9234c4;
+  --lv-cf-2200-2399: #e07b00;
+  --lv-cf-2400-2599: #e03131;
+  --lv-cf-2600-2799: #c41e1e;
+  --lv-cf-2800-2999: #a01010;
+  --lv-cf-3000-plus: #6b0000;
+  --lv-usaco-bronze: #a9672e;
+  --lv-usaco-silver: #7b8794;
+  --lv-usaco-gold: #c29100;
+  --lv-usaco-platinum: #3f8aa6;
+}
+body.quarto-dark {
+  --lv-cf-le1199: #a6adb5;
+  --lv-cf-1200-1399: #51cf66;
+  --lv-cf-1400-1599: #3bc9db;
+  --lv-cf-1600-1799: #5c9dff;
+  --lv-cf-1800-1999: #8f91ff;
+  --lv-cf-2000-2199: #c77dff;
+  --lv-cf-2200-2399: #ffa94d;
+  --lv-cf-2400-2599: #ff6b6b;
+  --lv-cf-2600-2799: #ff4f4f;
+  --lv-cf-2800-2999: #ff3838;
+  --lv-cf-3000-plus: #ff1f5a;
+  --lv-usaco-bronze: #d9995e;
+  --lv-usaco-silver: #b8c2ce;
+  --lv-usaco-gold: #f2c94c;
+  --lv-usaco-platinum: #8cd0e8;
+}
+.lc-chip[data-g="cf"][data-v="le1199"], .lc-card[data-f~="cf:le1199"] { --c: var(--lv-cf-le1199); }
+.lc-chip[data-g="cf"][data-v="1200-1399"], .lc-card[data-f~="cf:1200-1399"] { --c: var(--lv-cf-1200-1399); }
+.lc-chip[data-g="cf"][data-v="1400-1599"], .lc-card[data-f~="cf:1400-1599"] { --c: var(--lv-cf-1400-1599); }
+.lc-chip[data-g="cf"][data-v="1600-1799"], .lc-card[data-f~="cf:1600-1799"] { --c: var(--lv-cf-1600-1799); }
+.lc-chip[data-g="cf"][data-v="1800-1999"], .lc-card[data-f~="cf:1800-1999"] { --c: var(--lv-cf-1800-1999); }
+.lc-chip[data-g="cf"][data-v="2000-2199"], .lc-card[data-f~="cf:2000-2199"] { --c: var(--lv-cf-2000-2199); }
+.lc-chip[data-g="cf"][data-v="2200-2399"], .lc-card[data-f~="cf:2200-2399"] { --c: var(--lv-cf-2200-2399); }
+.lc-chip[data-g="cf"][data-v="2400-2599"], .lc-card[data-f~="cf:2400-2599"] { --c: var(--lv-cf-2400-2599); }
+.lc-chip[data-g="cf"][data-v="2600-2799"], .lc-card[data-f~="cf:2600-2799"] { --c: var(--lv-cf-2600-2799); }
+.lc-chip[data-g="cf"][data-v="2800-2999"], .lc-card[data-f~="cf:2800-2999"] { --c: var(--lv-cf-2800-2999); }
+.lc-chip[data-g="cf"][data-v="3000-plus"], .lc-card[data-f~="cf:3000-plus"] { --c: var(--lv-cf-3000-plus); }
+.lc-chip[data-g="sec-usaco"][data-v="bronze"], .lc-card[data-f~="sec-usaco:bronze"] { --c: var(--lv-usaco-bronze); }
+.lc-chip[data-g="sec-usaco"][data-v="silver"], .lc-card[data-f~="sec-usaco:silver"] { --c: var(--lv-usaco-silver); }
+.lc-chip[data-g="sec-usaco"][data-v="gold"], .lc-card[data-f~="sec-usaco:gold"] { --c: var(--lv-usaco-gold); }
+.lc-chip[data-g="sec-usaco"][data-v="platinum"], .lc-card[data-f~="sec-usaco:platinum"] { --c: var(--lv-usaco-platinum); }
+.lc-chip[data-g^="rating-"][data-v="0-3"], .lc-card[data-f*="rating-"][data-f*=":0-3"] { --c: var(--lc-easy); }
+.lc-chip[data-g^="rating-"][data-v="4-6"], .lc-card[data-f*="rating-"][data-f*=":4-6"] { --c: var(--lc-medium); }
+.lc-chip[data-g^="rating-"][data-v="7-10"], .lc-card[data-f*="rating-"][data-f*=":7-10"] { --c: var(--lc-hard); }
+.lc-chip:is([data-g="diff"], [data-g="cf"], [data-g="sec-usaco"], [data-g^="rating-"])::before {
+  content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.4em; border-radius: 50%;
+  background: var(--c); vertical-align: 0.05em; }
+.lc-chip:is([data-g="diff"], [data-g="cf"], [data-g="sec-usaco"], [data-g^="rating-"]):not(.active) {
+  color: color-mix(in srgb, var(--c) 80%, var(--bs-body-color)); border-color: color-mix(in srgb, var(--c) 40%, transparent);
+  background: color-mix(in srgb, var(--c) 8%, transparent); }
+.lc-chip:is([data-g="diff"], [data-g="cf"], [data-g="sec-usaco"], [data-g^="rating-"]):not(.active):hover {
+  border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+.lc-chip.active::before { background: var(--bs-body-bg); }
+.lc-card .lc-diff, .lc-card .lc-rating { color: var(--c); }
