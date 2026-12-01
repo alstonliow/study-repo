@@ -200,13 +200,16 @@ def changes(site: Path, cache: Path, salt: str = "") -> tuple[list[str], list[st
     full render is needed (no cache, shared files changed, too many pages)."""
     mf = cache / "manifest.json"
     if not mf.exists() or not (cache / "_site").is_dir():
+        print("full render: no cached site", flush=True)
         return None
     old, new = json.loads(mf.read_text(encoding="utf-8")), fingerprint(site, salt)
     if old.get("shared") != new["shared"]:
+        print("full render: files shared by every page changed (config, styles, Quarto version)", flush=True)
         return None
     todo = sorted(p for p, h in new["pages"].items()
                   if old["pages"].get(p) != h or not (cache / "_site" / html_of(p)).exists())
     if len(todo) > LIMIT:
+        print(f"full render: {len(todo)} pages changed (more than {LIMIT})", flush=True)
         return None
     return todo, sorted(set(old["pages"]) - set(new["pages"]))
 
