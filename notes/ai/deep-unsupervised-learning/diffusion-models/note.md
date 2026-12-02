@@ -1,7 +1,7 @@
 ---
 title: "Denoising Diffusion Models"
 sources: [cs231na-3]
-requires: [ai/deep-unsupervised-learning/variational-autoencoders, ai/deep-learning/convolutional-layers]
+requires: [ai/deep-unsupervised-learning/variational-autoencoders, ai/convolutional-networks/convolutional-layers]
 aliases: [ai/unsupervised-learning/diffusion-models]   # old ids (moved)
 status: draft
 ---

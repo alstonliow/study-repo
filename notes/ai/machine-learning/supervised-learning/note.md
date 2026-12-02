@@ -117,6 +117,6 @@ The training loss averages the loss of the predictor (line) over the training ex
 
 ::: {#rmk-supervised-learning-1 .remark name="Three design questions"}
 
-Every learning method answers three questions: which predictors are possible (the hypothesis class), how good a predictor is (the loss function), and how to find the best one (the optimization algorithm, usually @sec-math-optimization-foundations-gradient-descent). Linear regression (@sec-ai-machine-learning-linear-regression) and linear classification (@sec-ai-machine-learning-linear-classification) answer the first question in the same way and differ in the second.
+Every learning method answers three questions: which predictors are possible (the hypothesis class), how good a predictor is (the loss function), and how to find the best one (the optimization algorithm, usually @sec-math-optimization-foundations-gradient-descent). Linear regression (@sec-ai-linear-models-linear-regression) and linear classification (@sec-ai-linear-models-linear-classification) answer the first question in the same way and differ in the second.
 
 :::

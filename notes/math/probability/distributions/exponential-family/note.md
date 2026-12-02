@@ -8,7 +8,7 @@ status: draft
 
 <!-- Added 2026-11-21 from Stanford CS229 lecture notes (version of 23 August 2026), Chapter 3 (the exponential family: Bernoulli and Gaussian examples), in our own wording. The Poisson example and the moment proposition with its proof are our own additions. -->
 
-Many standard distributions share one algebraic form, in which the parameter enters only through a linear term in the exponent. This form is what makes generalized linear models (@sec-ai-machine-learning-generalized-linear-models) work.
+Many standard distributions share one algebraic form, in which the parameter enters only through a linear term in the exponent. This form is what makes generalized linear models (@sec-math-statistics-glm-generalized-linear-models) work.
 
 ::: {#def-exponential-family .definition name="Exponential family"}
 

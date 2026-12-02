@@ -1,7 +1,7 @@
 ---
 title: "Learning Bayesian Network Parameters"
 sources: [cs221-18]
-requires: [ai/bayesian-networks/bayesian-networks, ai/machine-learning/softmax-regression]
+requires: [ai/bayesian-networks/bayesian-networks, math/probability/information-theory/entropy]
 status: draft
 ---
 

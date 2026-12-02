@@ -1,7 +1,7 @@
 ---
 title: "VC Dimension"
 sources: [cs229-8]
-requires: [ai/learning-theory/empirical-risk-minimization, ai/machine-learning/linear-classification]
+requires: [ai/learning-theory/empirical-risk-minimization, ai/linear-models/linear-classification]
 status: draft
 ---
 

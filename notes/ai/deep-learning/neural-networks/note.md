@@ -1,7 +1,7 @@
 ---
 title: "Neural Networks"
 sources: [cs221-5, cs231n-5, cs231n-8]
-requires: [ai/deep-learning/backpropagation, ai/machine-learning/softmax-regression]
+requires: [ai/deep-learning/backpropagation, ai/linear-models/softmax-regression]
 status: draft
 ---
 
@@ -162,7 +162,7 @@ A network with $3$ inputs, two hidden layers of $4$ units and one output is call
 
 ::: {#rmk-neural-networks-representational-power .remark name="Representational power and size"}
 
-An MLP with one hidden layer and a non-polynomial activation can approximate any continuous function on a compact set arbitrarily well, given enough hidden units (the universal approximation theorem, Cybenko 1989 for the sigmoid; not proved here). This says little about learning: deeper networks represent the functions met in practice with far fewer units and are easier to fit by gradient descent. Larger networks can represent more complex functions and overfit more easily, but the remedy is regularization (@def-regularization, @sec-ai-deep-learning-dropout) rather than a smaller network: small networks have fewer, worse local minima, and their final loss varies much more from one initialization to the next.
+An MLP with one hidden layer and a non-polynomial activation can approximate any continuous function on a compact set arbitrarily well, given enough hidden units (the universal approximation theorem, Cybenko 1989 for the sigmoid; not proved here). This says little about learning: deeper networks represent the functions met in practice with far fewer units and are easier to fit by gradient descent. Larger networks can represent more complex functions and overfit more easily, but the remedy is regularization (@def-regularization, @sec-ai-dl-training-dropout) rather than a smaller network: small networks have fewer, worse local minima, and their final loss varies much more from one initialization to the next.
 
 :::
 

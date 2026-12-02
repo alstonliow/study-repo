@@ -1,7 +1,7 @@
 ---
 title: "Probabilistic Programs and Rejection Sampling"
 sources: [cs221-16]
-requires: [ai/bayesian-networks/bayesian-networks, ai/reinforcement-learning/markov-decision-processes]
+requires: [ai/bayesian-networks/bayesian-networks]
 status: draft
 ---
 
@@ -40,6 +40,14 @@ To estimate $P(Q=q\mid E=e)$, *rejection sampling* draws many samples from the p
 \end{algorithmic}
 \end{algorithm}
 ```
+
+<!-- Moved 2026-12-02 from ai/markov-decision-processes/markov-decision-processes (id unchanged): sampling is introduced here first. -->
+
+::: {#def-monte-carlo-estimate .definition name="Monte Carlo estimate"}
+
+The *Monte Carlo* estimate of an expectation $E[f(X)]$ draws independent samples $x_1,\dots,x_m$ of $X$ and returns $\frac1m\sum_{i}f(x_i)$. It is unbiased, and by the law of large numbers (@sec-math-probability-limit-theorems-concentration-inequalities) it converges to $E[f(X)]$ as $m\to\infty$, with standard deviation proportional to $1/\sqrt m$.
+
+:::
 
 The accepted samples are independent draws from $P(\cdot\mid E=e)$, so the estimate converges to the true conditional probability as $m\to\infty$ (@def-monte-carlo-estimate). Its weakness is rare evidence: only a fraction $P(E=e)$ of the samples is accepted. In the alarm network $P(A=1)=0.0975$, so about $90\%$ of the work is thrown away, and with many evidence variables $P(E=e)$ is typically tiny.
 

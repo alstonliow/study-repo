@@ -1,7 +1,7 @@
 ---
 title: "Bayesian Networks and Exact Inference"
 sources: [cs221-16]
-requires: [ai/deep-learning/einsum, math/probability/foundations/bayes-theorem, math/probability/random-variables/random-variables]
+requires: [math/probability/foundations/bayes-theorem, math/probability/random-variables/random-variables]
 status: draft
 ---
 
@@ -19,7 +19,7 @@ For discrete random variables $X_1,\dots,X_n$, the joint distribution $P(X_1=x_1
 
 :::
 
-Steps 1–2 are an einsum (@def-einsum) over the axes of $R$ with the evidence axes fixed, and step 3 is the definition of conditional probability (@def-conditional-probability). For example, with $P(S{=}0,R{=}0)=0.20$, $P(S{=}0,R{=}1)=0.08$, $P(S{=}1,R{=}0)=0.70$, $P(S{=}1,R{=}1)=0.02$ (sunshine $S$, rain $R$), marginalizing gives $P(S=1)=0.72$, and conditioning gives $P(S=0\mid R=1)=0.08/0.10=0.8$.
+Steps 1–2 are an einsum (@def-einsum, in the Deep Learning part) over the axes of $R$ with the evidence axes fixed, and step 3 is the definition of conditional probability (@def-conditional-probability). For example, with $P(S{=}0,R{=}0)=0.20$, $P(S{=}0,R{=}1)=0.08$, $P(S{=}1,R{=}0)=0.70$, $P(S{=}1,R{=}1)=0.02$ (sunshine $S$, rain $R$), marginalizing gives $P(S=1)=0.72$, and conditioning gives $P(S=0\mid R=1)=0.08/0.10=0.8$.
 
 The joint table has $\prod_i\lvert\text{Domain}(X_i)\rvert$ entries, exponentially many. A Bayesian network writes it as a product of small local tables.
 

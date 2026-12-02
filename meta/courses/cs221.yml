@@ -155,13 +155,13 @@ chapters:
     points:
       - id: "2.1"
         title: "Linear regression"
-        covers: [ai/machine-learning/supervised-learning, ai/machine-learning/linear-regression, math/optimization/foundations/gradient-descent, math/calculus/multivariable/differentiation/gradient, math/linear-algebra/orthogonality/least-squares]
+        covers: [ai/machine-learning/supervised-learning, ai/linear-models/linear-regression, math/optimization/foundations/gradient-descent, math/calculus/multivariable/differentiation/gradient, math/linear-algebra/orthogonality/least-squares]
   - num: 3
     title: "Linear classification"
     points:
       - id: "3.1"
         title: "Linear classification"
-        covers: [ai/machine-learning/linear-classification, ai/machine-learning/logistic-regression, ai/machine-learning/softmax-regression, ai/machine-learning/text-representation]
+        covers: [ai/linear-models/linear-classification, ai/linear-models/logistic-regression, ai/linear-models/softmax-regression, def-cross-entropy, thm-gibbs-inequality, ai/linear-models/text-representation]
   - num: 4
     title: "Backpropagation"
     points:
@@ -173,7 +173,7 @@ chapters:
     points:
       - id: "5.1"
         title: "Deep learning"
-        covers: [ai/deep-learning/neural-networks, ai/deep-learning/training-deep-networks]
+        covers: [ai/deep-learning/neural-networks, ai/dl-training/training-deep-networks]
   - num: 6
     title: "Search problems"
     points:
@@ -191,7 +191,7 @@ chapters:
     points:
       - id: "8.1"
         title: "Markov decision processes"
-        covers: [ai/reinforcement-learning/markov-decision-processes, ai/reinforcement-learning/policy-evaluation, ai/reinforcement-learning/value-iteration, math/probability/markov-chains/finite-markov-chains]
+        covers: [ai/markov-decision-processes/markov-decision-processes, ai/markov-decision-processes/policy-evaluation, ai/markov-decision-processes/value-iteration, math/probability/markov-chains/finite-markov-chains]
   - num: 9
     title: "Reinforcement learning"
     points:
@@ -251,7 +251,7 @@ chapters:
     points:
       - id: "18.1"
         title: "Learning Bayesian networks"
-        covers: [ai/bayesian-networks/parameter-learning, ai/bayesian-networks/expectation-maximization]
+        covers: [ai/bayesian-networks/parameter-learning, ai/unsupervised-learning/expectation-maximization]
   - num: 19
     title: "Propositional logic"
     points:

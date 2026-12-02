@@ -1,11 +1,11 @@
 ---
 title: "Canonical-Link GLMs and the Normal Equations"
 sources: [camii-sm-11, camii-sm-12, camii-sm-14, camii-sms-3-q11, camii-sms-4-q2, camii-sms-4-q3, camii-sms-4-q8]
-requires: [ai/machine-learning/generalized-linear-models, math/statistics/glm/exponential-family-inference]
+requires: [math/statistics/glm/generalized-linear-models, math/statistics/glm/exponential-family-inference]
 status: draft
 ---
 
-<!-- Added 2026-11-28 from Cambridge Part II Statistical Modelling (Michaelmas 2024, lecturer's notes), Sections 4.1.2, 4.2, 4.3.1-4.3.2 and 4.5, and Example Sheets 3 (question 11) and 4 (questions 2, 3), in our own wording; proofs written out in steps. The definition of a GLM, link functions, the score and information for an arbitrary link, Fisher scoring and IRLS are already in ai/machine-learning/generalized-linear-models (from MIT 18.650) and are used here, not repeated. This note adds the exponential-family view of the canonical GLM, the normal equations and their consequences, and the role of the dispersion parameter. -->
+<!-- Added 2026-11-28 from Cambridge Part II Statistical Modelling (Michaelmas 2024, lecturer's notes), Sections 4.1.2, 4.2, 4.3.1-4.3.2 and 4.5, and Example Sheets 3 (question 11) and 4 (questions 2, 3), in our own wording; proofs written out in steps. The definition of a GLM, link functions, the score and information for an arbitrary link, Fisher scoring and IRLS are already in math/statistics/glm/generalized-linear-models (from MIT 18.650) and are used here, not repeated. This note adds the exponential-family view of the canonical GLM, the normal equations and their consequences, and the role of the dispersion parameter. -->
 
 A GLM has three components: an exponential (dispersion) family for $Y_i\mid X_i$, a linear predictor $\eta_i=X_i^{\mathsf T}\beta$, and a strictly increasing link $g$ with $g(\mu_i)=\eta_i$ (@def-link-function). The simplest case is the *canonical* one, where the natural parameter itself is the linear predictor: $\theta_i=X_i^{\mathsf T}\beta$ and the link $g=(b')^{-1}$ is the inverse of the mean function. With dispersion $\phi=1$ and the notation of @def-exponential-family ($a$ for the log partition function) it reads
 $$Y_i\mid X_i\sim p(y;\eta_i)=b(y)e^{\eta_iy-a(\eta_i)},\qquad\eta_i=X_i^{\mathsf T}\beta,\qquad\mu_i=a'(\eta_i)=\mu(X_i^{\mathsf T}\beta).$$

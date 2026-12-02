@@ -1,7 +1,7 @@
 ---
 title: "Gradient Descent"
 sources: [cs221-2, cs221-3]
-requires: [ai/machine-learning/linear-regression]
+requires: [math/calculus/multivariable/differentiation/gradient]
 aliases: [ai/machine-learning/gradient-descent]   # old ids (moved)
 relations:
   related: [math/optimization/descent-newton-interior-point/descent-methods]

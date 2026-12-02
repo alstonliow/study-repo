@@ -39,7 +39,7 @@ So $\mu$ is strictly increasing and can be inverted: the family can be indexed b
 | $\mathrm{Bernoulli}(\pi)$ | $\log\frac\pi{1-\pi}$ | $\log(1+e^\eta)$ | $\frac{e^\eta}{1+e^\eta}$ | $\mu(1-\mu)$ |
 | $\mathrm{Binomial}(m,\pi)$, $m$ fixed | $\log\frac\pi{1-\pi}$ | $m\log(1+e^\eta)$ | $m\pi$ | $\mu(1-\mu/m)$ |
 
-For the multinomial with $L$ categories the counts satisfy $\sum Y_l=m$, so $(\log\pi_1,\dots,\log\pi_L)$ is not a minimal natural parameter. Taking the last category as baseline gives the $(L-1)$-dimensional natural parameter $\eta_l=\log(\pi_l/\pi_L)$ and the *softmax* inverse $\pi_l=e^{\eta_l}/\sum_{k=1}^Le^{\eta_k}$ with $\eta_L=0$ (see the softmax remark in @sec-ai-machine-learning-generalized-linear-models).
+For the multinomial with $L$ categories the counts satisfy $\sum Y_l=m$, so $(\log\pi_1,\dots,\log\pi_L)$ is not a minimal natural parameter. Taking the last category as baseline gives the $(L-1)$-dimensional natural parameter $\eta_l=\log(\pi_l/\pi_L)$ and the *softmax* inverse $\pi_l=e^{\eta_l}/\sum_{k=1}^Le^{\eta_k}$ with $\eta_L=0$ (see the softmax remark in @sec-math-statistics-glm-generalized-linear-models).
 
 :::
 

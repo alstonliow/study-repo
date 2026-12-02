@@ -1,7 +1,7 @@
 ---
 title: "Feature Maps and Kernels"
 sources: [cs229-5]
-requires: [ai/deep-learning/neural-networks]
+requires: [ai/linear-models/locally-weighted-regression]
 status: draft
 ---
 

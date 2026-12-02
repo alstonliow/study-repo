@@ -5,7 +5,7 @@ requires: [math/optimization/applications/norm-approximation, math/optimization/
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on statistical estimation, in our own wording; proofs written out in steps. Logistic regression as a learning method is in @sec-ai-machine-learning-logistic-regression. -->
+<!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on statistical estimation, in our own wording; proofs written out in steps. Logistic regression as a learning method is in @sec-ai-linear-models-logistic-regression. -->
 
 Maximum likelihood estimation is a convex problem whenever the log-likelihood is concave in the parameters, which happens for linear measurements with log-concave noise and for logistic models. Choosing a detector that trades off error probabilities is also convex.
 

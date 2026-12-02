@@ -1,7 +1,7 @@
 ---
 title: "Reinforcement Learning and Model-Based Learning"
 sources: [cs221-9]
-requires: [ai/reinforcement-learning/value-iteration]
+requires: [ai/markov-decision-processes/value-iteration]
 status: draft
 ---
 
@@ -25,7 +25,7 @@ $$
 \hat T(s,a,s')=\frac{N(s,a,s')}{N(s,a)},\qquad \widehat{\text{Reward}}(s,a,s')=\text{average reward observed on }(s,a,s'),
 $$
 
-where $N(s,a)$ counts the times $a$ was taken in $s$ and $N(s,a,s')$ those that led to $s'$. *Planning* runs value iteration (@sec-ai-reinforcement-learning-value-iteration) on the estimated MDP, and *exploitation* follows the resulting policy.
+where $N(s,a)$ counts the times $a$ was taken in $s$ and $N(s,a,s')$ those that led to $s'$. *Planning* runs value iteration (@sec-ai-markov-decision-processes-value-iteration) on the estimated MDP, and *exploitation* follows the resulting policy.
 
 :::
 

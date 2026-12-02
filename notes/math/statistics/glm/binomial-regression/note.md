@@ -5,7 +5,7 @@ requires: [math/statistics/glm/glm-canonical-form]
 status: draft
 ---
 
-<!-- Added 2026-11-28 from Cambridge Part II Statistical Modelling (Michaelmas 2024, lecturer's notes), Section 4.7, and Example Sheet 4 (questions 1, 4, 7, 9), in our own wording; proofs written out in steps. The numbers in the odds-ratio example and the curves in the figure are our own and checked by computation. Gradient-descent training of the logistic model is in ai/machine-learning/logistic-regression. -->
+<!-- Added 2026-11-28 from Cambridge Part II Statistical Modelling (Michaelmas 2024, lecturer's notes), Section 4.7, and Example Sheet 4 (questions 1, 4, 7, 9), in our own wording; proofs written out in steps. The numbers in the odds-ratio example and the curves in the figure are our own and checked by computation. Gradient-descent training of the logistic model is in ai/linear-models/logistic-regression. -->
 
 In binomial regression $Y_i\sim\mathrm{Binomial}(n_i,\mu_i)$ independently, with $n_i$ known, and the success probability depends on covariates through $g(\mu_i)=X_i^{\mathsf T}\beta$. The proportion $Y_i/n_i$ is a dispersion-family variable with $\phi=1$ and weight $w_i=n_i$ (@exm-natural-parametrisations), and its canonical parameter is the *log odds* $\theta=\log\frac{\mu}{1-\mu}$. The canonical link is therefore the *logit* $g(\mu)=\log\{\mu/(1-\mu)\}$; its inverse is the logistic function. Any strictly increasing $g:(0,1)\to\mathbb R$ will do as a link; if $g^{-1}=F$ is a continuous distribution function, $g$ is its quantile function.
 

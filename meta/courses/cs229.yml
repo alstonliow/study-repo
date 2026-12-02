@@ -107,7 +107,7 @@ chapters:
   points:
   - id: '1.1'
     title: Least mean squares and gradient descent
-    covers: [ai/machine-learning/linear-regression, math/optimization/foundations/gradient-descent]
+    covers: [ai/linear-models/linear-regression, math/optimization/foundations/gradient-descent]
   - id: '1.2'
     title: Matrix derivatives
     covers: [math/linear-algebra/matrix-methods/matrix-derivatives, cor-log-det-differential]
@@ -119,19 +119,19 @@ chapters:
     covers: [prp-least-squares-is-mle]
   - id: '1.5'
     title: Locally weighted regression
-    covers: [ai/machine-learning/locally-weighted-regression]
+    covers: [ai/linear-models/locally-weighted-regression]
 - num: 2
   title: Classification and logistic regression
   points:
   - id: '2.1'
     title: Logistic regression
-    covers: [ai/machine-learning/logistic-regression]
+    covers: [ai/linear-models/logistic-regression]
   - id: '2.2'
     title: Perceptron
-    covers: [ai/machine-learning/perceptron]
+    covers: [ai/linear-models/perceptron]
   - id: '2.3'
     title: Softmax regression
-    covers: [ai/machine-learning/softmax-regression]
+    covers: [ai/linear-models/softmax-regression]
   - id: '2.4'
     title: Newton's method
     covers: [math/optimization/descent-newton-interior-point/newtons-method-for-minimization]
@@ -143,7 +143,7 @@ chapters:
     covers: [math/probability/distributions/exponential-family]
   - id: '3.2'
     title: Constructing GLMs
-    covers: [ai/machine-learning/generalized-linear-models]
+    covers: [math/statistics/glm/generalized-linear-models]
 - num: 4
   title: Generative learning algorithms
   points:
@@ -152,10 +152,10 @@ chapters:
     covers: [math/probability/estimation/jointly-gaussian]
   - id: '4.2'
     title: Gaussian discriminant analysis
-    covers: [ai/machine-learning/gaussian-discriminant-analysis]
+    covers: [ai/generative-classifiers/gaussian-discriminant-analysis]
   - id: '4.3'
     title: Naive Bayes
-    covers: [ai/bayesian-networks/naive-bayes]
+    covers: [ai/generative-classifiers/naive-bayes]
   - id: '4.4'
     title: Laplace smoothing
     covers: [ai/bayesian-networks/parameter-learning]
@@ -249,10 +249,10 @@ chapters:
     covers: [def-tokenization]
   - id: '17.2'
     title: Autoregressive models and fine-tuning
-    covers: [ai/deep-learning/language-models]
+    covers: [ai/language-models/language-models]
   - id: '17.3'
     title: Transformers
-    covers: [ai/deep-learning/attention-and-transformers]
+    covers: [ai/sequence-models/attention-and-transformers]
 - num: 18
   title: Reasoning in large language models
   points:
@@ -264,28 +264,28 @@ chapters:
   points:
   - id: '19.1'
     title: Markov decision processes
-    covers: [ai/reinforcement-learning/markov-decision-processes]
+    covers: [ai/markov-decision-processes/markov-decision-processes]
   - id: '19.2'
     title: Value and policy iteration
-    covers: [ai/reinforcement-learning/value-iteration, ai/reinforcement-learning/policy-iteration]
+    covers: [ai/markov-decision-processes/value-iteration, ai/markov-decision-processes/policy-iteration]
   - id: '19.3'
     title: Learning a model
     covers: [ai/reinforcement-learning/model-based-rl]
   - id: '19.4'
     title: Continuous state MDPs
-    covers: [ai/reinforcement-learning/continuous-state-mdps]
+    covers: [ai/optimal-control/continuous-state-mdps]
 - num: 20
   title: LQR, DDP and LQG
   points:
   - id: '20.1'
     title: Finite horizon MDPs and LQR
-    covers: [ai/reinforcement-learning/linear-quadratic-regulation]
+    covers: [ai/optimal-control/linear-quadratic-regulation]
   - id: '20.2'
     title: Differential dynamic programming
-    covers: [ai/reinforcement-learning/differential-dynamic-programming]
+    covers: [ai/optimal-control/differential-dynamic-programming]
   - id: '20.3'
     title: LQG
-    covers: [ai/reinforcement-learning/linear-quadratic-gaussian]
+    covers: [ai/optimal-control/linear-quadratic-gaussian]
 - num: 21
   title: Policy gradient
   points:

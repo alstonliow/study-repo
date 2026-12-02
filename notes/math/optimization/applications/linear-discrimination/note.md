@@ -5,7 +5,7 @@ requires: [math/optimization/duality/lagrange-dual-problem, math/optimization/co
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on geometric problems, in our own wording; proofs written out in steps. Linear classifiers trained by gradient methods are in @sec-ai-machine-learning-linear-classification. -->
+<!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on geometric problems, in our own wording; proofs written out in steps. Linear classifiers trained by gradient methods are in @sec-ai-linear-models-linear-classification. -->
 
 Separating two finite point sets by a hyperplane is a linear feasibility problem. Asking for the widest gap gives a QP whose dual is a distance between convex hulls; allowing violations gives the support vector classifier.
 

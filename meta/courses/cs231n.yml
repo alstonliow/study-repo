@@ -27,7 +27,7 @@ chapters:
   points:
   - id: '1.1'
     title: Nearest neighbour classifiers
-    covers: [ai/machine-learning/nearest-neighbors]
+    covers: [ai/nonparametric-methods/nearest-neighbors]
   - id: '1.2'
     title: Validation and cross validation
     covers: [def-test-error, rmk-tuning, def-cross-validation]
@@ -80,16 +80,16 @@ chapters:
   points:
   - id: '6.1'
     title: Preprocessing
-    covers: [ai/deep-learning/data-preprocessing]
+    covers: [ai/dl-training/data-preprocessing]
   - id: '6.2'
     title: Weight initialization
     covers: [rmk-zero-initialization, prp-initialization-variance, def-xavier-initialization, prp-he-initialization]
   - id: '6.3'
     title: Batch normalization
-    covers: [ai/deep-learning/batch-normalization, def-layer-normalization]
+    covers: [ai/dl-training/batch-normalization, def-layer-normalization]
   - id: '6.4'
     title: Regularization and dropout
-    covers: [ai/deep-learning/dropout]
+    covers: [ai/dl-training/dropout]
 - num: 7
   title: Learning and evaluation
   points:
@@ -98,10 +98,10 @@ chapters:
     covers: [def-relative-error, rmk-gradient-checking-1, rmk-gradient-checking-2]
   - id: '7.2'
     title: Monitoring training and hyperparameter search
-    covers: [ai/deep-learning/training-diagnostics]
+    covers: [ai/dl-training/training-diagnostics]
   - id: '7.3'
     title: Parameter updates
-    covers: [ai/deep-learning/momentum-and-adaptive-methods]
+    covers: [ai/dl-training/momentum-and-adaptive-methods]
 - num: 8
   title: A small network on toy data
   points:
@@ -113,16 +113,16 @@ chapters:
   points:
   - id: '9.1'
     title: Convolutional layers
-    covers: [ai/deep-learning/convolutional-layers]
+    covers: [ai/convolutional-networks/convolutional-layers]
   - id: '9.2'
     title: Pooling and architectures
-    covers: [ai/deep-learning/pooling-and-cnn-architectures, def-residual-connection]
+    covers: [ai/convolutional-networks/pooling-and-cnn-architectures, def-residual-connection]
 - num: 10
   title: Understanding and visualizing convolutional networks
   points:
   - id: '10.1'
     title: Visualization methods
-    covers: [ai/deep-learning/network-visualization]
+    covers: [ai/convolutional-networks/network-visualization]
   - id: '10.2'
     title: Fooling networks
     covers: [def-fgsm, thm-fgsm-optimal]
@@ -131,16 +131,16 @@ chapters:
   points:
   - id: '11.1'
     title: Feature extraction and fine-tuning
-    covers: [ai/deep-learning/transfer-learning]
+    covers: [ai/convolutional-networks/transfer-learning]
 - num: 12
   title: Recurrent networks
   points:
   - id: '12.1'
     title: Recurrent neural networks
-    covers: [ai/deep-learning/recurrent-neural-networks]
+    covers: [ai/sequence-models/recurrent-neural-networks]
   - id: '12.2'
     title: LSTM
-    covers: [ai/deep-learning/lstm]
+    covers: [ai/sequence-models/lstm]
 - num: 13
   title: Attention
   points:
@@ -172,13 +172,13 @@ chapters:
   points:
   - id: '16.1'
     title: Adversarial examples and defences
-    covers: [ai/deep-learning/adversarial-examples]
+    covers: [ai/convolutional-networks/adversarial-examples]
 - num: 17
   title: Topics from the assignments
   points:
   - id: '17.1'
     title: Vision transformers
-    covers: [ai/deep-learning/vision-transformers]
+    covers: [ai/sequence-models/vision-transformers]
   - id: '17.2'
     title: Self-supervised and contrastive learning
     covers: [ai/deep-unsupervised-learning/contrastive-learning]

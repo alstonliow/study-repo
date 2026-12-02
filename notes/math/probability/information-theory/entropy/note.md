@@ -1,6 +1,6 @@
 ---
 title: "Entropy and Mutual Information"
-sources: [eecs126-7]
+sources: [eecs126-7, cs221-3]
 requires: [math/probability/random-variables/conditional-expectation]
 status: draft
 ---
@@ -79,7 +79,73 @@ $p=(\tfrac12,\tfrac14,\tfrac18,\tfrac18)$ against the uniform $q$. Here $D(p\|q)
 
 :::
 
-<!-- Merged 2026-11-19 (owner decision): the former block thm-relative-entropy-nonnegative now lives in @thm-gibbs-inequality (Softmax and Cross Entropy), which states both forms. -->
+<!-- Provenance of def-cross-entropy and thm-gibbs-inequality: Merged 2026-11-19 (owner decision): the Gibbs block also replaces thm-gibbs-inequality from UC Berkeley EECS126 (note "Information Theory Introduction"), which stated the D(p||q) >= 0 form with the same proof. Statement and proof are the CS221 version; the D(p||q) form was added from EECS126. -->
+
+<!-- Merged 2026-11-19 (owner decision): the former block thm-relative-entropy-nonnegative lives in thm-gibbs-inequality, which states both forms. Moved here 2026-12-02 from ai/linear-models/softmax-regression (with def-cross-entropy; ids unchanged) so that the prerequisite points forwards. -->
+
+::: {#def-cross-entropy .definition name="Cross entropy"}
+
+For probability distributions $p$ (the target) and $q$ (the prediction) on $\{0,\dots,K-1\}$, the *cross entropy* is
+
+$$
+H(p,q)=-\sum_{k}p(k)\log q(k),
+$$
+
+and the *entropy* of $p$ is $H(p)=H(p,p)$. It is large when $p$ puts mass on an outcome to which $q$ gives low probability.
+
+:::
+
+::: {#thm-gibbs-inequality .theorem name="Gibbs' inequality"}
+
+For all distributions $p,q$ with $q(k)>0$ wherever $p(k)>0$,
+
+$$
+H(p,q)\ \ge\ H(p),
+$$
+
+with equality if and only if $q=p$. Equivalently, in terms of the relative entropy $D(p\,\|\,q)=H(p,q)-H(p)$ (@def-relative-entropy),
+$$
+D(p\,\|\,q)\ \ge\ 0 .
+$$
+So for a fixed target, the cross entropy is smallest when the prediction equals the target.
+
+:::
+
+::: {#fig-softmax-regression-3}
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+\draw[->] (0,0) -- (4.6,0) node[lab, right] {$k$};
+\path[bar] (0.20,0) rectangle (0.50,1.80);
+\path[hl cell] (0.50,0) rectangle (0.80,0.75);
+\path[bar] (1.20,0) rectangle (1.50,0.75);
+\path[hl cell] (1.50,0) rectangle (1.80,0.75);
+\path[bar] (2.20,0) rectangle (2.50,0.30);
+\path[hl cell] (2.50,0) rectangle (2.80,0.75);
+\path[bar] (3.20,0) rectangle (3.50,0.15);
+\path[hl cell] (3.50,0) rectangle (3.80,0.75);
+\node[tick, right] at (2.4,1.9) {dark $\mathbf p$, light $\mathbf q$};
+\end{tikzpicture}
+\end{center}
+```
+
+Gibbs' inequality: the cross entropy $-\sum_kp_k\log q_k$ of $\mathbf p$ relative to any $\mathbf q$ (here uniform) is at least the entropy of $\mathbf p$, with equality only when $\mathbf q=\mathbf p$
+
+:::
+
+::: {.proof}
+
+1. Let $S=\{k:p(k)>0\}$. Then $H(p,q)-H(p)=-\sum_{k\in S}p(k)\log\dfrac{q(k)}{p(k)}$.
+
+2. Use $\log t\le t-1$ for $t>0$, with equality only at $t=1$. With $t=q(k)/p(k)$,
+$$
+-\sum_{k\in S}p(k)\log\frac{q(k)}{p(k)}\ \ge\ -\sum_{k\in S}p(k)\Bigl(\frac{q(k)}{p(k)}-1\Bigr)=\sum_{k\in S}p(k)-\sum_{k\in S}q(k)=1-\sum_{k\in S}q(k)\ \ge\ 0 .
+$$
+
+3. Equality throughout needs $q(k)=p(k)$ for every $k\in S$ (step 2's inequality) and then $q$ has total mass $1$ on $S$, so $q=0$ off $S$, that is, $q=p$. Conversely $q=p$ gives equality.
+
+:::
 
 Relative entropy is never negative: $D(p\,\|\,q)\ge0$, with equality if and only if $p=q$. This is Gibbs' inequality (@thm-gibbs-inequality), since $D(p\,\|\,q)=H(p,q)-H(p)$ with $H(p,q)$ the cross entropy; the base of the logarithm does not matter.
 

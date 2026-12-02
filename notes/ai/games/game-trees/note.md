@@ -1,7 +1,7 @@
 ---
 title: "Game Trees, Expectimax and Minimax"
 sources: [cs221-13, cs188-6, cs188-7]
-requires: [ai/reinforcement-learning/policy-evaluation]
+requires: [ai/search/search-problems]
 status: draft
 ---
 
@@ -41,7 +41,7 @@ The maximizing and minimizing actions define the *minimax policies* $\pi_{\max}$
 
 :::
 
-Game evaluation is the analogue of policy evaluation and expectimax of value iteration in MDPs (@sec-ai-reinforcement-learning-value-iteration); minimax has no MDP analogue. The game tree is finite and acyclic, so each recurrence is computed by one depth-first traversal, but the tree can be exponentially large in its depth.
+Game evaluation is the analogue of policy evaluation and expectimax of value iteration in MDPs (@sec-ai-markov-decision-processes-value-iteration); minimax has no MDP analogue. The game tree is finite and acyclic, so each recurrence is computed by one depth-first traversal, but the tree can be exponentially large in its depth.
 
 ```{=latex}
 \begin{algorithm}

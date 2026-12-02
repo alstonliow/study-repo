@@ -1,7 +1,7 @@
 ---
 title: "Window Classification and the Max-Margin Objective"
 sources: [cs224n-2, cs224n-3]
-requires: [ai/deep-learning/neural-networks, ai/natural-language-processing/word2vec, ai/machine-learning/multiclass-svm-loss]
+requires: [ai/deep-learning/neural-networks, ai/natural-language-processing/word2vec, ai/linear-models/multiclass-svm-loss]
 status: draft
 ---
 

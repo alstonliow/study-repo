@@ -136,19 +136,19 @@ chapters:
   points:
   - id: '8.1'
     title: Markov decision processes
-    covers: [ai/reinforcement-learning/markov-decision-processes]
+    covers: [ai/markov-decision-processes/markov-decision-processes]
   - id: '8.2'
     title: Value iteration
-    covers: [ai/reinforcement-learning/value-iteration]
+    covers: [ai/markov-decision-processes/value-iteration]
 - num: 9
   title: Policy methods
   points:
   - id: '9.1'
     title: Policy evaluation
-    covers: [ai/reinforcement-learning/policy-evaluation]
+    covers: [ai/markov-decision-processes/policy-evaluation]
   - id: '9.2'
     title: Policy extraction and policy iteration
-    covers: [ai/reinforcement-learning/policy-iteration]
+    covers: [ai/markov-decision-processes/policy-iteration]
 - num: 10
   title: Reinforcement learning
   points:
@@ -242,7 +242,7 @@ chapters:
   points:
   - id: '20.1'
     title: Naive Bayes
-    covers: [ai/bayesian-networks/naive-bayes]
+    covers: [ai/generative-classifiers/naive-bayes]
   - id: '20.2'
     title: Parameter estimation and smoothing
     covers: [def-count-normalize, thm-count-normalize-mle, def-laplace-smoothing]
@@ -254,10 +254,10 @@ chapters:
   points:
   - id: '21.1'
     title: Perceptron
-    covers: [ai/machine-learning/perceptron]
+    covers: [ai/linear-models/perceptron]
   - id: '21.2'
     title: Logistic regression
-    covers: [ai/machine-learning/logistic-regression, ai/machine-learning/softmax-regression]
+    covers: [ai/linear-models/logistic-regression, ai/linear-models/softmax-regression]
 - num: 22
   title: Optimization and neural networks
   points:
@@ -275,7 +275,7 @@ chapters:
   points:
   - id: '23.1'
     title: Decision trees
-    covers: [ai/machine-learning/decision-trees]
+    covers: [ai/nonparametric-methods/decision-trees]
 - num: 24
   title: Large language models
   points:
@@ -284,7 +284,7 @@ chapters:
     covers: [def-tokenization, def-word-embedding]
   - id: '24.2'
     title: Attention and transformers
-    covers: [ai/deep-learning/attention-and-transformers]
+    covers: [ai/sequence-models/attention-and-transformers]
   - id: '24.3'
     title: Language models and their training
-    covers: [ai/deep-learning/language-models]
+    covers: [ai/language-models/language-models]

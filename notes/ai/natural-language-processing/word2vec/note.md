@@ -1,7 +1,7 @@
 ---
 title: "Word2vec: the Skip-gram Model"
 sources: [cs224na-2]
-requires: [ai/machine-learning/softmax-regression, ai/natural-language-processing/co-occurrence-vectors]
+requires: [ai/linear-models/softmax-regression, ai/natural-language-processing/co-occurrence-vectors]
 status: draft
 ---
 

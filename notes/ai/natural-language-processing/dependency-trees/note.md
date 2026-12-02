@@ -1,7 +1,7 @@
 ---
 title: "Dependency Trees"
 sources: [cs224na-2]
-requires: [ai/machine-learning/text-representation]
+requires: [ai/linear-models/text-representation]
 status: draft
 ---
 

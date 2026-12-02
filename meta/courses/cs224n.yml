@@ -68,13 +68,13 @@ chapters:
     covers: [ai/deep-learning/gradient-checking]
   - id: '3.4'
     title: Dropout
-    covers: [ai/deep-learning/dropout]
+    covers: [ai/dl-training/dropout]
   - id: '3.5'
     title: Data preprocessing
-    covers: [ai/deep-learning/data-preprocessing]
+    covers: [ai/dl-training/data-preprocessing]
   - id: '3.6'
     title: Momentum and adaptive methods
-    covers: [ai/deep-learning/momentum-and-adaptive-methods]
+    covers: [ai/dl-training/momentum-and-adaptive-methods]
 - num: 4
   title: Gradients of network layers
   points:
@@ -86,28 +86,28 @@ chapters:
   points:
   - id: '5.1'
     title: n-gram language models
-    covers: [ai/natural-language-processing/n-gram-language-models]
+    covers: [ai/language-models/n-gram-language-models]
   - id: '5.2'
     title: Perplexity
-    covers: [ai/natural-language-processing/perplexity]
+    covers: [ai/language-models/perplexity]
   - id: '5.3'
     title: Window-based neural language model
-    covers: [ai/natural-language-processing/window-neural-language-model]
+    covers: [ai/language-models/window-neural-language-model]
   - id: '5.4'
     title: Recurrent neural networks
-    covers: [ai/deep-learning/recurrent-neural-networks]
+    covers: [ai/sequence-models/recurrent-neural-networks]
 - num: 6
   title: Self-attention and Transformers
   points:
   - id: '6.1'
     title: Recurrence versus attention
-    covers: [ai/natural-language-processing/recurrence-vs-attention]
+    covers: [ai/sequence-models/recurrence-vs-attention]
   - id: '6.2'
     title: Self-attention
-    covers: [ai/deep-learning/attention-and-transformers]
+    covers: [ai/sequence-models/attention-and-transformers]
   - id: '6.3'
     title: Position representations
-    covers: [ai/natural-language-processing/position-representations]
+    covers: [ai/sequence-models/position-representations]
 - num: 7
   title: Review of differential calculus
   points:
@@ -128,4 +128,4 @@ chapters:
   points:
   - id: '9.1'
     title: Benchmarks, LLM judges and red-teaming
-    covers: [ai/natural-language-processing/llm-evaluation]
+    covers: [ai/language-models/llm-evaluation]

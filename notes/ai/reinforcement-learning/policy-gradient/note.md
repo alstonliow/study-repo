@@ -1,7 +1,7 @@
 ---
 title: "Policy Gradient"
 sources: [cs221-11]
-requires: [ai/reinforcement-learning/model-free-rl, ai/machine-learning/softmax-regression]
+requires: [ai/reinforcement-learning/model-free-rl, ai/linear-models/softmax-regression]
 status: draft
 ---
 

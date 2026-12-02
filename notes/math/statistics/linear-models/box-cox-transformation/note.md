@@ -8,7 +8,7 @@ status: draft
 
 <!-- Added 2026-11-28 from Cambridge Part II Statistical Modelling (Michaelmas 2024, lecturer's notes), Sections 4.1.1 (Box-Cox transformation) and 4.8.2 (variance stabilising transform), in our own wording. The numerical check for the Poisson case is our own. -->
 
-When the response is positive and skewed, one cheap remedy is to model a transformation of it with the ordinary normal linear model. Generalised linear models (@sec-ai-machine-learning-generalized-linear-models) are the more flexible alternative, because they model the mean of $Y$ on its own scale.
+When the response is positive and skewed, one cheap remedy is to model a transformation of it with the ordinary normal linear model. Generalised linear models (@sec-math-statistics-glm-generalized-linear-models) are the more flexible alternative, because they model the mean of $Y$ on its own scale.
 
 ::: {#def-box-cox .definition name="Box–Cox transformation"}
 

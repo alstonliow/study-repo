@@ -1,7 +1,7 @@
 ---
 title: "Generative Models and Autoregressive Image Models"
 sources: [cs231n-15]
-requires: [ai/deep-unsupervised-learning/variational-autoencoders, ai/deep-learning/convolutional-layers, ai/deep-learning/recurrent-neural-networks]
+requires: [ai/deep-unsupervised-learning/variational-autoencoders, ai/convolutional-networks/convolutional-layers, ai/sequence-models/recurrent-neural-networks]
 aliases: [ai/unsupervised-learning/autoregressive-image-models]   # old ids (moved)
 status: draft
 ---

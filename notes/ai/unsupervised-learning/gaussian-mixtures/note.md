@@ -1,7 +1,7 @@
 ---
 title: "Mixtures of Gaussians"
 sources: [cs229-11]
-requires: [ai/unsupervised-learning/k-means, ai/machine-learning/gaussian-discriminant-analysis]
+requires: [ai/unsupervised-learning/k-means, ai/generative-classifiers/gaussian-discriminant-analysis]
 status: draft
 ---
 

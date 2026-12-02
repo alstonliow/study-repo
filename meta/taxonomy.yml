@@ -1094,6 +1094,7 @@ parts:
         title: Generalized Linear Models
         desc: Canonical-link GLMs and their normal equations, overdispersion, analysis of deviance, GLM diagnostics, binomial and Poisson regression, the Poisson trick, log-linear models for contingency tables
         notes:   # topic order on the website
+          - generalized-linear-models
           - exponential-family-inference
           - glm-canonical-form
           - deviance
@@ -1606,13 +1607,57 @@ parts:
         title: Concurrency
         desc: Concurrent servers, threads, semaphores, producer-consumer and readers-writers, thread safety and deadlock, thread-level parallelism
         notes: [concurrent-servers, threads, semaphores-and-mutual-exclusion, producer-consumer-and-readers-writers, thread-safety-and-deadlock, thread-level-parallelism]   # topic order on the website
+  - title: Search, Games and Constraints
+    field: Artificial Intelligence
+    branches:
+      - id: ai/search
+        title: Search
+        desc: Search problems, beam search, uniform cost search and A*
+        notes: [search-problems, tree-and-graph-search, approximate-search, uniform-cost-search, a-star-search]   # topic order on the website
+      - id: ai/games
+        title: Games
+        desc: Game trees, minimax, alpha-beta pruning, simultaneous games
+        notes: [game-trees, alpha-beta-pruning, game-evaluation-functions, simultaneous-games, nash-equilibria]   # topic order on the website
+      - id: ai/constraint-satisfaction
+        title: Constraint Satisfaction
+        desc: Constraint satisfaction problems, backtracking, arc consistency, tree-structured CSPs, local search
+        notes: [constraint-satisfaction-problems, backtracking-search, arc-consistency, tree-structured-csps, local-search]   # topic order on the website
+  - title: Probabilistic Reasoning
+    field: Artificial Intelligence
+    branches:
+      - id: ai/bayesian-networks
+        title: Bayesian Networks
+        desc: Bayesian networks, sampling-based inference, parameter learning
+        notes: [bayesian-networks, variable-elimination, rejection-sampling, likelihood-weighting, gibbs-sampling, conditional-independence, parameter-learning]   # topic order on the website
+      - id: ai/temporal-models
+        title: Temporal Models
+        desc: Hidden Markov models, filtering, Viterbi algorithm, particle filtering
+        notes: [hidden-markov-models, particle-filtering, viterbi-algorithm]   # topic order on the website
+      - id: ai/decision-theory
+        title: Decision Theory
+        desc: Utilities and rational preferences, decision networks, value of information
+        notes: [utilities, decision-networks, value-of-information]   # topic order on the website
   - title: Machine Learning
     field: Artificial Intelligence
     branches:
       - id: ai/machine-learning
-        title: Machine Learning
-        desc: Learning problems, linear regression and classification, gradient descent, generalized linear models, generative classifiers, bias and variance, regularization, nearest neighbours, multiclass SVM loss
-        notes: [supervised-learning, generalization, linear-regression, locally-weighted-regression, linear-classification, perceptron, logistic-regression, softmax-regression, generalized-linear-models, gaussian-discriminant-analysis, text-representation, decision-trees, bias-variance-tradeoff, regularization-and-model-selection, nearest-neighbors, multiclass-svm-loss]   # topic order on the website
+        title: Foundations of Machine Learning
+        desc: The supervised learning problem, generalization, bias and variance, regularization and model selection
+        # TODO (2026-12-02, not yet written): evaluation metrics (confusion matrix, precision and recall, ROC and AUC)
+        notes: [supervised-learning, generalization, bias-variance-tradeoff, regularization-and-model-selection]   # topic order on the website
+      - id: ai/linear-models
+        title: Linear Models
+        desc: Linear regression, linear classification, the perceptron, logistic and softmax regression, multiclass SVM loss, text features
+        notes: [linear-regression, locally-weighted-regression, linear-classification, text-representation, perceptron, logistic-regression, softmax-regression, multiclass-svm-loss]   # topic order on the website
+      - id: ai/generative-classifiers
+        title: Generative Classifiers
+        desc: Gaussian discriminant analysis and naive Bayes
+        notes: [gaussian-discriminant-analysis, naive-bayes]   # topic order on the website
+      - id: ai/nonparametric-methods
+        title: Nonparametric Methods
+        desc: Nearest neighbours and decision trees
+        # TODO (2026-12-02, not yet written): ensembles (bagging, random forests, boosting)
+        notes: [nearest-neighbors, decision-trees]   # topic order on the website
       - id: ai/kernel-methods
         title: Kernel Methods and Support Vector Machines
         desc: Feature maps, kernels, the kernel trick, optimal margin classifiers, soft margins, SMO
@@ -1624,56 +1669,57 @@ parts:
       - id: ai/unsupervised-learning
         title: Unsupervised Learning
         desc: k-means, mixtures of Gaussians, the EM algorithm, principal component analysis, independent components analysis
-        notes: [k-means, gaussian-mixtures, em-algorithm, principal-component-analysis, independent-component-analysis]   # topic order on the website
+        # TODO (2026-12-02, not yet written): hierarchical clustering
+        notes: [k-means, gaussian-mixtures, expectation-maximization, em-algorithm, principal-component-analysis, independent-component-analysis]   # topic order on the website
   - title: Deep Learning
     field: Artificial Intelligence
     branches:
       - id: ai/deep-learning
-        title: Deep Learning
-        desc: Tensors, backpropagation, neural networks, training and regularization, convolutional and recurrent networks, transformers
-        notes: [tensors, einsum, backpropagation, gradient-checking, neural-networks, data-preprocessing, training-deep-networks, batch-normalization, dropout, momentum-and-adaptive-methods, training-diagnostics, convolutional-layers, pooling-and-cnn-architectures, network-visualization, adversarial-examples, transfer-learning, recurrent-neural-networks, lstm, attention-and-transformers, vision-transformers, language-models]   # topic order on the website
+        title: Foundations of Deep Learning
+        desc: Tensors, einsum, backpropagation, gradient checking, neural networks
+        notes: [tensors, einsum, backpropagation, gradient-checking, neural-networks]   # topic order on the website
+      - id: ai/dl-training
+        title: Training Deep Networks
+        desc: Data preprocessing, initialization and optimization, batch normalization, dropout, adaptive methods, diagnostics
+        notes: [data-preprocessing, training-deep-networks, batch-normalization, dropout, momentum-and-adaptive-methods, training-diagnostics]   # topic order on the website
+      - id: ai/convolutional-networks
+        title: Convolutional Networks
+        desc: Convolutional layers, pooling and architectures, visualization, adversarial examples, transfer learning
+        notes: [convolutional-layers, pooling-and-cnn-architectures, network-visualization, adversarial-examples, transfer-learning]   # topic order on the website
+      - id: ai/sequence-models
+        title: Sequence Models and Transformers
+        desc: Recurrent networks, LSTMs, attention and transformers, position representations, vision transformers
+        # TODO (2026-12-02, not yet written): sequence-to-sequence models and machine translation
+        notes: [recurrent-neural-networks, lstm, attention-and-transformers, recurrence-vs-attention, position-representations, vision-transformers]   # topic order on the website
       - id: ai/deep-unsupervised-learning
         title: Deep Unsupervised Learning
         desc: Variational autoencoders, autoregressive image models, GANs, diffusion models, contrastive learning
         notes: [variational-autoencoders, autoregressive-image-models, generative-adversarial-networks, diffusion-models, contrastive-learning]   # topic order on the website
+  - title: Natural Language Processing and Language Models
+    field: Artificial Intelligence
+    branches:
       - id: ai/natural-language-processing
         title: Natural Language Processing
-        desc: Word vectors, window classification, n-gram and neural language models, dependency parsing, position representations, evaluating language models
-        notes: [co-occurrence-vectors, word2vec, glove, evaluating-word-vectors, window-classification, n-gram-language-models, perplexity, window-neural-language-model, recurrence-vs-attention, position-representations, dependency-trees, transition-based-parsing, llm-evaluation]   # topic order on the website
-  - title: Search and Constraint Satisfaction
+        desc: Word vectors, window classification, dependency parsing
+        notes: [co-occurrence-vectors, word2vec, glove, evaluating-word-vectors, window-classification, dependency-trees, transition-based-parsing]   # topic order on the website
+      - id: ai/language-models
+        title: Language Models
+        desc: N-gram and neural language models, perplexity, transformer language models, evaluating language models
+        # TODO (2026-12-02, not yet written): foundation models (CS229 main notes, chapter 15, left out 2026-11-21), subword tokenization (CS188 Fa25 lecture 24; basic tokenization is in text-representation)
+        notes: [n-gram-language-models, perplexity, window-neural-language-model, language-models, llm-evaluation]   # topic order on the website
+  - title: Reinforcement Learning and Control
     field: Artificial Intelligence
     branches:
-      - id: ai/search
-        title: Search
-        desc: Search problems, beam search, uniform cost search and A*
-        notes: [search-problems, tree-and-graph-search, approximate-search, uniform-cost-search, a-star-search]   # topic order on the website
-      - id: ai/constraint-satisfaction
-        title: Constraint Satisfaction
-        desc: Constraint satisfaction problems, backtracking, arc consistency, tree-structured CSPs, local search
-        notes: [constraint-satisfaction-problems, backtracking-search, arc-consistency, tree-structured-csps, local-search]   # topic order on the website
-  - title: Reinforcement Learning and Games
-    field: Artificial Intelligence
-    branches:
+      - id: ai/markov-decision-processes
+        title: Markov Decision Processes and Planning
+        desc: Markov decision processes, policy evaluation, value iteration, policy iteration
+        notes: [markov-decision-processes, policy-evaluation, value-iteration, policy-iteration]   # topic order on the website
       - id: ai/reinforcement-learning
         title: Reinforcement Learning
-        desc: Markov decision processes, value iteration, Q-learning, policy gradient, continuous states, LQR and optimal control
-        notes: [markov-decision-processes, policy-evaluation, value-iteration, policy-iteration, model-based-rl, model-free-rl, exploration, function-approximation, policy-gradient, improving-policy-gradient, td-learning, continuous-state-mdps, linear-quadratic-regulation, differential-dynamic-programming, linear-quadratic-gaussian]   # topic order on the website
-      - id: ai/games
-        title: Games
-        desc: Game trees, minimax, alpha-beta pruning, simultaneous games
-        notes: [game-trees, alpha-beta-pruning, game-evaluation-functions, simultaneous-games, nash-equilibria]   # topic order on the website
-  - title: Probabilistic Reasoning
-    field: Artificial Intelligence
-    branches:
-      - id: ai/bayesian-networks
-        title: Bayesian Networks
-        desc: Bayesian networks, sampling-based inference, parameter learning
-        notes: [bayesian-networks, variable-elimination, rejection-sampling, likelihood-weighting, gibbs-sampling, conditional-independence, parameter-learning, naive-bayes, expectation-maximization]   # topic order on the website
-      - id: ai/temporal-models
-        title: Temporal Models
-        desc: Hidden Markov models, filtering, Viterbi algorithm, particle filtering
-        notes: [hidden-markov-models, particle-filtering, viterbi-algorithm]   # topic order on the website
-      - id: ai/decision-theory
-        title: Decision Theory
-        desc: Utilities and rational preferences, decision networks, value of information
-        notes: [utilities, decision-networks, value-of-information]   # topic order on the website
+        desc: Model-based and model-free learning, exploration, function approximation, TD learning, policy gradient
+        # TODO (2026-12-02, not yet written): bandits, deep Q-networks and deep RL (no source in raw/)
+        notes: [model-based-rl, model-free-rl, exploration, function-approximation, policy-gradient, improving-policy-gradient, td-learning]   # topic order on the website
+      - id: ai/optimal-control
+        title: Optimal Control
+        desc: Continuous-state MDPs, LQR, differential dynamic programming, LQG
+        notes: [continuous-state-mdps, linear-quadratic-regulation, differential-dynamic-programming, linear-quadratic-gaussian]   # topic order on the website

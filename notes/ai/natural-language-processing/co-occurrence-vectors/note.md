@@ -1,7 +1,7 @@
 ---
 title: "Co-occurrence Vectors"
 sources: [cs224na-1]
-requires: [ai/machine-learning/text-representation, math/linear-algebra/matrix-methods/low-rank-approximation]
+requires: [ai/linear-models/text-representation, math/linear-algebra/matrix-methods/low-rank-approximation]
 status: draft
 ---
 
