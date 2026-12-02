@@ -1,0 +1,33 @@
+# Speech and Language Processing, 3rd edition draft (19 August 2026), by Jurafsky and Martin
+# (SLP3), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
+# Kept locally in raw/textbooks/SLP3. Locators are <chapter>.<section>.
+# Selective (owner decision, 2026-12-02): only the sections used by the notes are listed.
+# No exercises are taken (owner decision, 2026-12-02).
+# Titles are our own short titles. Node ids are stable: never renamed when a title or a locator changes.
+id: res-slp3
+kind: textbook
+title: Speech and Language Processing, 3rd edition draft (SLP3)
+status: draft
+authors: [Daniel Jurafsky, James H. Martin]
+year: 2026
+editions:
+- id: 3e-2026-08-19
+  current: true
+legacy_keys:
+  prefix: slp3-
+  edition: 3e-2026-08-19
+  pattern: ^slp3-(?P<section>\d+(?:\.\d+)*)$
+  label: SLP3 {section}
+nodes:
+- id: res-slp3-logistic-regression
+  kind: chapter
+  title: Logistic regression
+  at:
+    3e-2026-08-19: '4'
+  nodes:
+  - id: res-slp3-precision-recall-f-measure
+    kind: section
+    title: Evaluation with precision, recall and the F-measure
+    at:
+      3e-2026-08-19: '4.9'
+    covers: [ai/machine-learning/evaluation-metrics]

@@ -1,0 +1,110 @@
+# The Elements of Statistical Learning, 2nd edition (2009, 12th printing), by Hastie,
+# Tibshirani and Friedman (ESL), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
+# Kept locally in raw/textbooks/ESL. Locators are <chapter>.<section>.
+# Selective (owner decision, 2026-12-02): only the chapters and sections used by the notes are listed.
+# No exercises are taken (owner decision, 2026-12-02); no solution manual is read.
+# Titles are our own short titles. Node ids are stable: never renamed when a title or a locator changes.
+id: res-esl
+kind: textbook
+title: The Elements of Statistical Learning (ESL)
+status: draft
+authors: [Trevor Hastie, Robert Tibshirani, Jerome Friedman]
+year: 2009
+editions:
+- id: 2e
+  current: true
+legacy_keys:
+  prefix: esl2e-
+  edition: 2e
+  pattern: ^esl2e-(?P<section>\d+(?:\.\d+)*)$
+  label: ESL {section}
+nodes:
+- id: res-esl-model-averaging
+  kind: chapter
+  title: Model inference and averaging
+  at:
+    2e: '8'
+  nodes:
+  - id: res-esl-bagging
+    kind: section
+    title: Bagging
+    at:
+      2e: '8.7'
+    covers: [ai/nonparametric-methods/bagging]
+- id: res-esl-additive-models-and-trees
+  kind: chapter
+  title: Additive models, trees and related methods
+  at:
+    2e: '9'
+  nodes:
+  - id: res-esl-roc-curves
+    kind: section
+    title: Losses and the ROC curve in the spam example
+    at:
+      2e: '9.2.5'
+    covers: [ai/machine-learning/evaluation-metrics]
+- id: res-esl-boosting
+  kind: chapter
+  title: Boosting and additive trees
+  at:
+    2e: '10'
+  nodes:
+  - id: res-esl-boosting-methods
+    kind: section
+    title: Boosting methods (AdaBoost)
+    at:
+      2e: '10.1'
+    covers: [ai/nonparametric-methods/adaboost]
+  - id: res-esl-exponential-loss-adaboost
+    kind: section
+    title: Exponential loss and AdaBoost
+    at:
+      2e: '10.4'
+    covers: [ai/nonparametric-methods/adaboost]
+  - id: res-esl-boosting-trees
+    kind: section
+    title: Boosting trees
+    at:
+      2e: '10.9'
+  - id: res-esl-gradient-boosting
+    kind: section
+    title: Numerical optimisation via gradient boosting
+    at:
+      2e: '10.10'
+    covers: [ai/nonparametric-methods/gradient-boosting]
+  - id: res-esl-boosting-regularization
+    kind: section
+    title: Regularisation of boosting (shrinkage, subsampling)
+    at:
+      2e: '10.12'
+    covers: [ai/nonparametric-methods/gradient-boosting]
+- id: res-esl-unsupervised-learning
+  kind: chapter
+  title: Unsupervised learning
+  at:
+    2e: '14'
+  nodes:
+  - id: res-esl-hierarchical-clustering
+    kind: section
+    title: Hierarchical clustering
+    at:
+      2e: '14.3.12'
+    covers: [ai/unsupervised-learning/hierarchical-clustering]
+- id: res-esl-random-forests
+  kind: chapter
+  title: Random forests
+  at:
+    2e: '15'
+  nodes:
+  - id: res-esl-random-forest-definition
+    kind: section
+    title: Definition of random forests
+    at:
+      2e: '15.2'
+    covers: [ai/nonparametric-methods/random-forests]
+  - id: res-esl-random-forest-details
+    kind: section
+    title: Details of random forests (out-of-bag samples)
+    at:
+      2e: '15.3'
+    covers: [ai/nonparametric-methods/random-forests]

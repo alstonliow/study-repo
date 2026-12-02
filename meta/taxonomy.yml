@@ -1647,9 +1647,8 @@ parts:
     branches:
       - id: ai/machine-learning
         title: Foundations of Machine Learning
-        desc: The supervised learning problem, generalization, bias and variance, regularization and model selection
-        # TODO (2026-12-02, not yet written): evaluation metrics (confusion matrix, precision and recall, ROC and AUC)
-        notes: [supervised-learning, generalization, bias-variance-tradeoff, regularization-and-model-selection]   # topic order on the website
+        desc: The supervised learning problem, generalization, bias and variance, regularization and model selection, evaluation metrics
+        notes: [supervised-learning, generalization, bias-variance-tradeoff, regularization-and-model-selection, evaluation-metrics]   # topic order on the website
       - id: ai/linear-models
         title: Linear Models
         desc: Linear regression, linear classification, the perceptron, logistic and softmax regression, multiclass SVM loss, text features
@@ -1660,9 +1659,8 @@ parts:
         notes: [gaussian-discriminant-analysis, naive-bayes]   # topic order on the website
       - id: ai/nonparametric-methods
         title: Nonparametric Methods
-        desc: Nearest neighbours and decision trees
-        # TODO (2026-12-02, not yet written): ensembles (bagging, random forests, boosting)
-        notes: [nearest-neighbors, decision-trees]   # topic order on the website
+        desc: Nearest neighbours, decision trees and tree ensembles (bagging, random forests, boosting)
+        notes: [nearest-neighbors, decision-trees, bagging, random-forests, adaboost, gradient-boosting]   # topic order on the website
       - id: ai/kernel-methods
         title: Kernel Methods and Support Vector Machines
         desc: Feature maps, kernels, the kernel trick, optimal margin classifiers, soft margins, SMO
@@ -1673,9 +1671,8 @@ parts:
         notes: [empirical-risk-minimization, vc-dimension]   # topic order on the website
       - id: ai/unsupervised-learning
         title: Unsupervised Learning
-        desc: k-means, mixtures of Gaussians, the EM algorithm, principal component analysis, independent components analysis
-        # TODO (2026-12-02, not yet written): hierarchical clustering
-        notes: [k-means, gaussian-mixtures, expectation-maximization, em-algorithm, principal-component-analysis, independent-component-analysis]   # topic order on the website
+        desc: k-means, hierarchical clustering, mixtures of Gaussians, the EM algorithm, principal component analysis, independent components analysis
+        notes: [k-means, hierarchical-clustering, gaussian-mixtures, expectation-maximization, em-algorithm, principal-component-analysis, independent-component-analysis]   # topic order on the website
   - title: Deep Learning
     field: Artificial Intelligence
     branches:
