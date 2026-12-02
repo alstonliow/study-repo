@@ -1113,9 +1113,6 @@ parts:
         title: Optimization Foundations
         desc: Gradient descent, the descent lemma and stochastic gradient descent
         # TODO (2026-12-02, not yet written): optimality conditions for unconstrained problems, first and second order (no source in raw/)
-        # TODO (2026-12-02, not yet written): convergence of stochastic (sub)gradient methods (EE364B stoch_subgrad_notes)
-        # TODO (2026-12-02, not yet written): subgradients and the subgradient method, projected subgradient and mirror descent (EE364B subgradients_notes, subgrad_method_notes, constr_subgrad_slides, mirror_descent_slides)
-        # TODO (2026-12-02, not yet written): proximal gradient methods (ISTA, FISTA) and coordinate descent (no source in raw/)
         notes: [gradient-descent]   # topic order on the website
       - id: math/optimization/convex-sets
         title: Convex Sets
@@ -1170,11 +1167,22 @@ parts:
         title: Descent, Newton and Interior-Point Methods
         desc: Line searches and linear convergence, momentum, structured linear equations, Newton's method, self-concordance, equality constraints, barrier and primal-dual interior-point methods
         notes: [descent-methods, quadratic-rate-and-momentum, structured-linear-equations, newtons-method-for-minimization, self-concordance, equality-constrained-minimization, barrier-method, phase-one-and-complexity, primal-dual-interior-point]   # topic order on the website
+      - id: math/optimization/first-order-methods
+        title: First-Order and Nonsmooth Methods
+        desc: Subgradients, the subgradient method and its projected and stochastic versions, mirror descent, proximal operators, proximal gradient methods (ISTA, FISTA), coordinate descent
+        notes:   # topic order on the website
+          - subgradients
+          - subgradient-method
+          - projected-subgradient-method
+          - mirror-descent
+          - stochastic-subgradient-method
+          - proximal-operators
+          - proximal-gradient-method
+          - coordinate-descent
       - id: math/optimization/further-methods
-        title: Quasi-Newton, Trust-Region and Derivative-Free Methods
-        desc: Quasi-Newton and BFGS, trust regions and CCSA, adjoint gradients, derivative-free methods
-        # TODO (2026-12-02, not yet written): ADMM and dual decomposition (EE364B admm_slides, decomposition_notes)
-        notes: [quasi-newton-methods, trust-region-methods, adjoint-methods, derivative-free-optimization]   # topic order on the website
+        title: Quasi-Newton, Trust-Region, Derivative-Free and Splitting Methods
+        desc: Quasi-Newton and BFGS, trust regions and CCSA, adjoint gradients, derivative-free methods, dual decomposition and ADMM
+        notes: [quasi-newton-methods, trust-region-methods, adjoint-methods, derivative-free-optimization, dual-decomposition, admm]   # topic order on the website
   - title: Combinatorial Optimization
     field: Mathematics
     group: Optimization

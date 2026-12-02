@@ -1,0 +1,74 @@
+# Boyd, Parikh, Chu, Peleato and Eckstein, "Distributed Optimization and Statistical Learning via the Alternating
+# Direction Method of Multipliers" (Foundations and Trends in Machine Learning 3(1), 2011), as a resource
+# (meta/SPEC.md §17.12). DRAFT for owner review. Kept locally in raw/textbooks/BOYD_ADMM. Locators are <chapter>.<section>.
+# Selective (owner decision, 2026-12-03): only the sections used by the ADMM and decomposition notes are listed.
+# No exercises are taken. Titles are our own short titles. Node ids are stable.
+id: res-boyd-admm
+kind: textbook
+title: Distributed Optimization and Statistical Learning via ADMM (Boyd et al.)
+status: draft
+authors: [Stephen Boyd, Neal Parikh, Eric Chu, Borja Peleato, Jonathan Eckstein]
+year: 2011
+editions:
+- id: 2011
+  current: true
+legacy_keys:
+  prefix: boydadmm-
+  edition: '2011'
+  pattern: ^boydadmm-(?P<section>\d+(?:\.\d+)*)$
+  label: Boyd et al. ADMM {section}
+nodes:
+- id: res-boyd-admm-precursors
+  kind: chapter
+  title: Precursors of ADMM
+  at:
+    '2011': '2'
+  nodes:
+  - id: res-boyd-admm-dual-decomposition
+    kind: section
+    title: Dual ascent and dual decomposition
+    at:
+      '2011': '2.1'
+    covers: [math/optimization/further-methods/dual-decomposition]
+  - id: res-boyd-admm-method-of-multipliers
+    kind: section
+    title: Augmented Lagrangians and the method of multipliers
+    at:
+      '2011': '2.3'
+    covers: [math/optimization/further-methods/admm]
+- id: res-boyd-admm-algorithm-chapter
+  kind: chapter
+  title: Alternating direction method of multipliers
+  at:
+    '2011': '3'
+  nodes:
+  - id: res-boyd-admm-algorithm
+    kind: section
+    title: Algorithm and scaled form
+    at:
+      '2011': '3.1'
+    covers: [math/optimization/further-methods/admm]
+  - id: res-boyd-admm-convergence
+    kind: section
+    title: Convergence
+    at:
+      '2011': '3.2'
+    covers: [math/optimization/further-methods/admm]
+  - id: res-boyd-admm-stopping
+    kind: section
+    title: Optimality conditions and stopping criterion
+    at:
+      '2011': '3.3'
+    covers: [math/optimization/further-methods/admm]
+- id: res-boyd-admm-l1-problems
+  kind: chapter
+  title: Regularized loss minimization
+  at:
+    '2011': '6'
+  nodes:
+  - id: res-boyd-admm-lasso
+    kind: section
+    title: Lasso
+    at:
+      '2011': '6.4'
+    covers: [math/optimization/further-methods/admm]

@@ -1,0 +1,32 @@
+# Wright, "Coordinate Descent Algorithms" (Mathematical Programming 151(1), 2015; arXiv 1502.04759), as a resource
+# (meta/SPEC.md §17.12). DRAFT for owner review. Kept locally in raw/papers. Locators are section numbers of the arXiv version.
+# Titles are our own short titles. Node ids are stable.
+id: res-wright-2015-coordinate-descent
+kind: paper
+title: Coordinate Descent Algorithms (Wright, 2015)
+status: draft
+authors: [Stephen J. Wright]
+year: 2015
+url: https://arxiv.org/abs/1502.04759
+editions:
+- id: arxiv
+  current: true
+nodes:
+- id: res-wright-2015-coordinate-descent-setting
+  kind: section
+  title: Formulation and outline of the algorithms
+  at:
+    arxiv: '1'
+  covers: [math/optimization/first-order-methods/coordinate-descent]
+- id: res-wright-2015-coordinate-descent-randomized
+  kind: section
+  title: Randomized coordinate descent and its rate
+  at:
+    arxiv: '3.3'
+  covers: [math/optimization/first-order-methods/coordinate-descent]
+- id: res-wright-2015-coordinate-descent-separable-regularizer
+  kind: section
+  title: Separable regularized case
+  at:
+    arxiv: '3.7'
+  covers: [math/optimization/first-order-methods/coordinate-descent]

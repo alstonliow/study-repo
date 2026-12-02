@@ -1,0 +1,75 @@
+# Bubeck, "Convex Optimization: Algorithms and Complexity" (Foundations and Trends in Machine Learning 8(3-4), 2015;
+# arXiv 1405.4980), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
+# Kept locally in raw/textbooks/BUBECK_CONVEX_OPT. Locators are <chapter>.<section>.
+# Selective (owner decision, 2026-12-03): only the sections used by the first-order notes are listed.
+# No exercises are taken. Titles are our own short titles. Node ids are stable.
+id: res-bubeck-convex-opt
+kind: textbook
+title: Convex Optimization, Algorithms and Complexity (Bubeck)
+status: draft
+authors: [Sébastien Bubeck]
+year: 2015
+url: https://arxiv.org/abs/1405.4980
+editions:
+- id: 2015
+  current: true
+legacy_keys:
+  prefix: bubeck-
+  edition: '2015'
+  pattern: ^bubeck-(?P<section>\d+(?:\.\d+)*)$
+  label: Bubeck {section}
+nodes:
+- id: res-bubeck-convex-opt-dimension-free
+  kind: chapter
+  title: Dimension-free convex optimization
+  at:
+    '2015': '3'
+  nodes:
+  - id: res-bubeck-convex-opt-projected-subgradient
+    kind: section
+    title: Projected subgradient descent
+    at:
+      '2015': '3.1'
+    covers: [math/optimization/first-order-methods/projected-subgradient-method]
+- id: res-bubeck-convex-opt-non-euclidean
+  kind: chapter
+  title: Non-Euclidean spaces
+  at:
+    '2015': '4'
+  nodes:
+  - id: res-bubeck-convex-opt-mirror-descent
+    kind: section
+    title: Mirror descent
+    at:
+      '2015': '4.2'
+    covers: [math/optimization/first-order-methods/mirror-descent]
+  - id: res-bubeck-convex-opt-mirror-setups
+    kind: section
+    title: Standard setups for mirror descent
+    at:
+      '2015': '4.3'
+    covers: [math/optimization/first-order-methods/mirror-descent]
+- id: res-bubeck-convex-opt-beyond-black-box
+  kind: chapter
+  title: Beyond the black-box model
+  at:
+    '2015': '5'
+  nodes:
+  - id: res-bubeck-convex-opt-ista-fista
+    kind: section
+    title: Smooth plus simple non-smooth term (ISTA, FISTA)
+    at:
+      '2015': '5.1'
+    covers: [math/optimization/first-order-methods/proximal-gradient-method]
+- id: res-bubeck-convex-opt-randomness
+  kind: chapter
+  title: Convex optimization and randomness
+  at:
+    '2015': '6'
+  nodes:
+  - id: res-bubeck-convex-opt-nonsmooth-stochastic
+    kind: section
+    title: Non-smooth stochastic optimization
+    at:
+      '2015': '6.1'
+    covers: [math/optimization/first-order-methods/stochastic-subgradient-method]

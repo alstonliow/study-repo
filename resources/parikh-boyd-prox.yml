@@ -1,0 +1,62 @@
+# Parikh and Boyd, "Proximal Algorithms" (Foundations and Trends in Optimization 1(3), 2014), as a resource
+# (meta/SPEC.md §17.12). DRAFT for owner review.
+# Kept locally in raw/textbooks/PARIKH_BOYD_PROX. Locators are <chapter>.<section>.
+# Selective (owner decision, 2026-12-03): only the sections used by the proximal notes are listed.
+# No exercises are taken. Titles are our own short titles. Node ids are stable.
+id: res-parikh-boyd-prox
+kind: textbook
+title: Proximal Algorithms (Parikh and Boyd)
+status: draft
+authors: [Neal Parikh, Stephen Boyd]
+year: 2014
+editions:
+- id: 2014
+  current: true
+legacy_keys:
+  prefix: parikhboyd-
+  edition: '2014'
+  pattern: ^parikhboyd-(?P<section>\d+(?:\.\d+)*)$
+  label: Parikh and Boyd {section}
+nodes:
+- id: res-parikh-boyd-prox-introduction
+  kind: chapter
+  title: Introduction to proximal operators
+  at:
+    '2014': '1'
+  nodes:
+  - id: res-parikh-boyd-prox-definition
+    kind: section
+    title: Definition and interpretations
+    at:
+      '2014': '1.1'
+    covers: [math/optimization/first-order-methods/proximal-operators]
+- id: res-parikh-boyd-prox-properties
+  kind: chapter
+  title: Properties of proximal operators
+  at:
+    '2014': '2'
+  nodes:
+  - id: res-parikh-boyd-prox-fixed-points
+    kind: section
+    title: Fixed points and firm nonexpansiveness
+    at:
+      '2014': '2.3'
+    covers: [math/optimization/first-order-methods/proximal-operators]
+  - id: res-parikh-boyd-prox-moreau-decomposition
+    kind: section
+    title: Moreau decomposition
+    at:
+      '2014': '2.5'
+    covers: [math/optimization/first-order-methods/proximal-operators]
+- id: res-parikh-boyd-prox-algorithms
+  kind: chapter
+  title: Proximal algorithms
+  at:
+    '2014': '4'
+  nodes:
+  - id: res-parikh-boyd-prox-proximal-gradient
+    kind: section
+    title: Proximal gradient method
+    at:
+      '2014': '4.2'
+    covers: [math/optimization/first-order-methods/proximal-gradient-method]

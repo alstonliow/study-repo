@@ -1,0 +1,43 @@
+# Stanford EE364B (Convex Optimization II) lecture notes and slides (S. Boyd and co-authors; copies kept locally in
+# raw/math/STANFORD_EE364B/lectures), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
+# Resource only (owner decision, 2026-12-03): EE364B is not integrated as a course, there is no meta/courses file
+# and no homework. Selective: only the documents used by the first-order and splitting notes are listed.
+# The nodes have no numbers; a node is one document. Titles are our own short titles.
+# Node ids are stable: never renamed when a title changes.
+id: res-stanford-ee364b-lectures
+kind: course-notes
+title: Stanford EE364B Lecture Notes and Slides (Boyd et al.)
+status: draft
+authors: [Stephen Boyd, John Duchi, Mert Pilanci, Lieven Vandenberghe]
+editions:
+- id: 2022-spring
+  current: true
+nodes:
+- id: res-stanford-ee364b-lectures-subgradients
+  kind: note
+  title: Subgradients (notes)
+  covers: [math/optimization/first-order-methods/subgradients]
+- id: res-stanford-ee364b-lectures-subgradient-method
+  kind: note
+  title: Subgradient methods (notes)
+  covers: [math/optimization/first-order-methods/subgradient-method]
+- id: res-stanford-ee364b-lectures-constrained-subgradient
+  kind: lecture
+  title: Projected and constrained subgradient methods (slides)
+  covers: [math/optimization/first-order-methods/projected-subgradient-method]
+- id: res-stanford-ee364b-lectures-mirror-descent
+  kind: lecture
+  title: Mirror descent (slides)
+  covers: [math/optimization/first-order-methods/mirror-descent]
+- id: res-stanford-ee364b-lectures-stochastic-subgradient
+  kind: note
+  title: Stochastic subgradient methods (notes)
+  covers: [math/optimization/first-order-methods/stochastic-subgradient-method]
+- id: res-stanford-ee364b-lectures-decomposition
+  kind: note
+  title: Decomposition methods (notes)
+  covers: [math/optimization/further-methods/dual-decomposition]
+- id: res-stanford-ee364b-lectures-admm
+  kind: lecture
+  title: Alternating direction method of multipliers (slides)
+  covers: [math/optimization/further-methods/admm]
