@@ -281,7 +281,7 @@ chapters:
   points:
   - id: '24.1'
     title: Tokens and embeddings
-    covers: [def-tokenization, def-word-embedding]
+    covers: [def-tokenization, def-word-embedding, ai/language-models/subword-tokenization]
   - id: '24.2'
     title: Attention and transformers
     covers: [ai/sequence-models/attention-and-transformers]

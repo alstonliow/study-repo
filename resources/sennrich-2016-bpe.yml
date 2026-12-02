@@ -1,0 +1,19 @@
+# Sennrich, Haddow and Birch, "Neural Machine Translation of Rare Words with Subword Units" (ACL 2016, arXiv 1508.07909), as a resource (meta/SPEC.md §17.12). Used for byte-pair encoding as word segmentation.
+# DRAFT for owner review. Kept locally in raw/papers. Locators are section numbers of the arXiv version named under editions.
+id: res-sennrich-2016-bpe
+kind: paper
+title: Neural Machine Translation of Rare Words with Subword Units (Sennrich, Haddow and Birch, 2016)
+status: draft
+authors: [Rico Sennrich, Barry Haddow, Alexandra Birch]
+year: 2016
+url: https://arxiv.org/abs/1508.07909
+editions:
+- id: arxiv-v5
+  current: true
+nodes:
+- id: res-sennrich-2016-bpe-byte-pair-encoding
+  kind: section
+  title: Byte pair encoding for word segmentation
+  at:
+    arxiv-v5: '3.2'
+  covers: [ai/language-models/subword-tokenization]

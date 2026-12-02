@@ -2,6 +2,7 @@
 # (SLP3), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
 # Kept locally in raw/textbooks/SLP3. Locators are <chapter>.<section>.
 # Selective (owner decision, 2026-12-02): only the sections used by the notes are listed.
+# Round 2 (2026-12-02) adds chapters 2 and 13 (tokenization, machine translation).
 # No exercises are taken (owner decision, 2026-12-02).
 # Titles are our own short titles. Node ids are stable: never renamed when a title or a locator changes.
 id: res-slp3
@@ -19,6 +20,18 @@ legacy_keys:
   pattern: ^slp3-(?P<section>\d+(?:\.\d+)*)$
   label: SLP3 {section}
 nodes:
+- id: res-slp3-words-and-tokens
+  kind: chapter
+  title: Words and tokens
+  at:
+    3e-2026-08-19: '2'
+  nodes:
+  - id: res-slp3-subword-tokenization
+    kind: section
+    title: Subword tokenization with byte-pair encoding
+    at:
+      3e-2026-08-19: '2.4'
+    covers: [ai/language-models/subword-tokenization]
 - id: res-slp3-logistic-regression
   kind: chapter
   title: Logistic regression
@@ -31,3 +44,32 @@ nodes:
     at:
       3e-2026-08-19: '4.9'
     covers: [ai/machine-learning/evaluation-metrics]
+- id: res-slp3-machine-translation
+  kind: chapter
+  title: Machine translation
+  at:
+    3e-2026-08-19: '13'
+  nodes:
+  - id: res-slp3-machine-translation-task
+    kind: section
+    title: The translation task with an encoder-decoder
+    at:
+      3e-2026-08-19: '13.2'
+    covers: [ai/sequence-models/machine-translation]
+  - id: res-slp3-encoder-decoder-details
+    kind: section
+    title: Details of the encoder-decoder model
+    at:
+      3e-2026-08-19: '13.3'
+  - id: res-slp3-beam-search
+    kind: section
+    title: Decoding with beam search
+    at:
+      3e-2026-08-19: '13.4'
+    covers: [ai/sequence-models/beam-search]
+  - id: res-slp3-mt-evaluation
+    kind: section
+    title: Evaluating translations
+    at:
+      3e-2026-08-19: '13.6'
+    covers: [ai/sequence-models/machine-translation]

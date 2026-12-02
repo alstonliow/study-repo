@@ -1,0 +1,19 @@
+# Bommasani et al., "On the Opportunities and Risks of Foundation Models" (Stanford CRFM, 2021, arXiv 2108.07258), as a resource (meta/SPEC.md §17.12). Only section 1.1 (emergence and homogenization) is used; the rest of the report is not.
+# DRAFT for owner review. Kept locally in raw/papers. Locators are section numbers of the arXiv version named under editions.
+id: res-bommasani-2021-foundation-models
+kind: paper
+title: On the Opportunities and Risks of Foundation Models (Bommasani et al., 2021)
+status: draft
+authors: [Rishi Bommasani, Percy Liang, et al.]
+year: 2021
+url: https://arxiv.org/abs/2108.07258
+editions:
+- id: arxiv-v3
+  current: true
+nodes:
+- id: res-bommasani-2021-foundation-models-emergence-and-homogenization
+  kind: section
+  title: Emergence and homogenization
+  at:
+    arxiv-v3: '1.1'
+  covers: [ai/language-models/foundation-models]

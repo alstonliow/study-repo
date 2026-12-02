@@ -1690,9 +1690,8 @@ parts:
         notes: [convolutional-layers, pooling-and-cnn-architectures, network-visualization, adversarial-examples, transfer-learning]   # topic order on the website
       - id: ai/sequence-models
         title: Sequence Models and Transformers
-        desc: Recurrent networks, LSTMs, attention and transformers, position representations, vision transformers
-        # TODO (2026-12-02, not yet written): sequence-to-sequence models and machine translation
-        notes: [recurrent-neural-networks, lstm, attention-and-transformers, recurrence-vs-attention, position-representations, vision-transformers]   # topic order on the website
+        desc: Recurrent networks, LSTMs, attention and transformers, position representations, sequence-to-sequence models, beam search, machine translation, vision transformers
+        notes: [recurrent-neural-networks, lstm, attention-and-transformers, recurrence-vs-attention, position-representations, encoder-decoder, beam-search, machine-translation, vision-transformers]   # topic order on the website
       - id: ai/deep-unsupervised-learning
         title: Deep Unsupervised Learning
         desc: Variational autoencoders, autoregressive image models, GANs, diffusion models, contrastive learning
@@ -1706,9 +1705,8 @@ parts:
         notes: [co-occurrence-vectors, word2vec, glove, evaluating-word-vectors, window-classification, dependency-trees, transition-based-parsing]   # topic order on the website
       - id: ai/language-models
         title: Language Models
-        desc: N-gram and neural language models, perplexity, transformer language models, evaluating language models
-        # TODO (2026-12-02, not yet written): foundation models (CS229 main notes, chapter 15, left out 2026-11-21), subword tokenization (CS188 Fa25 lecture 24; basic tokenization is in text-representation)
-        notes: [n-gram-language-models, perplexity, window-neural-language-model, language-models, llm-evaluation]   # topic order on the website
+        desc: N-gram and neural language models, perplexity, subword tokenization, transformer language models, foundation models, evaluating language models
+        notes: [n-gram-language-models, perplexity, window-neural-language-model, subword-tokenization, language-models, foundation-models, llm-evaluation]   # topic order on the website
   - title: Reinforcement Learning and Control
     field: Artificial Intelligence
     branches:

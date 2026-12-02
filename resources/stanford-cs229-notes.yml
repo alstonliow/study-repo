@@ -83,6 +83,12 @@ nodes:
   title: Independent components analysis
   at:
     2026-08: '13'
+- id: res-stanford-cs229-notes-foundation-models-overview
+  kind: chapter
+  title: Foundation models overview
+  at:
+    2026-08: '15'
+  covers: [ai/language-models/foundation-models]
 - id: res-stanford-cs229-notes-large-language-models
   kind: chapter
   title: Large language models

@@ -1,0 +1,25 @@
+# Bahdanau, Cho and Bengio, "Neural Machine Translation by Jointly Learning to Align and Translate" (ICLR 2015, arXiv 1409.0473), as a resource (meta/SPEC.md §17.12). Used for the bidirectional encoder and the attention decoder.
+# DRAFT for owner review. Kept locally in raw/papers. Locators are section numbers of the arXiv version named under editions.
+id: res-bahdanau-2015-attention
+kind: paper
+title: Neural Machine Translation by Jointly Learning to Align and Translate (Bahdanau, Cho and Bengio, 2015)
+status: draft
+authors: [Dzmitry Bahdanau, Kyunghyun Cho, Yoshua Bengio]
+year: 2015
+url: https://arxiv.org/abs/1409.0473
+editions:
+- id: arxiv-v7
+  current: true
+nodes:
+- id: res-bahdanau-2015-attention-decoder-with-attention
+  kind: section
+  title: Decoder with a soft alignment
+  at:
+    arxiv-v7: '3.1'
+  covers: [ai/sequence-models/encoder-decoder]
+- id: res-bahdanau-2015-attention-bidirectional-encoder
+  kind: section
+  title: Bidirectional RNN encoder
+  at:
+    arxiv-v7: '3.2'
+  covers: [ai/sequence-models/encoder-decoder]

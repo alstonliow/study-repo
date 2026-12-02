@@ -1,0 +1,25 @@
+# Sutskever, Vinyals and Le, "Sequence to Sequence Learning with Neural Networks" (NIPS 2014, arXiv 1409.3215), as a resource (meta/SPEC.md §17.12). Used for the encoder-decoder LSTM and the reversed source.
+# DRAFT for owner review. Kept locally in raw/papers. Locators are section numbers of the arXiv version named under editions.
+id: res-sutskever-2014-seq2seq
+kind: paper
+title: Sequence to Sequence Learning with Neural Networks (Sutskever, Vinyals and Le, 2014)
+status: draft
+authors: [Ilya Sutskever, Oriol Vinyals, Quoc V. Le]
+year: 2014
+url: https://arxiv.org/abs/1409.3215
+editions:
+- id: arxiv-v3
+  current: true
+nodes:
+- id: res-sutskever-2014-seq2seq-model
+  kind: section
+  title: The LSTM encoder-decoder model
+  at:
+    arxiv-v3: '2'
+  covers: [ai/sequence-models/encoder-decoder]
+- id: res-sutskever-2014-seq2seq-reversing-the-source
+  kind: section
+  title: Reversing the source sentences
+  at:
+    arxiv-v3: '3.3'
+  covers: [ai/sequence-models/encoder-decoder]
