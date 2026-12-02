@@ -1,0 +1,37 @@
+# Mnih et al., "Playing Atari with Deep Reinforcement Learning" (NIPS Deep Learning Workshop 2013, arXiv 1312.5602), as a resource (meta/SPEC.md §17.12). Used for deep Q-learning with experience replay.
+# DRAFT for owner review. Kept locally in raw/papers. Locators are section numbers of the arXiv version named under editions.
+id: res-mnih-2013-dqn
+kind: paper
+title: Playing Atari with Deep Reinforcement Learning (Mnih et al., 2013)
+status: draft
+authors: [Volodymyr Mnih, Koray Kavukcuoglu, David Silver, Alex Graves, Ioannis Antonoglou, Daan Wierstra, Martin Riedmiller]
+year: 2013
+url: https://arxiv.org/abs/1312.5602
+editions:
+- id: arxiv-v1
+  current: true
+nodes:
+- id: res-mnih-2013-dqn-background
+  kind: section
+  title: Q-learning with a Q-network
+  at:
+    arxiv-v1: '2'
+  covers: [ai/reinforcement-learning/deep-q-networks]
+- id: res-mnih-2013-dqn-deep-q-learning
+  kind: section
+  title: Deep Q-learning with experience replay
+  at:
+    arxiv-v1: '4'
+  covers: [ai/reinforcement-learning/deep-q-networks]
+- id: res-mnih-2013-dqn-architecture
+  kind: section
+  title: Preprocessing and network architecture
+  at:
+    arxiv-v1: '4.1'
+  covers: [ai/reinforcement-learning/deep-q-networks]
+- id: res-mnih-2013-dqn-experiments
+  kind: section
+  title: Atari experiments and training stability
+  at:
+    arxiv-v1: '5'
+  covers: [ai/reinforcement-learning/deep-q-networks]

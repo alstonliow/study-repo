@@ -1716,9 +1716,9 @@ parts:
         notes: [markov-decision-processes, policy-evaluation, value-iteration, policy-iteration]   # topic order on the website
       - id: ai/reinforcement-learning
         title: Reinforcement Learning
-        desc: Model-based and model-free learning, exploration, function approximation, TD learning, policy gradient
-        # TODO (2026-12-02, not yet written): bandits, deep Q-networks and deep RL (no source in raw/)
-        notes: [model-based-rl, model-free-rl, exploration, function-approximation, policy-gradient, improving-policy-gradient, td-learning]   # topic order on the website
+        desc: Model-based and model-free learning, exploration and bandits (regret, explore-then-commit, UCB), function approximation, TD learning, deep Q-networks, policy gradient
+        # TODO (2026-12-03, not yet written): deep RL beyond DQN (target networks, policy-gradient and actor-critic methods for deep networks; no source in raw/)
+        notes: [model-based-rl, model-free-rl, exploration, multi-armed-bandits, explore-then-commit, upper-confidence-bound, function-approximation, td-learning, deep-q-networks, policy-gradient, improving-policy-gradient]   # topic order on the website
       - id: ai/optimal-control
         title: Optimal Control
         desc: Continuous-state MDPs, LQR, differential dynamic programming, LQG

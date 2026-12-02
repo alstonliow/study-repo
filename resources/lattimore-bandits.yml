@@ -1,0 +1,50 @@
+# Lattimore and Szepesvári, Bandit Algorithms (Cambridge University Press, 2020), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
+# Kept locally in raw/textbooks/LATTIMORE_BANDITS (the author's free PDF). Locators are <chapter>.<section>.
+# Selective (owner decision, 2026-12-02): only the stochastic-bandit chapters used by the notes are listed.
+# No exercises are taken (owner decision, 2026-12-02). Titles are our own short titles.
+# Node ids are stable: never renamed when a title or a locator changes.
+id: res-lattimore-bandits
+kind: textbook
+title: Bandit Algorithms (Lattimore and Szepesvári)
+status: draft
+authors: [Tor Lattimore, Csaba Szepesvári]
+year: 2020
+editions:
+- id: 2020
+  current: true
+legacy_keys:
+  prefix: lattimore-
+  edition: '2020'
+  pattern: ^lattimore-(?P<section>\d+(?:\.\d+)*)$
+  label: Lattimore and Szepesvári {section}
+nodes:
+- id: res-lattimore-bandits-stochastic-bandits
+  kind: chapter
+  title: Stochastic bandits
+  at:
+    '2020': '4'
+  nodes:
+  - id: res-lattimore-bandits-regret
+    kind: section
+    title: The regret
+    at:
+      '2020': '4.4'
+    covers: [ai/reinforcement-learning/multi-armed-bandits]
+  - id: res-lattimore-bandits-regret-decomposition
+    kind: section
+    title: Decomposing the regret
+    at:
+      '2020': '4.5'
+    covers: [ai/reinforcement-learning/multi-armed-bandits]
+- id: res-lattimore-bandits-explore-then-commit
+  kind: chapter
+  title: The explore-then-commit algorithm
+  at:
+    '2020': '6'
+  covers: [ai/reinforcement-learning/explore-then-commit]
+- id: res-lattimore-bandits-ucb
+  kind: chapter
+  title: The upper confidence bound algorithm
+  at:
+    '2020': '7'
+  covers: [ai/reinforcement-learning/upper-confidence-bound]
