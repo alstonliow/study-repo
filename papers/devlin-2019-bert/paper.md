@@ -52,3 +52,115 @@ The pretrained encoder is then fine-tuned end to end on each task with only a sm
 
 BERT made "pretrain an encoder, then fine-tune" the default recipe for language understanding, and its checkpoints became a standard starting point for classification, tagging and retrieval models (compare @sec-ai-information-retrieval-dense-retrieval).
 It is one of the two examples on which the notion of a foundation model was built (@pap-bommasani-2021-foundation-models), alongside the decoder-only line that led to GPT-3.
+
+## Reading guide
+
+### @res-devlin-2019-bert-introduction
+
+States the problem in one claim: left-to-right language models restrict every layer to left context, which hurts token-level tasks such as question answering most.
+
+### @res-devlin-2019-bert-related-work
+
+Background on the two ways pretrained representations were used before; read it to place ELMo and GPT, which the paper keeps comparing against.
+
+### @res-devlin-2019-bert-feature-based-approaches
+
+The feature-based route: fixed embeddings fed to a separate task model, as in ELMo; compare @def-contextual-embedding.
+
+### @res-devlin-2019-bert-fine-tuning-approaches
+
+The route BERT follows: pretrain the whole network, then train all of it on the task (@def-pretraining-finetuning).
+
+### @res-devlin-2019-bert-supervised-transfer
+
+A short reminder that transfer also works from large labelled tasks, as with ImageNet in vision (@sec-ai-convolutional-networks-transfer-learning).
+
+### @res-devlin-2019-bert-model-architecture
+
+The core of the paper; Figure 1 shows pretraining and fine-tuning side by side and is the running example. Read the paragraphs on the model sizes (@exm-masked-language-models-1) and on the input representation with Figure 2: token, segment and position embeddings are summed, and `[CLS]` and `[SEP]` frame the input.
+The model is the Transformer encoder (@def-transformer-block) with attention in both directions (@def-bidirectional-attention).
+
+### @res-devlin-2019-bert-pretraining-tasks
+
+Task 1 is masked language modelling (@def-masked-language-modeling); work out why the 80/10/10 rule is needed before reading Appendix C.2.
+Task 2 is next sentence prediction (@rmk-masked-language-models-1).
+The last paragraph explains why documents, not shuffled sentences, are used.
+
+### @res-devlin-2019-bert-fine-tuning
+
+How one pretrained model serves every task: change only the input packing and the output layer (@def-cls-classifier-head).
+Note the claim that fine-tuning is cheap compared with pretraining.
+
+### @res-devlin-2019-bert-experiments
+
+Four benchmarks, each with its own way of packing the input; Figure 4 in the appendix draws all of them.
+
+### @res-devlin-2019-bert-glue
+
+Sentence and sentence-pair classification from the final `[CLS]` vector; Table 1 is the headline result.
+The remark on unstable fine-tuning of the large model on small datasets is worth remembering.
+
+### @res-devlin-2019-bert-squad-v1
+
+Span extraction with only two new vectors, one scoring answer starts and one scoring answer ends; see how the best span is chosen.
+
+### @res-devlin-2019-bert-squad-v2
+
+Unanswerable questions are handled by letting the answer span sit on `[CLS]`, with a threshold tuned on development data.
+
+### @res-devlin-2019-bert-swag
+
+Multiple choice as four sentence-pair inputs scored by one shared vector, then a softmax over the four.
+
+### @res-devlin-2019-bert-ablations
+
+The section that tests the paper's claims; read it after section 3.
+
+### @res-devlin-2019-bert-pretraining-task-ablation
+
+Table 5 separates the two ingredients: removing next sentence prediction, then also replacing masked by left-to-right modelling.
+The second step costs much more, which supports the bidirectionality claim.
+
+### @res-devlin-2019-bert-model-size
+
+Bigger is better on every task in Table 6, even the small ones, an early sign of the scaling results that came later.
+
+### @res-devlin-2019-bert-feature-based
+
+Shows that BERT also works without fine-tuning: on named-entity recognition, features from the top layers come close to full fine-tuning (Table 7).
+
+### @res-devlin-2019-bert-conclusion
+
+A short summary; the main claim to carry away is that deep bidirectional pretraining transfers to many tasks with one architecture.
+
+### @res-devlin-2019-bert-pretraining-task-examples
+
+Worked examples of the masking rule and of next sentence prediction; read them alongside section 3.1.
+
+### @res-devlin-2019-bert-pretraining-procedure
+
+The practical recipe: how two segments are sampled, the 512-token limit, and training mostly on short sequences first to save compute.
+
+### @res-devlin-2019-bert-fine-tuning-procedure
+
+The small hyperparameter grid that works across tasks; a useful default when fine-tuning any encoder.
+
+### @res-devlin-2019-bert-comparison-elmo-gpt
+
+Figure 3 puts BERT, GPT and ELMo side by side (compare @def-three-architectures), and the text lists the other differences from GPT that the ablations control for.
+
+### @res-devlin-2019-bert-fine-tuning-illustrations
+
+Figure 4: the four input and output patterns of the fine-tuning tasks, on one page.
+
+### @res-devlin-2019-bert-glue-details
+
+One paragraph per GLUE task; consult it when a task name in Table 1 is unfamiliar.
+
+### @res-devlin-2019-bert-training-steps
+
+Answers two questions: more pretraining steps still help, and the masked model, although slower to converge than a left-to-right one, overtakes it early.
+
+### @res-devlin-2019-bert-masking-variants
+
+Tests other mixtures than 80/10/10; the feature-based setting, where the `[MASK]` mismatch is not corrected by fine-tuning, is the most sensitive.

@@ -47,3 +47,102 @@ Order, which attention by itself ignores (@prp-attention-permutation), is added 
 The Transformer replaced recurrent networks as the default sequence model within about two years.
 Its encoder became the basis of pretrained encoders such as BERT, its decoder the basis of the GPT models, and the same block, applied to image patches, became the vision transformer (@sec-ai-sequence-models-vision-transformers).
 Because it trains in parallel and scales smoothly, it is the architecture behind today's foundation models (@pap-bommasani-2021-foundation-models).
+
+## Reading guide
+
+### @res-vaswani-2017-attention-introduction
+
+The case against recurrence in two paragraphs: one step per position means no parallelism inside a training example.
+Read it with @prp-rnn-serial-operations in mind.
+
+### @res-vaswani-2017-attention-background
+
+Places the Transformer among convolutional models that also compute positions in parallel.
+The point to take away is the path length between two distant positions, which grows with distance there and is constant with self-attention.
+
+### @res-vaswani-2017-attention-model-architecture
+
+Keep Figure 1 open for the rest of section 3: every subsection explains one box of it.
+
+### @res-vaswani-2017-attention-encoder-and-decoder-stacks
+
+Six identical layers on each side, each sub-layer wrapped as residual plus layer normalisation (@def-residual-connection, @def-layer-normalization).
+The paper normalises after the residual sum; most later models moved it before (@rmk-attention-and-transformers-norm-placement).
+Note the decoder's third sub-layer and its mask.
+
+### @res-vaswani-2017-attention-attention
+
+One sentence defines attention for the whole paper: a weighted average of values, weighted by how well the query matches each key.
+
+### @res-vaswani-2017-attention-scaled-dot-product-attention
+
+Equation 1 is the formula to remember.
+The footnote on why to divide by the square root of the key dimension is proved in @prp-attention-score-variance.
+
+### @res-vaswani-2017-attention-multi-head-attention
+
+Check that $h$ heads of width $d_k = d_{\text{model}}/h$ cost about as much as one full-width head; Figure 2 (right) shows the data flow.
+
+### @res-vaswani-2017-attention-uses-of-attention
+
+The three bullets are worth memorising: encoder self-attention, masked decoder self-attention, and encoder-decoder attention (@def-cross-attention), the last being the descendant of @pap-bahdanau-2015-attention.
+
+### @res-vaswani-2017-attention-feed-forward
+
+A two-layer network applied to each position separately; its inner width, four times the model width, is where most parameters sit.
+
+### @res-vaswani-2017-attention-embeddings-and-softmax
+
+Short but easy to miss: input embeddings and output projection share one matrix, and the embeddings are scaled by $\sqrt{d_{\text{model}}}$.
+
+### @res-vaswani-2017-attention-positional-encoding
+
+Read the formula, then ask why sinusoids let the model use relative offsets; @thm-sinusoidal-shift answers it.
+The last sentences compare with learned embeddings (@def-learned-position-embedding).
+
+### @res-vaswani-2017-attention-why-self-attention
+
+The argument of the paper in one table: Table 1 compares cost per layer, sequential steps and path length for self-attention, recurrence and convolution.
+Notice when self-attention is cheaper: only when the sequence is shorter than the model width.
+
+### @res-vaswani-2017-attention-training
+
+Skim for the setting; the details matter when reproducing results.
+
+### @res-vaswani-2017-attention-data-and-batching
+
+The vocabularies are subword units (@def-subword-tokenizer, @pap-sennrich-2016-bpe), and batches are formed by length.
+
+### @res-vaswani-2017-attention-hardware-and-schedule
+
+Gives the training cost behind the efficiency claim: hours for the base model, days for the big one, on eight GPUs.
+
+### @res-vaswani-2017-attention-optimizer
+
+Equation 3 is the warm-up schedule: a linear rise, then decay as one over the square root of the step.
+Plot it once; the same shape is still in common use.
+
+### @res-vaswani-2017-attention-regularization
+
+Two tools: dropout (@def-dropout) on each sub-layer output and on the embedding sums, and label smoothing, which the authors note hurts perplexity yet improves BLEU.
+
+### @res-vaswani-2017-attention-results
+
+Results on translation, then ablations, then a test outside translation.
+
+### @res-vaswani-2017-attention-machine-translation
+
+Table 2 compares BLEU (@def-bleu) and training cost; read the cost column as carefully as the scores.
+Decoding uses beam search (@def-beam-search).
+
+### @res-vaswani-2017-attention-model-variations
+
+Table 3 is the ablation study; rows (A) on the number of heads and (E) on learned against sinusoidal positions connect directly to sections 3.2.2 and 3.5.
+
+### @res-vaswani-2017-attention-constituency-parsing
+
+Evidence that the architecture is not specific to translation, with little tuning.
+
+### @res-vaswani-2017-attention-conclusion
+
+Lists the authors' own next steps, among them restricted attention for long inputs, which later work took up.
