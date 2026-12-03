@@ -6,7 +6,7 @@ aliases: [ai/language-models/grpo-and-reasoning-rl]   # old ids (moved)
 status: draft
 ---
 
-<!-- Merge candidates for the owner (one-best-version rule): def-grpo and def-ppo in improving-policy-gradient (CS221) state the same ideas more briefly; this note adds the unbiasedness factor (G-1)/G of the group-mean baseline, the length-normalised token form and the gradient mask of the clipped objective. Kept as separate blocks with related= until the owner decides.
+<!-- Merged 2026-12-03 (owner decision, one-best-version rule): the GRPO and PPO definitions live in def-grpo and def-ppo (improving-policy-gradient); the blocks def-grpo-estimator and def-clipped-surrogate of this note were removed and their content moved there or into the paragraphs below. This note keeps the new results: the factor (G-1)/G of the group-mean baseline, the gradient mask of the clipped objective and the KL estimator.
      Added 2026-12-03 from Stanford CS336 Lecture 17 (Spring 2025: policy gradient for language models, baselines, GRPO) and the Assignment 5 handout (Spring 2026 version, section 4 on deriving GRPO and section 6 on importance reweighting and clipping), in our own wording; the examples and the KL-estimator proposition are our own. Further sections of the handout (RFT, Dr. GRPO, MaxRL variants, GSPO) are only mentioned. The REINFORCE theorem and baselines are in ai/reinforcement-learning/policy-gradient and improving-policy-gradient; this note applies them to a language model. -->
 
 Preference-based alignment (@def-rlhf, @def-dpo-loss) learns from human comparisons through a reward model. When correctness can be checked by a program, for instance the final answer of a mathematics problem, the reward can be read off directly: *reinforcement learning with verifiable rewards* (RLVR). It is the main tool for training models that reason at length.
@@ -62,15 +62,11 @@ The baseline depends on the sample, yet the estimator is still unbiased up to th
 
 :::
 
-::: {#def-grpo-estimator .definition name="The GRPO gradient estimator with standardised advantages and length normalisation" related="def-grpo"}
-
-For a batch of prompts $x^{(1)},\dots,x^{(B)}$ draw $G$ responses $y^{(i,j)}\sim\pi_\theta(\cdot\mid x^{(i)})$ each, and compute the rewards $r_{ij}$, the group mean $\mu_i$ and the group standard deviation $\sigma_i$. The *advantage* of a response is $A_{ij}=(r_{ij}-\mu_i)/\sigma_i$ (when $\sigma_i=0$, with a small constant added to $\sigma_i$, all advantages are $0$). The on-policy GRPO gradient estimator is
+GRPO (@def-grpo) draws a group of $G$ responses per prompt and uses the group itself as the baseline. For a batch of prompts $x^{(1)},\dots,x^{(B)}$ with responses $y^{(i,j)}\sim\pi_\theta(\cdot\mid x^{(i)})$, rewards $r_{ij}$, group mean $\mu_i$ and group standard deviation $\sigma_i$, the advantage of a response is $A_{ij}=(r_{ij}-\mu_i)/\sigma_i$ (all $0$ if $\sigma_i=0$, in practice a small constant is added to $\sigma_i$), and the GRPO gradient estimator of the Stanford CS336 handout, with length normalisation, is
 $$
 \hat g=\frac1{BG}\sum_{i=1}^{B}\sum_{j=1}^{G}A_{ij}\,\frac1{|y^{(i,j)}|}\sum_{t=1}^{|y^{(i,j)}|}\nabla_\theta\log\pi_\theta\bigl(y^{(i,j)}_t\mid x^{(i)},y^{(i,j)}_{<t}\bigr),
 $$
-used in a gradient-ascent step $\theta\leftarrow\theta+\alpha\hat g$. There is no learned value function (critic), unlike PPO: the group supplies the baseline.
-
-:::
+used in a gradient-ascent step $\theta\leftarrow\theta+\alpha\hat g$. There is no learned value function (critic), unlike PPO (@def-ppo).
 
 Two details change the expectation. Dividing by $\sigma_i$ makes each prompt's update about equally large but no longer ascends $J$ exactly; the factor $1/|y|$ gives tokens of long responses less weight than tokens of short ones. Variants drop one or both of them (Dr. GRPO uses a constant instead of $1/|y|$ and no division by $\sigma_i$), and reasoning about which is better is a part of the assignment.
 
@@ -80,15 +76,10 @@ With $G=4$ and rewards $(1,0,0,1)$: $\mu=0.5$, $\sigma=0.5$, advantages $(+1,-1,
 
 :::
 
-::: {#def-clipped-surrogate .definition name="Off-policy steps and the token-level clipped objective" related="def-ppo"}
-
-To take several gradient steps on one batch of samples drawn from an older policy $\pi_0$, the token log-probability gradients are reweighted by the token-level importance ratio $w_t=\pi_\theta(y_t\mid x,y_{<t})/\pi_0(y_t\mid x,y_{<t})$ (not the sequence-level ratio $\prod_tw_t$, whose variance grows exponentially with the response length). The PPO/GRPO *clipped* objective of one response is
+To take several gradient steps on one batch of samples drawn from an older policy $\pi_0$, the gradients are reweighted by the *token-level* importance ratio $w_t=\pi_\theta(y_t\mid x,y_{<t})/\pi_0(y_t\mid x,y_{<t})$, not the sequence-level ratio $\prod_tw_t$, whose variance grows exponentially with the response length, and the ratio is clipped as in @def-ppo. With the advantage $A$ of the response, its clipped objective is
 $$
-\frac1{|y|}\sum_t\min\bigl(A\,w_t,\ A\,\operatorname{clip}(w_t,1-\varepsilon,1+\varepsilon)\bigr),
+\frac1{|y|}\sum_t\min\bigl(A\,w_t,\ A\operatorname{clip}(w_t,1-\varepsilon,1+\varepsilon)\bigr).
 $$
-where $\operatorname{clip}(w,1-\varepsilon,1+\varepsilon)=\min(\max(w,1-\varepsilon),1+\varepsilon)$. Equivalently, it is $\min(w_t,1+\varepsilon)A$ if $A\ge0$ and $\max(w_t,1-\varepsilon)A$ if $A<0$.
-
-:::
 
 ::: {#prp-clip-gradient-mask .proposition name="Clipping stops the gradient"}
 

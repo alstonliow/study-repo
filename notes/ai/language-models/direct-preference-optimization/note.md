@@ -5,28 +5,29 @@ requires: [ai/language-models/reward-models]
 status: draft
 ---
 
-<!-- Added 2026-12-03 from SLP3 (3rd edition draft), section 8.4 (alignment by preference-based learning, the KL-constrained objective, direct preference optimization), in our own wording; SLP3 states the closed form of the optimal policy without proof, the proof, the check at initialisation and the numerical example are our own. The proximal policy optimization stage is "TBD" in SLP3 and is not covered here. -->
+<!-- Edited 2026-12-03 (owner decision, merge plan): symbols o_w, o_l, o unified to y_w, y_l, y to match def-rlhf; status draft.
+     Added 2026-12-03 from SLP3 (3rd edition draft), section 8.4 (alignment by preference-based learning, the KL-constrained objective, direct preference optimization), in our own wording; SLP3 states the closed form of the optimal policy without proof, the proof, the check at initialisation and the numerical example are our own. The proximal policy optimization stage is "TBD" in SLP3 and is not covered here. -->
 
-The RLHF objective (@def-rlhf) maximises the reward of the model's own samples while staying close to a reference model $\pi_{\text{ref}}$ (the instruction-tuned model), with $\pi_\theta(o\mid x)$ the probability the language model gives the output $o$:
+The RLHF objective (@def-rlhf) maximises the reward of the model's own samples while staying close to a reference model $\pi_{\text{ref}}$ (the instruction-tuned model), with $\pi_\theta(y\mid x)$ the probability the language model gives the response $y$:
 $$
-\max_{\pi_\theta}\ \mathbb E_{x\sim D,\;o\sim\pi_\theta(\cdot\mid x)}\Bigl[r(x,o)-\beta\log\frac{\pi_\theta(o\mid x)}{\pi_{\text{ref}}(o\mid x)}\Bigr].
+\max_{\pi_\theta}\ \mathbb E_{x\sim D,\;y\sim\pi_\theta(\cdot\mid x)}\Bigl[r(x,y)-\beta\log\frac{\pi_\theta(y\mid x)}{\pi_{\text{ref}}(y\mid x)}\Bigr].
 $$
 The expectation of the log-ratio is the relative entropy (@def-relative-entropy) $\mathrm{KL}(\pi_\theta\,\|\,\pi_{\text{ref}})$. Training with it needs sampling from the model being updated and a separate reward model. *Direct preference optimization* (DPO) removes both: the problem has a closed-form solution that expresses the reward through the policy.
 
 ::: {#thm-kl-regularised-optimum .theorem name="Optimal KL-regularised policy"}
 
-Fix a prompt $x$, a reward $r(x,\cdot)$ and $\beta>0$. Among all distributions $\pi$ over outputs, the objective $J(\pi)=\mathbb E_{o\sim\pi}\bigl[r(x,o)\bigr]-\beta\,\mathrm{KL}(\pi\,\|\,\pi_{\text{ref}})$ is maximised exactly by
+Fix a prompt $x$, a reward $r(x,\cdot)$ and $\beta>0$. Among all distributions $\pi$ over outputs, the objective $J(\pi)=\mathbb E_{y\sim\pi}\bigl[r(x,y)\bigr]-\beta\,\mathrm{KL}(\pi\,\|\,\pi_{\text{ref}})$ is maximised exactly by
 $$
-\pi^*(o\mid x)=\frac{\pi_{\text{ref}}(o\mid x)\,e^{r(x,o)/\beta}}{Z(x)},\qquad Z(x)=\sum_{o}\pi_{\text{ref}}(o\mid x)\,e^{r(x,o)/\beta}.
+\pi^*(y\mid x)=\frac{\pi_{\text{ref}}(y\mid x)\,e^{r(x,y)/\beta}}{Z(x)},\qquad Z(x)=\sum_{y}\pi_{\text{ref}}(y\mid x)\,e^{r(x,y)/\beta}.
 $$
 
 :::
 
 ::: {.proof}
 
-1. Since $r(x,o)=\beta\log\bigl(e^{r(x,o)/\beta}\bigr)$, rewrite $J(\pi)=-\beta\,\mathbb E_{o\sim\pi}\Bigl[\log\dfrac{\pi(o)}{\pi_{\text{ref}}(o)\,e^{r(x,o)/\beta}}\Bigr]$.
+1. Since $r(x,y)=\beta\log\bigl(e^{r(x,y)/\beta}\bigr)$, rewrite $J(\pi)=-\beta\,\mathbb E_{y\sim\pi}\Bigl[\log\dfrac{\pi(y)}{\pi_{\text{ref}}(y)\,e^{r(x,y)/\beta}}\Bigr]$.
 
-2. By the definition of $\pi^*$, $\pi_{\text{ref}}(o)\,e^{r(x,o)/\beta}=Z(x)\,\pi^*(o)$, so the logarithm is $\log\dfrac{\pi(o)}{\pi^*(o)}-\log Z(x)$.
+2. By the definition of $\pi^*$, $\pi_{\text{ref}}(y)\,e^{r(x,y)/\beta}=Z(x)\,\pi^*(y)$, so the logarithm is $\log\dfrac{\pi(y)}{\pi^*(y)}-\log Z(x)$.
 
 3. Therefore $J(\pi)=-\beta\,\mathrm{KL}(\pi\,\|\,\pi^*)+\beta\log Z(x)$.
 
@@ -38,7 +39,7 @@ $$
 
 Solving the theorem for the reward,
 $$
-r(x,o)=\beta\log\frac{\pi^*(o\mid x)}{\pi_{\text{ref}}(o\mid x)}+\beta\log Z(x).
+r(x,y)=\beta\log\frac{\pi^*(y\mid x)}{\pi_{\text{ref}}(y\mid x)}+\beta\log Z(x).
 $$
 The sum defining $Z(x)$ runs over all possible outputs and cannot be computed, but $Z(x)$ depends on the prompt only.
 
@@ -46,9 +47,9 @@ The sum defining $Z(x)$ runs over all possible outputs and cannot be computed, b
 
 ::: {#def-dpo-loss .definition name="Direct preference optimization (DPO) loss"}
 
-Substitute the corollary, with the trainable policy $\pi_\theta$ in place of $\pi^*$, into the Bradley–Terry model (@def-bradley-terry). In the difference $r(x,o_w)-r(x,o_l)$ the terms $\beta\log Z(x)$ cancel, and the negative log-likelihood of the preference data (@def-preference-data) becomes
+Substitute the corollary, with the trainable policy $\pi_\theta$ in place of $\pi^*$, into the Bradley–Terry model (@def-bradley-terry). In the difference $r(x,y_w)-r(x,y_l)$ the terms $\beta\log Z(x)$ cancel, and the negative log-likelihood of the preference data (@def-preference-data) becomes
 $$
-\mathcal L_{\text{DPO}}(\theta)=-\mathbb E_{(x,o_w,o_l)\sim D}\Bigl[\log\sigma\Bigl(\beta\log\frac{\pi_\theta(o_w\mid x)}{\pi_{\text{ref}}(o_w\mid x)}-\beta\log\frac{\pi_\theta(o_l\mid x)}{\pi_{\text{ref}}(o_l\mid x)}\Bigr)\Bigr].
+\mathcal L_{\text{DPO}}(\theta)=-\mathbb E_{(x,y_w,y_l)\sim D}\Bigl[\log\sigma\Bigl(\beta\log\frac{\pi_\theta(y_w\mid x)}{\pi_{\text{ref}}(y_w\mid x)}-\beta\log\frac{\pi_\theta(y_l\mid x)}{\pi_{\text{ref}}(y_l\mid x)}\Bigr)\Bigr].
 $$
 It is ordinary supervised learning on the preference pairs: no reward model is trained and no sample is drawn from $\pi_\theta$. Typical values are $\beta\in[0.01,0.1]$.
 
@@ -81,12 +82,12 @@ Let $\beta=0.1$. After some training the chosen output has log-ratio $\log\pi_\t
 ```{=latex}
 \begin{center}
 \begin{tikzpicture}
-\node[box] (d) at (0,0) {preference pairs $(x,o_w,o_l)$};
+\node[box] (d) at (0,0) {preference pairs $(x,y_w,y_l)$};
 \node[box] (rf) at (0,-1.4) {frozen $\pi_{\text{ref}}$};
 \node[hl box] (p) at (6.2,-0.7) {$\pi_\theta$: loss $-\log\sigma(\beta\Delta)$};
 \draw[map] (d.east) -- (p.west);
 \draw[map] (rf.east) -- (p.west);
-\node[lab] at (11.4,-0.7) {$\Delta=\log\frac{\pi_\theta(o_w)}{\pi_{\text{ref}}(o_w)}-\log\frac{\pi_\theta(o_l)}{\pi_{\text{ref}}(o_l)}$};
+\node[lab] at (11.4,-0.7) {$\Delta=\log\frac{\pi_\theta(y_w)}{\pi_{\text{ref}}(y_w)}-\log\frac{\pi_\theta(y_l)}{\pi_{\text{ref}}(y_l)}$};
 \end{tikzpicture}
 \end{center}
 ```

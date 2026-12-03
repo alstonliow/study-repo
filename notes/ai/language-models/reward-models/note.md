@@ -5,13 +5,14 @@ requires: [ai/language-models/instruction-tuning]
 status: draft
 ---
 
-<!-- Added 2026-12-03 from SLP3 (3rd edition draft), section 8.3 (learning from preferences: preference data, the Bradley-Terry model, learning a reward model), in our own wording; the derivation of the sigmoid from the log-odds and the numerical example are our own. The reinforcement-learning stage that uses the reward model is stated in def-rlhf (ai/language-models/language-models); SLP3 8.4.1 (PPO) is still marked "TBD" in the draft, so the policy-gradient stage is not expanded here. -->
+<!-- Edited 2026-12-03 (owner decision, merge plan): symbols o_w, o_l, o unified to y_w, y_l, y to match def-rlhf; status draft.
+     Added 2026-12-03 from SLP3 (3rd edition draft), section 8.3 (learning from preferences: preference data, the Bradley-Terry model, learning a reward model), in our own wording; the derivation of the sigmoid from the log-odds and the numerical example are our own. The reinforcement-learning stage that uses the reward model is stated in def-rlhf (ai/language-models/language-models); SLP3 8.4.1 (PPO) is still marked "TBD" in the draft, so the policy-gradient stage is not expanded here. -->
 
 Instruction tuning (@def-instruction-tuning) needs people who can write good answers. *Preferences* need only an opinion about the finished answers, which people can give consistently even about outputs they could not have produced themselves.
 
 ::: {#def-preference-data .definition name="Preference data"}
 
-*Preference data* is a set of triples $(x,o_w,o_l)$: a prompt $x$ and two outputs sampled for it from a language model, where $o_w$ (*winner*, chosen) is preferred to $o_l$ (*loser*, rejected), written $o_w\succ o_l\mid x$. From a ranking of $N$ outputs one gets $\binom N2$ pairs, and from one chosen output among $N$ samples $N-1$ pairs.
+*Preference data* is a set of triples $(x,y_w,y_l)$: a prompt $x$ and two outputs sampled for it from a language model, where $y_w$ (*winner*, chosen) is preferred to $y_l$ (*loser*, rejected), written $y_w\succ y_l\mid x$. From a ranking of $N$ outputs one gets $\binom N2$ pairs, and from one chosen output among $N$ samples $N-1$ pairs.
 
 :::
 
@@ -19,20 +20,20 @@ Preferences come from trained annotators comparing sampled outputs, from implici
 
 ::: {#def-bradley-terry .definition name="Bradley–Terry model"}
 
-The *Bradley–Terry model* explains a preference by a hidden real score $z$ for each output: the probability that $o_i$ is preferred to $o_j$ is the logistic function (@def-logistic-function) of the difference of scores,
+The *Bradley–Terry model* explains a preference by a hidden real score $z$ for each output: the probability that $y_i$ is preferred to $y_j$ is the logistic function (@def-logistic-function) of the difference of scores,
 $$
-P(o_i\succ o_j\mid x)=\sigma(z_i-z_j)=\frac1{1+e^{-(z_i-z_j)}}.
+P(y_i\succ y_j\mid x)=\sigma(z_i-z_j)=\frac1{1+e^{-(z_i-z_j)}}.
 $$
 
 :::
 
-The form is the one of logistic regression: if the score difference $\delta=z_i-z_j$ is the log-odds (@def-odds) of $o_i\succ o_j$, then $e^{\delta}=P/(1-P)$, and solving for $P$ gives $P=1/(1+e^{-\delta})$. Equal scores give probability $\tfrac12$ (no preference), and the probability tends to $1$ or $0$ as the difference grows.
+The form is the one of logistic regression: if the score difference $\delta=z_i-z_j$ is the log-odds (@def-odds) of $y_i\succ y_j$, then $e^{\delta}=P/(1-P)$, and solving for $P$ gives $P=1/(1+e^{-\delta})$. Equal scores give probability $\tfrac12$ (no preference), and the probability tends to $1$ or $0$ as the difference grows.
 
 ::: {#def-reward-model .definition name="Reward model"}
 
-A *reward model* is a function $r_\varphi(x,o)\in\mathbb R$ that gives the score $z$ of the Bradley–Terry model to a prompt and an output, trained on preference data $D$ by minimising the binary cross-entropy
+A *reward model* is a function $r_\varphi(x,y)\in\mathbb R$ that gives the score $z$ of the Bradley–Terry model to a prompt and an output, trained on preference data $D$ by minimising the binary cross-entropy
 $$
-\mathcal L_{\text{RM}}(\varphi)=-\mathbb E_{(x,o_w,o_l)\sim D}\Bigl[\log\sigma\bigl(r_\varphi(x,o_w)-r_\varphi(x,o_l)\bigr)\Bigr],
+\mathcal L_{\text{RM}}(\varphi)=-\mathbb E_{(x,y_w,y_l)\sim D}\Bigl[\log\sigma\bigl(r_\varphi(x,y_w)-r_\varphi(x,y_l)\bigr)\Bigr],
 $$
 the negative log-likelihood of the observed preferences. It is usually a pretrained language model whose language-model head is replaced by a single linear layer producing one scalar.
 
@@ -40,7 +41,7 @@ the negative log-likelihood of the observed preferences. It is usually a pretrai
 
 ::: {#exm-reward-model-loss .example name="The loss of one pair"}
 
-Suppose $r_\varphi(x,o_w)=1.0$ and $r_\varphi(x,o_l)=0.2$. The margin is $0.8$, so the model gives the observed preference probability $\sigma(0.8)=0.69$ and the loss of this pair is $-\log0.69=0.37$. With equal rewards the probability is $\tfrac12$ and the loss is $\log2=0.69$; a margin that grows makes the loss tend to $0$. The loss depends only on the difference of rewards, so adding the same constant to all rewards of a prompt changes nothing.
+Suppose $r_\varphi(x,y_w)=1.0$ and $r_\varphi(x,y_l)=0.2$. The margin is $0.8$, so the model gives the observed preference probability $\sigma(0.8)=0.69$ and the loss of this pair is $-\log0.69=0.37$. With equal rewards the probability is $\tfrac12$ and the loss is $\log2=0.69$; a margin that grows makes the loss tend to $0$. The loss depends only on the difference of rewards, so adding the same constant to all rewards of a prompt changes nothing.
 
 :::
 
@@ -51,10 +52,10 @@ Suppose $r_\varphi(x,o_w)=1.0$ and $r_\varphi(x,o_l)=0.2$. The margin is $0.8$, 
 \begin{tikzpicture}
 \node[box] (p) at (0,0) {prompt $x$ and sampled outputs};
 \node[box] (a) at (5.2,0) {annotators rank or compare};
-\node[hl box] (r) at (10.4,0) {reward model $r_\varphi(x,o)$};
+\node[hl box] (r) at (10.4,0) {reward model $r_\varphi(x,y)$};
 \draw[map] (p) -- (a);
 \draw[map] (a) -- (r);
-\node[lab] at (5.2,-1.0) {loss $-\log\sigma(r_\varphi(x,o_w)-r_\varphi(x,o_l))$ on each chosen/rejected pair};
+\node[lab] at (5.2,-1.0) {loss $-\log\sigma(r_\varphi(x,y_w)-r_\varphi(x,y_l))$ on each chosen/rejected pair};
 \end{tikzpicture}
 \end{center}
 ```

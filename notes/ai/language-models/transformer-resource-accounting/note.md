@@ -119,7 +119,7 @@ Shares of the forward FLOPs ($T=1024$) of the four matrix-product groups for $d=
 
 ::: {#prp-training-memory .proposition name="Memory of training with Adam"}
 
-Training with AdamW (@def-adam) in float32 stores, for each parameter, the parameter, its gradient and the two moment estimates of the optimizer: four numbers, $16$ bytes. For $N$ parameters this is $16N$ bytes, plus the activations kept for the backward pass, which grow with the batch size and the number of layers.
+Training with AdamW (@def-adamw) in float32 stores, for each parameter, the parameter, its gradient and the two moment estimates of the optimizer: four numbers, $16$ bytes. For $N$ parameters this is $16N$ bytes, plus the activations kept for the backward pass, which grow with the batch size and the number of layers.
 
 :::
 

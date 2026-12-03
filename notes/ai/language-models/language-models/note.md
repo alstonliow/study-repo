@@ -6,6 +6,7 @@ aliases: [ai/deep-learning/language-models]   # old ids (moved)
 status: draft
 ---
 
+<!-- Edited 2026-12-03 (owner decision, merge plan, one-best-version rule): step 1 of def-rlhf now points to def-reward-model and def-bradley-terry (ai/language-models/reward-models, SLP3 8.3) instead of restating them; related= links added to def-rlhf and def-pretraining-finetuning; the temperature sentence points to decoding-by-sampling (SLP3 7.6). Status draft for review. -->
 <!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 24 (autoregressive models, large language models, self-supervised pre-training, transfer, fine-tuning, instruction tuning, reinforcement learning from human feedback), in our own wording; the bigram example is our own. The lecture's closing discussion of concept spaces and multimodal models is not covered. -->
 
 A language model assigns probabilities to sequences of tokens. Built from a transformer (@def-transformer-block) and trained on a large share of the text on the web, it becomes a general-purpose system; three training stages turn it from a predictor of text into an assistant.
@@ -45,7 +46,7 @@ An autoregressive model factorises $P(x_1,\dots,x_n)=\prod_tP(x_t\mid x_{<t})$: 
 
 :::
 
-The causal mask makes the prediction at position $t$ depend only on earlier tokens, so one pass over a training sequence yields $T$ predictions. Sampling at a *temperature* $\tau$ divides the scores by $\tau$ before the softmax: $\tau<1$ sharpens the distribution towards the most likely token, $\tau>1$ flattens it.
+The causal mask makes the prediction at position $t$ depend only on earlier tokens, so one pass over a training sequence yields $T$ predictions. Sampling at a *temperature* $\tau$ divides the scores by $\tau$ before the softmax: $\tau<1$ sharpens the distribution towards the most likely token, $\tau>1$ flattens it (@def-temperature-sampling).
 
 ::: {#prp-next-token-mle .proposition name="Next-token cross entropy is maximum likelihood"}
 
@@ -136,7 +137,7 @@ The bigram estimates of @exm-bigram-model as a table: row = previous token, colu
 
 :::
 
-::: {#def-pretraining-finetuning .definition name="Pretraining, fine-tuning, instruction tuning"}
+::: {#def-pretraining-finetuning .definition name="Pretraining, fine-tuning, instruction tuning" related="def-instruction-tuning"}
 
 *Pretraining* trains a language model on a very large unlabelled corpus with the next-token loss; it is *self-supervised*, since the targets are the text itself. *Fine-tuning* continues training a pretrained model, on a smaller dataset for a particular task. *Instruction tuning* fine-tunes on examples of prompts paired with good responses written by people, so that the model answers requests instead of merely continuing text.
 
@@ -144,11 +145,11 @@ The bigram estimates of @exm-bigram-model as a table: row = previous token, colu
 
 Predicting the next word of arbitrary text well requires grammar, facts and some reasoning, so pretraining builds representations that transfer to many tasks with little labelled data. The same idea works for other data: an image model can be pretrained by predicting masked patches of images.
 
-::: {#def-rlhf .definition name="Reinforcement learning from human feedback"}
+::: {#def-rlhf .definition name="Reinforcement learning from human feedback" related="def-reward-model def-dpo-loss"}
 
 *Reinforcement learning from human feedback* (RLHF) starts from an instruction-tuned model $\pi_{\text{ref}}$.
 
-1. People compare pairs of responses $y_w\succ y_l$ to the same prompt $x$. A *reward model* $r_\phi(x,y)$ is trained so that $P(y_w\succ y_l)=\sigma\bigl(r_\phi(x,y_w)-r_\phi(x,y_l)\bigr)$ (@def-logistic-function) fits the comparisons, by minimising $-\log\sigma\bigl(r_\phi(x,y_w)-r_\phi(x,y_l)\bigr)$.
+1. People compare pairs of responses $y_w\succ y_l$ to the same prompt $x$, and a *reward model* $r_\phi(x,y)$ is trained on these comparisons (@def-reward-model, with the Bradley–Terry model of @def-bradley-terry).
 2. The language model, viewed as a stochastic policy (@def-stochastic-policy) that chooses tokens, is trained by policy gradient (@thm-policy-gradient) to maximise
 $$
 \mathbb E_{y\sim\pi_\theta(\cdot\mid x)}\bigl[r_\phi(x,y)\bigr]-\beta\,\mathrm{KL}\bigl(\pi_\theta(\cdot\mid x)\,\|\,\pi_{\text{ref}}(\cdot\mid x)\bigr),

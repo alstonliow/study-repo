@@ -1,11 +1,12 @@
 ---
 title: "Momentum, Adaptive Learning Rates and Adam"
-sources: [cs231n-7, cs231na-1]
+sources: [cs231n-7, cs231na-1, cs336a-1]
 requires: [math/optimization/descent-newton-interior-point/quadratic-rate-and-momentum]
 aliases: [ai/deep-learning/momentum-and-adaptive-methods]   # old ids (moved)
 status: draft
 ---
 
+<!-- Added 2026-12-03 (owner decision, merge plan): def-adamw, from the Stanford CS336 Assignment 1 handout (section 4.3, AdamW), in our own wording, related to def-adam; the note's status stays draft for review. -->
 <!-- Added 2026-11-21 from Stanford CS231n course notes (Neural networks part 3: parameter updates, momentum, Nesterov momentum, learning rate annealing, second-order methods, Adagrad, RMSprop, Adam) and Assignment 1 (update rules), in our own wording; the propositions and their proofs are our own; the numbers were computed in Python. -->
 
 Stochastic gradient descent (@def-stochastic-gradient-descent) uses one learning rate for all parameters and only the current minibatch gradient. On the ravine-shaped losses of networks, steep in some directions and flat in others, it oscillates across the ravine and crawls along it. Two ideas help: average past gradients (*momentum*), and scale each parameter's step by the size of its past gradients (*adaptive learning rates*). Write $\mathbf{g}_t$ for the minibatch gradient at step $t$; operations on vectors are elementwise.
@@ -90,6 +91,16 @@ $$
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#def-adamw .definition name="AdamW" related="def-adam"}
+
+*AdamW* adds *decoupled weight decay* with rate $\lambda\ge0$ to Adam: with $\hat{\mathbf m}_t,\hat{\mathbf v}_t$ as in @def-adam,
+$$
+\boldsymbol\theta_{t+1}=\boldsymbol\theta_t-\eta\Bigl(\frac{\hat{\mathbf m}_t}{\sqrt{\hat{\mathbf v}_t}+\varepsilon}+\lambda\,\boldsymbol\theta_t\Bigr).
+$$
+At each step the parameters are pulled towards $\mathbf 0$ by the fixed fraction $\eta\lambda$, independently of the gradient statistics. If instead $\lambda\boldsymbol\theta$ were added to the gradient (L2 regularisation), it would pass through $\hat{\mathbf m},\hat{\mathbf v}$ and be divided by $\sqrt{\hat{\mathbf v}_t}$, so the decay would be weaker for coordinates with large gradients. Large language models are usually trained with $(\beta_1,\beta_2)=(0.9,0.95)$ rather than $(0.9,0.999)$.
+
+:::
 
 ::: {#prp-adam-bias-correction .proposition name="Bias correction"}
 

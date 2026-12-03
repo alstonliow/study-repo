@@ -1,11 +1,11 @@
 ---
 title: "Improving Policy Gradient"
-sources: [cs221-12]
+sources: [cs221-12, cs336-17, cs336a-5]
 requires: [ai/reinforcement-learning/policy-gradient]
 status: draft
 ---
 
-<!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lecture 12 (credit assignment, future utility, baselines, actor-critic, PPO, GRPO), in our own wording. The unbiasedness proof for the future-utility estimator is our own; proofs written out in steps. The training runs in the second figure are our own (NumPy code in code.md). -->
+<!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lecture 12 (credit assignment, future utility, baselines, actor-critic, PPO, GRPO), in our own wording. Merged 2026-12-03 (owner decision, one-best-version rule) with the GRPO material of ai/reinforcement-learning/grpo-and-reasoning-rl (Stanford CS336 Lecture 17 and Assignment 5): the standardised advantage in def-grpo, the remark on the two baselines and the per-token form and gradient mask in def-ppo come from there; the status was set back to draft for review. The unbiasedness proof for the future-utility estimator is our own; proofs written out in steps. The training runs in the second figure are our own (NumPy code in code.md). -->
 
 REINFORCE is unbiased, but its gradient estimates are very noisy. Rewards may come long after the actions that earned them (a robot drops the potato only at the end; a maths solution is marked only at the final answer), and REINFORCE gives every action of a rollout the same credit $u(\tau)$. Finding which actions deserve the credit is the *credit assignment problem*. The improvements below keep the estimate (nearly) unbiased and lower its variance: an estimate $f-g$ has the same mean as $f$ whenever $E[g]=0$, and much smaller variance when $g$ tracks $f$.
 
@@ -171,18 +171,22 @@ The critic removes the luck of later random events from the credit (in a game sh
 *Proximal policy optimization* (PPO) is an actor-critic method that reuses each batch of rollouts, collected with parameters $\theta_{\text{old}}$, for several gradient steps. Since the data then come from a different policy, each term is reweighted by the ratio $\rho_t(\theta)=\pi_\theta(a_t\mid s_t)/\pi_{\theta_{\text{old}}}(a_t\mid s_t)$, and the ratio is clipped so that the policy cannot move far from the one that generated the data. It maximizes
 
 $$
-\sum_t\min\Bigl(\rho_t(\theta)\hat A_t,\ \operatorname{clip}\bigl(\rho_t(\theta),1-\varepsilon,1+\varepsilon\bigr)\hat A_t\Bigr).
+\sum_t\min\Bigl(\rho_t(\theta)\hat A_t,\ \operatorname{clip}\bigl(\rho_t(\theta),1-\varepsilon,1+\varepsilon\bigr)\hat A_t\Bigr),
 $$
+
+where $\operatorname{clip}(\rho,1-\varepsilon,1+\varepsilon)=\min(\max(\rho,1-\varepsilon),1+\varepsilon)$. Equivalently each term is $\min(\rho_t,1+\varepsilon)\hat A_t$ if $\hat A_t\ge0$ and $\max(\rho_t,1-\varepsilon)\hat A_t$ if $\hat A_t<0$. For a language model the ratio is taken for each token, $\rho_t=\pi_\theta(y_t\mid x,y_{<t})/\pi_{\theta_{\text{old}}}(y_t\mid x,y_{<t})$ (the sequence-level ratio $\prod_t\rho_t$ has a variance that grows exponentially with the length of the response); @prp-clip-gradient-mask gives the gradient of the clipped term.
 
 :::
 
 ::: {#def-grpo .definition name="Group-relative advantages (GRPO)"}
 
-When the environment can be reset to the same state, as for a language model answering a prompt $x$ (state: prompt and tokens so far; action: next token; reward only at the end, say $1$ if a verifier accepts the answer), advantages can be estimated without a critic. Sample $G$ responses with utilities $u_1,\dots,u_G$ and use the leave-one-out advantage $\hat A_i=u_i-\frac{1}{G-1}\sum_{j\ne i}u_j$, or the normalized $\hat A_i=(u_i-\operatorname{mean}(u))/\operatorname{std}(u)$ of *group relative policy optimization* (GRPO). Every token of response $i$ gets credit $\hat A_i$:
+When the environment can be reset to the same state, as for a language model answering a prompt $x$ (state: prompt and tokens so far; action: next token; reward only at the end, say $1$ if a verifier accepts the answer), advantages can be estimated without a critic. Sample $G$ responses with utilities $u_1,\dots,u_G$, mean $\mu$ and standard deviation $\sigma$, and use the standardised group advantage $\hat A_i=(u_i-\mu)/\sigma$ (all advantages are $0$ if $\sigma=0$), or the normalized $\hat A_i=(u_i-\operatorname{mean}(u))/\operatorname{std}(u)$ of *group relative policy optimization* (GRPO). Every token of response $i$ gets credit $\hat A_i$:
 
 $$
 \theta\gets\theta+\eta\,\frac1G\sum_{i=1}^{G}\hat A_i\sum_t\nabla_\theta\log\pi_\theta(y_{i,t}\mid x,y_{i,<t}).
 $$
+
+GRPO as published divides each response's token sum by its length $|y_i|$ (length normalisation); the update above and the algorithm below omit this factor, and Dr. GRPO also drops the division by $\sigma$. See @sec-ai-reinforcement-learning-grpo-and-reasoning-rl for the length-normalised form, the clipped off-policy steps and the KL penalty.
 
 :::
 
@@ -204,6 +208,6 @@ $$
 
 ::: {#rmk-improving-policy-gradient-1 .remark editor="No separate figures for actor-critic and GRPO: both only change where the advantage comes from, and the first figure already compares credits with and without a state-dependent baseline; a run on a language model cannot be drawn on a page."}
 
-The leave-one-out baseline does not depend on response $i$'s own actions, so it keeps the estimate unbiased (@lem-baseline); dividing by the group's standard deviation puts easy and hard prompts on the same scale but adds a small bias. Full GRPO also clips the update as in PPO and penalizes moving far from the original model.
+A baseline made of the other $G-1$ responses (the leave-one-out mean $\frac1{G-1}\sum_{j\ne i}u_j$) does not depend on response $i$'s own actions, so it keeps the estimate unbiased (@lem-baseline); the group mean that includes $u_i$ gives the estimate times $\frac{G-1}G$ (@prp-group-baseline); dividing by the group's standard deviation puts easy and hard prompts on the same scale but adds a small bias. Full GRPO also clips the update as in PPO and penalizes moving far from the original model.
 
 :::

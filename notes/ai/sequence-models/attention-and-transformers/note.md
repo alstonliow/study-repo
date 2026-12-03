@@ -6,6 +6,7 @@ aliases: [ai/deep-learning/attention-and-transformers]   # old ids (moved)
 status: draft
 ---
 
+<!-- Edited 2026-12-03 (owner decision, merge plan): one sentence and a related= link on the norm-placement remark pointing to def-rmsnorm (ai/language-models/transformer-lm-components, Stanford CS336 Assignment 1). Status draft for review. -->
 <!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 24 (tokenization, word embeddings, autoregressive models, self-attention, multi-headed attention, the transformer architecture), in our own wording; the attention numbers were computed with NumPy; the permutation property and its proof are our addition. -->
 
 A language model must turn a sequence of tokens (@def-tokenization) into vectors, and let each position use information from the others. Embeddings do the first; attention does the second; a transformer stacks the two with the tools of @sec-ai-dl-training-training-deep-networks.
@@ -279,9 +280,9 @@ Sinusoidal positional encoding: each pair of dimensions is a sine and cosine of 
 
 Each pair of coordinates is a point on a circle rotating with its own frequency, from one turn per $2\pi$ positions to one turn per $2\pi\cdot10^4$ positions; so $\mathbf{e}_{p+k}$ is a fixed rotation of $\mathbf{e}_p$ for each offset $k$, which makes relative positions easy to read off by a linear map. Learnt positional embeddings, one vector per position, work as well for a fixed maximum length.
 
-::: {#rmk-attention-and-transformers-norm-placement .remark name="Where layer normalization goes"}
+::: {#rmk-attention-and-transformers-norm-placement .remark name="Where layer normalization goes" related="def-rmsnorm"}
 
-The original transformer applied layer normalization after each residual addition (*post-norm*, $X\gets\operatorname{LN}(X+\text{sublayer}(X))$). @def-transformer-block normalizes the input of each sublayer instead (*pre-norm*), which keeps an unnormalized identity path through the whole stack and trains more stably for deep models; it is the usual choice today.
+The original transformer applied layer normalization after each residual addition (*post-norm*, $X\gets\operatorname{LN}(X+\text{sublayer}(X))$). @def-transformer-block normalizes the input of each sublayer instead (*pre-norm*), which keeps an unnormalized identity path through the whole stack and trains more stably for deep models; it is the usual choice today. Recent language models also replace layer normalization by RMSNorm (@def-rmsnorm).
 
 :::
 
