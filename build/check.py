@@ -357,6 +357,85 @@ def check_projects() -> None:
     print(f"projects: {len(REPO.projects)}")
 
 
+@rule("papers", "paper notes: schema, about, sections, block ids, references; introduces and builds-on")
+def check_papers() -> None:
+    """Paper notes (SPEC §17.16): the schema and sections, an `about` that is a
+    paper resource, one paper note per resource, no knowledge blocks, problems
+    or solutions, ids unique across the repository, @-references that resolve.
+    Also the paper relationships of resource files (SPEC §17.16.5): only from
+    papers, and builds-on never pointing to a later year. Targets, privacy and
+    cycles are checked with the other relationships."""
+    from model import divs_in
+    others = {n.id for n in REPO.all_notes} | set(REPO.owner) | {e for e in REPO.entities
+                                                                 if not e.startswith("pap-")}
+    seen: dict[str, str] = {}
+    about_of: dict[str, str] = {}
+    for p in REPO.papers.values():
+        where = rel(p.path)
+        for msg in p.problems:
+            errors.append(f"{where}: {msg}")
+        if p.id in others:
+            errors.append(f"{where}: '{p.id}' is also the id of another entity")
+        if p.about:
+            res = REPO.resources.get(p.about)
+            if res is None:
+                errors.append(f"{where}: about unknown resource '{p.about}'")
+            elif res.kind != "paper":
+                errors.append(f"{where}: about '{p.about}' must be a resource of kind paper, not '{res.kind}'")
+            elif res.visibility != "public" and p.visibility == "public":
+                errors.append(f"{where}: public paper note is about private '{p.about}' (SPEC §17.9.3)")
+            if p.about in about_of:
+                errors.append(f"{where}: '{p.about}' already has a paper note ({about_of[p.about]})")
+            about_of.setdefault(p.about, where)
+        if p.status == "draft":
+            warnings.append(f"{where}: paper note is still draft")
+        for d in divs_in(p.body, str(p.path)):
+            prefix = d.id.split("-", 1)[0] if d.id else ""
+            if d.has("problem") or d.has("solution") or prefix == "prob":
+                errors.append(f"{where}: no problems or solutions in a paper note (SPEC §17.16.4)")
+            elif d.id and prefix not in ("fig", "rmk"):
+                errors.append(f"{where}: '{d.id}': only figures and remarks in a paper note; "
+                              "knowledge goes in a note (SPEC §17.16.2)")
+        for bid in REPO.paper_blocks.get(p.id, []):
+            if bid in others or bid in REPO.entities:
+                errors.append(f"{where}: duplicate id '{bid}' (also a note, block or entity)")
+            elif bid in seen:
+                errors.append(f"{where}: duplicate id '{bid}' (also {seen[bid]})")
+            seen[bid] = where
+        text = MATH.sub("", re.sub(r"<!--.*?-->", "", p.body, flags=re.S))
+        for m in REF.finditer(text):
+            r = m.group(1)
+            ok = (r in REPO.entities or r in seen) if not r.startswith("sec-") else \
+                r[4:] in {n.id.replace("/", "-") for n in REPO.notes.values()}
+            if not ok:
+                errors.append(f"{where}: broken reference @{r}")
+    for res in REPO.resources.values():
+        where = rel(res.path)
+        for rtype in ("introduces", "builds-on"):
+            targets = res.meta.get(rtype)
+            if not targets:
+                continue
+            if res.kind != "paper":
+                errors.append(f"{where}: {rtype} is only on resources of kind paper, not '{res.kind}'")
+                continue
+            if rtype != "builds-on":
+                continue
+            for t in targets if isinstance(targets, list) else [targets]:
+                other = REPO.resources.get(str(t))
+                if other is None:
+                    continue                      # reported with the other relationships
+                if other.kind != "paper":
+                    errors.append(f"{where}: builds-on '{t}' must be a resource of kind paper, not '{other.kind}'")
+                elif str(other.meta.get("year", "")) > str(res.meta.get("year", "")) and res.meta.get("year"):
+                    warnings.append(f"{where}: builds-on '{t}' ({other.meta.get('year')}) is later than "
+                                    f"{res.id} ({res.meta.get('year')})")
+        for n in res.nodes.values():
+            for rtype in ("introduces", "builds-on"):
+                if rtype in n.extra:
+                    errors.append(f"{where}: {n.id}: {rtype} goes on the resource, not on a node (SPEC §17.16.5)")
+    print(f"papers: {len(REPO.papers)}")
+
+
 @rule("sources", "source keys resolve to a resource node (legacy keys)")
 def check_sources() -> None:
     """Every source key resolves to an explicit resource, edition and node (SPEC §17.12.6)."""

@@ -1,0 +1,7 @@
+---
+title: Papers
+---
+
+[Research papers behind the notes, by topic and year. Papers with a paper note have a write-up: the problem, the key idea, results and limitations.]{.summary-intro}
+
+*No papers yet.*

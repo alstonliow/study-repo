@@ -16,6 +16,7 @@ from typing import Any
 import yaml
 
 import projects as project_files
+import papers as paper_files
 import resources as resource_files
 from sources import Sources
 from kinds import SUMMARY_PREFIXES as KEY_PREFIXES
@@ -35,7 +36,7 @@ REVIEW = "review"   # folder name for a branch's synthesis problems (SPEC §6.3)
 
 OPEN = re.compile(r"^(:{3,})\s*\{(.*)\}\s*$")
 CLOSE = re.compile(r"^(:{3,})\s*$")
-REF = re.compile(r"(?<![\w@])@((?:def|thm|prp|lem|cor|exm|prob|fig|rmk|clm|rem|sec|res|prj)-[A-Za-z0-9-]*[A-Za-z0-9])")
+REF = re.compile(r"(?<![\w@])@((?:def|thm|prp|lem|cor|exm|prob|fig|rmk|clm|rem|sec|res|prj|pap)-[A-Za-z0-9-]*[A-Za-z0-9])")
 RAW = re.compile(r"^([ \t]*)```\{=latex\}\n(.*?)\n[ \t]*```", re.S | re.M)
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 MATH = re.compile(r"\$\$.*?\$\$|(?<![\\$])\$[^$\n]+?\$", re.S)   # display and inline maths
@@ -339,16 +340,16 @@ class Entity:
     """One row of the entity index (SPEC §17.3.5): a thin view over notes,
     review folders and blocks, not a class of its own."""
     id: str
-    type: str          # "note", "review", "resource", "resource-node", "project", or a block kind prefix ("def", ...)
+    type: str          # "note", "review", "resource", "resource-node", "project", "paper-note", or a block kind prefix ("def", ...)
     holder: str        # the note or review folder that holds it (itself for a note)
     title: str
     visibility: str = "public"   # everything is public until a private store exists (SPEC §17.9)
 
     @property
     def level(self) -> str:
-        """The word meta/relations.yml uses in `between`: notes, blocks, resources, nodes, projects."""
+        """The word meta/relations.yml uses in `between`: notes, blocks, resources, nodes, projects, papers."""
         return {"note": "notes", "review": "notes", "bank": "banks", "resource": "resources",
-                "resource-node": "nodes", "project": "projects"}.get(self.type, "blocks")
+                "resource-node": "nodes", "project": "projects", "paper-note": "papers"}.get(self.type, "blocks")
 
 
 @dataclass
@@ -467,6 +468,15 @@ class Repo:
         # labelled blocks in project write-ups (SPEC §17.13.2.3): project id -> block ids
         self.project_blocks = {p.id: [d.id for d in divs_in(p.body, str(p.path)) if d.id]
                                for p in self.projects.values()}
+        self.papers = paper_files.load(root)                           # SPEC §17.16
+        for pid, pap in (paper_files.load(pdir, "private") if self.private else {}).items():
+            if pid in self.papers:
+                self.clashes.append(f"{pap.path.relative_to(root)}: private paper note id '{pid}' is also a public one")
+            else:
+                self.papers[pid] = pap
+        # labelled blocks in paper write-ups (SPEC §17.16.2 item 3): paper note id -> block ids
+        self.paper_blocks = {p.id: [d.id for d in divs_in(p.body, str(p.path)) if d.id]
+                             for p in self.papers.values()}
         self.entities = self._index()
         self.parts = [(p["title"], [(b["id"], b["title"]) for b in p["branches"]]) for p in tax.get("parts", [])]
         # parts with `book: false` only group the navigation; their chapters are not in a book (SPEC §17.7)
@@ -509,6 +519,8 @@ class Repo:
                 out.setdefault(node.id, Entity(node.id, "resource-node", r.id, node.title, r.visibility))
         for p in self.projects.values():
             out.setdefault(p.id, Entity(p.id, "project", p.id, p.title, p.visibility))
+        for pap in self.papers.values():
+            out.setdefault(pap.id, Entity(pap.id, "paper-note", pap.id, pap.title, pap.visibility))
         for b in self.banks.values():
             out.setdefault(b.id, Entity(b.id, "bank", b.id, "Question bank", "private"))
             for bid, name in b.blocks.items():

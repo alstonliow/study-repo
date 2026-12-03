@@ -54,3 +54,14 @@ types:
     acyclic: false
     from: [blocks, nodes]
     to: [notes, blocks]
+  - name: introduces           # the paper first proposed the note or block (SPEC §17.16.5): origin,
+    inverse: introduced in     # not teaching (that is covers); written on the paper's resource
+    symmetric: false
+    acyclic: false
+    from: [resources]
+    to: [notes, blocks]
+  - name: builds-on            # the paper directly extends the other paper (SPEC §17.16.5); direct
+    inverse: built on by       # predecessors only, written on the later paper's resource
+    symmetric: false
+    acyclic: true
+    between: [resources]

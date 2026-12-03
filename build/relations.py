@@ -25,13 +25,18 @@ if TYPE_CHECKING:
     from model import Note, Repo
 
 
+# relationships about a work as a whole: they stay on the resource even when it
+# has nodes (SPEC §17.16.5), unlike covers (§17.12.4 item 2)
+WHOLE_WORK = ("introduces", "builds-on")
+
+
 @dataclass(frozen=True)
 class RelType:
     name: str
     inverse: str
     symmetric: bool
     acyclic: bool
-    between: frozenset[str]          # "notes", "blocks", "resources", "nodes", "projects"
+    between: frozenset[str]          # "notes", "blocks", "resources", "nodes", "projects", "papers"
     sources: frozenset[str] = frozenset()   # allowed at the source end (default: between)
     targets: frozenset[str] = frozenset()   # allowed at the target end (default: between)
 
@@ -214,7 +219,7 @@ class Graph:
                 out.append(("error", f"{r.where}: {r.type} is only to {' and '.join(sorted(t.targets))}, "
                                      f"not {ents[r.target].level} ('{r.target}')"))
             res = self.repo.resources.get(r.source)
-            if res is not None and res.nodes:
+            if res is not None and res.nodes and r.type not in WHOLE_WORK:
                 out.append(("error", f"{r.where}: {r.source} has nodes, so {r.type} goes on the node that "
                                      "teaches it, not on the resource (SPEC §17.12.4)"))
             key = (r.source, r.type, r.target)

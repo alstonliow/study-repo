@@ -47,7 +47,7 @@ def generate(root: Path, private: bool = False) -> Path:
     return site
 
 
-GENERATED = ["notes", "courses", "library", "library.qmd", "projects", "projects.qmd", "index.qmd",
+GENERATED = ["notes", "courses", "library", "library.qmd", "projects", "projects.qmd", "papers", "papers.qmd", "index.qmd",
              "_nav.yml", "sidebar.json", "site-data.json", "bundle", "_bundle-head.html", "_bundle-body.html"]
 
 
@@ -1358,6 +1358,122 @@ class TestProjects(Repo):
         self.assertIn("A tool that puts [Theorem", page)
         self.assertIn("## Active\n\n- [Demo tool](/projects/demo-tool/index.html)", (site / "projects.qmd").read_text())
         self.assertIn("## Projects", (site / "courses/demo.qmd").read_text())
+
+
+class TestPapers(Repo):
+    """Paper notes (SPEC §17.16): loader, checks, introduces and builds-on, pages."""
+
+    PAP = "papers/smith-2020-gadgets/paper.md"
+    NEW = "resources/smith-2020-gadgets.yml"
+    OLD = "resources/jones-2010-widgets.yml"
+    BODY = ("## Problem\n\nWidgets were slow.\n\n## Key idea\n\nUse @thm-gadget.\n\n## Method\n\nSee above.\n\n"
+            "## Results\n\nFaster (Table 1).\n\n## Limitations\n\nNone known.\n\n## Impact\n\nWide.\n")
+
+    def setUp(self):
+        super().setUp()
+        (self.root / self.NEW).write_text(
+            "id: res-smith-2020-gadgets\nkind: paper\ntitle: Gadgets (Smith and Lee, 2020)\nstatus: draft\n"
+            "authors: [Ann Smith, Bo Lee]\nyear: 2020\nurl: https://example.org/gadgets\n"
+            "builds-on: [res-jones-2010-widgets]\nintroduces: [thm-gadget]\n")
+        (self.root / self.OLD).write_text(
+            "id: res-jones-2010-widgets\nkind: paper\ntitle: Widgets (Jones, 2010)\nstatus: draft\n"
+            "authors: [Cy Jones]\nyear: 2010\nintroduces: [t/alpha/first]\n")
+        (self.root / self.PAP).parent.mkdir(parents=True)
+        (self.root / self.PAP).write_text("---\nid: pap-smith-2020-gadgets\ntitle: Gadgets\n"
+                                          "about: res-smith-2020-gadgets\nstatus: draft\n---\n\n" + self.BODY)
+
+    def assertCheck(self, text: str) -> str:
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn(text, r.stdout)
+        return r.stdout
+
+    def test_loader_and_clean_check(self):
+        out = subprocess.run([PY, "-c", "import model; r = model.Repo(); p = r.papers['pap-smith-2020-gadgets']; "
+                              "print(p.about, r.entities[p.id].level, p.problems)"],
+                             cwd=BUILD, capture_output=True, text=True, env=dict(os.environ, STUDY_ROOT=str(self.root)))
+        self.assertEqual(out.stdout.strip(), "res-smith-2020-gadgets papers []", out.stderr)
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("paper note is still draft", r.stdout)
+
+    def test_bad_schema(self):
+        self.edit(self.PAP, "id: pap-smith-2020-gadgets", "id: pap-other")
+        self.edit(self.PAP, "about: res-smith-2020-gadgets", "about: res-jones-2010-widgets\nrating: 5")
+        self.edit(self.PAP, "## Results", "## Findings")
+        out = self.assertCheck("must match the folder name (pap-smith-2020-gadgets)")
+        for text in ("unknown field 'rating'", "must be the resource with the same slug (res-smith-2020-gadgets)",
+                     "needs exactly the sections Problem, Key idea, Method, Results, Limitations, Impact"):
+            self.assertIn(text, out)
+
+    def test_about_must_be_a_paper(self):
+        self.edit(self.NEW, "kind: paper", "kind: book")
+        out = self.assertCheck("about 'res-smith-2020-gadgets' must be a resource of kind paper, not 'book'")
+        self.assertIn("builds-on is only on resources of kind paper, not 'book'", out)
+
+    def test_about_unknown(self):
+        (self.root / self.NEW).unlink()
+        self.assertCheck("about unknown resource 'res-smith-2020-gadgets'")
+
+    def test_no_knowledge_blocks(self):
+        self.edit(self.PAP, "Wide.\n", "Wide.\n\n::: {#def-gizmo .definition}\nA gizmo.\n:::\n\n"
+                                        "::: {.problem}\nWhy?\n:::\n")
+        out = self.assertCheck("'def-gizmo': only figures and remarks in a paper note")
+        self.assertIn("no problems or solutions in a paper note", out)
+
+    def test_broken_reference(self):
+        self.edit(self.PAP, "@thm-gadget", "@thm-nosuch")
+        self.assertCheck("broken reference @thm-nosuch")
+
+    def test_builds_on_cycle_and_year(self):
+        self.edit(self.OLD, "year: 2010\n", "year: 2030\nbuilds-on: [res-smith-2020-gadgets]\n")
+        out = self.assertCheck("builds-on has a cycle")
+        self.assertIn("builds-on 'res-jones-2010-widgets' (2030) is later than res-smith-2020-gadgets (2020)", out)
+
+    def test_builds_on_only_between_papers(self):
+        self.edit(self.NEW, "builds-on: [res-jones-2010-widgets]", "builds-on: [res-demo]")
+        self.assertCheck("builds-on 'res-demo' must be a resource of kind paper, not 'course-notes'")
+
+    def test_introduces_not_on_nodes_or_to_resources(self):
+        self.edit("resources/demo.yml", "    title: Basics\n", "    title: Basics\n    introduces: [t/alpha/first]\n")
+        out = self.assertCheck("res-demo-basics: introduces goes on the resource, not on a node")
+        self.assertIn("introduces is only from resources, not nodes ('res-demo-basics')", out)
+
+    def test_private_store_is_never_read(self):
+        priv = self.root / "private/papers/secret-paper"
+        priv.mkdir(parents=True)
+        (priv / "paper.md").write_text("---\nid: pap-secret-paper\ntitle: Secret\n---\n")
+        self.assertEqual(self.check().returncode, 0)
+        site = generate(self.root)
+        self.assertNotIn("secret", (site / "papers.qmd").read_text().lower())
+        self.assertFalse((site / "papers/secret-paper").exists())
+
+    def test_pages(self):
+        site = generate(self.root)
+        first = (site / "notes/t/alpha/first.qmd").read_text()
+        self.assertIn("**Introduced in**\n\n- This topic ← [Widgets (Jones, 2010)](/library/jones-2010-widgets.html)", first)
+        self.assertNotIn("*introduced in*", first)                 # not mixed with the other relationships
+        page = (site / "papers/smith-2020-gadgets/index.qmd").read_text()
+        self.assertIn("2020 · Smith, Lee · draft", page)
+        self.assertIn("Paper: <https://example.org/gadgets>", page)
+        self.assertIn("Builds-on: [Widgets (Jones, 2010)](/library/jones-2010-widgets.html)", page)
+        self.assertIn("Use [Theorem", page)
+        self.assertIn("## Lineage", page)
+        papers = (site / "papers.qmd").read_text()
+        self.assertIn('class="dep-graph"', papers)
+        self.assertIn("## Testing\n\n### Alpha\n\n- [Widgets (Jones, 2010)](/library/jones-2010-widgets.html) "
+                      "[2010 · Jones]{.toc-desc}\n- [Gadgets](/papers/smith-2020-gadgets/index.html) "
+                      "[2020 · Smith, Lee · paper note]{.toc-desc}", papers)
+        lib = (site / "library/smith-2020-gadgets.qmd").read_text()
+        self.assertIn("Paper note: [Gadgets](/papers/smith-2020-gadgets/index.html)", lib)
+        self.assertIn("Built on by: [Gadgets (Smith and Lee, 2020)]", (site / "library/jones-2010-widgets.qmd").read_text())
+        (self.root / self.OLD.replace("resources/", "papers/").replace(".yml", "")).mkdir()
+        (self.root / "papers/jones-2010-widgets/paper.md").write_text(
+            "---\nid: pap-jones-2010-widgets\ntitle: Widgets\nabout: res-jones-2010-widgets\nstatus: reviewed\n---\n\n"
+            + self.BODY.replace("Wide.", "Led to @pap-smith-2020-gadgets."))
+        self.assertEqual(self.check().returncode, 0)
+        later = (generate(self.root) / "papers/jones-2010-widgets/index.qmd").read_text()
+        self.assertIn("Led to [Gadgets](/papers/smith-2020-gadgets/index.html).", later)
 
 
 class TestYear(Repo):

@@ -784,7 +784,7 @@ types that do not exist yet; implementation goes in phases (§17.10).
    how its id is formed, its schema (YAML fields), whether it is numbered and
    whether it can be placed in outlines. Block types are defined in
    `build/kinds.py` (§16.7). File-level types today: note (§2–§4) and review
-   folder (§6.3). Specified: resource and resource node (§17.12), project (§17.13), paper note (§17.16, draft). Later:
+   folder (§6.3). Specified: resource and resource node (§17.12), project (§17.13), paper note (§17.16). Later:
    others; each new type gets its
    own subsection here, with its schema, before any code (§17.10).
 3. Core fields of every file-level type: `id` (for notes, derived from the
@@ -998,7 +998,7 @@ types that do not exist yet; implementation goes in phases (§17.10).
    `covers`, editions and locators, absorbing `meta/sources.yml`, the Library,
    the private store). The build order is in §17.12.8.
 4. **Further types** (ideas, projects, and others), one per round. Projects
-   specified in §17.13 (2026-11-19). Paper notes drafted in §17.16
+   specified in §17.13 (2026-11-19). Paper notes specified in §17.16
    (2026-12-03).
 5. **Private store and tutoring**: §17.14 and §17.15 (drafted 2026-11-20),
    build order in §17.15.9. Shared code
@@ -1657,8 +1657,8 @@ in any public file or build.
 
 ### 17.16 Paper notes
 
-Drafted 2026-12-03, awaiting the owner's approval. This is the schema of
-a new file-level entity type (§17.10 item 4). It is written before any code.
+Approved by the owner on 2026-12-03. This is the schema of a new file-level
+entity type (§17.10 item 4). It is written before any code.
 
 #### 17.16.1 What a paper note is
 
@@ -1756,17 +1756,20 @@ status: draft                          # draft | reviewed: the write-up (as for 
 
 Two new relationship types, both written in the resource file of the paper,
 at the resource level (not on nodes), since they describe the work as a
-whole:
+whole. As with `covers` (§17.12.4), a relationship in a resource file is a
+field named after its type:
 
 ```yaml
 # resources/vaswani-2017-attention.yml
 id: res-vaswani-2017-attention
 kind: paper
-relations:
-  builds-on: [res-bahdanau-2015-attention]
-  introduces: [ai/sequence-models/attention-and-transformers, def-…]
+builds-on: [res-bahdanau-2015-attention]
+introduces: [ai/sequence-models/attention-and-transformers, def-…]
 nodes: […]
 ```
+
+Unlike `covers`, both stay on the resource when it has nodes
+(§17.12.4 item 2 does not apply to them).
 
 1. **`introduces`** (resource → notes, blocks; shown at the target as
    "introduced in"; not symmetric; may form cycles): the paper is where the

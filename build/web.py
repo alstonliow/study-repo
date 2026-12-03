@@ -77,6 +77,11 @@ def project_url(pid: str) -> str:
     return f"/projects/{pid[len('prj-'):]}/index.html"
 
 
+def paper_url(pid: str) -> str:
+    """A paper note's page (SPEC §17.16.6)."""
+    return f"/papers/{pid[len('pap-'):]}/index.html"
+
+
 # ---------------------------------------------------------------- TikZ -> SVG
 def num(number: str, nid: str) -> str:
     """A number on the website, marked with its note so the course filter can
@@ -113,6 +118,9 @@ def link_for(ref: str, here) -> str:
     prj = REPO.projects.get(ref)
     if prj:                                  # projects are unnumbered, shown by title (SPEC §17.13.5)
         return f"[{prj.title}]({project_url(prj.id)})"
+    pap = REPO.papers.get(ref)
+    if pap:                                  # paper notes too (SPEC §17.16.6)
+        return f"[{pap.title}]({paper_url(pap.id)})"
     t = RESOLVER.find(ref)
     if t is None:
         return "@" + ref
@@ -336,7 +344,7 @@ def connections(note: Note) -> str:
     @-references, so labels follow numbering and the course filter."""
     def label(eid: str) -> str:
         return "This topic" if eid == note.id else at(eid)
-    rel_rows, ref_rows, applied_rows = [], [], []
+    rel_rows, ref_rows, applied_rows, introduced_rows = [], [], [], []
     for eid in relations.page_entities(note):
         if eid != note.id:                                     # the note's own are in the meta line
             for l in GRAPH.outgoing(eid):
@@ -349,6 +357,9 @@ def connections(note: Note) -> str:
             if l.name == "applies":                            # its own group (SPEC §17.13.4)
                 applied_rows.append(f"- {label(eid)} ← {at(l.other)}")
                 continue
+            if l.name == "introduces":                         # its own group (SPEC §17.16.6 item 4)
+                introduced_rows.append(f"- {label(eid)} ← {at(l.other)}")
+                continue
             rel_rows.append(f"- {label(eid)} *{GRAPH.word(l, False)}* {at(l.other)}")
         sources: list[str] = []
         for l in GRAPH.referenced_by.get(eid, []):
@@ -359,11 +370,13 @@ def connections(note: Note) -> str:
                 sources.append(src)
         if sources:
             ref_rows.append(f"- {label(eid)} ← " + ", ".join(at(s) for s in sources))
-    if not rel_rows and not ref_rows and not applied_rows:
+    if not rel_rows and not ref_rows and not applied_rows and not introduced_rows:
         return ""
     out = ["## Connections", "", "::: {.connections}"]
     if rel_rows:
         out += ["**Relationships**", ""] + rel_rows + [""]
+    if introduced_rows:
+        out += ["**Introduced in**", ""] + introduced_rows + [""]
     if applied_rows:
         out += ["**Applied in**", ""] + applied_rows + [""]
     if ref_rows:
@@ -730,6 +743,9 @@ def resource_page(res) -> str:
     lines = ["---", yaml.safe_dump({"title": res.title}, allow_unicode=True).strip(), "---", "",
              "[" + " · ".join(x for x in info if x) + "]{.note-meta}", ""]
     own = node_links(res.id)
+    pap = paper_of(res.id)
+    if pap:                                  # SPEC §17.16.6 item 5
+        own = " · ".join(x for x in [f"Paper note: [{pap.title}]({paper_url(pap.id)})", own] if x)
     if own:
         lines += [f"[{own}]{{.node-links}}", ""]
 
@@ -860,6 +876,131 @@ def projects_page() -> str:
             out += [f"## {stage.capitalize()}", ""] + rows + [""]
     if not REPO.projects:
         out += ["*No projects yet.*", ""]
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------- Papers (SPEC §17.16.6)
+def paper_of(rid: str):
+    """The paper note about a resource, or None."""
+    return next((p for p in REPO.papers.values() if p.about == rid), None)
+
+
+def paper_resources() -> list:
+    """Paper resources (kind: paper), oldest first, then by title."""
+    return sorted((r for r in REPO.resources.values() if r.kind == "paper"),
+                  key=lambda r: (str(r.meta.get("year", "")), r.title.lower()))
+
+
+def paper_branch(res) -> str:
+    """The branch holding most of the notes a paper introduces or covers (a block
+    counts for its note); a tie goes to the branch first in the taxonomy. ''
+    when it reaches no note (SPEC §17.16.6 item 1)."""
+    count: dict[str, int] = {}
+    for src in [res.id, *res.nodes]:
+        for l in GRAPH.outgoing(src):
+            if l.name not in ("introduces", "covers"):
+                continue
+            nid = l.other if l.other in REPO.notes else REPO.entities[l.other].holder if l.other in REPO.entities else ""
+            n = REPO.notes.get(nid)
+            if n is not None:
+                count[n.branch] = count.get(n.branch, 0) + 1
+    if not count:
+        return ""
+    order = [bid for _, bs in REPO.parts for bid, _ in bs]
+    best = max(count.values())
+    return next((b for b in order if count.get(b) == best), sorted(b for b in count if count[b] == best)[0])
+
+
+def paper_info(res) -> str:
+    """'2017 · Vaswani, Shazeer, Parmar et al.': year and authors."""
+    authors = [str(a).split()[-1] for a in res.meta.get("authors") or []]
+    who = ", ".join(authors[:3]) + (" et al." if len(authors) > 3 else "")
+    return " · ".join(x for x in [str(res.meta.get("year", "") or ""), who] if x)
+
+
+def paper_href(res) -> str:
+    """Where a paper links to: its paper note, else its Library page."""
+    pap = paper_of(res.id)
+    return paper_url(pap.id) if pap else library_url(res.id)
+
+
+def lineage_graph(rids: list[str], page: str) -> str:
+    """Raw-HTML block with the builds-on graph of the papers `rids` (SPEC §17.16.6 item 3)."""
+    nodes = [r for r in rids if r in REPO.resources]
+    edges = [(l.other, r) for r in nodes for l in GRAPH.outgoing(r) if l.name == "builds-on" and l.other in nodes]
+    if not edges:
+        return ""
+    label = {}
+    for r in nodes:
+        res = REPO.resources[r]
+        who = [str(a).split()[-1] for a in res.meta.get("authors") or []]
+        label[r] = f"{who[0] + (' et al.' if len(who) > 1 else '') if who else res.title} {res.meta.get('year', '')}".strip()
+    href = {r: rel_href(page, paper_href(REPO.resources[r]).lstrip("/")) for r in nodes}
+    return "```{=html}\n<div class=\"dep-graph-wrap\">\n" + graphs.svg(nodes, edges, label, href) + "\n</div>\n```"
+
+
+def paper_page(pap) -> str:
+    """One paper note: year, authors, links (the paper, its Library page), what it
+    introduces, its neighbours in the lineage, then the write-up."""
+    res = REPO.resources.get(pap.about)
+    info = [paper_info(res) if res else "", "draft" if pap.status == "draft" else ""]
+    lines = ["---", yaml.safe_dump({"title": pap.title}, allow_unicode=True).strip(), "---", "",
+             "[" + " · ".join(x for x in info if x) + "]{.note-meta}", ""]
+    nowhere = SimpleNamespace(id=pap.id, blocks={})
+    links = []
+    if res is not None:
+        if res.meta.get("url"):
+            links.append(f"Paper: <{res.meta['url']}>")
+        links.append(f"Library: [{res.title}]({library_url(res.id)})")
+        own = node_links(res.id)
+        if own:
+            links.append(own)
+    if links:
+        lines += ["[" + " · ".join(links) + "]{.node-links}", ""]
+    lines += [link_refs(pap.body.strip(), nowhere), ""]
+    if res is not None:
+        near = [l.other for l in GRAPH.outgoing(res.id) if l.name == "builds-on"]
+        near += [l.other for l in GRAPH.incoming(res.id) if l.name == "builds-on"]
+        graph = lineage_graph([r for r in [*near, res.id] if r in REPO.resources], f"papers/{pap.slug}/index.html")
+        if graph:
+            lines += ["## Lineage", "", graph, ""]
+    return "\n".join(lines) + "\n"
+
+
+def paper_rows(resources) -> list[str]:
+    rows = []
+    for res in resources:
+        pap = paper_of(res.id)
+        desc = " · ".join(x for x in [paper_info(res), "paper note" if pap else ""] if x)
+        rows.append(f"- [{pap.title if pap else res.title}]({paper_href(res)})" + (f" [{desc}]{{.toc-desc}}" if desc else ""))
+    return rows
+
+
+@page("papers.qmd", nav="Papers")
+def papers_page() -> str:
+    """The Papers page: public paper resources grouped by part and branch, oldest
+    first, with the lineage graph (SPEC §17.16.6)."""
+    out = ["---", "title: Papers", "---", "",
+           "[Research papers behind the notes, by topic and year. Papers with a paper note have a write-up: "
+           "the problem, the key idea, results and limitations.]{.summary-intro}", ""]
+    items = paper_resources()
+    if not items:
+        return "\n".join(out + ["*No papers yet.*", ""])
+    graph = lineage_graph([r.id for r in items], "papers.qmd")
+    if graph:
+        out += ["## Lineage", "", graph, ""]
+    branch_of = {r.id: paper_branch(r) for r in items}
+    for ptitle, branches in REPO.parts:
+        rows = [(btitle, [r for r in items if branch_of[r.id] == bid]) for bid, btitle in branches]
+        rows = [x for x in rows if x[1]]
+        if not rows:
+            continue
+        out += [f"## {ptitle}", ""]
+        for btitle, rs in rows:
+            out += [f"### {btitle}", ""] + paper_rows(rs) + [""]
+    loose = [r for r in items if not branch_of[r.id]]
+    if loose:
+        out += ["## Not linked to a topic yet", ""] + paper_rows(loose) + [""]
     return "\n".join(out)
 
 

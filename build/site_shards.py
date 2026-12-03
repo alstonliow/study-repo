@@ -176,14 +176,15 @@ def resources(site: Path) -> list[str]:
 def shared_files(site: Path) -> list[Path]:
     """Files every page's HTML depends on: the project config, the navbar, the
     script loaders, what _quarto.yml uses from _assets (the .html sources of
-    site/bundle/ are not in pages), and project figures (pages refer to them)."""
+    site/bundle/ are not in pages), and project and paper figures (pages refer to them)."""
     config = (site / "_quarto.yml").read_text(encoding="utf-8")
     files = [site / f for f in ("_quarto.yml", "_nav.yml", "_bundle-head.html", "_bundle-body.html")]
     for f in sorted((site / "_assets").rglob("*")):
         if f.is_file() and (f.suffix != ".html" or f"_assets/{f.relative_to(site / '_assets').as_posix()}" in config):
             files.append(f)
-    if (site / "projects").is_dir():
-        files += sorted(f for f in (site / "projects").rglob("*") if f.is_file() and f.suffix != ".qmd")
+    for folder in ("projects", "papers"):
+        if (site / folder).is_dir():
+            files += sorted(f for f in (site / folder).rglob("*") if f.is_file() and f.suffix != ".qmd")
     return [f for f in files if f.exists()]
 
 

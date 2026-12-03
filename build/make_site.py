@@ -334,6 +334,14 @@ def main() -> int:
         dest = prj_dir / prj.slug
         shutil.copytree(prj.path.parent, dest, ignore=shutil.ignore_patterns("project.md"))
         (dest / "index.qmd").write_text(web.project_page(prj), encoding="utf-8")
+    # one page per paper note, with the files beside paper.md (figures), SPEC §17.16.6
+    pap_dir = SITE / "papers"
+    if pap_dir.exists():
+        shutil.rmtree(pap_dir)
+    for pap in REPO.papers.values():
+        dest = pap_dir / pap.slug
+        shutil.copytree(pap.path.parent, dest, ignore=shutil.ignore_patterns("paper.md"))
+        (dest / "index.qmd").write_text(web.paper_page(pap), encoding="utf-8")
     old = SITE / "_sidebar.yml"
     if old.exists():
         old.unlink()
