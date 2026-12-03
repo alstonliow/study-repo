@@ -1,0 +1,399 @@
+<!-- The site search, replacing Quarto's: a palette over a small title index
+     (find.json, written by build/make_site.py: notes, named blocks, branches,
+     pages, courses) with typo-tolerant word matching, and a full-text fallback
+     over Quarto's search.json that is fetched after the first keystroke.
+     Opened by the navbar button, "/", "s" and Ctrl/Cmd-K (not "f": the sidebar
+     filter uses it). Quarto's own search widget is hidden. -->
+<style>
+  #quarto-search { display: none !important; }
+  .sp-open { background: none; border: 0; color: inherit; opacity: 0.75; padding: 0.25rem 0.55rem; font-size: 1rem; line-height: 1;
+             border-radius: 0.375rem; cursor: pointer; }
+  .navbar .sp-open { color: var(--bs-navbar-color, rgba(255, 255, 255, 0.75)); }
+  .sp-open:hover, .sp-open:focus-visible { opacity: 1; background: rgba(127, 127, 127, 0.2); }
+  #sp { position: fixed; inset: 0; z-index: 2000; display: flex; justify-content: center; align-items: flex-start; padding: 9vh 1rem 1rem; }
+  #sp[hidden] { display: none; }
+  #sp .sp-back { position: absolute; inset: 0; background: rgba(20, 22, 26, 0.45); }
+  #sp .sp-box { position: relative; width: min(42rem, 100%); max-height: 80vh; display: flex; flex-direction: column; overflow: hidden;
+                background: var(--bs-body-bg, #fff); color: var(--bs-body-color, #222); border: 1px solid var(--rule, #ddd);
+                border-radius: 0.75rem; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); }
+  #sp .sp-in { display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--rule, #ddd); }
+  #sp .sp-in > i { opacity: 0.55; }
+  #sp input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: inherit; font-size: 1.1rem; padding: 0.1rem 0;
+              border-bottom: 2px solid transparent; }
+  #sp .sp-box.none .sp-in { box-shadow: inset 0 -2px 0 #c0504d; }
+  #sp .sp-x { border: 0; background: none; color: inherit; opacity: 0.55; padding: 0 0.2rem; line-height: 1; cursor: pointer; font-size: 1.2rem; }
+  #sp .sp-x:hover { opacity: 1; }
+  #sp ul { list-style: none; margin: 0; padding: 0.3rem; overflow-y: auto; }
+  #sp li { margin: 0; padding: 0; }
+  #sp li.sp-sep { border-top: 1px solid var(--rule, #ddd); margin: 0.3rem 0.4rem; }
+  #sp a.sp-row { display: flex; align-items: center; gap: 0.7rem; padding: 0.4rem 0.6rem; border-radius: 0.5rem; color: inherit; text-decoration: none; }
+  #sp li.sel a.sp-row { background: color-mix(in srgb, var(--accent, #3b6ea5) 14%, transparent); }
+  #sp .sp-ico { flex: none; width: 1.2rem; text-align: center; opacity: 0.6; }
+  #sp .sp-bar { display: inline-block; width: 4px; height: 1.3rem; border-radius: 2px; background: var(--rule, #999); opacity: 1; }
+  #sp .sp-main { display: flex; flex-direction: column; min-width: 0; }
+  #sp .sp-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #sp .sp-p { font-size: 0.8rem; opacity: 0.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #sp .sp-s { font-size: 0.85rem; opacity: 0.75; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #sp mark { background: color-mix(in srgb, var(--accent, #3b6ea5) 28%, transparent); color: inherit; padding: 0 0.05em; border-radius: 2px; }
+  #sp mjx-container { font-size: 100%; }
+  @media (max-width: 767px) {
+    #sp { padding: 0; }
+    #sp .sp-box { width: 100%; max-height: none; height: 100%; border: 0; border-radius: 0; }
+  }
+</style>
+<script>
+(function () {
+  const S = window.StudySite;
+  if (!S) return;
+  const ICONS = { n: "bi-file-text", f: "bi-folder2", p: "bi-compass", t: "bi-text-left", r: "bi-clock-history" };
+  const BAR = { def: "--defc", thm: "--thmc", prp: "--thmc", lem: "--thmc", cor: "--thmc", exm: "--exc", prob: "--exc" };
+  const MAXT = 12, MAXTEXT = 8;
+  let index = null, indexLoading = null, text = null, textLoading = null;
+  let box, input, list, sel = 0, rows = [], lastQuery = "", seq = 0, opener = null;
+
+  // ---------- words
+  const strip = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  function words(s) {
+    return strip(s.replace(/['’]s\b/g, "").replace(/[–—‐‑’'_\\{}^$]/g, " ")).split(/[^a-z0-9ß-ɏͰ-ϿЀ-ӿ]+/).filter(Boolean);
+  }
+  function dl(a, b, max) {            // Damerau-Levenshtein (optimal string alignment), capped
+    const n = a.length, m = b.length;
+    if (Math.abs(n - m) > max) return max + 1;
+    let p2 = null, p1 = Array.from({ length: m + 1 }, (_, j) => j);
+    for (let i = 1; i <= n; i++) {
+      const cur = [i];
+      let lo = i;
+      for (let j = 1; j <= m; j++) {
+        let v = Math.min(p1[j] + 1, cur[j - 1] + 1, p1[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, p2[j - 2] + 1);
+        cur.push(v);
+        if (v < lo) lo = v;
+      }
+      if (lo > max) return max + 1;
+      p2 = p1; p1 = cur;
+    }
+    return p1[m];
+  }
+  // how well the candidate word w matches the query word q: 0 (no), up to 1 (exact)
+  function wmatch(q, w) {
+    if (q === w) return 1;
+    if (w.startsWith(q)) return q.length > 1 ? 0.9 - 0.2 * (w.length - q.length) / w.length : 0.5;
+    if (q.length < 3) return 0;
+    if (w.includes(q)) return 0.4;
+    const lim = q.length >= 8 ? 2 : q.length >= 4 ? 1 : 0;
+    if (!lim) return 0;
+    const d = dl(q, w, lim);
+    if (d <= lim) return 0.62 - 0.1 * d;
+    if (q.length >= 7 && w.length > q.length && dl(q, w.slice(0, q.length), 1) <= 1) return 0.4;
+    return 0;
+  }
+
+  // ---------- title index
+  function prepare(d) {
+    const out = [];
+    const bpath = bi => (bi >= 0 ? d.parts[d.branches[bi][1]] + " › " + d.branches[bi][0] : "");
+    const mk = (k, title, href, path, own, ctx, extra) => Object.assign(
+      { k, title, href, path, tw: own, cw: ctx, nw: own.filter(w => !/^\d+$/.test(w)).length }, extra);
+    d.notes.forEach(n => out.push(mk("n", n[0], "notes/" + n[1] + ".html", bpath(n[2]), words(n[0]), words(bpath(n[2])), { type: 1 })));
+    d.blocks.forEach(b => {
+      const n = d.notes[b[1]];
+      const name = b[0].replace(/^[^(]*\(/, "").replace(/\)$/, "");
+      const kind = b[0].split(" ")[0];
+      const e = mk("b", b[0], "notes/" + n[1] + ".html#" + b[2], n[0] + (n[2] >= 0 ? " › " + d.branches[n[2]][0] : ""),
+        words(name), words(kind + " " + n[0]), { type: 0.9, pre: b[3], note: b[1] });
+      if (b[3] === "rmk" || b[3] === "clm") e.type = 0.6;
+      out.push(e);
+    });
+    d.branches.forEach(b => out.push(mk("f", b[0], "notes/" + b[2] + "/index.html", d.parts[b[1]], words(b[0]), words(d.parts[b[1]]), { type: 0.8 })));
+    d.pages.forEach(p => out.push(mk("p", p[0], p[1], "", words(p[0]), [], { type: p[1].startsWith("courses/") ? 0.6 : 0.85 })));
+    return out;
+  }
+  function loadIndex() {
+    if (!indexLoading) {
+      indexLoading = fetch(new URL("find.json", S.root)).then(r => (r.ok ? r.json() : null)).then(d => {
+        index = d ? prepare(d) : [];
+        return index;
+      }).catch(() => (index = []));
+    }
+    return indexLoading;
+  }
+
+  // score one candidate for the query words qs, or 0 if some word has no match
+  function score(c, qs) {
+    let sum = 0, own = 0, prev = -1, inOrder = true, adjacent = true, matched = 0;
+    for (const q of qs) {
+      let best = 0, at = -1;
+      for (let i = 0; i < c.tw.length; i++) {
+        const m = wmatch(q, c.tw[i]);
+        if (m > best) { best = m; at = i; }
+      }
+      if (best > 0) {
+        own++; matched++;
+        if (at <= prev) inOrder = false;
+        if (at !== prev + 1) adjacent = false;
+        prev = at;
+        sum += best;
+        continue;
+      }
+      let cb = 0;
+      for (const w of c.cw) { const m = wmatch(q, w); if (m > cb) cb = m; }
+      if (!cb) return 0;
+      sum += 0.35 * cb; inOrder = false; adjacent = false;
+    }
+    if (!own) return 0;
+    const cover = Math.min(1, qs.length / Math.max(1, c.nw));
+    let s = 0.55 * (sum / qs.length) + 0.35 * cover - 0.004 * c.nw;
+    if (own === qs.length && qs.length > 1) s += adjacent ? 0.3 : inOrder ? 0.15 : 0;
+    if (own === qs.length && c.nw === qs.length && qs.every(q => c.tw.includes(q))) s += 0.4;
+    return s * c.type;
+  }
+  function searchTitles(qs) {
+    const hits = [];
+    for (const c of index) {
+      const s = score(c, qs);
+      if (s > 0) hits.push([s, c]);
+    }
+    hits.sort((a, b) => b[0] - a[0] || a[1].title.length - b[1].title.length);
+    const out = [], perNote = {};
+    for (const [, c] of hits) {
+      if (c.k === "b") {
+        if ((perNote[c.note] = (perNote[c.note] || 0) + 1) > 2) continue;
+      }
+      out.push(c);
+      if (out.length >= MAXT) break;
+    }
+    return out;
+  }
+
+  // ---------- full text (Quarto's search.json)
+  const META = /^(?:(?:Sources|Prerequisites|Leads to|Status|Uses|Requires)\b[^\n]*(?:\n|$))+/;
+  const clean = t => t.replace(META, "").replace(/\\[()\[\]]|\$/g, "").replace(/\\(?=[A-Za-z])|[{}]/g, "").replace(/\s+/g, " ").trim();
+  function loadText() {
+    if (!textLoading) {
+      textLoading = fetch(new URL("search.json", S.root)).then(r => (r.ok ? r.json() : [])).then(d => {
+        text = d.filter(e => e.section !== "Connections" && e.section !== "Prerequisites").map(e => { e.text = clean(e.text); return { e, set: null, norm: null }; })
+          .filter(t => t.e.text);
+        return text;
+      }).catch(() => (text = []));
+    }
+    return textLoading;
+  }
+  const lastRank = h => (/^(courses|library)\//.test(h) || /\/summary\.html/.test(h) ? 1 : 0);
+  function searchText(qs, skip) {
+    const hits = [];
+    for (const t of text) {
+      const e = t.e, page = e.href.split("#")[0];
+      if (skip.has(e.href) || skip.has(page)) continue;
+      if (!t.set) { t.norm = " " + words(e.text).join(" "); t.set = new Set(t.norm.split(" ")); }
+      let sum = 0, ok = true;
+      for (const q of qs) {
+        let best = 0;
+        if (t.set.has(q)) best = 1;
+        else if (t.norm.includes(" " + q)) best = 0.8;
+        else if (q.length >= 5) { for (const w of t.set) { const m = wmatch(q, w); if (m > best) best = m; if (best >= 0.6) break; } }
+        if (!best) { ok = false; break; }
+        sum += best;
+      }
+      if (!ok) continue;
+      let s = sum / qs.length;
+      if (qs.length > 1 && t.norm.includes(" " + qs.join(" "))) s += 0.6;
+      const tw = words(e.title + " " + (e.section || ""));
+      s += 0.25 * qs.filter(q => tw.some(w => wmatch(q, w) >= 0.8)).length / qs.length;
+      hits.push([s, lastRank(e.href), e]);
+    }
+    hits.sort((a, b) => a[1] - b[1] || b[0] - a[0]);
+    const out = [], per = {};
+    for (const [, , e] of hits) {
+      const page = e.href.split("#")[0];
+      if ((per[page] = (per[page] || 0) + 1) > 2) continue;
+      out.push(e);
+      if (out.length >= MAXTEXT) break;
+    }
+    return out;
+  }
+  function snippet(e, qs) {
+    const t = e.text;
+    let at = -1;
+    const re = /[A-Za-z0-9À-ɏͰ-Ͽ]+/g;
+    let m;
+    while ((m = re.exec(t))) {
+      const w = strip(m[0]);
+      if (qs.some(q => wmatch(q, w) > 0)) { at = m.index; break; }
+    }
+    const from = Math.max(0, at < 0 ? 0 : at - 50);
+    let s = t.slice(from, from + 130);
+    if (from > 0) s = s.replace(/^\S*\s/, "");
+    return (from > 0 ? "…" : "") + s + (from + 130 < t.length ? "…" : "");
+  }
+
+  // ---------- rendering
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  function mark(s, qs) {              // escape; highlight matching words outside $math$; $x$ -> \(x\)
+    return s.split(/\$([^$]*)\$/).map((part, i) => {
+      if (i % 2) return "\\(" + esc(part) + "\\)";
+      return esc(part).replace(/[A-Za-z0-9À-ɏͰ-Ͽ]+/g, w => {
+        const n = strip(w);
+        return qs.some(q => wmatch(q, n) > 0) ? "<mark>" + w + "</mark>" : w;
+      });
+    }).join("");
+  }
+  function row(href, ico, title, sub, qs, snip) {
+    const li = document.createElement("li");
+    li.innerHTML = '<a class="sp-row" href="' + esc(href) + '"><span class="sp-ico">' + ico + '</span><span class="sp-main"><span class="sp-t">' +
+      title + "</span>" + (snip ? '<span class="sp-s">' + snip + "</span>" : sub ? '<span class="sp-p">' + mark(sub, []) + "</span>" : "") + "</span></a>";
+    return li;
+  }
+  const url = h => new URL(h, S.root).href;
+  function icon(c) {
+    if (c.k === "b") return '<span class="sp-bar" style="background:var(' + (BAR[c.pre] || "--rule") + ')"></span>';
+    return '<i class="bi ' + ICONS[c.k] + '"></i>';
+  }
+  function select(i, scroll) {
+    const lis = list.querySelectorAll("li:not(.sp-sep)");
+    if (!lis.length) { sel = 0; return; }
+    sel = (i + lis.length) % lis.length;
+    lis.forEach((li, j) => li.classList.toggle("sel", j === sel));
+    if (scroll) lis[sel].scrollIntoView({ block: "nearest" });
+  }
+  function typeset() {
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([list]).catch(() => {});
+  }
+  function render(qs, titles, texts) {
+    const keep = list.querySelector("li.sel a") ? list.querySelector("li.sel a").getAttribute("href") : null;
+    list.textContent = "";
+    titles.forEach(c => list.appendChild(row(url(c.href), icon(c), mark(c.title, qs), c.path, qs)));
+    if (texts && texts.length) {
+      if (titles.length) { const sep = document.createElement("li"); sep.className = "sp-sep"; list.appendChild(sep); }
+      texts.forEach(e => list.appendChild(row(url(e.href), icon({ k: "t" }), mark(e.title + (e.section ? " › " + e.section : ""), qs), "", qs, mark(snippet(e, qs), qs))));
+    }
+    box.classList.toggle("none", !titles.length && !(texts && texts.length) && !!qs.length);
+    let at = 0;
+    if (keep) list.querySelectorAll("li:not(.sp-sep) a").forEach((a, i) => { if (a.getAttribute("href") === keep) at = i; });
+    select(at, false);
+    typeset();
+  }
+  function showRecent() {
+    list.textContent = "";
+    box.classList.remove("none");
+    let rec = [];
+    try { rec = (window.StudyRecent && window.StudyRecent()) || []; } catch (e) { rec = []; }
+    const byHref = {};
+    (index || []).forEach(c => { byHref[c.href] = c; });
+    rec.slice(0, MAXT).forEach(r => {
+      const href = typeof r === "string" ? r : r.href || r.h || "";
+      if (!href) return;
+      const c = byHref[S.sitePath(url(href))];
+      const title = (r && (r.title || r.t)) || (c && c.title) || href;
+      list.appendChild(row(url(href), '<i class="bi bi-clock-history"></i>', mark(title, []), (c && c.path) || "", []));
+    });
+    select(0, false);
+    typeset();
+  }
+  async function update() {
+    const q = input.value, my = ++seq;
+    lastQuery = q;
+    const qs = words(q);
+    if (!qs.length) { showRecent(); return; }
+    await loadIndex();
+    if (my !== seq) return;
+    const titles = searchTitles(qs);
+    render(qs, titles, null);
+    loadText().then(() => {
+      if (my !== seq) return;
+      setTimeout(() => {
+        if (my !== seq) return;
+        const skip = new Set(titles.map(c => c.href));
+        titles.forEach(c => { if (c.k !== "b") skip.add(c.href.split("#")[0]); });
+        const texts = searchText(qs, new Set([...skip].map(h => h)));
+        if (texts.length || !titles.length) render(qs, titles, texts);
+      }, 30);
+    });
+  }
+
+  // ---------- palette
+  function build() {
+    if (box) return;
+    const root = document.createElement("div");
+    root.id = "sp";
+    root.hidden = true;
+    root.innerHTML = '<div class="sp-back"></div><div class="sp-box" role="dialog" aria-label="Search"><div class="sp-in"><i class="bi bi-search"></i>' +
+      '<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search" placeholder="Search"><button class="sp-x" aria-label="Close">&times;</button></div><ul role="listbox"></ul></div>';
+    document.body.appendChild(root);
+    box = root.querySelector(".sp-box");
+    input = root.querySelector("input");
+    list = root.querySelector("ul");
+    root.querySelector(".sp-back").addEventListener("mousedown", close);
+    root.querySelector(".sp-x").addEventListener("click", close);
+    input.addEventListener("input", update);
+    list.addEventListener("mousemove", e => {
+      const li = e.target.closest("li");
+      if (!li || li.classList.contains("sel") || li.classList.contains("sp-sep")) return;
+      const lis = [...list.querySelectorAll("li:not(.sp-sep)")];
+      select(lis.indexOf(li), false);
+    });
+    list.addEventListener("click", e => {
+      const a = e.target.closest("a");
+      if (a && !(e.metaKey || e.ctrlKey)) { e.preventDefault(); go(a.href, false); }
+    });
+    input.addEventListener("keydown", e => {
+      if (e.key === "Escape") { e.preventDefault(); close(); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); select(sel + 1, true); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); select(sel - 1, true); }
+      else if (e.key === "Enter") {
+        e.preventDefault();
+        const a = list.querySelectorAll("li:not(.sp-sep) a")[sel];
+        if (a) go(a.href, e.metaKey || e.ctrlKey);
+      }
+    });
+  }
+  function go(href, tab) {
+    if (tab) window.open(href, "_blank", "noopener");
+    else { close(); window.location.href = href; }
+  }
+  function open() {
+    build();
+    if (!box.parentNode.hidden) { input.focus(); return; }
+    opener = document.activeElement;
+    box.parentNode.hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    input.focus();
+    input.select();
+    loadIndex().then(() => { if (!box.parentNode.hidden) update(); });
+    update();
+  }
+  function close() {
+    if (!box || box.parentNode.hidden) return;
+    box.parentNode.hidden = true;
+    document.documentElement.style.overflow = "";
+    seq++;
+    if (opener && opener.focus) opener.focus();
+  }
+  document.addEventListener("keydown", e => {
+    const t = e.target, typing = t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
+    const k = e.key;
+    const hot = ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && k.toLowerCase() === "k") ||
+      (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && (k === "/" || k === "s"));
+    if (!hot) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    open();
+  }, true);
+
+  function button() {
+    const host = document.getElementById("quarto-search");
+    if (!host || document.querySelector(".sp-open")) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "sp-open";
+    b.setAttribute("aria-label", "Search");
+    b.innerHTML = '<i class="bi bi-search"></i>';
+    b.addEventListener("click", e => { e.preventDefault(); open(); });
+    // beside the dark-mode switch, where the navbar keeps its tools; else where Quarto's box was
+    const tools = document.querySelector(".navbar .quarto-navbar-tools");
+    tools ? tools.appendChild(b) : host.parentNode.insertBefore(b, host);
+  }
+  button();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", button);
+  (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => loadIndex());
+})();
+</script>

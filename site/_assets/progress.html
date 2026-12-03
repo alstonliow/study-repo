@@ -5,6 +5,9 @@
      When SUPABASE_URL and SUPABASE_ANON_KEY are set, signing in with GitHub
      syncs them through the `progress` table (schema: build/supabase-schema.sql).
      The anon key is public by design; row-level security protects the data.
+     In the sidebar, each branch title gets a small ring (decorateSidebar, redrawn
+     by render) split by state over the branch's topics: mastered, reviewing,
+     learned, the rest open; it shows once a topic of the branch is studied.
      Data: site-data.json (topics per branch, exercises per note), loaded by
      site-data.html. -->
 <script>
@@ -45,6 +48,9 @@ window.STUDY_PROGRESS_CONFIG = {
   .pg-note-row { margin: 0.5rem 0 0.2rem; }
   .problem .pg-mark { float: right; margin-left: 0.6em; }
   #quarto-sidebar .pg-dot { margin-right: 0.45em; width: 0.45em; height: 0.45em; }
+  .pg-ring { flex: none; width: 0.8em; height: 0.8em; margin-left: 0.35em; border-radius: 50%;
+             -webkit-mask: radial-gradient(circle, transparent 36%, #000 39%); mask: radial-gradient(circle, transparent 36%, #000 39%); }
+  .pg-ring[hidden] { display: none; }
   .branch-toc .pg-dot { margin-right: 0.45em; }
   .pg-summary { font: 0.8rem/1.5 "Source Sans 3", system-ui, sans-serif; color: var(--notec, #777); margin: -0.8rem 0 1.4rem; }
   .pg-bar { display: flex; height: 3px; margin-top: 0.35rem; background: var(--rule, #e2ddd2); border-radius: 2px; overflow: hidden; max-width: 22rem; }
@@ -211,6 +217,15 @@ window.STUDY_PROGRESS_CONFIG = {
       el.textContent = done ? `${done}/${items.length} studied` + (c.mastered ? ` · ${c.mastered} mastered` : "") : "";
     });
     if (!data) return;
+    document.querySelectorAll("#quarto-sidebar .pg-ring[data-bid]").forEach(r => {
+      const notes = data.branches[r.dataset.bid] || [];
+      const c = tally(notes), n = notes.length;
+      r.hidden = !n || c.new === n;
+      if (r.hidden) return;
+      const a = 100 * c.mastered / n, b = a + 100 * c.reviewing / n, l = b + 100 * c.learned / n;
+      r.style.background = `conic-gradient(var(--pg-mastered) 0 ${a}%, var(--pg-reviewing) ${a}% ${b}%, var(--pg-learned) ${b}% ${l}%, var(--rule, #ddd) ${l}% 100%)`;
+      r.title = `${n - c.new}/${n} studied`;
+    });
     summaries.forEach(({ el, bid }) => {
       const notes = data.branches[bid] || [];
       const probs = notes.flatMap(n => data.notes[n] || []);
@@ -325,6 +340,16 @@ window.STUDY_PROGRESS_CONFIG = {
       const id = noteIdOf(a.getAttribute("href") || "");
       const text = a.querySelector(".menu-text");
       if (id && text && !text.querySelector(".pg-dot")) text.insertBefore(dot(id), text.firstChild);
+      // a branch title: its ring goes right after the link, before the graph icon and the chevron
+      const bid = branchIdOf(a.getAttribute("href") || "");
+      const row = a.parentElement;
+      if (bid && row && row.classList.contains("sidebar-item-container") && !row.querySelector(":scope > .pg-ring")) {
+        const r = document.createElement("span");
+        r.className = "pg-ring";
+        r.dataset.bid = bid;
+        r.hidden = true;
+        a.after(r);
+      }
     });
   }
 

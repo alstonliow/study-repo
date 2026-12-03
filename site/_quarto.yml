@@ -8,6 +8,7 @@ project:
   resources:
     - site-data.json
     - sidebar.json
+    - find.json
     - bundle/*
     - pdf/*.pdf
 

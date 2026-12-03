@@ -105,6 +105,18 @@ class TestSite(Repo):
         self.assertEqual(problems, [], "generated site differs from tests/expected/ "
                                        "(run: python3 tests/test_build.py --update, then review)")
 
+    def test_title_index(self):
+        d = json.loads((generate(self.root) / "find.json").read_text())
+        self.assertEqual(set(d), {"parts", "branches", "notes", "blocks", "pages"})
+        ids = [n[1] for n in d["notes"]]
+        self.assertIn("t/alpha/first", ids)
+        for title, ni, bid, prefix in d["blocks"]:       # label as on the page: 'Word number (Name)'
+            self.assertRegex(title, r"^\w+ [\d.]*\s*\(.+\)$|^\w+ \(.+\)$")
+            self.assertTrue(bid.startswith(prefix + "-"))
+            self.assertLess(ni, len(ids))
+        for _, part, bid in d["branches"]:
+            self.assertLess(part, len(d["parts"]))
+
     def test_scope_wrapping(self):
         site = generate(self.root)
         second = (site / "notes/t/alpha/second.qmd").read_text()

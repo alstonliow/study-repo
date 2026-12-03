@@ -209,6 +209,12 @@ make test    # only needed after changing build/ or site/ scripts
 make site    # optional local preview
 ```
 
+## Search
+
+The search box (navbar button, `/`, `s`, Ctrl/Cmd-K) is `site/_assets/search.html`, not Quarto's. It
+matches typo-tolerantly over `site/find.json` (titles of notes, named blocks, branches, pages and
+courses, written by `build/make_site.py`) and falls back to Quarto's `search.json` for text.
+
 ## Progress tracking
 
 Every knowledge point and exercise on the website has a mark:
