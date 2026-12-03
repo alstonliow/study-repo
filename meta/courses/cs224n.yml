@@ -12,6 +12,9 @@ outline_from: Stanford CS224N course notes (Winter 2019 notes 2, 3 and 5, Winter
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Stanford CS336 coding exercises in the shared optimizer note (2026-12-03).
+  - prob-adamw-step-code
+  - prob-cosine-schedule-code
   # Problems of other courses that sit in notes this course covers as a whole.
   - prob-adam-update-code
   - prob-backpropagation-gradient-check-code

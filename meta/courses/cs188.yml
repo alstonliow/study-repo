@@ -11,6 +11,10 @@ outline_from: UC Berkeley CS188 Introduction to Artificial Intelligence, Fall 20
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Stanford CS336 problems in the shared subword tokenization note (2026-12-03).
+  - prob-cs336a-1-q1
+  - prob-cs336a-1-q2
+  - prob-bpe-train-code
   # Stanford CS224N integration (2026-11-29): its problems in shared notes
   - prob-cs224na-2-q2
   - prob-cs224na-2-q3

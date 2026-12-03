@@ -63,3 +63,91 @@ $$\mathbf{v}_{t+1}\leftarrow\beta_2\mathbf{v}_t+(1-\beta_2)\bigl(\nabla_{\boldsy
 $$\boldsymbol\theta_{t+1}\leftarrow\boldsymbol\theta_t-\alpha\,\mathbf{m}_{t+1}/\sqrt{\mathbf{v}_{t+1}},$$
 where $\odot$ and $/$ denote elementwise multiplication and division (so $\mathbf{z}\odot\mathbf{z}$ is elementwise squaring) and $\beta_2$ is a hyperparameter between $0$ and $1$ (often set to $0.99$). Since Adam divides the update by $\sqrt{\mathbf{v}}$, which of the model parameters will get larger updates? Why might this help with learning? Briefly explain in 2–4 sentences.
 :::
+
+::: {#prob-adamw-step-code .problem .coding origin="adapted" source="res-cs336-assignments-ps1" packages="numpy"}
+Implement one step of AdamW (@def-adamw) in NumPy as `adamw_step(theta, g, m, v, t, lr, beta1, beta2, eps, wd)`.
+
+- `t` is the step number starting at $1$; `m` and `v` are the moment estimates before the step.
+- Update `m` and `v`, apply the bias corrections, and return `(theta_new, m_new, v_new)` with $\theta\leftarrow\theta-\eta\bigl(\hat m/(\sqrt{\hat v}+\varepsilon)+\lambda\theta\bigr)$.
+- Do not modify the arguments in place.
+
+```{.python .starter}
+import numpy as np
+
+
+def adamw_step(theta, g, m, v, t, lr, beta1, beta2, eps, wd):
+    """One AdamW step with decoupled weight decay; returns (theta, m, v)."""
+    ...
+```
+
+```{.python .tests}
+import numpy as np
+
+
+def test_weight_decay_alone_shrinks_parameters():
+    theta = np.array([2.0, -4.0])
+    new, m, v = adamw_step(theta, np.zeros(2), np.zeros(2), np.zeros(2), 1, 0.1, 0.9, 0.999, 1e-8, 0.5)
+    assert np.allclose(new, theta * (1 - 0.1 * 0.5))
+    assert np.allclose(m, 0) and np.allclose(v, 0)
+
+
+def test_first_step_moves_by_lr_in_the_gradient_direction():
+    theta = np.array([1.0, 1.0])
+    g = np.array([3.0, -0.2])
+    new, m, v = adamw_step(theta, g, np.zeros(2), np.zeros(2), 1, 0.01, 0.9, 0.999, 1e-12, 0.0)
+    assert np.allclose(new, theta - 0.01 * np.sign(g), atol=1e-6)
+    assert np.allclose(m, 0.1 * g) and np.allclose(v, 0.001 * g ** 2)
+
+
+def test_second_step_and_no_in_place_update():
+    theta = np.array([0.5])
+    m0, v0 = np.array([0.2]), np.array([0.04])
+    g = np.array([0.1])
+    new, m, v = adamw_step(theta, g, m0, v0, 2, 0.1, 0.9, 0.99, 1e-8, 0.01)
+    mm = 0.9 * 0.2 + 0.1 * 0.1
+    vv = 0.99 * 0.04 + 0.01 * 0.01
+    expected = 0.5 - 0.1 * ((mm / (1 - 0.9 ** 2)) / (np.sqrt(vv / (1 - 0.99 ** 2)) + 1e-8) + 0.01 * 0.5)
+    assert np.allclose(new, expected)
+    assert m0[0] == 0.2 and v0[0] == 0.04 and theta[0] == 0.5
+```
+:::
+
+::: {#prob-cosine-schedule-code .problem .coding origin="adapted" source="res-cs336-assignments-ps1"}
+Write `cosine_lr(t, lr_max, lr_min, warmup, total)`, the learning rate at iteration $t$ of a cosine schedule with linear warm-up.
+
+- For $t<$ `warmup` the rate is `lr_max * t / warmup`.
+- For `warmup` $\le t\le$ `total` it is $\alpha_{\min}+\tfrac12\bigl(1+\cos(\pi\,\tfrac{t-\text{warmup}}{\text{total}-\text{warmup}})\bigr)(\alpha_{\max}-\alpha_{\min})$.
+- For $t>$ `total` it is `lr_min`.
+
+```{.python .starter}
+import math
+
+
+def cosine_lr(t, lr_max, lr_min, warmup, total):
+    ...
+```
+
+```{.python .tests}
+import math
+
+
+def test_warmup_is_linear():
+    assert cosine_lr(0, 1.0, 0.1, 10, 100) == 0.0
+    assert math.isclose(cosine_lr(5, 1.0, 0.1, 10, 100), 0.5)
+
+
+def test_peak_and_end_of_cosine():
+    assert math.isclose(cosine_lr(10, 1.0, 0.1, 10, 100), 1.0)
+    assert math.isclose(cosine_lr(100, 1.0, 0.1, 10, 100), 0.1)
+
+
+def test_midpoint_and_after():
+    assert math.isclose(cosine_lr(55, 1.0, 0.1, 10, 100), 0.55)
+    assert cosine_lr(500, 1.0, 0.1, 10, 100) == 0.1
+
+
+def test_monotone_decay_after_warmup():
+    vals = [cosine_lr(t, 2.0, 0.2, 5, 50) for t in range(5, 51)]
+    assert all(a >= b for a, b in zip(vals, vals[1:]))
+```
+:::

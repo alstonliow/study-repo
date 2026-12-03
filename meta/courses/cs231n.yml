@@ -12,6 +12,9 @@ outline_from: Stanford CS231n course notes (cs231n.github.io, snapshot of Novemb
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Stanford CS336 coding exercises in the shared optimizer note (2026-12-03).
+  - prob-adamw-step-code
+  - prob-cosine-schedule-code
   # Stanford CS224N integration (2026-11-29): its problems in shared notes
   - prob-cs224na-2-q4
   - prob-cs224na-2-q5
