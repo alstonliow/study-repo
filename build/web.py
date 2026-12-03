@@ -140,6 +140,8 @@ def link_for(ref: str, here) -> str:
     pap = REPO.papers.get(ref)
     if pap:                                  # paper notes too (SPEC §17.16.6)
         return f"[{pap.title}]({paper_url(pap.id)})"
+    if ref in REPO.notes:                    # a whole note, by its title (e.g. a node's covers)
+        return f"[{REPO.notes[ref].display_title}]({page_url(ref)})"
     t = RESOLVER.find(ref)
     if t is None:
         return "@" + ref
@@ -968,13 +970,28 @@ def source_label(res) -> str:
     return f"arXiv, version {m.group(1)}" if m else f"{urlparse(url).hostname}, {ed}"
 
 
+def node_chips(res, nid: str, nowhere) -> list[str]:
+    """The row of note links of one node (§17.16.11 item 10.2): one link per note
+    or block it introduces or covers, Introduces first; [] when it has none."""
+    intro = {str(x) for x in res.meta.get("introduces") or []}
+    refs = [str(r) for r in res.nodes[nid].extra.get("covers") or []
+            if str(r) in REPO.notes or REPO.owner.get(str(r), "") in REPO.notes]
+    refs = sorted(dict.fromkeys(refs), key=lambda r: r not in intro and REPO.owner.get(r, "") not in intro)
+    if not refs:
+        return []
+    links = [f"[{link_for(r, nowhere)}]{{.pr-chip{' .pr-intro' if r in intro or REPO.owner.get(r, '') in intro else ''}}}"
+             for r in refs]
+    return ["::: {.pr-chips}", " ".join(links), ":::", ""]
+
+
 def node_layer(res, nid: str, guide: dict[str, str], nowhere) -> list[str]:
-    """Our layer beside one section (§17.16.11 item 4.3): the guide entry, then
-    what the section introduces and covers, as statements linking to notes."""
+    """Our layer for one section (§17.16.11 items 4.3, 10.2): the row of note
+    links, the guide entry, then what the section introduces and covers, as
+    statements linking to notes."""
     cx = ctx()
-    out = []
+    out = node_chips(res, nid, nowhere)
     if guide.get(nid):
-        out += [link_refs(guide[nid], nowhere), ""]
+        out += ["::: {.pr-guide}", link_refs(guide[nid], nowhere), ":::", ""]
     intro = {str(x) for x in res.meta.get("introduces") or []}
     groups: dict[bool, list[str]] = {True: [], False: []}
     for ref in res.nodes[nid].extra.get("covers") or []:
@@ -984,8 +1001,7 @@ def node_layer(res, nid: str, guide: dict[str, str], nowhere) -> list[str]:
         if n is None:
             continue
         is_intro = ref in intro or nid_of in intro
-        if ref == nid_of:
-            groups[is_intro].append(f"- {link_for(ref, nowhere)}")
+        if ref == nid_of:          # a whole note: its link is in the row above (item 10.2)
             continue
         items = summaries.statements(n, lambda b, r=ref: b == r)
         if items:
@@ -1007,24 +1023,25 @@ def paper_page(pap=None, res=None) -> str:
     title = pap.title if pap else res.title
     info = [paper_info(res) if res else "", "draft" if pap and pap.status == "draft" else "",
             "no write-up yet" if pap is None else ""]
-    lines = ["---", yaml.safe_dump({"title": title}, allow_unicode=True).strip(), "---", "",
+    front: dict = {"title": title}
+    if res is not None and reader.has_reader(res):     # full width, contents in the sidebar (§17.16.11 item 10)
+        front.update({"page-layout": "full", "toc": False})
+    lines = ["---", yaml.safe_dump(front, allow_unicode=True, sort_keys=False).strip(), "---", "",
              "[" + " · ".join(x for x in info if x) + "]{.note-meta}", ""]
     nowhere = SimpleNamespace(id=pap.id if pap else res.id, blocks={})
-    links = []
+    links, own = [], ""
+    has = res is not None and reader.has_reader(res)
     if res is not None:
         if res.meta.get("url"):
-            links.append(f"Paper: <{res.meta['url']}>")
-        links.append(f"Library: [{res.title}]({library_url(res.id)})")
-        own = node_links(res.id)
-        if own:
-            links.append(own)
+            links.append(f"[Original]({res.meta['url']})")
+        links.append(f"[Library]({library_url(res.id)})")
         rc = [(c, p) for c in REPO.courses if c.reading for p in c.points if p.paper == res.id]
-        if rc:
-            links.append("Read in: " + ", ".join(f"[{c.code}](/courses/{c.id}.html) ({NUMBERING.reading(p.id)})"
-                                                for c, p in rc))
-    if links:
-        lines += ["[" + " · ".join(links) + "]{.node-links}", ""]
-    has = res is not None and reader.has_reader(res)
+        links += [f"[{c.code} · {NUMBERING.reading(p.id)}](/courses/{c.id}.html)" for c, p in rc]
+        own = node_links(res.id)
+    if links:     # short links in the header (§17.16.11 item 10.4)
+        lines += ["[" + " ".join(f"[{l}]{{.pr-hlink}}" for l in links) + "]{.pr-header-links}", ""]
+    if own and not has:
+        lines += ["[" + own + "]{.node-links}", ""]
     if has:
         ed, kind, url = reader.original(res)
         data = {"kind": kind, "url": url, "edition": ed, "source": source_label(res),
@@ -1034,6 +1051,8 @@ def paper_page(pap=None, res=None) -> str:
                   f'<script type="application/json" id="paper-reader-data">{blob}</script>', "```", ""]
     body = papers_mod.split_guide(pap.body)[0] if pap else ""
     lines += ["::: {.pr-pane data-tab=\"summary\"}", ""]
+    if own and has:   # relationships live in the Summary tab (§17.16.11 item 10.4)
+        lines += ["[" + own + "]{.node-links}", ""]
     lines += [link_refs(body.strip(), nowhere) if pap else "*No write-up yet.*", ""]
     if res is not None:
         near = [l.other for l in GRAPH.outgoing(res.id) if l.name == "builds-on"]

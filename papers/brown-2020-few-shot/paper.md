@@ -53,3 +53,145 @@ The paper names this ability in-context learning (@def-in-context-learning) and 
 GPT-3 turned prompting into a way to use a model, opening the line of work on prompt design, few-shot evaluation and chain-of-thought prompting (@def-chain-of-thought).
 Its weaknesses at following plain instructions led directly to instruction tuning (@def-instruction-tuning) and reinforcement learning from human feedback (@def-rlhf), which turned such base models into assistants.
 With BERT it is one of the two models on which the idea of a foundation model was built (@pap-bommasani-2021-foundation-models).
+
+## Reading guide
+
+### @res-brown-2020-few-shot-introduction
+
+Frames the problem as the cost of fine-tuning, one labelled dataset per task, and proposes in-context learning (@def-in-context-learning) as the alternative.
+Figures 1.1 to 1.3 carry the whole argument: demonstrations in the prompt help more as the model grows.
+
+### @res-brown-2020-few-shot-approach
+
+Defines the four settings compared throughout: fine-tuning, few-shot, one-shot and zero-shot (Figure 2.1).
+Only the last three are used here; in all of them the weights stay fixed and the task is given in the prompt (@def-prompt).
+
+### @res-brown-2020-few-shot-models
+
+Eight sizes from 125 million to 175 billion parameters, all GPT-2-style transformers with alternating dense and sparse attention (Table 2.1).
+The sizes exist to measure trends, so read the later figures as curves over model size.
+
+### @res-brown-2020-few-shot-training-dataset
+
+Filtered Common Crawl plus curated corpora (WebText2, two book corpora, Wikipedia), mixed by quality rather than size, so some sources are seen several times and others less than once (Table 2.2; @def-data-pipeline).
+The paragraph on test-set overlap and the filtering bug matters for every result that follows.
+
+### @res-brown-2020-few-shot-training-process
+
+Short: larger models use larger batches and smaller learning rates, and training is split across GPUs with model parallelism (@def-tensor-parallelism, @def-pipeline-parallelism); details are in appendix B.
+
+### @res-brown-2020-few-shot-evaluation
+
+How K demonstrations are drawn and formatted, how multiple-choice and free-form answers are scored, and why most numbers are on development sets.
+Keep in mind that K is limited by the 2048-token context, usually 10 to 100 examples.
+
+### @res-brown-2020-few-shot-results
+
+Figure 3.1 opens with smooth power-law scaling of validation loss with compute; the subsections then test whether that loss turns into task ability, task family by task family.
+
+### @res-brown-2020-few-shot-language-modeling
+
+Language modelling and completion: a new zero-shot record on Penn Treebank perplexity, and large few-shot gains on LAMBADA once the task is posed as fill-in-the-blank.
+HellaSwag and StoryCloze stay below fine-tuned systems.
+
+### @res-brown-2020-few-shot-closed-book-qa
+
+Questions answered from the model's parameters alone, with no retrieved documents: on TriviaQA few-shot GPT-3 matches or beats fine-tuned open-domain systems, on Natural Questions it stays well behind (Table 3.3).
+
+### @res-brown-2020-few-shot-translation
+
+Trained on mostly English text, the model translates into English much better than out of it; few-shot it beats earlier unsupervised translation systems into English (Table 3.4, @def-bleu).
+
+### @res-brown-2020-few-shot-winograd
+
+Pronoun resolution: near the fine-tuned level on the original Winograd schemas, clearly below it on the adversarial Winogrande set (Table 3.5).
+
+### @res-brown-2020-few-shot-common-sense
+
+Physical and science questions: PIQA is above the fine-tuned record (with a contamination caveat from §4), ARC and OpenBookQA well below (Table 3.6).
+
+### @res-brown-2020-few-shot-reading-comprehension
+
+The widest spread of results: close to fine-tuned systems on conversational CoQA, far behind on DROP and RACE (Table 3.7).
+The format of the dataset seems to matter as much as its difficulty.
+
+### @res-brown-2020-few-shot-superglue
+
+Few-shot GPT-3 edges past a fine-tuned BERT-large overall but stays far from the best fine-tuned models (Table 3.8, compare @pap-devlin-2019-bert).
+Note WiC at chance: tasks that compare two sentences are a weak spot that recurs in the next section.
+
+### @res-brown-2020-few-shot-nli
+
+Natural language inference stays hard: models below the largest are at chance on RTE and ANLI, and the 175B model only begins to rise above it (Figure 3.9).
+
+### @res-brown-2020-few-shot-synthetic-tasks
+
+Tasks built to be absent from the training data: arithmetic, word unscrambling, SAT analogies, news articles, new words and grammar correction.
+The news-article study (Table 3.11) is the most cited result: people tell generated articles from real ones only about half the time.
+
+### @res-brown-2020-few-shot-contamination
+
+The honest-accounting section: benchmarks are compared with clean subsets that drop every example with a 13-gram overlap with the training data (Figure 4.2).
+Most scores barely change; the few flagged cases, such as PIQA and Winograd, are marked in the earlier tables.
+
+### @res-brown-2020-few-shot-limitations
+
+The authors' own list: incoherent long samples, weakness on comparison tasks, a left-to-right objective, poor sample efficiency, cost, and uncertainty whether in-context learning learns tasks or recognises them.
+
+### @res-brown-2020-few-shot-broader-impacts
+
+Introduces three concerns, treated in the subsections: misuse, bias, and energy.
+
+### @res-brown-2020-few-shot-misuse
+
+A security-style analysis of misuse: likely applications, who might misuse the model, and what would make it worth their while.
+The authors judged the threat not yet immediate, because outputs were not yet reliable enough to use without a human checking them.
+
+### @res-brown-2020-few-shot-bias
+
+Probes for gender, race and religion: occupations are more often completed with male words, and sentiment and co-occurring words differ by race and religion.
+It shows that a model trained on web text reproduces the associations in that text.
+
+### @res-brown-2020-few-shot-energy
+
+Training the largest model took several thousand petaflop/s-days, but the cost is spread over every later use; generation itself is cheap.
+
+### @res-brown-2020-few-shot-related-work
+
+Places the work among scaling studies, sparse models, and earlier ways of adapting language models to tasks, including meta-learning.
+
+### @res-brown-2020-few-shot-conclusion
+
+One paragraph: a large enough language model can perform many tasks from instructions and a few examples, and its gains with scale are predictable.
+
+### @res-brown-2020-few-shot-crawl-filtering
+
+How the Common Crawl data was cleaned: a logistic-regression classifier trained to tell curated text from raw crawl decides, with some randomness, which documents stay, and MinHash with LSH removes near-duplicates (@def-filtering-framework, @def-minhash, @def-lsh-banding).
+
+### @res-brown-2020-few-shot-training-details
+
+Optimiser and schedule for every size: Adam (@def-adam), gradient clipping, a short warm-up and cosine decay, and a batch size raised gradually during the first billions of tokens.
+
+### @res-brown-2020-few-shot-contamination-details
+
+The exact overlap test behind §4, with per-benchmark counts of clean and dirty examples; read it when a single benchmark's score matters to you.
+
+### @res-brown-2020-few-shot-compute
+
+Back-of-envelope training compute for GPT-3 and earlier models, at about six floating-point operations per parameter per token (@prp-training-flops).
+
+### @res-brown-2020-few-shot-news-assessment
+
+Method of the human study on generated news articles: participants, controls, and the longer-article follow-up.
+
+### @res-brown-2020-few-shot-samples
+
+Uncurated poems in the style of a given poet, to show free generation without selection.
+
+### @res-brown-2020-few-shot-task-formats
+
+The exact prompt format of every task; useful when reproducing a number, or to see how much the wording of a prompt is a design choice.
+
+### @res-brown-2020-few-shot-all-results
+
+Every task at every model size in all three settings; the source of the scaling curves in §3.

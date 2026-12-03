@@ -2089,7 +2089,7 @@ is opened, as a PDF viewer would.
    kept as records outside the reader's browser (private records,
    §17.16.9; item 10.6 is not one); hosts other than arXiv; storing or
    caching any copy of a paper; splitting a PDF finer than pages.
-10. **Layout** (amendment, 2026-12-04, proposed). How the paper page is laid
+10. **Layout** (amended 2026-12-04, approved by the owner). How the paper page is laid
     out; item 4 says what it holds.
     1. **Contents in the sidebar.** On a paper page with a reader, the left
        sidebar shows the contents panel instead of the site navigation,

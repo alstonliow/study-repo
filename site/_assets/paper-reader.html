@@ -7,44 +7,120 @@
      stored in the repository or the site. HTML originals are arXiv's LaTeXML
      pages, split by section ids (S3, S3.SS1, A1); PDF originals are drawn with
      pdf.js, fetched from a pinned version and checked against its hash.
-     The URL keeps tab and node: #summary, #full, #full/<node>, #sections/<node>. -->
+     The URL keeps tab and node: #summary, #full, #full/<node>, #sections/<node>.
+     Layout (item 10): the contents take the place of the site's sidebar (a
+     link switches back), each section shows its row of note links, the text
+     keeps a reading width with our layer beside it on wide screens, the tab
+     bar stays in view, arrow keys move between sections, citations and
+     footnotes open a popover, and the last section opened is remembered in
+     this browser only (localStorage), never sent anywhere. -->
 <style>
-  .paper-reader { margin: 1rem 0 1.5rem; font-family: "Source Sans 3", system-ui, sans-serif; }
-  .pr-tabs { display: flex; gap: 0.2rem; border-bottom: 1px solid var(--rule, #ddd); margin-bottom: 0.6rem; }
-  .pr-tabs a { padding: 0.35rem 0.9rem; border: 1px solid transparent; border-bottom: none; border-radius: 4px 4px 0 0;
-    text-decoration: none; color: var(--notec, #666); font-size: 0.92rem; }
-  .pr-tabs a[aria-current="page"] { border-color: var(--rule, #ddd); background: var(--bs-body-bg, #fff); color: inherit;
+  .paper-reader { margin: 1rem 0 1.5rem; font-family: "Source Sans 3", system-ui, sans-serif;
+    --pr-rule: var(--bs-border-color, #ddd); --pr-muted: var(--bs-secondary-color, #6c757d);
+    --pr-link: var(--bs-link-color, #2a6db0); --pr-bg: var(--bs-body-bg, #fff); }
+  /* header links (item 10.4) */
+  .pr-header-links { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .pr-hlink a { display: inline-block; padding: 0.1rem 0.7rem; border: 1px solid var(--bs-border-color, #ddd);
+    border-radius: 999px; font-size: 0.85rem; text-decoration: none; }
+  .pr-hlink a:hover { border-color: var(--bs-link-color, #2a6db0); }
+  /* the bar: tabs, continue, previous / next; stays in view (item 10.5) */
+  .pr-bar { position: sticky; top: var(--pr-top, 0px); z-index: 20; background: var(--pr-bg);
+    display: flex; align-items: flex-end; gap: 0.6rem; border-bottom: 1px solid var(--pr-rule); margin-bottom: 0.5rem; }
+  .pr-tabs { display: flex; gap: 0.2rem; }
+  .pr-tabs a { padding: 0.4rem 0.9rem; border: 1px solid transparent; border-bottom: none; border-radius: 4px 4px 0 0;
+    text-decoration: none; color: var(--pr-muted); font-size: 0.92rem; }
+  .pr-tabs a[aria-current="page"] { border-color: var(--pr-rule); background: var(--pr-bg); color: inherit;
     margin-bottom: -1px; font-weight: 600; }
-  .pr-source { font-size: 0.8rem; color: var(--notec, #777); margin: 0 0 0.8rem; }
-  .pr-body { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.2rem; align-items: start; }
-  .pr-body.pr-no-contents { grid-template-columns: minmax(0, 1fr); }
-  .pr-body.pr-no-contents .pr-contents { display: none; }
-  @media (max-width: 900px) { .pr-body { grid-template-columns: minmax(0, 1fr); } }
-  .pr-contents { position: sticky; top: 4.5rem; max-height: calc(100vh - 6rem); overflow: auto; font-size: 0.85rem;
-    border-right: 1px solid var(--rule, #eee); padding-right: 0.6rem; }
-  .pr-contents ul { list-style: none; margin: 0; padding-left: 0.8rem; }
-  .pr-contents > ul { padding-left: 0; }
-  .pr-contents li { margin: 0.15rem 0; }
-  .pr-contents a { text-decoration: none; color: inherit; }
-  .pr-contents a.pr-here { font-weight: 700; color: var(--bs-link-color, #2a6db0); }
-  .pr-contents .pr-num { color: var(--notec, #888); margin-right: 0.3rem; }
-  .pr-contents .pr-dot { color: var(--bs-link-color, #2a6db0); margin-left: 0.25rem; font-size: 0.7rem; }
-  .pr-sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.6rem; }
-  .pr-sec-head h2 { margin: 0; border: none; }
-  .pr-nav a { margin-left: 0.8rem; font-size: 0.85rem; }
-  .pr-orig { border: 1px solid var(--rule, #e2e2e2); border-radius: 4px; padding: 0.8rem 1rem; overflow-x: auto; }
-  .pr-orig img, .pr-orig svg { max-width: 100%; height: auto; }
-  .pr-orig table { display: block; overflow-x: auto; font-size: 0.85rem; }
-  .pr-orig .ltx_title { font-weight: 700; }
-  .pr-orig .ltx_equation, .pr-orig .ltx_equationgroup { overflow-x: auto; }
-  .pr-orig canvas { display: block; max-width: 100%; margin: 0 auto 0.8rem; box-shadow: 0 0 3px rgba(0,0,0,0.25); }
-  .pr-ours { margin-top: 1.2rem; padding: 0.8rem 1rem; border-left: 3px solid var(--bs-link-color, #2a6db0);
-    background: var(--callout-bg, rgba(42,109,176,0.04)); }
+  .pr-barnav { margin-left: auto; display: flex; gap: 0.3rem; align-items: center; padding-bottom: 0.3rem; font-size: 0.85rem; }
+  .pr-barnav a { padding: 0.1rem 0.5rem; border: 1px solid var(--pr-rule); border-radius: 4px; text-decoration: none; }
+  .pr-continue { font-size: 0.85rem; padding-bottom: 0.35rem; }
+  .pr-source { font-size: 0.8rem; color: var(--pr-muted); margin: 0 0 0.8rem; }
+  .pr-pane-summary { max-width: 50rem; }
+  /* contents: in the site sidebar (item 10.1), or beside the view when there is none */
+  html.pr-paper:not(.pr-sitenav) #quarto-sidebar .sidebar-menu-container { display: none; }
+  html.pr-paper.pr-sitenav #quarto-sidebar .pr-tree { display: none; }
+  .pr-side { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 0.88rem; padding: 0.4rem 0.2rem 1rem; }
+  .pr-switch { display: block; font-size: 0.8rem; margin: 0.2rem 0 0.7rem; text-decoration: none; }
+  .pr-side-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--bs-secondary-color, #777); margin-bottom: 0.4rem; }
+  .pr-body { display: block; }
+  .pr-body.pr-own-contents { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+  .pr-body.pr-own-contents > .pr-tree { position: sticky; top: 4.5rem; max-height: calc(100vh - 6rem); overflow: auto; }
+  @media (max-width: 900px) { .pr-body.pr-own-contents { grid-template-columns: minmax(0, 1fr); } }
+  .pr-tree ul { list-style: none; margin: 0; padding-left: 0.8rem; }
+  .pr-tree > ul { padding-left: 0; }
+  .pr-tree li { margin: 0.18rem 0; line-height: 1.3; }
+  .pr-tree a { text-decoration: none; color: inherit; }
+  .pr-tree a.pr-here { font-weight: 700; color: var(--bs-link-color, #2a6db0); }
+  .pr-tree .pr-num { color: var(--bs-secondary-color, #888); margin-right: 0.3rem; }
+  .pr-dot { border: 0; background: none; padding: 0 0.2rem; color: var(--bs-link-color, #2a6db0); font-size: 0.6rem;
+    vertical-align: middle; cursor: pointer; line-height: 1; }
+  /* a section (items 4.3, 10.2, 10.3) */
+  .pr-crumb { font-size: 0.85rem; color: var(--pr-muted); margin: 0.4rem 0 0.8rem; }
+  .pr-crumb a { color: inherit; }
+  .pr-crumb b { color: var(--bs-body-color, #222); font-weight: 600; }
+  .pr-sec { display: grid; grid-template-columns: minmax(0, 60rem); column-gap: 2.2rem; align-items: start; }
+  .pr-sec > .pr-crumb, .pr-sec > .pr-foot { grid-column: 1 / -1; }
+  .pr-aside { display: none; }
+  @media (min-width: 1400px) {
+    .pr-sec { grid-template-columns: minmax(0, 50rem) 19rem; }
+    .pr-sec > .pr-orig { grid-column: 1; grid-row: 2; }
+    .pr-sec > .pr-aside { display: block; grid-column: 2; grid-row: 2; position: sticky; top: calc(var(--pr-top, 0px) + 3.2rem);
+      max-height: calc(100vh - var(--pr-top, 0px) - 4rem); overflow: auto; font-size: 0.9rem; }
+  }
+  .pr-chips p { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; }
+  .pr-chips { margin: 0.3rem 0 0.8rem; }
+  .pr-chip a { display: inline-block; padding: 0.05rem 0.65rem; border: 1px solid var(--bs-border-color, #ccc); border-radius: 999px;
+    font-size: 0.8rem; text-decoration: none; font-family: "Source Sans 3", system-ui, sans-serif; line-height: 1.5; }
+  .pr-chip.pr-intro a { border-color: var(--bs-link-color, #2a6db0); background: rgba(42, 109, 176, 0.08); }
+  .pr-chip a:hover { border-color: var(--bs-link-color, #2a6db0); }
+  .pr-guide { border-left: 3px solid var(--bs-link-color, #2a6db0); padding: 0.1rem 0 0.1rem 0.8rem; margin: 0 0 1rem;
+    color: var(--bs-body-color, inherit); font-size: 0.95rem; }
+  .pr-guide p { margin: 0 0 0.3rem; }
   .pr-ours-head { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-    color: var(--notec, #777); margin-bottom: 0.4rem; }
-  .pr-msg { color: var(--notec, #777); font-style: italic; }
+    color: var(--pr-muted); margin: 0 0 0.4rem; }
+  .pr-rest { margin-top: 1.4rem; padding-top: 0.8rem; border-top: 1px solid var(--pr-rule); }
+  .pr-aside .pr-rest { margin-top: 0.8rem; }
+  .pr-foot { margin-top: 2rem; padding-top: 0.8rem; border-top: 1px solid var(--pr-rule); }
+  .pr-foot-nav { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.92rem; }
+  .pr-foot details { margin-top: 0.8rem; font-size: 0.88rem; }
+  .pr-foot summary { cursor: pointer; color: var(--pr-muted); }
+  /* the original: reading width for text, figures and tables may be wider (item 10.3) */
+  .pr-orig { max-width: 60rem; overflow-wrap: break-word; }
+  .pr-orig .ltx_para, .pr-orig .ltx_p, .pr-orig > section > .ltx_title, .pr-orig .ltx_title,
+  .pr-orig .ltx_itemize, .pr-orig .ltx_enumerate, .pr-orig .ltx_abstract, .pr-orig .ltx_authors { max-width: 46rem; }
+  .pr-orig .ltx_title { font-weight: 700; margin-top: 1.4rem; }
+  .pr-orig figure, .pr-orig .ltx_figure, .pr-orig .ltx_table, .pr-orig table, .pr-orig .ltx_equation,
+  .pr-orig .ltx_equationgroup, .pr-orig math[display="block"] { max-width: 100%; overflow-x: auto; }
+  .pr-orig table { display: block; font-size: 0.85rem; }
+  .pr-orig img, .pr-orig svg { max-width: 100%; height: auto; }
+  .pr-orig .ltx_figure img { background: #fff; }
+  .pr-orig canvas { display: block; max-width: 100%; margin: 0 auto 0.8rem; box-shadow: 0 0 3px rgba(0,0,0,0.25); }
+  .pr-orig .ltx_note_outer { display: none; }
+  .pr-orig .ltx_note_mark { color: var(--bs-link-color, #2a6db0); cursor: pointer; }
+  .pr-pdfmark { margin: 1rem 0 0.3rem; font-weight: 600; }
+  @media (max-width: 767px) {
+    .pr-orig figure[style*="width"], .pr-orig .ltx_figure[style*="width"] { width: auto !important; }
+    .pr-tabs a { padding: 0.4rem 0.55rem; }
+  }
+  .pr-tabs a, .pr-barnav a { white-space: nowrap; }
+  /* popover (citations, footnotes, contents dots) */
+  .pr-pop { position: absolute; z-index: 1050; max-width: min(28rem, 92vw); max-height: 50vh; overflow: auto;
+    background: var(--bs-body-bg, #fff); color: var(--bs-body-color, #222); border: 1px solid var(--bs-border-color, #ccc);
+    border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); padding: 0.6rem 0.8rem; font-size: 0.85rem; }
+  .pr-pop .pr-chips p { flex-direction: column; align-items: flex-start; }
+  .pr-pop img { max-width: 100%; height: auto; }
+  /* loading placeholder and messages */
+  .pr-skel span { display: block; height: 0.9rem; margin: 0.7rem 0; border-radius: 3px; max-width: 46rem;
+    background: linear-gradient(90deg, rgba(127,127,127,0.12), rgba(127,127,127,0.24), rgba(127,127,127,0.12));
+    background-size: 200% 100%; animation: pr-shimmer 1.2s infinite linear; }
+  .pr-skel span:nth-child(3n) { width: 70%; }
+  @keyframes pr-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  .pr-msg { color: var(--pr-muted); font-style: italic; }
   .pr-layers { display: none; }
   .pr-hidden { display: none !important; }
+  /* full-width page: let the article use the freed columns */
+  html.pr-paper.sb-hidden #quarto-content.page-columns > main { grid-column: page-start / page-end; }
 </style>
 <script>
 (function () {
@@ -58,37 +134,46 @@
     "pdf.worker.min.mjs": "sha384-ToeVvShCxKc6CEvhHeMt0Q8A06pSPDbAlngO9nokrDmh914gk/pYd0N7D0a4Lz2o"
   };
   const host = new URL(data.url).hostname;
+  const WIDE = window.matchMedia("(min-width: 1400px)");
+  const KEY = "pr-last:" + location.pathname;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const link = (text, href, cls) => { const a = el("a", cls || "", text); a.href = href; return a; };
+  const label = n => (n.num ? n.num + " " : "") + (n.title || n.id);
+  document.documentElement.classList.add("pr-paper");
 
   // nodes in paper order, with depth and parent
   const flat = [];
-  (function walk(list, depth) { list.forEach(n => { flat.push(Object.assign({ depth }, n)); walk(n.children || [], depth + 1); }); })(data.nodes, 0);
+  (function walk(list, depth, parent) {
+    list.forEach(n => { const m = Object.assign({ depth, parent }, n); flat.push(m); walk(n.children || [], depth + 1, m); });
+  })(data.nodes, 0, null);
   const byId = Object.fromEntries(flat.map(n => [n.id, n]));
   const layers = {};
   document.querySelectorAll(".pr-layer").forEach(e => { layers[e.dataset.node] = e; });
+  const chipsOf = id => layers[id] && layers[id].querySelector(".pr-chips");
 
-  // ---- frame: tabs, source line, contents, views
-  const summary = document.querySelector('.pr-pane[data-tab="summary"]');
-  const tabs = el("nav", "pr-tabs");
-  [["summary", "Summary"], ["full", "Full paper"], ["sections", "Sections"]].forEach(([k, label]) => {
-    const a = el("a", "", label); a.href = "#" + k; a.dataset.tab = k; tabs.appendChild(a);
-  });
-  const source = el("p", "pr-source");
-  source.append("Original: " + data.source + " · opens from " + host + ", not stored on this site · ");
-  const open = el("a", "", "open it there"); open.href = data.page || data.url; open.target = "_blank"; open.rel = "noopener";
-  source.appendChild(open);
-  const body = el("div", "pr-body");
-  const contents = el("div", "pr-contents");
-  const view = el("div", "pr-view");
-  const fullPane = el("div", "pr-pane-full pr-hidden");
-  const fullOrig = el("div", "pr-orig");
-  fullPane.appendChild(fullOrig);
-  const secPane = el("div", "pr-pane-sections pr-hidden");
-  body.append(contents, view);
-  holder.append(tabs, source, body);
-  if (summary) view.appendChild(summary);
-  view.append(fullPane, secPane);
+  // ---- popover
+  const pop = el("div", "pr-pop pr-hidden");
+  pop.setAttribute("role", "dialog");
+  document.body.appendChild(pop);
+  let popFor = null, popTimer = 0;
+  function showPop(anchor, content) {
+    clearTimeout(popTimer);
+    pop.replaceChildren(content);
+    pop.classList.remove("pr-hidden");
+    const r = anchor.getBoundingClientRect();
+    const w = pop.offsetWidth;
+    pop.style.left = Math.max(8, Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - w - 8)) + "px";
+    pop.style.top = (window.scrollY + r.bottom + 6) + "px";
+    popFor = anchor;
+  }
+  function hidePop() { pop.classList.add("pr-hidden"); popFor = null; }
+  const laterHide = () => { popTimer = setTimeout(hidePop, 250); };
+  pop.addEventListener("mouseenter", () => clearTimeout(popTimer));
+  pop.addEventListener("mouseleave", laterHide);
+  document.addEventListener("click", e => { if (popFor && !pop.contains(e.target) && !popFor.contains(e.target)) hidePop(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hidePop(); });
 
+  // ---- contents tree (item 4.4), with a dot listing a node's note links (item 10.2)
   function tree(list) {
     const ul = el("ul");
     list.forEach(n => {
@@ -96,17 +181,91 @@
       a.dataset.node = n.id;
       if (n.num) a.appendChild(el("span", "pr-num", n.num));
       a.append(n.title || n.id);
-      if (layers[n.id]) a.appendChild(el("span", "pr-dot", "●"));
       li.appendChild(a);
+      const chips = chipsOf(n.id);
+      if (chips) {
+        const dot = el("button", "pr-dot", "●");
+        dot.type = "button";
+        dot.setAttribute("aria-label", "Notes linked to " + label(n));
+        const open = () => { const c = chips.cloneNode(true); const h = el("div", "pr-ours-head", "In the notes"); const box = el("div"); box.append(h, c); showPop(dot, box); };
+        dot.addEventListener("mouseenter", open);
+        dot.addEventListener("focus", open);
+        dot.addEventListener("click", e => { e.preventDefault(); open(); });
+        dot.addEventListener("mouseleave", laterHide);
+        li.insertBefore(dot, a.nextSibling);
+      }
       if ((n.children || []).length) li.appendChild(tree(n.children));
       ul.appendChild(li);
     });
     return ul;
   }
-  contents.appendChild(tree(data.nodes));
+  const trees = [];
+  function makeTree() { const t = el("nav", "pr-tree"); t.setAttribute("aria-label", "Paper contents"); t.appendChild(tree(data.nodes)); trees.push(t); return t; }
+
+  // ---- frame: bar (tabs, continue, previous / next), source line, views
+  const summary = document.querySelector('.pr-pane[data-tab="summary"]');
+  const bar = el("div", "pr-bar");
+  const tabs = el("nav", "pr-tabs");
+  [["summary", "Summary"], ["full", "Full paper"], ["sections", "Sections"]].forEach(([k, text]) => {
+    const a = link(text, "#" + k); a.dataset.tab = k; tabs.appendChild(a);
+  });
+  const cont = el("span", "pr-continue pr-hidden");
+  const barnav = el("span", "pr-barnav");
+  bar.append(tabs, cont, barnav);
+  const source = el("p", "pr-source");
+  source.append("Original: " + data.source + " · opens from " + host + ", not stored on this site · ");
+  const openThere = link("open it there", data.page || data.url); openThere.target = "_blank"; openThere.rel = "noopener";
+  source.appendChild(openThere);
+  const body = el("div", "pr-body");
+  const view = el("div", "pr-view");
+  const fullPane = el("div", "pr-pane-full pr-hidden");
+  const fullOrig = el("div", "pr-orig");
+  fullPane.appendChild(fullOrig);
+  const secPane = el("div", "pr-pane-sections pr-hidden");
+  holder.append(bar, source, body);
+  if (summary) { summary.classList.add("pr-pane-summary"); view.appendChild(summary); }
+  view.append(fullPane, secPane);
+
+  // contents in the sidebar (item 10.1); without one, beside the view
+  const sidebar = document.getElementById("quarto-sidebar");
+  if (sidebar) {
+    const side = el("div", "pr-side");
+    const sw = link("", "#");
+    sw.className = "pr-switch";
+    const setSw = () => { sw.textContent = document.documentElement.classList.contains("pr-sitenav") ? "← Paper contents" : "← Site navigation"; };
+    sw.addEventListener("click", e => { e.preventDefault(); document.documentElement.classList.toggle("pr-sitenav"); setSw(); });
+    setSw();
+    const t = makeTree();
+    const head = el("div", "pr-side-title pr-tree", "Contents");
+    side.append(sw, head, t);
+    const menu = sidebar.querySelector(".sidebar-menu-container");
+    menu ? sidebar.insertBefore(side, menu) : sidebar.appendChild(side);
+    // on narrow screens the sidebar is a drawer: close it once a section is chosen
+    t.addEventListener("click", e => {
+      if (e.target.closest("a[data-node]") && sidebar.classList.contains("show")) {
+        const glass = document.getElementById("quarto-sidebar-glass");
+        if (glass) glass.click();
+      }
+    });
+    body.appendChild(view);
+  } else {
+    body.classList.add("pr-own-contents");
+    body.append(makeTree(), view);
+  }
+
+  // the bar stays below the site header while that header is shown
+  const header = document.getElementById("quarto-header");
+  function stick() {
+    const b = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+    holder.style.setProperty("--pr-top", b + "px");
+  }
+  window.addEventListener("scroll", stick, { passive: true });
+  window.addEventListener("resize", stick);
+  stick();
 
   // ---- fetching the original (once)
   let original = null;          // Promise: {kind: "html", article} or {kind: "pdf", doc}
+  let article = null;
   function load() {
     if (original) return original;
     original = data.kind === "html" ? loadHtml() : loadPdf();
@@ -116,22 +275,22 @@
     const res = await fetch(data.url, { mode: "cors" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const doc = new DOMParser().parseFromString(await res.text(), "text/html");
-    const article = doc.querySelector("article") || doc.querySelector(".ltx_page_content") || doc.body;
-    article.querySelectorAll("script, style, link, nav, header, footer, .ltx_page_header, .ltx_page_footer, " +
-                             ".package-alerts, #header, .ltx_TOC").forEach(e => e.remove());
+    const art = doc.querySelector("article") || doc.querySelector(".ltx_page_content") || doc.body;
+    art.querySelectorAll("script, style, link, nav, header, footer, .ltx_page_header, .ltx_page_footer, " +
+                         ".package-alerts, #header, .ltx_TOC").forEach(e => e.remove());
     // relative paths resolve as on the host's own page (its <base>, else the page URL itself)
     const baseEl = doc.querySelector("base[href]");
     const base = baseEl ? new URL(baseEl.getAttribute("href"), res.url || data.url).href : (res.url || data.url);
     // figures come as <object data="…svg">: show them as images (no scripts run in an <img>)
-    article.querySelectorAll("object[data]").forEach(o => {
+    art.querySelectorAll("object[data]").forEach(o => {
       const img = doc.createElement("img");
       img.src = o.getAttribute("data");
       ["class", "id", "width", "height", "style"].forEach(a => { if (o.hasAttribute(a)) img.setAttribute(a, o.getAttribute(a)); });
       img.alt = o.getAttribute("aria-label") || "figure";
       o.replaceWith(img);
     });
-    article.querySelectorAll("iframe, embed").forEach(e => e.remove());
-    article.querySelectorAll("[src], [href], [srcset]").forEach(e => {
+    art.querySelectorAll("iframe, embed").forEach(e => e.remove());
+    art.querySelectorAll("[src], [href], [srcset]").forEach(e => {
       ["src", "href"].forEach(attr => {
         const v = e.getAttribute(attr);
         if (v && !v.startsWith("#") && !/^(data|mailto|javascript):/i.test(v)) e.setAttribute(attr, new URL(v, base).href);
@@ -141,10 +300,11 @@
         e.target = "_blank"; e.rel = "noopener";
       }
     });
-    article.querySelectorAll("[on" + "click], [onload], [onerror]").forEach(e => {
+    art.querySelectorAll("*").forEach(e => {
       [...e.attributes].filter(a => /^on/i.test(a.name)).forEach(a => e.removeAttribute(a.name));
     });
-    return { kind: "html", article };
+    article = art;
+    return { kind: "html", article: art };
   }
   async function bytes(name) {
     const r = await fetch(PDFJS + name, { integrity: SRI[name], mode: "cors" });
@@ -160,17 +320,23 @@
     const doc = await window.pdfjsLib.getDocument({ url: data.url }).promise;
     return { kind: "pdf", doc };
   }
+  function skeleton() {
+    const s = el("div", "pr-skel");
+    s.setAttribute("aria-label", "Loading the original from " + host);
+    for (let i = 0; i < 9; i++) s.appendChild(el("span"));
+    return s;
+  }
   function failed(box, err) {
     box.replaceChildren();
     const p = el("p", "pr-msg", "The original could not be loaded from " + host + " (" + (err && err.message || err) + "). ");
-    const a = el("a", "", "Open it there"); a.href = data.page || data.url; a.target = "_blank"; a.rel = "noopener";
+    const a = link("Open it there", data.page || data.url); a.target = "_blank"; a.rel = "noopener";
     p.appendChild(a);
     box.appendChild(p);
   }
-  async function drawPages(doc, box, first, last) {
+  async function drawPages(doc, box, first, last, before) {
     for (let k = first; k <= last && k <= doc.numPages; k++) {
       const page = await doc.getPage(k);
-      const width = Math.max(320, box.clientWidth - 32);
+      const width = Math.max(320, Math.min(box.clientWidth || 800, 960) - 8);
       const vp0 = page.getViewport({ scale: 1 });
       const ratio = window.devicePixelRatio || 1;
       const vp = page.getViewport({ scale: width / vp0.width * ratio });
@@ -178,94 +344,197 @@
       canvas.width = vp.width; canvas.height = vp.height;
       canvas.style.width = (vp.width / ratio) + "px";
       canvas.dataset.page = k;
+      if (before) before(k, canvas);
       box.appendChild(canvas);
       await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
     }
   }
+  const headingOf = part => part.querySelector(":scope > .ltx_title, :scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6");
 
-  // ---- Full
+  // ---- Full: the whole original, each node's note links under its heading
   let fullDone = null;
   function showFull(nid) {
     if (!fullDone) {
-      fullOrig.replaceChildren(el("p", "pr-msg", "Loading the paper from " + host + "…"));
+      fullOrig.replaceChildren(skeleton());
       fullDone = load().then(async o => {
         fullOrig.replaceChildren();
-        if (o.kind === "html") fullOrig.appendChild(document.importNode(o.article, true));
-        else await drawPages(o.doc, fullOrig, 1, o.doc.numPages);
+        if (o.kind === "html") {
+          fullOrig.appendChild(document.importNode(o.article, true));
+          flat.forEach(n => {
+            const chips = chipsOf(n.id);
+            const part = chips && n.anchor && fullOrig.querySelector("#" + CSS.escape(n.anchor));
+            const h = part && headingOf(part);
+            if (h) h.after(chips.cloneNode(true));
+          });
+        } else {
+          const starts = {};
+          flat.forEach(n => { if (n.pages && chipsOf(n.id)) (starts[n.pages[0]] = starts[n.pages[0]] || []).push(n); });
+          await drawPages(o.doc, fullOrig, 1, o.doc.numPages, (k, canvas) => {
+            (starts[k] || []).forEach(n => {
+              const m = el("div", "pr-pdfmark", label(n));
+              m.id = "pr-page-" + n.id;
+              fullOrig.append(m, chipsOf(n.id).cloneNode(true));
+            });
+          });
+        }
       }).catch(err => failed(fullOrig, err));
     }
     fullDone.then(() => {
       const n = byId[nid];
       if (!n) return;
       const target = data.kind === "html" ? fullOrig.querySelector("#" + CSS.escape(n.anchor || ""))
-        : (n.pages ? fullOrig.querySelector('canvas[data-page="' + n.pages[0] + '"]') : null);
-      if (target) target.scrollIntoView({ block: "start" });
+        : (fullOrig.querySelector("#pr-page-" + CSS.escape(n.id)) || (n.pages ? fullOrig.querySelector('canvas[data-page="' + n.pages[0] + '"]') : null));
+      if (target) { target.style.scrollMarginTop = "6rem"; target.scrollIntoView({ block: "start" }); }
     });
   }
 
-  // ---- Sections
+  // ---- Sections: breadcrumb, the original section, our layer, previous / next
+  function navLinks(k) {
+    const out = [];
+    out.push(k > 0 ? link("← " + label(flat[k - 1]), "#sections/" + flat[k - 1].id) : el("span"));
+    out.push(k < flat.length - 1 ? link(label(flat[k + 1]) + " →", "#sections/" + flat[k + 1].id) : el("span"));
+    return out;
+  }
+  let placeLayer = () => {};
   function showSection(nid) {
     const k = Math.max(0, flat.findIndex(n => n.id === nid));
     const n = flat[k];
     secPane.replaceChildren();
     if (!n) { secPane.appendChild(el("p", "pr-msg", "This paper has no sections listed yet.")); return; }
-    const head = el("div", "pr-sec-head");
-    head.appendChild(el("h2", "", (n.num ? n.num + " " : "") + (n.title || "")));
-    const nav = el("span", "pr-nav");
-    if (k > 0) { const a = el("a", "", "← " + (flat[k - 1].num || "previous")); a.href = "#sections/" + flat[k - 1].id; nav.appendChild(a); }
-    if (k < flat.length - 1) { const a = el("a", "", (flat[k + 1].num || "next") + " →"); a.href = "#sections/" + flat[k + 1].id; nav.appendChild(a); }
-    head.appendChild(nav);
-    const orig = el("div", "pr-orig", "");
-    orig.appendChild(el("p", "pr-msg", "Loading this section from " + host + "…"));
-    const ours = el("div", "pr-ours");
-    ours.appendChild(el("div", "pr-ours-head", "In the notes"));
-    if (layers[n.id]) ours.appendChild(layers[n.id].cloneNode(true)).classList.remove("pr-layer");
-    else ours.appendChild(el("p", "pr-msg", "Nothing in the notes for this section yet."));
-    secPane.append(head, orig, ours);
+    try { localStorage.setItem(KEY, n.id); } catch (e) {}
+    const sec = el("div", "pr-sec");
+    // breadcrumb: Sections › parent › this node
+    const crumb = el("div", "pr-crumb");
+    crumb.append(link("Sections", "#sections/" + flat[0].id));
+    const chain = [];
+    for (let p = n.parent; p; p = p.parent) chain.unshift(p);
+    chain.forEach(p => { crumb.append(" › "); crumb.append(link(label(p), "#sections/" + p.id)); });
+    crumb.append(" › "); crumb.append(el("b", "", label(n)));
+    const orig = el("div", "pr-orig");
+    orig.appendChild(skeleton());
+    // our layer: top (note links, guide) and rest (Introduces, Covers statements)
+    const top = el("div", "pr-top"), rest = el("div", "pr-rest");
+    const layer = layers[n.id] ? layers[n.id].cloneNode(true) : null;
+    if (layer) {
+      layer.querySelectorAll(":scope > .pr-chips, :scope > .pr-guide").forEach(e => top.appendChild(e));
+      rest.append(...layer.childNodes);
+    }
+    const restEmpty = !rest.textContent.trim();
+    if (!restEmpty) rest.prepend(el("div", "pr-ours-head", "In the notes"));
+    const aside = el("div", "pr-aside");
+    aside.setAttribute("role", "complementary");
+    aside.setAttribute("aria-label", "Our notes on this section");
+    const foot = el("div", "pr-foot");
+    const fnav = el("div", "pr-foot-nav");
+    fnav.append(...navLinks(k));
+    const det = el("details");
+    det.append(el("summary", "", "All sections"), makeTree());
+    foot.append(fnav, det);
+    sec.append(crumb, orig, aside, foot);
+    secPane.appendChild(sec);
+    markHere(n.id, "sections");
+    placeLayer = () => {
+      if (WIDE.matches) {
+        aside.append(top, ...(restEmpty ? [] : [rest]));
+        if (!top.textContent.trim() && restEmpty) aside.appendChild(el("p", "pr-msg", "Nothing in the notes for this section yet."));
+      } else {
+        const h = orig.querySelector(".pr-sec-part") && headingOf(orig.querySelector(".pr-sec-part"));
+        h ? h.after(top) : orig.before(top);
+        if (!restEmpty) orig.after(rest);
+        aside.replaceChildren();
+      }
+    };
+    placeLayer();
     load().then(async o => {
       orig.replaceChildren();
       if (o.kind === "html") {
-        const part = n.anchor && o.article.querySelector("#" + CSS.escape(n.anchor));
-        if (part) orig.appendChild(document.importNode(part, true));
-        else orig.appendChild(el("p", "pr-msg", "This section was not found in the original."));
+        const found = n.anchor && o.article.querySelector("#" + CSS.escape(n.anchor));
+        if (found) {
+          const part = document.importNode(found, true);
+          // only this node's own text: its child nodes have their own pages
+          (n.children || []).forEach(c => { const x = c.anchor && part.querySelector("#" + CSS.escape(c.anchor)); if (x) x.remove(); });
+          part.classList.add("pr-sec-part");
+          orig.appendChild(part);
+        } else orig.appendChild(el("p", "pr-msg", "This section was not found in the original."));
       } else if (n.pages) {
         await drawPages(o.doc, orig, n.pages[0], n.pages[1]);
       } else {
         orig.appendChild(el("p", "pr-msg", "No pages are given for this section."));
       }
+      placeLayer();
     }).catch(err => failed(orig, err));
+    // previous / next in the bar too
+    barnav.replaceChildren();
+    if (k > 0) { const a = link("←", "#sections/" + flat[k - 1].id); a.title = label(flat[k - 1]) + " (←)"; barnav.appendChild(a); }
+    if (k < flat.length - 1) { const a = link("→", "#sections/" + flat[k + 1].id); a.title = label(flat[k + 1]) + " (→)"; barnav.appendChild(a); }
     window.scrollTo({ top: holder.getBoundingClientRect().top + window.scrollY - 70 });
+  }
+  WIDE.addEventListener("change", () => placeLayer());
+
+  function markHere(here, tab) {
+    trees.forEach(t => t.querySelectorAll("a[data-node]").forEach(a => {
+      a.href = "#" + (tab === "full" ? "full" : "sections") + "/" + a.dataset.node;
+      a.classList.toggle("pr-here", a.dataset.node === here);
+    }));
   }
 
   // ---- routing
+  let tab = "summary";
   function route() {
+    hidePop();
     const h = decodeURIComponent(location.hash.slice(1));
     const [tab0, nid] = h.split("/");
-    const tab = ["full", "sections"].includes(tab0) ? tab0 : "summary";
+    tab = ["full", "sections"].includes(tab0) ? tab0 : "summary";
     tabs.querySelectorAll("a").forEach(a => {
       if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     if (summary) summary.classList.toggle("pr-hidden", tab !== "summary");
     fullPane.classList.toggle("pr-hidden", tab !== "full");
     secPane.classList.toggle("pr-hidden", tab !== "sections");
-    body.classList.toggle("pr-no-contents", tab === "summary");
-    const here = tab === "sections" ? (byId[nid] ? nid : (flat[0] || {}).id) : nid;
-    contents.querySelectorAll("a").forEach(a => {
-      a.href = "#" + (tab === "full" ? "full" : "sections") + "/" + a.dataset.node;
-      a.classList.toggle("pr-here", a.dataset.node === here);
-    });
-    if (tab === "full") showFull(nid);
-    if (tab === "sections") showSection(here);
+    if (tab !== "sections") barnav.replaceChildren();
+    // continue where this browser left off (item 10.6)
+    let last = null;
+    try { last = localStorage.getItem(KEY); } catch (e) {}
+    cont.classList.toggle("pr-hidden", !(tab === "summary" && last && byId[last] && last !== flat[0].id));
+    if (tab === "summary" && last && byId[last]) cont.replaceChildren(link("Continue at " + (byId[last].num || byId[last].title) + " →", "#sections/" + last));
+    if (tab === "full") { markHere(nid, "full"); showFull(nid); }
+    else if (tab === "sections") showSection(byId[nid] ? nid : (flat[0] || {}).id);
+    else markHere("", "sections");
   }
-  // links inside the original to its own sections stay in the reader
+
+  // links inside the original: its own sections stay in the reader; citations,
+  // footnotes and references elsewhere open a popover (item 10.5)
   holder.addEventListener("click", e => {
+    const mark = e.target.closest(".pr-orig .ltx_note > .ltx_note_mark");
+    if (mark) {
+      const c = mark.parentElement.querySelector(".ltx_note_content");
+      if (c) { e.preventDefault(); const box = c.cloneNode(true); box.querySelectorAll(".ltx_note_mark, .ltx_tag_note").forEach(x => x.remove()); showPop(mark, box); }
+      return;
+    }
     const a = e.target.closest(".pr-orig a[href^='#']");
     if (!a) return;
     e.preventDefault();
     const id = a.getAttribute("href").slice(1);
     const node = flat.find(n => n.anchor === id);
-    if (node) location.hash = (fullPane.classList.contains("pr-hidden") ? "sections/" : "full/") + node.id;
-    else { const t = holder.querySelector(".pr-orig #" + CSS.escape(id)); if (t) t.scrollIntoView({ block: "center" }); }
+    if (node) { location.hash = (tab === "full" ? "full/" : "sections/") + node.id; return; }
+    const pane = tab === "full" ? fullOrig : secPane;
+    const t = /^bib\./.test(id) ? null : pane.querySelector("#" + CSS.escape(id));
+    if (t) { t.scrollIntoView({ block: "center" }); return; }
+    const src = article && article.querySelector("#" + CSS.escape(id));
+    if (src) {
+      const box = document.importNode(src, true);
+      box.removeAttribute("id");
+      showPop(a, box);
+    }
+  });
+
+  // arrow keys move between sections
+  document.addEventListener("keydown", e => {
+    if (tab !== "sections" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable='true']")) return;
+    const k = flat.findIndex(n => n.id === (decodeURIComponent(location.hash.slice(1)).split("/")[1] || flat[0].id));
+    if (e.key === "ArrowLeft" && k > 0) location.hash = "sections/" + flat[k - 1].id;
+    if (e.key === "ArrowRight" && k < flat.length - 1) location.hash = "sections/" + flat[k + 1].id;
   });
   window.addEventListener("hashchange", route);
   route();

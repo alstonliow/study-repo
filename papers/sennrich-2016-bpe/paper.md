@@ -43,3 +43,59 @@ The units are found by byte pair encoding, adapted from data compression: start 
 
 Subword tokenization (@sec-ai-sequence-models-machine-translation, @sec-ai-language-models-subword-tokenization) became the default input format of neural language models.
 The Transformer (@pap-vaswani-2017-attention) used byte-pair encodings for its English–German experiments, and BPE in its byte-level form is the tokenizer of the GPT model family.
+
+## Reading guide
+
+### @res-sennrich-2016-bpe-introduction
+
+Sets out the gap: word-level translation models keep a fixed vocabulary of tens of thousands of words, while translation is open-vocabulary, and the usual fix of copying unknown words or looking them up in a dictionary fails for compounds and for languages with different alphabets.
+The two contributions, subword translation and BPE adapted to segmentation, are listed at the end.
+
+### @res-sennrich-2016-bpe-nmt-baseline
+
+A one-paragraph recap of the attention model of @pap-bahdanau-2015-attention; the method changes only what the units are, not the network.
+
+### @res-sennrich-2016-bpe-subword-translation
+
+The motivation in the paper's own data: names, cognates and loanwords, and compounds or inflected words can often be translated piece by piece.
+In a sample of 100 rare German tokens, most fall into these groups, with compounds the largest.
+
+### @res-sennrich-2016-bpe-related-work
+
+Earlier segmentation for phrase-based translation was conservative; the aim here is aggressive splitting so that the network needs no back-off at all.
+Note the argument for variable-length units: attention can look at different pieces of a word at each step.
+
+### @res-sennrich-2016-bpe-byte-pair-encoding
+
+The algorithm itself (@def-bpe-training, @def-bpe-encoding): start from characters plus an end-of-word mark and repeatedly merge the most frequent adjacent pair; the number of merges is the only hyperparameter.
+The short Python listing is worth running by hand on its four-word example; then read the two variants, separate vocabularies for each language or one joint vocabulary for both.
+
+### @res-sennrich-2016-bpe-evaluation
+
+The questions and the setup: WMT 2015 English to German and English to Russian, BLEU (@def-bleu) and chrF3 (@def-chrf), plus unigram F1 split into all, rare and unseen words, which is where the method should show.
+
+### @res-sennrich-2016-bpe-subword-statistics
+
+Table 1 compares segmentations by vocabulary size, sequence length and unknown tokens: classic SMT splitters shrink the vocabulary only a little, while BPE, with a vocabulary of tens of thousands of units, leaves no unknown tokens on the development set, and joint BPE only a few dozen (@def-subword-tokenizer).
+
+### @res-sennrich-2016-bpe-translation-experiments
+
+Tables 2 and 3 are the evidence: every subword system beats the word-level baseline with a back-off dictionary on rare words, and the joint BPE system does best on unigram F1.
+On unseen words the difference is clearest for English to Russian, where copying a name does not work and transliteration is needed.
+
+### @res-sennrich-2016-bpe-analysis
+
+Two closer looks at the claim that rare words are where subwords help.
+
+### @res-sennrich-2016-bpe-unigram-accuracy
+
+Figure 2 plots unigram F1 against training frequency: all systems agree on frequent words, and word-level models drop sharply once words become rare.
+A system with a large vocabulary of whole words does worse in the rare band than one that splits those words, because subword units are seen more often.
+
+### @res-sennrich-2016-bpe-manual-analysis
+
+Example translations show the subword systems building German compounds and transliterating Russian names, along with their typical errors when the two languages are segmented inconsistently, which joint BPE reduces.
+
+### @res-sennrich-2016-bpe-conclusion
+
+Restates the result and leaves the choice of vocabulary size open; later work kept BPE and moved it to bytes (@prp-byte-level-bpe).

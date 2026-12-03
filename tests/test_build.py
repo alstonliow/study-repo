@@ -1460,7 +1460,7 @@ class TestPapers(PaperFixture):
         self.assertNotIn("*introduced in*", first)                 # not mixed with the other relationships
         page = (site / "papers/smith-2020-gadgets/index.qmd").read_text()
         self.assertIn("2020 · Smith, Lee · draft", page)
-        self.assertIn("Paper: <https://example.org/gadgets>", page)
+        self.assertIn("[[Original](https://example.org/gadgets)]{.pr-hlink}", page)
         self.assertIn("Builds-on: [Widgets (Jones, 2010)](/library/jones-2010-widgets.html)", page)
         self.assertIn("Use [Theorem", page)
         self.assertIn("## Lineage", page)
@@ -1548,7 +1548,7 @@ class TestPaperReader(PaperFixture):
         self.assertEqual(data["nodes"][1]["children"][0]["pages"], [3, 4])
         summary = page.split('::: {.pr-pane data-tab="summary"}')[1].split("::: {.pr-layers}")[0]
         self.assertNotIn("Reading guide", summary)               # the guide goes beside its section
-        layer = page.split('::: {.pr-layer data-node="res-smith-2020-gadgets-main-result"}')[1].split(":::\n")[0]
+        layer = page.split('::: {.pr-layer data-node="res-smith-2020-gadgets-main-result"}')[1].split("::: {.pr-layer")[0]
         self.assertIn("Read the statement before the proof.", layer)
         self.assertIn("**Introduces**", layer)
         self.assertIn('data-kind="result" data-item="t/alpha/second"', page)
@@ -1557,6 +1557,28 @@ class TestPaperReader(PaperFixture):
         self.assertIn("Read the paper: [full text and sections](/papers/smith-2020-gadgets/index.html)", lib)
         papers = (site / "papers.qmd").read_text()
         self.assertIn("[2020 · Smith, Lee · paper note · full text]{.toc-desc}", papers)
+
+    def test_layout(self):
+        """Item 10: full width, note links per node (whole notes by title), short header links,
+        relationships in the Summary tab."""
+        self.edit(self.NEW, "  title: Setting\n", "  title: Setting\n  covers: [t/alpha/first]\n")
+        site = generate(self.root)
+        page = (site / "papers/smith-2020-gadgets/index.qmd").read_text()
+        front = page.split("---")[1]
+        self.assertIn("page-layout: full", front)
+        self.assertIn("toc: false", front)
+        self.assertNotIn("@t/alpha/first", page)
+        setting = page.split('::: {.pr-layer data-node="res-smith-2020-gadgets-setting"}')[1].split("\n:::\n\n:::")[0]
+        self.assertIn("(/notes/t/alpha/first.html)]{.pr-chip}", setting)
+        self.assertNotIn("**Covers**", setting)                  # a whole note is only in the row
+        main = page.split('::: {.pr-layer data-node="res-smith-2020-gadgets-main-result"}')[1]
+        self.assertIn("::: {.pr-chips}", main.split("::: {.pr-guide}")[0])
+        self.assertIn("#thm-gadget)]{.pr-chip .pr-intro}", main)
+        header = page.split("```{=html}")[0]
+        self.assertIn("[[Library](/library/smith-2020-gadgets.html)]{.pr-hlink}", header)
+        self.assertNotIn("Builds on", header)
+        summary = page.split('::: {.pr-pane data-tab="summary"}')[1]
+        self.assertIn("Builds-on: ", summary.split("## ")[0])
 
     def test_reader_without_paper_note(self):
         self.edit(self.OLD, "year: 2010\n", "year: 2010\neditions:\n- id: arxiv-v2\n  current: true\n"
