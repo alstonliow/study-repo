@@ -1,0 +1,32 @@
+# Reading course (meta/SPEC.md §17.16.10), drafted by Claude for owner review on 2026-12-03.
+# From sequence-to-sequence models to foundation models, built from the five papers registered so far.
+# Scope comes from each paper's introduces and covers (resource files); later papers are added one by one,
+# each registered as a resource first (§17.12).
+id: read-llm-foundations
+kind: reading
+code: LLM papers
+name: From sequence-to-sequence models to foundation models
+status: draft  # draft until the owner has reviewed the reading list
+
+exclude: []
+
+chapters:
+- num: 1
+  title: Neural machine translation
+  points:
+  - id: '1.1'
+    paper: res-sutskever-2014-seq2seq
+  - id: '1.2'
+    paper: res-bahdanau-2015-attention
+  - id: '1.3'
+    paper: res-sennrich-2016-bpe
+- num: 2
+  title: The Transformer
+  points:
+  - id: '2.1'
+    paper: res-vaswani-2017-attention
+- num: 3
+  title: Foundation models
+  points:
+  - id: '3.1'
+    paper: res-bommasani-2021-foundation-models
