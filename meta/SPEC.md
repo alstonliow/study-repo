@@ -2033,15 +2033,21 @@ is opened, as a PDF viewer would.
       the page with its figures and formulas (MathML), links and image paths
       made absolute to the host, scripts and the host's page furniture
       removed. PDF: every page rendered with pdf.js.
-   3. **Sections**: one node at a time. Top: the node's number and title,
-      previous and next. Then the original section only (HTML: that
-      section's element; PDF: its pages). Beside it (below on narrow
-      screens) our layer: the guide entry, then **Introduces** and
-      **Covers** as statements linking to their notes, as on summary pages
-      (§14), then the course points that place the paper (§17.16.10).
+   3. **Sections**: one node at a time. Top: a breadcrumb with the node's
+      number and our title, and previous and next. Then the original
+      section only, with its own heading (HTML: that section's element;
+      PDF: its pages); our title is not repeated as a heading above it.
+      Our layer: the guide entry and the row of note links (item 10.2) at
+      the top of the section, then **Introduces** and **Covers** as
+      statements linking to their notes, as on summary pages (§14), then
+      the course points that place the paper (§17.16.10). On wide screens
+      the layer sits beside the text instead (item 10.3). At the end of the
+      section: previous and next again, and the whole contents, folded.
    4. A **contents panel** shows the whole node tree with numbers and our
       titles, marks the nodes that cover or introduce something, and in
-      either tab jumps to that node. The URL keeps the tab and node
+      either tab jumps to that node. It takes the place of the site's
+      sidebar (item 10.1); our titles appear only here and in the
+      breadcrumb. The URL keeps the tab and node
       (`#sections/res-…-pretraining-tasks`), so a section can be linked.
    5. Every view names the source: "Original: arXiv, version 2 · opens
       from arxiv.org, not stored on this site", with a link.
@@ -2075,6 +2081,48 @@ is opened, as a PDF viewer would.
       `pdf`, the full node tree and, for PDF-only editions, page ranges,
       checked against the PDF in `raw/papers`. Reading guides are written
       only when the owner asks, paper by paper.
+   3. **Round 7** (code, no data change): item 10 and the changes to items
+      4.3 and 4.4; the note links of item 10.2 written into the page data
+      by `build/web.py`; tests; a browser check at the three widths of
+      item 10.3 and in both themes, on an HTML and a PDF-only paper.
 9. **Out of scope** for now: highlights, annotations and reading progress
-   (private records, §17.16.9); hosts other than arXiv; storing or caching
-   any copy of a paper; splitting a PDF finer than pages.
+   kept as records outside the reader's browser (private records,
+   §17.16.9; item 10.6 is not one); hosts other than arXiv; storing or
+   caching any copy of a paper; splitting a PDF finer than pages.
+10. **Layout** (amendment, 2026-12-04, proposed). How the paper page is laid
+    out; item 4 says what it holds.
+    1. **Contents in the sidebar.** On a paper page with a reader, the left
+       sidebar shows the contents panel instead of the site navigation,
+       with a link at its top that switches back to the site navigation.
+       On narrow screens it opens as the site's sidebar drawer does.
+    2. **Links to notes.** Every node that introduces or covers something
+       shows a row of links under its heading, in both the Sections and
+       the Full tab: one per referenced note or block, Introduces first,
+       each linking straight to its note or block. A block is labelled as
+       on summary pages (kind, number, title); a whole note by its title,
+       never by its id. In the contents panel the marker of such a node
+       lists the same links on hover or focus.
+    3. **Width.** The page uses the full width. The original's text keeps a
+       reading width of about 75 characters; figures, tables and display
+       formulas may be wider, and scroll sideways when wider than the
+       screen. Three widths:
+       - wide (1400 px and up): contents | text | our layer, the layer
+         staying in view while the text scrolls;
+       - medium: contents | text, the layer at the top of the section;
+       - narrow (below 768 px): one column, the contents in the drawer.
+    4. **Header.** Year, authors, status, then short links: the original,
+       the Library entry, and the reading courses that include the paper.
+       Introduces, Builds on and Built on by move into the Summary tab.
+    5. **Reading aids.** The tab bar and previous / next stay in view on
+       scroll. In the Sections tab the left and right arrow keys move to
+       the previous and next node. In an HTML original, citation and
+       footnote marks open a popover with the entry from the same fetched
+       document instead of leaving the page. A placeholder shows while the
+       original loads; a failure shows item 4.6's fallback with one short
+       message.
+    6. **Last position.** The page may remember, in the reader's browser
+       only (`localStorage`), the last node opened per paper and offer
+       "Continue at 3.3". Nothing is sent anywhere or stored on the site or
+       in the repository; it is a convenience of the browser, not a
+       reading record (item 9, §17.16.9).
+    7. **Themes.** The layout works in the light and the dark theme.
