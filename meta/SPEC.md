@@ -784,7 +784,7 @@ types that do not exist yet; implementation goes in phases (§17.10).
    how its id is formed, its schema (YAML fields), whether it is numbered and
    whether it can be placed in outlines. Block types are defined in
    `build/kinds.py` (§16.7). File-level types today: note (§2–§4) and review
-   folder (§6.3). Specified: resource and resource node (§17.12), project (§17.13). Later:
+   folder (§6.3). Specified: resource and resource node (§17.12), project (§17.13), paper note (§17.16, draft). Later:
    others; each new type gets its
    own subsection here, with its schema, before any code (§17.10).
 3. Core fields of every file-level type: `id` (for notes, derived from the
@@ -998,7 +998,8 @@ types that do not exist yet; implementation goes in phases (§17.10).
    `covers`, editions and locators, absorbing `meta/sources.yml`, the Library,
    the private store). The build order is in §17.12.8.
 4. **Further types** (ideas, projects, and others), one per round. Projects
-   specified in §17.13 (2026-11-19).
+   specified in §17.13 (2026-11-19). Paper notes drafted in §17.16
+   (2026-12-03).
 5. **Private store and tutoring**: §17.14 and §17.15 (drafted 2026-11-20),
    build order in §17.15.9. Shared code
    is generalised only when two types need it.
@@ -1653,3 +1654,189 @@ in any public file or build.
     (§17.12.7 item 6); public problems may use it later. Like every
     relationship, a public block never practises a private note.
 
+
+### 17.16 Paper notes
+
+Drafted 2026-12-03, awaiting the owner's approval. This is the schema of
+a new file-level entity type (§17.10 item 4). It is written before any code.
+
+#### 17.16.1 What a paper note is
+
+1. A **paper note** is a file-level entity: a write-up, in our own words, of
+   one paper. It says what problem the paper attacked, its key idea, what it
+   contributed, its results and limitations, and where it sits among other
+   work. It is not a knowledge point: it has no place in the topic outline,
+   no `requires` and no note number.
+2. A paper is already a resource (`kind: paper`, §17.12). The work is split
+   three ways, and each fact has one home:
+
+   | Record | Holds |
+   |---|---|
+   | the resource file `resources/<slug>.yml` | metadata, sections (nodes), what each section teaches (`covers`), and the paper's place in the history of ideas (`introduces`, `builds-on`, §17.16.5) |
+   | knowledge notes `notes/…` | the knowledge itself: definitions, theorems, methods, proofs |
+   | the paper note | the reading of the paper as a whole: problem, idea, contribution, results, limitations |
+
+3. **A paper note holds no knowledge.** A definition, theorem or method that
+   the paper presents is written in a knowledge note in the usual way, and
+   the paper note links to it (as for projects, §17.13.4 item 2). So the
+   one-best-version rule applies to knowledge notes alone and a paper note
+   never competes with them.
+4. Not every registered paper needs a paper note. A paper note is written
+   only when the owner asks for one, typically for a landmark paper.
+5. Paper notes are **public** by default. Personal reading records (whether
+   and when the owner read it, ratings, reactions) are private
+   (§17.12.7 item 5) and are not fields of a paper note; they belong to a
+   later private records type. A paper note about a private resource is
+   stored privately (§17.16.2).
+
+#### 17.16.2 Storage and ids
+
+1. One folder per paper note: `papers/<slug>/paper.md`, a YAML header and a
+   Markdown write-up, with figures beside it. Private paper notes go in
+   `private/papers/<slug>/paper.md`. Visibility follows from the location
+   (§17.9.2).
+2. **id**: `pap-<slug>`, where the slug equals the slug of the resource it is
+   about: `res-vaswani-2017-attention` ↔ `pap-vaswani-2017-attention`. Paper
+   resource slugs carry author and year (an existing exception to §17.1.2
+   that this type inherits); the `pap-` prefix keeps the ids apart from note
+   paths, block ids, resource ids and project ids, and makes them citable
+   with `@`.
+3. Blocks inside the write-up (figures, remarks) follow §5 and get ids unique
+   across the repository. Definitions, theorems and other knowledge blocks
+   are not allowed in a paper note (item 3 of §17.16.1).
+
+#### 17.16.3 Schema
+
+```yaml
+id: pap-vaswani-2017-attention
+title: Attention Is All You Need       # the paper's official title
+about: res-vaswani-2017-attention      # required: a resource with kind: paper
+status: draft                          # draft | reviewed: the write-up (as for notes)
+```
+
+1. `about` is required and must resolve to a resource of `kind: paper` with
+   the same visibility or a public one (a private paper note may be about a
+   public paper; a public paper note is never about a private one).
+2. At most one paper note per resource (check error).
+3. **Title**: the paper's official title. This is an exception to
+   §17.12.3 item 4, like the official titles of online practice problems
+   (§17.12.7 item 6): a title names the work and is not text taken from it.
+4. A paper note carries no `relations` of its own. The paper's relationships
+   are written once, in the resource file (§17.16.5), so a paper without a
+   paper note still has them.
+
+#### 17.16.4 The write-up
+
+1. The body has six sections, in this order, each a level-2 heading with
+   exactly this text (check error when one is missing or out of order):
+   1. **Problem**: what was unsolved or done badly before the paper, and why
+      it mattered.
+   2. **Key idea**: the central idea in one or two paragraphs.
+   3. **Method**: a short account of how the idea is realised. Each piece of
+      knowledge it relies on is a reference to a knowledge note or block,
+      never restated in full.
+   4. **Results**: the main results, with locators into the paper
+      ("Table 2", "§6.1", per §17.12.5). Single numbers may be given;
+      tables are not copied.
+   5. **Limitations**: limits the authors state, and those that later work
+      showed.
+   6. **Impact**: what the paper made possible. The list of later papers that
+      build on it is generated from `builds-on` (§17.16.5) and shown after
+      this section; the section itself is prose.
+2. Length: about 40–120 lines, like a note (§8).
+3. Content rules of notes apply (§5, §7, `meta/notation.md`, English). The
+   paper's text is never copied (§10): no paragraphs, no abstract, no
+   figures or tables taken from the paper. At most one short quotation per
+   paper note, marked as a quotation, with its locator. Figures are our
+   own.
+4. No problems or solutions in a paper note: exercises belong in the
+   knowledge notes they practise (§6).
+
+#### 17.16.5 Relationships
+
+Two new relationship types, both written in the resource file of the paper,
+at the resource level (not on nodes), since they describe the work as a
+whole:
+
+```yaml
+# resources/vaswani-2017-attention.yml
+id: res-vaswani-2017-attention
+kind: paper
+relations:
+  builds-on: [res-bahdanau-2015-attention]
+  introduces: [ai/sequence-models/attention-and-transformers, def-…]
+nodes: […]
+```
+
+1. **`introduces`** (resource → notes, blocks; shown at the target as
+   "introduced in"; not symmetric; may form cycles): the paper is where the
+   concept was first proposed. It records origin, not teaching: a paper may
+   introduce a concept that it explains poorly, and `covers` (§17.12.4) stays
+   the relation for "to study B, read A". Only resources of `kind: paper`
+   may be its source (check error otherwise). A concept introduced
+   independently by several papers may list each of them. Write it only
+   when the origin is well established; when unsure, leave it out.
+2. **`builds-on`** (resource → resource; shown at the target as "built on
+   by"; not symmetric; **acyclic**): the paper directly extends, or depends
+   on, the other paper. Both ends must be `kind: paper`. As with `requires`
+   (§4): direct predecessors only, nothing already implied through another
+   paper; the target is never later than the source by year (check
+   warning).
+3. Both are added to `meta/relations.yml` in the build round, with
+   `from: [resources]` and `to: [notes, blocks]` for `introduces` and
+   `between: [resources]` for `builds-on`.
+4. Privacy as everywhere (§17.9): a private resource may introduce or build
+   on public ones; a public resource never names a private one.
+
+#### 17.16.6 Pages
+
+1. The website gets a **Papers** page: every public paper resource, with
+   or without a paper note, grouped by knowledge like the Projects page
+   (§17.13.5): part as heading, branch as subheading, in taxonomy order,
+   sorted by year within a branch. A paper's branch is derived, never
+   written: the branch that holds most of the notes it introduces or
+   covers (a block counts for its note; a tie goes to the branch that comes
+   first in the taxonomy). Each row shows year, authors and whether a paper
+   note exists.
+2. One page per paper note, rendered from `paper.md`, with a link to the
+   paper, its resource page in the Library, what it introduces, and the
+   papers it builds on and that build on it.
+3. A **lineage graph**: the `builds-on` graph of papers, drawn like the
+   `requires` graph, on the Papers page and, restricted to its neighbours,
+   on each paper note page.
+4. Knowledge note pages gain an **Introduced in** group in Connections
+   (§17.6), apart from "Covered in".
+5. The Library page of a paper links to its paper note when one exists.
+6. **Reading paths** are outlines (§17.7) whose entries are paper notes, for
+   example an LLM reading path. They are added only when the owner asks for
+   one (§17.1.6); paper notes are unnumbered outside them.
+
+#### 17.16.7 Checks
+
+`make check` reports, as errors: a paper note whose `about` is missing,
+unknown or not `kind: paper`; two paper notes about one resource; an id
+that does not match the resource slug; a missing or misordered write-up
+section; knowledge blocks, problems or solutions in a paper note;
+`introduces` or `builds-on` from a resource that is not a paper; a cycle in
+`builds-on`; and privacy leaks (§17.9). As warnings: `builds-on` pointing to
+a later year, and a paper note that is still `draft`.
+
+#### 17.16.8 Build order
+
+1. **Round 1** (code): `papers/` read by `build/model.py` into the entity
+   index (type `paper-note`), the checks above, the two relationship types,
+   the Papers page, the paper note pages, the lineage graph and the
+   "Introduced in" group; tests. No paper note yet; the output changes only
+   by the new pages and navigation entry.
+2. **Round 2** (content): `introduces` and `builds-on` added to the existing
+   paper resources, then the first paper notes: the seq2seq → attention →
+   Transformer → foundation-model line (Sutskever 2014, Bahdanau 2015,
+   Sennrich 2016, Vaswani 2017, Bommasani 2021), each reviewed by the
+   owner.
+
+#### 17.16.9 Out of scope
+
+Personal reading records, reading queues and ratings (a later private type);
+paper reproductions (a project, §17.13, which may later get a relation to
+the paper); citation counts and data fetched from outside services; notes on
+non-paper resources (books, videos), until a real need appears (§17.1.6).
