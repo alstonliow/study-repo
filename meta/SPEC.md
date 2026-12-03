@@ -1727,7 +1727,8 @@ status: draft                          # draft | reviewed: the write-up (as for 
 
 #### 17.16.4 The write-up
 
-1. The body has six sections, in this order, each a level-2 heading with
+1. The body has six sections (and an optional seventh, Reading guide,
+   §17.16.11 item 3), in this order, each a level-2 heading with
    exactly this text (check error when one is missing or out of order):
    1. **Problem**: what was unsolved or done badly before the paper, and why
       it mattered.
@@ -1801,9 +1802,10 @@ Unlike `covers`, both stay on the resource when it has nodes
    covers (a block counts for its note; a tie goes to the branch that comes
    first in the taxonomy). Each row shows year, authors and whether a paper
    note exists.
-2. One page per paper note, rendered from `paper.md`, with a link to the
-   paper, its resource page in the Library, what it introduces, and the
-   papers it builds on and that build on it.
+2. One page per paper note (and, with the reader of §17.16.11, per paper
+   with a reader), rendered from `paper.md`, with a link to the paper, its
+   resource page in the Library, what it introduces, and the papers it
+   builds on and that build on it.
 3. A **lineage graph**: the `builds-on` graph of papers, drawn like the
    `requires` graph, on the Papers page and, restricted to its neighbours,
    on each paper note page.
@@ -1962,3 +1964,117 @@ are paper resources.
 11. **Out of scope** for now: reading progress and reading dates (private
     records, §17.16.9); questions or exercises attached to a paper rather
     than to a knowledge note (§17.16.4 item 4); papers in ordinary courses.
+
+#### 17.16.11 Paper reader
+
+Drafted on 2026-12-04 for owner review. A paper can be read on the site in
+two ways: **Full**, the whole paper as published, and **Sections**, one
+section at a time with our own layer beside it (the knowledge notes it
+covers, what it introduces, an optional reading guide). The paper's text is
+never stored in the repository or in the built site (§10, §17.16.4 item 3):
+the reader's browser fetches the original from its publisher when the page
+is opened, as a PDF viewer would.
+
+1. **Where the original comes from.** An edition of a paper resource
+   (§17.12.5) may name its original, with versioned URLs:
+
+   ```yaml
+   editions:
+   - id: arxiv-v2
+     current: true
+     html: https://arxiv.org/html/1810.04805v2   # optional
+     pdf: https://arxiv.org/pdf/1810.04805v2     # optional
+   ```
+
+   1. A paper has a reader when its current edition has `html` or `pdf`.
+      This does not need a paper note.
+   2. The reader prefers `html` and falls back to `pdf`. Both URLs must be
+      https and on a host listed in `meta/reader-hosts.yml` (today only
+      `arxiv.org`): a host whose terms allow this use and whose server
+      allows cross-origin reading. A URL on another host is a check error.
+   3. The URLs name a fixed version, so locators stay valid (§17.12.5).
+2. **The whole structure.** A paper with a reader lists every numbered
+   section and appendix of its current edition as nodes, in paper order,
+   subsections as child nodes where they exist. Today only the sections that
+   cover something are nodes; with a reader all of them are.
+   1. Ids, titles and `at` follow §17.12.3 and §17.12.5: ids name the
+      content, titles are our own short titles, never the paper's headings
+      copied; the locator is the section number ("3.1", "A.2").
+   2. Unnumbered parts (abstract, references, acknowledgements) are not
+      nodes. The Full view shows them; the Sections view does not.
+   3. A node that teaches nothing has no `covers`; §17.12.4 is unchanged.
+   4. **Position in the original**, per edition, in an optional node field
+      `reader`:
+
+      ```yaml
+      - id: res-devlin-2019-bert-pretraining-tasks
+        title: Pretraining tasks
+        at: {arxiv-v2: '3.1'}
+        reader: {arxiv-v2: {pages: '4-5'}}   # PDF pages of the file, 1-based
+        covers: [def-masked-language-modeling, rmk-masked-language-models-1]
+      ```
+
+      For `html` the section's element id is derived from the locator by the
+      arXiv rule (`3` → `S3`, `3.1` → `S3.SS1`, `3.1.2` → `S3.SS1.SSS2`,
+      `A` → `A1`, `B` → `A2`, `A.2` → `A1.SS2`); `reader: {<edition>: {anchor: …}}`
+      overrides it when the rule fails. `pages` is required for every node
+      when the edition has `pdf` and no `html`, and optional otherwise.
+3. **Reading guide** (optional). The paper note may end with a seventh
+   section, `## Reading guide`, after Impact (an exception to §17.16.4
+   item 1). It holds one entry per node that has a guide: a level-3 heading
+   that is the node's reference (`### @res-devlin-2019-bert-pretraining-tasks`)
+   and one to three sentences of our own on what the section does and what
+   to look for. No copied text, no restated knowledge (§17.16.1 item 3).
+4. **The paper page.** Every paper with a reader or a paper note gets the
+   page `papers/<slug>/`. It has three tabs:
+   1. **Summary**: the paper note's six sections, as now (§17.16.6 item 2),
+      or "no write-up yet".
+   2. **Full**: the whole original. HTML: the article fetched and shown in
+      the page with its figures and formulas (MathML), links and image paths
+      made absolute to the host, scripts and the host's page furniture
+      removed. PDF: every page rendered with pdf.js.
+   3. **Sections**: one node at a time. Top: the node's number and title,
+      previous and next. Then the original section only (HTML: that
+      section's element; PDF: its pages). Beside it (below on narrow
+      screens) our layer: the guide entry, then **Introduces** and
+      **Covers** as statements linking to their notes, as on summary pages
+      (§14), then the course points that place the paper (§17.16.10).
+   4. A **contents panel** shows the whole node tree with numbers and our
+      titles, marks the nodes that cover or introduce something, and in
+      either tab jumps to that node. The URL keeps the tab and node
+      (`#sections/res-…-pretraining-tasks`), so a section can be linked.
+   5. Every view names the source: "Original: arXiv, version 2 · opens
+      from arxiv.org, not stored on this site", with a link.
+   6. When the original cannot be fetched (offline, host down), the page
+      shows the contents panel, the Summary and our layer, and a link to
+      the original.
+5. **Links into the reader.** The Papers page, the Library page of a paper,
+   Connections ("Introduced in", "Covered in") and reading courses link to
+   the paper page; links to a node open the Sections tab at that node.
+6. **Code.** `build/web.py` writes the page and its data (the node tree, our
+   layer, the source URLs) as JSON in the page; one script,
+   `site/_assets/paper-reader.html`, fetches and splits the original. pdf.js
+   is loaded from a pinned version with an integrity hash. Nothing of the
+   original passes through the build, so CI and `make check` never fetch
+   it.
+7. **Checks** (`make check`), as errors: `html` or `pdf` not https or not on
+   a listed host; a node without `pages` when they are required; `pages`
+   that are not a page or a range `a-b` with `a ≤ b`; page ranges of nodes
+   at one level out of paper order; a `reader` entry for an unknown
+   edition; a Reading guide heading that is not a node of the paper; a
+   Reading guide entry out of node order. As warnings: a paper with a
+   reader whose nodes skip a section number at one level (a section may be
+   missing).
+8. **Build order.**
+   1. **Round 5** (code): editions' `html` and `pdf`, `meta/reader-hosts.yml`,
+      node `reader`, the anchor rule, the Reading guide section, the page
+      with its three tabs, the reader script, the links of item 5, checks
+      and tests. Only papers that already have `html` or `pdf` get the new
+      tabs, so existing pages change only by the tab bar.
+   2. **Round 6** (content): the seven registered papers get `html` and
+      `pdf`, the full node tree and, for PDF-only editions, page ranges,
+      checked against the PDF in `raw/papers`. Reading guides are written
+      only when the owner asks, paper by paper.
+9. **Out of scope** for now: highlights, annotations and reading progress
+   (private records, §17.16.9); hosts other than arXiv; storing or caching
+   any copy of a paper; splitting a PDF finer than pages.
