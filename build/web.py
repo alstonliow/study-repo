@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import html
+import json
 import textwrap
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from typing import Callable
 
 import graphs
 import papers as papers_mod
+import reader
 import summaries
 import kinds
 import numbering
@@ -84,6 +86,17 @@ def paper_url(pid: str) -> str:
     return f"/papers/{pid[len('pap-'):]}/index.html"
 
 
+def paper_page_url(res, node: str = "") -> str:
+    """A paper's page (paper note and/or reader, SPEC §17.16.11 item 4), at a
+    node's Sections view when `node` is given."""
+    return f"/papers/{res.slug}/index.html" + (f"#sections/{node}" if node else "")
+
+
+def has_paper_page(res) -> bool:
+    """A paper gets a page when it has a paper note or a reader (§17.16.11 item 4)."""
+    return res.kind == "paper" and (reader.has_reader(res) or any(p.about == res.id for p in REPO.papers.values()))
+
+
 # ---------------------------------------------------------------- TikZ -> SVG
 def num(number: str, nid: str) -> str:
     """A number on the website, marked with its note so the course filter can
@@ -116,6 +129,10 @@ def link_for(ref: str, here) -> str:
     rr = RESOLVER.resource_of(ref)
     if rr:                                   # resources and their nodes live in the Library
         res, _ = rr
+        if ref == res.id and has_paper_page(res):          # papers on their own page (§17.16.11 item 5)
+            return f"[{res.label(ref)}]({paper_page_url(res)})"
+        if ref != res.id and reader.has_reader(res):
+            return f"[{res.label(ref)}]({paper_page_url(res, ref)})"
         return f"[{res.label(ref)}]({library_url(res.id)}{'' if ref == res.id else '#' + ref})"
     prj = REPO.projects.get(ref)
     if prj:                                  # projects are unnumbered, shown by title (SPEC §17.13.5)
@@ -748,6 +765,8 @@ def resource_page(res) -> str:
     pap = paper_of(res.id)
     if pap:                                  # SPEC §17.16.6 item 5
         own = " · ".join(x for x in [f"Paper note: [{pap.title}]({paper_url(pap.id)})", own] if x)
+    if reader.has_reader(res):               # SPEC §17.16.11 item 5
+        own = " · ".join(x for x in [f"Read the paper: [full text and sections]({paper_page_url(res)})", own] if x)
     if own:
         lines += [f"[{own}]{{.node-links}}", ""]
 
@@ -921,9 +940,8 @@ def paper_info(res) -> str:
 
 
 def paper_href(res) -> str:
-    """Where a paper links to: its paper note, else its Library page."""
-    pap = paper_of(res.id)
-    return paper_url(pap.id) if pap else library_url(res.id)
+    """Where a paper links to: its page (paper note or reader), else its Library page."""
+    return paper_page_url(res) if has_paper_page(res) else library_url(res.id)
 
 
 def lineage_graph(rids: list[str], page: str) -> str:
@@ -941,14 +959,57 @@ def lineage_graph(rids: list[str], page: str) -> str:
     return "```{=html}\n<div class=\"dep-graph-wrap\">\n" + graphs.svg(nodes, edges, label, href) + "\n</div>\n```"
 
 
-def paper_page(pap) -> str:
-    """One paper note: year, authors, links (the paper, its Library page), what it
-    introduces, its neighbours in the lineage, then the write-up."""
-    res = REPO.resources.get(pap.about)
-    info = [paper_info(res) if res else "", "draft" if pap.status == "draft" else ""]
-    lines = ["---", yaml.safe_dump({"title": pap.title}, allow_unicode=True).strip(), "---", "",
+def source_label(res) -> str:
+    """'arXiv, version 2' for an arxiv-vN edition, else host and edition."""
+    import re as _re
+    from urllib.parse import urlparse
+    ed, _, url = reader.original(res)
+    m = _re.fullmatch(r"arxiv-v(\d+)", ed)
+    return f"arXiv, version {m.group(1)}" if m else f"{urlparse(url).hostname}, {ed}"
+
+
+def node_layer(res, nid: str, guide: dict[str, str], nowhere) -> list[str]:
+    """Our layer beside one section (§17.16.11 item 4.3): the guide entry, then
+    what the section introduces and covers, as statements linking to notes."""
+    cx = ctx()
+    out = []
+    if guide.get(nid):
+        out += [link_refs(guide[nid], nowhere), ""]
+    intro = {str(x) for x in res.meta.get("introduces") or []}
+    groups: dict[bool, list[str]] = {True: [], False: []}
+    for ref in res.nodes[nid].extra.get("covers") or []:
+        ref = str(ref)
+        nid_of = ref if ref in REPO.notes else REPO.owner.get(ref, "")
+        n = REPO.notes.get(nid_of)
+        if n is None:
+            continue
+        is_intro = ref in intro or nid_of in intro
+        if ref == nid_of:
+            groups[is_intro].append(f"- {link_for(ref, nowhere)}")
+            continue
+        items = summaries.statements(n, lambda b, r=ref: b == r)
+        if items:
+            groups[is_intro] += [cx.transform(summaries.item(n, d, cx, None), summaries.NO_BLOCKS) for d in items]
+        else:
+            groups[is_intro].append(f"- {link_for(ref, nowhere)}")
+    for is_intro, label in ((True, "Introduces"), (False, "Covers")):
+        if groups[is_intro]:
+            out += [f"**{label}**", ""] + groups[is_intro] + [""]
+    return out
+
+
+def paper_page(pap=None, res=None) -> str:
+    """One paper's page (SPEC §17.16.6 item 2, §17.16.11 item 4): year, authors,
+    links, then the Summary (the paper note's write-up, or "no write-up yet")
+    with the lineage; with a reader also the data and our per-section layer
+    for the Full and Sections tabs (site/_assets/paper-reader.html)."""
+    res = res or REPO.resources.get(pap.about)
+    title = pap.title if pap else res.title
+    info = [paper_info(res) if res else "", "draft" if pap and pap.status == "draft" else "",
+            "no write-up yet" if pap is None else ""]
+    lines = ["---", yaml.safe_dump({"title": title}, allow_unicode=True).strip(), "---", "",
              "[" + " · ".join(x for x in info if x) + "]{.note-meta}", ""]
-    nowhere = SimpleNamespace(id=pap.id, blocks={})
+    nowhere = SimpleNamespace(id=pap.id if pap else res.id, blocks={})
     links = []
     if res is not None:
         if res.meta.get("url"):
@@ -957,15 +1018,38 @@ def paper_page(pap) -> str:
         own = node_links(res.id)
         if own:
             links.append(own)
+        rc = [(c, p) for c in REPO.courses if c.reading for p in c.points if p.paper == res.id]
+        if rc:
+            links.append("Read in: " + ", ".join(f"[{c.code}](/courses/{c.id}.html) ({NUMBERING.reading(p.id)})"
+                                                for c, p in rc))
     if links:
         lines += ["[" + " · ".join(links) + "]{.node-links}", ""]
-    lines += [link_refs(pap.body.strip(), nowhere), ""]
+    has = res is not None and reader.has_reader(res)
+    if has:
+        ed, kind, url = reader.original(res)
+        data = {"kind": kind, "url": url, "edition": ed, "source": source_label(res),
+                "page": res.meta.get("url", ""), "nodes": reader.tree(res)}
+        blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+        lines += ["```{=html}", '<div id="paper-reader" class="paper-reader"></div>',
+                  f'<script type="application/json" id="paper-reader-data">{blob}</script>', "```", ""]
+    body = papers_mod.split_guide(pap.body)[0] if pap else ""
+    lines += ["::: {.pr-pane data-tab=\"summary\"}", ""]
+    lines += [link_refs(body.strip(), nowhere) if pap else "*No write-up yet.*", ""]
     if res is not None:
         near = [l.other for l in GRAPH.outgoing(res.id) if l.name == "builds-on"]
         near += [l.other for l in GRAPH.incoming(res.id) if l.name == "builds-on"]
-        graph = lineage_graph([r for r in [*near, res.id] if r in REPO.resources], f"papers/{pap.slug}/index.html")
+        graph = lineage_graph([r for r in [*near, res.id] if r in REPO.resources], f"papers/{res.slug}/index.html")
         if graph:
             lines += ["## Lineage", "", graph, ""]
+    lines += [":::", ""]
+    if has:
+        guide = dict(papers_mod.guide(pap.body)) if pap else {}
+        lines += ["::: {.pr-layers}", ""]
+        for nid in res.nodes:
+            layer = node_layer(res, nid, guide, nowhere)
+            if layer:
+                lines += [f"::: {{.pr-layer data-node=\"{nid}\"}}", ""] + layer + [":::", ""]
+        lines += [":::", ""]
     return "\n".join(lines) + "\n"
 
 
@@ -973,7 +1057,8 @@ def paper_rows(resources) -> list[str]:
     rows = []
     for res in resources:
         pap = paper_of(res.id)
-        desc = " · ".join(x for x in [paper_info(res), "paper note" if pap else ""] if x)
+        desc = " · ".join(x for x in [paper_info(res), "paper note" if pap else "",
+                                      "full text" if reader.has_reader(res) else ""] if x)
         rows.append(f"- [{pap.title if pap else res.title}]({paper_href(res)})" + (f" [{desc}]{{.toc-desc}}" if desc else ""))
     return rows
 

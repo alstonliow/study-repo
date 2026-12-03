@@ -74,6 +74,7 @@ class Resource:
     problems: list[str] = field(default_factory=list)   # found while loading
     meta: dict = field(default_factory=dict)            # the other fields (courses, authors, url, ...)
     current_marks: list[str] = field(default_factory=list)   # editions marked current: true
+    originals: dict[str, dict[str, str]] = field(default_factory=dict)   # edition -> {html, pdf} (SPEC §17.16.11)
 
     @property
     def slug(self) -> str:
@@ -239,7 +240,9 @@ def parse(path: Path) -> Resource:
     return Resource(rid, path, str(d.get("kind", "")), str(d.get("title", "")), str(d.get("status", "draft")),
                     editions, lk, nodes, roots, problems=problems,
                     meta={k: v for k, v in d.items() if k not in known},
-                    current_marks=[str(e["id"]) for e in d.get("editions") or [] if e.get("current")])
+                    current_marks=[str(e["id"]) for e in d.get("editions") or [] if e.get("current")],
+                    originals={str(e["id"]): {k: str(e[k]) for k in ("html", "pdf") if e.get(k)}
+                               for e in d.get("editions") or [] if e.get("html") or e.get("pdf")})
 
 
 def load(root: Path, visibility: str = "public") -> dict[str, Resource]:

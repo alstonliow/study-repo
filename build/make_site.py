@@ -75,7 +75,7 @@ def sidebar_tree(items: list) -> list:
 # files (site/bundle/), not inlined into every page: pages are smaller, and a
 # change to a script does not mean rendering the pages again.
 BUNDLE = ["site-data", "sidebar", "filter", "progress", "summary", "export-builder", "pseudocode",
-          "widgets", "runnable", "copy-tex", "map", "practice"]
+          "widgets", "runnable", "copy-tex", "map", "practice", "paper-reader"]
 BLOCK = re.compile(r"<!--.*?-->|<(script|style)\b([^>]*)>(.*?)</\1>", re.S)
 OFFSET = "document.querySelector('meta[name=\"quarto:offset\"]').content"
 
@@ -355,6 +355,12 @@ def main() -> int:
         dest = pap_dir / pap.slug
         shutil.copytree(pap.path.parent, dest, ignore=shutil.ignore_patterns("paper.md"))
         (dest / "index.qmd").write_text(web.paper_page(pap), encoding="utf-8")
+    # and one per paper with a reader but no paper note (SPEC §17.16.11 item 4)
+    for res in REPO.resources.values():
+        if web.has_paper_page(res) and web.paper_of(res.id) is None:
+            dest = pap_dir / res.slug
+            dest.mkdir(parents=True, exist_ok=True)
+            (dest / "index.qmd").write_text(web.paper_page(res=res), encoding="utf-8")
     old = SITE / "_sidebar.yml"
     if old.exists():
         old.unlink()

@@ -1967,7 +1967,7 @@ are paper resources.
 
 #### 17.16.11 Paper reader
 
-Drafted on 2026-12-04 for owner review. A paper can be read on the site in
+Approved by the owner on 2026-12-04. A paper can be read on the site in
 two ways: **Full**, the whole paper as published, and **Sections**, one
 section at a time with our own layer beside it (the knowledge notes it
 covers, what it introduces, an optional reading guide). The paper's text is

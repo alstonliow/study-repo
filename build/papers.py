@@ -21,6 +21,8 @@ ID = re.compile(r"pap-[a-z0-9]+(?:-[a-z0-9]+)*")
 STATUSES = ("draft", "reviewed")
 FIELDS = {"id", "title", "about", "status"}
 SECTIONS = ("Problem", "Key idea", "Method", "Results", "Limitations", "Impact")   # SPEC §17.16.4
+GUIDE = "Reading guide"            # optional seventh section (SPEC §17.16.11 item 3)
+H3 = re.compile(r"^### +@(res-[a-z0-9-]+)\s*$", re.M)
 FRONT = re.compile(r"\A---\n(.*?)\n---\n?(.*)\Z", re.S)
 FENCE = re.compile(r"^(```|~~~).*?^\1", re.S | re.M)
 H2 = re.compile(r"^## +(.+?)\s*(?:\{[^}]*\})?\s*$", re.M)
@@ -45,6 +47,21 @@ class PaperNote:
 def headings(body: str) -> list[str]:
     """The level-2 headings of a write-up, outside code fences."""
     return [m.group(1).strip() for m in H2.finditer(FENCE.sub("", body))]
+
+
+def split_guide(body: str) -> tuple[str, str]:
+    """(write-up without the Reading guide section, the guide section's body)."""
+    m = re.search(r"^## +" + GUIDE + r"\s*(?:\{[^}]*\})?\s*$", body, re.M)
+    return (body[:m.start()].rstrip() + "\n", body[m.end():]) if m else (body, "")
+
+
+def guide(body: str) -> list[tuple[str, str]]:
+    """The Reading guide entries in order: (node id, our text), from
+    `### @res-…` headings (SPEC §17.16.11 item 3)."""
+    text = split_guide(body)[1]
+    marks = list(H3.finditer(text))
+    return [(mk.group(1), text[mk.end():marks[i + 1].start() if i + 1 < len(marks) else len(text)].strip())
+            for i, mk in enumerate(marks)]
 
 
 def key_idea(body: str) -> str:
@@ -93,9 +110,10 @@ def parse(path: Path) -> PaperNote:
     about = str(d.get("about") or "")
     if about and about != "res-" + slug:
         problems.append(f"about '{about}' must be the resource with the same slug (res-{slug}), SPEC §17.16.2")
-    if m and list(headings(body)) != list(SECTIONS):
+    found = list(headings(body))
+    if m and found not in (list(SECTIONS), list(SECTIONS) + [GUIDE]):
         problems.append("the write-up needs exactly the sections " + ", ".join(SECTIONS)
-                        + f" in this order (found: {', '.join(headings(body)) or 'none'}), SPEC §17.16.4")
+                        + f" in this order, optionally then {GUIDE} (found: {', '.join(found) or 'none'}), SPEC §17.16.4")
     return PaperNote(pid or "pap-" + slug, path, str(d.get("title") or ""), about,
                      str(d.get("status") or ""), body, problems)
 

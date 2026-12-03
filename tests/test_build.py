@@ -1481,6 +1481,94 @@ class TestPapers(PaperFixture):
         self.assertIn("Led to [Gadgets](/papers/smith-2020-gadgets/index.html).", later)
 
 
+class TestPaperReader(PaperFixture):
+    """The paper reader (SPEC §17.16.11): originals, node positions, Reading guide, checks, pages."""
+
+    RES = ("id: res-smith-2020-gadgets\nkind: paper\ntitle: Gadgets (Smith and Lee, 2020)\nstatus: draft\n"
+           "authors: [Ann Smith, Bo Lee]\nyear: 2020\nurl: https://example.org/gadgets\n"
+           "builds-on: [res-jones-2010-widgets]\nintroduces: [thm-gadget]\n"
+           "editions:\n- id: arxiv-v1\n  current: true\n  html: https://arxiv.org/html/2001.00001v1\n"
+           "  pdf: https://arxiv.org/pdf/2001.00001v1\n"
+           "nodes:\n- id: res-smith-2020-gadgets-setting\n  title: Setting\n  at: {arxiv-v1: '1'}\n"
+           "- id: res-smith-2020-gadgets-main-result\n  title: Main result\n  at: {arxiv-v1: '2'}\n"
+           "  covers: [thm-gadget]\n  nodes:\n  - id: res-smith-2020-gadgets-proof\n    title: Proof\n"
+           "    at: {arxiv-v1: '2.1'}\n    reader: {arxiv-v1: {pages: '3-4'}}\n"
+           "- id: res-smith-2020-gadgets-extra\n  title: Extra\n  at: {arxiv-v1: 'A'}\n")
+    GUIDE = "\n## Reading guide\n\n### @res-smith-2020-gadgets-main-result\n\nRead the statement before the proof.\n"
+
+    def setUp(self):
+        super().setUp()
+        (self.root / self.NEW).write_text(self.RES)
+        with open(self.root / self.PAP, "a") as f:
+            f.write(self.GUIDE)
+
+    def assertCheck(self, text: str, code: int = 1) -> str:
+        r = self.check()
+        self.assertEqual(r.returncode, code, r.stdout)
+        self.assertIn(text, r.stdout)
+        return r.stdout
+
+    def test_anchor_rule(self):
+        out = subprocess.run([PY, "-c", "import reader; print([reader.anchor(x) for x in "
+                              "['3', '3.1', '3.1.2', 'A', 'B', 'A.2']])"], cwd=BUILD, capture_output=True, text=True)
+        self.assertEqual(out.stdout.strip(), "['S3', 'S3.SS1', 'S3.SS1.SSS2', 'A1', 'A2', 'A1.SS2']", out.stderr)
+
+    def test_clean_check(self):
+        out = self.assertCheck("papers: 1, 1 with a reader", code=0)
+        self.assertNotIn("a section may be missing", out)
+
+    def test_errors(self):
+        self.edit(self.NEW, "  html: https://arxiv.org/html/2001.00001v1\n", "")
+        self.edit(self.NEW, "pdf: https://arxiv.org/pdf/2001.00001v1", "pdf: http://example.org/x.pdf")
+        self.edit(self.NEW, "pages: '3-4'", "pages: '5-3'")
+        self.edit(self.NEW, "  title: Extra\n", "  title: Extra\n  reader: {v9: {pages: '9'}}\n")
+        self.edit(self.PAP, "### @res-smith-2020-gadgets-main-result", "### @res-jones-2010-widgets")
+        out = self.assertCheck("edition arxiv-v1: pdf 'http://example.org/x.pdf' must be https on a host in meta/reader-hosts.yml")
+        for text in ("res-smith-2020-gadgets-setting: pages are required, the edition arxiv-v1 has only a pdf",
+                     "res-smith-2020-gadgets-proof: pages '5-3' must be a page or a range a-b with 1 <= a <= b",
+                     "res-smith-2020-gadgets-extra: reader names unknown edition 'v9'",
+                     "Reading guide: '@res-jones-2010-widgets' is not a node of res-smith-2020-gadgets"):
+            self.assertIn(text, out)
+
+    def test_guide_order_and_missing_section(self):
+        self.edit(self.PAP, "Read the statement before the proof.\n",
+                  "Read the statement before the proof.\n\n### @res-smith-2020-gadgets-setting\n\nShort.\n")
+        self.edit(self.NEW, "at: {arxiv-v1: '2'}", "at: {arxiv-v1: '3'}")
+        out = self.assertCheck("Reading guide: '@res-smith-2020-gadgets-setting' is out of node order")
+        self.assertIn("after section 1 comes 3; a section may be missing", out)
+
+    def test_pages(self):
+        site = generate(self.root)
+        page = (site / "papers/smith-2020-gadgets/index.qmd").read_text()
+        data = json.loads(page.split('id="paper-reader-data">')[1].split("</script>")[0])
+        self.assertEqual((data["kind"], data["url"], data["source"]),
+                         ("html", "https://arxiv.org/html/2001.00001v1", "arXiv, version 1"))
+        self.assertEqual([(n["num"], n["anchor"], [c["anchor"] for c in n["children"]]) for n in data["nodes"]],
+                         [("1", "S1", []), ("2", "S2", ["S2.SS1"]), ("A", "A1", [])])
+        self.assertEqual(data["nodes"][1]["children"][0]["pages"], [3, 4])
+        summary = page.split('::: {.pr-pane data-tab="summary"}')[1].split("::: {.pr-layers}")[0]
+        self.assertNotIn("Reading guide", summary)               # the guide goes beside its section
+        layer = page.split('::: {.pr-layer data-node="res-smith-2020-gadgets-main-result"}')[1].split(":::\n")[0]
+        self.assertIn("Read the statement before the proof.", layer)
+        self.assertIn("**Introduces**", layer)
+        self.assertIn('data-kind="result" data-item="t/alpha/second"', page)
+        self.assertNotIn('data-node="res-smith-2020-gadgets-setting"', page)   # nothing to say there
+        lib = (site / "library/smith-2020-gadgets.qmd").read_text()
+        self.assertIn("Read the paper: [full text and sections](/papers/smith-2020-gadgets/index.html)", lib)
+        papers = (site / "papers.qmd").read_text()
+        self.assertIn("[2020 · Smith, Lee · paper note · full text]{.toc-desc}", papers)
+
+    def test_reader_without_paper_note(self):
+        self.edit(self.OLD, "year: 2010\n", "year: 2010\neditions:\n- id: arxiv-v2\n  current: true\n"
+                                              "  html: https://arxiv.org/html/1001.00001v2\n")
+        site = generate(self.root)
+        page = (site / "papers/jones-2010-widgets/index.qmd").read_text()
+        self.assertIn("no write-up yet", page)
+        self.assertIn('id="paper-reader-data"', page)
+        first = (site / "notes/t/alpha/first.qmd").read_text()
+        self.assertIn("- This topic ← [Widgets (Jones, 2010)](/papers/jones-2010-widgets/index.html)", first)
+
+
 class TestReadingCourses(PaperFixture):
     """Reading courses (SPEC §17.16.10): paper points, derived scope, checks, pages."""
 

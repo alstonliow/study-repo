@@ -368,6 +368,10 @@ def check_papers() -> None:
     from model import divs_in
     others = {n.id for n in REPO.all_notes} | set(REPO.owner) | {e for e in REPO.entities
                                                                  if not e.startswith("pap-")}
+    import papers as papers_mod
+    import reader
+    from model import META
+    hosts = reader.hosts(META)
     seen: dict[str, str] = {}
     about_of: dict[str, str] = {}
     for p in REPO.papers.values():
@@ -389,6 +393,16 @@ def check_papers() -> None:
             about_of.setdefault(p.about, where)
         if p.status == "draft":
             warnings.append(f"{where}: paper note is still draft")
+        res = REPO.resources.get(p.about)
+        last = -1
+        for nid, _ in papers_mod.guide(p.body):           # Reading guide (SPEC §17.16.11 item 3)
+            if res is None or nid not in res.nodes:
+                errors.append(f"{where}: Reading guide: '@{nid}' is not a node of {p.about}")
+                continue
+            k = list(res.nodes).index(nid)
+            if k < last:
+                errors.append(f"{where}: Reading guide: '@{nid}' is out of node order")
+            last = max(last, k)
         for d in divs_in(p.body, str(p.path)):
             prefix = d.id.split("-", 1)[0] if d.id else ""
             if d.has("problem") or d.has("solution") or prefix == "prob":
@@ -429,11 +443,13 @@ def check_papers() -> None:
                 elif str(other.meta.get("year", "")) > str(res.meta.get("year", "")) and res.meta.get("year"):
                     warnings.append(f"{where}: builds-on '{t}' ({other.meta.get('year')}) is later than "
                                     f"{res.id} ({res.meta.get('year')})")
+        for level, msg in reader.problems(res, hosts):     # paper reader (SPEC §17.16.11)
+            (errors if level == "error" else warnings).append(f"{where}: {msg}")
         for n in res.nodes.values():
             for rtype in ("introduces", "builds-on"):
                 if rtype in n.extra:
                     errors.append(f"{where}: {n.id}: {rtype} goes on the resource, not on a node (SPEC §17.16.5)")
-    print(f"papers: {len(REPO.papers)}")
+    print(f"papers: {len(REPO.papers)}, {sum(1 for r in REPO.resources.values() if reader.has_reader(r))} with a reader")
 
 
 @rule("sources", "source keys resolve to a resource node (legacy keys)")

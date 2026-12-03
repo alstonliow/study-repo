@@ -1,0 +1,4 @@
+# Hosts the paper reader may fetch originals from (meta/SPEC.md §17.16.11 item 1.2):
+# their terms allow reading a paper this way and their servers allow cross-origin reading.
+hosts:
+- arxiv.org
