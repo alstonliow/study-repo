@@ -25,26 +25,29 @@ Generated from the notes by `make readme`:
 |  | Matrix Calculus | 3 | 12 | 10 | 23 |
 |  | Differential Equations | 6 | 27 | 35 | 55 |
 |  | Real Analysis | 15 | 72 | 171 | 155 |
-|  | Probability | 7 | 47 | 232 | 126 |
+|  | Probability | 7 | 47 | 232 | 127 |
 |  | Advanced Probability | 6 | 38 | 25 | 38 |
-|  | Statistics | 8 | 59 | 153 | 44 |
-|  | Convex Optimization | 6 | 41 | 18 | 117 |
+|  | Statistics | 9 | 62 | 155 | 49 |
+|  | Convex Optimization | 9 | 53 | 27 | 129 |
 |  | Combinatorial Optimization | 3 | 23 | 69 | 23 |
 |  | Numerical Analysis | 7 | 32 | 10 | 60 |
+|  | Mathematical Finance | 3 | 0 | 0 | 0 |
 | Computer Science | Algorithms | 7 | 104 | 75 | 119 |
 |  | Advanced Data Structures | 4 | 25 | 17 | 21 |
 |  | Advanced Algorithms | 5 | 45 | 41 | 49 |
+|  | Algorithmic Game Theory | 12 | 38 | 102 | 34 |
 |  | Theory of Computation | 2 | 32 | 53 | 59 |
 |  | Cryptography | 1 | 2 | 0 | 1 |
 |  | Computer Systems | 8 | 51 | 21 | 165 |
-| Artificial Intelligence | Machine Learning | 4 | 28 | 24 | 55 |
-|  | Deep Learning | 3 | 39 | 53 | 76 |
-|  | Search and Constraint Satisfaction | 2 | 10 | 11 | 13 |
-|  | Reinforcement Learning and Games | 2 | 20 | 23 | 16 |
-|  | Probabilistic Reasoning | 3 | 15 | 18 | 13 |
-| **Total** | | **156** | **1124** | **2205** | **1841** |
+| Artificial Intelligence | Search, Games and Constraints | 3 | 15 | 21 | 17 |
+|  | Probabilistic Reasoning | 3 | 13 | 16 | 12 |
+|  | Machine Learning | 7 | 33 | 15 | 52 |
+|  | Deep Learning | 5 | 30 | 45 | 64 |
+|  | Natural Language Processing and Language Models | 2 | 14 | 8 | 17 |
+|  | Reinforcement Learning and Control | 3 | 19 | 15 | 14 |
+| **Total** | | **184** | **1189** | **2309** | **1896** |
 
-40 courses are mapped onto the topic tree:
+41 courses are mapped onto the topic tree:
 
 | Course | Title | Institution |
 |---|---|---|
@@ -70,6 +73,7 @@ Generated from the notes by `make readme`:
 | MIT 18.650 | Statistics for Applications | MIT |
 | MIT 18.S096 | Matrix Calculus for Machine Learning and Beyond | MIT |
 | Monash FIT1058 | Foundations of Computing | Monash University |
+| CS364A | Algorithmic Game Theory | Stanford |
 | Stanford CS221 | Artificial Intelligence: Principles and Techniques | Stanford University |
 | Stanford CS224N | Natural Language Processing with Deep Learning | Stanford University |
 | Stanford CS229 | Machine Learning | Stanford University |
