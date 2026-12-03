@@ -1856,6 +1856,21 @@ parts:
         title: Language Models
         desc: N-gram and neural language models, perplexity, subword tokenization, transformer language models, decoding, masked models, foundation models, prompting, instruction tuning, preference learning, evaluating language models
         notes: [n-gram-language-models, perplexity, window-neural-language-model, subword-tokenization, language-models, decoding-by-sampling, transformer-lm-components, transformer-resource-accounting, masked-language-models, foundation-models, prompting-and-in-context-learning, instruction-tuning, reward-models, direct-preference-optimization, llm-evaluation]   # topic order on the website
+      - id: ai/llm-systems
+        title: LLM Systems (GPUs, Parallelism and Inference)
+        desc: GPU memory and arithmetic intensity, collective communication, data, tensor and pipeline parallelism, KV cache, speculative sampling, quantization, serving
+        # TODO (2026-12-03): mixture of experts and FlashAttention have no allowed source in raw/ (CS336 lectures 3 and 5 are slide-only); the lecture-6 Triton kernels and the a2 benchmarking harness are not turned into notes.
+        notes: [gpu-memory-and-arithmetic-intensity, collective-communication-and-data-parallelism, tensor-and-pipeline-parallelism, inference-prefill-and-generation, kv-cache-reduction, quantization, speculative-sampling, continuous-batching-and-paged-attention]   # topic order on the website
+      - id: ai/scaling-and-data
+        title: Scaling Laws and Pretraining Data
+        desc: Compute-optimal scaling, sources of pretraining data, filtering with models, hashing, Bloom filters, MinHash and LSH
+        # TODO (2026-12-03): Kaplan et al. 2020 and Hoffmann et al. 2022 are not in raw/, so scaling laws rest on the CS336 assignment 3 handout and a derivation; hyperparameter transfer (muP) is not covered.
+        notes: [chinchilla-scaling-laws, pretraining-data-sources, data-filtering, bloom-filters, minhash-and-lsh]   # topic order on the website
+      - id: ai/information-retrieval
+        title: Information Retrieval and Retrieval-Augmented Generation
+        desc: Sparse retrieval with tf-idf and BM25, evaluating ranked retrieval, dense retrieval, retrieval-augmented generation
+        # TODO (2026-12-03): agents (SLP3 3rd ed. draft chapter 12 is an empty placeholder) and interpretability beyond contextual embeddings and induction heads (chapter 10 is a stub).
+        notes: [tf-idf-and-bm25, retrieval-evaluation, dense-retrieval, retrieval-augmented-generation]   # topic order on the website
   - title: Reinforcement Learning and Control
     field: Artificial Intelligence
     branches:
@@ -1867,7 +1882,7 @@ parts:
         title: Reinforcement Learning
         desc: Model-based and model-free learning, exploration and bandits (regret, explore-then-commit, UCB), function approximation, TD learning, deep Q-networks, policy gradient
         # TODO (2026-12-03, not yet written): deep RL beyond DQN (target networks, policy-gradient and actor-critic methods for deep networks; no source in raw/)
-        notes: [model-based-rl, model-free-rl, exploration, multi-armed-bandits, explore-then-commit, upper-confidence-bound, function-approximation, td-learning, deep-q-networks, policy-gradient, improving-policy-gradient]   # topic order on the website
+        notes: [model-based-rl, model-free-rl, exploration, multi-armed-bandits, explore-then-commit, upper-confidence-bound, function-approximation, td-learning, deep-q-networks, policy-gradient, improving-policy-gradient, grpo-and-reasoning-rl]   # topic order on the website
       - id: ai/optimal-control
         title: Optimal Control
         desc: Continuous-state MDPs, LQR, differential dynamic programming, LQG

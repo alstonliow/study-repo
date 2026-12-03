@@ -28,8 +28,38 @@ nodes:
   title: PyTorch and resource accounting
   at:
     2025-spring: '2'
+- id: res-cs336-lectures-gpus-kernels-and-fusion
+  kind: lecture
+  title: GPUs, kernels and fusion
+  at:
+    2025-spring: '6'
+- id: res-cs336-lectures-parallelism-across-gpus
+  kind: lecture
+  title: Parallelism across GPUs
+  at:
+    2025-spring: '8'
+- id: res-cs336-lectures-inference
+  kind: lecture
+  title: Inference
+  at:
+    2025-spring: '10'
 - id: res-cs336-lectures-evaluating-language-models
   kind: lecture
   title: Evaluating language models
   at:
     2025-spring: '12'
+- id: res-cs336-lectures-data-sources
+  kind: lecture
+  title: Data sources
+  at:
+    2025-spring: '13'
+- id: res-cs336-lectures-filtering-and-deduplication
+  kind: lecture
+  title: Filtering and deduplication
+  at:
+    2025-spring: '14'
+- id: res-cs336-lectures-reinforcement-learning-for-language-models
+  kind: lecture
+  title: Reinforcement learning for language models
+  at:
+    2025-spring: '17'

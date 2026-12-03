@@ -266,3 +266,33 @@ nodes:
     at:
       3e-2026-08-19: '10.6'
     covers: [ai/language-models/prompting-and-in-context-learning]
+- id: res-slp3-retrieval-based-models
+  kind: chapter
+  title: Information retrieval and retrieval-augmented generation
+  at:
+    3e-2026-08-19: '11'
+  nodes:
+  - id: res-slp3-information-retrieval
+    kind: section
+    title: Sparse retrieval with tf-idf, BM25 and inverted indexes
+    at:
+      3e-2026-08-19: '11.1'
+    covers: [ai/information-retrieval/tf-idf-and-bm25]
+  - id: res-slp3-ir-evaluation
+    kind: section
+    title: Evaluating ranked retrieval
+    at:
+      3e-2026-08-19: '11.2'
+    covers: [ai/information-retrieval/retrieval-evaluation]
+  - id: res-slp3-dense-retrieval
+    kind: section
+    title: Dense retrieval with encoders
+    at:
+      3e-2026-08-19: '11.3'
+    covers: [ai/information-retrieval/dense-retrieval]
+  - id: res-slp3-rag
+    kind: section
+    title: Retrieval-augmented generation
+    at:
+      3e-2026-08-19: '11.4'
+    covers: [ai/information-retrieval/retrieval-augmented-generation]
