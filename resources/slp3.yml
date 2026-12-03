@@ -170,3 +170,99 @@ nodes:
     at:
       3e-2026-08-19: '19.9'
     covers: [ai/constituency-parsing/span-based-parsing]
+- id: res-slp3-introduction
+  kind: chapter
+  title: Introduction
+  at:
+    3e-2026-08-19: '1'
+  nodes:
+  - id: res-slp3-inference-and-prompting
+    kind: section
+    title: Inference, prompts and chain of thought
+    at:
+      3e-2026-08-19: '1.7'
+    covers: [ai/language-models/prompting-and-in-context-learning]
+- id: res-slp3-transformers-and-pretraining
+  kind: chapter
+  title: Transformers and pretraining
+  at:
+    3e-2026-08-19: '7'
+  nodes:
+  - id: res-slp3-decoding
+    kind: section
+    title: Decoding with greedy, temperature, top-k and top-p sampling
+    at:
+      3e-2026-08-19: '7.6'
+    covers: [ai/language-models/decoding-by-sampling]
+- id: res-slp3-post-training
+  kind: chapter
+  title: Post-training
+  at:
+    3e-2026-08-19: '8'
+  nodes:
+  - id: res-slp3-instruction-tuning
+    kind: section
+    title: Instruction tuning
+    at:
+      3e-2026-08-19: '8.1'
+    covers: [ai/language-models/instruction-tuning]
+  - id: res-slp3-learning-from-preferences
+    kind: section
+    title: Preference data, Bradley-Terry model and reward models
+    at:
+      3e-2026-08-19: '8.3'
+    covers: [ai/language-models/reward-models]
+  - id: res-slp3-preference-alignment
+    kind: section
+    title: Alignment with a KL-constrained objective and DPO
+    at:
+      3e-2026-08-19: '8.4'
+    covers: [ai/language-models/direct-preference-optimization]
+- id: res-slp3-masked-language-models
+  kind: chapter
+  title: Masked language models
+  at:
+    3e-2026-08-19: '9'
+  nodes:
+  - id: res-slp3-three-architectures
+    kind: section
+    title: Decoder, encoder and encoder-decoder architectures
+    at:
+      3e-2026-08-19: '9.1'
+    covers: [ai/language-models/masked-language-models]
+  - id: res-slp3-bidirectional-encoders
+    kind: section
+    title: Bidirectional transformer encoders
+    at:
+      3e-2026-08-19: '9.2'
+    covers: [ai/language-models/masked-language-models]
+  - id: res-slp3-training-encoders
+    kind: section
+    title: Training encoders with masking
+    at:
+      3e-2026-08-19: '9.3'
+    covers: [ai/language-models/masked-language-models]
+  - id: res-slp3-finetuning-classification
+    kind: section
+    title: Fine-tuning an encoder for classification
+    at:
+      3e-2026-08-19: '9.4'
+    covers: [ai/language-models/masked-language-models]
+- id: res-slp3-interpretability
+  kind: chapter
+  title: Interpretability (stub chapter)
+  at:
+    3e-2026-08-19: '10'
+  nodes:
+  - id: res-slp3-contextual-embeddings
+    kind: section
+    title: Contextual embeddings
+    at:
+      3e-2026-08-19: '10.1'
+    covers: [ai/language-models/masked-language-models]
+  - id: res-slp3-in-context-learning
+    kind: section
+    title: In-context learning and induction heads
+    at:
+      3e-2026-08-19: '10.6'
+    covers: [ai/language-models/prompting-and-in-context-learning]
