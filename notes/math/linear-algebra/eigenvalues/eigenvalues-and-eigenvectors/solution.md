@@ -32,3 +32,15 @@
 
 2. Example: $A=\begin{bmatrix}1&1\\0&0\end{bmatrix}$ has eigenvectors $(1,0)$ for $\lambda=1$ and $(1,-1)$ for $\lambda=0$. $A^{\mathsf T}=\begin{bmatrix}1&0\\1&0\end{bmatrix}$ has eigenvectors $(1,1)$ for $\lambda=1$ and $(0,1)$ for $\lambda=0$. Different.
 :::
+
+::: {.solution for="prob-mit18s096finps-1-q4" status="draft"}
+Expanding $\det(\lambda I-A)$ along the first row,
+$$\det(\lambda I-A)=\lambda^3+4\lambda^2-4\lambda-16=(\lambda-2)(\lambda+2)(\lambda+4).$$
+Solving $(A-\lambda I)\mathbf x=\mathbf0$ for each root:
+
+- $\lambda=-4$: $\mathbf x=(-3,1,0)$, since $A\mathbf x=(12,-4,0)$;
+- $\lambda=-2$: $\mathbf x=(2,0,1)$, since $A\mathbf x=(-4,0,-2)$;
+- $\lambda=2$: $\mathbf x=(0,-2,3)$, since $A\mathbf x=(0,-4,6)$.
+
+Any non-zero multiples are eigenvectors too.
+:::

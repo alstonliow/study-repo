@@ -69,3 +69,11 @@ The probability density function of the Gamma distribution with shape parameter 
 $$f(y;\alpha,\beta)=\frac{\beta^\alpha y^{\alpha-1}e^{-\beta y}}{\Gamma(\alpha)}.$$
 Show that this is an exponential dispersion family by finding the natural and dispersion parameters. Hint: It may be useful to know that the mean and variance of the Gamma distribution are $\alpha/\beta$ and $\alpha/\beta^2$, respectively.
 :::
+
+::: {.problem #prob-mit18s096finps-2-q7 origin="external" source="mit18s096finps-2-q7"}
+A family of pdfs or pmfs is called an exponential family with parameter $\theta$ ($\theta$ is a vector) if it can be expressed as
+$$f(x\mid\theta)=h(x)c(\theta)\exp\left(\sum_{i=1}^kw_i(\theta)t_i(x)\right),$$
+where $c(\theta)\ge0$ and $w_1(\theta),\cdots,w_k(\theta)$ are real-valued functions of $\theta$, and $h(x)\ge0$ and $t_1(x),\cdots,t_k(x)$ are real-valued functions that do not depend on $\theta$.
+
+Prove that log-normal distribtuion, Poisson distribution, and exponential distribution are exponential families.
+:::

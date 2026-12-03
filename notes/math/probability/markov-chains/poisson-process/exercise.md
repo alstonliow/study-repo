@@ -92,3 +92,13 @@ where the interarrival times are measured in minutes. The successive experimenta
   i. Pick a card at random from a group of completed cards and note the total time, $Y$, the card was in service. Find $\mathbf{E}[Y]$ and $\mathrm{var}(Y)$.
   ii. Come to the corner at a random time. When the card in use at the time of your arrival is completed, note the total time it was in service (the time from the start of its service to its completion). Call this time $W$. Determine $\mathbf{E}[W]$ and $\mathrm{var}(W)$.
 :::
+
+::: {.problem #prob-mit18s096finps-2-q5 origin="external" source="mit18s096finps-2-q5"}
+Let $X_1,X_2,\cdots$ be i.i.d. exponential random variables with parameter $\lambda$, and define $\tau=\max\{t\ge0:X_1+\cdots+X_t\le1\}$. Hence $\tau$ measures the number of times an event with 'exponential waiting time' occured during an interval of length $1$.
+
+(a) Compute $\mathbb P(\tau=0)$.
+
+(b) Compute $\mathbb P(\tau=n)$ using the distribution of $S_n=X_1+X_2+\cdots+X_n$, whose cumulative distribution function is
+$$F_{S_n}(x)=1-\sum_{k=0}^{n-1}\frac1{k!}e^{-\lambda x}(\lambda x)^k\qquad(x>0).$$
+Conclude that $\tau$ has Poisson distribution.
+:::

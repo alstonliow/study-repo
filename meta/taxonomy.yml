@@ -522,6 +522,7 @@ parts:
           - symmetric-matrices
           - complex-matrices
           - similar-matrices-and-jordan-form
+          - perron-frobenius
       - id: math/linear-algebra/positive-definite
         title: Positive Definite Matrices and SVD
         desc: Positive definite matrices, singular value decomposition, linear transformations, change of basis, pseudoinverse
@@ -902,6 +903,7 @@ parts:
           - exponential-distribution
           - gamma-distribution
           - normal-distribution
+          - lognormal-distribution
           - standard-distributions
           - exponential-family
       - id: math/probability/joint-distributions
@@ -1086,6 +1088,7 @@ parts:
           - two-sample-power
           - leverage-and-influence
           - misspecified-linear-models
+          - m-estimation
           - box-cox-transformation
           - prediction-error-in-linear-models
           - model-selection-criteria
@@ -1105,6 +1108,19 @@ parts:
           - poisson-regression
           - poisson-trick
           - log-linear-models
+      - id: math/statistics/time-series
+        title: Time Series Analysis
+        desc: Stationarity and the Wold decomposition, ARMA and ARIMA models, unit-root tests, estimation and order selection, volatility models (ARCH, GARCH), vector autoregressions, cointegration, state-space models and the Kalman filter
+        notes:   # topic order on the website
+          - stationarity-and-wold
+          - arma-models
+          - arima-and-unit-roots
+          - arma-estimation
+          - volatility-estimation
+          - arch-and-garch
+          - vector-autoregression
+          - cointegration-and-vecm
+          - state-space-models
   - title: Convex Optimization
     field: Mathematics
     group: Optimization
@@ -1286,6 +1302,33 @@ parts:
           - one-step-methods
           - stiffness-and-implicit-methods
           - ode-sensitivity-analysis
+  - title: Mathematical Finance
+    field: Mathematics
+    group: Mathematical Finance
+    branches:
+      - id: math/finance/portfolio-theory
+        title: Portfolio Theory and Risk
+        desc: Mean-variance portfolios and the efficient frontier, the risk-free asset and the CAPM, expected utility, constraints and estimation, value at risk and expected shortfall
+        notes:   # topic order on the website
+          - mean-variance-portfolios
+          - risk-free-asset-and-capm
+          - expected-utility-portfolios
+          - portfolio-constraints-and-estimation
+          - risk-measures
+      - id: math/finance/factor-models
+        title: Factor Models
+        desc: Linear factor models (macroeconomic and fundamental), statistical factor models by factor analysis and principal components
+        notes:   # topic order on the website
+          - linear-factor-models
+          - statistical-factor-models
+      - id: math/finance/derivatives-pricing
+        title: Derivatives Pricing
+        desc: Forwards and no-arbitrage, binomial pricing and risk-neutral probabilities, the Black-Scholes model, recovering beliefs from state prices
+        notes:   # topic order on the website
+          - forwards-and-no-arbitrage
+          - binomial-pricing
+          - black-scholes
+          - ross-recovery
   - title: Algorithms
     field: Computer Science
     branches:
@@ -1800,10 +1843,19 @@ parts:
         title: Natural Language Processing
         desc: Word vectors, window classification, dependency parsing
         notes: [co-occurrence-vectors, word2vec, glove, evaluating-word-vectors, window-classification, dependency-trees, transition-based-parsing]   # topic order on the website
+      - id: ai/sequence-labeling
+        title: Sequence Labeling
+        desc: Part-of-speech tagging, named entity recognition with BIO tags, HMM taggers, linear-chain conditional random fields, evaluation of taggers
+        notes: [part-of-speech-tagging, named-entity-recognition, hmm-tagging, linear-chain-crf, crf-inference-and-training, ner-evaluation]   # topic order on the website
+      - id: ai/constituency-parsing
+        title: Constituency Parsing
+        desc: Constituents and treebanks, syntactic ambiguity, CKY parsing, span-based neural parsing, parser evaluation
+        # TODO (2026-12-03, not yet written): probabilistic context-free grammars (SLP3 3rd ed. draft chapter 19 only points to an appendix that is not in raw/textbooks/SLP3)
+        notes: [constituency-and-treebanks, syntactic-ambiguity, cky-parsing, span-based-parsing]   # topic order on the website
       - id: ai/language-models
         title: Language Models
-        desc: N-gram and neural language models, perplexity, subword tokenization, transformer language models, foundation models, evaluating language models
-        notes: [n-gram-language-models, perplexity, window-neural-language-model, subword-tokenization, language-models, foundation-models, llm-evaluation]   # topic order on the website
+        desc: N-gram and neural language models, perplexity, subword tokenization, transformer language models, decoding, masked models, foundation models, prompting, instruction tuning, preference learning, evaluating language models
+        notes: [n-gram-language-models, perplexity, window-neural-language-model, subword-tokenization, language-models, decoding-by-sampling, transformer-lm-components, transformer-resource-accounting, masked-language-models, foundation-models, prompting-and-in-context-learning, instruction-tuning, reward-models, direct-preference-optimization, llm-evaluation]   # topic order on the website
   - title: Reinforcement Learning and Control
     field: Artificial Intelligence
     branches:

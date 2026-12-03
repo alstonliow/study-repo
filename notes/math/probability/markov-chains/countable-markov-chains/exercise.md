@@ -82,3 +82,19 @@ Assume that $0<a<b$ and $0<a+b\le1$. Show that the probability distribution give
 $$\pi(i)=\Bigl(\frac ab\Bigr)^{i-1}\Bigl(1-\frac ab\Bigr),\quad\text{for }i\in\mathbb Z_{>0},$$
 is a stationary distribution of this Markov chain.
 :::
+
+::: {.problem #prob-mit18s096fin-5-q1 origin="external" source="mit18s096fin-5-q1"}
+Let $Y_1,Y_2,\cdots$ be i.i.d. random variables such that $Y_i=\pm1$ with equal probability. Let $X_0=0$ and
+$$X_k=Y_1+\cdots+Y_k,$$
+for all $k\ge1$. [...]
+
+**Proposition 2.1.** (i) $E[X_k]=0$ for all $k$.
+
+(ii) (Independent increment) For all $0=k_0\le k_1\le\cdots\le k_r$, the random variables $X_{k_{i+1}}-X_{k_i}$ for $0\le i\le r-1$ are mutually independent.
+
+(iii) (Stationary) For all $h\ge1$ and $k\ge0$, the distribution of $X_{k+h}-X_k$ is the same as the distribution of $X_h$.
+
+*Proof.* The proofs are straightforward and are left as an exercise.
+
+*Note (these notes):* The lecture's statement of the proposition is quoted; the exercise is to prove it.
+:::

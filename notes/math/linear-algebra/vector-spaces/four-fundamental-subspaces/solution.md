@@ -68,3 +68,25 @@ $A^{\mathsf T}\mathbf{y}$ ranges over the column space of $A^{\mathsf T}$, which
 
 2. If $B$ has the same four subspaces, then $B$ has rank $1$ with $C(B)$ the line through $\mathbf{u}$ and row space the line through $\mathbf{v}$. So $B=\mathbf{u}'\mathbf{v}'^{\mathsf T}$ with $\mathbf{u}'=a\mathbf{u}$ and $\mathbf{v}'=b\mathbf{v}$ (@prp-rank-one-iff), i.e. $B=cA$ for some number $c\neq0$.
 :::
+
+::: {.solution for="prob-mit18s096finps-1-q1" status="draft"}
+(a) True. (b) True: the columns of $AB$ are combinations of the columns of $A$.
+
+(c) False (with $B\ne C$ intended): if $BA=I$ and $AC=I$ then $B=B(AC)=(BA)C=C$.
+
+(d) False for non-square matrices: a $2\times3$ matrix of rank $2$ has full rank but no inverse. (For square matrices it is true.)
+
+(e) False: the zero matrix is symmetric.
+
+(f) False: $\operatorname{diag}(0,1)$ has distinct eigenvalues but is singular. Distinct eigenvalues give diagonalizability, not invertibility.
+
+(g) False in both directions: $\operatorname{diag}(0,1)$ is diagonalizable and singular; $\begin{pmatrix}1&1\\0&1\end{pmatrix}$ is invertible and not diagonalizable.
+:::
+
+::: {.solution for="prob-mit18s096finps-1-q2" status="draft"}
+Row-rank and column-rank are equal, so it suffices to row reduce.
+
+(a) Subtract row 1 from row 2: $(0,1,0,0,-1)$. The three rows now have pivots in columns $1$, $2$ and $3$ (row 3 is $(0,0,1,1,1)$), so the rank is $3$.
+
+(b) Row 2 minus row 1 is $(0,0,0,3,0,0)$; row 4 minus twice row 3 is $(0,0,0,-2,0,0)$, a multiple of the previous one. The remaining rows $(1,1,0,0,0,0)$, $(0,0,2,1,-1,0)$, $(0,0,0,3,0,0)$ have pivots in columns $1,3,4$. The rank is $3$.
+:::

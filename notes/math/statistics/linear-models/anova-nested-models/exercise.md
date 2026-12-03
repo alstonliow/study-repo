@@ -50,3 +50,66 @@ where the $Z_i$ are independent and $Z_i\sim N(\lambda_i,\sigma^2)$ for some $\l
 
 *Note (these notes):* In this question $\mu\in\mathbb R^n$ is the non-random mean vector of question 8 of sheet 1 (so $Y=\mu+\varepsilon$ with $\mathbb E\varepsilon=0$, $\operatorname{Var}\varepsilon=\sigma^2I$); Sheet notation: $X$ is an $n\times p$ design matrix of full column rank, $P$ the orthogonal projection onto its column space, $X_0$ the first $p_0<p$ columns of $X$ and $P_0$ the orthogonal projection onto the column space of $X_0$; $Y\in\mathbb R^n$, $\hat\beta=(X^{\mathsf T}X)^{-1}X^{\mathsf T}Y$, $\hat\beta_0=(X_0^{\mathsf T}X_0)^{-1}X_0^{\mathsf T}Y$, $\hat\sigma^2=\|(I-P)Y\|^2/(n-p)$. The normal linear model is $Y=X\beta+\varepsilon$, $\varepsilon\mid X\sim N_n(0,\sigma^2I)$.
 :::
+
+::: {.problem #prob-mit18s096finps-3-q3 origin="external" source="mit18s096finps-3-q3"}
+**Sequential ANOVA in Normal Linear Regression Models via the QR Decomposition.** Recall from the lecture notes that the QR-decomposition, $X=QR$ is a factorization of the $n\times p$ matrix $X$ into $Q$, an $n\times p$ column-orthonormal matrix ($Q^TQ=I_p$, the $p\times p$ identify matrix) times $R$, a $p\times p$ upper-triangular matrix.
+
+Denoting the $j$th column of $X$ and of $Q$ by $X_{[j]}$ and $Q_{[j]}$, respectively, we can write out the QR-decomposition for $X$, column-wise:
+$$\begin{aligned}X_{[1]}&=Q_{[1]}R_{1,1}\\X_{[2]}&=Q_{[1]}R_{1,2}+Q_{[2]}R_{2,2}\\X_{[3]}&=Q_{[1]}R_{1,3}+Q_{[2]}R_{2,3}+Q_{[3]}R_{3,3}\\&\ \ \vdots\\X_{[p]}&=Q_{[1]}R_{1,p}+Q_{[2]}R_{2,p}+Q_{[3]}R_{3,p}+\cdots+Q_{[p]}R_{p,p}\end{aligned}$$
+A common issue arising in a regression analysis with $p$ explanatory variables is whether just the first $k\ (<p)$ explanatory variables (given by the first $k$ columns of $X$) enter in the regression model. This can be expressed as an hypothesis about the regression parameter $\beta$,
+$$H_0:\beta_{k+1}=\beta_{k+2}=\cdots=\beta_p\equiv0.$$
+
+3 (a) Consider the estimate $\hat\beta_0=\begin{pmatrix}\hat\beta_I\\0_{p-k}\end{pmatrix}$ where
+$$\hat\beta_I=(X_I^TX_I)^{-1}X_I^Ty,\qquad X_I=\big[X_{[1]}\ X_{[2]}\ \cdots\ X_{[k]}\big]$$
+Show that $\hat\beta_0$ is the constrained least-squares estimate of $\beta$ corresponding to the hypothesis $H_0$, i.e., $\hat\beta_0$ minimizes: $SS(\beta)=(y-X\beta)^T(y-X\beta)$ subject to $\hat\beta_j=0$, $j=k+1,k+2,\dots,p$.
+
+3 (b) Show that the QR-decomposition of $X_I$ is $X_I=Q_IR_I$, where $Q_I$ is the matrix of the first $k$ columns of $Q$ and $R_I$ is the upper-left $k\times k$ block of $R$. Furthermore, verify that:
+$$\hat\beta_I=R_I^{-1}Q_I^Ty,\ \text{and}\qquad\hat y_I=H_Iy,$$
+where $H_I=Q_IQ_I^T$, the $n\times n$ projection/Hat matrix under the null hypothesis.
+
+3 (c) From the lecture notes, recall the definition of
+$$A=\begin{pmatrix}Q^T\\W^T\end{pmatrix},\ \text{where}$$
+
+- $A$ is an $(n\times n)$ orthogonal matrix (i.e. $A^T=A^{-1}$)
+- $Q$ is the column-orthonormal matrix in a Q-R decomposition of $X$
+
+Note: $W$ can be constructed by continuing the Gram-Schmidt Orthonormalization process (which was used to construct $Q$ from $X$) with $X^*=[\,X\ \ I_n\,]$.
+
+Then, consider
+$$z=Ay=\begin{pmatrix}Q^Ty\\W^Ty\end{pmatrix}=\begin{pmatrix}z_Q\\z_W\end{pmatrix}\begin{matrix}(p\times1)\\(n-p)\times1\end{matrix}$$
+Prove the following relationships for the unconstrained regression model:
+
+- $y^Ty=y_1^2+y_2^2+\cdots+y_n^2=z_1^2+z_2^2+\cdots+z_n^2=z^Tz$
+- $\hat y^T\hat y=\hat y_1^2+\hat y_2^2+\cdots+\hat y_n^2=z_1^2+z_2^2+\cdots+z_k^2+\cdots+z_p^2$
+- $\hat\epsilon^T\hat\epsilon=\hat\epsilon_1^2+\hat\epsilon_2^2+\cdots+\hat\epsilon_n^2=z_{p+1}^2+z_{p+2}^2+\cdots+z_n^2$
+
+Prove the following relationships for the constrained regression model:
+
+- $y^Ty=y_1^2+y_2^2+\cdots+y_n^2=z_1^2+z_2^2+\cdots+z_n^2=z^Tz$
+- $\hat y_I^T\hat y_I=(\hat y_I)_1^2+(\hat y_I)_2^2+\cdots+(\hat y_I)_n^2=z_1^2+z_2^2+\cdots+z_k^2$
+- $\hat\epsilon_I^T\hat\epsilon_I=\hat\epsilon(I)_1^2+\hat\epsilon(I)_2^2+\cdots+\hat\epsilon(I)_n^2=z_{k+1}^2+\cdots+z_p^2+z_{p+1}^2+z_{p+2}^2+\cdots+z_n^2$
+
+3 (d) Under the assumption of a normal linear regression model, the lecture notes detail how the distribution of $z=Ay$ is
+$$z=\begin{pmatrix}z_Q\\z_W\end{pmatrix}\sim N_n\left[\begin{pmatrix}R\beta\\O_{n-p}\end{pmatrix},\sigma^2I_n\right]$$
+$$\Longrightarrow\quad z_Q\sim N_p[(R\beta),\sigma^2I_p],\qquad z_W\sim N_{(n-p)}[(O_{(n-p)},\sigma^2I_{(n-p)}]$$
+and $z_Q$ and $z_W$ are independent.
+
+- For the unconstrained (and the constrained) model, deduce that:
+$$SS_{ERROR}=\hat\epsilon^T\hat\epsilon\sim\sigma^2\times\chi^2_{n-p}$$
+a Chi-Square r.v. with $(n-p)$ degrees of freedom scaled by $\sigma^2$.
+- For the constrained model under $H_0$, deduce that:
+$$SS_{REG(k+1,\dots,p\mid1,2,\dots,k)}=\hat y^T\hat y-\hat y_I^T\hat y_I=\hat\epsilon_I^T\hat\epsilon_I-\hat\epsilon^T\hat\epsilon=z_{k+1}^2+\cdots z_p^2\sim\sigma^2\times\chi^2_{p-k},$$
+a $\sigma^2$ multiple of a Chi-Square r.v. with $(p-k)$ degrees of freedom which is independent of $SS_{ERROR}$.
+- Under $H_0$, deduce that the statistic:
+$$\hat F=\frac{SS_{REG(k+1,\dots,p\mid1,2,\dots,k)}/(p-k)}{SS_{ERROR}/(n-p)}$$
+has an $F$ distribution with $(p-k)$ degrees of freedom 'for the numerator' and $(n-p)$ degrees of freedom 'for the denominator.'
+
+It is common practice to summarize in a table the calculations of the $F$-statistics for testing the null hypothesis that the last $(p-k)$ components of the regression parameter are zero:
+
+| Source | Sum of Squares | Degrees of Freedom | Mean Square | F-Statistic |
+|---|---|---|---|---|
+| Regression on '$1,2,\dots,k$' | $\hat y_I^T\hat y_I$ | $k$ | — | |
+| Regression on '$k+1,\dots,p$' Adjusting for '$1,2,\dots,k$' | $\hat y^T\hat y-\hat y_I^T\hat y_I$ | $(p-k)$ | $MS_0=\frac{\hat y^T\hat y-\hat y_I^T\hat y_I}{(p-k)}$ | $\hat F=\frac{MS_0}{MS_{Error}}$ |
+| Error | $\hat\epsilon^T\hat\epsilon$ | $(n-p)$ | $MS_{Error}=\frac{\hat\epsilon^T\hat\epsilon}{(n-p)}$ | |
+| Total | $y^Ty$ | $n$ | | |
+:::

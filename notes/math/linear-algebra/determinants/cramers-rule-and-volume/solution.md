@@ -17,3 +17,11 @@
 
 3. So $J=\rho^2\sin\phi\cos^2\phi+\rho^2\sin^3\phi=\rho^2\sin\phi$. The small coordinate box has edges $J$-scaled as in @thm-determinant-volume, which is why $dV=\rho^2\sin\phi\,d\rho\,d\phi\,d\theta$.
 :::
+
+::: {.solution for="prob-mit18s096finps-1-q3" status="draft"}
+(a) $\det=1\cdot(-1)-2\cdot4=-9$, and $A^{-1}=\frac1{-9}\begin{pmatrix}-1&-2\\-4&1\end{pmatrix}=\frac19\begin{pmatrix}1&2\\4&-1\end{pmatrix}$.
+
+(b) Expanding along the second row, $\det=-1\cdot\det\begin{pmatrix}-2&3\\6&3\end{pmatrix}+2\det\begin{pmatrix}-1&3\\4&3\end{pmatrix}=-(-24)+2(-15)=-6$. The cofactor matrix transposed, divided by $-6$, gives
+$$A^{-1}=\begin{pmatrix}-1&-4&1\\ \tfrac12&\tfrac52&-\tfrac12\\ \tfrac13&\tfrac13&0\end{pmatrix},$$
+which one checks by multiplying with $A$.
+:::

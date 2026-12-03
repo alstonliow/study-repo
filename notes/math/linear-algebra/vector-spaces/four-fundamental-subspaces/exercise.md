@@ -39,3 +39,27 @@ If $A=\mathbf{u}\mathbf{v}^{\mathsf T}$ is a 2 by 2 matrix of rank 1, redraw Fig
 
 *Note (these notes):* Figure 3.5 of the book is @fig-four-fundamental-subspaces-1.
 :::
+
+::: {.problem #prob-mit18s096finps-1-q1 origin="external" source="mit18s096finps-1-q1"}
+Decide whether the following statements are true or false. No explanation needed.
+
+(a) The row-rank and column-rank of a matrix is always equal to each other.
+
+(b) For a $m\times n$ matrix $A$ and a $n\times g$ matrix $B$, it is always true that $\operatorname{rank}(AB)\le\operatorname{rank}(A)$.
+
+(c) There are matrices whose left-inverse and right-inverse are not equal to each other, i.e., $\exists A,B,C$ such that $BA=I$ and $AC=I$.
+
+(d) A matrix has full-rank if and only if it is invertible.
+
+(e) All symmetric matrices are invertible.
+
+(f) A matrix is invertible if all eigenvalues are distinct.
+
+(g) A matrix is diagonalizable if and only if it is invertible.
+:::
+
+::: {.problem #prob-mit18s096finps-1-q2 origin="external" source="mit18s096finps-1-q2"}
+Compute the row-rank and column-rank of the following matrices.
+$$\text{(a)}\ \begin{pmatrix}1&0&1&0&1\\1&1&1&0&0\\0&0&1&1&1\end{pmatrix}\qquad
+\text{(b)}\ \begin{pmatrix}1&1&0&0&0&0\\1&1&0&3&0&0\\0&0&2&1&-1&0\\0&0&4&0&-2&0\end{pmatrix}$$
+:::

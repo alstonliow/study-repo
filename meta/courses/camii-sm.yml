@@ -42,6 +42,11 @@ exclude:
 - prob-mit18650f16-6-q3
 - prob-mit18650f16-8-q1
 - prob-mit18650f16-8-q2
+# MIT 18.S096 F13 integration (2026-12-03): its problems in shared notes
+- prob-mit18s096finps-2-q7
+- prob-mit18s096finps-3-q1
+- prob-mit18s096finps-3-q2
+- prob-mit18s096finps-3-q3
 
 chapters:
 - num: 1

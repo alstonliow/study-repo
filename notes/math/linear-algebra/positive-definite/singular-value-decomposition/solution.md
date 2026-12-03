@@ -42,3 +42,42 @@ So the columns are orthogonal with lengths $\sigma_i=\sqrt{\lambda_i}$, and $\ma
 
 4. Check: $\sigma_1\mathbf{u}_1\mathbf{v}_1^{\mathsf T}+\sigma_2\mathbf{u}_2\mathbf{v}_2^{\mathsf T}=\frac{3}{2}\begin{bmatrix}1&3\\1&3\end{bmatrix}+\frac12\begin{bmatrix}3&-1\\-3&1\end{bmatrix}=\begin{bmatrix}3&4\\0&5\end{bmatrix}$.
 :::
+
+::: {.solution for="prob-mit18s096finps-1-q6" status="draft"}
+(a) $AA^{\mathsf T}=\begin{pmatrix}11&1\\1&11\end{pmatrix}$ has eigenvalues $12$ and $10$ with unit eigenvectors $u_1=\frac1{\sqrt2}(1,1)$, $u_2=\frac1{\sqrt2}(1,-1)$. So $\sigma_1=\sqrt{12}$, $\sigma_2=\sqrt{10}$, and $v_i=A^{\mathsf T}u_i/\sigma_i$: $v_1=\frac1{\sqrt6}(1,2,1)$, $v_2=\frac1{\sqrt5}(2,-1,0)$. Complete with $v_3=\frac1{\sqrt{30}}(1,2,-5)$. Then
+$$A=\begin{pmatrix}\frac1{\sqrt2}&\frac1{\sqrt2}\\ \frac1{\sqrt2}&-\frac1{\sqrt2}\end{pmatrix}\begin{pmatrix}\sqrt{12}&0&0\\0&\sqrt{10}&0\end{pmatrix}\begin{pmatrix}v_1&v_2&v_3\end{pmatrix}^{\mathsf T}.$$
+
+(b) $A=(1,2)^{\mathsf T}(1,1)$ has rank one: $\sigma_1=\|(1,2)\|\,\|(1,1)\|=\sqrt{10}$, $u_1=\frac1{\sqrt5}(1,2)$, $v_1=\frac1{\sqrt2}(1,1)$. Completing, $U=\frac1{\sqrt5}\begin{pmatrix}1&2\\2&-1\end{pmatrix}$, $\Sigma=\operatorname{diag}(\sqrt{10},0)$, $V=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$.
+
+(c) $A$ is symmetric with eigenvalues $2,1,0$ and orthonormal eigenvectors $\frac1{\sqrt2}(1,0,1)$, $(0,1,0)$, $\frac1{\sqrt2}(1,0,-1)$. All eigenvalues are non-negative, so $U=V$ is the matrix with these columns and $\Sigma=\operatorname{diag}(2,1,0)$.
+:::
+
+::: {.solution for="prob-mit18s096finps-1-q7" status="draft"}
+(a) True. $U$ and $V$ are invertible, so $\operatorname{rank}A=\operatorname{rank}\Sigma$, the number of non-zero diagonal entries.
+
+(b) True. $A^{\mathsf T}A=V\Sigma^{\mathsf T}\Sigma V^{\mathsf T}$, so the squares of the diagonal entries of $\Sigma$ are the eigenvalues of $A^{\mathsf T}A$ (padded with zeros), which do not depend on the decomposition; only their order is free.
+
+(c) False. If $U=V$ then $A=U\Sigma U^{\mathsf T}$ is symmetric positive semidefinite. So $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ has no SVD with $U=V$.
+
+(d) False. By the same remark $A$ must also be positive semidefinite: $A=(-1)$ has $\Sigma=(1)$ and needs $U=-V$. It is true for symmetric positive semidefinite $A$.
+:::
+
+::: {.solution for="prob-mit18s096finps-1-q8" status="draft"}
+1. Write $A=U\Sigma V^{\mathsf T}$ with $U$, $V$ orthogonal and $\Sigma$ an $m\times n$ matrix with diagonal entries $\sigma_1,\dots,\sigma_r>0$ and zeros elsewhere.
+
+2. Then $AA^{\mathsf T}=U(\Sigma\Sigma^{\mathsf T})U^{\mathsf T}$ and $A^{\mathsf T}A=V(\Sigma^{\mathsf T}\Sigma)V^{\mathsf T}$, which are similar to the diagonal matrices $\Sigma\Sigma^{\mathsf T}$ ($m\times m$) and $\Sigma^{\mathsf T}\Sigma$ ($n\times n$).
+
+3. Both diagonal matrices have diagonal $\sigma_1^2,\dots,\sigma_r^2$ followed by zeros. Similar matrices have the same eigenvalues, so the non-zero eigenvalues of both are $\sigma_1^2,\dots,\sigma_r^2$, with the same multiplicities.
+:::
+
+::: {.solution for="prob-mit18s096fin-2-q1" status="draft"}
+No, although $\Sigma$ is (once the singular values are put in decreasing order). Write $A=\sum_{i\le r}\sigma_iu_iv_i^{\mathsf T}$ with $r=\operatorname{rank}A$.
+
+1. Signs: replacing $(u_i,v_i)$ by $(-u_i,-v_i)$ leaves every term unchanged.
+
+2. Repeated singular values: if $\sigma_i=\sigma_{i+1}=\dots=\sigma_j$, the corresponding columns of $U$ and of $V$ can be replaced by $U_{ij}G$ and $V_{ij}G$ for any orthogonal $G$ of that size, since $U_{ij}GG^{\mathsf T}V_{ij}^{\mathsf T}=U_{ij}V_{ij}^{\mathsf T}$.
+
+3. Zero singular values and extra columns: the columns of $U$ beyond $r$ only need to be an orthonormal basis of $N(A^{\mathsf T})$, and those of $V$ beyond $r$ an orthonormal basis of $N(A)$; any such bases will do.
+
+4. Conversely, if the non-zero singular values are distinct, each $u_i$ ($i\le r$) is a unit eigenvector of $AA^{\mathsf T}$ for a simple eigenvalue, hence fixed up to sign, and then $v_i=A^{\mathsf T}u_i/\sigma_i$ is fixed. So steps 1–3 describe all the freedom.
+:::

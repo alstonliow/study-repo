@@ -66,3 +66,22 @@ With $\mathbf{b}=0,8,8,20$ at $t=0,1,3,4$, set up and solve the normal equations
 \end{center}
 ```
 :::
+
+::: {.problem #prob-mit18s096finps-1-q10 origin="external" source="mit18s096finps-1-q10"}
+(Linear regression) Suppose that a set of $n$ vectors $v_1,v_2,\cdots,v_n\in\mathbb R^m$ and a vector $w\in\mathbb R^m$ is given. We seek reals $x_1,x_2,\cdots,x_n$ that minimizes the following quantity:
+$$L=\Big\|\Big(\sum_{i=1}^nx_iv_i\Big)-w\Big\|.$$
+Let $A$ be an $m\times n$ matrix whose $i$-th column is the vector $v_i$ and let $x$ be an $n$-dimensional column vector whose $i$-th coordinate is $x_i$. Then the above can be re-wrtten as minimizing
+$$L=\|Ax-w\|.$$
+
+(a) Show that the problem can be directly solved if $A$ is a diagonal matrix.
+
+(b) Suppose that the SVD of $A$ is given as $A=U\Sigma V^T$. Then
+$$Ax-w=U\Sigma V^Tx-w=U\Sigma V^Tx-UU^Tw=U(\Sigma V^Tx-U^Tw).$$
+Use this equation to explain how the general problem reduces to the special case when $A$ is a diagonal matrix.
+
+(c) Suppose that we are given $n$ data points $(x_1,y_1),\cdots,(x_n,y_n)$ in $\mathbb R^2$. Our goal is to find a linear equation $y=ax+b$ that 'best fits' the data. Formally, we would like to find reals $a$ and $b$ that minimizes
+$$\sum_{i=1}^n(ax_i+b-y_i)^2.$$
+Explain how this problem is a special case of the problem given above.
+
+(d) Extend (c) to describe the problem of finding a quadratic equation $y=ax^2+bx+c$ that 'best fits' the data points $(x_1,y_1),\dots,(x_n,y_n)\in\mathbb R^2$ as a special case of the problem given above.
+:::

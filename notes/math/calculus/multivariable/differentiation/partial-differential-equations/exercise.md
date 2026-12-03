@@ -35,3 +35,9 @@ satisfying the additional conditions for all $t$:
 $$w(0,t)=0,\qquad w(1,t)=0 .$$
 Interpret your solutions physically. What happens to the temperature as $t\to\infty$?
 :::
+
+::: {.problem #prob-mit18s096fin-21-q1 origin="external" source="mit18s096fin-21-q1"}
+Derive the solution above by using $\xi=\frac x{\sqrt t}$, and $U(\xi)=t^{1/2}u(x,t)$, and restating the heat equation as an ODE.
+
+*Note (these notes):* "The solution above" is the solution $u_\delta(x,t)=\frac{1}{2\sqrt{\pi t}}e^{-x^2/(4t)}$ ($-\infty<x<\infty$, $t>0$) of the heat equation $\frac{\partial u}{\partial t}=\frac{\partial^2u}{\partial x^2}$ with initial value $u(0,x)=\delta(x)$.
+:::

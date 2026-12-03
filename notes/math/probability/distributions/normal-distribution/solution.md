@@ -67,3 +67,9 @@ $$\varepsilon=\Pr(Z<-1)=1-\Phi(1)\approx0.1587.$$
 (b) Each component is decoded wrongly with probability $\varepsilon$, independently. Majority decoding fails when at least two of the three components fail:
 $$3\varepsilon^2(1-\varepsilon)+\varepsilon^3\approx0.0675.$$
 :::
+
+::: {.solution for="prob-mit18s096fin-3-q1" status="draft"}
+With $f(x)=\frac1{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/(2\sigma^2)}$, write $x=\mu+(x-\mu)$:
+$$\int_{-\infty}^\infty xf(x)\,dx=\mu\int f+\int_{-\infty}^\infty(x-\mu)f(x)\,dx=\mu+0 .$$
+The first integral is $1$ ($f$ is a density). The second converges absolutely (the Gaussian factor decays faster than any power), and its integrand is odd about $x=\mu$; explicitly, $\int(x-\mu)f\,dx=\big[-\frac{\sigma}{\sqrt{2\pi}}e^{-(x-\mu)^2/(2\sigma^2)}\big]_{-\infty}^\infty=0$.
+:::

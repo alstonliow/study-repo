@@ -74,6 +74,16 @@ exclude:
   - prob-mit1806s10-9-q8
   - prob-mit1806s10-9-q9
   - prob-mlp-average-embedding-code
+  # MIT 18.S096 F13 integration (2026-12-03): its problems in shared notes
+  - prob-mit18s096fin-2-q1
+  - prob-mit18s096finps-1-q1
+  - prob-mit18s096finps-1-q10
+  - prob-mit18s096finps-1-q2
+  - prob-mit18s096finps-1-q4
+  - prob-mit18s096finps-1-q5
+  - prob-mit18s096finps-1-q6
+  - prob-mit18s096finps-1-q7
+  - prob-mit18s096finps-1-q8
 chapters:
 - num: 1
   title: Column space and A = CR

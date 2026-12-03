@@ -46,3 +46,11 @@
 
 2. $S\mathbf{x}=\sum_jc_j\lambda_j\mathbf{v}_j$, so $\mathbf{x}^{\mathsf T}S\mathbf{x}=\sum_{i,j}c_ic_j\lambda_j\mathbf{v}_i^{\mathsf T}\mathbf{v}_j=\sum_j\lambda_jc_j^2$ by the same orthonormality.
 :::
+
+::: {.solution for="prob-mit18s096finps-1-q9" status="draft"}
+1. By the spectral theorem for real symmetric matrices there is an orthogonal $U=(u_1\ \cdots\ u_n)$ with $U^{\mathsf T}AU=D=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$, where $Au_i=\lambda_iu_i$.
+
+2. Each diagonal entry is $\lambda_i=u_i^{\mathsf T}Au_i$, since $u_i^{\mathsf T}u_i=1$.
+
+3. $u_i\ne0$, so positive semi-definiteness gives $\lambda_i=u_i^{\mathsf T}Au_i\ge0$.
+:::

@@ -34,3 +34,11 @@ Their sum should equal the trace 10. Their product should be $\det K=6$.
 A symmetric matrix $S=S^{\mathsf T}$ has orthonormal eigenvectors $\mathbf{v}_1$ to $\mathbf{v}_n$. Then any vector $\mathbf{x}$ can be written as a combination $\mathbf{x}=c_1\mathbf{v}_1+\dots+c_n\mathbf{v}_n$. Explain these two formulas :
 $$\mathbf{x}^{\mathsf T}\mathbf{x}=c_1^2+\dots+c_n^2\qquad \mathbf{x}^{\mathsf T}S\mathbf{x}=\lambda_1c_1^2+\dots+\lambda_nc_n^2 .$$
 :::
+
+::: {.problem #prob-mit18s096finps-1-q9 origin="external" source="mit18s096finps-1-q9"}
+A matrix $A$ is positive semi-definite if
+$$v^TAv\ge0$$
+for all non-zero vectors $v$. Prove that for all symmetric positive semi-definite matrices $A$, there exists an orthonormal matrix $U$ such that
+$$D=U^TAU$$
+is a diagonal matrix such that all diagonal entries are non-negative.
+:::

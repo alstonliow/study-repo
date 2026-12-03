@@ -45,3 +45,11 @@ Taking limits and then $r\to\infty$, both bounds tend to $\sum_j(-1)^j\frac{\lam
 
 For $p_k$, use (1): $(n-k)e^{-m/(n-k)}=ne^{-m/n}\cdot(1-\frac kn)e^{-mk/(n(n-k))}\to\lambda$ because $m/n^2\to0$, so $p_0(m,n-k)\to e^{-\lambda}$ and $p_k(m,n)\to\frac{\lambda^k}{k!}e^{-\lambda}$.
 :::
+
+::: {.solution for="prob-mit18s096finps-2-q2" status="draft"}
+(a) $M(t)=\sum_{k\ge0}e^{tk}\frac{\lambda^ke^{-\lambda}}{k!}=e^{-\lambda}\sum_k\frac{(\lambda e^t)^k}{k!}=\exp\big(\lambda(e^t-1)\big)$ for all real $t$.
+
+(b) $M'(t)=\lambda e^tM(t)$ and $M''(t)=(\lambda e^t+\lambda^2e^{2t})M(t)$. So $EX=\lambda$, $EX^2=\lambda+\lambda^2$, $\operatorname{Var}X=\lambda$.
+
+(c) If $X_i\sim\text{Poisson}(\lambda_i)$ are independent, the MGF of the sum is the product $\prod_i\exp(\lambda_i(e^t-1))=\exp\big((\sum_i\lambda_i)(e^t-1)\big)$, the MGF of $\text{Poisson}(\sum_i\lambda_i)$. An MGF finite near $0$ determines the distribution, so the sum is $\text{Poisson}(\sum_i\lambda_i)$.
+:::

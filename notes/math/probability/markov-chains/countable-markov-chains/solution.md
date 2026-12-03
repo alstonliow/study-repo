@@ -36,3 +36,13 @@ Both chains move only between neighbours, so they are birth–death chains. For 
 
 (b) Here the cut equations are $\pi(i)a=\pi(i+1)b$, satisfied by $\pi(i)\propto(a/b)^{i-1}$, and the given $\pi$ sums to $1$ because $a/b<1$. Detailed balance implies stationarity (@thm-detailed-balance-invariant).
 :::
+
+::: {.solution for="prob-mit18s096fin-5-q1" status="draft"}
+(i) $E[X_k]=\sum_{i\le k}E[Y_i]=0$.
+
+(ii) $X_{k_{i+1}}-X_{k_i}=\sum_{k_i<j\le k_{i+1}}Y_j$ is a function of the block $(Y_j)_{k_i<j\le k_{i+1}}$. The blocks for different $i$ are disjoint, and functions of disjoint groups of independent random variables are independent.
+
+(iii) $X_{k+h}-X_k=Y_{k+1}+\dots+Y_{k+h}$ and $X_h=Y_1+\dots+Y_h$. The vectors $(Y_{k+1},\dots,Y_{k+h})$ and $(Y_1,\dots,Y_h)$ have the same joint law (i.i.d.), so the same function of them has the same distribution.
+
+The proof used only that the $Y_i$ are i.i.d. (and, for (i), have mean $0$).
+:::

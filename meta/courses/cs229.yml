@@ -100,6 +100,9 @@ exclude:
 - prob-camii-sms-3-q4
 - prob-camii-sms-3-q5
 - prob-camii-sms-3-q9
+# MIT 18.S096 F13 integration (2026-12-03): its problems in shared notes
+- prob-mit18s096finps-1-q10
+- prob-mit18s096finps-2-q7
 
 chapters:
 - num: 1

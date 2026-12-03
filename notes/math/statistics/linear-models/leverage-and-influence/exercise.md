@@ -42,3 +42,67 @@ where $Y_{(-i)}$ is the response $Y$ without the $i$th component. Show that $\ti
 
 *Note (these notes):* Part (b) of the sheet question, which applies this test to the `mammals` data in R, is omitted. Equation (2) is the identity $\hat\mu_i=P_{ii}Y_i+(1-P_{ii})\hat\mu_{(-i)}$ of question 11; $\hat\varepsilon_i=Y_i-\hat\mu_i$. Sheet notation: $X$ is an $n\times p$ design matrix of full column rank, $P$ the orthogonal projection onto its column space, $X_0$ the first $p_0<p$ columns of $X$ and $P_0$ the orthogonal projection onto the column space of $X_0$; $Y\in\mathbb R^n$, $\hat\beta=(X^{\mathsf T}X)^{-1}X^{\mathsf T}Y$, $\hat\beta_0=(X_0^{\mathsf T}X_0)^{-1}X_0^{\mathsf T}Y$, $\hat\sigma^2=\|(I-P)Y\|^2/(n-p)$. The normal linear model is $Y=X\beta+\varepsilon$, $\varepsilon\mid X\sim N_n(0,\sigma^2I)$.
 :::
+
+::: {.problem #prob-mit18s096finps-3-q1 origin="external" source="mit18s096finps-3-q1"}
+**The Projection ('Hat') Matrix and Case Influence/Leverage.** Recall the setup for a linear regression model
+$$y=X\beta+\epsilon$$
+where $y$ and $\epsilon$ are $n$-vectors, $X$ is an $n\times p$ matrix (of full rank $p\le n$) and $\beta$ is the $p$-vector regression parameter.
+
+The Ordinary-Least-Squares (OLS) estimate of the regression parameter is:
+$$\hat\beta=(X^TX)^{-1}X^Ty$$
+The vector of fitted values of the dependent variable is given by:
+$$\hat y=X\hat\beta=X(X^TX)^{-1}X^Ty=Hy,$$
+where $H=X(X^TX)^{-1}X^T$ is the $n\times n$ "Hat Matrix" and the vector of residuals is given by:
+$$\hat\epsilon=(I_n-H)y,$$
+
+1 (a) Prove that $H$ is a projection matrix, i.e., $H$ has the following properties:
+
+- Symmetric: $H^T=H$
+- Idempotent: $H\times H=H$
+
+1 (b) The $i$th diagonal element of $H$, $H_{i,i}$ is called the leverage of case $i$. Show that
+$$\frac{d\hat y_i}{dy_i}=H_{i,i}$$
+
+1 (c) If $X$ has full column rank $p$,
+$$\text{Average}(H_{i,i})=\frac pn$$
+Hint: Use the property: $\mathrm{tr}(AB)=\mathrm{tr}(BA)$ for conformal matrices $A$ and $B$.
+
+1 (d) Prove that the Hat matrix $H$ is unchanged if we replace the $(n\times p)$ matrix $X$ by $X'=XG$ for any non-singular $(p\times p)$ matrix $G$.
+
+1 (e) Consider the case where $X$ is $n\times(p+1)$ with a constant term and $p$ independent variables defining the regression model, i.e.,
+$$X=\begin{pmatrix}1&x_{1,1}&x_{1,2}&\cdots&x_{1,p}\\1&x_{2,1}&x_{2,2}&\cdots&x_{2,p}\\\vdots&\vdots&\vdots&\ddots&\vdots\\1&x_{n,1}&x_{n,2}&\cdots&x_{p,n}\end{pmatrix}$$
+Define $G$ as follows:
+$$G=\begin{pmatrix}1&-\bar x_1&-\bar x_2&\cdots&-\bar x_p\\0&1&0&\cdots&0\\0&0&1&\cdots&0\\\vdots&\vdots&&\ddots&0\\0&0&\cdots&&1\end{pmatrix}$$
+where $\bar x_j=\sum_{i=1}^nx_{i,j}/n$, for $j=1,2,\dots,p$.
+
+By (d), the regression model with $X'=XG$ is equivalent to the original regression model in terms of having the same fitted values $\hat y$ and residuals $\hat\epsilon$
+
+- If $\beta=(\beta_0,\beta_1,\dots,\beta_p)^T$ is the regression parameter for $X$, show that $\beta'=G^{-1}\beta$ is the regression parameter for $X'$. Solve for $G^{-1}$ and provide explicit formulas for the elements of $\beta'$.
+- Show that:
+$$[X'^TX']=\begin{pmatrix}n&0_p^T\\0_p&\mathcal X^T\mathcal X\end{pmatrix}$$
+where
+$$\mathcal X=\begin{pmatrix}x_{1,1}-\bar x_1&x_{1,2}-\bar x_2&\cdots&x_{1,p}-\bar x_p\\x_{2,1}-\bar x_1&x_{2,2}-\bar x_2&\cdots&x_{2,p}-\bar x_p\\\vdots&\vdots&\ddots&\vdots\\x_{n,1}-\bar x_1&x_{n,2}-\bar x_2&\cdots&x_{p,n}-\bar x_p\end{pmatrix}.$$
+- Prove the following formula for elements of the projection/hat matrix:
+$$H_{i,j}=\frac1n+(x_i-\bar x)^T[\mathcal X^T\mathcal X]^{-1}(x_j-\bar x)$$
+where $x_i=(x_{i,1},x_{i,2},\dots x_{i,p})^T$ is the vector of independent variable values for case $i$, and $\bar x=(\bar x_1,\bar x_2,\dots,\bar x_p)^T$. The leverage of case $i$, $H_{i,i}$, increases with the second term, the squared *Mahalanobis distance* between $x_i$ and the mean vector $\bar x$.
+:::
+
+::: {.problem #prob-mit18s096finps-3-q2 origin="external" source="mit18s096finps-3-q2"}
+**Case Deletion Influence Measures** (setup as in the previous problem.)
+
+2 (a) Sherman-Morrison-Woodbury (S-M-W) Theorem: Suppose that $A$ is a $p\times p$ symmetric matrix of rank $p$, and $a$ and $b$ are each $q\times p$ matrices of rank $q<p$. Then provided inverses exist
+$$(A+a^Tb)^{-1}=A^{-1}-A^{-1}a^T(I_q+bA^{-1}a^T)^{-1}bA^{-1}.$$
+Prove the theorem.
+
+2 (b) Case deletion impact on $\hat\beta$: Apply the S-M-W Theorem to show that the least squares estimate of $\beta$ when the $i$th case is deleted from the data is
+$$\hat\beta_{(i)}=\hat\beta-\frac{(X^TX)^{-1}x_i\hat\epsilon_i}{1-H_{i,i}},$$
+where $x_i^T$ is the $i$th row of $X$ and $\hat\epsilon_i=y_i-\hat y_i=y_i-x_i^T\hat\beta$.
+
+2 (c) A popular influence measure for a case $i$ is the $i$th Cook's distance
+$$CD_i=\frac1{p\hat\sigma^2}|\hat y-\hat y_{(i)}|^2$$
+where $\hat y_{(i)}=X\hat\beta_{(i)}$. Show that
+$$CD_i=\frac{\hat\epsilon_i^2}{p\hat\sigma^2}\cdot\frac{H_{i,i}}{(1-H_{i,i})^2}$$
+
+2 (d) Case deletion impact on $\hat\sigma^2$: Let $\hat\sigma^2_{(i)}$ be the unbiased estimate of the residual variance $\sigma^2$ when case $i$ is deleted from the data. Show that:
+$$\hat\sigma^2_{(i)}=\hat\sigma^2+\frac1{n-p-1}\left[\hat\sigma^2-\frac{\hat\epsilon_i^2}{1-H_{i,i}}\right]$$
+:::

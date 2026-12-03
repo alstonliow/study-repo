@@ -92,3 +92,15 @@ $$\begin{bmatrix}1&4\\1&0\end{bmatrix}=\frac1{\sqrt2}\begin{bmatrix}1&1\\1&-1\en
 
 3. Check column 2: $2\sqrt2\,\mathbf{q}_1+2\sqrt2\,\mathbf{q}_2=(2,2)+(2,-2)=(4,0)$.
 :::
+
+::: {.solution for="prob-mit18s096finps-1-q5" status="draft"}
+(a) $q_1=v_1/\sqrt3=\frac1{\sqrt3}(1,0,1,0,1)$. Then $v_2-(v_2\cdot q_1)q_1=v_2-\frac23v_1=\frac13(1,3,1,0,-2)$, so $q_2=\frac1{\sqrt{15}}(1,3,1,0,-2)$. Next $v_3\cdot q_1=\frac2{\sqrt3}$, $v_3\cdot q_2=-\frac1{\sqrt{15}}$, and
+$$v_3-\tfrac23v_1+\tfrac1{15}(1,3,1,0,-2)=\tfrac1{15}(-9,3,6,15,3)=\tfrac15(-3,1,2,5,1),$$
+so $q_3=\frac1{\sqrt{40}}(-3,1,2,5,1)$.
+
+(b) The orthogonal complement is the nullspace of the $3\times5$ matrix with rows $v_1,v_2,v_3$. Solving gives the basis $(1,0,-1,1,0)$ and $(-1,1,0,-1,1)$; Gram–Schmidt on these gives
+$$q_4=\tfrac1{\sqrt3}(1,0,-1,1,0),\qquad q_5=\tfrac1{\sqrt{24}}(-1,3,-2,-1,3).$$
+One checks that each is orthogonal to $v_1,v_2,v_3$ and to the other.
+
+(c) Let $Q=(q_1\ \cdots\ q_5)$ have the basis as columns; $Q$ maps the standard basis to it ($Qe_i=q_i$). The required matrix is $U=Q^{-1}=Q^{\mathsf T}$, the matrix whose rows are $q_1,\dots,q_5$: $Uq_i=e_i$.
+:::

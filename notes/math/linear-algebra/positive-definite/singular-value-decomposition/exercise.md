@@ -24,3 +24,32 @@ Find the $\sigma$'s and $\mathbf{v}$'s and $\mathbf{u}$'s in the SVD for $A=\beg
 
 *Note (these notes):* Equation (12) of the textbook is $\mathbf{u}_i=A\mathbf{v}_i/\sigma_i$, as in @thm-svd.
 :::
+
+::: {.problem #prob-mit18s096finps-1-q6 origin="external" source="mit18s096finps-1-q6"}
+Use the singular-value decomposition to express the following matrices in the form $A=U\Sigma V^T$.
+$$\text{(a)}\ \begin{pmatrix}3&1&1\\-1&3&1\end{pmatrix}\qquad
+\text{(b)}\ \begin{pmatrix}1&1\\2&2\end{pmatrix}\qquad
+\text{(c)}\ \begin{pmatrix}1&0&1\\0&1&0\\1&0&1\end{pmatrix}$$
+:::
+
+::: {.problem #prob-mit18s096finps-1-q7 origin="external" source="mit18s096finps-1-q7"}
+Decide whether the following statements about a singular value decomposition $A=U\Sigma V^T$ are true or false. EXPLAIN the reason.
+
+(a) The number of non-zero diagonal entries of $\Sigma$ is equal to the rank of $A$.
+
+(b) $\Sigma$ is uniquely determined up to permuting the rows and columns.
+
+(c) If $A$ is a $n\times n$ matrix, then $U$ and $V$ can be chosen so that $U=V$.
+
+(d) If $A$ is a symmetric $n\times n$ matrix, then $U$ and $V$ can be chosen so that $U=V$.
+:::
+
+::: {.problem #prob-mit18s096finps-1-q8 origin="external" source="mit18s096finps-1-q8"}
+Prove that the matrices $AA^T$ and $A^TA$ have the same set of non-zero eigenvalues. (Hint: consider the singular value decomposition of $A$)
+:::
+
+::: {.problem #prob-mit18s096fin-2-q1 origin="external" source="mit18s096fin-2-q1"}
+Are the matrices $U$ and $V$ uniquely determined?
+
+*Note (these notes):* Exercise 9 of the lecture, after the existence proof of the singular value decomposition $A=U\Sigma V^T$ ($U$, $V$ orthogonal, $\Sigma$ diagonal).
+:::

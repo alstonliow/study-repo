@@ -13,6 +13,8 @@ status: draft  # draft until the owner has reviewed the mapping
 exclude:
   # MIT 18.065 integration (2026-11-21): its problems in shared notes
   - prob-mit18065ps-24-q1
+  # MIT 18.S096 F13 integration (2026-12-03): its problems in shared notes
+  - prob-mit18s096fin-21-q1
 chapters:
 - num: 1
   title: Vectors and the dot product

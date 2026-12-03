@@ -24,3 +24,8 @@ $A^{-1}$ has the $\underline{\qquad}$ eigenvectors as $A$. When $A$ has eigenval
 ::: {.problem #prob-mit18065ps-4-q11 origin="external" source="mit18065ps-4-q11"}
 The eigenvalues of $A$ equal the eigenvalues of $A^{\mathsf T}$. This is because $\det(A-\lambda I)$ equals $\det(A^{\mathsf T}-\lambda I)$. That is true because $\underline{\qquad}$. Show by an example that the eigenvectors of $A$ and $A^{\mathsf T}$ are not the same.
 :::
+
+::: {.problem #prob-mit18s096finps-1-q4 origin="external" source="mit18s096finps-1-q4"}
+Compute the charactersitc polynomial and find the eigenvalues and eigenvectors of the following matrix:
+$$\begin{pmatrix}-3&3&2\\1&-1&-2\\-1&-3&0\end{pmatrix}.$$
+:::

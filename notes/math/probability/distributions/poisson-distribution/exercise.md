@@ -61,3 +61,14 @@ $$p_k(m,n)\to\frac{\lambda^k\exp(-\lambda)}{k!}.$$
 $$P(S_n=x)\to P(Y=x)$$
 as $n\to\infty$ where $Y\sim\mathrm{Poisson}(\lambda)$.
 :::
+
+::: {.problem #prob-mit18s096finps-2-q2 origin="external" source="mit18s096finps-2-q2"}
+(Poisson distribution) A discrete random variable $X$ is said to have a Poisson distribution with parameter $\lambda$ if its probability mass function is given by
+$$f_X(k)=\frac{\lambda^ke^{-\lambda}}{k!}\qquad(k=0,1,2\cdots).$$
+
+(a) Compute the moment generating function of $X$.
+
+(b) Compute the mean and variance of the Poisson distribution using the moment generating function.
+
+(c) Prove that the sum of independent Poisson random variables has Poisson distribution. (Hint: use the moment generating function)
+:::

@@ -145,6 +145,11 @@ exclude:
   - prob-mit6041f10-2-q4
   - prob-mit6041f10-2-q5
   - prob-mit6041f10-8-q1
+  # MIT 18.S096 F13 integration (2026-12-03): its problems in shared notes
+  - prob-mit18s096finps-1-q10
+  - prob-mit18s096finps-2-q3
+  - prob-mit18s096finps-2-q4
+  - prob-mit18s096finps-2-q9
 
 chapters:
   - num: 1

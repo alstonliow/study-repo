@@ -114,3 +114,7 @@ Signal Classification: Consider the communication of binary-valued messages over
 
   Determine the probability of error for this modified encoding/decoding scheme. Reduce your calculations to a single numerical value.
 :::
+
+::: {.problem #prob-mit18s096fin-3-q1 origin="external" source="mit18s096fin-3-q1"}
+Verify, by computation, that the mean of the normal distribution is $\mu$.
+:::

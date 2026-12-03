@@ -122,3 +122,11 @@ $$f(x)=\frac{2^{36}x^{35}e^{-2x}}{35!},\quad x\ge0,\qquad\text{mean }18\text{ mi
 (d) i. A card is in service for three interarrival times: $Y$ is Erlang of order 3, $E[Y]=\frac32$, $\mathrm{Var}(Y)=\frac34$.
   ii. A random time is more likely to fall in a long card period: $W$ has density $\frac{yf_Y(y)}{E[Y]}$, which is Erlang of order 4 and rate 2. So $E[W]=2$ and $\mathrm{Var}(W)=1$. (Equivalently: the interarrival time containing your arrival is Erlang of order 2, plus the other two entries of the card.)
 :::
+
+::: {.solution for="prob-mit18s096finps-2-q5" status="draft"}
+(a) $\tau=0$ exactly when $X_1>1$: $\mathbb P(\tau=0)=e^{-\lambda}$.
+
+(b) The partial sums increase, so $\{\tau\ge n\}=\{S_n\le1\}$ for $n\ge1$. Hence
+$$\mathbb P(\tau=n)=\mathbb P(S_n\le1)-\mathbb P(S_{n+1}\le1)=F_{S_n}(1)-F_{S_{n+1}}(1)=\frac{\lambda^n}{n!}e^{-\lambda},$$
+the single extra term of the sum. Together with (a) (the case $n=0$), $\tau\sim\text{Poisson}(\lambda)$.
+:::

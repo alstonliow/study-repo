@@ -38,3 +38,15 @@ We write each density in the form $b(y)\exp(\eta^{\mathsf T}T(y)-a(\eta))$ of @d
 
    c) $b'(\theta)=\alpha/\theta$ and $b''(\theta)=-\alpha/\theta^2$, so with $\theta=\beta$: $E[X]=\alpha/\beta$ and $\operatorname{Var}(X)=\alpha/\beta^2$.
 :::
+
+::: {.solution for="prob-mit18s096finps-2-q7" status="draft"}
+1. Log-normal, $\theta=(\mu,\sigma^2)$: for $x>0$,
+$$f(x\mid\theta)=\frac{1}{x\sigma\sqrt{2\pi}}e^{-(\ln x-\mu)^2/(2\sigma^2)}=\underbrace{\tfrac{\mathbf 1\{x>0\}}{x}}_{h(x)}\ \underbrace{\tfrac{e^{-\mu^2/(2\sigma^2)}}{\sigma\sqrt{2\pi}}}_{c(\theta)}\exp\Big(\tfrac{\mu}{\sigma^2}\ln x-\tfrac1{2\sigma^2}(\ln x)^2\Big),$$
+with $w_1=\mu/\sigma^2$, $t_1=\ln x$, $w_2=-1/(2\sigma^2)$, $t_2=(\ln x)^2$.
+
+2. Poisson, $\theta=\lambda$: $f(k\mid\lambda)=\frac1{k!}\,e^{-\lambda}\exp(k\ln\lambda)$, so $h(k)=1/k!$ on $k\in\{0,1,\dots\}$, $c=e^{-\lambda}$, $w_1=\ln\lambda$, $t_1=k$.
+
+3. Exponential, $\theta=\lambda$: $f(x\mid\lambda)=\mathbf 1\{x\ge0\}\cdot\lambda\cdot\exp(-\lambda x)$, so $h=\mathbf 1\{x\ge0\}$, $c=\lambda$, $w_1=-\lambda$, $t_1=x$.
+
+In each case $h$ and $t_i$ do not involve the parameter, and $c\ge0$.
+:::

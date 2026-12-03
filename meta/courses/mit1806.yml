@@ -63,6 +63,18 @@ exclude:
   - prob-mit1802n-1g-q5
 
 # 2026-11-20: eleven points also cover the Cambridge IB Linear Algebra blocks that replaced merged 18.06 blocks (owner).
+  # MIT 18.S096 F13 integration (2026-12-03): its problems in shared notes
+  - prob-mit18s096fin-2-q1
+  - prob-mit18s096finps-1-q1
+  - prob-mit18s096finps-1-q10
+  - prob-mit18s096finps-1-q2
+  - prob-mit18s096finps-1-q3
+  - prob-mit18s096finps-1-q4
+  - prob-mit18s096finps-1-q5
+  - prob-mit18s096finps-1-q6
+  - prob-mit18s096finps-1-q7
+  - prob-mit18s096finps-1-q8
+  - prob-mit18s096finps-1-q9
 chapters:
   - num: 1
     title: "The geometry of linear equations"

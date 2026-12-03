@@ -199,6 +199,13 @@ exclude:
   - prob-probability-2-08
   - prob-probability-2-09
   - prob-run-of-heads-code
+  # MIT 18.S096 F13 integration (2026-12-03): its problems in shared notes
+  - prob-mit18s096fin-3-q1
+  - prob-mit18s096finps-2-q1
+  - prob-mit18s096finps-2-q2
+  - prob-mit18s096finps-2-q3
+  - prob-mit18s096finps-2-q4
+  - prob-mit18s096finps-2-q9
 
 chapters:
 - num: 1

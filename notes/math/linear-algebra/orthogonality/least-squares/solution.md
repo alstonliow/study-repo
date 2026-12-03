@@ -49,3 +49,15 @@
 
 3. Heights $\mathbf{p}=(1,5,13,17)$, errors $\mathbf{e}=\mathbf{b}-\mathbf{p}=(-1,3,-5,3)$, and $E=1+9+25+9=44$. Check: $\mathbf{e}$ is orthogonal to both columns of $A$ ($-1+3-5+3=0$ and $0+3-15+12=0$).
 :::
+
+::: {.solution for="prob-mit18s096finps-1-q10" status="draft"}
+(a) Let $A$ have diagonal entries $d_1,\dots,d_k$ ($k=\min(m,n)$) and zeros elsewhere. Then
+$$\|Ax-w\|^2=\sum_{i\le k}(d_ix_i-w_i)^2+\sum_{i>k}w_i^2 .$$
+The terms are independent: take $x_i=w_i/d_i$ when $d_i\ne0$, and $x_i$ arbitrary when $d_i=0$ or $i>k$ (for example $0$). The minimum is $\sum_{i:\,d_i=0\text{ or }i>k}w_i^2$.
+
+(b) $U$ is orthogonal, so it preserves lengths: $\|Ax-w\|=\|\Sigma y-U^{\mathsf T}w\|$ with $y=V^{\mathsf T}x$. As $x$ ranges over $\mathbb R^n$ so does $y$ ($V$ is invertible). So solve the diagonal problem of (a) for $y$ with data $U^{\mathsf T}w$ and set $x=Vy$. With $y_i=0$ for $\sigma_i=0$ this gives $x=A^+w$.
+
+(c) Take $m=n$ data points, two unknowns $(a,b)$, columns $v_1=(x_1,\dots,x_n)$ and $v_2=(1,\dots,1)$, and $w=(y_1,\dots,y_n)$. Then $\sum_i(ax_i+b-y_i)^2=\|a v_1+bv_2-w\|^2$, which is the problem above with $n=2$ columns.
+
+(d) Use three columns $v_1=(x_1^2,\dots,x_n^2)$, $v_2=(x_1,\dots,x_n)$, $v_3=(1,\dots,1)$ and the same $w$: minimise $\|av_1+bv_2+cv_3-w\|$. The model is still linear in the unknowns $a,b,c$.
+:::

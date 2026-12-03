@@ -20,3 +20,17 @@ The life span is $T\sim\mathrm{Exp}(\lambda)$ with $\frac1\lambda=50$ (@thm-expo
 
 (d) The lifetimes are $\exp(2)$, $\exp(3)$, $\exp(5)$. As in (c), the first failure time $T$ has $P(T\ge t)=e^{-(2+3+5)t}$, so $T\sim\exp(10)$ and $E[T]=\frac1{10}$ year (about $36.5$ days).
 :::
+
+::: {.solution for="prob-mit18s096finps-2-q1" status="draft"}
+(a) For $t<\lambda$, $M(t)=\int_0^\infty e^{tx}\lambda e^{-\lambda x}\,dx=\dfrac{\lambda}{\lambda-t}$; for $t\ge\lambda$ the integral diverges.
+
+(b) $M'(t)=\lambda(\lambda-t)^{-2}$ and $M''(t)=2\lambda(\lambda-t)^{-3}$, so $EX=M'(0)=1/\lambda$, $EX^2=M''(0)=2/\lambda^2$ and $\operatorname{Var}X=2/\lambda^2-1/\lambda^2=1/\lambda^2$.
+
+(c) $\mathbb P(X>t)=\int_t^\infty\lambda e^{-\lambda x}dx=e^{-\lambda t}$.
+
+(d) $\{X>s+t\}\subset\{X>s\}$, so $\mathbb P(X>s+t\mid X>s)=e^{-\lambda(s+t)}/e^{-\lambda s}=e^{-\lambda t}=\mathbb P(X>t)$ by (c).
+
+(e) By independence and (c), $\mathbb P(\min_iX_i>t)=\prod_i\mathbb P(X_i>t)=e^{-n\lambda t}$ for $t>0$, which is the tail of an exponential distribution with parameter $n\lambda$.
+
+(f) You start service when the first of the three customers leaves. At that moment, by the memoryless property (d), the remaining service times of the two other customers are again exponential with the same parameter, independent of each other and of yours. So the three of you are in a symmetric situation and each is equally likely to be the last to leave: the probability is $1/3$.
+:::

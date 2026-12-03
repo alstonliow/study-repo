@@ -26,3 +26,14 @@ The equation is $w_{xx}=\frac1{a^2}w_t$ ($a$ a constant of the material). For $w
 $$w=\sin(n\pi x)\,e^{-a^2n^2\pi^2t},\qquad n=1,2,3,\dots$$
 These are temperatures in a rod $0\le x\le1$ whose ends are held at temperature $0$: a sinusoidal initial profile keeps its shape while dying away exponentially, faster for larger $n$. As $t\to\infty$ the temperature tends to $0$ everywhere.
 :::
+
+::: {.solution for="prob-mit18s096fin-21-q1" status="draft"}
+1. Write $u(x,t)=t^{-1/2}U(\xi)$ with $\xi=x/\sqrt t$, so $\partial_t\xi=-\frac\xi{2t}$ and $\partial_x\xi=t^{-1/2}$. Then
+$$u_t=-\tfrac12t^{-3/2}\big(U+\xi U'\big),\qquad u_{xx}=t^{-3/2}U''.$$
+
+2. The heat equation $u_t=u_{xx}$ becomes the ODE $U''+\frac12\xi U'+\frac12U=0$, i.e. $\big(U'+\frac12\xi U\big)'=0$, so $U'+\frac12\xi U=C$.
+
+3. For a solution that is even in $\xi$ and decays at $\pm\infty$ (as the point-source solution must), $C=0$ (evaluate at $\xi=0$, where $U'(0)=0$). Then $U=Ae^{-\xi^2/4}$, and $u(x,t)=At^{-1/2}e^{-x^2/(4t)}$.
+
+4. The total heat $\int u\,dx$ is conserved ($\frac d{dt}\int u\,dx=\int u_{xx}dx=0$) and equals $\int\delta=1$ initially. Since $\int e^{-x^2/(4t)}dx=\sqrt{4\pi t}$, $A=\frac1{2\sqrt\pi}$, which gives $u_\delta(x,t)=\frac1{2\sqrt{\pi t}}e^{-x^2/(4t)}$.
+:::

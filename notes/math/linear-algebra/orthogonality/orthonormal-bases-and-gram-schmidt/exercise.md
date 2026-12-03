@@ -78,3 +78,11 @@ What multiple of $\mathbf{a}=\begin{bmatrix}1\\1\end{bmatrix}$ should be subtrac
 Complete the Gram-Schmidt process in Problem 8 by computing $\mathbf{q}_1=\mathbf{a}/\lVert\mathbf{a}\rVert$ and $\mathbf{q}_2=\mathbf{A}_2/\lVert\mathbf{A}_2\rVert$ and factoring into $QR$:
 $$\begin{bmatrix}1&4\\1&0\end{bmatrix}=\begin{bmatrix}\mathbf{q}_1&\mathbf{q}_2\end{bmatrix}\begin{bmatrix}\lVert\mathbf{a}\rVert&?\\0&\lVert\mathbf{A}_2\rVert\end{bmatrix}.$$
 :::
+
+::: {.problem #prob-mit18s096finps-1-q5 origin="external" source="mit18s096finps-1-q5"}
+(a) Find an orthonormal basis of the subspace of $\mathbb R^5$ spanned by $v_1$, $v_2$, and $v_3$, where $v_1=(1,0,1,0,1)$, $v_2=(1,1,1,0,0)$, and $v_3=(0,0,1,1,1)$, using Gram-Schmidt process.
+
+(b) Complete the basis found in (a), into an orthonormal basis of $\mathbb R^5$.
+
+(c) Find the matrix $U$ which transforms the basis found in (b) into the standard basis of $\mathbb R^5$.
+:::
