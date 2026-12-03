@@ -99,11 +99,21 @@ def svg(nodes: list[str], edges: list[tuple[str, str]], label: dict[str, str], h
         texts = "".join(
             f'<text x="{x + 10}" y="{y + (18 if len(lines) == 2 else 28) + 15 * k}">{html.escape(t)}</text>'
             for k, t in enumerate(lines))
-        out.append(f'<a href="{html.escape(href[n])}" class="{cls}" data-item="{html.escape(n)}">'
+        out.append(f'<g data-href="{html.escape(href[n])}" role="link" tabindex="0" style="cursor:pointer" class="{cls}" data-item="{html.escape(n)}">'
                    f'<title>{html.escape(label[n])}</title>'
-                   f'<rect x="{x}" y="{y}" width="{NODE_W}" height="{NODE_H}" rx="4"/>{texts}</a>')
+                   f'<rect x="{x}" y="{y}" width="{NODE_W}" height="{NODE_H}" rx="4"/>{texts}</g>')
     out.append("</svg>")
+    out.append(NAV_SCRIPT)
     return "\n".join(out)
+
+
+# SVG <a> elements make Quarto's nav script fail (their .href is an SVGAnimatedString, not
+# a string: "links[i].href.replace is not a function"), so a node is a <g data-href> and
+# one delegated handler (installed once per page) follows it.
+NAV_SCRIPT = ("<script>if(!window.__depNav){window.__depNav=1;const go=(e,g)=>{if(!g)return;const u=g.dataset.href;"
+              "if(e.ctrlKey||e.metaKey||e.shiftKey)window.open(u,'_blank');else location.href=u};"
+              "document.addEventListener('click',e=>go(e,e.target.closest&&e.target.closest('g[data-href]')));"
+              "document.addEventListener('keydown',e=>{if(e.key==='Enter')go(e,e.target.closest&&e.target.closest('g[data-href]'))})}</script>")
 
 
 # ---------------------------------------------------------------- the map of parts

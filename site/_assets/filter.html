@@ -1,27 +1,61 @@
-<!-- Course filter: a collapsed panel at the bottom of the sidebar. With nothing ticked,
-     everything is shown in topic order. With courses ticked, the sidebar lists
+<!-- Course filter: an icon in the sidebar's top row opens a searchable picker (recently used
+     courses first, then the fields); ticked courses show as chips under the row. With nothing
+     ticked, everything is shown in topic order. With courses ticked, the sidebar lists
      only those courses' knowledge points in course order (by chapter), the
      previous/next links follow that order, and blocks and exercises outside
      the selected courses' scope are folded into a one-line "Beyond ..."
      summary (meta/SPEC.md §13). The choice is kept per browser (localStorage).
-     Data: site-data.json, loaded by site-data.html. -->
+     A course page's button (.cf-read) turns the filter on for that course. Data: site-data.json, loaded by site-data.html. -->
 <style>
-  .course-filter { margin: 1.2rem 0 0.6rem; font-size: 0.8rem; color: #7A7A7A; }
-  .course-filter summary { cursor: pointer; list-style: none; }
-  .course-filter summary::-webkit-details-marker { display: none; }
-  .course-filter summary::after { content: " \25B8"; }
-  .course-filter[open] summary::after { content: " \25BE"; }
-  .course-filter .course-filter-body { padding: 0.3rem 0 0 0.2rem; }
-  .course-filter label { display: block; cursor: pointer; margin: 0.1rem 0; }
-  .course-filter input { margin-right: 0.35rem; }
-  .course-filter .course-field > summary { color: #5A5A5A; margin-top: 0.15rem; }
-  .course-filter .course-field > summary .course-field-count { color: #9A9A9A; }
-  .course-filter .course-field-body { padding-left: 0.8rem; }
-  .course-filter details:not([open]) > summary::after { content: " \25B8"; }
-  .course-filter details[open] > summary::after { content: " \25BE"; }
-  .course-filter .course-group > summary { color: #6A6A6A; margin-top: 0.1rem; }
-  .course-filter .course-group-body { padding-left: 0.8rem; }
-  .course-filter-note { color: #7A7A7A; margin-top: 0.25rem; }
+  /* the picker: an icon in the sidebar's top row opens a searchable list of courses; ticked courses
+     show as chips under the row (the code, a link to the course page, and a cross that clears it) */
+  .cf-btn.on { opacity: 1; color: var(--accent, #3b6ea5); background: color-mix(in srgb, var(--accent, #3b6ea5) 14%, transparent); }
+  .cf-btn { position: relative; }
+  .cf-btn .cf-n { position: absolute; top: -0.1rem; right: -0.1rem; min-width: 0.95rem; height: 0.95rem; padding: 0 0.2rem; border-radius: 999px;
+                  background: var(--accent, #3b6ea5); color: var(--bs-body-bg, #fff); font-size: 0.62rem; font-weight: 700; line-height: 0.95rem; text-align: center; }
+  .cf-chips { order: 2; flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 4px; }
+  .cf-chips:empty { display: none; }
+  .cf-chip { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+             background: color-mix(in srgb, var(--accent, #3b6ea5) 13%, transparent); color: var(--accent, #3b6ea5); }
+  .cf-chip a { min-width: 0; padding: 0.12rem 0.1rem 0.12rem 0.55rem; color: inherit !important; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cf-chip a:hover { text-decoration: underline; }
+  .cf-chip button { flex: none; border: 0; background: none; color: inherit; opacity: 0.65; padding: 0.12rem 0.45rem 0.12rem 0.3rem; line-height: 1; cursor: pointer; font-size: 0.7rem; }
+  .cf-chip button:hover, .cf-chip button:focus-visible { opacity: 1; }
+  .cf-pop { position: absolute; left: 0; right: 0; top: 100%; z-index: 6; display: flex; flex-direction: column; max-height: min(70vh, 28rem);
+            background: var(--bs-body-bg, #fff); border: 1px solid var(--rule, #ddd); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
+  .cf-pop[hidden] { display: none; }
+  .cf-search { position: relative; flex: none; padding: 0.4rem 0.4rem 0.3rem; }
+  .cf-search i { position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%); opacity: 0.45; font-size: 0.8rem; pointer-events: none; }
+  .cf-search input { width: 100%; padding: 0.3rem 0.6rem 0.3rem 1.7rem; font-size: 0.85rem; border: 1px solid var(--rule, #ddd); border-radius: 999px;
+                     background: transparent; color: inherit; outline: none; }
+  .cf-search input:focus { border-color: var(--accent, #3b6ea5); }
+  .cf-list { overflow-y: auto; padding: 0 0.3rem 0.4rem; overscroll-behavior: contain; }
+  .cf-dot { display: inline-block; flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--fc, var(--accent, #3b6ea5)); }
+  .cf-head { display: flex; align-items: center; gap: 0.4rem; width: 100%; padding: 0.38rem 0.35rem; border: 0; border-radius: 6px; background: none; text-align: left;
+             font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+             color: color-mix(in srgb, var(--bs-body-color) 65%, transparent); }
+  .cf-head:hover, .cf-head:focus-visible { background: color-mix(in srgb, var(--accent, #3b6ea5) 8%, transparent); outline: none; }
+  .cf-head .cf-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cf-head .cf-count { flex: none; font-weight: 600; opacity: 0.55; letter-spacing: 0; }
+  .cf-head i { font-size: 0.75rem; }
+  .cf-head .cf-chev { transition: transform 0.12s; opacity: 0.6; }
+  .cf-head[aria-expanded="true"] .cf-chev { transform: rotate(90deg); }
+  .cf-sub { padding-left: 1.1rem; font-size: 0.68rem; text-transform: none; letter-spacing: 0.02em; font-weight: 600; }
+  .cf-list .cf-item { padding-left: 1.3rem; }
+  .cf-item { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.28rem 0.4rem; border: 0; border-radius: 6px; background: none; color: inherit;
+             text-align: left; font-size: 0.84rem; line-height: 1.3; cursor: pointer; }
+  .cf-item:hover, .cf-item:focus-visible { background: color-mix(in srgb, var(--accent, #3b6ea5) 10%, transparent); outline: none; }
+  .cf-item .cf-tick { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1rem; height: 1rem; border: 1.5px solid color-mix(in srgb, var(--bs-body-color) 40%, transparent);
+                      border-radius: 4px; font-size: 0.8rem; color: transparent; }
+  .cf-item[aria-checked="true"] .cf-tick { background: var(--accent, #3b6ea5); border-color: var(--accent, #3b6ea5); color: var(--bs-body-bg, #fff); }
+  .cf-item .cf-code { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cf-item .cf-name { color: color-mix(in srgb, var(--bs-body-color) 55%, transparent); font-size: 0.78rem; }
+  .cf-none { padding: 0.6rem 0.5rem; text-align: center; opacity: 0.5; }
+  /* a course page's button: read in this course's order */
+  .cf-read { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.85rem; border: 1px solid var(--accent, #3b6ea5); border-radius: 999px;
+             background: transparent; color: var(--accent, #3b6ea5); font: 600 0.9rem/1.3 "Source Sans 3", system-ui, sans-serif; cursor: pointer; }
+  .cf-read:hover { background: color-mix(in srgb, var(--accent, #3b6ea5) 10%, transparent); }
+  .cf-read[aria-pressed="true"] { background: var(--accent, #3b6ea5); color: var(--bs-body-bg, #fff); }
   .course-hidden { display: none !important; }
   .scope-folded:not(.scope-open) { display: none !important; }
   /* a folded block: one line in the block's own colour, like a closed theorem box */
@@ -47,6 +81,8 @@
   .beyond-tag::after { content: "  \25B8"; }
   .beyond-summary.open .beyond-tag::after { content: "  \25BE"; }
   .beyond-summary.open { margin-bottom: 0.2em; }
+  .course-banner { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0 0 0.6rem; padding: 0.1rem 0.7rem; border-radius: 999px; font-size: 0.8rem; line-height: 1.6;
+                   color: var(--thmc, #a5533b); background: color-mix(in srgb, var(--thmc, #a5533b) 12%, transparent); }
   .scope-open { outline: 1px dashed color-mix(in srgb, var(--thmc, #a5533b) 45%, transparent); outline-offset: 4px; }
 </style>
 <script>
@@ -155,13 +191,13 @@
     const tree = document.createElement("ul");
     tree.className = "list-unstyled mt-1 course-order-tree";
     data.courses.filter(c => sel.includes(c.id)).forEach(c => {
-      const [cli, cul] = section(c.code + " (course order)", "courses/" + c.id + ".html", 1);
+      const [cli, cul] = section(c.code, "courses/" + c.id + ".html", 1);
       const nums = courseNumbers(data, c.id);
       const here = sitePath(window.location.href);
       (data.order[c.id] || []).forEach(ch => {
         // only the chapter of the current page starts expanded, as in the normal sidebar
         const open = ch.pages.includes(here) || ch.summary === here;
-        const [hli, hul] = section(ch.title, null, 2, open);
+        const [hli, hul] = section(ch.title.replace(/^Chapter (\d+) · /, "$1 "), null, 2, open);   // "Chapter 3 · Sorting" -> "3 Sorting": the number column
         ch.pages.forEach(p => {
           if (!leaves[p]) return;
           const li = leaves[p].cloneNode(true);
@@ -394,96 +430,218 @@
     const here = data.pages[sitePath(window.location.href)];
     let banner = document.querySelector(".course-banner");
     const outside = active && here !== undefined && !overlaps(here, sel);
-    if (outside && !banner) {
-      banner = document.createElement("div");
-      banner.className = "course-banner";
-      banner.textContent = "This page is not part of the selected course(s).";
-      const main = document.querySelector("main") || document.body;
-      main.insertBefore(banner, main.firstChild);
+    if (outside) {
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.className = "course-banner";
+        const main = document.querySelector("main") || document.body;
+        main.insertBefore(banner, main.firstChild);
+      }
+      banner.innerHTML = '<i class="bi bi-mortarboard" aria-hidden="true"></i>';
+      banner.append("Not in " + sel.map(id => (data.courses.find(c => c.id === id) || { code: id }).code).join(", "));
     } else if (!outside && banner) {
       banner.remove();
     }
   }
 
+  // ---- the picker ----
+  const RECENT = "study-course-recent";    // the courses ticked last, newest first
+  function recent() {
+    try { return JSON.parse(localStorage.getItem(RECENT) || "[]"); } catch (e) { return []; }
+  }
+  function remember(id) {
+    const r = [id, ...recent().filter(x => x !== id)].slice(0, 4);
+    try { localStorage.setItem(RECENT, JSON.stringify(r)); } catch (e) { /* private mode */ }
+  }
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const norm = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
   function render(data) {
-    const sidebar = document.querySelector("#quarto-sidebar .sidebar-menu-container") || document.querySelector("#quarto-sidebar");
-    if (!sidebar || !data.courses.length) return;
-    topicTree = sidebar.querySelector(":scope > ul");
+    const sbox = document.getElementById("quarto-sidebar");
+    const menu = sbox && sbox.querySelector(".sidebar-menu-container");
+    if (!menu || !data.courses.length) return;
+    topicTree = menu.querySelector(":scope > ul");
     data.order = data.order || {};
-    let sel = load().filter(id => data.courses.some(c => c.id === id));
-    const box = document.createElement("details");
-    box.className = "course-filter";
-    box.open = sel.length > 0;  // stays open while a filter is active
-    box.innerHTML = '<summary>Filter by course</summary>';
-    const body = document.createElement("div");
-    body.className = "course-filter-body";
-    box.appendChild(body);
-    // one collapsible group per field (SPEC §13 item 6): taxonomy order, courses by code;
-    // a group starts open when it holds a ticked course
+    const byId = Object.fromEntries(data.courses.map(c => [c.id, c]));
+    let sel = load().filter(id => byId[id]);
     const fields = (data.fields || []).slice();
     data.courses.forEach(c => { if (!fields.includes(c.field || "")) fields.push(c.field || ""); });
-    fields.forEach(f => {
-      const cs = data.courses.filter(c => (c.field || "") === f)
-        .sort((a, b) => a.code.localeCompare(b.code));
-      if (!cs.length) return;
-      const group = document.createElement("details");
-      group.className = "course-field";
-      group.open = cs.some(c => sel.includes(c.id));
-      const head = document.createElement("summary");
-      head.textContent = (f || "Other") + " ";
-      const count = document.createElement("span");
-      count.className = "course-field-count";
-      count.textContent = "(" + cs.length + ")";
-      head.appendChild(count);
-      group.appendChild(head);
-      const gbody = document.createElement("div");
-      gbody.className = "course-field-body";
-      group.appendChild(gbody);
-      body.appendChild(group);
-      // a second collapsible level by topic group (a part's `group:`) when the field has groups
-      const groups = (data.course_groups || []).filter(g => cs.some(c => c.group === g));
-      if (!groups.length) { cs.forEach(c => addCourse(c, gbody)); return; }
-      if (cs.some(c => !c.group)) groups.push("");
-      groups.forEach(g => {
-        const gs = cs.filter(c => (c.group || "") === g);
-        const sub = document.createElement("details");
-        sub.className = "course-group";
-        sub.open = gs.some(c => sel.includes(c.id));
-        const sh = document.createElement("summary");
-        sh.textContent = (g || "Other") + " ";
-        const sc = document.createElement("span");
-        sc.className = "course-field-count";
-        sc.textContent = "(" + gs.length + ")";
-        sh.appendChild(sc);
-        sub.appendChild(sh);
-        const sb = document.createElement("div");
-        sb.className = "course-group-body";
-        sub.appendChild(sb);
-        gbody.appendChild(sub);
-        gs.forEach(c => addCourse(c, sb));
+    const colour = f => "var(--field-" + (Math.max(0, fields.indexOf(f)) % 4) + ")";
+
+    const row = sbox.querySelector(".sb-toggle-row");
+    let btn = null, pop = null, chips = null, list = null, input = null, items = [];
+    if (row) {
+      btn = el("button", "sb-toggle cf-btn", '<i class="bi bi-mortarboard"></i>');
+      btn.type = "button";
+      btn.title = btn.ariaLabel = "Filter by course";
+      btn.setAttribute("aria-expanded", "false");
+      const hide = row.querySelector(".sb-hide");
+      row.insertBefore(btn, hide);
+      chips = el("div", "cf-chips");
+      chips.setAttribute("role", "list");
+      row.appendChild(chips);
+      pop = el("div", "cf-pop");
+      pop.hidden = true;
+      pop.setAttribute("role", "dialog");
+      pop.setAttribute("aria-label", "Filter by course");
+      const search = el("div", "cf-search", '<i class="bi bi-search" aria-hidden="true"></i>');
+      input = el("input");
+      input.type = "search";
+      input.placeholder = "Course";
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      input.setAttribute("aria-label", "Search the courses");
+      search.appendChild(input);
+      list = el("div", "cf-list");
+      list.setAttribute("role", "group");
+      pop.append(search, list);
+      row.appendChild(pop);
+    }
+
+    function set(next, from) {
+      sel = next.filter((id, i) => byId[id] && next.indexOf(id) === i);
+      save(sel);
+      if (from) remember(from);
+      apply(data, sel);
+      paint();
+    }
+    function toggle(id) { set(sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id], sel.includes(id) ? null : id); }
+
+    function paint() {
+      sbox.classList.toggle("cf-on", sel.length > 0);
+      document.querySelectorAll(".cf-read[data-course]").forEach(b => {
+        const on = sel.includes(b.dataset.course);
+        b.setAttribute("aria-pressed", String(on));
+        const i = b.querySelector("i");
+        if (i) i.className = "bi bi-mortarboard" + (on ? "-fill" : "");
+      });
+      if (!row) return;
+      btn.classList.toggle("on", sel.length > 0);
+      btn.querySelectorAll(".cf-n").forEach(n => n.remove());
+      if (sel.length) btn.appendChild(el("span", "cf-n")).textContent = sel.length;
+      chips.replaceChildren(...sel.map(id => {
+        const c = byId[id];
+        const chip = el("span", "cf-chip");
+        chip.setAttribute("role", "listitem");
+        const a = el("a");
+        a.href = new URL("courses/" + id + ".html", root).href;
+        a.textContent = c.code;
+        a.title = c.code + (c.name ? " – " + c.name : "");
+        const x = el("button", "", '<i class="bi bi-x-lg" aria-hidden="true"></i>');
+        x.type = "button";
+        x.title = x.ariaLabel = "Clear " + c.code;
+        x.addEventListener("click", () => toggle(id));
+        chip.append(a, x);
+        return chip;
+      }));
+      if (!pop.hidden) draw();
+    }
+
+    // the list: recently used first, then the fields in taxonomy order, each collapsible, with a
+    // second collapsible level by group where the field has groups (SPEC §13 item 6); courses by code
+    const opened = new Set(["r:"]);       // "r:" the recent list; "f:<field>" and "g:<field>/<group>" the reader opened
+    sel.forEach(id => { const c = byId[id]; opened.add("f:" + (c.field || "")); opened.add("g:" + (c.field || "") + "/" + (c.group || "")); });
+    function draw() {
+      const q = norm(input.value.trim());
+      const match = c => !q || norm(c.code + " " + (c.name || "") + " " + (c.field || "") + " " + (c.group || "")).includes(q);
+      const rows = [];
+      const course = c => {
+        const b = el("button", "cf-item");
+        b.type = "button";
+        b.setAttribute("role", "checkbox");
+        b.setAttribute("aria-checked", String(sel.includes(c.id)));
+        b.title = c.code + (c.name ? " – " + c.name : "");
+        b.innerHTML = '<span class="cf-tick"><i class="bi bi-check-lg" aria-hidden="true"></i></span><span class="cf-code"></span>';
+        const code = b.querySelector(".cf-code");
+        code.textContent = c.code;
+        if (c.name && !norm(c.code).includes(norm(c.name))) {
+          const n = el("span", "cf-name");
+          n.textContent = " " + c.name;
+          code.appendChild(n);
+        }
+        b.addEventListener("click", () => toggle(c.id));
+        return b;
+      };
+      const head = (key, label, cs, cls, fc, icon) => {
+        const on = !!q || opened.has(key);
+        const h = el("button", cls);
+        h.type = "button";
+        h.setAttribute("aria-expanded", String(on));
+        h.innerHTML = '<i class="bi bi-chevron-right cf-chev" aria-hidden="true"></i>' +
+          (icon ? '<i class="bi bi-' + icon + '" aria-hidden="true"></i>' : '<span class="cf-dot"></span>') +
+          '<span class="cf-label"></span><span class="cf-count"></span>';
+        h.querySelector(".cf-label").textContent = label;
+        h.querySelector(".cf-count").textContent = cs.length;
+        if (fc) h.style.setProperty("--fc", fc);
+        h.addEventListener("click", () => { on ? opened.delete(key) : opened.add(key); draw(); });
+        return [h, on];
+      };
+      const recents = q ? [] : recent().map(id => byId[id]).filter(Boolean);
+      if (recents.length) {
+        const [h, on] = head("r:", "Recent", recents, "cf-head", "", "clock-history");
+        rows.push(h);
+        if (on) recents.forEach(c => rows.push(course(c)));
+        if (!on) h.setAttribute("aria-expanded", "false");
+      }
+      fields.forEach(f => {
+        const cs = data.courses.filter(c => (c.field || "") === f && match(c)).sort((a, b) => a.code.localeCompare(b.code));
+        if (!cs.length) return;
+        const [h, on] = head("f:" + f, f || "Other", cs, "cf-head", colour(f));
+        rows.push(h);
+        if (!on) return;
+        const groups = (data.course_groups || []).filter(g => cs.some(c => c.group === g));
+        if (!groups.length) return cs.forEach(c => rows.push(course(c)));
+        if (cs.some(c => !c.group)) groups.push("");
+        groups.forEach(g => {
+          const gs = cs.filter(c => (c.group || "") === g);
+          const [sh, son] = head("g:" + f + "/" + g, g || "Other", gs, "cf-head cf-sub", colour(f));
+          rows.push(sh);
+          if (son) gs.forEach(c => rows.push(course(c)));
+        });
+      });
+      list.replaceChildren(...rows);
+      if (!rows.length) list.appendChild(el("div", "cf-none", '<i class="bi bi-search" aria-hidden="true"></i>'));
+      items = [...list.querySelectorAll(".cf-item, .cf-head")];
+    }
+    function open() {
+      pop.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      input.value = "";
+      draw();
+      input.focus();
+    }
+    function close(focus) {
+      if (pop.hidden) return;
+      pop.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+      if (focus) btn.focus();
+    }
+    if (row) {
+      btn.addEventListener("click", ev => { ev.stopPropagation(); pop.hidden ? open() : close(); });
+      document.addEventListener("click", ev => { if (!pop.hidden && !ev.composedPath().includes(pop)) close(); });
+      input.addEventListener("input", draw);
+      pop.addEventListener("keydown", ev => {
+        if (ev.key === "Escape") { ev.stopPropagation(); close(true); return; }
+        if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+        ev.preventDefault();
+        const i = items.indexOf(document.activeElement);
+        const next = ev.key === "ArrowDown" ? i + 1 : i - 1;
+        if (next < 0) input.focus(); else if (items[Math.min(items.length - 1, next)]) items[Math.min(items.length - 1, next)].focus();
+      });
+      input.addEventListener("keydown", ev => { const first = list.querySelector(".cf-item"); if (ev.key === "Enter" && first) { ev.preventDefault(); first.click(); } });
+    }
+
+    // a course page's button: read in that course's order (starts at its first note), or clear
+    document.querySelectorAll(".cf-read[data-course]").forEach(b => {
+      b.addEventListener("click", () => {
+        const id = b.dataset.course;
+        if (sel.includes(id)) return set(sel.filter(x => x !== id));
+        set([id], id);
+        const first = (data.order[id] || []).flatMap(ch => ch.pages)[0];
+        if (first) window.location.href = new URL(first, root).href;
       });
     });
-    function addCourse(c, parent) {
-      const label = document.createElement("label");
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.value = c.id;
-      cb.checked = sel.includes(c.id);
-      cb.addEventListener("change", () => {
-        sel = Array.from(box.querySelectorAll("input:checked")).map(i => i.value);
-        save(sel);
-        apply(data, sel);
-      });
-      label.appendChild(cb);
-      label.appendChild(document.createTextNode(c.code));
-      if (c.name) label.title = c.name;
-      parent.appendChild(label);
-    }
-    const note = document.createElement("div");
-    note.className = "course-filter-note";
-    note.textContent = "Nothing ticked = show everything.";
-    body.appendChild(note);
-    sidebar.appendChild(box);
+    paint();
     apply(data, sel);
   }
 

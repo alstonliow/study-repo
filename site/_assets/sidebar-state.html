@@ -1,3 +1,7 @@
-<!-- Hides the sidebar before the page paints when the reader hid it last time
-     (the button and the rest are in sidebar.html). -->
-<script>try { if (localStorage.getItem("sidebar-hidden")) document.documentElement.classList.add("sb-hidden"); } catch (e) {}</script>
+<!-- Hides the sidebar before the page paints when the reader hid it last time, and sets
+     the width the reader dragged it to (the button, the drag handle and the rest are in sidebar.html). -->
+<script>try {
+  if (localStorage.getItem("sidebar-hidden")) document.documentElement.classList.add("sb-hidden");
+  const w = +JSON.parse(localStorage.getItem("sidebar-width") || "0");
+  if (w >= 220 && w <= 420) { document.documentElement.classList.add("sb-sized"); document.documentElement.style.setProperty("--sb-w", w + "px"); }
+} catch (e) {}</script>

@@ -13,6 +13,7 @@ from __future__ import annotations
 import filecmp
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -656,15 +657,20 @@ class TestPages(Repo):
         self.assertIn("Leads to:", first)
         branch = (site / "notes/t/alpha/index.qmd").read_text()
         self.assertIn('class="dep-node"', branch)
-        self.assertIn('data-item="t/alpha/second"', (site / "map.qmd").read_text())
+        self.assertIn('t/alpha/second', (site / "map.qmd").read_text())
         self.assertIn('data-a="', branch)                          # edges name their ends (map.html tracing)
 
     def test_map_of_parts(self):
         site = generate(self.root)
         page = (site / "map.qmd").read_text()
-        self.assertIn('class="tmap-card"', page)
-        self.assertIn('data-branch="t/alpha"', page)
-        self.assertIn('id="tmap-data"', page)
+        self.assertIn('id="tmap"', page)
+        data = json.loads(re.search(r'id="tmap-data">(.*?)</script>', page, re.S).group(1))
+        self.assertIn("t/alpha", data["branches"])
+        self.assertEqual(data["branches"]["t/alpha"]["p"], data["parts"][0]["id"])
+        self.assertIn("t/alpha/second", [n[0] for n in data["branches"]["t/alpha"]["notes"]])
+        for p in data["parts"]:                                    # laid out at build time
+            self.assertIsInstance(p["x"], float)
+        self.assertEqual(len(data["bedges"]), len(set(map(tuple, data["bedges"]))))
 
     def test_part_graph_helpers(self):
         sys.path.insert(0, str(BUILD))
@@ -1099,7 +1105,8 @@ class TestLibrary(Repo):
         self.assertEqual(self.check().returncode, 0)
         site = generate(self.root)
         lib = (site / "library/demo.qmd").read_text()
-        self.assertIn("Covers: [1.1 First note](/notes/t/alpha/first.html), [Theorem [1.2.1]", lib)
+        self.assertIn("1.1 First note](/notes/t/alpha/first.html){.rn-chip title=\"Covers\"}", lib)
+        self.assertIn("Theorem [1.2.1]", lib)
         second = (site / "notes/t/alpha/second.qmd").read_text()
         self.assertIn("(#thm-gadget) *covered in* [DEMO 1.1 Widgets](/library/demo.html#res-demo-widgets)", second)
         first = (site / "notes/t/alpha/first.qmd").read_text()
@@ -1108,8 +1115,9 @@ class TestLibrary(Repo):
     def test_citations_are_not_covers(self):
         site = generate(self.root)
         lib = (site / "library/demo.qmd").read_text()
-        self.assertIn("Cited by: [1.1 First note](/notes/t/alpha/first.html), [Exercise [1.1.1]", lib)
-        self.assertNotIn("Covers:", lib)
+        self.assertIn("1.1 First note](/notes/t/alpha/first.html){.rn-chip title=\"Cited by\"}", lib)
+        self.assertIn("Exercise [1.1.1]", lib)
+        self.assertNotIn('title="Covers"', lib)
         self.assertNotIn("covered in", (site / "notes/t/alpha/first.qmd").read_text())
 
     def test_course_placement_is_not_covers(self):
@@ -1157,7 +1165,8 @@ class TestLibrary(Repo):
         third = (site / "notes/t/beta/third.qmd").read_text()
         self.assertIn("Read [DEMO 1.2 Gadgets](/library/demo.html#res-demo-gadgets)", third)
         lib = (site / "library/demo.qmd").read_text()
-        self.assertIn("Referenced by: [Definition [2.1.1]", lib)
+        self.assertIn("Definition [2.1.1]", lib)
+        self.assertIn('title="Referenced by"', lib)
         r = run("make_pdf.py", self.root, "--markdown-only", "--name", "t")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("Read DEMO 1.2 Gadgets.", (self.root / "out/pdf/t.qmd").read_text())
@@ -1170,8 +1179,8 @@ class TestLibrary(Repo):
         site = generate(self.root)
         lib = (site / "library/demo.qmd").read_text()
         self.assertIn("## 1 Basics {#res-demo-basics}", lib)
-        self.assertIn("[1.10]{.node-loc} **Basics exercises**", lib)
-        self.assertIn("[Demo course notes](/library/demo.html)", (site / "library.qmd").read_text())
+        self.assertIn("[1.10]{.node-loc} [Basics exercises]{.rn-title}", lib)
+        self.assertIn("[Demo course notes](/library/demo.html){.lib-title}", (site / "library.qmd").read_text())
         self.assertIn("href: library.html", (site / "_nav.yml").read_text())
 
 
@@ -1478,12 +1487,15 @@ class TestPapers(PaperFixture):
         self.assertIn("## Lineage", page)
         papers = (site / "papers.qmd").read_text()
         self.assertIn('class="dep-graph"', papers)
-        self.assertIn("## Testing\n\n### Alpha\n\n- [Widgets (Jones, 2010)](/library/jones-2010-widgets.html) "
-                      "[2010 · Jones]{.toc-desc}\n- [Gadgets](/papers/smith-2020-gadgets/index.html) "
-                      "[2020 · Smith, Lee · paper note]{.toc-desc}", papers)
+        self.assertIn("## Testing\n\n### Alpha\n\n::: {.pp-grid}", papers)          # cards, one grid per branch
+        self.assertIn("[Widgets (Jones, 2010)](/library/jones-2010-widgets.html){.pp-title}", papers)
+        self.assertIn("[Gadgets](/papers/smith-2020-gadgets/index.html){.pp-title}", papers)
+        self.assertIn("[2020]{.pp-year} [Smith, Lee]{.pp-who}", papers)
+        self.assertIn("[Write-up (draft)]{.pp-tag .pp-note}", papers)
+        self.assertNotIn("<a ", papers.split("```{=html}")[-1].split("```")[0].split("<svg")[1] if "<svg" in papers else "")
         lib = (site / "library/smith-2020-gadgets.qmd").read_text()
-        self.assertIn("Paper note: [Gadgets](/papers/smith-2020-gadgets/index.html)", lib)
-        self.assertIn("Built on by: [Gadgets (Smith and Lee, 2020)]", (site / "library/jones-2010-widgets.qmd").read_text())
+        self.assertIn("Gadgets](/papers/smith-2020-gadgets/index.html){.rn-chip title=\"Paper note\"}", lib)
+        self.assertIn('Gadgets (Smith and Lee, 2020)](/papers/smith-2020-gadgets/index.html){.rn-chip title="Built on by"}', (site / "library/jones-2010-widgets.qmd").read_text())
         (self.root / self.OLD.replace("resources/", "papers/").replace(".yml", "")).mkdir()
         (self.root / "papers/jones-2010-widgets/paper.md").write_text(
             "---\nid: pap-jones-2010-widgets\ntitle: Widgets\nabout: res-jones-2010-widgets\nstatus: reviewed\n---\n\n"
@@ -1566,9 +1578,9 @@ class TestPaperReader(PaperFixture):
         self.assertIn('data-kind="result" data-item="t/alpha/second"', page)
         self.assertNotIn('data-node="res-smith-2020-gadgets-setting"', page)   # nothing to say there
         lib = (site / "library/smith-2020-gadgets.qmd").read_text()
-        self.assertIn("Read the paper: [full text and sections](/papers/smith-2020-gadgets/index.html)", lib)
+        self.assertIn("Paper](/papers/smith-2020-gadgets/index.html){.rn-chip title=\"Full text and sections\"}", lib)
         papers = (site / "papers.qmd").read_text()
-        self.assertIn("[2020 · Smith, Lee · paper note · full text]{.toc-desc}", papers)
+        self.assertIn("[Full text]{.pp-tag .pp-full}", papers)
 
     def test_layout(self):
         """Item 10: full width, note links per node (whole notes by title), short header links,
@@ -1665,7 +1677,7 @@ class TestReadingCourses(PaperFixture):
     def test_pages(self):
         site = generate(self.root)
         page = (site / "courses/read.qmd").read_text()
-        self.assertIn("Papers read in READ, in reading order", page)
+        self.assertIn('data-course="read"', page)
         self.assertIn('class="dep-graph"', page)                       # lineage of the course's papers
         self.assertIn("- **Reading 1.1** [Widgets (Jones, 2010)](/library/jones-2010-widgets.html) "
                       "[2010 · Jones · no write-up yet]{.toc-desc}", page)

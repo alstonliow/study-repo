@@ -2,6 +2,22 @@
 title: Library
 ---
 
-[Books, course notes and other resources the notes are built on. Each page shows a resource's chapters and sections, the topics each one teaches, and the notes and exercises that cite it.]{.summary-intro}
+```{=html}
+<div class="lib-tools"><label class="lib-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" placeholder="Search" aria-label="Search the library" autocomplete="off" spellcheck="false"><button type="button" class="lib-clear" aria-label="Clear the search"><i class="bi bi-x-lg"></i></button></label><div class="lib-chips" role="group" aria-label="Type"><button type="button" class="lib-chip" data-g="kind" data-v="course-notes"><i class="bi bi-journal-text" aria-hidden="true"></i>Course notes<b>1</b></button></div><div class="lib-chips" role="group" aria-label="Field"></div></div>
+```
 
-- [Demo course notes](/library/demo.html) [course notes · 4 parts · 6 citations]{.toc-desc}
+## Course notes {.lib-group data-kind="course-notes"}
+
+::: {.lib-grid}
+::: {.lib-row data-kind="course-notes" data-field="" data-q="demo course notes demo100  " style="--w:1.00"}
+
+[`<i class="bi bi-journal-text" aria-hidden="true"></i>`{=html}]{.lib-ico} [Demo course notes](/library/demo.html){.lib-title}
+
+[]{.lib-field} [`<i class="bi bi-list-nested" aria-hidden="true"></i>`{=html} 4]{.lib-n title="4 parts"} [`<i class="bi bi-quote" aria-hidden="true"></i>`{=html} 6]{.lib-n title="6 citations"}
+
+[]{.lib-bar}
+
+:::
+
+:::
+

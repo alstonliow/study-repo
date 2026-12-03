@@ -2,14 +2,16 @@
 title: DEMO100 – Demo course
 ---
 
-Knowledge points used by DEMO100, in course order. The course filter at the bottom of the sidebar shows only this course's content.
+::: {.res-head .course-head}
+`<button type="button" class="cf-read" data-course="demo"><i class="bi bi-mortarboard" aria-hidden="true"></i> Read in course order</button>`{=html} [`<i class="bi bi-collection" aria-hidden="true"></i>`{=html} 2]{.res-chip .res-count title="2 chapters"} [`<i class="bi bi-journal-text" aria-hidden="true"></i>`{=html} 3]{.res-chip .res-count title="3 notes"} [`<i class="bi bi-pencil-square" aria-hidden="true"></i>`{=html} 4]{.res-chip .res-count title="4 exercises"} [`<i class="bi bi-journal-text" aria-hidden="true"></i>`{=html} Demo course notes](/library/demo.html){.res-chip}
+:::
 
 
 ## Chapter 1 · Basics
 
 [Chapter summary →](/courses/demo/chapter-1.html){.chapter-summary-link}
 
-- [1.1 First note](/notes/t/alpha/first.html) (4 exercises) [§1.1]{.note-keys}
+- [1.1 First note](/notes/t/alpha/first.html) [`<i class="bi bi-pencil-square" aria-hidden="true"></i>`{=html} 4]{.note-ex title="4 exercises"} [§1.1]{.note-keys}
 - [1.2 Second note](/notes/t/alpha/second.html) [§1.2]{.note-keys}
 
 ## Chapter 2 · More

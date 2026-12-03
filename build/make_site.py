@@ -76,7 +76,7 @@ def sidebar_tree(items: list) -> list:
 # files (site/bundle/), not inlined into every page: pages are smaller, and a
 # change to a script does not mean rendering the pages again.
 BUNDLE = ["site-data", "sidebar", "toc", "search", "filter", "progress", "summary", "export-builder", "pseudocode",
-          "widgets", "runnable", "copy-tex", "map", "practice", "paper-reader"]
+          "widgets", "runnable", "copy-tex", "map", "practice", "paper-reader", "library"]
 BLOCK = re.compile(r"<!--.*?-->|<(script|style)\b([^>]*)>(.*?)</\1>", re.S)
 OFFSET = "document.querySelector('meta[name=\"quarto:offset\"]').content"
 
@@ -239,10 +239,7 @@ def main() -> int:
     course_order: dict[str, list] = {}  # course id -> [{"title": chapter heading, "num", "pages": [note html paths]}]
     for c in REPO.courses:
         label = c.code + (f" – {c.name}" if c.name else "")
-        lines = ["---", yaml.safe_dump({"title": label}, allow_unicode=True).strip(), "---", "",
-                 (f"Papers read in {c.code}, in reading order, with the knowledge points each one introduces "
-                  "or covers. " if c.reading else f"Knowledge points used by {c.code}, in course order. ")
-                 + "The course filter at the bottom of the sidebar shows only this course's content.", ""]
+        lines = ["---", yaml.safe_dump({"title": label}, allow_unicode=True).strip(), "---", ""]
         if c.coursework_url:                        # SPEC §13 item 7
             lines += [f"Coursework code: [{c.coursework_url}]({c.coursework_url}){{.coursework-repo}}", ""]
         points_of: dict[str, list[str]] = {}
@@ -253,6 +250,7 @@ def main() -> int:
                     points_of[nid].append(p.id)
         course_order[c.id] = []
         co = outline.course(REPO, c)
+        lines = lines[:4] + web.course_head(c, co) + lines[4:]      # the button, chips and resources (SPEC §13 item 5)
         banks = {int(k): v for k, v in REPO.bank_chapters(c).items()}   # private build only (SPEC §17.15.10)
         if c.reading:                               # SPEC §17.16.10 item 5.1
             done = {str(ch.num) for ch in co.chapters}
@@ -272,7 +270,8 @@ def main() -> int:
                 lines += [f"[题库 ({nbank}) →]({web.bank_url(c.id, chap.num)}){{.chapter-summary-link}}", ""]
             for n in chap.notes:
                 nprob = sum(1 for pr in n.problems if c.id in REPO.block_courses(n, pr.id))
-                extra = f" ({nprob} exercise{'s' if nprob != 1 else ''})" if nprob else ""
+                extra = (f' [{web.ico("pencil-square")} {nprob}]{{.note-ex title="{nprob} exercise{"s" if nprob != 1 else ""}"}}'
+                         if nprob else "")
                 pts = ", ".join("§" + x for x in points_of.get(n.id, []))
                 lines.append(f"- [{n.display_title}](/notes/{n.id}.html){extra} [{pts}]{{.note-keys}}")
         prows = web.project_rows(p for p in REPO.projects.values() if p.course == c.id)

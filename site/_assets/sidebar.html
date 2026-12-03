@@ -6,9 +6,11 @@
      and adds the rows at the top of the sidebar: a box that narrows the tree to
      the titles that match (f focuses it; arrows walk the matches), the recent
      pages (window.StudyRecent), the button that hides the sidebar, and a
-     switch between the fields (the top-level nodes of the tree). Remembered in
-     localStorage: hidden sidebar, field, sections opened or closed by hand,
-     recent pages. A branch's Summary page is not listed: its row gets an icon
+     switch between the fields (the top-level nodes of the tree); on wide screens a
+     drag handle on the right edge sets the width (220-420 px, double-click resets).
+     The course picker and its chips are added to the same row by filter.html.
+     Remembered in localStorage: hidden sidebar, width, field, sections opened or
+     closed by hand, recent pages. A branch's Summary page is not listed: its row gets an icon
      linking to the prerequisite graph. Numbers in titles sit in their own
      column (span.sb-num); a MutationObserver re-splits them when filter.html
      renumbers a title for a course.
@@ -62,9 +64,22 @@
   .sb-recent a { display: block; padding: 0.3rem 0.5rem; border-radius: 5px; font-size: 0.85rem; color: var(--bs-body-color);
                  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sb-recent a:hover, .sb-recent a:focus-visible { background: color-mix(in srgb, var(--accent, #3b6ea5) 12%, transparent); color: var(--accent, #3b6ea5); outline: none; }
+  /* a course filter active (filter.html): the field switch does not apply */
+  #quarto-sidebar.cf-on .sb-seg { display: none; }
+  /* drag handle on the right edge; the width is remembered, double-click resets */
+  .sb-resize { display: none; position: fixed; z-index: 1031; width: 9px; margin-left: -4px; cursor: col-resize; touch-action: none; }
+  .sb-resize::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px; background: var(--accent, #3b6ea5);
+                      opacity: 0; transition: opacity 0.12s; }
+  .sb-resize:hover::after, .sb-resize:focus-visible::after, html.sb-dragging .sb-resize::after { opacity: 0.55; }
+  .sb-resize:focus-visible { outline: none; }
+  html.sb-dragging, html.sb-dragging * { cursor: col-resize !important; user-select: none !important; }
   .sb-show { display: none; position: fixed; left: 0.75rem; top: 4.25rem; z-index: 1030;
              background: var(--bs-body-bg, #fff); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); opacity: 0.9; }
   @media (min-width: 992px) {
+    .sb-resize { display: block; }
+    html.sb-hidden .sb-resize { display: none; }
+    html.sb-sized:not(.sb-hidden) #quarto-sidebar { width: var(--sb-w) !important; transition: none; }
+    html.sb-sized:not(.sb-hidden) #quarto-content > :not(#quarto-sidebar):not(#quarto-sidebar-glass):not(#quarto-margin-sidebar):not(script) { margin-left: var(--sb-shift, 0px); }
     html.sb-hidden #quarto-sidebar { display: none !important; }
     html.sb-hidden .sb-show { display: block; }
     /* the article moves into the freed sidebar column, as with no sidebar at all */
@@ -306,6 +321,7 @@
       '<i class="bi bi-layout-sidebar"></i></button>';
     row.querySelector(".sb-hide").addEventListener("click", () => set(true));
     box.prepend(row);
+    resizer(box);
     recents(row);
     row.style.top = -parseFloat(getComputedStyle(box).paddingTop || 0) + "px";   // flush with the top while the tree scrolls
     const input = filterBox(box, row.firstChild);
@@ -335,6 +351,74 @@
     show.innerHTML = '<i class="bi bi-layout-sidebar-inset"></i>';
     show.addEventListener("click", () => set(false));
     document.body.appendChild(show);
+  }
+
+  // the drag handle: 220-420 px, kept in localStorage; the article moves over when the
+  // sidebar grows past the column Quarto reserves for it (--sb-shift, in the CSS above)
+  function resizer(box) {
+    const KEY = "sidebar-width", MIN = 220, MAX = 420;
+    const root = document.documentElement, wide = window.matchMedia("(min-width: 992px)");
+    const handle = document.createElement("div");
+    handle.className = "sb-resize";
+    handle.setAttribute("role", "separator");
+    handle.setAttribute("aria-orientation", "vertical");
+    handle.tabIndex = 0;
+    handle.title = handle.ariaLabel = "Resize the sidebar";
+    document.body.appendChild(handle);
+    let w = +store.get(KEY, 0) || 0;
+    const clamp = v => Math.round(Math.min(MAX, Math.max(MIN, Math.min(v, window.innerWidth * 0.45))));
+    const place = () => {
+      const r = box.getBoundingClientRect();
+      handle.style.left = r.right + "px";
+      const bar = document.getElementById("quarto-header");   // the handle starts under the top bar
+      const top = Math.max(r.top, bar ? bar.getBoundingClientRect().bottom : 0, 0);
+      handle.style.top = top + "px";
+      handle.style.height = Math.max(0, Math.min(r.bottom, window.innerHeight) - top) + "px";
+    };
+    const apply = () => {
+      const on = w > 0 && wide.matches;
+      root.classList.toggle("sb-sized", on);
+      if (on) {
+        root.style.setProperty("--sb-w", w + "px");
+        root.style.setProperty("--sb-shift", "0px");   // measure where the article starts without a shift
+        const main = document.querySelector("#quarto-content > main");
+        const left = main ? main.getBoundingClientRect().left : 0;
+        root.style.setProperty("--sb-shift", Math.max(0, w + 24 - left) + "px");
+      } else root.style.removeProperty("--sb-shift");
+      place();
+    };
+    handle.addEventListener("pointerdown", ev => {
+      ev.preventDefault();
+      handle.setPointerCapture(ev.pointerId);
+      root.classList.add("sb-dragging");
+    });
+    handle.addEventListener("pointermove", ev => {
+      if (!handle.hasPointerCapture(ev.pointerId)) return;
+      w = clamp(ev.clientX - box.getBoundingClientRect().left);
+      apply();
+    });
+    const end = ev => {
+      if (!root.classList.contains("sb-dragging")) return;
+      root.classList.remove("sb-dragging");
+      store.set(KEY, w);
+    };
+    handle.addEventListener("pointerup", end);
+    handle.addEventListener("pointercancel", end);
+    handle.addEventListener("dblclick", () => { w = 0; try { localStorage.removeItem(KEY); } catch (e) {} apply(); });
+    handle.addEventListener("keydown", ev => {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      w = clamp((w || box.getBoundingClientRect().width) + (ev.key === "ArrowRight" ? 16 : -16));
+      store.set(KEY, w);
+      apply();
+    });
+    window.addEventListener("resize", apply);
+    box.addEventListener("scroll", place, { passive: true });
+    window.addEventListener("scroll", place, { passive: true });
+    new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["class"] });
+    wide.addEventListener("change", apply);
+    apply();
+    window.addEventListener("load", apply);
   }
 
   // the recent-pages button: a small list of the last five pages under the row
@@ -373,7 +457,7 @@
     const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     function run() {
       const q = norm(input.value.trim());
-      const menu = box.querySelector(".sidebar-menu-container > ul");
+      const menu = box.querySelector(".sidebar-menu-container > ul:not(.course-hidden)");   // topic order, or the course tree
       box.querySelectorAll("li.sb-hit, li.sb-match, li.sb-first").forEach(li => li.classList.remove("sb-hit", "sb-match", "sb-first"));
       first = null;
       wrap.classList.toggle("on", !!input.value);
