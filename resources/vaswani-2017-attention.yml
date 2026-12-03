@@ -1,0 +1,52 @@
+# Vaswani et al., "Attention Is All You Need" (NIPS 2017, arXiv 1706.03762), as a resource (meta/SPEC.md §17.12). Used for the Transformer architecture, scaled dot-product and multi-head attention, and sinusoidal positional encoding.
+# DRAFT for owner review. Kept locally in raw/papers. Locators are section numbers of the arXiv version named under editions (v7, 2023).
+# Paper relationships (SPEC §17.16.5): builds on the attention encoder-decoder of Bahdanau et al.; introduces the multi-head Transformer and its sinusoidal positional encoding.
+id: res-vaswani-2017-attention
+kind: paper
+title: Attention Is All You Need (Vaswani et al., 2017)
+status: draft
+authors: [Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Łukasz Kaiser, Illia Polosukhin]
+year: 2017
+url: https://arxiv.org/abs/1706.03762
+builds-on: [res-bahdanau-2015-attention]
+introduces: [def-multi-head-attention, def-transformer-block, def-encoder-decoder-transformer, def-sinusoidal-positional-encoding]
+editions:
+- id: arxiv-v7
+  current: true
+nodes:
+- id: res-vaswani-2017-attention-encoder-and-decoder-stacks
+  kind: section
+  title: Encoder and decoder stacks
+  at:
+    arxiv-v7: '3.1'
+  covers: [def-transformer-block, def-encoder-decoder-transformer]
+- id: res-vaswani-2017-attention-scaled-dot-product-attention
+  kind: section
+  title: Scaled dot-product attention
+  at:
+    arxiv-v7: 3.2.1
+  covers: [def-self-attention, prp-attention-score-variance]
+- id: res-vaswani-2017-attention-multi-head-attention
+  kind: section
+  title: Multi-head attention
+  at:
+    arxiv-v7: 3.2.2
+  covers: [def-multi-head-attention]
+- id: res-vaswani-2017-attention-uses-of-attention
+  kind: section
+  title: The three uses of attention in the model
+  at:
+    arxiv-v7: 3.2.3
+  covers: [def-cross-attention]
+- id: res-vaswani-2017-attention-positional-encoding
+  kind: section
+  title: Positional encoding
+  at:
+    arxiv-v7: '3.5'
+  covers: [def-sinusoidal-positional-encoding]
+- id: res-vaswani-2017-attention-why-self-attention
+  kind: section
+  title: Self-attention against recurrence and convolution
+  at:
+    arxiv-v7: '4'
+  covers: [prp-rnn-serial-operations]

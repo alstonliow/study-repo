@@ -7,6 +7,7 @@ status: draft
 authors: [Ilya Sutskever, Oriol Vinyals, Quoc V. Le]
 year: 2014
 url: https://arxiv.org/abs/1409.3215
+introduces: [def-seq2seq, rmk-reverse-source]
 editions:
 - id: arxiv-v3
   current: true

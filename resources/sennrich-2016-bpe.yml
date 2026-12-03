@@ -7,6 +7,8 @@ status: draft
 authors: [Rico Sennrich, Barry Haddow, Alexandra Birch]
 year: 2016
 url: https://arxiv.org/abs/1508.07909
+builds-on: [res-bahdanau-2015-attention]
+introduces: [def-bpe-training, def-bpe-encoding]
 editions:
 - id: arxiv-v5
   current: true

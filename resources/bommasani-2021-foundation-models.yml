@@ -7,6 +7,8 @@ status: draft
 authors: [Rishi Bommasani, Percy Liang, et al.]
 year: 2021
 url: https://arxiv.org/abs/2108.07258
+builds-on: [res-vaswani-2017-attention]
+introduces: [def-foundation-model]
 editions:
 - id: arxiv-v3
   current: true

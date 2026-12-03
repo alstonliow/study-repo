@@ -7,6 +7,8 @@ status: draft
 authors: [Dzmitry Bahdanau, Kyunghyun Cho, Yoshua Bengio]
 year: 2015
 url: https://arxiv.org/abs/1409.0473
+builds-on: [res-sutskever-2014-seq2seq]
+introduces: [def-rnn-attention]
 editions:
 - id: arxiv-v7
   current: true
