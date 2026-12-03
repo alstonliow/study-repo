@@ -1,5 +1,6 @@
 # Reading course (meta/SPEC.md §17.16.10), drafted by Claude for owner review on 2026-12-03.
-# From sequence-to-sequence models to foundation models, built from the five papers registered so far.
+# From sequence-to-sequence models to foundation models. Chapters 1, 2 and 4 from the first five registered papers;
+# chapter 3 (pretraining: BERT, GPT-3) added 2026-12-03, placed before foundation models because Bommasani builds on both.
 # Scope comes from each paper's introduces and covers (resource files); later papers are added one by one,
 # each registered as a resource first (§17.12).
 id: read-llm-foundations
@@ -26,7 +27,14 @@ chapters:
   - id: '2.1'
     paper: res-vaswani-2017-attention
 - num: 3
-  title: Foundation models
+  title: Pretraining
   points:
   - id: '3.1'
+    paper: res-devlin-2019-bert
+  - id: '3.2'
+    paper: res-brown-2020-few-shot
+- num: 4
+  title: Foundation models
+  points:
+  - id: '4.1'
     paper: res-bommasani-2021-foundation-models

@@ -1,0 +1,40 @@
+# Devlin, Chang, Lee and Toutanova, "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding" (NAACL 2019, arXiv 1810.04805), as a resource (meta/SPEC.md §17.12). Used for masked language modelling, next sentence prediction, fine-tuning with a [CLS] head and contextual embeddings.
+# DRAFT for owner review (added 2026-12-03 for the read-llm-foundations reading course). Kept locally in raw/papers. Locators are section numbers of the arXiv version named under editions (v2, 2019).
+# Paper relationships (SPEC §17.16.5): builds on the Transformer encoder of Vaswani et al. (ELMo and GPT-1, its other direct predecessors, are not registered); introduces masked-language-model pretraining and next sentence prediction. The [CLS] classifier head is left out of introduces (fine-tuning a pretrained model for classification predates BERT, in GPT-1).
+id: res-devlin-2019-bert
+kind: paper
+title: 'BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding (Devlin et al., 2019)'
+status: draft
+authors: [Jacob Devlin, Ming-Wei Chang, Kenton Lee, Kristina Toutanova]
+year: 2019
+url: https://arxiv.org/abs/1810.04805
+builds-on: [res-vaswani-2017-attention]
+introduces: [def-masked-language-modeling, rmk-masked-language-models-1]
+editions:
+- id: arxiv-v2
+  current: true
+nodes:
+- id: res-devlin-2019-bert-model-architecture
+  kind: section
+  title: Model architecture
+  at:
+    arxiv-v2: '3'
+  covers: [def-bidirectional-attention, exm-masked-language-models-1]
+- id: res-devlin-2019-bert-pretraining-tasks
+  kind: section
+  title: Pretraining tasks
+  at:
+    arxiv-v2: '3.1'
+  covers: [def-masked-language-modeling, rmk-masked-language-models-1]
+- id: res-devlin-2019-bert-fine-tuning
+  kind: section
+  title: Fine-tuning
+  at:
+    arxiv-v2: '3.2'
+  covers: [def-cls-classifier-head]
+- id: res-devlin-2019-bert-feature-based
+  kind: section
+  title: Features without fine-tuning
+  at:
+    arxiv-v2: '5.3'
+  covers: [def-contextual-embedding]

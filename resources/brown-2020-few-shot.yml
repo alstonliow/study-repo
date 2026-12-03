@@ -1,0 +1,38 @@
+# Brown et al., "Language Models are Few-Shot Learners" (NeurIPS 2020, arXiv 2005.14165), the GPT-3 paper, as a resource (meta/SPEC.md §17.12). Used for in-context learning and zero-, one- and few-shot prompting.
+# DRAFT for owner review (added 2026-12-03 for the read-llm-foundations reading course). Kept locally in raw/papers. Locators are section numbers of the arXiv version named under editions (v4, 2020).
+# Paper relationships (SPEC §17.16.5): builds on the Transformer of Vaswani et al. (GPT-2, its direct predecessor, is not registered); introduces the term and framing of in-context learning (§1). Zero-shot and few-shot prompting as such are older, so def-prompt is covered, not introduced.
+id: res-brown-2020-few-shot
+kind: paper
+title: Language Models are Few-Shot Learners (Brown et al., 2020)
+status: draft
+authors: [Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhariwal, Arvind Neelakantan,
+  Pranav Shyam, Girish Sastry, Amanda Askell, Sandhini Agarwal, Ariel Herbert-Voss, Gretchen Krueger, Tom Henighan,
+  Rewon Child, Aditya Ramesh, Daniel M. Ziegler, Jeffrey Wu, Clemens Winter, Christopher Hesse, Mark Chen, Eric Sigler,
+  Mateusz Litwin, Scott Gray, Benjamin Chess, Jack Clark, Christopher Berner, Sam McCandlish, Alec Radford, Ilya Sutskever,
+  Dario Amodei]
+year: 2020
+url: https://arxiv.org/abs/2005.14165
+builds-on: [res-vaswani-2017-attention]
+introduces: [def-in-context-learning]
+editions:
+- id: arxiv-v4
+  current: true
+nodes:
+- id: res-brown-2020-few-shot-introduction
+  kind: section
+  title: In-context learning
+  at:
+    arxiv-v4: '1'
+  covers: [def-in-context-learning]
+- id: res-brown-2020-few-shot-approach
+  kind: section
+  title: Zero-, one- and few-shot settings
+  at:
+    arxiv-v4: '2'
+  covers: [def-prompt]
+- id: res-brown-2020-few-shot-training-dataset
+  kind: section
+  title: Training data
+  at:
+    arxiv-v4: '2.2'
+  covers: [def-data-pipeline]
