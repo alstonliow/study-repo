@@ -33,3 +33,13 @@ nodes:
   title: Problem set 3
   at:
     2013-fall: '3'
+- id: res-cs364a-psets-ps4
+  kind: homework
+  title: Problem set 4
+  at:
+    2013-fall: '4'
+- id: res-cs364a-psets-ps5
+  kind: homework
+  title: Problem set 5
+  at:
+    2013-fall: '5'

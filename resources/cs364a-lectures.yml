@@ -68,3 +68,53 @@ nodes:
   title: Kidney exchange and stable matching
   at:
     2013-fall: '10'
+- id: res-cs364a-lectures-selfish-routing
+  kind: lecture
+  title: Selfish routing and the price of anarchy
+  at:
+    2013-fall: '11'
+- id: res-cs364a-lectures-over-provisioning-and-atomic-routing
+  kind: lecture
+  title: Over-provisioning and atomic selfish routing
+  at:
+    2013-fall: '12'
+- id: res-cs364a-lectures-potential-games-and-equilibria
+  kind: lecture
+  title: Potential games and the equilibrium hierarchy
+  at:
+    2013-fall: '13'
+- id: res-cs364a-lectures-smooth-games
+  kind: lecture
+  title: Smooth games and robust price of anarchy
+  at:
+    2013-fall: '14'
+- id: res-cs364a-lectures-network-cost-sharing
+  kind: lecture
+  title: Network cost-sharing and strong Nash equilibria
+  at:
+    2013-fall: '15'
+- id: res-cs364a-lectures-best-response-dynamics
+  kind: lecture
+  title: Best-response dynamics
+  at:
+    2013-fall: '16'
+- id: res-cs364a-lectures-no-regret-dynamics
+  kind: lecture
+  title: No-regret dynamics
+  at:
+    2013-fall: '17'
+- id: res-cs364a-lectures-swap-regret-and-minimax
+  kind: lecture
+  title: Swap regret and the minimax theorem
+  at:
+    2013-fall: '18'
+- id: res-cs364a-lectures-pls-completeness
+  kind: lecture
+  title: PLS-completeness of pure Nash equilibria
+  at:
+    2013-fall: '19'
+- id: res-cs364a-lectures-ppad-completeness
+  kind: lecture
+  title: PPAD and mixed Nash equilibria
+  at:
+    2013-fall: '20'

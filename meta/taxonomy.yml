@@ -1583,6 +1583,45 @@ parts:
         notes:
           - kidney-exchange
           - stable-matching-incentives
+      - id: cs/agt/price-of-anarchy
+        title: Selfish Routing and the Price of Anarchy
+        desc: Selfish routing, Pigou-like worst cases, over-provisioning, atomic routing games
+        notes:   # topic order on the website
+          - selfish-routing
+          - pigou-bound
+          - over-provisioning
+          - atomic-selfish-routing
+      - id: cs/agt/equilibrium-hierarchy
+        title: Potential Games and the Equilibrium Hierarchy
+        desc: Rosenthal's potential, congestion games, pure, mixed, correlated and coarse correlated equilibria
+        notes:   # topic order on the website
+          - potential-games
+          - equilibrium-hierarchy
+      - id: cs/agt/smooth-games
+        title: Smooth Games and Equilibrium Refinements
+        desc: Location games, smoothness and robust price of anarchy, network cost-sharing, price of stability, strong Nash equilibria
+        notes:   # topic order on the website
+          - location-games
+          - smooth-games
+          - network-cost-sharing
+          - strong-nash-equilibria
+      - id: cs/agt/dynamics
+        title: Learning and Dynamics in Games
+        desc: Best-response dynamics, multiplicative weights, no-regret and no-swap-regret dynamics, the minimax theorem
+        notes:   # topic order on the website
+          - best-response-dynamics
+          - multiplicative-weights
+          - no-regret-dynamics
+          - swap-regret
+          - minimax-via-no-regret
+      - id: cs/agt/pls-ppad
+        title: Complexity of Equilibria
+        desc: Local search and PLS, congestion games, TFNP, PPAD and Sperner's lemma
+        notes:   # topic order on the website
+          - local-search-and-pls
+          - congestion-games-pls
+          - tfnp
+          - ppad-and-sperner
   - title: Theory of Computation
     field: Computer Science
     branches:
