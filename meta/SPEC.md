@@ -1847,7 +1847,7 @@ non-paper resources (books, videos), until a real need appears (§17.1.6).
 
 #### 17.16.10 Reading courses
 
-Drafted on 2026-12-03 for owner review. This makes the reading paths of
+Approved by the owner on 2026-12-03. This makes the reading paths of
 §17.16.6 item 6 concrete. A reading course is a course (§13) whose points
 are papers: it is read like a course, keeps every link of the papers it
 lists, and gets the course pages and chapter summaries (§14). It is not a

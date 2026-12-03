@@ -33,6 +33,8 @@ class Formats:
     review_word: str = "Review"
     review: str = "{chapter}.{n}"
     cross_book: str = "{label} ({book})"
+    reading_word: str = "Reading"
+    reading: str = "{point}"
 
     @classmethod
     def load(cls, meta: Path) -> "Formats":
@@ -112,6 +114,11 @@ class Numbering:
         if b and hid in self.book and self.book[hid] != b:
             return self.formats.cross_book.format(label=text, book=b)
         return text
+
+    def reading(self, point_id: str) -> str:
+        """A paper's number in a reading course: its point's id ("Reading 1.2",
+        SPEC §17.16.10 item 3)."""
+        return f"{self.formats.reading_word} " + self.formats.reading.format(point=point_id)
 
     def as_data(self) -> dict[str, str]:
         """note id -> section number, for the page scripts."""

@@ -16,6 +16,8 @@ from types import SimpleNamespace
 from typing import Callable
 
 import graphs
+import papers as papers_mod
+import summaries
 import kinds
 import numbering
 import tikz
@@ -1002,6 +1004,144 @@ def papers_page() -> str:
     if loose:
         out += ["## Not linked to a topic yet", ""] + paper_rows(loose) + [""]
     return "\n".join(out)
+
+
+# ---------------------------------------------------------------- Reading courses (SPEC §17.16.10)
+def paper_summary(rid: str) -> str:
+    """A paper's one-line summary: the first paragraph of its paper note's Key idea
+    (item 6), references linked; '' without a paper note."""
+    pap = paper_of(rid)
+    text = papers_mod.key_idea(pap.body) if pap else ""
+    return link_refs(" ".join(text.split()), SimpleNamespace(id=pap.id, blocks={})) if text else ""
+
+
+def point_notes(c, p) -> list[str]:
+    """Notes a point reaches through its (derived) covers, in order."""
+    return list(dict.fromkeys(nid for ref in p.covers
+                              if (nid := ref if ref in REPO.notes else REPO.owner.get(ref, "")) in REPO.notes))
+
+
+def paper_line(c, p) -> str:
+    """'**Reading 1.2** [title](href) [2017 · Vaswani et al. · draft]{.toc-desc}'."""
+    res = REPO.resources[p.paper]
+    pap = paper_of(res.id)
+    desc = " · ".join(x for x in [paper_info(res), "no write-up yet" if pap is None else
+                                  "draft" if pap.status == "draft" else ""] if x)
+    return (f"**{NUMBERING.reading(p.id)}** [{p.title}]({paper_href(res)})"
+            + (f" [{desc}]{{.toc-desc}}" if desc else ""))
+
+
+def reading_course_body(c, co, summary_of) -> list[str]:
+    """The course page of a reading course (item 5.1): the lineage graph, then each
+    chapter's points; a paper point shows its line and summary, then the notes it
+    places. summary_of(num) is the chapter summary path or ''."""
+    page_path = f"courses/{c.id}.html"
+    out = []
+    graph = lineage_graph([p.paper for p in c.points if p.paper in REPO.resources], page_path)
+    if graph:
+        out += ["## Lineage", "", graph, ""]
+    placed: dict[str, list[str]] = {}
+    for nid, p in c.order:
+        placed.setdefault(p.id, []).append(nid)
+    for ch in c.chapters:
+        out += [f"## Chapter {ch['num']}" + (f" · {ch['title']}" if ch["title"] else ""), ""]
+        if summary_of(ch["num"]):
+            out += [f"[Chapter summary →](/{summary_of(ch['num'])}.html){{.chapter-summary-link}}", ""]
+        for p in ch["points"]:
+            if p.paper in REPO.resources and REPO.resources[p.paper].kind == "paper":
+                out.append("- " + paper_line(c, p))
+                summ = paper_summary(p.paper)
+                if summ:
+                    out += ["", f"    {summ}", ""]
+            else:
+                out.append(f"- **{p.id}** {p.title}")
+            for nid in placed.get(p.id, []):
+                n = REPO.notes[nid]
+                out.append(f"    - [{n.display_title}](/notes/{n.id}.html)")
+        out.append("")
+    return out
+
+
+def reading_summary(c, chap, page_path: str, in_scope) -> str:
+    """The chapter summary of a reading course (item 5.2), grouped by point: card,
+    Before you read, Introduces and Covers, Builds on / built on by, exercises."""
+    cx = ctx()
+    title = f"{c.code} Chapter {chap.num} · {chap.title}: Summary"
+    lines = ["---", yaml.safe_dump({"title": title}, allow_unicode=True).strip(), "---", "",
+             f"[The papers of this chapter with what to know before reading them, what they introduce and "
+             f"cover, and where they sit in the lineage. Use the filters; print for a review sheet.]{{.summary-intro}}", "",
+             "```{=html}", '<div class="summary-filters" hidden></div>', "```", ""]
+    graph = cx.dep_graph([n.id for n in chap.notes], page_path)
+    if graph:
+        lines += ["## Prerequisites", "", graph, ""]
+    seen: set[str] = set()                  # notes reached by this and earlier points
+    first: dict[str, str] = {}              # note -> the point that places it
+    for nid, p in c.order:
+        first.setdefault(nid, p.id)
+    numof = {p.paper: NUMBERING.reading(p.id) for p in c.points if p.paper}
+    for ch in c.chapters:
+        for p in ch["points"]:
+            reached = point_notes(c, p)
+            if str(ch["num"]) != str(chap.num):
+                seen.update(reached)
+                continue
+            before = [r for nid in reached for r in REPO.requires(nid) if r not in seen and r not in reached]
+            seen.update(reached)
+            res = REPO.resources.get(p.paper) if p.paper else None
+            if res is not None and res.kind == "paper":
+                pap = paper_of(res.id)
+                lines += [f"## {NUMBERING.reading(p.id)} · {p.title}", ""]
+                info = [paper_info(res), "no write-up yet" if pap is None else "draft" if pap.status == "draft" else ""]
+                lines += ["[" + " · ".join(x for x in info if x) + "]{.note-meta}", ""]
+                links = ([f"Paper: <{res.meta['url']}>"] if res.meta.get("url") else []) + \
+                    [f"Library: [{res.title}]({library_url(res.id)})"] + \
+                    ([f"Paper note: [{pap.title}]({paper_url(pap.id)})"] if pap else [])
+                lines += ["[" + " · ".join(links) + "]{.node-links}", ""]
+                summ = paper_summary(res.id)
+                if summ:
+                    lines += [summ, ""]
+            else:
+                lines += [f"## {p.id} · {p.title}", ""]
+            if before:
+                lines += ["**Before you read**", ""] + \
+                    [f"- [{REPO.notes[r].display_title}](/notes/{r}.html)" for r in dict.fromkeys(before)] + [""]
+            refs = set(p.covers)
+            intro = set(str(x) for x in (res.meta.get("introduces") or [])) if res is not None else set()
+            groups: dict[bool, list[str]] = {True: [], False: []}
+            for nid in reached:
+                n = REPO.notes[nid]
+                whole = nid in refs
+                keep = lambda bid, n=n, whole=whole: in_scope(n, bid) and (whole or bid in refs)
+                items = summaries.statements(n, keep)
+                for is_intro in (True, False):
+                    chosen = [d for d in items if ((d.id in intro or nid in intro) == is_intro)]
+                    if chosen:
+                        groups[is_intro] += [summaries.heading(n, cx), ""] + \
+                            [cx.transform(summaries.item(n, d, cx, None), summaries.NO_BLOCKS) for d in chosen]
+            for is_intro, label in ((True, "Introduces"), (False, "Covers" if res is not None else "Contents")):
+                if groups[is_intro]:
+                    lines += [f"**{label}**", ""] + groups[is_intro] + [""]
+            if res is not None:
+                near = []
+                for name, ls in (("Builds on", GRAPH.outgoing(res.id)), ("Built on by", GRAPH.incoming(res.id))):
+                    others = [l.other for l in ls if l.name == "builds-on" and l.other in REPO.resources]
+                    if others:
+                        near.append(f"{name}: " + ", ".join(
+                            f"[{REPO.resources[o].title}]({paper_href(REPO.resources[o])})"
+                            + (f" ({numof[o]})" if o in numof else "") for o in others))
+                if near:
+                    lines += ["[" + " · ".join(near) + "]{.node-links}", ""]
+            ex = []
+            for nid in reached:
+                if first.get(nid) != p.id:
+                    continue
+                n = REPO.notes[nid]
+                probs = cx.render_problems(n, keep=lambda pid, n=n: in_scope(n, pid), origin=True)
+                if probs.strip():
+                    ex += [summaries.heading(n, cx), "", cx.transform(probs, summaries.NO_BLOCKS), ""]
+            if ex:
+                lines += ["**Exercises**", ""] + ex
+    return "\n".join(lines) + "\n"
 
 
 @page("export.qmd", nav="PDF")

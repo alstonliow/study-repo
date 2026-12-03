@@ -357,7 +357,12 @@ class Point:
     id: str
     title: str
     chapter: int
-    covers: list[str]
+    covers: list[str]          # written covers; for a paper point, the derived scope is added (SPEC §17.16.10 item 2)
+    paper: str = ""            # reading courses: the paper resource read at this point (SPEC §17.16.10)
+
+
+READING = "reading"                       # `kind:` of a reading course (SPEC §17.16.10)
+READING_FIELD = "Reading courses"         # their group in the course filter and on the Courses page
 
 
 class Course:
@@ -368,6 +373,7 @@ class Course:
         self.visibility = visibility     # follows from where the file is (SPEC §17.14.1)
         d = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         self.id = d.get("id", path.stem)
+        self.kind = str(d.get("kind") or "course")    # course | reading (SPEC §17.16.10)
         self.code = d.get("code", self.id.upper())
         self.name = d.get("name") or ""
         self.institution = d.get("institution", "")
@@ -379,7 +385,8 @@ class Course:
         self.coursework_repo = d.get("coursework_repo")
         self.chapters = []     # [{"num", "title", "points": [Point]}]
         for ch in d.get("chapters") or []:
-            pts = [Point(str(p["id"]), p.get("title", ""), ch.get("num"), [str(c) for c in p.get("covers") or []])
+            pts = [Point(str(p["id"]), p.get("title", ""), ch.get("num"), [str(c) for c in p.get("covers") or []],
+                         str(p.get("paper") or ""))
                    for p in ch.get("points") or []]
             self.chapters.append({"num": ch.get("num"), "title": ch.get("title", ""), "points": pts})
         self.problems: list[tuple[str, str]] = []   # (level, message) found while resolving
@@ -391,6 +398,10 @@ class Course:
         self.field_set = d.get("field")   # optional override of the derived field (§13 item 6, §17.15.2)
         self.field = ""        # field of knowledge (§13 item 6), set by resolve_courses()
         self.group = ""        # group inside the field (§13 item 6), set by resolve_courses()
+
+    @property
+    def reading(self) -> bool:
+        return self.kind == READING
 
     @property
     def coursework_url(self) -> str:
@@ -530,14 +541,69 @@ class Repo:
         return out
 
     # ------------------------------------------------------------ scope (SPEC §13)
+    def paper_scope(self, rid: str) -> list[str]:
+        """What a paper resource `introduces` or `covers` (resource level and all
+        nodes): the scope it gives a reading-course point (SPEC §17.16.10 item 2)."""
+        r = self.resources.get(rid)
+        if r is None:
+            return []
+        out = [str(x) for x in (r.meta.get("introduces") or []) + (r.meta.get("covers") or [])]
+        for node in r.nodes.values():
+            out += [str(x) for x in node.extra.get("covers") or []]
+        return list(dict.fromkeys(out))
+
+    def resolve_papers(self, c: Course) -> None:
+        """Reading courses (SPEC §17.16.10): check `paper` points, default their
+        titles and add the paper's derived scope to their covers."""
+        if c.kind not in ("course", READING):
+            c.problems.append(("error", f"kind '{c.kind}' must be course or {READING}"))
+        placed: dict[str, str] = {}
+        for p in c.points:
+            if not p.paper:
+                if c.reading and not p.covers:
+                    c.problems.append(("error", f"point {p.id} has neither paper nor covers"))
+                continue
+            if not c.reading:
+                c.problems.append(("error", f"point {p.id}: paper is only allowed in a course of kind: {READING}"))
+                continue
+            r = self.resources.get(p.paper)
+            if r is None:
+                c.problems.append(("error", f"point {p.id}: unknown paper '{p.paper}'"))
+                continue
+            if r.kind != "paper":
+                c.problems.append(("error", f"point {p.id}: '{p.paper}' is not a resource of kind paper ('{r.kind}')"))
+                continue
+            if p.paper in placed:
+                c.problems.append(("error", f"point {p.id}: paper '{p.paper}' is already placed at point {placed[p.paper]}"))
+                continue
+            placed[p.paper] = p.id
+            if not p.title:
+                pap = next((x for x in self.papers.values() if x.about == p.paper), None)
+                p.title = pap.title if pap else r.title
+            derived = self.paper_scope(p.paper)
+            if not derived:
+                c.problems.append(("warning", f"point {p.id}: paper '{p.paper}' introduces and covers nothing, so it adds no scope"))
+            p.covers = list(dict.fromkeys(derived + p.covers))
+        # reading order (item 4): the earlier work comes first
+        for rid, pid in placed.items():
+            for older in self.resources[rid].meta.get("builds-on") or []:
+                if older in placed and c.points.index(self.point(c, placed[older])) > c.points.index(self.point(c, pid)):
+                    c.problems.append(("warning", f"point {pid}: '{rid}' builds on '{older}', which comes later "
+                                                  f"(point {placed[older]})"))
+
+    @staticmethod
+    def point(c: Course, pid: str) -> Point:
+        return next(p for p in c.points if p.id == pid)
+
     def resolve_courses(self) -> None:
         for c in self.courses:
+            self.resolve_papers(c)
             seen_points = set()
             for p in c.points:
                 if p.id in seen_points:
                     c.problems.append(("error", f"duplicate point id '{p.id}'"))
                 seen_points.add(p.id)
-                if not p.covers:
+                if not p.covers and not (c.reading and p.paper):
                     c.problems.append(("warning", f"point {p.id} covers nothing"))
                 for ref in p.covers:
                     if ref in self.notes:
@@ -556,6 +622,9 @@ class Repo:
                     c.problems.append(("error", f"exclude: unknown block '{b}'"))
                 elif self.owner[b] not in c.whole:
                     c.problems.append(("warning", f"exclude: '{b}' is not inside a covered note"))
+            if c.reading:                       # their own group (SPEC §17.16.10 item 5.3)
+                c.field, c.group = READING_FIELD, ""
+                continue
             c.field = c.field_set if isinstance(c.field_set, str) and c.field_set else self.course_field(c)
             c.group = self.course_group(c)
 
@@ -622,7 +691,8 @@ class Repo:
         `field:` (§17.15.2), in course order."""
         return list(dict.fromkeys([f for f, _ in self.fields if f] +
                                   [c.field_set for c in self.courses
-                                   if isinstance(c.field_set, str) and c.field_set]))
+                                   if not c.reading and isinstance(c.field_set, str) and c.field_set] +
+                                  [READING_FIELD for c in self.courses if c.reading]))
 
     def in_scope(self, c: Course, nid: str, bid: str | None = None) -> bool:
         """Is block `bid` of note `nid` (or the note itself, bid=None) in course c?"""

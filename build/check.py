@@ -528,7 +528,7 @@ def check_private() -> None:
     for c in REPO.courses:
         if c.visibility != "public":
             continue
-        for x in [x for p in c.points for x in p.covers] + c.exclude:
+        for x in [x for p in c.points for x in p.covers] + [p.paper for p in c.points if p.paper] + c.exclude:
             e = ents.get(REPO.owner.get(x, x)) or ents.get(x)
             if e is not None and e.visibility != "public":
                 errors.append(f"{rel(c.path)}: public course points to private '{x}' (SPEC §17.9.3)")

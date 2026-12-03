@@ -1360,8 +1360,8 @@ class TestProjects(Repo):
         self.assertIn("## Projects", (site / "courses/demo.qmd").read_text())
 
 
-class TestPapers(Repo):
-    """Paper notes (SPEC §17.16): loader, checks, introduces and builds-on, pages."""
+class PaperFixture(Repo):
+    """Two paper resources (Jones 2010 <- Smith 2020) and a paper note on Smith."""
 
     PAP = "papers/smith-2020-gadgets/paper.md"
     NEW = "resources/smith-2020-gadgets.yml"
@@ -1381,6 +1381,11 @@ class TestPapers(Repo):
         (self.root / self.PAP).parent.mkdir(parents=True)
         (self.root / self.PAP).write_text("---\nid: pap-smith-2020-gadgets\ntitle: Gadgets\n"
                                           "about: res-smith-2020-gadgets\nstatus: draft\n---\n\n" + self.BODY)
+
+
+
+class TestPapers(PaperFixture):
+    """Paper notes (SPEC §17.16): loader, checks, introduces and builds-on, pages."""
 
     def assertCheck(self, text: str) -> str:
         r = self.check()
@@ -1474,6 +1479,103 @@ class TestPapers(Repo):
         self.assertEqual(self.check().returncode, 0)
         later = (generate(self.root) / "papers/jones-2010-widgets/index.qmd").read_text()
         self.assertIn("Led to [Gadgets](/papers/smith-2020-gadgets/index.html).", later)
+
+
+class TestReadingCourses(PaperFixture):
+    """Reading courses (SPEC §17.16.10): paper points, derived scope, checks, pages."""
+
+    COURSE = "meta/courses/read.yml"
+    COURSE_YML = ("id: read\nkind: reading\ncode: READ\nname: Gadget papers\nstatus: draft\nexclude: []\nchapters:\n"
+            "  - num: 1\n    title: Origins\n    points:\n"
+            "      - id: \"1.1\"\n        paper: res-jones-2010-widgets\n"
+            "      - id: \"1.2\"\n        paper: res-smith-2020-gadgets\n"
+            "  - num: 2\n    title: Background\n    points:\n"
+            "      - id: \"2.1\"\n        title: Later topics\n        covers: [t/beta/third]\n")
+
+    def setUp(self):
+        super().setUp()
+        (self.root / self.COURSE).write_text(self.COURSE_YML)
+
+    def model(self, expr: str) -> str:
+        out = subprocess.run([PY, "-c", "import model; r = model.Repo(); c = next(c for c in r.courses if c.id == 'read'); "
+                              f"print({expr})"], cwd=BUILD, capture_output=True, text=True,
+                             env=dict(os.environ, STUDY_ROOT=str(self.root)))
+        self.assertEqual(out.stderr, "")
+        return out.stdout.strip()
+
+    def assertCheck(self, text: str, code: int = 1) -> str:
+        r = self.check()
+        self.assertEqual(r.returncode, code, r.stdout)
+        self.assertIn(text, r.stdout)
+        return r.stdout
+
+    def test_derived_scope_titles_and_field(self):
+        self.assertEqual(self.model("[(p.id, p.title, p.covers) for p in c.points]"),
+                         "[('1.1', 'Widgets (Jones, 2010)', ['t/alpha/first']), ('1.2', 'Gadgets', ['thm-gadget']), "
+                         "('2.1', 'Later topics', ['t/beta/third'])]")
+        self.assertEqual(self.model("sorted(c.whole), sorted(c.parts), c.field, r.field_order()[-1]"),
+                         "['t/alpha/first', 't/beta/third'] ['thm-gadget'] Reading courses Reading courses")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertNotIn("meta/courses/read.yml", r.stdout)
+
+    def test_errors(self):
+        self.edit("meta/courses/demo.yml", 'title: "First things"\n', 'title: "First things"\n        paper: res-jones-2010-widgets\n')
+        self.edit(self.COURSE, "paper: res-smith-2020-gadgets", "paper: res-jones-2010-widgets")
+        self.edit(self.COURSE, "        covers: [t/beta/third]\n", "")
+        self.edit(self.COURSE, "  - num: 2\n", "      - id: \"1.3\"\n        paper: res-nosuch\n"
+                                                  "      - id: \"1.4\"\n        paper: res-demo\n  - num: 2\n")
+        out = self.assertCheck("point 1.1: paper is only allowed in a course of kind: reading")
+        for text in ("point 1.2: paper 'res-jones-2010-widgets' is already placed at point 1.1",
+                     "point 2.1 has neither paper nor covers", "point 1.3: unknown paper 'res-nosuch'",
+                     "point 1.4: 'res-demo' is not a resource of kind paper ('course-notes')"):
+            self.assertIn(text, out)
+
+    def test_warnings(self):
+        self.edit(self.COURSE, "paper: res-jones-2010-widgets", "paper: TMP")
+        self.edit(self.COURSE, "paper: res-smith-2020-gadgets", "paper: res-jones-2010-widgets")
+        self.edit(self.COURSE, "paper: TMP", "paper: res-smith-2020-gadgets")
+        self.edit(self.OLD, "introduces: [t/alpha/first]\n", "")
+        out = self.assertCheck("point 1.1: 'res-smith-2020-gadgets' builds on 'res-jones-2010-widgets', "
+                               "which comes later (point 1.2)", code=0)
+        self.assertIn("point 1.2: paper 'res-jones-2010-widgets' introduces and covers nothing", out)
+
+    def test_pages(self):
+        site = generate(self.root)
+        page = (site / "courses/read.qmd").read_text()
+        self.assertIn("Papers read in READ, in reading order", page)
+        self.assertIn('class="dep-graph"', page)                       # lineage of the course's papers
+        self.assertIn("- **Reading 1.1** [Widgets (Jones, 2010)](/library/jones-2010-widgets.html) "
+                      "[2010 · Jones · no write-up yet]{.toc-desc}", page)
+        self.assertIn("- **Reading 1.2** [Gadgets](/papers/smith-2020-gadgets/index.html) "
+                      "[2020 · Smith, Lee · draft]{.toc-desc}\n\n    Use [Theorem", page)
+        self.assertIn("- **2.1** Later topics\n    - [", page)
+        ch1 = (site / "courses/read/chapter-1.qmd").read_text()
+        self.assertIn("## Reading 1.1 · Widgets (Jones, 2010)\n\n[2010 · Jones · no write-up yet]{.note-meta}", ch1)
+        self.assertIn("Paper note: [Gadgets](/papers/smith-2020-gadgets/index.html)", ch1)
+        self.assertIn("**Introduces**", ch1)
+        self.assertIn('data-kind="result" data-item="t/alpha/second"', ch1)
+        self.assertIn("Built on by: [Gadgets (Smith and Lee, 2020)](/papers/smith-2020-gadgets/index.html) (Reading 1.2)", ch1)
+        self.assertNotIn("**Before you read**", ch1)                  # first is read at 1.1
+        data = json.loads((site / "site-data.json").read_text())
+        self.assertEqual(data["fields"][-1], "Reading courses")
+        self.assertIn("### Reading courses", (site / "index.qmd").read_text())
+
+    def test_before_you_read(self):
+        self.edit(self.COURSE, "      - id: \"1.1\"\n        paper: res-jones-2010-widgets\n", "")
+        ch1 = (generate(self.root) / "courses/read/chapter-1.qmd").read_text()
+        self.assertIn("**Before you read**\n\n- [", ch1)
+        self.assertIn("](/notes/t/alpha/first.html)", ch1.split("**Before you read**")[1].split("**Introduces**")[0])
+
+    def test_public_course_never_names_a_private_paper(self):
+        for rel, text in PRIVATE_FILES.items():
+            p = self.root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+        self.edit(self.COURSE, "paper: res-smith-2020-gadgets", "paper: res-tbook")
+        r = run("check.py", self.root, private=True)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("public course points to private 'res-tbook'", r.stdout)
 
 
 class TestYear(Repo):

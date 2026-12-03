@@ -47,6 +47,19 @@ def headings(body: str) -> list[str]:
     return [m.group(1).strip() for m in H2.finditer(FENCE.sub("", body))]
 
 
+def key_idea(body: str) -> str:
+    """The first paragraph of the Key idea section: a paper's one-line summary
+    (SPEC §17.16.10 item 6). '' when there is none."""
+    text = FENCE.sub("", body)
+    m = re.search(r"^## +Key idea\s*(?:\{[^}]*\})?\s*$", text, re.M)
+    if not m:
+        return ""
+    rest = text[m.end():]
+    nxt = re.search(r"^## ", rest, re.M)
+    section = rest[:nxt.start()] if nxt else rest
+    return next((par.strip() for par in re.split(r"\n\s*\n", section) if par.strip()), "")
+
+
 def parse(path: Path) -> PaperNote:
     problems: list[str] = []
     m = FRONT.match(path.read_text(encoding="utf-8"))

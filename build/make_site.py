@@ -204,8 +204,9 @@ def main() -> int:
     for c in REPO.courses:
         label = c.code + (f" – {c.name}" if c.name else "")
         lines = ["---", yaml.safe_dump({"title": label}, allow_unicode=True).strip(), "---", "",
-                 f"Knowledge points used by {c.code}, in course order. "
-                 "The course filter at the bottom of the sidebar shows only this course's content.", ""]
+                 (f"Papers read in {c.code}, in reading order, with the knowledge points each one introduces "
+                  "or covers. " if c.reading else f"Knowledge points used by {c.code}, in course order. ")
+                 + "The course filter at the bottom of the sidebar shows only this course's content.", ""]
         if c.coursework_url:                        # SPEC §13 item 7
             lines += [f"Coursework code: [{c.coursework_url}]({c.coursework_url}){{.coursework-repo}}", ""]
         points_of: dict[str, list[str]] = {}
@@ -217,16 +218,22 @@ def main() -> int:
         course_order[c.id] = []
         co = outline.course(REPO, c)
         banks = {int(k): v for k, v in REPO.bank_chapters(c).items()}   # private build only (SPEC §17.15.10)
+        if c.reading:                               # SPEC §17.16.10 item 5.1
+            done = {str(ch.num) for ch in co.chapters}
+            lines += web.reading_course_body(
+                c, co, lambda num: f"courses/{c.id}/chapter-{num}" if str(num) in done else "")
         for chap in co.chapters:
             heading = f"Chapter {chap.num}" + (f" · {chap.title}" if chap.title else "")
             summary = f"courses/{c.id}/chapter-{chap.num}"
+            course_order[c.id].append({"title": heading, "num": int(chap.num),
+                                       "pages": [f"notes/{n.id}.html" for n in chap.notes],
+                                       "summary": summary + ".html"})
+            if c.reading:
+                continue
             lines += ["", f"## {heading}", "", f"[Chapter summary →](/{summary}.html){{.chapter-summary-link}}", ""]
             nbank = sum(len(b.problems) for b in banks.get(int(chap.num), []))
             if nbank:
                 lines += [f"[题库 ({nbank}) →]({web.bank_url(c.id, chap.num)}){{.chapter-summary-link}}", ""]
-            course_order[c.id].append({"title": heading, "num": int(chap.num),
-                                       "pages": [f"notes/{n.id}.html" for n in chap.notes],
-                                       "summary": summary + ".html"})
             for n in chap.notes:
                 nprob = sum(1 for pr in n.problems if c.id in REPO.block_courses(n, pr.id))
                 extra = f" ({nprob} exercise{'s' if nprob != 1 else ''})" if nprob else ""
@@ -245,6 +252,11 @@ def main() -> int:
             page_courses[f"courses/{c.id}/bank-{num}.html"] = [c.id]
         for chap in co.chapters:
             page = f"courses/{c.id}/chapter-{chap.num}.html"
+            if c.reading:                           # SPEC §17.16.10 item 5.2
+                (OUT_COURSES / c.id / f"chapter-{chap.num}.qmd").write_text(web.reading_summary(
+                    c, chap, page, filters.Filter(REPO, course=c, omit_extra=True).in_scope), encoding="utf-8")
+                summary_courses[page] = [c.id]
+                continue
             (OUT_COURSES / c.id / f"chapter-{chap.num}.qmd").write_text(summaries.page(
                 f"{c.code} Chapter {chap.num} · {chap.title}: Summary",
                 f"Everything {c.code} needs from this chapter: definitions, results and exercises in course "
@@ -255,7 +267,8 @@ def main() -> int:
         ncn = sum(len(ch.notes) for ch in co.chapters)
         course_rows.setdefault(c.field, []).append(
             (c.code, (f"courses/{c.id}.html", c.code, c.name or "Knowledge points in course order", "",
-                      f"{ncn} note{'s' if ncn != 1 else ''}")))
+                      (f"{sum(1 for p in c.points if p.paper)} papers, " if c.reading else "")
+                      + f"{ncn} note{'s' if ncn != 1 else ''}")))
         page_courses[f"courses/{c.id}.html"] = [c.id]
     if list(course_rows) == [""]:          # no fields in the taxonomy: one flat list
         home += contents_block("Courses", [r for _, r in course_rows[""]])

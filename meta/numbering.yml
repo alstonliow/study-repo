@@ -19,3 +19,7 @@ review: "{chapter}.{n}"
 
 # A reference into another book (part): Theorem 11.8.1 (Discrete Mathematics).
 cross_book: "{label} ({book})"
+
+# A paper in a reading course (SPEC §17.16.10 item 3): its point's id, Reading 1.2.
+reading_word: Reading
+reading: "{point}"
