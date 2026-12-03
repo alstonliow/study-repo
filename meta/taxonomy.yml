@@ -1533,6 +1533,56 @@ parts:
           - cooley-tukey-algorithms
           - distributed-algorithms
           - xor-basis
+  - title: Algorithmic Game Theory
+    field: Computer Science
+    branches:
+      - id: cs/agt/auction-basics
+        title: Games, Mechanisms and Single-Item Auctions
+        desc: Mechanism design, price of anarchy and equilibrium complexity (overview); sealed-bid auctions, DSIC, the Vickrey auction
+        notes:   # topic order on the website
+          - overview
+          - single-item-auctions
+      - id: cs/agt/myerson-lemma
+        title: Myerson's Lemma
+        desc: Single-parameter environments, monotone allocation rules, Myerson's lemma, sponsored search auctions
+        notes:
+          - single-parameter-environments
+          - myersons-lemma
+          - sponsored-search
+      - id: cs/agt/algorithmic-mechanism-design
+        title: Algorithmic Mechanism Design
+        desc: Knapsack auctions, monotone approximation algorithms, the revelation principle
+        notes:
+          - knapsack-auctions
+          - revelation-principle
+      - id: cs/agt/revenue-maximization
+        title: Revenue-Maximizing Auctions
+        desc: Virtual valuations, Myerson's optimal auction, the prophet inequality, simple near-optimal auctions, Bulow-Klemperer
+        notes:
+          - revenue-and-virtual-valuations
+          - optimal-auctions
+          - prophet-inequality
+          - simple-near-optimal-auctions
+          - bulow-klemperer
+      - id: cs/agt/vcg-and-combinatorial-auctions
+        title: VCG and Combinatorial Auctions
+        desc: The VCG mechanism, combinatorial auctions, spectrum auctions, reverse greedy auctions
+        notes:
+          - vcg-mechanism
+          - combinatorial-auctions
+          - spectrum-auctions
+      - id: cs/agt/beyond-quasi-linearity
+        title: Beyond Quasi-Linear Utilities
+        desc: Budget constraints and the clinching auction, house allocation and top trading cycles
+        notes:
+          - clinching-auction
+          - house-allocation
+      - id: cs/agt/matching-markets
+        title: Matching Markets
+        desc: Kidney exchange, incentives in stable matching
+        notes:
+          - kidney-exchange
+          - stable-matching-incentives
   - title: Theory of Computation
     field: Computer Science
     branches:
