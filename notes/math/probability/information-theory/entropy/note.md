@@ -91,7 +91,7 @@ $$
 H(p,q)=-\sum_{k}p(k)\log q(k),
 $$
 
-and the *entropy* of $p$ is $H(p)=H(p,p)$. It is large when $p$ puts mass on an outcome to which $q$ gives low probability.
+so $H(p,p)=H(p)$ is the entropy of @def-entropy, in whatever base the logarithm is taken. It is large when $p$ puts mass on an outcome to which $q$ gives low probability.
 
 :::
 
@@ -146,8 +146,6 @@ $$
 3. Equality throughout needs $q(k)=p(k)$ for every $k\in S$ (step 2's inequality) and then $q$ has total mass $1$ on $S$, so $q=0$ off $S$, that is, $q=p$. Conversely $q=p$ gives equality.
 
 :::
-
-Relative entropy is never negative: $D(p\,\|\,q)\ge0$, with equality if and only if $p=q$. This is Gibbs' inequality (@thm-gibbs-inequality), since $D(p\,\|\,q)=H(p,q)-H(p)$ with $H(p,q)$ the cross entropy; the base of the logarithm does not matter.
 
 ::: {#thm-entropy-properties .theorem name="Properties of entropy"}
 

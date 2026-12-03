@@ -1,7 +1,7 @@
 ---
 title: "Generalized Linear Models"
 sources: [cs229-2, cs229-3, mit18650-10]
-requires: [math/probability/distributions/exponential-family, math/optimization/descent-newton-interior-point/newtons-method-for-minimization, math/statistics/point-estimation/fisher-information, math/statistics/linear-models/multiple-linear-regression]
+requires: [math/probability/distributions/exponential-family, math/calculus/matrix/computing-derivatives/newtons-method-for-systems, math/statistics/point-estimation/fisher-information, math/statistics/linear-models/multiple-linear-regression]
 aliases: [ai/machine-learning/generalized-linear-models]   # old ids (moved)
 status: draft
 ---
