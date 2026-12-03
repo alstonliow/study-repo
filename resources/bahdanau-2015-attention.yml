@@ -12,16 +12,130 @@ introduces: [def-rnn-attention]
 editions:
 - id: arxiv-v7
   current: true
+  html: https://arxiv.org/html/1409.0473v7
+  pdf: https://arxiv.org/pdf/1409.0473v7
 nodes:
-- id: res-bahdanau-2015-attention-decoder-with-attention
+- id: res-bahdanau-2015-attention-introduction
   kind: section
-  title: Decoder with a soft alignment
+  title: The fixed-length bottleneck
   at:
-    arxiv-v7: '3.1'
-  covers: [ai/sequence-models/encoder-decoder]
-- id: res-bahdanau-2015-attention-bidirectional-encoder
+    arxiv-v7: '1'
+- id: res-bahdanau-2015-attention-background
   kind: section
-  title: Bidirectional RNN encoder
+  title: Encoder-decoder translation
   at:
-    arxiv-v7: '3.2'
-  covers: [ai/sequence-models/encoder-decoder]
+    arxiv-v7: '2'
+  nodes:
+  - id: res-bahdanau-2015-attention-rnn-encoder-decoder
+    kind: section
+    title: The RNN encoder-decoder
+    at:
+      arxiv-v7: '2.1'
+- id: res-bahdanau-2015-attention-align-and-translate
+  kind: section
+  title: Aligning while translating
+  at:
+    arxiv-v7: '3'
+  nodes:
+  - id: res-bahdanau-2015-attention-decoder-with-attention
+    kind: section
+    title: Decoder with a soft alignment
+    at:
+      arxiv-v7: '3.1'
+    covers: [ai/sequence-models/encoder-decoder]
+  - id: res-bahdanau-2015-attention-bidirectional-encoder
+    kind: section
+    title: Bidirectional RNN encoder
+    at:
+      arxiv-v7: '3.2'
+    covers: [ai/sequence-models/encoder-decoder]
+- id: res-bahdanau-2015-attention-experimental-setup
+  kind: section
+  title: Experimental setup
+  at:
+    arxiv-v7: '4'
+  nodes:
+  - id: res-bahdanau-2015-attention-data
+    kind: section
+    title: Data
+    at:
+      arxiv-v7: '4.1'
+  - id: res-bahdanau-2015-attention-models
+    kind: section
+    title: Models compared
+    at:
+      arxiv-v7: '4.2'
+- id: res-bahdanau-2015-attention-results
+  kind: section
+  title: Results
+  at:
+    arxiv-v7: '5'
+  nodes:
+  - id: res-bahdanau-2015-attention-quantitative-results
+    kind: section
+    title: BLEU scores
+    at:
+      arxiv-v7: '5.1'
+  - id: res-bahdanau-2015-attention-qualitative-analysis
+    kind: section
+    title: Alignments and long sentences
+    at:
+      arxiv-v7: '5.2'
+- id: res-bahdanau-2015-attention-related-work
+  kind: section
+  title: Earlier work
+  at:
+    arxiv-v7: '6'
+  nodes:
+  - id: res-bahdanau-2015-attention-learning-to-align
+    kind: section
+    title: Learned alignment elsewhere
+    at:
+      arxiv-v7: '6.1'
+  - id: res-bahdanau-2015-attention-neural-mt
+    kind: section
+    title: Neural networks in translation
+    at:
+      arxiv-v7: '6.2'
+- id: res-bahdanau-2015-attention-conclusion
+  kind: section
+  title: Conclusions
+  at:
+    arxiv-v7: '7'
+- id: res-bahdanau-2015-attention-appendix-architecture
+  kind: section
+  title: Architecture details
+  at:
+    arxiv-v7: A
+  nodes:
+  - id: res-bahdanau-2015-attention-architectural-choices
+    kind: section
+    title: Design choices
+    at:
+      arxiv-v7: A.1
+  - id: res-bahdanau-2015-attention-model-equations
+    kind: section
+    title: The full model
+    at:
+      arxiv-v7: A.2
+- id: res-bahdanau-2015-attention-appendix-training
+  kind: section
+  title: Training details
+  at:
+    arxiv-v7: B
+  nodes:
+  - id: res-bahdanau-2015-attention-initialisation
+    kind: section
+    title: Initialisation
+    at:
+      arxiv-v7: B.1
+  - id: res-bahdanau-2015-attention-optimisation
+    kind: section
+    title: Optimisation
+    at:
+      arxiv-v7: B.2
+- id: res-bahdanau-2015-attention-long-translations
+  kind: section
+  title: Sample long translations
+  at:
+    arxiv-v7: C

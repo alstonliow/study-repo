@@ -11,6 +11,8 @@ url: https://arxiv.org/abs/1502.04759
 editions:
 - id: arxiv
   current: true
+  html: https://arxiv.org/html/1502.04759v1
+  pdf: https://arxiv.org/pdf/1502.04759v1
 nodes:
 - id: res-wright-2015-coordinate-descent-setting
   kind: section
@@ -18,15 +20,98 @@ nodes:
   at:
     arxiv: '1'
   covers: [math/optimization/first-order-methods/coordinate-descent]
-- id: res-wright-2015-coordinate-descent-randomized
+  nodes:
+  - id: res-wright-2015-coordinate-descent-formulations
+    kind: section
+    title: Problem formulations
+    at:
+      arxiv: '1.1'
+  - id: res-wright-2015-coordinate-descent-algorithm-outline
+    kind: section
+    title: Outline of the algorithms
+    at:
+      arxiv: '1.2'
+  - id: res-wright-2015-coordinate-descent-linear-equations
+    kind: section
+    title: Linear equations
+    at:
+      arxiv: '1.3'
+  - id: res-wright-2015-coordinate-descent-related-methods
+    kind: section
+    title: Relation to other methods
+    at:
+      arxiv: '1.4'
+- id: res-wright-2015-coordinate-descent-applications
   kind: section
-  title: Randomized coordinate descent and its rate
+  title: Applications
   at:
-    arxiv: '3.3'
-  covers: [math/optimization/first-order-methods/coordinate-descent]
-- id: res-wright-2015-coordinate-descent-separable-regularizer
+    arxiv: '2'
+- id: res-wright-2015-coordinate-descent-algorithms-and-convergence
   kind: section
-  title: Separable regularized case
+  title: Algorithms and convergence
   at:
-    arxiv: '3.7'
-  covers: [math/optimization/first-order-methods/coordinate-descent]
+    arxiv: '3'
+  nodes:
+  - id: res-wright-2015-coordinate-descent-powell-example
+    kind: section
+    title: Powell's example
+    at:
+      arxiv: '3.1'
+  - id: res-wright-2015-coordinate-descent-assumptions
+    kind: section
+    title: Assumptions and notation
+    at:
+      arxiv: '3.2'
+  - id: res-wright-2015-coordinate-descent-randomized
+    kind: section
+    title: Randomized coordinate descent and its rate
+    at:
+      arxiv: '3.3'
+    covers: [math/optimization/first-order-methods/coordinate-descent]
+  - id: res-wright-2015-coordinate-descent-accelerated
+    kind: section
+    title: Accelerated randomized methods
+    at:
+      arxiv: '3.4'
+  - id: res-wright-2015-coordinate-descent-accelerated-implementation
+    kind: section
+    title: Implementing acceleration efficiently
+    at:
+      arxiv: '3.5'
+  - id: res-wright-2015-coordinate-descent-cyclic
+    kind: section
+    title: Cyclic variants
+    at:
+      arxiv: '3.6'
+  - id: res-wright-2015-coordinate-descent-separable-regularizer
+    kind: section
+    title: Separable regularized case
+    at:
+      arxiv: '3.7'
+    covers: [math/optimization/first-order-methods/coordinate-descent]
+  - id: res-wright-2015-coordinate-descent-computational-notes
+    kind: section
+    title: Computational notes
+    at:
+      arxiv: '3.8'
+- id: res-wright-2015-coordinate-descent-parallel
+  kind: section
+  title: Parallel algorithms
+  at:
+    arxiv: '4'
+  nodes:
+  - id: res-wright-2015-coordinate-descent-synchronous
+    kind: section
+    title: Synchronous parallelism
+    at:
+      arxiv: '4.1'
+  - id: res-wright-2015-coordinate-descent-asynchronous
+    kind: section
+    title: Asynchronous parallelism
+    at:
+      arxiv: '4.2'
+- id: res-wright-2015-coordinate-descent-conclusion
+  kind: section
+  title: Conclusions
+  at:
+    arxiv: '5'

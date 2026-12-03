@@ -12,10 +12,70 @@ introduces: [def-bpe-training, def-bpe-encoding]
 editions:
 - id: arxiv-v5
   current: true
+  html: https://arxiv.org/html/1508.07909v5
+  pdf: https://arxiv.org/pdf/1508.07909v5
 nodes:
-- id: res-sennrich-2016-bpe-byte-pair-encoding
+- id: res-sennrich-2016-bpe-introduction
   kind: section
-  title: Byte pair encoding for word segmentation
+  title: Open-vocabulary translation
   at:
-    arxiv-v5: '3.2'
-  covers: [ai/language-models/subword-tokenization]
+    arxiv-v5: '1'
+- id: res-sennrich-2016-bpe-nmt-baseline
+  kind: section
+  title: The attention-based baseline
+  at:
+    arxiv-v5: '2'
+- id: res-sennrich-2016-bpe-subword-translation
+  kind: section
+  title: Translating subword units
+  at:
+    arxiv-v5: '3'
+  nodes:
+  - id: res-sennrich-2016-bpe-related-work
+    kind: section
+    title: Earlier segmentation methods
+    at:
+      arxiv-v5: '3.1'
+  - id: res-sennrich-2016-bpe-byte-pair-encoding
+    kind: section
+    title: Byte pair encoding for word segmentation
+    at:
+      arxiv-v5: '3.2'
+    covers: [ai/language-models/subword-tokenization]
+- id: res-sennrich-2016-bpe-evaluation
+  kind: section
+  title: Evaluation
+  at:
+    arxiv-v5: '4'
+  nodes:
+  - id: res-sennrich-2016-bpe-subword-statistics
+    kind: section
+    title: Segmentation statistics
+    at:
+      arxiv-v5: '4.1'
+  - id: res-sennrich-2016-bpe-translation-experiments
+    kind: section
+    title: Translation experiments
+    at:
+      arxiv-v5: '4.2'
+- id: res-sennrich-2016-bpe-analysis
+  kind: section
+  title: Analysis
+  at:
+    arxiv-v5: '5'
+  nodes:
+  - id: res-sennrich-2016-bpe-unigram-accuracy
+    kind: section
+    title: Accuracy by word frequency
+    at:
+      arxiv-v5: '5.1'
+  - id: res-sennrich-2016-bpe-manual-analysis
+    kind: section
+    title: Manual analysis
+    at:
+      arxiv-v5: '5.2'
+- id: res-sennrich-2016-bpe-conclusion
+  kind: section
+  title: Conclusions
+  at:
+    arxiv-v5: '6'

@@ -17,6 +17,8 @@ introduces: [def-in-context-learning]
 editions:
 - id: arxiv-v4
   current: true
+  html: https://arxiv.org/html/2005.14165v4
+  pdf: https://arxiv.org/pdf/2005.14165v4
 nodes:
 - id: res-brown-2020-few-shot-introduction
   kind: section
@@ -30,9 +32,157 @@ nodes:
   at:
     arxiv-v4: '2'
   covers: [def-prompt]
-- id: res-brown-2020-few-shot-training-dataset
+  nodes:
+  - id: res-brown-2020-few-shot-models
+    kind: section
+    title: Models
+    at:
+      arxiv-v4: '2.1'
+  - id: res-brown-2020-few-shot-training-dataset
+    kind: section
+    title: Training data
+    at:
+      arxiv-v4: '2.2'
+    covers: [def-data-pipeline]
+  - id: res-brown-2020-few-shot-training-process
+    kind: section
+    title: Training
+    at:
+      arxiv-v4: '2.3'
+  - id: res-brown-2020-few-shot-evaluation
+    kind: section
+    title: Evaluation protocol
+    at:
+      arxiv-v4: '2.4'
+- id: res-brown-2020-few-shot-results
   kind: section
-  title: Training data
+  title: Results
   at:
-    arxiv-v4: '2.2'
-  covers: [def-data-pipeline]
+    arxiv-v4: '3'
+  nodes:
+  - id: res-brown-2020-few-shot-language-modeling
+    kind: section
+    title: Language modelling, cloze and completion
+    at:
+      arxiv-v4: '3.1'
+  - id: res-brown-2020-few-shot-closed-book-qa
+    kind: section
+    title: Closed-book question answering
+    at:
+      arxiv-v4: '3.2'
+  - id: res-brown-2020-few-shot-translation
+    kind: section
+    title: Translation
+    at:
+      arxiv-v4: '3.3'
+  - id: res-brown-2020-few-shot-winograd
+    kind: section
+    title: Winograd-style tasks
+    at:
+      arxiv-v4: '3.4'
+  - id: res-brown-2020-few-shot-common-sense
+    kind: section
+    title: Common-sense reasoning
+    at:
+      arxiv-v4: '3.5'
+  - id: res-brown-2020-few-shot-reading-comprehension
+    kind: section
+    title: Reading comprehension
+    at:
+      arxiv-v4: '3.6'
+  - id: res-brown-2020-few-shot-superglue
+    kind: section
+    title: SuperGLUE
+    at:
+      arxiv-v4: '3.7'
+  - id: res-brown-2020-few-shot-nli
+    kind: section
+    title: Natural language inference
+    at:
+      arxiv-v4: '3.8'
+  - id: res-brown-2020-few-shot-synthetic-tasks
+    kind: section
+    title: Synthetic and qualitative tasks
+    at:
+      arxiv-v4: '3.9'
+- id: res-brown-2020-few-shot-contamination
+  kind: section
+  title: Benchmark contamination
+  at:
+    arxiv-v4: '4'
+- id: res-brown-2020-few-shot-limitations
+  kind: section
+  title: Limitations
+  at:
+    arxiv-v4: '5'
+- id: res-brown-2020-few-shot-broader-impacts
+  kind: section
+  title: Broader impacts
+  at:
+    arxiv-v4: '6'
+  nodes:
+  - id: res-brown-2020-few-shot-misuse
+    kind: section
+    title: Misuse
+    at:
+      arxiv-v4: '6.1'
+  - id: res-brown-2020-few-shot-bias
+    kind: section
+    title: Fairness, bias and representation
+    at:
+      arxiv-v4: '6.2'
+  - id: res-brown-2020-few-shot-energy
+    kind: section
+    title: Energy use
+    at:
+      arxiv-v4: '6.3'
+- id: res-brown-2020-few-shot-related-work
+  kind: section
+  title: Earlier work
+  at:
+    arxiv-v4: '7'
+- id: res-brown-2020-few-shot-conclusion
+  kind: section
+  title: Conclusions
+  at:
+    arxiv-v4: '8'
+- id: res-brown-2020-few-shot-crawl-filtering
+  kind: section
+  title: Filtering Common Crawl
+  at:
+    arxiv-v4: A
+- id: res-brown-2020-few-shot-training-details
+  kind: section
+  title: Training details
+  at:
+    arxiv-v4: B
+- id: res-brown-2020-few-shot-contamination-details
+  kind: section
+  title: The contamination study in detail
+  at:
+    arxiv-v4: C
+- id: res-brown-2020-few-shot-compute
+  kind: section
+  title: Training compute
+  at:
+    arxiv-v4: D
+- id: res-brown-2020-few-shot-news-assessment
+  kind: section
+  title: Human judgement of generated news
+  at:
+    arxiv-v4: E
+- id: res-brown-2020-few-shot-samples
+  kind: section
+  title: More samples
+  at:
+    arxiv-v4: F
+- id: res-brown-2020-few-shot-task-formats
+  kind: section
+  title: Task formats
+  at:
+    arxiv-v4: G
+- id: res-brown-2020-few-shot-all-results
+  kind: section
+  title: Results for every model size
+  at:
+    arxiv-v4: H

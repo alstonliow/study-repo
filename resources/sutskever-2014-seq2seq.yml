@@ -11,16 +11,74 @@ introduces: [def-seq2seq, rmk-reverse-source]
 editions:
 - id: arxiv-v3
   current: true
+  html: https://arxiv.org/html/1409.3215v3
+  pdf: https://arxiv.org/pdf/1409.3215v3
 nodes:
+- id: res-sutskever-2014-seq2seq-introduction
+  kind: section
+  title: Why map sequences to sequences
+  at:
+    arxiv-v3: '1'
 - id: res-sutskever-2014-seq2seq-model
   kind: section
   title: The LSTM encoder-decoder model
   at:
     arxiv-v3: '2'
   covers: [ai/sequence-models/encoder-decoder]
-- id: res-sutskever-2014-seq2seq-reversing-the-source
+- id: res-sutskever-2014-seq2seq-experiments
   kind: section
-  title: Reversing the source sentences
+  title: Translation experiments
   at:
-    arxiv-v3: '3.3'
-  covers: [ai/sequence-models/encoder-decoder]
+    arxiv-v3: '3'
+  nodes:
+  - id: res-sutskever-2014-seq2seq-data
+    kind: section
+    title: Data
+    at:
+      arxiv-v3: '3.1'
+  - id: res-sutskever-2014-seq2seq-decoding-and-rescoring
+    kind: section
+    title: Beam-search decoding and rescoring
+    at:
+      arxiv-v3: '3.2'
+  - id: res-sutskever-2014-seq2seq-reversing-the-source
+    kind: section
+    title: Reversing the source sentences
+    at:
+      arxiv-v3: '3.3'
+    covers: [ai/sequence-models/encoder-decoder]
+  - id: res-sutskever-2014-seq2seq-training-setup
+    kind: section
+    title: Training setup
+    at:
+      arxiv-v3: '3.4'
+  - id: res-sutskever-2014-seq2seq-parallelisation
+    kind: section
+    title: Spreading the model over GPUs
+    at:
+      arxiv-v3: '3.5'
+  - id: res-sutskever-2014-seq2seq-results
+    kind: section
+    title: Translation results
+    at:
+      arxiv-v3: '3.6'
+  - id: res-sutskever-2014-seq2seq-long-sentences
+    kind: section
+    title: Long sentences
+    at:
+      arxiv-v3: '3.7'
+  - id: res-sutskever-2014-seq2seq-model-analysis
+    kind: section
+    title: What the sentence vectors capture
+    at:
+      arxiv-v3: '3.8'
+- id: res-sutskever-2014-seq2seq-related-work
+  kind: section
+  title: Earlier work
+  at:
+    arxiv-v3: '4'
+- id: res-sutskever-2014-seq2seq-conclusion
+  kind: section
+  title: Conclusions
+  at:
+    arxiv-v3: '5'

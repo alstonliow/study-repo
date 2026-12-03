@@ -12,10 +12,192 @@ introduces: [def-foundation-model]
 editions:
 - id: arxiv-v3
   current: true
+  html: https://arxiv.org/html/2108.07258v3
+  pdf: https://arxiv.org/pdf/2108.07258v3
 nodes:
-- id: res-bommasani-2021-foundation-models-emergence-and-homogenization
+- id: res-bommasani-2021-foundation-models-introduction
   kind: section
-  title: Emergence and homogenization
+  title: The foundation-model paradigm
   at:
-    arxiv-v3: '1.1'
-  covers: [ai/language-models/foundation-models]
+    arxiv-v3: '1'
+  nodes:
+  - id: res-bommasani-2021-foundation-models-emergence-and-homogenization
+    kind: section
+    title: Emergence and homogenization
+    at:
+      arxiv-v3: '1.1'
+    covers: [ai/language-models/foundation-models]
+  - id: res-bommasani-2021-foundation-models-social-impact
+    kind: section
+    title: Social impact and the ecosystem
+    at:
+      arxiv-v3: '1.2'
+  - id: res-bommasani-2021-foundation-models-future
+    kind: section
+    title: Where foundation models are going
+    at:
+      arxiv-v3: '1.3'
+  - id: res-bommasani-2021-foundation-models-report-overview
+    kind: section
+    title: Map of the report
+    at:
+      arxiv-v3: '1.4'
+- id: res-bommasani-2021-foundation-models-capabilities
+  kind: section
+  title: Capabilities
+  at:
+    arxiv-v3: '2'
+  nodes:
+  - id: res-bommasani-2021-foundation-models-language
+    kind: section
+    title: Language
+    at:
+      arxiv-v3: '2.1'
+  - id: res-bommasani-2021-foundation-models-vision
+    kind: section
+    title: Vision
+    at:
+      arxiv-v3: '2.2'
+  - id: res-bommasani-2021-foundation-models-robotics
+    kind: section
+    title: Robotics
+    at:
+      arxiv-v3: '2.3'
+  - id: res-bommasani-2021-foundation-models-reasoning-and-search
+    kind: section
+    title: Reasoning and search
+    at:
+      arxiv-v3: '2.4'
+  - id: res-bommasani-2021-foundation-models-interaction
+    kind: section
+    title: Interaction
+    at:
+      arxiv-v3: '2.5'
+  - id: res-bommasani-2021-foundation-models-philosophy
+    kind: section
+    title: What understanding means
+    at:
+      arxiv-v3: '2.6'
+- id: res-bommasani-2021-foundation-models-applications
+  kind: section
+  title: Applications
+  at:
+    arxiv-v3: '3'
+  nodes:
+  - id: res-bommasani-2021-foundation-models-healthcare
+    kind: section
+    title: Healthcare and biomedicine
+    at:
+      arxiv-v3: '3.1'
+  - id: res-bommasani-2021-foundation-models-law
+    kind: section
+    title: Law
+    at:
+      arxiv-v3: '3.2'
+  - id: res-bommasani-2021-foundation-models-education
+    kind: section
+    title: Education
+    at:
+      arxiv-v3: '3.3'
+- id: res-bommasani-2021-foundation-models-technology
+  kind: section
+  title: Technology
+  at:
+    arxiv-v3: '4'
+  nodes:
+  - id: res-bommasani-2021-foundation-models-modeling
+    kind: section
+    title: Modelling
+    at:
+      arxiv-v3: '4.1'
+  - id: res-bommasani-2021-foundation-models-training
+    kind: section
+    title: Training
+    at:
+      arxiv-v3: '4.2'
+  - id: res-bommasani-2021-foundation-models-adaptation
+    kind: section
+    title: Adaptation
+    at:
+      arxiv-v3: '4.3'
+  - id: res-bommasani-2021-foundation-models-evaluation
+    kind: section
+    title: Evaluation
+    at:
+      arxiv-v3: '4.4'
+  - id: res-bommasani-2021-foundation-models-systems
+    kind: section
+    title: Systems
+    at:
+      arxiv-v3: '4.5'
+  - id: res-bommasani-2021-foundation-models-data
+    kind: section
+    title: Data
+    at:
+      arxiv-v3: '4.6'
+  - id: res-bommasani-2021-foundation-models-security-and-privacy
+    kind: section
+    title: Security and privacy
+    at:
+      arxiv-v3: '4.7'
+  - id: res-bommasani-2021-foundation-models-robustness
+    kind: section
+    title: Robustness to distribution shift
+    at:
+      arxiv-v3: '4.8'
+  - id: res-bommasani-2021-foundation-models-safety-and-alignment
+    kind: section
+    title: Safety and alignment
+    at:
+      arxiv-v3: '4.9'
+  - id: res-bommasani-2021-foundation-models-theory
+    kind: section
+    title: Theory
+    at:
+      arxiv-v3: '4.10'
+  - id: res-bommasani-2021-foundation-models-interpretability
+    kind: section
+    title: Interpretability
+    at:
+      arxiv-v3: '4.11'
+- id: res-bommasani-2021-foundation-models-society
+  kind: section
+  title: Society
+  at:
+    arxiv-v3: '5'
+  nodes:
+  - id: res-bommasani-2021-foundation-models-fairness
+    kind: section
+    title: Inequity and fairness
+    at:
+      arxiv-v3: '5.1'
+  - id: res-bommasani-2021-foundation-models-misuse
+    kind: section
+    title: Misuse
+    at:
+      arxiv-v3: '5.2'
+  - id: res-bommasani-2021-foundation-models-environment
+    kind: section
+    title: Environment
+    at:
+      arxiv-v3: '5.3'
+  - id: res-bommasani-2021-foundation-models-legality
+    kind: section
+    title: Law and liability
+    at:
+      arxiv-v3: '5.4'
+  - id: res-bommasani-2021-foundation-models-economics
+    kind: section
+    title: Economics
+    at:
+      arxiv-v3: '5.5'
+  - id: res-bommasani-2021-foundation-models-ethics-of-scale
+    kind: section
+    title: Ethics of scale
+    at:
+      arxiv-v3: '5.6'
+- id: res-bommasani-2021-foundation-models-conclusion
+  kind: section
+  title: Conclusions
+  at:
+    arxiv-v3: '6'

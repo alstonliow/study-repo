@@ -10,28 +10,62 @@ url: https://arxiv.org/abs/1312.5602
 editions:
 - id: arxiv-v1
   current: true
+  html: https://arxiv.org/html/1312.5602v1
+  pdf: https://arxiv.org/pdf/1312.5602v1
 nodes:
+- id: res-mnih-2013-dqn-introduction
+  kind: section
+  title: Learning control from pixels
+  at:
+    arxiv-v1: '1'
 - id: res-mnih-2013-dqn-background
   kind: section
   title: Q-learning with a Q-network
   at:
     arxiv-v1: '2'
   covers: [ai/reinforcement-learning/deep-q-networks]
+- id: res-mnih-2013-dqn-related-work
+  kind: section
+  title: Earlier work
+  at:
+    arxiv-v1: '3'
 - id: res-mnih-2013-dqn-deep-q-learning
   kind: section
   title: Deep Q-learning with experience replay
   at:
     arxiv-v1: '4'
   covers: [ai/reinforcement-learning/deep-q-networks]
-- id: res-mnih-2013-dqn-architecture
-  kind: section
-  title: Preprocessing and network architecture
-  at:
-    arxiv-v1: '4.1'
-  covers: [ai/reinforcement-learning/deep-q-networks]
+  nodes:
+  - id: res-mnih-2013-dqn-architecture
+    kind: section
+    title: Preprocessing and network architecture
+    at:
+      arxiv-v1: '4.1'
+    covers: [ai/reinforcement-learning/deep-q-networks]
 - id: res-mnih-2013-dqn-experiments
   kind: section
   title: Atari experiments and training stability
   at:
     arxiv-v1: '5'
   covers: [ai/reinforcement-learning/deep-q-networks]
+  nodes:
+  - id: res-mnih-2013-dqn-training-stability
+    kind: section
+    title: Training and stability
+    at:
+      arxiv-v1: '5.1'
+  - id: res-mnih-2013-dqn-value-function
+    kind: section
+    title: The learned value function
+    at:
+      arxiv-v1: '5.2'
+  - id: res-mnih-2013-dqn-main-evaluation
+    kind: section
+    title: Comparison with other methods
+    at:
+      arxiv-v1: '5.3'
+- id: res-mnih-2013-dqn-conclusion
+  kind: section
+  title: Conclusions
+  at:
+    arxiv-v1: '6'

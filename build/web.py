@@ -964,7 +964,7 @@ def source_label(res) -> str:
     import re as _re
     from urllib.parse import urlparse
     ed, _, url = reader.original(res)
-    m = _re.fullmatch(r"arxiv-v(\d+)", ed)
+    m = _re.fullmatch(r"arxiv-v(\d+)", ed) or _re.search(r"arxiv\.org/(?:html|pdf|abs)/[^/]*v(\d+)$", url)
     return f"arXiv, version {m.group(1)}" if m else f"{urlparse(url).hostname}, {ed}"
 
 

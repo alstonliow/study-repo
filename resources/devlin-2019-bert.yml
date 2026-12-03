@@ -13,28 +13,162 @@ introduces: [def-masked-language-modeling, rmk-masked-language-models-1]
 editions:
 - id: arxiv-v2
   current: true
+  html: https://arxiv.org/html/1810.04805v2
+  pdf: https://arxiv.org/pdf/1810.04805v2
 nodes:
+- id: res-devlin-2019-bert-introduction
+  kind: section
+  title: Left-to-right pretraining and its limits
+  at:
+    arxiv-v2: '1'
+- id: res-devlin-2019-bert-related-work
+  kind: section
+  title: Earlier pretraining approaches
+  at:
+    arxiv-v2: '2'
+  nodes:
+  - id: res-devlin-2019-bert-feature-based-approaches
+    kind: section
+    title: Pretrained features
+    at:
+      arxiv-v2: '2.1'
+  - id: res-devlin-2019-bert-fine-tuning-approaches
+    kind: section
+    title: Pretrain, then fine-tune
+    at:
+      arxiv-v2: '2.2'
+  - id: res-devlin-2019-bert-supervised-transfer
+    kind: section
+    title: Transfer from supervised tasks
+    at:
+      arxiv-v2: '2.3'
 - id: res-devlin-2019-bert-model-architecture
   kind: section
-  title: Model architecture
+  title: The model, its inputs and its two stages
   at:
     arxiv-v2: '3'
   covers: [def-bidirectional-attention, exm-masked-language-models-1]
-- id: res-devlin-2019-bert-pretraining-tasks
+  nodes:
+  - id: res-devlin-2019-bert-pretraining-tasks
+    kind: section
+    title: Pretraining tasks
+    at:
+      arxiv-v2: '3.1'
+    covers: [def-masked-language-modeling, rmk-masked-language-models-1]
+  - id: res-devlin-2019-bert-fine-tuning
+    kind: section
+    title: Fine-tuning
+    at:
+      arxiv-v2: '3.2'
+    covers: [def-cls-classifier-head]
+- id: res-devlin-2019-bert-experiments
   kind: section
-  title: Pretraining tasks
+  title: Fine-tuning experiments
   at:
-    arxiv-v2: '3.1'
-  covers: [def-masked-language-modeling, rmk-masked-language-models-1]
-- id: res-devlin-2019-bert-fine-tuning
+    arxiv-v2: '4'
+  nodes:
+  - id: res-devlin-2019-bert-glue
+    kind: section
+    title: GLUE
+    at:
+      arxiv-v2: '4.1'
+  - id: res-devlin-2019-bert-squad-v1
+    kind: section
+    title: SQuAD v1.1
+    at:
+      arxiv-v2: '4.2'
+  - id: res-devlin-2019-bert-squad-v2
+    kind: section
+    title: SQuAD v2.0
+    at:
+      arxiv-v2: '4.3'
+  - id: res-devlin-2019-bert-swag
+    kind: section
+    title: SWAG
+    at:
+      arxiv-v2: '4.4'
+- id: res-devlin-2019-bert-ablations
   kind: section
-  title: Fine-tuning
+  title: Ablations
   at:
-    arxiv-v2: '3.2'
-  covers: [def-cls-classifier-head]
-- id: res-devlin-2019-bert-feature-based
+    arxiv-v2: '5'
+  nodes:
+  - id: res-devlin-2019-bert-pretraining-task-ablation
+    kind: section
+    title: Which pretraining tasks matter
+    at:
+      arxiv-v2: '5.1'
+  - id: res-devlin-2019-bert-model-size
+    kind: section
+    title: Model size
+    at:
+      arxiv-v2: '5.2'
+  - id: res-devlin-2019-bert-feature-based
+    kind: section
+    title: Features without fine-tuning
+    at:
+      arxiv-v2: '5.3'
+    covers: [def-contextual-embedding]
+- id: res-devlin-2019-bert-conclusion
   kind: section
-  title: Features without fine-tuning
+  title: Conclusions
   at:
-    arxiv-v2: '5.3'
-  covers: [def-contextual-embedding]
+    arxiv-v2: '6'
+- id: res-devlin-2019-bert-appendix-details
+  kind: section
+  title: Further details
+  at:
+    arxiv-v2: A
+  nodes:
+  - id: res-devlin-2019-bert-pretraining-task-examples
+    kind: section
+    title: The pretraining tasks by example
+    at:
+      arxiv-v2: A.1
+  - id: res-devlin-2019-bert-pretraining-procedure
+    kind: section
+    title: Pretraining procedure
+    at:
+      arxiv-v2: A.2
+  - id: res-devlin-2019-bert-fine-tuning-procedure
+    kind: section
+    title: Fine-tuning procedure
+    at:
+      arxiv-v2: A.3
+  - id: res-devlin-2019-bert-comparison-elmo-gpt
+    kind: section
+    title: Comparison with ELMo and GPT
+    at:
+      arxiv-v2: A.4
+  - id: res-devlin-2019-bert-fine-tuning-illustrations
+    kind: section
+    title: Fine-tuning on different tasks
+    at:
+      arxiv-v2: A.5
+- id: res-devlin-2019-bert-appendix-setup
+  kind: section
+  title: Experimental setup
+  at:
+    arxiv-v2: B
+  nodes:
+  - id: res-devlin-2019-bert-glue-details
+    kind: section
+    title: The GLUE tasks
+    at:
+      arxiv-v2: B.1
+- id: res-devlin-2019-bert-appendix-ablations
+  kind: section
+  title: Further ablations
+  at:
+    arxiv-v2: C
+  nodes:
+  - id: res-devlin-2019-bert-training-steps
+    kind: section
+    title: Number of training steps
+    at:
+      arxiv-v2: C.1
+  - id: res-devlin-2019-bert-masking-variants
+    kind: section
+    title: Masking variants
+    at:
+      arxiv-v2: C.2

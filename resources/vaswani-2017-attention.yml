@@ -13,40 +13,126 @@ introduces: [def-multi-head-attention, def-transformer-block, def-encoder-decode
 editions:
 - id: arxiv-v7
   current: true
+  html: https://arxiv.org/html/1706.03762v7
+  pdf: https://arxiv.org/pdf/1706.03762v7
 nodes:
-- id: res-vaswani-2017-attention-encoder-and-decoder-stacks
+- id: res-vaswani-2017-attention-introduction
   kind: section
-  title: Encoder and decoder stacks
+  title: Recurrence as the bottleneck
   at:
-    arxiv-v7: '3.1'
-  covers: [def-transformer-block, def-encoder-decoder-transformer]
-- id: res-vaswani-2017-attention-scaled-dot-product-attention
+    arxiv-v7: '1'
+- id: res-vaswani-2017-attention-background
   kind: section
-  title: Scaled dot-product attention
+  title: Earlier ways to cut sequential computation
   at:
-    arxiv-v7: 3.2.1
-  covers: [def-self-attention, prp-attention-score-variance]
-- id: res-vaswani-2017-attention-multi-head-attention
+    arxiv-v7: '2'
+- id: res-vaswani-2017-attention-model-architecture
   kind: section
-  title: Multi-head attention
+  title: Architecture
   at:
-    arxiv-v7: 3.2.2
-  covers: [def-multi-head-attention]
-- id: res-vaswani-2017-attention-uses-of-attention
-  kind: section
-  title: The three uses of attention in the model
-  at:
-    arxiv-v7: 3.2.3
-  covers: [def-cross-attention]
-- id: res-vaswani-2017-attention-positional-encoding
-  kind: section
-  title: Positional encoding
-  at:
-    arxiv-v7: '3.5'
-  covers: [def-sinusoidal-positional-encoding]
+    arxiv-v7: '3'
+  nodes:
+  - id: res-vaswani-2017-attention-encoder-and-decoder-stacks
+    kind: section
+    title: Encoder and decoder stacks
+    at:
+      arxiv-v7: '3.1'
+    covers: [def-transformer-block, def-encoder-decoder-transformer]
+  - id: res-vaswani-2017-attention-attention
+    kind: section
+    title: Attention
+    at:
+      arxiv-v7: '3.2'
+    nodes:
+    - id: res-vaswani-2017-attention-scaled-dot-product-attention
+      kind: section
+      title: Scaled dot-product attention
+      at:
+        arxiv-v7: 3.2.1
+      covers: [def-self-attention, prp-attention-score-variance]
+    - id: res-vaswani-2017-attention-multi-head-attention
+      kind: section
+      title: Multi-head attention
+      at:
+        arxiv-v7: 3.2.2
+      covers: [def-multi-head-attention]
+    - id: res-vaswani-2017-attention-uses-of-attention
+      kind: section
+      title: The three uses of attention in the model
+      at:
+        arxiv-v7: 3.2.3
+      covers: [def-cross-attention]
+  - id: res-vaswani-2017-attention-feed-forward
+    kind: section
+    title: Position-wise feed-forward layers
+    at:
+      arxiv-v7: '3.3'
+  - id: res-vaswani-2017-attention-embeddings-and-softmax
+    kind: section
+    title: Embeddings and output softmax
+    at:
+      arxiv-v7: '3.4'
+  - id: res-vaswani-2017-attention-positional-encoding
+    kind: section
+    title: Positional encoding
+    at:
+      arxiv-v7: '3.5'
+    covers: [def-sinusoidal-positional-encoding]
 - id: res-vaswani-2017-attention-why-self-attention
   kind: section
   title: Self-attention against recurrence and convolution
   at:
     arxiv-v7: '4'
   covers: [prp-rnn-serial-operations]
+- id: res-vaswani-2017-attention-training
+  kind: section
+  title: Training setup
+  at:
+    arxiv-v7: '5'
+  nodes:
+  - id: res-vaswani-2017-attention-data-and-batching
+    kind: section
+    title: Data and batching
+    at:
+      arxiv-v7: '5.1'
+  - id: res-vaswani-2017-attention-hardware-and-schedule
+    kind: section
+    title: Hardware and training time
+    at:
+      arxiv-v7: '5.2'
+  - id: res-vaswani-2017-attention-optimizer
+    kind: section
+    title: Optimiser and warm-up
+    at:
+      arxiv-v7: '5.3'
+  - id: res-vaswani-2017-attention-regularization
+    kind: section
+    title: Regularisation
+    at:
+      arxiv-v7: '5.4'
+- id: res-vaswani-2017-attention-results
+  kind: section
+  title: Results
+  at:
+    arxiv-v7: '6'
+  nodes:
+  - id: res-vaswani-2017-attention-machine-translation
+    kind: section
+    title: Translation results
+    at:
+      arxiv-v7: '6.1'
+  - id: res-vaswani-2017-attention-model-variations
+    kind: section
+    title: Ablations
+    at:
+      arxiv-v7: '6.2'
+  - id: res-vaswani-2017-attention-constituency-parsing
+    kind: section
+    title: Constituency parsing
+    at:
+      arxiv-v7: '6.3'
+- id: res-vaswani-2017-attention-conclusion
+  kind: section
+  title: Conclusions
+  at:
+    arxiv-v7: '7'
