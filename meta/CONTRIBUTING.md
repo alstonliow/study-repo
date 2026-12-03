@@ -212,8 +212,9 @@ make site    # optional local preview
 ## Progress tracking
 
 Every knowledge point and exercise on the website has a mark:
-**New → Learned → Reviewing → Mastered** (click to advance, shift-click to go
-back). Branch pages and the home page show the totals.
+**New → Learned → Reviewing → Mastered**, shown as three steps: tap a step to
+set that state, tap the top filled step to go back one. Branch pages and the
+home page show the totals.
 
 Marks are saved in the browser. To sync them across devices, sign in with
 GitHub (link at the bottom of the sidebar). Sync uses Supabase:

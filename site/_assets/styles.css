@@ -34,6 +34,9 @@ h3 { margin-top: 1.6rem; font-size: 1.15rem; }
 .note-meta { display: block; color: var(--notec); font-size: 0.82rem; line-height: 1.5; }
 .note-meta a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); }
 
+/* a display formula wider than the column scrolls on its own, never the whole page */
+mjx-container[jax][display="true"] { display: block; max-width: 100%; overflow-x: auto !important; overflow-y: hidden !important; }   /* MathJax sets its own */
+
 /* ---------- theorem-like blocks: thin rule on the left, faint tint ---------- */
 .definition, .theorem, .proposition, .lemma, .corollary, .example, .claim {
   margin: 1.3em 0;
@@ -279,6 +282,30 @@ nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
   box-shadow: inset 2px 0 0 var(--accent);
   border-radius: 0 3px 3px 0; padding-left: 0.4rem; margin-left: -0.4rem;
+}
+/* one line per title (the whole title shows on hover); the current page keeps its full title */
+#quarto-sidebar .sidebar-item-container { align-items: center; }
+#quarto-sidebar .sidebar-item-container > a.sidebar-link { flex: 1 1 auto; min-width: 0; }
+#quarto-sidebar a.sidebar-link:not(.active) .menu-text { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the chevron of a linked section: its own target, apart from the title link */
+#quarto-sidebar .sidebar-item-container > a.sidebar-link + .sidebar-item-toggle {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 1.75rem; height: 1.5rem; padding: 0; margin-left: 0.15rem; border-radius: 4px;
+}
+#quarto-sidebar .sidebar-item-container > a.sidebar-link + .sidebar-item-toggle .bi { margin: 0 !important; transition: transform 0.15s; }
+#quarto-sidebar .sidebar-item-container > a.sidebar-link + .sidebar-item-toggle:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+/* narrow screens: rows a finger can hit, and a one-line breadcrumb (the parent and this page) */
+@media (max-width: 991.98px) {
+  #quarto-sidebar.sidebar { max-width: 100vw !important; box-sizing: border-box; }   /* the drawer never runs off the screen */
+  #quarto-sidebar .sidebar-item-container { min-height: 2.5rem; }
+  #quarto-sidebar .sidebar-item-container > .sidebar-link { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+  #quarto-sidebar .sidebar-item-container > a.sidebar-link + .sidebar-item-toggle { width: 2.75rem; height: 2.5rem; }
+  .quarto-secondary-nav .quarto-page-breadcrumbs { flex: 1 1 auto; min-width: 0; }
+  .quarto-secondary-nav .breadcrumb { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; margin-bottom: 0; }
+  .quarto-secondary-nav .breadcrumb-item:not(:nth-last-child(-n+2)) { display: none; }
+  .quarto-secondary-nav .breadcrumb-item:nth-last-child(2)::before { display: none; }
+  .quarto-secondary-nav .breadcrumb-item:nth-last-child(2) { flex: 0 6 auto; min-width: 2.5em; overflow: hidden; text-overflow: ellipsis; }   /* the parent gives way first */
+  .quarto-secondary-nav .breadcrumb-item:last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* ---------- prerequisite graphs (build/graphs.py) ---------- */

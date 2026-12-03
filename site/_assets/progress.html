@@ -1,6 +1,7 @@
 <!-- Progress tracking. Every knowledge point, exercise and online practice problem has a mark with four
-     states: New -> Learned -> Reviewing -> Mastered (click to advance,
-     shift-click to go back). Marks are kept in this browser (localStorage).
+     states: New -> Learned -> Reviewing -> Mastered, shown as a three-step
+     meter: tap a step to set that state, tap the top filled step to go back
+     one. Marks are kept in this browser (localStorage).
      When SUPABASE_URL and SUPABASE_ANON_KEY are set, signing in with GitHub
      syncs them through the `progress` table (schema: build/supabase-schema.sql).
      The anon key is public by design; row-level security protects the data.
@@ -20,13 +21,27 @@ window.STUDY_PROGRESS_CONFIG = {
   .pg-dot[data-state="learned"]   { background: var(--pg-learned);   border-color: var(--pg-learned); }
   .pg-dot[data-state="reviewing"] { background: var(--pg-reviewing); border-color: var(--pg-reviewing); }
   .pg-dot[data-state="mastered"]  { background: var(--pg-mastered);  border-color: var(--pg-mastered); }
-  .pg-mark { display: inline-flex; align-items: center; gap: 0.35em; padding: 0.1em 0.5em; cursor: pointer;
+  /* the mark: three steps (learned, reviewing, mastered) filled up to the state, in its colour */
+  .pg-mark { display: inline-flex; align-items: center; gap: 0.45em; vertical-align: middle;
              font: 600 0.68rem/1.6 "Source Sans 3", system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase;
-             color: var(--pg-new); background: none; border: 1px solid var(--rule, #ddd); border-radius: 3px; }
-  .pg-mark:hover { border-color: currentColor; }
-  .pg-mark[data-state="learned"]   { color: var(--pg-learned); }
-  .pg-mark[data-state="reviewing"] { color: var(--pg-reviewing); }
-  .pg-mark[data-state="mastered"]  { color: var(--pg-mastered); }
+             color: var(--pg-new); --pg-c: var(--pg-new); }
+  .pg-mark[data-state="learned"]   { color: var(--pg-learned);   --pg-c: var(--pg-learned); }
+  .pg-mark[data-state="reviewing"] { color: var(--pg-reviewing); --pg-c: var(--pg-reviewing); }
+  .pg-mark[data-state="mastered"]  { color: var(--pg-mastered);  --pg-c: var(--pg-mastered); }
+  .pg-steps { display: inline-flex; gap: 3px; }
+  .pg-step { width: 1.15rem; height: 0.55rem; padding: 0; border: 1.5px solid var(--pg-new); border-radius: 2px;
+             background: transparent; cursor: pointer; transition: background 0.12s, border-color 0.12s; position: relative; }
+  .pg-step::after { content: ""; position: absolute; inset: -0.45rem -2px; }   /* a bigger target than the bar */
+  .pg-mark[data-state="learned"] .pg-step[data-k="1"],
+  .pg-mark[data-state="reviewing"] .pg-step:is([data-k="1"], [data-k="2"]),
+  .pg-mark[data-state="mastered"] .pg-step { background: var(--pg-c); border-color: var(--pg-c); }
+  /* pointing at a step previews the state it sets */
+  .pg-steps:has(.pg-step[data-k="1"]:hover) .pg-step[data-k="1"],
+  .pg-steps:has(.pg-step[data-k="2"]:hover) .pg-step:is([data-k="1"], [data-k="2"]),
+  .pg-steps:has(.pg-step[data-k="3"]:hover) .pg-step { border-color: var(--pg-c); box-shadow: inset 0 0 0 9px color-mix(in srgb, var(--pg-c) 35%, transparent); }
+  .pg-step:focus-visible { outline: 2px solid var(--accent, #3b6ea5); outline-offset: 2px; }
+  .pg-label:empty { display: none; }
+  @media (pointer: coarse) { .pg-step { width: 1.6rem; height: 0.7rem; } .pg-steps { gap: 5px; } }
   .pg-note-row { margin: 0.5rem 0 0.2rem; }
   .problem .pg-mark { float: right; margin-left: 0.6em; }
   #quarto-sidebar .pg-dot { margin-right: 0.45em; width: 0.45em; height: 0.45em; }
@@ -125,18 +140,22 @@ window.STUDY_PROGRESS_CONFIG = {
     d.dataset.item = item;
     return d;
   }
+  // steps 1-3 set learned, reviewing, mastered; the top filled step again goes back one
   function mark(item) {
-    const b = document.createElement("button");
-    b.type = "button";
+    const b = document.createElement("span");
     b.className = "pg-mark";
     b.dataset.item = item;
-    b.title = "Click to advance, shift-click to go back";
-    b.addEventListener("click", ev => {
-      const k = STATES.indexOf(stateOf(item));
-      const next = ev.shiftKey ? (k + STATES.length - 1) % STATES.length : (k + 1) % STATES.length;
-      setState(item, STATES[next]);
-    });
-    b.innerHTML = '<span class="pg-dot"></span><span class="pg-label"></span>';
+    b.setAttribute("role", "group");
+    b.setAttribute("aria-label", "Progress");
+    b.innerHTML = '<span class="pg-steps">' + [1, 2, 3].map(k =>
+      `<button type="button" class="pg-step" data-k="${k}" title="${LABEL[STATES[k]]}" aria-label="${LABEL[STATES[k]]}"></button>`).join("") +
+      '</span><span class="pg-label"></span>';
+    b.querySelectorAll(".pg-step").forEach(st => st.addEventListener("click", ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const k = +st.dataset.k;
+      setState(item, STATES[STATES.indexOf(stateOf(item)) === k ? k - 1 : k]);
+    }));
     return b;
   }
 
@@ -170,14 +189,17 @@ window.STUDY_PROGRESS_CONFIG = {
   const counts = [];      // {el, bid}
 
   function render() {
-    document.querySelectorAll(".pg-dot[data-item]").forEach(d => { d.dataset.state = stateOf(d.dataset.item); });
+    document.querySelectorAll(".pg-dot[data-item]").forEach(d => {
+      d.dataset.state = stateOf(d.dataset.item);
+      if (!d.closest("a[title]")) d.title = LABEL[d.dataset.state];
+    });
     document.querySelectorAll(".dep-node[data-item]").forEach(a => a.setAttribute("data-state", stateOf(a.getAttribute("data-item"))));
     document.dispatchEvent(new CustomEvent("study-progress-change"));
     document.querySelectorAll(".pg-mark").forEach(b => {
       const s = stateOf(b.dataset.item);
       b.dataset.state = s;
-      b.querySelector(".pg-dot").dataset.state = s;
-      b.querySelector(".pg-label").textContent = LABEL[s];
+      b.querySelector(".pg-label").textContent = s === "new" ? "" : LABEL[s];
+      b.querySelectorAll(".pg-step").forEach(st => st.setAttribute("aria-pressed", STATES.indexOf(s) >= +st.dataset.k ? "true" : "false"));
     });
     // practice cards: state on the card, and "x/n studied" per grid (the Practice page also in total)
     document.querySelectorAll(".lc-card[data-item]").forEach(c => { c.dataset.state = stateOf(c.dataset.item); });
@@ -262,7 +284,7 @@ window.STUDY_PROGRESS_CONFIG = {
     host.appendChild(box);
     const draw = () => {
       box.innerHTML = "";
-      if (!db) { box.textContent = "Progress is saved in this browser."; return; }
+      if (!db) { box.remove(); return; }
       if (session) {
         const meta = session.user.user_metadata || {};
         box.append(`Progress synced as ${meta.user_name || meta.name || "you"} · `);
@@ -271,7 +293,6 @@ window.STUDY_PROGRESS_CONFIG = {
         out.onclick = async () => { await db.auth.signOut(); };
         box.appendChild(out);
       } else {
-        box.append("Progress is saved in this browser. ");
         const inb = document.createElement("button");
         inb.textContent = "Sign in with GitHub to sync";
         inb.onclick = () => db.auth.signInWithOAuth({

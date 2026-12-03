@@ -3,7 +3,9 @@
      rendering about 4x slower and each page about 500 KB larger. This script
      rebuilds Quarto's own markup (so Bootstrap collapse, filter.html and
      progress.html work unchanged), the breadcrumbs and the previous/next links,
-     and adds the button that hides the sidebar (remembered in localStorage).
+     and adds the row at the top of the sidebar: a box that narrows the tree to
+     the titles that match, and the button that hides the sidebar (remembered
+     in localStorage).
      Included right after site-data.html: StudySite.data resolves only after the
      sidebar is built, so every script that waits for it sees the full tree; the
      "study-sidebar-built" event fires just before (progress.html adds its dots). -->
@@ -11,7 +13,27 @@
   .sb-toggle { background: none; border: 0; color: inherit; opacity: 0.65; padding: 0.15rem 0.4rem;
                border-radius: 0.375rem; line-height: 1; font-size: 1.05rem; cursor: pointer; }
   .sb-toggle:hover { opacity: 1; background: rgba(127, 127, 127, 0.15); }
-  #quarto-sidebar .sb-toggle-row { display: flex; justify-content: flex-end; margin: 0.25rem 0 -0.25rem; }
+  #quarto-sidebar .sb-toggle-row { display: flex; align-items: center; gap: 0.35rem; margin: 0 0 0.1rem; padding: 0.4rem 0 0.35rem;
+                                   position: sticky; top: 0; z-index: 3; background: var(--sidebg, var(--bs-body-bg, #fff)); }
+  /* title filter: matching titles and their sections stay, everything else goes */
+  .sb-filter { position: relative; flex: 1; min-width: 0; }
+  .sb-filter i { position: absolute; left: 0.55rem; top: 50%; transform: translateY(-50%); opacity: 0.45; font-size: 0.8rem; pointer-events: none; }
+  .sb-filter input { width: 100%; padding: 0.3rem 1.6rem 0.3rem 1.7rem; font-size: 0.85rem; border: 1px solid var(--rule, #ddd);
+                     border-radius: 999px; background: var(--bs-body-bg, #fff); color: inherit; outline: none; }
+  .sb-filter input:focus { border-color: var(--accent, #3b6ea5); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #3b6ea5) 18%, transparent); }
+  .sb-filter.none input { border-color: #c0504d; box-shadow: 0 0 0 3px rgba(192, 80, 77, 0.15); }
+  .sb-filter .sb-clear { position: absolute; right: 0.3rem; top: 50%; transform: translateY(-50%); display: none; border: 0; background: none;
+                         color: inherit; opacity: 0.5; padding: 0 0.3rem; line-height: 1; cursor: pointer; }
+  .sb-filter.on .sb-clear { display: block; }
+  .sb-filter .sb-clear:hover { opacity: 1; }
+  html.pr-paper:not(.pr-sitenav) .sb-filter { display: none; }
+  #quarto-sidebar.sb-filtering li.sidebar-item:not(.sb-hit) { display: none; }
+  #quarto-sidebar.sb-filtering ul.collapse { display: block !important; height: auto !important; }
+  #quarto-sidebar.sb-filtering .sidebar-item-toggle .bi-chevron-right { transform: rotate(90deg); }
+  /* the titles that match stand out from the sections around them */
+  #quarto-sidebar.sb-filtering li.sidebar-item:not(.sb-match) > .sidebar-item-container .menu-text { opacity: 0.55; }
+  #quarto-sidebar.sb-filtering li.sb-match > .sidebar-item-container .menu-text { opacity: 1; }
+  #quarto-sidebar.sb-filtering li.sb-first > .sidebar-item-container > a.sidebar-link { background: color-mix(in srgb, var(--accent, #3b6ea5) 10%, transparent); }
   .sb-show { display: none; position: fixed; left: 0.75rem; top: 4.25rem; z-index: 1030;
              background: var(--bs-body-bg, #fff); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); opacity: 0.9; }
   @media (min-width: 992px) {
@@ -37,6 +59,8 @@
     li.className = "sidebar-item";
     li.innerHTML = '<div class="sidebar-item-container"><a class="sidebar-item-text sidebar-link' +
       (active ? ' active' : '') + '" href="' + url(n.h) + '"><span class="menu-text">' + n.t + "</span></a></div>";
+    const a = li.querySelector("a");
+    a.title = a.textContent.trim();   // the whole title, when the line is cut short
     return li;
   }
 
@@ -148,11 +172,16 @@
       try { localStorage.setItem("sidebar-hidden", hidden ? "1" : ""); } catch (e) {}
     };
     const row = document.createElement("div");
-    row.className = "sb-toggle-row d-none d-lg-flex";
-    row.innerHTML = '<button type="button" class="sb-toggle" title="Hide sidebar" aria-label="Hide sidebar">' +
+    row.className = "sb-toggle-row";
+    row.innerHTML = '<div class="sb-filter"><i class="bi bi-search" aria-hidden="true"></i>' +
+      '<input type="search" placeholder="Filter" aria-label="Filter the contents by title" autocomplete="off" spellcheck="false">' +
+      '<button type="button" class="sb-clear" aria-label="Clear the filter"><i class="bi bi-x-lg"></i></button></div>' +
+      '<button type="button" class="sb-toggle d-none d-lg-inline-block" title="Hide sidebar" aria-label="Hide sidebar">' +
       '<i class="bi bi-layout-sidebar"></i></button>';
-    row.firstChild.addEventListener("click", () => set(true));
+    row.lastChild.addEventListener("click", () => set(true));
     box.prepend(row);
+    row.style.top = -parseFloat(getComputedStyle(box).paddingTop || 0) + "px";   // flush with the top while the tree scrolls
+    filterBox(box, row.firstChild);
     const show = document.createElement("button");
     show.type = "button";
     show.className = "sb-toggle sb-show";
@@ -160,6 +189,45 @@
     show.innerHTML = '<i class="bi bi-layout-sidebar-inset"></i>';
     show.addEventListener("click", () => set(false));
     document.body.appendChild(show);
+  }
+
+  // narrow the tree to the titles that contain the typed text (numbers included: "5.7");
+  // a matching section keeps everything under it. Enter opens the first match.
+  function filterBox(box, wrap) {
+    const input = wrap.querySelector("input");
+    let timer = 0, first = null;
+    const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    function run() {
+      const q = norm(input.value.trim());
+      const menu = box.querySelector(".sidebar-menu-container > ul");
+      box.querySelectorAll("li.sb-hit, li.sb-match, li.sb-first").forEach(li => li.classList.remove("sb-hit", "sb-match", "sb-first"));
+      first = null;
+      wrap.classList.toggle("on", !!input.value);
+      box.classList.toggle("sb-filtering", !!q);
+      if (!q || !menu) { wrap.classList.remove("none"); return; }
+      const hit = li => {
+        for (let p = li; p && p !== menu; p = p.parentElement) if (p.tagName === "LI") p.classList.add("sb-hit");
+      };
+      menu.querySelectorAll("li.sidebar-item").forEach(li => {
+        const t = li.querySelector(":scope > .sidebar-item-container .menu-text");
+        if (!t || !norm(t.textContent).includes(q)) return;
+        li.classList.add("sb-match");
+        if (li.classList.contains("sb-hit")) return;
+        hit(li);
+        li.querySelectorAll("li.sidebar-item").forEach(x => x.classList.add("sb-hit"));
+      });
+      first = menu.querySelector("li.sb-match > .sidebar-item-container > a.sidebar-link");
+      if (first) first.closest("li").classList.add("sb-first");
+      wrap.classList.toggle("none", !menu.querySelector("li.sb-match"));
+      box.scrollTop = 0;
+    }
+    input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 80); });
+    input.addEventListener("keydown", ev => {
+      if (ev.key === "Escape") { input.value = ""; run(); }
+      else if (ev.key === "Enter" && first) { run(); if (first) window.location.href = first.href; }
+      else if (ev.key === "ArrowDown" && first) { ev.preventDefault(); first.focus(); }
+    });
+    wrap.querySelector(".sb-clear").addEventListener("click", () => { input.value = ""; run(); input.focus(); });
   }
 
   const built = fetch(url("sidebar.json"))

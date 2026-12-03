@@ -1,0 +1,136 @@
+<!-- The page's contents (Quarto's "On this page", #TOC), made more useful:
+     1. Under each section, its numbered blocks (definitions, theorems, examples,
+        remarks), each with the number and name its title shows and a mark in
+        the colour of its kind. Only the section being read shows its blocks;
+        the block being read is lit.
+     2. On narrow screens, where Quarto hides #TOC, a button at the right of the
+        top bar opens the same contents as a panel.
+     Block titles are read from the rendered page (.theorem-title, and the
+     .proof-title of a remark block), so no kind table lives here. -->
+<style>
+  #TOC .toc-blocks { list-style: none; margin: 0.15rem 0 0.35rem; padding-left: 0.6rem; display: none; }
+  #TOC li:has(> a.active) > .toc-blocks, #TOC li:has(.toc-block.on) > .toc-blocks { display: block; }
+  .toc-block { display: block; padding: 0.08rem 0 0.08rem 0.55rem; font-size: 0.78rem; line-height: 1.35;
+               color: color-mix(in srgb, var(--bs-body-color) 62%, transparent) !important; text-decoration: none;
+               border-left: 2px solid color-mix(in srgb, var(--k, #999) 45%, transparent);
+               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toc-block:hover { color: var(--bs-body-color) !important; border-left-color: var(--k, #999); }
+  .toc-block.on { color: var(--bs-body-color) !important; border-left-color: var(--k, #999); font-weight: 600; }
+  .toc-block .tb-num { font-variant-numeric: tabular-nums; color: var(--k, inherit); margin-right: 0.3em; }
+  main .anchor, main .block[id] { scroll-margin-top: 5rem; }
+
+  .toc-mob-btn { display: none; flex: none; margin-left: auto; border: 0; background: none; color: inherit;
+                 font-size: 1.2rem; line-height: 1; padding: 0.45rem 0.6rem; border-radius: 6px; cursor: pointer; }
+  .toc-mob-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--accent, #3b6ea5) 14%, transparent); color: var(--accent, #3b6ea5); }
+  .toc-mob { display: none; position: fixed; left: 0.6rem; right: 0.6rem; z-index: 1040; max-height: 65vh; overflow-y: auto;
+             padding: 0.6rem 0.9rem; background: var(--bs-body-bg, #fff); border: 1px solid var(--rule, #ddd); border-radius: 10px;
+             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); }
+  .toc-mob.open { display: block; }
+  .toc-mob ul { list-style: none; margin: 0; padding: 0; }
+  .toc-mob ul ul { padding-left: 0.8rem; }
+  .toc-mob a { display: block; padding: 0.55rem 0.2rem; color: var(--bs-body-color); text-decoration: none; }
+  .toc-mob a.toc-block { padding: 0.45rem 0 0.45rem 0.6rem; font-size: 0.88rem; }
+  .toc-mob .toc-blocks { display: block; margin: 0 0 0.3rem; }
+  @media (max-width: 991.98px) { .toc-mob-btn { display: inline-block; } }
+</style>
+<script>
+(function () {
+  const toc = document.getElementById("TOC");
+  const main = document.querySelector("main");
+  if (!toc || !main || document.getElementById("paper-reader")) return;   // a paper page has its own contents
+
+  // ---- 1. blocks under their section
+  const links = [...toc.querySelectorAll("a[href*='#']")];
+  const liOf = new Map();          // section element -> its contents entry
+  links.forEach(a => {
+    const id = decodeURIComponent(a.getAttribute("href").split("#")[1] || "");
+    const sec = id && document.getElementById(id);
+    const s = sec && (sec.tagName === "SECTION" ? sec : sec.closest("section"));
+    if (s) liOf.set(s, a.closest("li"));
+  });
+  const titles = main.querySelectorAll(".theorem-title, .block[id] > .remark .proof-title");
+  const entries = [];              // {target, link}
+  titles.forEach(t => {
+    const target = t.previousElementSibling && t.previousElementSibling.classList.contains("anchor")
+      ? t.previousElementSibling : t.closest(".block[id]");
+    if (!target || !target.id) return;
+    let sec = t.closest("section");
+    while (sec && !liOf.has(sec)) sec = sec.parentElement && sec.parentElement.closest("section");
+    if (!sec) return;
+    const li = liOf.get(sec);
+    let ul = li.querySelector(":scope > .toc-blocks");
+    if (!ul) {
+      ul = document.createElement("ul");
+      ul.className = "toc-blocks";
+      li.insertBefore(ul, li.querySelector(":scope > ul"));
+    }
+    const num = t.querySelector(".num");
+    const raw = t.textContent.replace(/\s+/g, " ").trim();
+    const name = (raw.match(/\((.*)\)\s*\.?\s*$/) || [])[1];
+    const kind = raw.split(/[\s(]/)[0];
+    const a = document.createElement("a");
+    a.className = "toc-block";
+    a.href = "#" + target.id;
+    a.title = raw.replace(/\.\s*$/, "").replace(/\\[()]/g, "");
+    a.style.setProperty("--k", getComputedStyle(t.querySelector("strong, em") || t).color);
+    a.innerHTML = (num ? '<span class="tb-num">' + num.textContent + "</span>" : "") +
+      (name ? "" : kind);
+    if (name) a.append(name);   // TeX stays as written; MathJax typesets the contents below
+    const item = document.createElement("li");
+    item.appendChild(a);
+    ul.appendChild(item);
+    entries.push({ target: target.tagName === "SPAN" ? target.parentElement : target, link: a, section: sec });
+  });
+
+  // the block being read: the last one whose top has passed a line a fifth down the screen
+  if (entries.length) {
+    let ticking = false;
+    const light = () => {
+      ticking = false;
+      const y = window.innerHeight / 5;
+      let cur = null;
+      for (const e of entries) { if (e.target.getBoundingClientRect().top <= y) cur = e; else break; }
+      // only while its own section is the one being read (a later section without blocks clears it)
+      if (cur && cur.section.getBoundingClientRect().bottom < y) cur = null;
+      entries.forEach(e => e.link.classList.toggle("on", e === cur));
+    };
+    window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(light); } }, { passive: true });
+    light();
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise)
+      MathJax.startup.promise.then(() => MathJax.typesetPromise && MathJax.typesetPromise([toc])).catch(() => {});
+  }
+
+  // ---- 2. narrow screens: the contents as a panel from the top bar
+  const bar = document.querySelector(".quarto-secondary-nav .container-fluid") || document.querySelector(".quarto-secondary-nav");
+  const list = toc.querySelector(":scope > ul");
+  if (!bar || !list) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "toc-mob-btn";
+  btn.setAttribute("aria-label", "On this page");
+  btn.setAttribute("aria-expanded", "false");
+  btn.innerHTML = '<i class="bi bi-list-nested" aria-hidden="true"></i>';
+  bar.appendChild(btn);
+  const panel = document.createElement("nav");
+  panel.className = "toc-mob";
+  panel.setAttribute("aria-label", "On this page");
+  document.body.appendChild(panel);
+  const set = open => {
+    if (open) {
+      panel.replaceChildren(list.cloneNode(true));   // a fresh copy: numbers may have changed since
+      panel.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+      panel.style.top = (bar.getBoundingClientRect().bottom + 6) + "px";
+    }
+    panel.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  };
+  btn.addEventListener("click", ev => {
+    ev.stopPropagation();   // the bar itself opens the sidebar drawer
+    set(!panel.classList.contains("open"));
+  });
+  panel.addEventListener("click", ev => { if (ev.target.closest("a")) set(false); });
+  document.addEventListener("click", ev => { if (!panel.contains(ev.target) && ev.target !== btn) set(false); });
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape") set(false); });
+  window.addEventListener("resize", () => set(false));
+})();
+</script>
