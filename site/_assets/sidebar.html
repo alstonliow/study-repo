@@ -18,21 +18,22 @@
      sidebar is built, so every script that waits for it sees the full tree; the
      "study-sidebar-built" event fires just before (progress.html adds its dots). -->
 <style>
-  .sb-toggle { background: none; border: 0; color: inherit; opacity: 0.65; padding: 0.15rem 0.4rem;
+  .sb-toggle { background: none; border: 0; color: inherit; opacity: 0.65; padding: 0.15rem 0.3rem;
                border-radius: 0.375rem; line-height: 1; font-size: 1.05rem; cursor: pointer; }
   .sb-toggle:hover { opacity: 1; background: rgba(127, 127, 127, 0.15); }
-  #quarto-sidebar .sb-toggle-row { display: flex; align-items: center; gap: 0.35rem; margin: 0 0 0.1rem; padding: 0.4rem 0 0.35rem;
+  #quarto-sidebar .sb-toggle-row { display: flex; align-items: center; gap: 0.15rem; margin: 0 0 0.1rem; padding: 0.4rem 0 0.35rem;
                                    position: sticky; top: 0; z-index: 3; background: var(--sidebg, var(--bs-body-bg, #fff)); }
   /* title filter: matching titles and their sections stay, everything else goes */
   .sb-filter { position: relative; flex: 1; min-width: 0; }
   .sb-filter i { position: absolute; left: 0.55rem; top: 50%; transform: translateY(-50%); opacity: 0.45; font-size: 0.8rem; pointer-events: none; }
-  .sb-filter input { width: 100%; padding: 0.3rem 1.6rem 0.3rem 1.7rem; font-size: 0.85rem; border: 1px solid var(--rule, #ddd);
+  .sb-filter input { width: 100%; padding: 0.3rem 0.5rem 0.3rem 1.7rem; font-size: 0.85rem; border: 1px solid var(--rule, #ddd);
                      border-radius: 999px; background: var(--bs-body-bg, #fff); color: inherit; outline: none; }
   .sb-filter input:focus { border-color: var(--accent, #3b6ea5); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #3b6ea5) 18%, transparent); }
   .sb-filter.none input { border-color: #c0504d; box-shadow: 0 0 0 3px rgba(192, 80, 77, 0.15); }
   .sb-filter .sb-clear { position: absolute; right: 0.3rem; top: 50%; transform: translateY(-50%); display: none; border: 0; background: none;
                          color: inherit; opacity: 0.5; padding: 0 0.3rem; line-height: 1; cursor: pointer; }
   .sb-filter.on .sb-clear { display: block; }
+  .sb-filter.on input { padding-right: 1.6rem; }
   .sb-filter .sb-clear:hover { opacity: 1; }
   html.pr-paper:not(.pr-sitenav) .sb-filter { display: none; }
   #quarto-sidebar.sb-filtering li.sidebar-item:not(.sb-hit) { display: none; }

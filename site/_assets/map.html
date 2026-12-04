@@ -27,7 +27,7 @@ body:has(#tmap) { overflow: hidden; }
 .tm-bar > * { pointer-events: auto; }
 .tm-search, .tm-fields, .tm-goal, .tm-back, .tm-zoom { background: color-mix(in srgb, var(--bs-body-bg) 90%, transparent); backdrop-filter: blur(8px);
   border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 2px 10px -4px rgba(0,0,0,.25); }
-.tm-search { position: relative; display: flex; align-items: center; gap: 0.45rem; padding: 0 0.7rem; width: 15rem; height: 2.2rem; }
+.tm-search { position: relative; display: flex; align-items: center; gap: 0.45rem; padding: 0 0.7rem; width: 15rem; max-width: 100%; height: 2.2rem; }
 .tm-search > .bi { color: var(--notec); }
 .tm-search input { flex: 1; min-width: 0; border: none; background: none; outline: none; font: inherit; font-size: 0.92rem; color: inherit; }
 .tm-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
@@ -38,8 +38,11 @@ body:has(#tmap) { overflow: hidden; }
 .tm-res .r .t { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tm-res .r .x { margin-left: auto; color: var(--notec); font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
 .tm-res .r.on, .tm-res .r:hover { background: color-mix(in srgb, var(--fc) 12%, transparent); }
-.tm-fields { display: flex; gap: 0.2rem; padding: 0.25rem; flex-wrap: wrap; }
-.tm-fields button { --fc: var(--accent); border: none; background: none; border-radius: 7px; padding: 0.3rem 0.6rem; font-weight: 600; font-size: 0.74rem;
+.tm-fields { display: flex; flex: 0 0 auto; gap: 0.2rem; padding: 0.25rem; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+.tm-fields::-webkit-scrollbar { display: none; }
+.tm-fields .fs, .tm-fields.short .fl { display: none; }
+.tm-fields.short .fs { display: inline; }
+.tm-fields button { --fc: var(--accent); border: none; background: none; border-radius: 7px; padding: 0.3rem 0.6rem; font-weight: 600; font-size: 0.74rem; white-space: nowrap; flex: none;
   letter-spacing: 0.04em; text-transform: uppercase; color: var(--fc); line-height: 1.1; }
 .tm-fields button:first-child { color: var(--notec); padding: 0.3rem 0.5rem; font-size: 0.9rem; }
 .tm-fields button:hover { background: color-mix(in srgb, var(--fc) 12%, transparent); }
@@ -344,10 +347,15 @@ body:has(#tmap) { overflow: hidden; }
     const searchBox = h("div", "tm-search",
       `${ICON("search")}<input type="search" autocomplete="off" spellcheck="false" placeholder="Search" aria-label="Search topics, branches and notes"><div class="tm-res" role="listbox" hidden></div>`);
     const input = searchBox.querySelector("input"), resBox = searchBox.querySelector(".tm-res");
+    const shortField = t => { const w = t.trim().split(/\s+/);
+      return w.length > 1 ? (w.every(x => /^[A-Z]/.test(x)) ? w.map(x => x[0]).join("") : w[0]) : t.slice(0, 4); };
     const chips = h("div", "tm-fields");
     chips.setAttribute("role", "group"); chips.setAttribute("aria-label", "Field");
     chips.innerHTML = `<button type="button" class="active" data-field="-1" title="All fields">${ICON("grid-3x3-gap")}</button>` +
-      D.fields.map((f, k) => `<button type="button" data-field="${k}" style="--fc:${fcol(k)}" title="${esc(f)}">${esc(f)}</button>`).join("");
+      D.fields.map((f, k) => `<button type="button" data-field="${k}" style="--fc:${fcol(k)}" title="${esc(f)}"><span class="fl">${esc(f)}</span><span class="fs">${esc(shortField(f))}</span></button>`).join("");
+    // too narrow for the full names: short ones (Math, CS, AI), as in the sidebar's field switcher
+    const fitChips = () => { chips.classList.remove("short"); if (chips.scrollWidth > chips.clientWidth + 1) chips.classList.add("short"); };
+    new ResizeObserver(fitChips).observe(bar_);
     const goalChip = h("button", "tm-goal", "");
     goalChip.type = "button"; goalChip.hidden = true;
     const back = h("button", "tm-back", `${ICON("arrow-left")}<span></span>`);
