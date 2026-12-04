@@ -108,7 +108,9 @@ know to read this note. No cycles; nothing already implied by another entry; no
 note that comes later in topic order. `make check` reports a cycle as an error
 and the other two as warnings. The website draws the prerequisite graphs (each
 page's "Prerequisites / Leads to", each branch page, and the global Map) from
-this field alone.
+this field alone. The Map's layout (layers and positions of parts and
+branches) is computed when the site is built, so it is the same on every visit
+(amended 2026-12-04).
 
 Source keys are never invented. If a source is unknown, leave it out and add a
 `<!-- TODO: source -->` comment.
@@ -637,7 +639,13 @@ chapters:
 5. On the website, the course filter shows the selected courses' notes in
    course order, and folds blocks outside their scope into a one-line
    "Beyond <code>" summary that can be opened. Progress marks are shared across
-   courses.
+   courses. The filter is a light control, not a page header (amended
+   2026-12-04): an icon in the sidebar's top row opens a searchable picker,
+   recently used courses first; each selected course shows as a chip (its
+   code, linking to the course page, and a cross that clears it), and the
+   icon carries the number selected. A page outside every selected course
+   says so in one line ("Not in <code>"). A course page has a button that
+   turns the filter on for that course.
 6. **Courses are grouped by field** (owner decision, 2026-11-19). The course filter
    lists courses under the fields of `meta/taxonomy.yml` (Mathematics,
    Computer Science, Artificial Intelligence), each group collapsible, groups
@@ -645,8 +653,8 @@ chapters:
    derived: the field that holds most of the notes its
    `covers` reaches (a covered block counts for its note); a tie goes to the
    field that comes first in the taxonomy. A course file may override it with
-   `field:` (owner decision, 2026-11-20; §17.15.2). The Courses page uses the
-   same groups. Inside a field whose parts name a `group:` (§2 item 5), the filter
+   `field:` (owner decision, 2026-11-20; §17.15.2). The Courses page and the
+   picker of item 5 use the same groups. Inside a field whose parts name a `group:` (§2 item 5), the filter
    adds a second collapsible level (owner decision, 2026-12-01): a course's group is
    derived the same way, the group of its field holding most of the notes its
    `covers` reaches, a tie going to the group first in the taxonomy; courses with
@@ -1211,7 +1219,10 @@ and `meta/sources.yml` was removed.
 3. The public website gets a **Library**: a list of public resources, and one
    page per resource showing its hierarchy and, for each node, the notes it
    covers and the notes that cite it. A private build shows private resources
-   as well (§17.9).
+   as well (§17.9). The Library lists resources grouped by `kind` (textbooks,
+   papers, course notes, homework, ...), with a search box and chips to narrow
+   by kind and by field; a resource page's hierarchy is a tree whose nodes can
+   be folded (amended 2026-12-04).
 4. **Backlinks across the boundary.** A private resource may cover a public
    note, but that relationship is private: it is shown only in a private
    build. In a public build the public note's Connections, the Library,
@@ -1800,14 +1811,19 @@ Unlike `covers`, both stay on the resource when it has nodes
    sorted by year within a branch. A paper's branch is derived, never
    written: the branch that holds most of the notes it introduces or
    covers (a block counts for its note; a tie goes to the branch that comes
-   first in the taxonomy). Each row shows year, authors and whether a paper
-   note exists.
+   first in the taxonomy). Each paper is a card: official title, year,
+   authors, its one-line summary when a paper note exists, and links to its
+   paper note and reader. A filter box and one chip per part narrow the list
+   (kept in the URL, `?q=`, `?part=`); a paper last opened in the reader
+   (§17.16.11 item 10.6) offers to continue there (amended 2026-12-04). A
+   paper resource may carry an optional `venue` (for example `NeurIPS`),
+   shown on its card when present.
 2. One page per paper note (and, with the reader of §17.16.11, per paper
    with a reader), rendered from `paper.md`, with a link to the paper, its
    resource page in the Library, what it introduces, and the papers it
    builds on and that build on it.
 3. A **lineage graph**: the `builds-on` graph of papers, drawn like the
-   `requires` graph, on the Papers page and, restricted to its neighbours,
+   `requires` graph, at the end of the Papers page and, restricted to its neighbours,
    on each paper note page.
 4. Knowledge note pages gain an **Introduced in** group in Connections
    (§17.6), apart from "Covered in".
@@ -2049,8 +2065,8 @@ is opened, as a PDF viewer would.
       sidebar (item 10.1); our titles appear only here and in the
       breadcrumb. The URL keeps the tab and node
       (`#sections/res-…-pretraining-tasks`), so a section can be linked.
-   5. Every view names the source: "Original: arXiv, version 2 · opens
-      from arxiv.org, not stored on this site", with a link.
+   5. Every view names the source with one short link, for example
+      "arXiv, version 2 ↗" (amended 2026-12-04).
    6. When the original cannot be fetched (offline, host down), the page
       shows the contents panel, the Summary and our layer, and a link to
       the original.
