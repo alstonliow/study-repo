@@ -77,6 +77,12 @@
   "t/alpha/second": [],
   "t/beta/third": []
  },
+ "exercises": {
+  "prob-first-01": "Exercise 1.1.1",
+  "prob-first-02": "Exercise 1.1.2",
+  "prob-first-code": "Exercise 1.1.3",
+  "prob-first-withheld": "Exercise 1.1.4"
+ },
  "aliases": {},
  "kinds": [
   {

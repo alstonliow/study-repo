@@ -1,7 +1,8 @@
 <!-- Home-page activity heatmap: the last 53 weeks of progress marks, one square per day, counted from the
      browser's change log (StudyProgress.log(), progress.html). Columns are weeks (Monday first), the shade is
      the number of marks that day (local time), the segmented control filters by state, and a click (or the
-     arrow keys and Enter) lists that day's marks with links. Titles come from site-data.json. Nothing is
+     arrow keys and Enter) lists that day's marks with links, notes and exercises apart (an exercise
+     shows its label from site-data.json "exercises" and its note's title). Titles come from site-data.json. Nothing is
      stored or sent anywhere. Mounts into #activity (build/web.py home_header). -->
 <style>
   .act { --act-cell: 11px; --act-gap: 2px; --act-empty: color-mix(in srgb, var(--bs-body-color) 9%, transparent);
@@ -35,7 +36,9 @@
   .act-leg i { width: var(--act-cell); height: var(--act-cell); border-radius: 2px; background: var(--act-empty); }
   .act-day { margin-top: 0.5rem; }
   .act-day h3 { margin: 0 0 0.3rem; font-size: 0.95rem; font-weight: 600; border: 0; padding: 0; }
+  .act-day h4 { margin: 0.7rem 0 0.15rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--notec, #777); border: 0; padding: 0; }
   .act-day ul { list-style: none; margin: 0; padding: 0; }
+  .act-day .act-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.82rem; color: var(--notec, #777); }
   .act-day li { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.15rem 0; font-size: 0.92rem; }
   .act-day time { flex: none; width: 2.6rem; color: var(--notec, #777); font-variant-numeric: tabular-nums; font-size: 0.82rem; }
   .act-day .pg-dot { align-self: flex-start; margin-top: 0.5em; width: 0.6em; height: 0.6em; }
@@ -160,12 +163,14 @@
       });
     }
 
+    // a note: its title; an exercise: its label (Exercise 1.1.3) and its note's title
     function resolve(item) {
       const d = data || {};
       const titles = d.titles || {};
-      if (titles[item]) return { title: titles[item], href: "notes/" + item + ".html" };
-      for (const [n, probs] of Object.entries(d.notes || {})) {     // an exercise: its note
-        if (probs.includes(item) && titles[n]) return { title: titles[n], href: "notes/" + n + ".html#" + item };
+      if (titles[item]) return { note: true, title: titles[item], href: "notes/" + item + ".html" };
+      const label = (d.exercises || {})[item] || "Exercise";
+      for (const [n, probs] of Object.entries(d.notes || {})) {
+        if (probs.includes(item) && titles[n]) return { title: label, sub: titles[n], href: "notes/" + n + ".html#" + item };
       }
       return { title: item, href: null };
     }
@@ -175,22 +180,30 @@
       const es = (byDay.get(selected) || []).slice().sort((a, b) => b.t - a.t);
       list.appendChild(el("h3", "", longDate(parse(selected))));
       if (!es.length) return;
+      const rows = es.map(e => [e, resolve(e.i)]);
+      [["Notes", rows.filter(([, r]) => r.note)], ["Exercises", rows.filter(([, r]) => !r.note)]].forEach(([head, group]) => {
+        if (group.length) list.append(el("h4", "", `${head} · ${group.length}`), ul(group));
+      });
+    }
+
+    function ul(group) {
       const ul = el("ul");
-      for (const e of es) {
+      for (const [e, r] of group) {
         const li = el("li");
         const t = new Date(e.t);
         const tm = el("time", "", pad(t.getHours()) + ":" + pad(t.getMinutes()));
         tm.dateTime = t.toISOString();
         const dot = el("span", "pg-dot");
         dot.dataset.state = e.s;
-        const r = resolve(e.i);
         let name;
         if (r.href) { name = el("a", "", r.title); name.href = new URL(r.href, window.StudySite.root).href; }
         else name = el("span", "", r.title);
-        li.append(tm, dot, name, el("span", "", LABEL[e.s] || e.s));
+        li.append(tm, dot, name);
+        if (r.sub) li.append(el("span", "act-sub", r.sub));
+        li.append(el("span", "", LABEL[e.s] || e.s));
         ul.appendChild(li);
       }
-      list.appendChild(ul);
+      return ul;
     }
 
     function draw() {

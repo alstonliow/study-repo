@@ -675,7 +675,8 @@ chapters:
 
 The home page shows an activity heatmap of the last 53 weeks (one square per
 day, shaded by the number of progress marks changed that day, filter by state,
-streaks, and the marks of a chosen day). It is drawn in the browser from the
+streaks, and the marks of a chosen day, notes and exercises listed apart, each
+exercise by its label in topic numbering and its note's title). It is drawn in the browser from the
 local change log of §17.9.4 and is never stored in the repository.
 
 ## 14. Chapter summaries

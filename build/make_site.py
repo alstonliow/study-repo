@@ -325,6 +325,9 @@ def main() -> int:
         "pages": page_courses, "order": course_order,
         "branches": branch_items,
         "notes": {n.id: [pr.id for pr in n.problems] for n in notes.values()},
+        # exercise labels in topic numbering (numbering.py), for the activity day list
+        "exercises": {pr.id: f"{web.NUMBERING.exercise_word(n)} {web.NUMBERING.exercise(n, pr.id, on_page=False)}"
+                      for n in notes.values() for pr in n.problems if pr.id},
         "aliases": REPO.alias_of,
         **kinds.as_data(),               # block kinds and filter groups (kinds.py)
         # section numbers per outline (numbering.py): topic, and one map per course
