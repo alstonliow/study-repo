@@ -222,20 +222,10 @@ Every knowledge point and exercise on the website has a mark:
 set that state, tap the top filled step to go back one. Branch pages and the
 home page show the totals.
 
-Marks are saved in the browser. To sync them across devices, sign in with
-GitHub (link at the bottom of the sidebar). Sync uses Supabase:
-
-1. Create a Supabase project. In the SQL Editor, run
-   [`build/supabase-schema.sql`](../build/supabase-schema.sql).
-2. Create a GitHub OAuth app with the callback URL
-   `https://<project>.supabase.co/auth/v1/callback`, and enter its client id and
-   secret under Authentication → Sign In / Providers → GitHub.
-3. Under Authentication → URL Configuration, set the Site URL to the website
-   and add `http://localhost:4321/**` to the redirect URLs.
-4. Put the project URL and the **anon** key in `site/_assets/progress.html`. Never use
-   the `service_role` key.
-5. After signing in once, turn off "Allow new users to sign up" so that no one
-   else can create an account.
+Marks are saved in the browser. To sync them across devices, choose
+"Sync progress" at the bottom of the sidebar and enter the sync key once per
+browser. Sync uses a Cloudflare Worker with a D1 database, in `sync/`; how to
+set it up is in [`sync/README.md`](../sync/README.md).
 
 ## Repository layout
 
@@ -246,6 +236,7 @@ GitHub (link at the bottom of the sidebar). Sync uses Supabase:
 | `resources/` | One YAML file per resource (book, course notes, ...): its chapters and sections as nodes, editions, and the format of its source keys (`meta/SPEC.md` §17.12) |
 | `build/` | `model.py` (the one parser), registries (`kinds.py`, `sources.py`), `outline.py` and `numbering.py`, `refs.py`, `filters.py`, `transforms.py`; site (`make_site.py`, `web.py`, `summaries.py`, `graphs.py`, `tikz.py`), PDF (`make_pdf.py`, `book.py`), shared figure styles (`figures.tex`), checks (`check.py`), `move_note.py` |
 | `site/` | Quarto website: `_quarto.yml` and `_assets/` (themes, styles, page scripts, Lua filter, favicon) are hand-written; everything else there is generated and not committed |
+| `sync/` | Cloudflare Worker and D1 migration for syncing progress marks (`sync/README.md`) |
 | `tests/` | Tests of the build scripts on a small fixture (`make test`) |
 | `.github/workflows/` | Publishes the website on every push to `main` (pages rendered in parallel shards by `build/site_shards.py`; pushes that touch only the README, guides or licences are skipped) |
 

@@ -2,9 +2,9 @@
      states: New -> Learned -> Reviewing -> Mastered, shown as a three-step
      meter: tap a step to set that state, tap the top filled step to go back
      one. Marks are kept in this browser (localStorage).
-     When SUPABASE_URL and SUPABASE_ANON_KEY are set, signing in with GitHub
-     syncs them through the `progress` table (schema: build/supabase-schema.sql).
-     The anon key is public by design; row-level security protects the data.
+     When SYNC_URL is set, entering the sync key once per browser (kept in
+     localStorage study-progress-sync-key) syncs them through the Cloudflare
+     Worker in sync/ (D1 table `progress`, newer mark wins; sync/README.md).
      In the sidebar, each branch title gets a small ring (decorateSidebar, redrawn
      by render) split by state over the branch's topics: mastered, reviewing,
      learned, the rest open; it shows once a topic of the branch is studied.
@@ -15,8 +15,7 @@
      site-data.html. -->
 <script>
 window.STUDY_PROGRESS_CONFIG = {
-  SUPABASE_URL: "",       // e.g. https://abcd1234.supabase.co
-  SUPABASE_ANON_KEY: "",  // the "anon public" key, never the service_role key
+  SYNC_URL: "",   // the Worker's address, e.g. https://study-progress-sync.<account>.workers.dev
 };
 </script>
 <style>
@@ -62,7 +61,6 @@ window.STUDY_PROGRESS_CONFIG = {
   .pg-auth { margin: 0.4rem 0 1rem; font: 0.8rem/1.5 "Source Sans 3", system-ui, sans-serif; color: #7A7A7A; }
   .pg-auth button { padding: 0; border: none; background: none; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (function () {
   const STATES = ["new", "learned", "reviewing", "mastered"];
@@ -107,23 +105,42 @@ window.STUDY_PROGRESS_CONFIG = {
   const stateOf = item => (store[item] && store[item].s) || "new";
   window.StudyProgress = { stateOf, log: () => log.slice() };   // read by map.html
 
-  // ---------- remote (Supabase) ----------
-  let db = null, session = null;
-  if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase) {
-    db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  // ---------- remote (Cloudflare Worker, sync/) ----------
+  const SYNCKEY = "study-progress-sync-key";
+  const syncUrl = (cfg.SYNC_URL || "").replace(/\/+$/, "");
+  let syncKey = null, syncError = false, syncRejected = false, drawAuth = () => {};
+  try { syncKey = localStorage.getItem(SYNCKEY); } catch (e) { /* private mode */ }
+  async function call(method, body) {
+    let r;
+    try {
+      r = await fetch(syncUrl + "/progress", {
+        method, body: body && JSON.stringify(body),
+        headers: { "Authorization": "Bearer " + syncKey, "Content-Type": "application/json" },
+      });
+    } catch (e) { r = null; }
+    if (r && r.status === 401) { disconnect(); syncRejected = true; }
+    syncError = !(r && r.ok);
+    drawAuth();
+    if (syncError) { console.warn("progress sync failed:", r ? r.status : "network"); return null; }
+    return r.json();
+  }
+  function disconnect() {
+    syncKey = null;
+    try { localStorage.removeItem(SYNCKEY); } catch (e) { /* private mode */ }
   }
   async function push(items) {
-    if (!db || !session || !items.length) return;
-    const rows = items.map(i => ({ item: i, state: store[i].s, updated_at: new Date(store[i].t).toISOString() }));
-    const { error } = await db.from("progress").upsert(rows, { onConflict: "user_id,item" });
-    if (error) console.warn("progress sync failed:", error.message);
+    if (!syncUrl || !syncKey || !items.length) return;
+    const rows = items.filter(i => store[i]).map(i => ({ item: i, state: store[i].s, t: store[i].t }));
+    for (let k = 0; k < rows.length; k += 300) {
+      if (!(await call("POST", { rows: rows.slice(k, k + 300) }))) return;
+    }
   }
   async function pull() {
-    if (!db || !session) return;
-    const { data, error } = await db.from("progress").select("item,state,updated_at");
-    if (error) { console.warn("progress sync failed:", error.message); return; }
+    if (!syncUrl || !syncKey) return;
+    const got = await call("GET");
+    if (!got) return;
     const remote = {};
-    for (const r of data) remote[r.item] = { s: r.state, t: Date.parse(r.updated_at) };
+    for (const r of got.rows) remote[r.item] = { s: r.state, t: r.t };
     const toPush = [];
     let logged = false;
     for (const [i, v] of Object.entries(remote)) {
@@ -328,42 +345,39 @@ window.STUDY_PROGRESS_CONFIG = {
     });
   }
 
-  // ---------- sign-in line at the bottom of the sidebar ----------
+  // ---------- sync line at the bottom of the sidebar ----------
   function authLine() {
     const host = document.querySelector("#quarto-sidebar .sidebar-menu-container");
-    if (!host) return;
+    if (!host || !syncUrl) return;
     const box = document.createElement("div");
     box.className = "pg-auth";
     host.appendChild(box);
-    const draw = () => {
+    const button = (text, onclick) => {
+      const el = document.createElement("button");
+      el.textContent = text;
+      el.onclick = onclick;
+      box.appendChild(el);
+    };
+    drawAuth = () => {
       box.innerHTML = "";
-      if (!db) { box.remove(); return; }
-      if (session) {
-        const meta = session.user.user_metadata || {};
-        box.append(`Progress synced as ${meta.user_name || meta.name || "you"} · `);
-        const out = document.createElement("button");
-        out.textContent = "Sign out";
-        out.onclick = async () => { await db.auth.signOut(); };
-        box.appendChild(out);
+      if (syncKey) {
+        box.append(syncError ? "Sync failed · " : "Progress synced · ");
+        if (syncError) button("Retry", () => pull());
+        else button("Disconnect", () => { disconnect(); drawAuth(); });
       } else {
-        const inb = document.createElement("button");
-        inb.textContent = "Sign in with GitHub to sync";
-        inb.onclick = () => db.auth.signInWithOAuth({
-          provider: "github",
-          options: { redirectTo: window.location.href.split("#")[0] },
+        if (syncRejected) box.append("Wrong sync key · ");
+        button("Sync progress", () => {
+          const k = (window.prompt("Sync key") || "").trim();
+          if (!k) return;
+          syncKey = k;
+          syncRejected = false;
+          try { localStorage.setItem(SYNCKEY, k); } catch (e) { /* private mode */ }
+          pull();
         });
-        box.appendChild(inb);
       }
     };
-    draw();
-    if (db) {
-      db.auth.onAuthStateChange((_event, s) => {
-        const was = session && session.user.id;
-        session = s;
-        draw();
-        if (s && s.user.id !== was) pull();
-      });
-    }
+    drawAuth();
+    pull();
   }
 
   // read-only access for other page scripts (summary filters); refresh redraws counts after a filter change

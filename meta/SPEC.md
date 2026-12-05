@@ -999,7 +999,8 @@ types that do not exist yet; implementation goes in phases (§17.10).
    5. Private content is never copied into the public tree.
    6. The private store's layout and the private build are in §17.14.
 4. Progress marks are personal records already kept outside the repository
-   (Supabase); they stay there.
+   (the owner's Cloudflare D1 database, reached through the Worker in `sync/`
+   with a secret sync key; newer mark wins); they stay there.
    The browser also keeps an append-only log of mark changes (localStorage
    `study-progress-log`, backfilled once from the last-change times). Only
    the home-page activity heatmap reads it; it stays in the browser and is not
@@ -1536,7 +1537,7 @@ public counterparts.
    (never into `site/`) and rendered to `out/private-site/src/_site/`, only
    previewed locally; it is never deployed. Private PDFs are built locally into
    `out/private-pdf/`; the GitHub PDF workflow never receives private options.
-6. **Progress marks** (Supabase, §17.9.4) may be saved for private ids; the
+6. **Progress marks** (Cloudflare D1, §17.9.4) may be saved for private ids; the
    store is the owner's own and is never published.
 
 ### 17.15 Tutoring courses (UEC)

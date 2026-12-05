@@ -1,0 +1,6 @@
+node_modules/
+.cloudflare/
+.dev.vars
+.env
+secrets.json
+.sync-key
