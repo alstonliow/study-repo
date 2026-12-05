@@ -107,8 +107,8 @@ status: draft        # draft | done
 know to read this note. No cycles; nothing already implied by another entry; no
 note that comes later in topic order. `make check` reports a cycle as an error
 and the other two as warnings. The website draws the prerequisite graphs (each
-page's "Prerequisites / Leads to", each branch page, and the global Map) from
-this field alone. The Map's layout (layers and positions of parts and
+page's "Prerequisites / Leads to" and connection graph (§17.6), each branch
+page, and the global Map) from this field alone. The Map's layout (layers and positions of parts and
 branches) is computed when the site is built, so it is the same on every visit
 (amended 2026-12-04).
 
@@ -930,6 +930,16 @@ types that do not exist yet; implementation goes in phases (§17.10).
    so the source's page also lists them forward ("Uses", "Generalizes", ...),
    next to the existing "Prerequisites / Leads to". Both directions come from
    the same records.
+5. A note page also offers its **connection graph**, drawn only when opened
+   (a button at the end of the meta line, or the key g): the note in the
+   centre, its `requires` ancestors above and dependents below (1, 2 or all
+   levels), and the notes it has typed relationships with in a side column,
+   each edge labelled with the type's name or, at the target, its inverse.
+   Blocks stand for their notes; only types whose two ends are notes or
+   blocks are drawn. Clicking a node makes it the centre; clicking the centre
+   opens its page. Data: `site/graph.json`, written by `build/web.py`
+   (`note_graph`) from `relations.Graph`, fetched when the graph is first
+   opened (amended 2026-12-05).
 
 ### 17.7 Outlines, collections and placement
 

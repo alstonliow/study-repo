@@ -607,6 +607,39 @@ def rel_href(from_page: str, to_page: str) -> str:
     return posixpath.relpath(to_page, posixpath.dirname(from_page))
 
 
+def note_graph(ids: list[str]) -> dict:
+    """The data of the per-note connection graph (site/graph.json, drawn by
+    _assets/note-graph.html): the notes `ids`, the requires edges between them
+    and the typed relationships between notes and blocks lifted to their notes
+    (a block stands for the note it is in). Types come from meta/relations.yml:
+    every type whose two ends are only notes or blocks, requires apart.
+    req = [prerequisite, dependent]; rel = [source, target, type] (indices)."""
+    idx = {n: k for k, n in enumerate(ids)}
+    note_ends = {"notes", "blocks"}
+    types = [t for t in GRAPH.types.values()
+             if t.name != "requires" and (t.sources or t.between) <= note_ends and (t.targets or t.between) <= note_ends]
+    tidx = {t.name: k for k, t in enumerate(types)}
+
+    def note_of(eid: str) -> str | None:
+        nid = eid if eid in REPO.notes else REPO.owner.get(eid)
+        return nid if nid in idx else None
+
+    req = [[idx[r], idx[n]] for n in ids for r in REPO.requires(n) if r in idx]
+    rel, seen = [], set()
+    for n in ids:
+        for eid in relations.page_entities(REPO.notes[n]):
+            for l in GRAPH.forward.get(eid, []):
+                other = note_of(l.other)
+                if l.name not in tidx or other is None or other == n:
+                    continue
+                key = (idx[n], idx[other], tidx[l.name])
+                if key not in seen:
+                    seen.add(key)
+                    rel.append(list(key))
+    return {"types": [[t.name, t.inverse, int(t.symmetric)] for t in types],
+            "notes": ids, "req": req, "rel": rel}
+
+
 def dep_graph(ids: list[str], page: str, with_outside: bool = True, across: bool = False) -> str:
     """Raw-HTML block with the prerequisite graph of the notes `ids`; their
     prerequisites outside `ids` are added faded when with_outside."""

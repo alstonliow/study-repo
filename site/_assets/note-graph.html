@@ -1,0 +1,256 @@
+<!-- Per-note connection graph (meta/SPEC.md §13): on a note page a button at the
+     end of the meta line (or the key g) opens a panel with the graph around the
+     note: its prerequisites above (amber chain), what it leads to below (teal
+     chain), 1, 2 or all levels, and the notes it has typed relationships with
+     (meta/relations.yml) in a side column. Clicking a node makes it the centre;
+     clicking the centre, or Ctrl/Cmd-click on any node, opens its page; the back
+     button returns to the previous centre. Data: site/graph.json (build/web.py
+     note_graph), fetched when the panel is first opened; titles from
+     site-data.json. Nodes reuse the .dep-graph styles and progress colours. -->
+<style>
+.ng-btn { border: none; background: none; padding: 0 0.15rem; margin-left: 0.35rem; color: var(--notec); cursor: pointer; font-size: 0.95rem; line-height: 1; vertical-align: -0.08em; }
+.ng-btn:hover, .ng-btn:focus-visible { color: var(--accent); }
+.ng-overlay { position: fixed; inset: 0; z-index: 1060; background: rgba(0,0,0,.32); display: flex; align-items: center; justify-content: center; }
+.ng-overlay[hidden] { display: none; }
+.ng-panel { width: min(1180px, 95vw); height: min(88vh, 900px); background: var(--bs-body-bg); border: 1px solid var(--rule); border-radius: 12px;
+  box-shadow: 0 18px 50px -12px rgba(0,0,0,.45); display: flex; flex-direction: column; overflow: hidden; font-family: "Source Sans 3", system-ui, sans-serif; }
+.ng-panel:focus { outline: none; }
+.ng-head { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--rule); }
+.ng-head button { border: 1px solid transparent; background: none; color: inherit; border-radius: 7px; height: 2rem; min-width: 2rem; padding: 0 0.45rem; cursor: pointer; font: inherit; font-size: 0.9rem; }
+.ng-head button:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); }
+.ng-head button[disabled] { opacity: 0.3; pointer-events: none; }
+.ng-title { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; text-decoration: none; }
+.ng-title:hover { color: var(--accent); }
+.ng-depth { display: flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.ng-depth button { border-radius: 0; font-weight: 600; font-size: 0.82rem; min-width: 2.1rem; }
+.ng-depth button.active { background: var(--accent); color: var(--bs-body-bg); }
+.ng-count { color: var(--notec); font-size: 0.8rem; white-space: nowrap; }
+.ng-body { flex: 1; overflow: auto; position: relative; }
+.ng-body svg { display: block; margin: 0 auto; }
+.ng-graph .dep-node.ng-center rect { stroke: var(--accent); stroke-width: 2.6; fill: color-mix(in srgb, var(--accent) 12%, var(--bs-body-bg)); }
+.ng-graph .dep-node.ng-up rect { stroke: color-mix(in srgb, var(--trace-up) 60%, var(--rule)); }
+.ng-graph .dep-node.ng-down rect { stroke: color-mix(in srgb, var(--trace-down) 60%, var(--rule)); }
+.ng-graph .dep-edge.ng-up { stroke: color-mix(in srgb, var(--trace-up) 75%, transparent); }
+.ng-graph .dep-edge.ng-down { stroke: color-mix(in srgb, var(--trace-down) 75%, transparent); }
+.ng-graph .ng-rel { fill: none; stroke: color-mix(in srgb, var(--accent) 60%, transparent); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ng-graph .ng-word { fill: var(--notec); font-size: 11px; font-style: italic; }
+@media (max-width: 640px) { .ng-panel { width: 100vw; height: 100vh; border-radius: 0; } .ng-count { display: none; } }
+</style>
+<script>
+(function () {
+  const site = window.StudySite;
+  if (!site) return;
+  const path = site.sitePath(location.href);
+  const m = path.match(/^notes\/(.+)\.html$/);
+  if (!m || /\/index$/.test(m[1])) return;
+  const here = m[1];
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const W = 172, H = 46, GX = 24, GY = 42, PAD = 16, LANE = 90;
+  let G = null, titles = {}, overlay, body, titleEl, backBtn, countEl, depth = 1, center = here, history = [];
+
+  site.data.then(d => {
+    if (!d || !d.titles || !(here in d.titles)) return;
+    titles = d.titles;
+    const btn = document.createElement("button");
+    btn.className = "ng-btn"; btn.type = "button";
+    btn.title = btn.ariaLabel = "Connection graph";
+    btn.innerHTML = '<i class="bi bi-diagram-3" aria-hidden="true"></i>';
+    btn.addEventListener("click", () => open(here));
+    const meta = document.querySelector(".note-meta");
+    if (meta) meta.appendChild(btn);
+    else (document.querySelector("#title-block-header h1, main h1") || document.body).appendChild(btn);
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && overlay && !overlay.hidden) { close(); return; }
+      if (e.key !== "g" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+      if (overlay && !overlay.hidden) close(); else open(here);
+    });
+  });
+
+  function load() {
+    if (G) return Promise.resolve(G);
+    return fetch(new URL("graph.json", site.root)).then(r => r.json()).then(g => {
+      const succ = {}, pred = {}, rel = {};
+      g.notes.forEach(n => { succ[n] = []; pred[n] = []; rel[n] = []; });
+      g.req.forEach(([a, b]) => { succ[g.notes[a]].push(g.notes[b]); pred[g.notes[b]].push(g.notes[a]); });
+      g.rel.forEach(([a, b, t]) => {
+        const [name, inverse, sym] = g.types[t], A = g.notes[a], B = g.notes[b];
+        rel[A].push([B, name]);
+        rel[B].push([A, sym ? name : inverse]);
+      });
+      G = { succ, pred, rel };
+      return G;
+    });
+  }
+
+  function build() {
+    overlay = document.createElement("div");
+    overlay.className = "ng-overlay"; overlay.hidden = true;
+    overlay.innerHTML = '<div class="ng-panel" tabindex="-1" role="dialog" aria-modal="true" aria-label="Connection graph">' +
+      '<div class="ng-head"><button class="ng-back" aria-label="Back"><i class="bi bi-arrow-left"></i></button>' +
+      '<a class="ng-title"></a><span class="ng-count"></span>' +
+      '<div class="ng-depth"><button data-d="1">1</button><button data-d="2">2</button><button data-d="0">∞</button></div>' +
+      '<button class="ng-close" aria-label="Close"><i class="bi bi-x-lg"></i></button></div>' +
+      '<div class="ng-body"></div></div>';
+    document.body.appendChild(overlay);
+    body = overlay.querySelector(".ng-body");
+    titleEl = overlay.querySelector(".ng-title");
+    backBtn = overlay.querySelector(".ng-back");
+    countEl = overlay.querySelector(".ng-count");
+    overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
+    overlay.querySelector(".ng-close").addEventListener("click", close);
+    backBtn.addEventListener("click", () => { if (history.length) { center = history.pop(); render(); } });
+    overlay.querySelectorAll(".ng-depth button").forEach(b => b.addEventListener("click", () => { depth = +b.dataset.d; render(); }));
+    body.addEventListener("click", e => {
+      const g = e.target.closest && e.target.closest("g.dep-node[data-id]");
+      if (!g) return;
+      const id = g.dataset.id;
+      if (e.ctrlKey || e.metaKey || e.shiftKey) window.open(url(id), "_blank");
+      else if (id === center) location.href = url(id);
+      else { history.push(center); center = id; render(); }
+    });
+    body.addEventListener("keydown", e => {
+      const g = e.key === "Enter" && e.target.closest && e.target.closest("g.dep-node[data-id]");
+      if (g) g.dispatchEvent(new MouseEvent("click", { bubbles: true, ctrlKey: e.ctrlKey, metaKey: e.metaKey }));
+    });
+  }
+
+  function url(id) { return new URL("notes/" + id + ".html", site.root).href; }
+
+  function open(id) {
+    if (!overlay) build();
+    center = id; history = [];
+    overlay.hidden = false;
+    document.body.style.overflow = "hidden";
+    body.textContent = "";
+    load().then(render).catch(() => { body.textContent = "—"; });
+  }
+
+  function close() {
+    overlay.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  // nodes within `max` steps along `next` (max 0 = all), with their distance
+  function reach(start, next, max) {
+    const dist = new Map([[start, 0]]);
+    let frontier = [start];
+    while (frontier.length && (!max || dist.get(frontier[0]) < max)) {
+      const nxt = [];
+      frontier.forEach(x => next[x].forEach(y => { if (!dist.has(y)) { dist.set(y, dist.get(x) + 1); nxt.push(y); } }));
+      frontier = nxt;
+    }
+    dist.delete(start);
+    return dist;
+  }
+
+  function render() {
+    overlay.querySelectorAll(".ng-depth button").forEach(b => b.classList.toggle("active", +b.dataset.d === depth));
+    backBtn.disabled = !history.length;
+    titleEl.textContent = titles[center] || center;
+    titleEl.href = url(center);
+    const up = reach(center, G.pred, depth), down = reach(center, G.succ, depth);
+    const inGraph = new Set([center, ...up.keys(), ...down.keys()]);
+    // layer: ancestors above by their longest path to the centre, descendants below
+    const layer = new Map([[center, 0]]);
+    const longest = (x, next, set, memo) => {
+      if (x === center) return 0;
+      if (memo.has(x)) return memo.get(x);
+      memo.set(x, 1);                                   // guard against cycles
+      let best = 1;
+      next[x].forEach(y => { if (y === center || set.has(y)) best = Math.max(best, 1 + longest(y, next, set, memo)); });
+      memo.set(x, best);
+      return best;
+    };
+    const mu = new Map(), md = new Map();
+    up.forEach((_, x) => layer.set(x, -longest(x, G.succ, up, mu)));
+    down.forEach((_, x) => { if (!layer.has(x)) layer.set(x, longest(x, G.pred, down, md)); });
+    const edges = [];
+    inGraph.forEach(a => G.succ[a].forEach(b => { if (inGraph.has(b)) edges.push([a, b]); }));
+    // rows, ordered by a few barycentre sweeps
+    const rows = new Map();
+    [...inGraph].forEach(n => { const l = layer.get(n); if (!rows.has(l)) rows.set(l, []); rows.get(l).push(n); });
+    const keys = [...rows.keys()].sort((a, b) => a - b);
+    const pos = new Map();
+    const index = () => keys.forEach(k => rows.get(k).forEach((n, i) => pos.set(n, i - (rows.get(k).length - 1) / 2)));
+    index();
+    for (let s = 0; s < 6; s++) {
+      const order = s % 2 ? [...keys].reverse() : keys;
+      order.forEach(k => {
+        if (k === 0) return;
+        const nb = n => (s % 2 ? G.succ[n] : G.pred[n]).filter(x => pos.has(x)).map(x => pos.get(x));
+        rows.get(k).sort((a, b) => {
+          const ka = nb(a), kb = nb(b);
+          const va = ka.length ? ka.reduce((p, q) => p + q, 0) / ka.length : pos.get(a);
+          const vb = kb.length ? kb.reduce((p, q) => p + q, 0) / kb.length : pos.get(b);
+          return va - vb;
+        });
+        rows.get(k).forEach((n, i) => pos.set(n, i - (rows.get(k).length - 1) / 2));
+      });
+    }
+    // typed relationships of the centre, in a side column (notes already drawn are left out)
+    const side = G.rel[center].filter(([o]) => !inGraph.has(o));
+    const half = Math.max(...keys.map(k => rows.get(k).length)) / 2;
+    const mainW = 2 * half * W + (2 * half - 1) * GX;
+    const sideW = side.length ? LANE + W : 0;
+    const top = keys[0], nrows = keys[keys.length - 1] - top + 1;
+    const sideTop = side.length ? Math.min(0, (0.5 - side.length / 2) * (H + 10)) : 0;
+    const rowY = l => PAD + (l - top) * (H + GY);
+    const mainH = nrows * H + (nrows - 1) * GY;
+    const cy = rowY(0);
+    const y0 = Math.min(0, cy + sideTop - PAD);
+    const width = PAD * 2 + mainW + sideW;
+    const height = Math.max(mainH + 2 * PAD, cy + sideTop + side.length * (H + 10) + PAD) - y0;
+    const x = n => PAD + mainW / 2 + pos.get(n) * (W + GX) - W / 2;
+    const y = n => rowY(layer.get(n)) - y0;
+
+    const svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("class", "dep-graph ng-graph");
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("width", width); svg.setAttribute("height", height);
+    const el = (tag, attrs, parent) => {
+      const e = document.createElementNS(SVGNS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      (parent || svg).appendChild(e);
+      return e;
+    };
+    const kind = n => (n === center ? "ng-center" : up.has(n) ? "ng-up" : "ng-down");
+    edges.forEach(([a, b]) => {
+      const x1 = x(a) + W / 2, y1 = y(a) + H, x2 = x(b) + W / 2, y2 = y(b), mid = (y1 + y2) / 2;
+      const cls = up.has(a) && (b === center || up.has(b)) ? "ng-up" : down.has(b) && (a === center || down.has(a)) ? "ng-down" : "";
+      el("path", { class: "dep-edge " + cls, d: `M${x1},${y1} C${x1},${mid} ${x2},${mid} ${x2},${y2 - 3}` });
+    });
+    const node = (n, nx, ny, cls) => {
+      const g = el("g", { class: "dep-node " + cls, "data-id": n, "data-item": n, tabindex: "0", role: "link", style: "cursor:pointer" });
+      const st = window.StudyProgress && window.StudyProgress.stateOf(n);
+      if (st) g.setAttribute("data-state", st);
+      el("title", {}, g).textContent = titles[n] || n;
+      el("rect", { x: nx, y: ny, width: W, height: H, rx: 4 }, g);
+      const words = (titles[n] || n).split(/\s+/), lines = [""];
+      words.forEach(w => {
+        const cur = lines[lines.length - 1];
+        if ((cur + " " + w).trim().length <= 24) lines[lines.length - 1] = (cur + " " + w).trim();
+        else lines.push(w);
+      });
+      if (lines.length > 2) { lines.length = 2; lines[1] = lines[1].slice(0, 22) + "…"; }
+      lines.forEach((t, k) => { el("text", { x: nx + 10, y: ny + (lines.length === 2 ? 18 : 28) + 15 * k }, g).textContent = t; });
+    };
+    inGraph.forEach(n => node(n, x(n), y(n), kind(n)));
+    const sx = PAD + mainW + LANE;
+    side.forEach(([o, word], i) => {
+      const ny = cy + sideTop + i * (H + 10) - y0;
+      const x1 = x(center) + W, y1 = y(center) + H / 2, y2 = ny + H / 2, mx = (x1 + sx) / 2;
+      el("path", { class: "ng-rel", d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${sx - 3},${y2}` });
+      el("text", { class: "ng-word", x: sx - 6, y: y2 - 5, "text-anchor": "end" }).textContent = word;
+      node(o, sx, ny, "ng-side");
+    });
+    body.textContent = "";
+    body.appendChild(svg);
+    countEl.textContent = `${up.size} ↑ · ${down.size} ↓` + (side.length ? ` · ${side.length} ↔` : "");
+    const c = svg.querySelector("g.ng-center rect");
+    const bx = +c.getAttribute("x") + W / 2 - body.clientWidth / 2, by = +c.getAttribute("y") + H / 2 - body.clientHeight / 2;
+    body.scrollTo(Math.max(0, bx), Math.max(0, by));
+    overlay.querySelector(".ng-panel").focus({ preventScroll: true });
+  }
+})();
+</script>

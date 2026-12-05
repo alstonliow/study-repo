@@ -49,7 +49,7 @@ def generate(root: Path, private: bool = False) -> Path:
 
 
 GENERATED = ["notes", "courses", "library", "library.qmd", "projects", "projects.qmd", "papers", "papers.qmd", "index.qmd",
-             "_nav.yml", "sidebar.json", "site-data.json", "bundle", "_bundle-head.html", "_bundle-body.html"]
+             "_nav.yml", "sidebar.json", "site-data.json", "graph.json", "bundle", "_bundle-head.html", "_bundle-body.html"]
 
 
 def copy_generated(site: Path, dest: Path) -> None:
@@ -117,6 +117,17 @@ class TestSite(Repo):
             self.assertLess(ni, len(ids))
         for _, part, bid in d["branches"]:
             self.assertLess(part, len(d["parts"]))
+
+    def test_note_graph(self):
+        d = json.loads((generate(self.root) / "graph.json").read_text())
+        self.assertEqual(set(d), {"types", "notes", "req", "rel"})
+        self.assertNotIn("requires", [t[0] for t in d["types"]])
+        self.assertIn("t/alpha/first", d["notes"])
+        n = len(d["notes"])
+        for a, b in d["req"]:
+            self.assertTrue(a < n and b < n and a != b)
+        for a, b, t in d["rel"]:
+            self.assertTrue(a < n and b < n and a != b and t < len(d["types"]))
 
     def test_scope_wrapping(self):
         site = generate(self.root)

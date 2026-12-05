@@ -9,6 +9,7 @@ project:
     - site-data.json
     - sidebar.json
     - find.json
+    - graph.json
     - bundle/*
     - pdf/*.pdf
 
