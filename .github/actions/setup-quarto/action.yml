@@ -1,0 +1,44 @@
+# Install Quarto from a cached .deb. The render shards all start at once, and
+# twenty anonymous downloads of the same release file sometimes got
+# "403 Forbidden" from GitHub (run 47497737814). So the .deb is cached per
+# version and, when it is not cached yet, downloaded with the workflow token,
+# retrying with back-off.
+name: Set up Quarto
+description: Install a pinned Quarto version from a cached .deb
+inputs:
+  version:
+    description: Quarto version, e.g. 1.11.9
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Restore the Quarto package
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: ~/quarto-deb
+        key: quarto-deb-${{ inputs.version }}-linux-amd64
+
+    - name: Download the Quarto package
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        V: ${{ inputs.version }}
+      run: |
+        mkdir -p ~/quarto-deb
+        for i in 1 2 3 4 5; do
+          gh release download "v$V" --repo quarto-dev/quarto-cli \
+            --pattern "quarto-$V-linux-amd64.deb" --dir ~/quarto-deb --clobber && exit 0
+          echo "download failed (attempt $i), retrying in $((i * 10)) s"
+          sleep $((i * 10))
+        done
+        exit 1
+
+    - name: Install Quarto
+      shell: bash
+      env:
+        V: ${{ inputs.version }}
+      run: |
+        sudo dpkg -i ~/quarto-deb/quarto-"$V"-linux-amd64.deb
+        quarto --version

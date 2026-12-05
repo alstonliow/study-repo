@@ -115,7 +115,7 @@ jobs:
       - name: Generate site pages
         run: python3 build/make_site.py
 
-      - uses: quarto-dev/quarto-actions/setup@v2
+      - uses: ./.github/actions/setup-quarto   # cached .deb; see the action for why
         with:
           version: ${{ env.QUARTO_VERSION }}
 
@@ -170,7 +170,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: quarto-dev/quarto-actions/setup@v2
+      - uses: ./.github/actions/setup-quarto   # cached .deb; see the action for why
         with:
           version: ${{ env.QUARTO_VERSION }}
 
