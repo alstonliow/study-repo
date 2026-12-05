@@ -1617,6 +1617,7 @@ def home_header(stats: list[tuple[int, str, str]], sections: list[str]) -> list[
             'proofs and worked exercises, each written once and linked to every course that uses it.</p>'
             f'<div class="home-stats">{stat}</div></header>',
             f'<nav class="home-links">{links}</nav>',
+            '<section class="act" id="activity" aria-label="Activity"></section>',
             f'<nav class="home-jump" aria-label="Sections">{jump}</nav>',
             "```", ""]
 

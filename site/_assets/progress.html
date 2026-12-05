@@ -8,6 +8,9 @@
      In the sidebar, each branch title gets a small ring (decorateSidebar, redrawn
      by render) split by state over the branch's topics: mastered, reviewing,
      learned, the rest open; it shows once a topic of the branch is studied.
+     The browser also keeps an append-only log of mark changes (study-progress-log, entries
+     {i: item, s: state, t: ms}, b: 1 when backfilled from the last-change times), read through
+     StudyProgress.log() by the home-page activity heatmap (activity.html); it is never synced.
      Data: site-data.json (topics per branch, exercises per note), loaded by
      site-data.html. -->
 <script>
@@ -65,6 +68,7 @@ window.STUDY_PROGRESS_CONFIG = {
   const STATES = ["new", "learned", "reviewing", "mastered"];
   const LABEL = { new: "New", learned: "Learned", reviewing: "Reviewing", mastered: "Mastered" };
   const KEY = "study-progress";
+  const LOGKEY = "study-progress-log";
   const cfg = window.STUDY_PROGRESS_CONFIG || {};
   const { sitePath } = window.StudySite;
 
@@ -76,8 +80,32 @@ window.STUDY_PROGRESS_CONFIG = {
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* private mode */ }
   }
   let store = load();
+
+  // ---------- change log: [{ i: item, s: state, t: ms }], append-only, this browser only ----------
+  function loadLog() {
+    try {
+      const a = JSON.parse(localStorage.getItem(LOGKEY) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function saveLog() {
+    try { localStorage.setItem(LOGKEY, JSON.stringify(log)); } catch (e) { /* private mode */ }
+  }
+  let log = loadLog();
+  try {
+    if (localStorage.getItem(LOGKEY) === null) {      // first load: one entry per studied item, from its last change
+      log = Object.entries(store).filter(([, v]) => v && v.s && v.s !== "new")
+        .map(([i, v]) => ({ i: i, s: v.s, t: v.t, b: 1 })).sort((a, b) => a.t - b.t);
+      saveLog();
+    }
+  } catch (e) { /* private mode */ }
+  function logAdd(item, s, t, backfilled) {
+    const e = { i: item, s: s, t: t };
+    if (backfilled) e.b = 1;
+    log.push(e);
+  }
   const stateOf = item => (store[item] && store[item].s) || "new";
-  window.StudyProgress = { stateOf };   // read by map.html
+  window.StudyProgress = { stateOf, log: () => log.slice() };   // read by map.html
 
   // ---------- remote (Supabase) ----------
   let db = null, session = null;
@@ -97,9 +125,14 @@ window.STUDY_PROGRESS_CONFIG = {
     const remote = {};
     for (const r of data) remote[r.item] = { s: r.state, t: Date.parse(r.updated_at) };
     const toPush = [];
+    let logged = false;
     for (const [i, v] of Object.entries(remote)) {
-      if (!store[i] || store[i].t < v.t) store[i] = v;
+      if (!store[i] || store[i].t < v.t) {
+        store[i] = v;
+        if (v.s !== "new" && !log.some(e => e.i === i && e.t === v.t)) { logAdd(i, v.s, v.t, true); logged = true; }
+      }
     }
+    if (logged) { log.sort((a, b) => a.t - b.t); saveLog(); }
     migrate();
     for (const [i, v] of Object.entries(store)) {
       if (!remote[i] || remote[i].t < v.t) toPush.push(i);
@@ -114,19 +147,24 @@ window.STUDY_PROGRESS_CONFIG = {
   function migrate() {
     const aliases = (data && data.aliases) || {};
     let changed = false;
+    let logChanged = false;
     for (const [old, now] of Object.entries(aliases)) {
+      for (const e of log) if (e.i === old) { e.i = now; logChanged = true; }
       if (!store[old]) continue;
       if (!store[now] || store[now].t < store[old].t) store[now] = store[old];
       delete store[old];
       changed = true;
     }
     if (changed) save();
+    if (logChanged) saveLog();
     return changed;
   }
 
   function setState(item, s) {
     store[item] = { s: s, t: Date.now() };
+    logAdd(item, s, store[item].t, false);
     save();
+    saveLog();
     render();
     push([item]);
   }
@@ -329,10 +367,12 @@ window.STUDY_PROGRESS_CONFIG = {
   }
 
   // read-only access for other page scripts (summary filters); refresh redraws counts after a filter change
-  window.StudyProgress = { stateOf, refresh: () => render() };
+  window.StudyProgress = { stateOf, refresh: () => render(), log: () => log.slice() };
 
   // another tab changed the marks
-  window.addEventListener("storage", e => { if (e.key === KEY) { store = load(); render(); } });
+  window.addEventListener("storage", e => {
+    if (e.key === KEY || e.key === LOGKEY || e.key === null) { store = load(); log = loadLog(); render(); }
+  });
 
   // the sidebar is built by sidebar.html once StudySite.data resolves
   function decorateSidebar() {

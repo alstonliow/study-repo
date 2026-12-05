@@ -1,0 +1,250 @@
+<!-- Home-page activity heatmap: the last 53 weeks of progress marks, one square per day, counted from the
+     browser's change log (StudyProgress.log(), progress.html). Columns are weeks (Monday first), the shade is
+     the number of marks that day (local time), the segmented control filters by state, and a click (or the
+     arrow keys and Enter) lists that day's marks with links. Titles come from site-data.json. Nothing is
+     stored or sent anywhere. Mounts into #activity (build/web.py home_header). -->
+<style>
+  .act { --act-cell: 11px; --act-gap: 2px; --act-empty: color-mix(in srgb, var(--bs-body-color) 9%, transparent);
+         margin: 0 0 1.8rem; font-family: "Source Sans 3", system-ui, sans-serif; }
+  .act-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.4rem; margin-bottom: 0.7rem; }
+  .act-stats { display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; }
+  .act-stat b { display: block; font-size: 1.25rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .act-stat span { font-size: 0.78rem; color: var(--notec, #777); }
+  .act-seg { display: inline-flex; border: 1px solid var(--rule, #ddd); border-radius: 999px; padding: 2px; gap: 2px; }
+  .act-seg button { border: 0; background: none; color: inherit; opacity: 0.7; font-family: inherit; font-weight: 600; font-size: 0.8rem; line-height: 1.5; padding: 0.1rem 0.65rem; border-radius: 999px; cursor: pointer; }
+  .act-seg button:hover { opacity: 1; }
+  .act-seg button[aria-pressed="true"] { opacity: 1; background: color-mix(in srgb, var(--pg-mastered) 18%, transparent); color: var(--pg-mastered); }
+  .act-seg button:focus-visible, .act-cell:focus-visible { outline: 2px solid var(--accent, #3b6ea5); outline-offset: 1px; }
+  .act-scroll { overflow-x: auto; padding: 3px 3px 0.4rem; }
+  .act-board { display: inline-block; min-width: max-content; }
+  .act-months { position: relative; height: 1rem; margin-left: 2rem; font-size: 0.72rem; color: var(--notec, #777); }
+  .act-months span { position: absolute; top: 0; }
+  .act-body { display: flex; }
+  .act-days { display: grid; grid-template-rows: repeat(7, var(--act-cell)); gap: var(--act-gap); width: 2rem; font-size: 0.72rem; color: var(--notec, #777); }
+  .act-days span { line-height: var(--act-cell); }
+  .act-grid { display: grid; grid-template-rows: repeat(7, var(--act-cell)); grid-auto-flow: column; grid-auto-columns: var(--act-cell); gap: var(--act-gap); }
+  .act-cell { width: var(--act-cell); height: var(--act-cell); padding: 0; border: 0; border-radius: 2px; cursor: pointer; background: var(--act-empty); }
+  .act-cell[data-l="1"], .act-leg i[data-l="1"] { background: color-mix(in srgb, var(--pg-mastered) 35%, var(--bs-body-bg)); }
+  .act-cell[data-l="2"], .act-leg i[data-l="2"] { background: color-mix(in srgb, var(--pg-mastered) 55%, var(--bs-body-bg)); }
+  .act-cell[data-l="3"], .act-leg i[data-l="3"] { background: color-mix(in srgb, var(--pg-mastered) 78%, var(--bs-body-bg)); }
+  .act-cell[data-l="4"], .act-leg i[data-l="4"] { background: var(--pg-mastered); }
+  .act-cell[hidden] { display: block; visibility: hidden; }
+  .act-cell[aria-selected="true"] { box-shadow: 0 0 0 1.5px var(--bs-body-bg), 0 0 0 3px var(--bs-body-color); }
+  .act-foot { display: flex; justify-content: flex-end; align-items: center; gap: 0.3rem; margin-top: 0.4rem; font-size: 0.72rem; color: var(--notec, #777); }
+  .act-leg { display: inline-flex; gap: var(--act-gap); }
+  .act-leg i { width: var(--act-cell); height: var(--act-cell); border-radius: 2px; background: var(--act-empty); }
+  .act-day { margin-top: 0.5rem; }
+  .act-day h3 { margin: 0 0 0.3rem; font-size: 0.95rem; font-weight: 600; border: 0; padding: 0; }
+  .act-day ul { list-style: none; margin: 0; padding: 0; }
+  .act-day li { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.15rem 0; font-size: 0.92rem; }
+  .act-day time { flex: none; width: 2.6rem; color: var(--notec, #777); font-variant-numeric: tabular-nums; font-size: 0.82rem; }
+  .act-day .pg-dot { align-self: flex-start; margin-top: 0.5em; width: 0.6em; height: 0.6em; }
+  .act-day li > span:last-child { margin-left: auto; flex: none; font-size: 0.78rem; color: var(--notec, #777); }
+  .act-tip { position: fixed; z-index: 50; pointer-events: none; padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.78rem; white-space: nowrap;
+             background: var(--bs-body-color); color: var(--bs-body-bg); transform: translate(-50%, -100%); }
+</style>
+<script>
+(function () {
+  const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const LABEL = { new: "New", learned: "Learned", reviewing: "Reviewing", mastered: "Mastered" };
+  const FILTERS = [["all", "All"], ["learned", "Learned"], ["reviewing", "Reviewing"], ["mastered", "Mastered"]];
+  const WEEKS = 53, DAY = 864e5;
+  const pad = n => String(n).padStart(2, "0");
+  const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);   // DST-safe
+  const key = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const longDate = d => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  function mount(host) {
+    let filter = "all", selected = key(new Date()), data = null, first = true, byDay = new Map(), cells = new Map();
+    const today = dayStart(new Date());
+    const mondayOffset = d => (d.getDay() + 6) % 7;
+    const start = addDays(today, -mondayOffset(today) - 7 * (WEEKS - 1));
+
+    const stats = el("div", "act-stats");
+    const seg = el("div", "act-seg");
+    seg.setAttribute("role", "group");
+    seg.setAttribute("aria-label", "State");
+    const buttons = FILTERS.map(([f, t]) => {
+      const b = el("button", "", t);
+      b.type = "button";
+      b.addEventListener("click", () => { filter = f; draw(); });
+      seg.appendChild(b);
+      return [f, b];
+    });
+    const top = el("div", "act-top");
+    top.append(stats, seg);
+    const scroll = el("div", "act-scroll");
+    const board = el("div", "act-board");
+    const months = el("div", "act-months");
+    months.setAttribute("aria-hidden", "true");
+    const body = el("div", "act-body");
+    const days = el("div", "act-days");
+    days.setAttribute("aria-hidden", "true");
+    ["Mon", "", "Wed", "", "Fri", "", ""].forEach(t => days.appendChild(el("span", "", t)));
+    const grid = el("div", "act-grid");
+    grid.setAttribute("role", "grid");
+    grid.setAttribute("aria-label", "Progress marks per day");
+    body.append(days, grid);
+    board.append(months, body);
+    scroll.appendChild(board);
+    const foot = el("div", "act-foot");
+    const leg = el("span", "act-leg");
+    for (let l = 0; l < 5; l++) { const i = el("i"); i.dataset.l = l; leg.appendChild(i); }
+    foot.append("Less", leg, "More");
+    const list = el("div", "act-day");
+    list.setAttribute("aria-live", "polite");
+    const tip = el("div", "act-tip");
+    tip.hidden = true;
+    host.append(top, scroll, foot, list, tip);
+
+    // cells: one per day from start to the end of the current week; days after today stay hidden
+    for (let i = 0; i < WEEKS * 7; i++) {
+      const d = addDays(start, i);
+      const c = el("button", "act-cell");
+      c.type = "button";
+      c.dataset.d = key(d);
+      c.tabIndex = -1;
+      c.setAttribute("role", "gridcell");
+      if (d > today) c.hidden = true;
+      cells.set(key(d), c);
+      grid.appendChild(c);
+      if (d.getDate() <= 7 && mondayOffset(d) === 0 || (i === 0)) {   // month label above the first week column of a month
+        const m = el("span", "", MONTHS[d.getMonth()]);
+        m.style.left = (Math.floor(i / 7) * 13) + "px";
+        months.appendChild(m);
+      }
+    }
+    // a label too close to the previous one would overlap: drop the first when it is within 2 columns
+    const labels = [...months.children];
+    if (labels.length > 1 && parseFloat(labels[1].style.left) - parseFloat(labels[0].style.left) < 28) labels[0].remove();
+
+    const tipText = k => {
+      const n = (byDay.get(k) || []).length, d = parse(k);
+      return `${n ? n + (n === 1 ? " mark" : " marks") : "No marks"} on ${longDate(d)}`;
+    };
+    const parse = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+    function showTip(c) {
+      tip.textContent = tipText(c.dataset.d);
+      tip.hidden = false;
+      const r = c.getBoundingClientRect();
+      tip.style.left = (r.left + r.width / 2) + "px";
+      tip.style.top = (r.top - 6) + "px";
+    }
+    grid.addEventListener("mouseover", e => { const c = e.target.closest(".act-cell"); if (c && !c.hidden) showTip(c); });
+    grid.addEventListener("mouseout", () => { tip.hidden = true; });
+    grid.addEventListener("focusin", e => { const c = e.target.closest(".act-cell"); if (c && c.matches(":focus-visible")) showTip(c); });
+    grid.addEventListener("focusout", () => { tip.hidden = true; });
+    grid.addEventListener("click", e => { const c = e.target.closest(".act-cell"); if (c && !c.hidden) { selected = c.dataset.d; markSelected(); drawList(); } });
+    grid.addEventListener("keydown", e => {
+      const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const next = key(addDays(parse(selected), step));
+      const c = cells.get(next);
+      if (!c || c.hidden) return;
+      selected = next;
+      markSelected();
+      c.focus();
+      drawList();
+    });
+    scroll.addEventListener("scroll", () => { tip.hidden = true; });
+
+    function markSelected() {
+      cells.forEach((c, k) => {
+        const on = k === selected;
+        c.setAttribute("aria-selected", on ? "true" : "false");
+        c.tabIndex = on ? 0 : -1;
+      });
+    }
+
+    function resolve(item) {
+      const d = data || {};
+      const titles = d.titles || {};
+      if (titles[item]) return { title: titles[item], href: "notes/" + item + ".html" };
+      for (const [n, probs] of Object.entries(d.notes || {})) {     // an exercise: its note
+        if (probs.includes(item) && titles[n]) return { title: titles[n], href: "notes/" + n + ".html#" + item };
+      }
+      return { title: item, href: null };
+    }
+
+    function drawList() {
+      list.textContent = "";
+      const es = (byDay.get(selected) || []).slice().sort((a, b) => b.t - a.t);
+      list.appendChild(el("h3", "", longDate(parse(selected))));
+      if (!es.length) return;
+      const ul = el("ul");
+      for (const e of es) {
+        const li = el("li");
+        const t = new Date(e.t);
+        const tm = el("time", "", pad(t.getHours()) + ":" + pad(t.getMinutes()));
+        tm.dateTime = t.toISOString();
+        const dot = el("span", "pg-dot");
+        dot.dataset.state = e.s;
+        const r = resolve(e.i);
+        let name;
+        if (r.href) { name = el("a", "", r.title); name.href = new URL(r.href, window.StudySite.root).href; }
+        else name = el("span", "", r.title);
+        li.append(tm, dot, name, el("span", "", LABEL[e.s] || e.s));
+        ul.appendChild(li);
+      }
+      list.appendChild(ul);
+    }
+
+    function draw() {
+      const all = (window.StudyProgress && window.StudyProgress.log && window.StudyProgress.log()) || [];
+      byDay = new Map();
+      for (const e of all) {
+        if (!e || !e.t || (filter !== "all" && e.s !== filter)) continue;
+        const k = key(new Date(e.t));
+        if (!byDay.has(k)) byDay.set(k, []);
+        byDay.get(k).push(e);
+      }
+      buttons.forEach(([f, b]) => b.setAttribute("aria-pressed", f === filter ? "true" : "false"));
+      let max = 0;
+      cells.forEach((c, k) => { max = Math.max(max, (byDay.get(k) || []).length); });
+      cells.forEach((c, k) => {
+        const n = (byDay.get(k) || []).length;
+        c.dataset.l = n ? Math.min(4, Math.ceil(4 * n / max)) : 0;
+        c.setAttribute("aria-label", tipText(k));
+      });
+      markSelected();
+      // stats over the whole log: active days, streaks, marks this year
+      const keys = [...byDay.keys()].sort();
+      let longest = 0, run = 0, prev = null;
+      for (const k of keys) {
+        run = prev && key(addDays(parse(prev), 1)) === k ? run + 1 : 1;
+        longest = Math.max(longest, run);
+        prev = k;
+      }
+      let current = 0, d = today;
+      if (!byDay.has(key(d))) d = addDays(d, -1);
+      while (byDay.has(key(d))) { current++; d = addDays(d, -1); }
+      const year = String(today.getFullYear());
+      let thisYear = 0;
+      byDay.forEach((v, k) => { if (k.startsWith(year)) thisYear += v.length; });
+      stats.textContent = "";
+      [[keys.length, "Active days"], [current, "Current streak"], [longest, "Longest streak"], [thisYear, "Marks this year"]].forEach(([n, t]) => {
+        const s = el("div", "act-stat");
+        s.append(el("b", "", n.toLocaleString()), el("span", "", t));
+        stats.appendChild(s);
+      });
+      drawList();
+      if (first) { first = false; scroll.scrollLeft = scroll.scrollWidth; }
+    }
+
+    draw();
+    document.addEventListener("study-progress-change", draw);   // another tab's marks arrive through progress.html's storage listener
+    window.StudySite.data.then(d => { data = d; drawList(); });
+  }
+
+  function start() {
+    const host = document.getElementById("activity");
+    if (host && window.StudySite) mount(host);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>

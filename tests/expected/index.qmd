@@ -7,6 +7,7 @@ toc: false
 ```{=html}
 <header class="home-hero"><div class="home-title" role="heading" aria-level="1">Study Notes</div><p class="home-lead">Personal study notes, organised by topic rather than by course: definitions, results, proofs and worked exercises, each written once and linked to every course that uses it.</p><div class="home-stats"><div class="home-stat"><b>3</b><span>notes</span></div><div class="home-stat"><b>2</b><span>branches</span></div><div class="home-stat"><b>1</b><span>course</span></div><div class="home-stat"><b>4</b><span>exercises</span></div></div></header>
 <nav class="home-links"><a class="home-link" href="map.html" title="How the topics build on each other"><i class="bi bi-diagram-3" aria-hidden="true"></i><b>Map</b></a><a class="home-link" href="library.html" title="Books and course notes behind the notes"><i class="bi bi-book" aria-hidden="true"></i><b>Library</b></a><a class="home-link" href="practice.html" title="Online judge problems by topic"><i class="bi bi-code-square" aria-hidden="true"></i><b>Practice</b></a><a class="home-link" href="export.html" title="Print any selection, or get its LaTeX command"><i class="bi bi-printer" aria-hidden="true"></i><b>PDF</b></a></nav>
+<section class="act" id="activity" aria-label="Activity"></section>
 <nav class="home-jump" aria-label="Sections"><a href="#contents" style="--fc:var(--field-3)">Contents</a><a href="#courses" style="--fc:var(--field-3)">Courses</a></nav>
 ```
 
