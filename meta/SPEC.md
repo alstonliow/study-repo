@@ -645,7 +645,12 @@ chapters:
    code, linking to the course page, and a cross that clears it), and the
    icon carries the number selected. A page outside every selected course
    says so in one line ("Not in <code>"). A course page has a button that
-   turns the filter on for that course.
+   turns the filter on for that course. With two or more courses selected the
+   picker offers two icon buttons, separate and merged (no explanatory text;
+   the choice is kept per browser, separate is the default). Merged shows the
+   normal topic sidebar tree restricted to the union of the selected courses'
+   notes, each note once, with the site's own numbering; previous/next follow
+   topic order, and "Beyond" and "Not in" refer to all selected courses at once.
 6. **Courses are grouped by field** (owner decision, 2026-11-19). The course filter
    lists courses under the fields of `meta/taxonomy.yml` (Mathematics,
    Computer Science, Artificial Intelligence), each group collapsible, groups
@@ -1560,10 +1565,14 @@ in any public file or build.
      from the English block, as in "余弦定理（Law of Cosines）";
    - kind names (定义, 定理, 例题, ...) come from `build/kinds.py`, numbers
      from `build/numbering.py`, as in English;
-   - **problem statements are never translated**: a Chinese statement exists
-     only when the source has an official Chinese version, copied verbatim
-     (§6.1); otherwise the problem shows its original statement in both
-     languages. Solutions and our own problems may be translated.
+   - **problem statements may be translated into Chinese** (owner decision,
+     2026-12-04, replacing "never translated"): a Chinese statement copies the
+     source's official Chinese version verbatim when there is one (§6.1);
+     otherwise it is our own faithful translation of the verbatim original,
+     complete and never shortened or changed in content. The original
+     statement stays canonical in the English file, and a translated
+     statement is marked as a translation (comment beside it). Solutions and
+     our own problems may be translated as before.
    - A file without a Chinese version is shown in English in a Chinese page or
      handout, and `make check-private` lists it (warning). A Chinese file
      whose block ids differ from the English one is an error.

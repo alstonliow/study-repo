@@ -29,6 +29,11 @@
   .cf-search input { width: 100%; padding: 0.3rem 0.6rem 0.3rem 1.7rem; font-size: 0.85rem; border: 1px solid var(--rule, #ddd); border-radius: 999px;
                      background: transparent; color: inherit; outline: none; }
   .cf-search input:focus { border-color: var(--accent, #3b6ea5); }
+  .cf-view { flex: none; display: flex; gap: 2px; margin: 0 0.4rem 0.3rem; padding: 2px; border: 1px solid var(--rule, #ddd); border-radius: 999px; }
+  .cf-view[hidden] { display: none; }
+  .cf-vbtn { flex: 1 1 0; border: 0; border-radius: 999px; background: none; color: inherit; opacity: 0.55; padding: 0.15rem 0; line-height: 1.2; cursor: pointer; font-size: 0.85rem; }
+  .cf-vbtn:hover, .cf-vbtn:focus-visible { opacity: 1; outline: none; }
+  .cf-vbtn[aria-pressed="true"] { opacity: 1; color: var(--accent, #3b6ea5); background: color-mix(in srgb, var(--accent, #3b6ea5) 14%, transparent); }
   .cf-list { overflow-y: auto; padding: 0 0.3rem 0.4rem; overscroll-behavior: contain; }
   .cf-dot { display: inline-block; flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--fc, var(--accent, #3b6ea5)); }
   .cf-head { display: flex; align-items: center; gap: 0.4rem; width: 100%; padding: 0.38rem 0.35rem; border: 0; border-radius: 6px; background: none; text-align: left;
@@ -97,6 +102,11 @@
     try { localStorage.setItem(KEY, JSON.stringify(sel)); } catch (e) { /* private mode */ }
   }
   function overlaps(list, sel) { return (list || []).some(c => sel.includes(c)); }
+  // separate (one block per course, course numbering) or merged (topic tree of the union, site numbering)
+  const VIEW = "study-course-view";
+  let viewMode = "separate";
+  try { if (localStorage.getItem(VIEW) === "merged") viewMode = "merged"; } catch (e) { /* private mode */ }
+  function isMerged(sel) { return viewMode === "merged" && sel.length >= 2; }
 
   // Original Quarto sidebar tree (topic order) and the course-order tree built from it.
   let topicTree = null, courseTree = null, navOriginal = null;
@@ -255,6 +265,16 @@
     if (!sel.length) return;
     const here = sitePath(window.location.href);
     const leaves = leafMap();
+    if (isMerged(sel)) {   // site (topic) order, notes of the union only
+      const flat = Object.keys(leaves).filter(p => overlaps(data.pages[p], sel));
+      const i = flat.indexOf(here);
+      if (i < 0) return;
+      const title = p => ((topicNum(leaves[p]) || "") + " " + plainTitle(leaves[p])).trim();
+      nav.innerHTML = "";
+      nav.appendChild(navLink(flat[i - 1], flat[i - 1] && title(flat[i - 1]), "previous"));
+      nav.appendChild(navLink(flat[i + 1], flat[i + 1] && title(flat[i + 1]), "next"));
+      return;
+    }
     for (const c of data.courses) {
       if (!sel.includes(c.id)) continue;
       const nums = courseNumbers(data, c.id);
@@ -315,7 +335,7 @@
 
   function applyPage(data, sel) {
     restorePage();
-    if (!sel.length) return;
+    if (!sel.length || isMerged(sel)) return;
     swapNumbers(data, sel[0]);
     const here = sitePath(window.location.href);
     const leaves = leafMap();
@@ -403,13 +423,27 @@
     });
   }
 
+  // merged view: the topic tree keeps only notes in the union of the selected courses
+  function hideOutside(data, sel) {
+    const hide = n => n.classList.add("cm-hid", "course-hidden");
+    Object.entries(leafMap()).forEach(([p, li]) => { if (!overlaps(data.pages[p], sel)) hide(li); });
+    const secs = [...topicTree.querySelectorAll("li.sidebar-item-section")].reverse();   // deepest first
+    secs.forEach(li => {
+      const leaf = li.querySelector("li.sidebar-item:not(.sidebar-item-section):not(.course-hidden)");
+      if (!leaf) hide(li);
+    });
+  }
+
   function apply(data, sel) {
     const active = sel.length > 0;
     // sidebar: topic order when no filter, course order when filtered
     if (courseTree) { courseTree.remove(); courseTree = null; }
     if (topicTree) {
-      topicTree.classList.toggle("course-hidden", active);
-      if (active) {
+      const merged = isMerged(sel);
+      topicTree.querySelectorAll(".cm-hid").forEach(n => n.classList.remove("cm-hid", "course-hidden"));
+      topicTree.classList.toggle("course-hidden", active && !merged);
+      if (merged) hideOutside(data, sel);
+      if (active && !merged) {
         courseTree = buildCourseTree(data, sel);
         topicTree.after(courseTree);
       }
@@ -469,7 +503,7 @@
     const colour = f => "var(--field-" + (Math.max(0, fields.indexOf(f)) % 4) + ")";
 
     const row = sbox.querySelector(".sb-toggle-row");
-    let btn = null, pop = null, chips = null, list = null, input = null, items = [];
+    let btn = null, pop = null, view = null, chips = null, list = null, input = null, items = [];
     if (row) {
       btn = el("button", "sb-toggle cf-btn", '<i class="bi bi-mortarboard"></i>');
       btn.type = "button";
@@ -494,7 +528,23 @@
       search.appendChild(input);
       list = el("div", "cf-list");
       list.setAttribute("role", "group");
-      pop.append(search, list);
+      view = el("div", "cf-view");
+      view.setAttribute("role", "group");
+      view.setAttribute("aria-label", "View");
+      [["separate", "layout-split"], ["merged", "union"]].forEach(([m, icon]) => {
+        const b = el("button", "cf-vbtn", '<i class="bi bi-' + icon + '" aria-hidden="true"></i>');
+        b.type = "button";
+        b.dataset.mode = m;
+        b.title = b.ariaLabel = m === "merged" ? "Merged" : "Separate";
+        b.addEventListener("click", () => {
+          viewMode = m;
+          try { localStorage.setItem(VIEW, m); } catch (e) { /* private mode */ }
+          apply(data, sel);
+          paint();
+        });
+        view.appendChild(b);
+      });
+      pop.append(search, view, list);
       row.appendChild(pop);
     }
 
@@ -534,6 +584,8 @@
         chip.append(a, x);
         return chip;
       }));
+      view.hidden = sel.length < 2;
+      view.querySelectorAll(".cf-vbtn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === viewMode)));
       if (!pop.hidden) draw();
     }
 
