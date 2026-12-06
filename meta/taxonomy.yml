@@ -865,6 +865,53 @@ parts:
           - spectrum
           - compact-operators
           - spectral-theorem-compact
+  - title: Complex Analysis
+    field: Mathematics
+    group: Analysis
+    branches:
+      - id: math/complex-analysis/complex-numbers-and-functions
+        title: The Complex Plane and Functions
+        desc: Roots and de Moivre's formula, the argument and its branches, the logarithm and complex powers, functions as mappings
+        notes:   # topic order on the website
+          - roots-and-de-moivre
+          - argument-and-branches
+          - complex-logarithm-and-powers
+          - complex-functions-as-mappings
+      - id: math/complex-analysis/analytic-functions
+        title: Analytic Functions
+        desc: Limits and continuity, the complex derivative, the Cauchy–Riemann equations, elementary functions, branch cuts and composition, the point at infinity
+        notes:   # topic order on the website
+          - limits-and-continuity
+          - complex-derivative
+          - cauchy-riemann-equations
+          - elementary-functions
+          - branch-cuts-and-composition
+          - point-at-infinity
+      - id: math/complex-analysis/contour-integration
+        title: Contour Integration and Cauchy's Theorem
+        desc: Complex line integrals, the fundamental theorem for line integrals, Cauchy's theorem, deformation of contours
+        notes:   # topic order on the website
+          - complex-line-integrals
+          - fundamental-theorem-for-line-integrals
+          - cauchys-theorem
+          - deformation-of-contours
+      - id: math/complex-analysis/cauchy-integral-formula
+        title: Cauchy's Integral Formula
+        desc: The integral formula and its derivative version, the mean value property and the maximum modulus principle, Liouville's theorem and the fundamental theorem of algebra
+        notes:   # topic order on the website
+          - integral-formula
+          - formula-for-derivatives
+          - mean-value-and-maximum-modulus
+          - liouville-and-fta
+      - id: math/complex-analysis/harmonic-functions
+        title: Harmonic Functions and Flows
+        desc: Harmonic functions and conjugates, the maximum principle and mean value property, orthogonal level curves, complex potentials of two-dimensional flows
+        notes:   # topic order on the website
+          - harmonic-functions
+          - harmonic-conjugates
+          - maximum-principle-and-mean-value
+          - orthogonality-of-level-curves
+          - complex-potentials-and-flows
   - title: Probability
     field: Mathematics
     group: Probability
