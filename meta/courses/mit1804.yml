@@ -102,13 +102,49 @@ chapters:
     covers: [math/complex-analysis/harmonic-functions/complex-potentials-and-flows]
 - num: 7
   title: Taylor and Laurent series
-  points: []
+  points:
+  - id: '7.1'
+    title: Taylor series of analytic functions
+    covers: [math/complex-analysis/series-and-singularities/taylor-series-of-analytic-functions]
+  - id: '7.2'
+    title: Laurent series
+    covers: [math/complex-analysis/series-and-singularities/laurent-series]
+  - id: '7.3'
+    title: Isolated singularities
+    covers: [math/complex-analysis/series-and-singularities/classification-of-singularities]
+  - id: '7.4'
+    title: Zeros, poles and the identity theorem
+    covers: [math/complex-analysis/series-and-singularities/poles-and-zeros]
 - num: 8
   title: The residue theorem
-  points: []
+  points:
+  - id: '8.1'
+    title: Residues and their computation
+    covers: [math/complex-analysis/residues/residues-and-computation]
+  - id: '8.2'
+    title: The residue theorem
+    covers: [math/complex-analysis/residues/residue-theorem]
+  - id: '8.3'
+    title: Residue at infinity
+    covers: [math/complex-analysis/residues/residue-at-infinity]
 - num: 9
   title: Definite integrals by residues
-  points: []
+  points:
+  - id: '9.1'
+    title: Integrals over the real line
+    covers: [math/complex-analysis/real-integrals/integrals-over-the-real-line]
+  - id: '9.2'
+    title: Trigonometric integrals
+    covers: [math/complex-analysis/real-integrals/trigonometric-integrals]
+  - id: '9.3'
+    title: Integrals with branch cuts
+    covers: [math/complex-analysis/real-integrals/branch-cut-integrals]
+  - id: '9.4'
+    title: Principal values and indented contours
+    covers: [math/complex-analysis/real-integrals/principal-value-and-indented-contours]
+  - id: '9.5'
+    title: Fourier integrals
+    covers: [math/complex-analysis/real-integrals/fourier-transform-by-residues]
 - num: 10
   title: Conformal transformations
   points: []

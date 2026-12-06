@@ -912,6 +912,30 @@ parts:
           - maximum-principle-and-mean-value
           - orthogonality-of-level-curves
           - complex-potentials-and-flows
+      - id: math/complex-analysis/series-and-singularities
+        title: Taylor and Laurent Series, Singularities
+        desc: Taylor's theorem for analytic functions, Laurent series, isolated singularities and the Casorati–Weierstrass theorem, zeros, poles, the identity theorem
+        notes:   # topic order on the website
+          - taylor-series-of-analytic-functions
+          - laurent-series
+          - classification-of-singularities
+          - poles-and-zeros
+      - id: math/complex-analysis/residues
+        title: Residues
+        desc: Residues and how to compute them, the residue theorem, the residue at infinity
+        notes:   # topic order on the website
+          - residues-and-computation
+          - residue-theorem
+          - residue-at-infinity
+      - id: math/complex-analysis/real-integrals
+        title: Real Integrals by Residues
+        desc: Integrals over the real line, over a period, with branch cuts (keyhole contour), principal values and indented contours, Fourier integrals and Jordan's lemma
+        notes:   # topic order on the website
+          - integrals-over-the-real-line
+          - trigonometric-integrals
+          - branch-cut-integrals
+          - principal-value-and-indented-contours
+          - fourier-transform-by-residues
   - title: Probability
     field: Mathematics
     group: Probability
