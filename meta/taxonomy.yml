@@ -936,6 +936,30 @@ parts:
           - branch-cut-integrals
           - principal-value-and-indented-contours
           - fourier-transform-by-residues
+      - id: math/complex-analysis/conformal-maps
+        title: Conformal Maps
+        desc: Conformal mappings, fractional linear transformations, reflection and symmetry, the Riemann mapping theorem and standard maps, the Dirichlet problem by conformal maps, flows around cylinders
+        notes:   # topic order on the website
+          - conformal-mappings
+          - fractional-linear-transformations
+          - reflection-and-symmetry
+          - riemann-mapping-theorem
+          - dirichlet-problem-by-conformal-maps
+          - flows-around-cylinders
+      - id: math/complex-analysis/argument-principle
+        title: The Argument Principle
+        desc: Winding numbers and the principle of the argument, Rouché's theorem, the Nyquist criterion for stability
+        notes:   # topic order on the website
+          - principle-of-the-argument
+          - rouches-theorem
+          - nyquist-criterion
+      - id: math/complex-analysis/analytic-continuation-and-transforms
+        title: Analytic Continuation, the Gamma Function and the Laplace Transform
+        desc: Analytic continuation and its uniqueness, the Gamma function and its continuation, the Laplace transform as an analytic function and its inversion by residues
+        notes:   # topic order on the website
+          - analytic-continuation
+          - gamma-function
+          - laplace-transform-complex
   - title: Probability
     field: Mathematics
     group: Probability

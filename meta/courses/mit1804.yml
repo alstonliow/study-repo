@@ -147,13 +147,49 @@ chapters:
     covers: [math/complex-analysis/real-integrals/fourier-transform-by-residues]
 - num: 10
   title: Conformal transformations
-  points: []
+  points:
+  - id: '10.1'
+    title: Conformal mappings
+    covers: [math/complex-analysis/conformal-maps/conformal-mappings]
+  - id: '10.2'
+    title: Fractional linear transformations
+    covers: [math/complex-analysis/conformal-maps/fractional-linear-transformations]
+  - id: '10.3'
+    title: Reflection and symmetry
+    covers: [math/complex-analysis/conformal-maps/reflection-and-symmetry]
+  - id: '10.4'
+    title: Riemann mapping theorem and standard maps
+    covers: [math/complex-analysis/conformal-maps/riemann-mapping-theorem]
+  - id: '10.5'
+    title: The Dirichlet problem
+    covers: [math/complex-analysis/conformal-maps/dirichlet-problem-by-conformal-maps]
+  - id: '10.6'
+    title: Flows around cylinders
+    covers: [math/complex-analysis/conformal-maps/flows-around-cylinders]
 - num: 11
   title: The argument principle
-  points: []
+  points:
+  - id: '11.1'
+    title: Winding numbers and the argument principle
+    covers: [math/complex-analysis/argument-principle/principle-of-the-argument]
+  - id: '11.2'
+    title: Rouche's theorem
+    covers: [math/complex-analysis/argument-principle/rouches-theorem]
+  - id: '11.3'
+    title: The Nyquist criterion
+    covers: [math/complex-analysis/argument-principle/nyquist-criterion]
 - num: 12
   title: The Laplace transform
-  points: []
+  points:
+  - id: '12.1'
+    title: The Laplace transform as an analytic function
+    covers: [math/complex-analysis/analytic-continuation-and-transforms/laplace-transform-complex]
 - num: 13
   title: Analytic continuation and the Gamma function
-  points: []
+  points:
+  - id: '13.1'
+    title: Analytic continuation
+    covers: [math/complex-analysis/analytic-continuation-and-transforms/analytic-continuation]
+  - id: '13.2'
+    title: The Gamma function
+    covers: [math/complex-analysis/analytic-continuation-and-transforms/gamma-function]
