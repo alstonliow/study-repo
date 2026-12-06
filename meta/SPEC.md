@@ -940,6 +940,13 @@ types that do not exist yet; implementation goes in phases (§17.10).
    opens its page. Data: `site/graph.json`, written by `build/web.py`
    (`note_graph`) from `relations.Graph`, fetched when the graph is first
    opened (amended 2026-12-05).
+6. On pointer devices, hovering or focusing a link in a page's content opens a
+   **hover card**: a link to a block shows that block; a link to a note page
+   shows its number, title, branch, opening paragraph or block, the reader's
+   progress state and its counts of prerequisites, next notes and exercises.
+   Data: the target page itself (fetched once, cached), `site-data.json` and
+   `site/graph.json`; nothing new is generated. Links inside a card open no
+   further card (amended 2026-12-06).
 
 ### 17.7 Outlines, collections and placement
 
