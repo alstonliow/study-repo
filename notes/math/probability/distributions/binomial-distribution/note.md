@@ -1,7 +1,7 @@
 ---
 title: "Binomial Distribution"
 sources: [fit1058-cn-10.8, cs70-13.3.1, cs70-15.2]
-requires: [math/probability/random-variables/expectation-and-variance, math/combinatorics/foundations/combinations]
+requires: [math/probability/random-variables/variance, math/combinatorics/foundations/combinations]
 aliases: [math/probability/binomial-distribution, math/probability/discrete/binomial-distribution]   # old ids (moved)
 status: draft
 ---

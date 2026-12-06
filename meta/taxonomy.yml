@@ -978,11 +978,13 @@ parts:
         notes:   # topic order on the website
           - random-variables
           - expectation-and-variance
+          - variance
           - indicator-variables
           - functions-of-random-variables
           - covariance-and-correlation
           - conditional-expectation
           - continuous-random-variables
+          - joint-densities
           - buffons-needle
       - id: math/probability/distributions
         title: Distributions

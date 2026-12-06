@@ -1,7 +1,7 @@
 ---
 title: "Geometric Distribution"
 sources: [fit1058-cn-10.10, cs70-19.1.1]
-requires: [math/probability/random-variables/expectation-and-variance]
+requires: [math/probability/random-variables/variance]
 aliases: [math/probability/geometric-distribution, math/probability/discrete/geometric-distribution]   # old ids (moved)
 status: draft
 ---

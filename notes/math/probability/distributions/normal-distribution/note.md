@@ -1,7 +1,7 @@
 ---
 title: "Normal Distribution"
 sources: [cs70-20.4]
-requires: [math/probability/random-variables/continuous-random-variables]
+requires: [math/probability/random-variables/joint-densities]
 aliases: [math/probability/continuous/normal-distribution]   # old ids (moved)
 status: draft
 ---

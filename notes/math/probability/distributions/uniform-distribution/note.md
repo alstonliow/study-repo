@@ -1,7 +1,7 @@
 ---
 title: "Uniform Distribution"
 sources: [fit1058-cn-10.7]
-requires: [math/probability/random-variables/expectation-and-variance]
+requires: [math/probability/random-variables/variance]
 aliases: [math/probability/uniform-distribution, math/probability/discrete/uniform-distribution]   # old ids (moved)
 status: draft
 ---

@@ -1,7 +1,7 @@
 ---
 title: "Functions of a Random Variable and Spread"
 sources: [cs70-16.1]
-requires: [math/probability/random-variables/indicator-variables]
+requires: [math/probability/random-variables/indicator-variables, math/probability/random-variables/variance]
 aliases: [math/probability/discrete/functions-of-random-variables]   # old ids (moved)
 status: draft
 ---

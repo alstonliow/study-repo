@@ -603,7 +603,7 @@ chapters:
         covers: [math/probability/limit-theorems/concentration-inequalities]
       - id: "19.3"
         title: "Properties of variance"
-        covers: [math/probability/random-variables/functions-of-random-variables, math/probability/random-variables/covariance-and-correlation]
+        covers: [math/probability/random-variables/variance, math/probability/random-variables/functions-of-random-variables, math/probability/random-variables/covariance-and-correlation]
       - id: "19.6"
         title: "Sums of random variables"
         covers: [math/probability/limit-theorems/chernoff-bounds, math/probability/limit-theorems/hashing-and-load-balancing]

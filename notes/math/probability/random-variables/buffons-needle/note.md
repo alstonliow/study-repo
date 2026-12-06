@@ -1,7 +1,7 @@
 ---
 title: "Buffon's Needle"
 sources: [cs70-20.6]
-requires: [math/probability/random-variables/continuous-random-variables, math/probability/random-variables/indicator-variables]
+requires: [math/probability/random-variables/joint-densities, math/probability/random-variables/indicator-variables]
 aliases: [math/probability/continuous/buffons-needle]   # old ids (moved)
 status: draft
 ---

@@ -777,7 +777,7 @@ chapters:
         covers: [math/probability/random-variables/expectation-and-variance]
       - id: "10.6"
         title: "Variance"
-        covers: [math/probability/random-variables/expectation-and-variance]
+        covers: [math/probability/random-variables/variance]
       - id: "10.7"
         title: "Uniform distribution"
         covers: [math/probability/distributions/uniform-distribution]

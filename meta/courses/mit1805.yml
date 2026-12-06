@@ -235,7 +235,7 @@ chapters:
     covers: [math/probability/distributions/geometric-distribution]
   - id: '4.5'
     title: Expectation and variance
-    covers: [math/probability/random-variables/expectation-and-variance]
+    covers: [math/probability/random-variables/expectation-and-variance, math/probability/random-variables/variance]
 - num: 5
   title: Variance and continuous random variables
   points:
@@ -268,7 +268,7 @@ chapters:
   points:
   - id: '7.1'
     title: Joint densities
-    covers: [math/probability/joint-distributions/joint-distributions]
+    covers: [math/probability/random-variables/joint-densities, math/probability/joint-distributions/joint-distributions]
   - id: '7.2'
     title: Covariance and correlation
     covers: [math/probability/random-variables/covariance-and-correlation]

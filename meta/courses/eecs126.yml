@@ -206,7 +206,7 @@ chapters:
     covers: [math/probability/foundations/sample-spaces, math/probability/foundations/events, math/probability/foundations/conditional-probability, math/probability/foundations/bayes-theorem]
   - id: '1.2'
     title: Discrete random variables
-    covers: [math/probability/random-variables/random-variables, math/probability/random-variables/expectation-and-variance, math/probability/random-variables/conditional-expectation, math/probability/random-variables/indicator-variables, math/probability/random-variables/functions-of-random-variables, math/probability/random-variables/covariance-and-correlation]
+    covers: [math/probability/random-variables/random-variables, math/probability/random-variables/expectation-and-variance, math/probability/random-variables/variance, math/probability/random-variables/conditional-expectation, math/probability/random-variables/indicator-variables, math/probability/random-variables/functions-of-random-variables, math/probability/random-variables/covariance-and-correlation]
   - id: '1.3'
     title: Discrete distributions
     covers: [math/probability/distributions/uniform-distribution, math/probability/distributions/binomial-distribution, math/probability/distributions/hypergeometric-distribution, math/probability/distributions/poisson-distribution, math/probability/distributions/geometric-distribution, math/probability/limit-theorems/coupon-collector]
@@ -215,7 +215,7 @@ chapters:
   points:
   - id: '2.1'
     title: Densities
-    covers: [math/probability/random-variables/continuous-random-variables, math/probability/distributions/exponential-distribution, math/probability/distributions/normal-distribution]
+    covers: [math/probability/random-variables/continuous-random-variables, math/probability/random-variables/joint-densities, math/probability/distributions/exponential-distribution, math/probability/distributions/normal-distribution]
   - id: '2.2'
     title: Joint distributions
     covers: [math/probability/joint-distributions/joint-distributions]

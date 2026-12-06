@@ -588,7 +588,7 @@ chapters:
     points:
       - id: "16.1"
         title: "Variance and the random walk"
-        covers: [math/probability/random-variables/functions-of-random-variables]
+        covers: [math/probability/random-variables/variance, math/probability/random-variables/functions-of-random-variables]
       - id: "16.2"
         title: "Computing variance"
         covers: [math/probability/distributions/uniform-distribution]
@@ -627,7 +627,7 @@ chapters:
     points:
       - id: "20.1"
         title: "Densities"
-        covers: [math/probability/random-variables/continuous-random-variables]
+        covers: [math/probability/random-variables/continuous-random-variables, math/probability/random-variables/joint-densities]
       - id: "20.3"
         title: "Exponential distribution"
         covers: [math/probability/distributions/exponential-distribution]

@@ -249,7 +249,7 @@ chapters:
     covers: [math/probability/random-variables/random-variables]
   - id: '5.2'
     title: Expectation and variance
-    covers: [math/probability/random-variables/expectation-and-variance]
+    covers: [math/probability/random-variables/expectation-and-variance, math/probability/random-variables/variance]
   - id: '5.3'
     title: Binomial random variables
     covers: [math/probability/distributions/binomial-distribution]
@@ -291,7 +291,7 @@ chapters:
   points:
   - id: '9.1'
     title: Joint and conditional densities
-    covers: [math/probability/joint-distributions/joint-distributions]
+    covers: [math/probability/random-variables/joint-densities, math/probability/joint-distributions/joint-distributions]
 - num: 10
   title: Derived distributions
   points:
