@@ -15,7 +15,10 @@
      note card. A link to a branch page (breadcrumbs, contents lists) shows the
      branch's part, number, title and the reader's progress over its notes, as a
      course card does. Links in the sidebar open their cards too, after a longer
-     pause, to the right of the sidebar. -->
+     pause, to the right of the sidebar. The previous/next links under the page
+     open note cards. Space pins the open card: it then stays while the pointer
+     moves, the page scrolls or other links are hovered, so it can be scrolled,
+     selected and copied from; Esc or its close button closes it. -->
 <style>
 .hc { position: absolute; z-index: 1070; width: min(31rem, calc(100vw - 16px)); box-sizing: border-box;
   background: var(--bs-body-bg); color: var(--bs-body-color); border: 1px solid var(--rule); border-radius: 12px;
@@ -23,6 +26,14 @@
   opacity: 0; transform: translateY(4px) scale(0.985); transform-origin: var(--hc-origin, top left);
   transition: opacity 0.14s ease, transform 0.14s ease; pointer-events: none; overflow: hidden; }
 .hc.open { opacity: 1; transform: none; pointer-events: auto; }
+.hc.pinned { border-color: color-mix(in srgb, var(--accent) 55%, var(--rule));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent), 0 14px 38px -12px rgb(0 0 0 / 32%); }
+.hc-close { position: absolute; top: 0.4rem; right: 0.4rem; z-index: 1; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  display: none; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--rule);
+  background: var(--bs-body-bg); color: var(--notec); cursor: pointer; font-size: 0.8rem; line-height: 1; }
+.hc.pinned .hc-close { display: inline-flex; }
+.hc-close:hover, .hc-close:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
+.hc.pinned .hc-body { padding-right: 2.4rem; }
 .hc.above { --hc-origin: bottom left; transform: translateY(-4px) scale(0.985); }
 .hc.above.open { transform: none; }
 body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px rgb(0 0 0 / 70%); }
@@ -187,7 +198,19 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
   card.setAttribute("role", "tooltip");
   card.id = "hover-card";
   document.body.appendChild(card);
-  let forLink = null, openTimer = 0, closeTimer = 0, token = 0;
+  let forLink = null, openTimer = 0, closeTimer = 0, token = 0, pinned = false;
+  const closeBtn = el("button", "hc-close");
+  closeBtn.type = "button";
+  closeBtn.setAttribute("aria-label", "Close");
+  closeBtn.appendChild(el("i", "bi bi-x-lg"));
+  closeBtn.addEventListener("click", () => hide());
+  function pin() {
+    pinned = true;
+    clearTimeout(openTimer); clearTimeout(closeTimer);
+    card.classList.add("pinned");
+    card.setAttribute("role", "dialog");
+    card.appendChild(closeBtn);
+  }
 
   function place(a) {
     const rects = a.getClientRects();
@@ -211,6 +234,7 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
   function fill(a, nodes, cls) {
     card.className = "hc" + (cls ? " " + cls : "") + (card.classList.contains("open") ? " open" : "");
     card.replaceChildren(...nodes);
+    if (pinned) { card.classList.add("pinned"); card.appendChild(closeBtn); }
     place(a);
   }
   async function typeset() {
@@ -409,7 +433,9 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
   function hide() {
     token++;
     clearTimeout(openTimer); clearTimeout(closeTimer);
-    card.classList.remove("open");
+    card.classList.remove("open", "pinned");
+    card.setAttribute("role", "tooltip");
+    pinned = false;
     if (forLink) forLink.removeAttribute("aria-describedby");
     forLink = null;
     unstash();
@@ -420,6 +446,7 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
     if (stashed !== forLink) stashed = null;
   }
   function arm(a, delay) {
+    if (pinned) return;
     clearTimeout(closeTimer);
     if (forLink === a) return;
     const t = target(a);
@@ -430,13 +457,14 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
     openTimer = setTimeout(() => show(a, t), delay);
   }
   function disarm() {
+    if (pinned) return;
     clearTimeout(openTimer);
     clearTimeout(closeTimer);
     closeTimer = setTimeout(hide, CLOSE_MS);
   }
   const scope = () => document.querySelector("main#quarto-document-content") || document.querySelector("main");
   const TRIGGERS = [".src-key[data-src]", ".problem-title", ".ng-panel g[data-id]", "a[href]"];   // a source key wins over its own link
-  const inScope = a => { const s = scope(); return (s && s.contains(a)) || !!a.closest(".cf-chips, .ng-panel, #quarto-sidebar, nav.quarto-page-breadcrumbs"); };
+  const inScope = a => { const s = scope(); return (s && s.contains(a)) || !!a.closest(".cf-chips, .ng-panel, #quarto-sidebar, nav.quarto-page-breadcrumbs, nav.page-navigation"); };
   const linkIn = e => {
     if (!e.target.closest) return null;
     for (const q of TRIGGERS) { const a = e.target.closest(q); if (a) return inScope(a) ? a : null; }
@@ -448,8 +476,15 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
   document.addEventListener("focusout", e => { if (linkIn(e)) disarm(); });
   card.addEventListener("mouseenter", () => clearTimeout(closeTimer));
   card.addEventListener("mouseleave", disarm);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && forLink) hide(); });
-  document.addEventListener("mousedown", e => { if (forLink && !card.contains(e.target)) hide(); });
-  document.addEventListener("scroll", e => { if (forLink && !card.contains(e.target) && !card.matches(":hover")) hide(); }, { capture: true, passive: true });
+  const typing = t => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.closest(".cm-editor, .monaco-editor"));
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && forLink) { hide(); return; }
+    if (e.key === " " && forLink && !pinned && card.classList.contains("open") && !typing(e.target) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      pin();
+    }
+  });
+  document.addEventListener("mousedown", e => { if (forLink && !pinned && !card.contains(e.target)) hide(); });
+  document.addEventListener("scroll", e => { if (forLink && !pinned && !card.contains(e.target) && !card.matches(":hover")) hide(); }, { capture: true, passive: true });
 })();
 </script>

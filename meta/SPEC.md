@@ -958,7 +958,10 @@ types that do not exist yet; implementation goes in phases (§17.10).
    marked. A link to a branch page (breadcrumbs, contents lists) shows the
    branch's part, number, title and the reader's progress over its notes.
    Links in the sidebar open their cards too, after a longer pause, beside
-   the sidebar (amended 2026-12-06).
+   the sidebar; so do the previous/next links under the page. Space pins the
+   open card: it then stays while the pointer moves, the page scrolls or other
+   links are hovered, so it can be scrolled, selected and copied from; Esc or
+   its close button closes it (amended 2026-12-06).
 
 ### 17.7 Outlines, collections and placement
 
