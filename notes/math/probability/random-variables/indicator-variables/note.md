@@ -6,42 +6,17 @@ aliases: [math/probability/indicator-variables, math/probability/discrete/indica
 status: draft
 ---
 
-<!-- Added 2026-11-17 from CS70 Note 15 §4.2-4.3 (cs70-15.4.2, cs70-15.4.3), in our own wording. -->
+<!-- Rewritten 2026-12-06 in review after CS 70 (Fall 2020) Note 15 §4.3, in our own words; remarks turned into prose. -->
+
+Collect the homework of $n$ students, shuffle it, and hand it back. How many students get their own? The distribution of this count is complicated, but its expectation is easy: write the count as a sum of $0$–$1$ variables and use linearity.
 
 ## Indicator random variables
 
 ::: {#def-indicator-variable .definition name="Indicator random variable"}
 
 The *indicator* of an event $A$ is the random variable
-$$I_A(u)=\begin{cases}1, & u\in A,\\ 0, & u\notin A.\end{cases}$$
+$$I_A(\omega)=\begin{cases}1, & \omega\in A,\\ 0, & \omega\notin A.\end{cases}$$
 It is a Bernoulli random variable (@def-bernoulli-distribution) with parameter $\Pr(A)$.
-
-:::
-
-::: {#fig-indicator-variables-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[cell frame] (0,0) rectangle (4,2.2);
-\node[lab, anchor=north east] at (4,2.2) {$S$};
-\draw[regionA] (1.2,1.1) ellipse (0.9 and 0.7);
-\node[lab] at (1.2,1.1) {$A$};
-\node[dot] (p) at (1.5,0.75) {};
-\node[dot] (q) at (3.2,0.6) {};
-\draw[->] (5.2,-0.1) -- (5.2,2.3);
-\node[dot] (one) at (5.2,1.6) {};
-\node[dot] (zero) at (5.2,0.4) {};
-\node[tick, right] at (one.east) {$1$};
-\node[tick, right] at (zero.east) {$0$};
-\draw[map] (p) to[bend left=15] (one);
-\draw[map] (q) to[bend right=10] (zero);
-\node[lab] at (4.6,2.0) {$I_A$};
-\end{tikzpicture}
-\end{center}
-```
-
-The indicator $I_A$ is $1$ on the outcomes in $A$ and $0$ elsewhere, so $E[I_A]=\Pr(A)$
 
 :::
 
@@ -57,13 +32,9 @@ By @def-expectation, $E[I_A]=0\cdot\Pr(I_A=0)+1\cdot\Pr(I_A=1)=\Pr(A)$.
 
 :::
 
-::: {#rmk-indicator-variables-1 .remark name="The method"}
-
-To find the expectation of a count $X$, write $X=I_1+\cdots+I_n$, where $I_i$ indicates the $i$th thing that might be counted. By linearity (@thm-linearity-of-expectation) and @prp-expectation-of-indicator,
-$$E[X]=\Pr(A_1)+\cdots+\Pr(A_n).$$
-The distribution of $X$ may be hard to find, but no independence is needed for this sum.
-
-:::
+So if a count $X$ is written as $X=I_{A_1}+\cdots+I_{A_n}$, where $I_{A_i}$ indicates the $i$th thing that might be counted, then
+$$E[X]=\Pr(A_1)+\cdots+\Pr(A_n)$$
+by linearity (@thm-linearity-of-expectation), with no independence needed. The equation $X=\sum_i I_{A_i}$ holds at every outcome, since both sides count the same things. This gives the mean $np$ of a binomial count (@exm-heads-by-indicators) and the expected number $n(1-\frac1n)^m\approx n/e$ of empty bins when $m=n$ balls go into $n$ bins (@exm-empty-bins).
 
 ## Fixed points of a random permutation
 
@@ -75,11 +46,11 @@ Let $X_n$ be the number of fixed points (@def-fixed-point) of a permutation of $
 
 ::: {.proof}
 
-1. Let $I_i$ indicate the event "$i$ is a fixed point". Then $X_n=I_1+\cdots+I_n$, since both sides count the fixed points at every outcome.
+1. Let $I_i$ indicate the event "$i$ is a fixed point". Then $X_n=I_1+\cdots+I_n$.
 
-2. The permutations with $i$ fixed correspond to the permutations of the other $n-1$ elements, so there are $(n-1)!$ of them out of $n!$. Hence $\Pr(I_i=1)=\frac1n$.
+2. The permutations fixing $i$ correspond to the permutations of the other $n-1$ elements, so there are $(n-1)!$ of them out of $n!$, and $\Pr(I_i=1)=\frac1n$.
 
-3. By linearity (@thm-linearity-of-expectation) and @prp-expectation-of-indicator, $E[X_n]=n\cdot\frac1n=1$.
+3. By linearity and @prp-expectation-of-indicator, $E[X_n]=n\cdot\frac1n=1$.
 
 :::
 
@@ -101,8 +72,4 @@ A permutation of $5$ items with one fixed point (highlighted). The indicator $I_
 
 :::
 
-::: {#rmk-indicator-variables-2 .remark name="Handing back homework"}
-
-If $n$ students' homework is handed back at random, on average exactly one student gets their own, whatever the size of the class. Compare @sec-math-combinatorics-foundations-derangements, which counts the permutations with no fixed point.
-
-:::
+On average exactly one student gets their own homework back, whatever the size of the class. The number of permutations with no fixed point at all is counted in @sec-math-combinatorics-foundations-derangements.

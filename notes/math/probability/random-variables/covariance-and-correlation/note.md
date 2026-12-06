@@ -5,8 +5,12 @@ requires: [math/probability/random-variables/functions-of-random-variables]
 aliases: [math/probability/covariance-and-correlation, math/probability/discrete/covariance-and-correlation]   # old ids (moved)
 status: draft
 ---
+---
+---
 
-<!-- Added 2026-11-17 from CS70 Note 16 (cs70-16.4), in our own wording; proofs written out in steps. -->
+<!-- Rewritten 2026-12-06 in review after CS 70 (Fall 2020) Note 16 §4, in our own words; remarks turned into prose. -->
+
+For independent $X,Y$ the variance of $X+Y$ is $\mathrm{Var}(X)+\mathrm{Var}(Y)$; in general the extra term $2(E[XY]-E[X]E[Y])$ appears (@thm-variance-of-an-independent-sum). That term measures how $X$ and $Y$ move together.
 
 ## Covariance
 
@@ -14,67 +18,6 @@ status: draft
 
 With $\mu_X=E[X]$ and $\mu_Y=E[Y]$, the *covariance* of $X$ and $Y$ is
 $$\mathrm{Cov}(X,Y)=E[(X-\mu_X)(Y-\mu_Y)].$$
-
-:::
-
-::: {#fig-covariance-and-correlation-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[faint] (-2.6,0) -- (2.6,0);
-\draw[faint] (0,-2.2) -- (0,2.2);
-\node[lab] at (1.9,1.9) {$+$};
-\node[lab] at (-1.9,-1.9) {$+$};
-\node[lab] at (-1.9,1.9) {$-$};
-\node[lab] at (1.9,-1.9) {$-$};
-\node[dot] at (0.09,0.82) {};
-\node[dot] at (-0.93,-0.06) {};
-\node[dot] at (-0.26,-0.34) {};
-\node[dot] at (1.90,1.42) {};
-\node[dot] at (-0.04,0.41) {};
-\node[dot] at (1.13,0.77) {};
-\node[dot] at (0.59,-0.17) {};
-\node[dot] at (-0.37,-0.52) {};
-\node[dot] at (-1.33,-1.84) {};
-\node[dot] at (-1.63,-1.28) {};
-\node[dot] at (-0.17,-0.31) {};
-\node[dot] at (0.07,-0.75) {};
-\node[dot] at (-0.08,0.09) {};
-\node[dot] at (0.75,0.02) {};
-\node[dot] at (-0.40,-1.49) {};
-\node[dot] at (-0.50,-1.67) {};
-\node[dot] at (-1.42,-0.33) {};
-\node[dot] at (-2.20,-1.06) {};
-\node[dot] at (0.33,0.04) {};
-\node[dot] at (0.46,0.64) {};
-\node[dot] at (1.05,0.59) {};
-\node[dot] at (-0.59,-0.78) {};
-\node[dot] at (-0.99,-0.72) {};
-\node[dot] at (-0.79,0.09) {};
-\node[dot] at (-1.87,-1.96) {};
-\node[dot] at (-0.95,-1.92) {};
-\node[dot] at (1.90,-0.11) {};
-\node[dot] at (-0.28,-0.51) {};
-\node[dot] at (1.66,-0.03) {};
-\node[dot] at (1.07,0.31) {};
-\node[dot] at (-0.16,-0.51) {};
-\node[dot] at (0.64,-0.23) {};
-\node[dot] at (-0.08,0.16) {};
-\node[dot] at (1.84,-0.15) {};
-\node[dot] at (1.53,1.64) {};
-\node[dot] at (-0.48,-0.16) {};
-\node[dot] at (-0.47,0.66) {};
-\node[dot] at (0.21,0.02) {};
-\node[dot] at (-0.23,-0.28) {};
-\node[dot] at (-0.18,-0.65) {};
-\node[tick, below] at (2.6,0) {$x-E[X]$};
-\node[tick, left] at (0,2.2) {$y-E[Y]$};
-\end{tikzpicture}
-\end{center}
-```
-
-The product $(X-E[X])(Y-E[Y])$ is positive in the quadrants marked $+$ and negative in the others. Here most points lie in the $+$ quadrants, so the covariance is positive
 
 :::
 
@@ -97,23 +40,21 @@ The product $(X-E[X])(Y-E[Y])$ is positive in the quadrants marked $+$ and negat
 
 1. Expand and use linearity: $E[(X-\mu_X)(Y-\mu_Y)]=E[XY]-\mu_XE[Y]-\mu_YE[X]+\mu_X\mu_Y=E[XY]-\mu_X\mu_Y$.
 
-2. By @thm-expectation-of-product, $E[XY]=E[X]E[Y]$ for independent $X,Y$; use part 1.
+2. By @thm-expectation-of-product, $E[XY]=E[X]E[Y]$; use part 1.
 
-3. Put $Y=X$ in @def-covariance and compare with @def-variance-standard-deviation.
+3. Put $Y=X$ in @def-covariance.
 
-4. By part 1 it is enough to expand $E\bigl[\sum_i a_iX_i\sum_j b_jY_j\bigr]$ and $E\bigl[\sum_i a_iX_i\bigr]E\bigl[\sum_j b_jY_j\bigr]$ as double sums by linearity, and subtract term by term.
+4. By part 1, expand $E\bigl[\sum_i a_iX_i\sum_j b_jY_j\bigr]$ and $E\bigl[\sum_i a_iX_i\bigr]E\bigl[\sum_j b_jY_j\bigr]$ as double sums by linearity and subtract term by term.
 
-5. By parts 3 and 4, $\mathrm{Var}(X+Y)=\mathrm{Cov}(X+Y,X+Y)=\mathrm{Cov}(X,X)+\mathrm{Cov}(Y,Y)+2\,\mathrm{Cov}(X,Y)$, using $\mathrm{Cov}(X,Y)=\mathrm{Cov}(Y,X)$.
-
-:::
-
-::: {#rmk-covariance-and-correlation-2 .remark name="The converse fails"}
-
-Zero covariance does not imply independence. For example, let $X$ be $-1$, $0$ or $1$ with probability $\frac13$ each, and $Y=X^2$. Then $E[XY]=E[X^3]=0=E[X]E[Y]$, so $\mathrm{Cov}(X,Y)=0$, but $Y$ is determined by $X$. Part 5 shows that the variance of a sum is the sum of the variances exactly when the covariance is $0$ (@thm-variance-of-an-independent-sum is the independent case).
+5. By parts 3 and 4, $\mathrm{Var}(X+Y)=\mathrm{Cov}(X+Y,X+Y)=\mathrm{Var}(X)+\mathrm{Var}(Y)+2\,\mathrm{Cov}(X,Y)$.
 
 :::
+
+The converse of part 2 fails. If $X$ is $-1$, $0$ or $1$ with probability $\frac13$ each and $Y=X^2$, then $E[XY]=E[X^3]=0=E[X]E[Y]$, so $\mathrm{Cov}(X,Y)=0$, yet $Y$ is determined by $X$.
 
 ## Correlation
+
+The sign of the covariance shows the direction of the association, but its size depends on the units of $X$ and $Y$. Dividing by the standard deviations gives a number on a fixed scale.
 
 ::: {#def-correlation .definition name="Correlation"}
 
@@ -170,43 +111,13 @@ If $\sigma_X>0$ and $\sigma_Y>0$, then $-1\le\mathrm{Corr}(X,Y)\le1$.
 
 ::: {.proof}
 
-1. Standardise: let $\tilde X=(X-\mu_X)/\sigma_X$ and $\tilde Y=(Y-\mu_Y)/\sigma_Y$. Then $E[\tilde X]=E[\tilde Y]=0$ and $E[\tilde X^2]=E[\tilde Y^2]=1$.
+1. Standardise: let $\tilde X=(X-\mu_X)/\sigma_X$ and $\tilde Y=(Y-\mu_Y)/\sigma_Y$. Then $E[\tilde X^2]=E[\tilde Y^2]=1$ and $E[\tilde X\tilde Y]=\mathrm{Corr}(X,Y)$.
 
-2. By part 1 of @prp-covariance-properties and linearity, $E[\tilde X\tilde Y]=\dfrac{E[(X-\mu_X)(Y-\mu_Y)]}{\sigma_X\sigma_Y}=\mathrm{Corr}(X,Y)$.
-
-3. A square is never negative, so
+2. A square is never negative, so
    $$0\le E[(\tilde X-\tilde Y)^2]=2-2E[\tilde X\tilde Y],\qquad 0\le E[(\tilde X+\tilde Y)^2]=2+2E[\tilde X\tilde Y].$$
 
-4. Hence $-1\le E[\tilde X\tilde Y]\le1$, and by step 2 this is the claim.
+3. Hence $-1\le E[\tilde X\tilde Y]\le1$.
 
 :::
 
-::: {#fig-covariance-and-correlation-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[->] (0,0) -- (4.4,0) node[lab, right] {$x$};
-\draw[->] (0,0) -- (0,2.8) node[lab, above] {$y$};
-\draw[faint] (0.2,0.3) -- (4.0,2.5);
-\node[hl dot] at (0.40,0.42) {};
-\node[hl dot] at (0.85,0.68) {};
-\node[hl dot] at (1.30,0.94) {};
-\node[hl dot] at (1.75,1.20) {};
-\node[hl dot] at (2.20,1.46) {};
-\node[hl dot] at (2.65,1.72) {};
-\node[hl dot] at (3.10,1.98) {};
-\node[hl dot] at (3.55,2.24) {};
-\end{tikzpicture}
-\end{center}
-```
-
-Equality in @thm-correlation-bound: $\rho=1$ exactly when $Y=aX+b$ with $a>0$, so every sample lies on one increasing line
-
-:::
-
-::: {#rmk-covariance-and-correlation-3 .remark name="When the bound is reached"}
-
-The proof shows that $\mathrm{Corr}(X,Y)=1$ exactly when $E[(\tilde X-\tilde Y)^2]=0$, that is when $\tilde X=\tilde Y$ with probability $1$. Then $Y=aX+b$ with $a>0$. Likewise $\mathrm{Corr}(X,Y)=-1$ gives $Y=aX+b$ with $a<0$. The sign of the covariance shows the direction of the association; the correlation also measures its strength on a fixed scale.
-
-:::
+Equality $\mathrm{Corr}(X,Y)=1$ forces $E[(\tilde X-\tilde Y)^2]=0$, so $\tilde X=\tilde Y$ with probability $1$, that is $Y=aX+b$ with $a>0$; likewise $-1$ gives $a<0$. Correlation measures how close $X$ and $Y$ are to a linear relation.

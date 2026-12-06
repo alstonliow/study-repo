@@ -6,22 +6,20 @@ aliases: [math/probability/expectation-and-variance, math/probability/discrete/e
 status: draft
 ---
 
-<!-- Migrated from 1058note notes/chapters/09-probability.tex: Expectation; Median; Mode; Variance. -->
+<!-- Rewritten 2026-12-06 in review after CS 70 (Fall 2020) Note 15 §4 and Note 16 §1–3, in our own words; median and mode kept from FIT1058 §10.4–10.5; FIT1058-only examples removed with the owner's approval; remarks turned into prose. -->
+
+A distribution holds all there is to know about a random variable, but it is often impossible to compute (the fixed points of a random permutation of $20$ items would mean examining $20!$ outcomes) and too detailed to be useful. So we summarise it by a few numbers, above all its average.
 
 ## Expectation
 
 ::: {#def-expectation .definition name="Expectation"}
 
-The *expectation* (or *expected value*, or *mean*) of $X$ is
-$$E[X] = \sum_{u\in U} X(u)\Pr(u) = \sum_k k\cdot\Pr(X=k).$$
+The *expectation* (or *mean*) of $X$ is
+$$E[X] = \sum_a a\cdot\Pr(X=a) = \sum_{\omega\in\Omega} X(\omega)\Pr(\omega).$$
 
 :::
 
-::: {#exm-expectation-and-variance-1 .example}
-
-For one fair die, $E[X]=(1+2+3+4+5+6)/6=21/6=3.5$. The expectation need not be a possible value of $X$.
-
-:::
+The second form groups the outcomes by the value of $X$. If the distribution were cut out of wood, $E[X]$ would be its balance point; it need not be a possible value of $X$.
 
 ::: {#fig-expectation-and-variance-1}
 
@@ -41,6 +39,8 @@ The distribution of one fair die balances at its mean $E[X]=3.5$, even though $3
 
 :::
 
+Computing $E[X]$ from the distribution is often painful. The real power of expectation is that it can be computed piece by piece.
+
 ::: {#thm-linearity-of-expectation .theorem name="Linearity of expectation"}
 
 For any random variables $X,Y$ and constants $a,b$,
@@ -50,43 +50,32 @@ $$E[aX+b] = aE[X]+b, \qquad E[X+Y] = E[X]+E[Y].$$
 
 ::: {.proof}
 
-$E[X+Y] = \sum_{u}(X(u)+Y(u))\Pr(u) = \sum_u X(u)\Pr(u) + \sum_u Y(u)\Pr(u) = E[X]+E[Y]$. The first identity is proved the same way.
+By the second form of @def-expectation,
+$$E[X+Y] = \sum_{\omega}(X(\omega)+Y(\omega))\Pr(\omega) = \sum_\omega X(\omega)\Pr(\omega) + \sum_\omega Y(\omega)\Pr(\omega) = E[X]+E[Y].$$
+The first identity is proved the same way, using $\sum_\omega\Pr(\omega)=1$.
 
 :::
 
-::: {#rmk-expectation-and-variance-1 .remark name="No independence required"}
-
-Linearity holds for *any* $X,Y$: the proof never uses independence. For example, the expected total of two dice is $3.5+3.5=7$.
-
-:::
+The proof never uses independence: linearity holds for any $X,Y$. The total of two dice has expectation $\frac72+\frac72=7$ without its distribution (@exm-two-dice-by-linearity). Products are different.
 
 <!-- Added 2026-11-15 from CN §10.3 (own wording and proof). -->
 
 ::: {#thm-expectation-of-product .theorem name="Expectation of an independent product"}
 
-If $X$ and $Y$ are independent (@def-independent-random-variables), then
-$$E[XY] = E[X]\,E[Y].$$
+If $X$ and $Y$ are independent (@def-independent-random-variables), then $E[XY] = E[X]\,E[Y]$.
 
 :::
 
 ::: {.proof}
 
-1. By the definition of expectation, $E[XY] = \sum_{r}\sum_{s} rs\,\Pr(X=r, Y=s)$, summing over all values $r$ of $X$ and $s$ of $Y$.
-
-2. By independence, $\Pr(X=r, Y=s) = \Pr(X=r)\Pr(Y=s)$.
-
-3. So the double sum factorises:
-$$E[XY] = \left(\sum_r r\Pr(X=r)\right)\left(\sum_s s\Pr(Y=s)\right) = E[X]\,E[Y].$$
+By independence $\Pr(X=a, Y=b) = \Pr(X=a)\Pr(Y=b)$, so the double sum factorises:
+$$E[XY] = \sum_{a}\sum_{b} ab\,\Pr(X=a)\Pr(Y=b) = \Bigl(\sum_a a\Pr(X=a)\Bigr)\Bigl(\sum_b b\Pr(Y=b)\Bigr) = E[X]\,E[Y].$$
 
 :::
 
-::: {#rmk-expectation-and-variance-2 .remark name="Independence is needed here"}
+Without independence this fails: if $X=\pm1$ with probability $\frac12$ each and $Y=X$, then $E[XY]=1$ but $E[X]E[Y]=0$.
 
-Unlike linearity, this can fail without independence. If $X$ is $\pm1$ with probability $\frac12$ each and $Y = X$, then $E[XY] = E[X^2] = 1$, but $E[X]E[Y] = 0$.
-
-:::
-
-## Median
+## Median and mode
 
 ::: {#def-median .definition name="Median"}
 
@@ -94,127 +83,21 @@ $m$ is a *median* of $X$ if $\Pr(X\le m)\ge\tfrac12$ and $\Pr(X\ge m)\ge\tfrac12
 
 :::
 
-::: {#exm-expectation-and-variance-1-2 .example}
-
-For one die, every $m$ between $3$ and $4$ satisfies the definition; when the median falls in a gap like this we take the middle, $3.5$. For the points $X$ on a random Scrabble tile, $\Pr(X=0)=0.02$, $\Pr(X=1)=0.68$, $\Pr(X\ge2)=0.3$, so $\Pr(X\le1)=0.7$ and $\Pr(X\ge1)=0.98$, and the median is $1$.
-
-:::
-
-::: {#rmk-expectation-and-variance-3 .remark name="Median vs.\ mean"}
-
-The median is less affected by rare extreme values. For a lottery ticket, the prize money has median $0$, even though a huge but very unlikely prize can make the mean much larger.
-
-:::
-
-## Mode
-
 ::: {#def-mode .definition name="Mode"}
 
-A *mode* of $X$ is a value $k$ that maximises $\Pr(X=k)$.
+A *mode* of $X$ is a value $a$ that maximises $\Pr(X=a)$.
 
 :::
 
-::: {#fig-expectation-and-variance-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[->] (0,0) -- (6.0,0) node[lab, right] {$k$};
-\draw[->] (0,0) -- (0,2.2) node[lab, above] {$\Pr(X=k)$};
-\path[bar] (0.150,0) rectangle (0.650,0.600);
-\node[tick, below] at (0.400,0) {$0$};
-\path[hl cell] (0.950,0) rectangle (1.450,1.800);
-\node[tick, below] at (1.200,0) {$1$};
-\path[bar] (1.750,0) rectangle (2.250,1.500);
-\node[tick, below] at (2.000,0) {$2$};
-\path[bar] (2.550,0) rectangle (3.050,0.900);
-\node[tick, below] at (2.800,0) {$3$};
-\path[bar] (3.350,0) rectangle (3.850,0.600);
-\node[tick, below] at (3.600,0) {$4$};
-\path[bar] (4.150,0) rectangle (4.650,0.360);
-\node[tick, below] at (4.400,0) {$5$};
-\path[bar] (4.950,0) rectangle (5.450,0.240);
-\node[tick, below] at (5.200,0) {$6$};
-\draw[hl] (2.15,0) -- (2.15,-0.5) node[lab, below] {mean $2.19$};
-\node[lab, above] at (1.2,1.80) {mode};
-\node[lab, right] at (2.0,1.95) {median $2$};
-\draw[faint, dashed] (2.0,0) -- (2.0,1.95);
-\end{tikzpicture}
-\end{center}
-```
-
-A right-skewed distribution: the mode is $1$, the median is $2$ (half the mass is at or below it), and the long right tail pulls the mean to about $2.2$
-
-:::
-
-::: {#exm-expectation-and-variance-1-3 .example}
-
-The total of two dice has mode $7$. A fair die has every value $1,\dots,6$ as a mode, so a mode need not be unique.
-
-:::
+Rare extreme values pull the mean but hardly move the median: the prize on a lottery ticket has median $0$, however large the jackpot.
 
 ## Variance
 
-<!-- Added 2026-11-15 from CN §10.6 (own wording). -->
-
-::: {#rmk-expectation-and-variance-4 .remark name="Measuring spread"}
-
-To measure how far $X$ typically is from $\mu = E[X]$, the plain average $E[X-\mu]$ is useless: it is always $E[X]-\mu = 0$, because positive and negative deviations cancel. The *mean absolute deviation* $E\big[|X-\mu|\big]$ avoids this and is in the units of $X$, but it has weaker mathematical properties. The variance squares the deviations instead.
-
-:::
+In $n$ tosses of a coin with heads probability $p$ we expect $np$ heads, but a single run can give anything from $0$ to $n$. How far from the mean should we expect to be? The average deviation $E[X-\mu]$ is always $0$, since positive and negative deviations cancel; squaring them avoids this.
 
 ::: {#def-variance-standard-deviation .definition name="Variance, standard deviation"}
 
-With $\mu=E[X]$, the *variance* of $X$ is $\mathrm{Var}(X) = E\big[(X-\mu)^2\big]$, and the *standard deviation* is $\sigma_X = \sqrt{\mathrm{Var}(X)}$.
-
-:::
-
-::: {#fig-expectation-and-variance-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\begin{scope}[xshift=0.0cm]
-\draw[->] (0,0) -- (3.4,0) node[lab, right] {};
-\path[bar] (0.075,0) rectangle (0.525,0.000);
-\node[tick, below] at (0.300,0) {$0$};
-\path[bar] (0.775,0) rectangle (1.225,0.200);
-\node[tick, below] at (1.000,0) {$1$};
-\path[bar] (1.475,0) rectangle (1.925,1.600);
-\node[tick, below] at (1.700,0) {$2$};
-\path[bar] (2.175,0) rectangle (2.625,0.200);
-\node[tick, below] at (2.400,0) {$3$};
-\path[bar] (2.875,0) rectangle (3.325,0.000);
-\node[tick, below] at (3.100,0) {$4$};
-\draw[hl] (1.7,0) -- (1.7,1.8);
-\node[lab] at (1.7,2.1) {small variance};
-\end{scope}
-\begin{scope}[xshift=4.2cm]
-\draw[->] (0,0) -- (3.4,0) node[lab, right] {};
-\path[bar] (0.075,0) rectangle (0.525,0.400);
-\node[tick, below] at (0.300,0) {$0$};
-\path[bar] (0.775,0) rectangle (1.225,0.400);
-\node[tick, below] at (1.000,0) {$1$};
-\path[bar] (1.475,0) rectangle (1.925,0.400);
-\node[tick, below] at (1.700,0) {$2$};
-\path[bar] (2.175,0) rectangle (2.625,0.400);
-\node[tick, below] at (2.400,0) {$3$};
-\path[bar] (2.875,0) rectangle (3.325,0.400);
-\node[tick, below] at (3.100,0) {$4$};
-\draw[hl] (1.7,0) -- (1.7,1.8);
-\node[lab] at (1.7,2.1) {large variance};
-\end{scope}
-\end{tikzpicture}
-\end{center}
-```
-
-Two distributions with the same mean $2$ (vertical line). The variance measures the spread around it: $0.2$ on the left, $2$ on the right
-
-:::
-
-::: {#rmk-expectation-and-variance-5 .remark name="Units"}
-
-The variance is in the square of the units of $X$; the standard deviation is back in the units of $X$, which makes it easier to interpret as a typical distance from the mean.
+With $\mu=E[X]$, the *variance* of $X$ is $\mathrm{Var}(X) = E\big[(X-\mu)^2\big]$, and the *standard deviation* is $\sigma_X = \sqrt{\mathrm{Var}(X)}$, which is in the units of $X$.
 
 :::
 
@@ -226,13 +109,13 @@ $\mathrm{Var}(X) = E[X^2] - E[X]^2$.
 
 ::: {.proof}
 
-Let $\mu=E[X]$. By linearity, $E[(X-\mu)^2] = E[X^2]-2\mu E[X]+\mu^2 = E[X^2]-\mu^2$.
+Let $\mu=E[X]$, a constant. By linearity, $E[(X-\mu)^2] = E[X^2]-2\mu E[X]+\mu^2 = E[X^2]-\mu^2$.
 
 :::
 
 ::: {#exm-expectation-and-variance-1-4 .example}
 
-For one die, $E[X^2]=(1+4+9+16+25+36)/6=91/6$, so $\mathrm{Var}(X)=\frac{91}6-3.5^2=\frac{35}{12}\approx2.92$ and $\sigma_X\approx1.71$.
+For one die, $E[X^2]=(1+4+9+16+25+36)/6=91/6$, so $\mathrm{Var}(X)=\frac{91}6-\frac{49}4=\frac{35}{12}$.
 
 :::
 
@@ -244,28 +127,25 @@ If $X,Y$ are independent, then $\mathrm{Var}(X+Y) = \mathrm{Var}(X)+\mathrm{Var}
 
 ::: {.proof}
 
-First, independence gives $E[XY]=E[X]E[Y]$: in $E[XY]=\sum_{r,s}rs\Pr(X=r,Y=s)$, replace $\Pr(X=r,Y=s)$ by $\Pr(X=r)\Pr(Y=s)$ and factor the double sum. Then
-$$\mathrm{Var}(X+Y) = E[X^2]+2E[XY]+E[Y^2] - (E[X]+E[Y])^2 = \big(E[X^2]-E[X]^2\big)+\big(E[Y^2]-E[Y]^2\big).$$
+By @prp-expectation-and-variance-1 and linearity,
+$$\mathrm{Var}(X+Y) = E[X^2]+2E[XY]+E[Y^2] - (E[X]+E[Y])^2 = \mathrm{Var}(X)+\mathrm{Var}(Y)+2\bigl(E[XY]-E[X]E[Y]\bigr),$$
+and the last term is $0$ by @thm-expectation-of-product.
 
 :::
 
-::: {#exm-expectation-and-variance-2 .example}
-
-The total of two dice has variance $\frac{35}{12}+\frac{35}{12}=\frac{35}6$.
-
-:::
+For a sum of $n$ i.i.d. variables the mean grows like $n$ but the standard deviation only like $\sqrt n$, so the sum concentrates around its mean. A binomial count has variance $np(1-p)$ (@sec-math-probability-distributions-binomial-distribution). The variance also bounds the chance of a large deviation, whatever the shape of the distribution.
 
 ::: {#thm-chebyshev-s-inequality .theorem name="Chebyshev's inequality"}
 
-For any $a>0$,  $\Pr\big(|X-E[X]|\ge a\big) \le \dfrac{\mathrm{Var}(X)}{a^2}$.
+For any $a>0$,
+$$\Pr\big(|X-E[X]|\ge a\big) \le \frac{\mathrm{Var}(X)}{a^2}.$$
 
 :::
 
 ::: {.proof}
 
-Let $\mu=E[X]$. Dropping the terms with $|k-\mu|<a$, and then using $(k-\mu)^2\ge a^2$ in the rest,
-$$\mathrm{Var}(X) = \sum_k (k-\mu)^2\Pr(X=k) \ge \sum_{k:\,|k-\mu|\ge a} (k-\mu)^2\Pr(X=k) \ge a^2\Pr(|X-\mu|\ge a).$$
-Divide by $a^2$.
+Let $\mu=E[X]$. Drop the terms with $|x-\mu|<a$, then use $(x-\mu)^2\ge a^2$ in the rest:
+$$\mathrm{Var}(X) = \sum_x (x-\mu)^2\Pr(X=x) \ge \sum_{x:\,|x-\mu|\ge a} (x-\mu)^2\Pr(X=x) \ge a^2\Pr(|X-\mu|\ge a).$$
 
 :::
 
@@ -290,8 +170,4 @@ Chebyshev's inequality bounds the shaded mass beyond $k$ standard deviations fro
 
 :::
 
-::: {#rmk-expectation-and-variance-6 .remark name="Any distribution"}
-
-Chebyshev’s inequality holds for every distribution, with no assumption about its shape. Taking $a=c\sigma$ gives $\Pr(|X-\mu|\ge c\sigma)\le1/c^2$: e.g. at most $\frac14$ of the probability lies two or more standard deviations from the mean.
-
-:::
+With $a=c\sigma_X$: at most $1/c^2$ of the probability lies $c$ or more standard deviations from the mean.

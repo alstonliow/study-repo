@@ -5,8 +5,12 @@ requires: [math/probability/random-variables/indicator-variables]
 aliases: [math/probability/discrete/functions-of-random-variables]   # old ids (moved)
 status: draft
 ---
+---
+---
 
-<!-- Split from math/probability/discrete/covariance-and-correlation on 2026-11-17 (block ids unchanged). Added from CS70 Note 16 (cs70-16.1), in our own wording; proofs written out in steps. -->
+<!-- Rewritten 2026-12-06 in review after CS 70 (Fall 2020) Note 16 §1–2, in our own words; remarks turned into prose. -->
+
+A function of a random variable is again a random variable: $Y=f(X)$ means $Y(\omega)=f(X(\omega))$. Its expectation can be found without first finding its distribution.
 
 ## Functions of a random variable
 
@@ -29,30 +33,11 @@ This is sometimes called the *law of the unconscious statistician*.
 
 :::
 
-::: {#fig-functions-of-random-variables-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\node[lab] at (0,2.0) {$X$};
-\node[lab] at (3,2.0) {$Y=X^2$};
-\node[box] (x0) at (0,1) {$-1$: $\tfrac13$};
-\node[box] (x1) at (0,0) {$0$: $\tfrac13$};
-\node[box] (x2) at (0,-1) {$1$: $\tfrac13$};
-\node[hl box] (y1) at (3,0.5) {$1$: $\tfrac23$};
-\node[box] (y0) at (3,-0.5) {$0$: $\tfrac13$};
-\draw[map] (x0) -- (y1);
-\draw[map] (x2) -- (y1);
-\draw[map] (x1) -- (y0);
-\end{tikzpicture}
-\end{center}
-```
-
-$Y=X^2$ for $X$ uniform on $\{-1,0,1\}$: values of $X$ with the same image pool their probabilities. Either way $E[Y]=\sum_x x^2\Pr(X=x)=\tfrac23$
-
-:::
+The most used case is $E[X^2]=\sum_x x^2\Pr(X=x)$.
 
 ## Spread: the random walk
+
+How far from its mean does a random variable typically fall? A particle on a line that moves one step left or right at random is the simplest place to see the question.
 
 ::: {#prp-random-walk-square .proposition name="Squared distance of a random walk"}
 
@@ -64,21 +49,17 @@ A particle starts at $0$ and makes $n$ independent moves, each $+1$ or $-1$ with
 
 1. $E[X_i]=\frac12\cdot1+\frac12\cdot(-1)=0$, so $E[S_n]=0$ by linearity.
 
-2. Expanding the square, $S_n^2=\sum_i X_i^2+\sum_{i\ne j}X_iX_j$.
+2. Expanding the square and using linearity, $E[S_n^2]=\sum_i E[X_i^2]+\sum_{i\ne j}E[X_iX_j]$.
 
 3. $X_i^2=1$ always, so $E[X_i^2]=1$.
 
 4. For $i\ne j$, $X_i$ and $X_j$ are independent, so $E[X_iX_j]=E[X_i]E[X_j]=0$ (@thm-expectation-of-product).
 
-5. By linearity, $E[S_n^2]=n\cdot1+0=n$.
+5. Hence $E[S_n^2]=n\cdot1+0=n$.
 
 :::
 
-::: {#rmk-covariance-and-correlation-1 .remark name="Typical distance"}
-
-$E[S_n]=0$ says nothing about how far the particle wanders, because moves to the left and right cancel. The squared distance has mean $n$, which suggests a typical distance of about $\sqrt n$. This is the idea behind the variance, $E[(X-\mu)^2]$ (@def-variance-standard-deviation).
-
-:::
+$E[S_n]=0$ says nothing about how far the particle wanders, because left and right moves cancel. The squared distance has mean $n$, which suggests a typical distance of about $\sqrt n$; this is why the variance squares the deviation from the mean (@def-variance-standard-deviation). It does not follow that $E[|S_n|]=\sqrt n$.
 
 ::: {#fig-functions-of-random-variables-1}
 
@@ -101,6 +82,8 @@ Three random walks of $60$ steps of $\pm1$. The mean position stays $0$, but the
 
 :::
 
+The same expansion of a square gives the variance of the number of fixed points, a sum of dependent indicators.
+
 ::: {#prp-fixed-points-variance .proposition name="Variance of the number of fixed points"}
 
 For the number $X_n$ of fixed points of a random permutation of $n\ge2$ elements, $\mathrm{Var}(X_n)=1$.
@@ -111,14 +94,16 @@ For the number $X_n$ of fixed points of a random permutation of $n\ge2$ elements
 
 1. Write $X_n=I_1+\cdots+I_n$ as in @thm-expected-fixed-points, so $E[X_n]=1$.
 
-2. $E[X_n^2]=\sum_i E[I_i^2]+\sum_{i\ne j}E[I_iI_j]$ by expanding the square and linearity.
+2. $E[X_n^2]=\sum_i E[I_i^2]+\sum_{i\ne j}E[I_iI_j]$.
 
 3. $I_i^2=I_i$, so $E[I_i^2]=\frac1n$.
 
-4. For $i\ne j$, $I_iI_j$ indicates "both $i$ and $j$ are fixed". There are $(n-2)!$ such permutations, so $E[I_iI_j]=\frac{(n-2)!}{n!}=\frac1{n(n-1)}$.
+4. For $i\ne j$, $I_iI_j$ indicates "both $i$ and $j$ are fixed", which holds for $(n-2)!$ permutations, so $E[I_iI_j]=\frac{(n-2)!}{n!}=\frac1{n(n-1)}$.
 
 5. The second sum has $n(n-1)$ terms, so $E[X_n^2]=n\cdot\frac1n+n(n-1)\cdot\frac1{n(n-1)}=2$.
 
 6. By @prp-expectation-and-variance-1, $\mathrm{Var}(X_n)=2-1^2=1$.
 
 :::
+
+Mean and variance are both $1$ for every $n$: even for a huge class, more than a few matches are unlikely.
