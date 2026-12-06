@@ -194,7 +194,6 @@ exclude:
   - prob-cs70-10-q2                                  # CS70 exercise
   - prob-cs70-10-q3                                  # CS70 exercise
   - thm-chain-rule                                   # Product (chain) rule for n events (CS70)
-  - rmk-conditional-probability-4                    # remark on the block above
   - prp-mutual-independence-complements              # Mutual independence with complements (CS70)
   - exm-conditioning-balls-and-bins                  # CS70 example
   - exm-two-aces                                     # CS70 example
@@ -211,7 +210,6 @@ exclude:
   - exm-two-bins-white-ball                          # CS70 example
   - prob-cs70-14-q2                                  # CS70 exercise
   - thm-union-bound                                  # Union bound (CS70)
-  - rmk-events-4                                     # remark on the block above
   - prob-cs70-14-q6                                  # CS70 exercise
   - exm-card-shuffling                               # CS70 example
   - exm-flush                                        # CS70 example
@@ -330,7 +328,6 @@ exclude:
   - prob-mit6041f10-4-q2
   - prob-mit6041f10-4-q3
   - prob-mit6041f10-4-q4
-  - rmk-probability-axioms-models
   # MIT 18.S096 F13 integration (2026-12-03): its problems in shared notes
   - prob-mit18s096finps-2-q2
 

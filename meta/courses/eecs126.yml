@@ -187,7 +187,6 @@ exclude:
   - prob-mit6041f10-9-q1
   - prob-mit6041f10-9-q2
   - prob-mit6041f10-9-q3
-  - rmk-probability-axioms-models
   # MIT 18.S096 F13 integration (2026-12-03): its problems in shared notes
   - prob-mit18s096fin-3-q1
   - prob-mit18s096fin-5-q1

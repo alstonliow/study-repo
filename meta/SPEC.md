@@ -138,7 +138,9 @@ kinds (prefix, word, numbering, colour) is `build/kinds.py` (§16.7).
    `meta/courses/<id>.yml` (§13).
 4. A block title goes in a `name` attribute: `{#thm-sum-rule .theorem name="Sum rule"}`.
    Use single quotes around the value if the title contains `"`.
-5. 1058note `note` environments become `remark` blocks.
+5. 1058note `note` environments become `remark` blocks. New and revised notes
+   have no `remark` blocks (owner decision, 2026-12-06, §7.9); the `remark`
+   kind remains only for notes not yet reviewed.
 6. Examples stay inside `note.md` in the author's order; `example.md` is for
    additional worked examples.
 7. Drawings (TikZ, circuitikz, picture) are kept as raw LaTeX blocks
@@ -462,13 +464,28 @@ assert ucs("A", succ_small, lambda s: s == "A") == (0, ["A"])
    - Every source is listed in the note's `sources`; a comment next to the block
      records which part came from which source.
    - Only content the sources share is merged. Material that only one source has
-     goes into its own block (a remark, example or corollary), so that course
+     goes into its own block (an example or corollary; no remarks, rule 9), so that course
      scope (§13) stays exact per block.
    - A note with a merged block has `status: draft` until the owner reviews it
      (block-level status exists only for solutions), and merges are proposed
      as a list before they are made.
    - Rule 7 still holds for migration itself: a note is first migrated without
      rewriting; merging is a separate, later step.
+9. Note style (owner decisions, 2026-12-06). Notes keep what makes good lecture
+   notes worth reading, in little space. This applies to every note written or
+   revised in our own words, and to reviews of existing notes.
+   - Motivation comes from the source itself: its framing, motivating question
+     or example, in one or two sentences. No generic connecting text.
+   - Proofs spell out every key equality or inequality chain and computation
+     step; a step is never compressed into a phrase such as "by subadditivity
+     in the other direction".
+   - Concise: about 100 lines per `note.md`, figures included, usually one
+     figure. Examples that live in `example.md` are linked, not retold.
+   - No remark blocks. What a remark would say (meaning, intuition, a caveat, a
+     connection) is written as an ordinary paragraph between blocks, and only
+     if it is worth keeping. A review turns each existing remark into prose or
+     drops it; the remark's id goes, and course files that named it are
+     updated.
 
 ## 8. Granularity
 
