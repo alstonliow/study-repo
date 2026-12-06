@@ -950,8 +950,12 @@ types that do not exist yet; implementation goes in phases (§17.10).
    shows the resource, the path to the cited node and links to the Library and
    to the node's web address; data: `site/sources.json`, written by
    `build/web.py` (`source_cards`) from the resource model. An exercise title
-   shows the reader's marks on it, oldest first, once there is one (amended
-   2026-12-06).
+   shows the reader's marks on it, oldest first, once there is one. A link to
+   a course page (in the content, or a course chip of the sidebar filter)
+   shows the course's code, name, place and the reader's progress over its
+   notes; a node of the connection graph shows its note's card; a day of the
+   activity calendar shows its notes and exercises apart and the states
+   marked (amended 2026-12-06).
 
 ### 17.7 Outlines, collections and placement
 

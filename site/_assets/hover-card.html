@@ -9,9 +9,12 @@
      the resource, the path to the cited node, and links to the Library and to the
      node itself (site/sources.json, build/web.py source_cards). An exercise title
      shows the reader's marks on it, oldest first (StudyProgress.log); only once
-     there is one. -->
+     there is one. A link to a course page (in the content or a course chip of the
+     sidebar filter) shows the course's code, name, place and the reader's progress
+     over its notes. A node of the connection graph (note-graph.html) shows its
+     note card. -->
 <style>
-.hc { position: absolute; z-index: 1055; width: min(31rem, calc(100vw - 16px)); box-sizing: border-box;
+.hc { position: absolute; z-index: 1070; width: min(31rem, calc(100vw - 16px)); box-sizing: border-box;
   background: var(--bs-body-bg); color: var(--bs-body-color); border: 1px solid var(--rule); border-radius: 12px;
   box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 14px 38px -12px rgb(0 0 0 / 32%);
   opacity: 0; transform: translateY(4px) scale(0.985); transform-origin: var(--hc-origin, top left);
@@ -74,6 +77,17 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
 .hc-tl time { margin-left: auto; color: var(--notec); font-variant-numeric: tabular-nums; }
 .hc-tl .hc-st { text-transform: capitalize; }
 .problem-group .problem-title { cursor: default; }
+/* course card */
+.hc-cbar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; gap: 1px; margin: 0.15rem 0 0.55rem;
+  background: color-mix(in srgb, var(--rule) 70%, transparent); }
+.hc-cbar i { display: block; }
+.hc-cnums { display: flex; align-items: baseline; gap: 0.4rem; font-size: 0.86rem; color: var(--notec); }
+.hc-cnums b { font-size: 1.35rem; font-weight: 600; color: var(--bs-body-color); font-variant-numeric: tabular-nums; }
+.hc-cnums .hc-pct { margin-left: auto; font-variant-numeric: tabular-nums; }
+.hc-legend { display: flex; flex-wrap: wrap; gap: 0.8rem; font-size: 0.78rem; color: var(--notec); }
+.hc-legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.hc-legend .hc-lst { text-transform: capitalize; }
+.hc-legend i { width: 0.55rem; height: 0.55rem; border-radius: 50%; }
 /* loading */
 .hc-skel span { display: block; height: 0.8rem; margin: 0.55rem 0; border-radius: 4px;
   background: linear-gradient(90deg, rgba(127,127,127,0.10), rgba(127,127,127,0.22), rgba(127,127,127,0.10));
@@ -137,6 +151,10 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
   function target(a) {
     if (!data || a.closest(".hc")) return null;
     if (a.matches(".src-key[data-src]")) return { kind: "source", key: a.dataset.src };
+    if (a.matches(".ng-panel g[data-id]")) {
+      const id = a.dataset.id;
+      return data.titles[id] ? { kind: "note", id, url: new URL("notes/" + id + ".html", site.root).href } : null;
+    }
     if (a.matches(".problem-title")) {
       const g = a.closest(".problem-group");
       return g && g.dataset.item && marks(g.dataset.item).length ? { kind: "marks", item: g.dataset.item } : null;
@@ -150,6 +168,8 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
     const hash = decodeURIComponent(u.hash.slice(1));
     const same = u.pathname === location.pathname;
     if (hash && prefixes.has(hash.split("-")[0])) return { kind: "block", hash, same, url: u.href.split("#")[0], path };
+    const cm = path.match(/^courses\/([^/]+)\.html$/);
+    if (cm && !hash && data.courses.some(c => c.id === cm[1])) return { kind: "course", id: cm[1] };
     if (!hash && !same) {
       const m = path.match(/^notes\/(.+)\.html$/);
       if (m && data.titles[m[1]]) return { kind: "note", id: m[1], url: u.href.split("#")[0] };
@@ -192,8 +212,8 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
     const my = ++token;
     forLink = a;
     a.setAttribute("aria-describedby", "hover-card");
-    if (t.kind === "marks") {
-      fill(a, marksCard(t), "hc-marks");
+    if (t.kind === "marks" || t.kind === "course") {
+      fill(a, t.kind === "marks" ? marksCard(t) : courseCard(t), t.kind === "marks" ? "hc-marks" : "hc-course");
       requestAnimationFrame(() => { if (my === token) card.classList.add("open"); });
       return;
     }
@@ -263,6 +283,37 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
       foot.appendChild(x);
     }
     return [body, foot];
+  }
+  function courseCard(t) {
+    const c = data.courses.find(x => x.id === t.id);
+    const body = el("div", "hc-body");
+    const place = [c.field, c.group].filter(Boolean).join(" · ");
+    if (place) body.appendChild(el("div", "hc-branch", place));
+    const title = el("div", "hc-title");
+    title.appendChild(el("span", "hc-num", c.code));
+    if (c.name && c.name !== c.code) title.appendChild(document.createTextNode(c.name));
+    body.appendChild(title);
+    const ids = [];
+    (data.order[c.id] || []).forEach(ch => (ch.pages || []).forEach(pg => {
+      const m = pg.match(/^notes\/(.+)\.html$/);
+      if (m && !ids.includes(m[1])) ids.push(m[1]);
+    }));
+    const states = ["mastered", "reviewing", "learned"], count = {};
+    ids.forEach(id => { const st = window.StudyProgress ? window.StudyProgress.stateOf(id) : "new"; count[st] = (count[st] || 0) + 1; });
+    const done = states.reduce((n, st) => n + (count[st] || 0), 0);
+    const nums = el("div", "hc-cnums");
+    nums.append(el("b", null, String(done)), document.createTextNode("/ " + ids.length + " notes"));
+    if (ids.length) nums.appendChild(el("span", "hc-pct", Math.round(100 * done / ids.length) + "%"));
+    body.appendChild(nums);
+    const bar = el("div", "hc-cbar");
+    states.forEach(st => { if (!count[st]) return; const i = el("i"); i.style.width = (100 * count[st] / ids.length) + "%"; i.style.background = `var(--pg-${st})`; bar.appendChild(i); });
+    body.appendChild(bar);
+    const legend = el("div", "hc-legend");
+    states.forEach(st => { if (!count[st]) return; const sp = el("span", "hc-lst"), d = el("i"); d.style.background = `var(--pg-${st})`; sp.append(d, document.createTextNode(count[st] + " " + st)); legend.appendChild(sp); });
+    const nch = (data.order[c.id] || []).length;
+    if (nch) legend.appendChild(el("span", null, nch + (nch === 1 ? " chapter" : " chapters")));
+    body.appendChild(legend);
+    return [body];
   }
   function marksCard(t) {
     const body = el("div", "hc-body");
@@ -344,11 +395,11 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
     closeTimer = setTimeout(hide, CLOSE_MS);
   }
   const scope = () => document.querySelector("main#quarto-document-content") || document.querySelector("main");
-  const TRIGGERS = [".src-key[data-src]", ".problem-title", "a[href]"];     // a source key wins over its own link
+  const TRIGGERS = [".src-key[data-src]", ".problem-title", ".ng-panel g[data-id]", "a[href]"];   // a source key wins over its own link
+  const inScope = a => { const s = scope(); return (s && s.contains(a)) || !!a.closest(".cf-chips, .ng-panel"); };
   const linkIn = e => {
     if (!e.target.closest) return null;
-    const s = scope();
-    for (const q of TRIGGERS) { const a = e.target.closest(q); if (a) return s && s.contains(a) ? a : null; }
+    for (const q of TRIGGERS) { const a = e.target.closest(q); if (a) return inScope(a) ? a : null; }
     return null;
   };
   document.addEventListener("mouseover", e => { const a = linkIn(e); if (a) arm(a, OPEN_MS); });

@@ -43,8 +43,16 @@
   .act-day time { flex: none; width: 2.6rem; color: var(--notec, #777); font-variant-numeric: tabular-nums; font-size: 0.82rem; }
   .act-day .pg-dot { align-self: flex-start; margin-top: 0.5em; width: 0.6em; height: 0.6em; }
   .act-day li > span:last-child { margin-left: auto; flex: none; font-size: 0.78rem; color: var(--notec, #777); }
-  .act-tip { position: fixed; z-index: 50; pointer-events: none; padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.78rem; white-space: nowrap;
-             background: var(--bs-body-color); color: var(--bs-body-bg); transform: translate(-50%, -100%); }
+  .act-tip { position: fixed; z-index: 50; pointer-events: none; padding: 0.45rem 0.7rem; border-radius: 10px; font-size: 0.8rem; white-space: nowrap;
+             background: var(--bs-body-bg); color: var(--bs-body-color); border: 1px solid var(--rule, #ddd);
+             box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 10px 26px -10px rgb(0 0 0 / 30%); transform: translate(-50%, calc(-100% - 4px)); }
+  .act-tip b { display: block; font-weight: 600; }
+  .act-tip .act-tn { color: var(--notec, #777); }
+  .act-tip .act-tbar { display: flex; height: 4px; border-radius: 2px; overflow: hidden; margin: 0.35rem 0 0.3rem; min-width: 8rem; gap: 1px; }
+  .act-tip .act-tbar i { display: block; }
+  .act-tip .act-ts { display: flex; gap: 0.7rem; font-size: 0.76rem; color: var(--notec, #777); }
+  .act-tip .act-ts span { display: inline-flex; align-items: center; gap: 0.25rem; text-transform: capitalize; }
+  .act-tip .act-ts i { width: 0.5rem; height: 0.5rem; border-radius: 50%; }
 </style>
 <script>
 (function () {
@@ -124,13 +132,35 @@
     const labels = [...months.children];
     if (labels.length > 1 && parseFloat(labels[1].style.left) - parseFloat(labels[0].style.left) < 28) labels[0].remove();
 
+    // the tip: the date, then (on a day with marks) notes and exercises apart and one bar of the states marked
     const tipText = k => {
       const n = (byDay.get(k) || []).length, d = parse(k);
       return `${n ? n + (n === 1 ? " mark" : " marks") : "No marks"} on ${longDate(d)}`;
     };
+    const STATE_ORDER = ["learned", "reviewing", "mastered", "new"];
+    function fillTip(k) {
+      const es = byDay.get(k) || [];
+      tip.replaceChildren(el("b", null, longDate(parse(k))));
+      if (!es.length) { tip.appendChild(el("span", "act-tn", "No marks")); return; }
+      const ex = (data && data.exercises) || {};
+      const nEx = es.filter(e => ex[e.i]).length, nNo = es.length - nEx;
+      const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+      tip.appendChild(el("span", "act-tn", [nNo && plural(nNo, "note"), nEx && plural(nEx, "exercise")].filter(Boolean).join(" · ")));
+      const count = {};
+      es.forEach(e => { count[e.s] = (count[e.s] || 0) + 1; });
+      const bar = el("span", "act-tbar"), legend = el("span", "act-ts");
+      STATE_ORDER.filter(st => count[st]).forEach(st => {
+        const seg = el("i"); seg.style.flex = count[st]; seg.style.background = `var(--pg-${st})`;
+        bar.appendChild(seg);
+        const dot = el("i"); dot.style.background = `var(--pg-${st})`;
+        const lg = el("span"); lg.append(dot, document.createTextNode(count[st] + " " + st));
+        legend.appendChild(lg);
+      });
+      tip.append(bar, legend);
+    }
     const parse = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
     function showTip(c) {
-      tip.textContent = tipText(c.dataset.d);
+      fillTip(c.dataset.d);
       tip.hidden = false;
       const r = c.getBoundingClientRect();
       tip.style.left = (r.left + r.width / 2) + "px";

@@ -224,7 +224,7 @@
       const g = el("g", { class: "dep-node " + cls, "data-id": n, "data-item": n, tabindex: "0", role: "link", style: "cursor:pointer" });
       const st = window.StudyProgress && window.StudyProgress.stateOf(n);
       if (st) g.setAttribute("data-state", st);
-      el("title", {}, g).textContent = titles[n] || n;
+      g.setAttribute("aria-label", titles[n] || n);   // the full title shows in its hover card (hover-card.html)
       el("rect", { x: nx, y: ny, width: W, height: H, rx: 4 }, g);
       const words = (titles[n] || n).split(/\s+/), lines = [""];
       words.forEach(w => {
