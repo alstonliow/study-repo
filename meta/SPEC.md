@@ -955,7 +955,10 @@ types that do not exist yet; implementation goes in phases (§17.10).
    shows the course's code, name, place and the reader's progress over its
    notes; a node of the connection graph shows its note's card; a day of the
    activity calendar shows its notes and exercises apart and the states
-   marked (amended 2026-12-06).
+   marked. A link to a branch page (breadcrumbs, contents lists) shows the
+   branch's part, number, title and the reader's progress over its notes.
+   Links in the sidebar open their cards too, after a longer pause, beside
+   the sidebar (amended 2026-12-06).
 
 ### 17.7 Outlines, collections and placement
 

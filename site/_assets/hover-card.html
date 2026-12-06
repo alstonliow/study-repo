@@ -12,7 +12,10 @@
      there is one. A link to a course page (in the content or a course chip of the
      sidebar filter) shows the course's code, name, place and the reader's progress
      over its notes. A node of the connection graph (note-graph.html) shows its
-     note card. -->
+     note card. A link to a branch page (breadcrumbs, contents lists) shows the
+     branch's part, number, title and the reader's progress over its notes, as a
+     course card does. Links in the sidebar open their cards too, after a longer
+     pause, to the right of the sidebar. -->
 <style>
 .hc { position: absolute; z-index: 1070; width: min(31rem, calc(100vw - 16px)); box-sizing: border-box;
   background: var(--bs-body-bg); color: var(--bs-body-color); border: 1px solid var(--rule); border-radius: 12px;
@@ -68,8 +71,8 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
 .src-key[data-src] { cursor: help; }
 .src-key[data-src] code { text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 0.2em; }
 /* exercise marks */
-.hc.hc-marks { width: min(17rem, calc(100vw - 16px)); }
-.hc-marks .hc-body { padding: 0.7rem 1rem; }
+.hc.hc-markscard { width: min(17rem, calc(100vw - 16px)); }
+.hc-markscard .hc-body { padding: 0.7rem 1rem; }
 .hc-mtitle { font-weight: 600; margin-bottom: 0.5rem; }
 .hc-tl { list-style: none; margin: 0; padding: 0; }
 .hc-tl li { display: flex; align-items: center; gap: 0.55rem; position: relative; padding: 0.22rem 0; font-size: 0.86rem; }
@@ -102,7 +105,7 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   const site = window.StudySite;
   if (!site) return;
-  const OPEN_MS = 260, CLOSE_MS = 180;
+  const OPEN_MS = 260, SIDEBAR_MS = 600, CLOSE_MS = 180;
   let data = null, kinds = [], prefixes = new Set(), graph = null;
   site.data.then(d => {
     data = d;
@@ -168,6 +171,8 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
     const hash = decodeURIComponent(u.hash.slice(1));
     const same = u.pathname === location.pathname;
     if (hash && prefixes.has(hash.split("-")[0])) return { kind: "block", hash, same, url: u.href.split("#")[0], path };
+    const bm = path.match(/^notes\/(.+)\/index\.html$/);
+    if (bm && !hash && data.branches[bm[1]]) return same ? null : { kind: "branch", id: bm[1] };
     const cm = path.match(/^courses\/([^/]+)\.html$/);
     if (cm && !hash && data.courses.some(c => c.id === cm[1])) return { kind: "course", id: cm[1] };
     if (!hash && !same) {
@@ -189,6 +194,14 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
     const r = rects.length ? rects[0] : a.getBoundingClientRect();
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
     const w = card.offsetWidth, h = card.offsetHeight;
+    const side = a.closest("#quarto-sidebar");
+    if (side && side.getBoundingClientRect().width) {     // beside the sidebar, level with the link
+      const sr = side.getBoundingClientRect();
+      card.classList.remove("above");
+      card.style.left = (window.scrollX + Math.min(sr.right + 10, vw - w - 8)) + "px";
+      card.style.top = (window.scrollY + Math.max(8, Math.min(r.top - 10, vh - h - 8))) + "px";
+      return;
+    }
     const left = Math.max(8, Math.min(r.left, vw - w - 8));
     const above = r.bottom + 8 + h > vh && r.top - 8 - h > 0;
     card.classList.toggle("above", above);
@@ -212,8 +225,9 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
     const my = ++token;
     forLink = a;
     a.setAttribute("aria-describedby", "hover-card");
-    if (t.kind === "marks" || t.kind === "course") {
-      fill(a, t.kind === "marks" ? marksCard(t) : courseCard(t), t.kind === "marks" ? "hc-marks" : "hc-course");
+    if (t.kind === "marks" || t.kind === "course" || t.kind === "branch") {
+      const make = { marks: marksCard, course: courseCard, branch: branchCard }[t.kind];
+      fill(a, make(t), "hc-" + t.kind + "card");
       requestAnimationFrame(() => { if (my === token) card.classList.add("open"); });
       return;
     }
@@ -284,6 +298,37 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
     }
     return [body, foot];
   }
+  // the reader's progress over a set of notes: count, share, one bar, a legend (and one more fact)
+  function progress(body, ids, extra) {
+    const states = ["mastered", "reviewing", "learned"], count = {};
+    ids.forEach(id => { const st = window.StudyProgress ? window.StudyProgress.stateOf(id) : "new"; count[st] = (count[st] || 0) + 1; });
+    const done = states.reduce((n, st) => n + (count[st] || 0), 0);
+    const nums = el("div", "hc-cnums");
+    nums.append(el("b", null, String(done)), document.createTextNode("/ " + ids.length + " notes"));
+    if (ids.length) nums.appendChild(el("span", "hc-pct", Math.round(100 * done / ids.length) + "%"));
+    body.appendChild(nums);
+    const bar = el("div", "hc-cbar");
+    states.forEach(st => { if (!count[st]) return; const i = el("i"); i.style.width = (100 * count[st] / ids.length) + "%"; i.style.background = `var(--pg-${st})`; bar.appendChild(i); });
+    body.appendChild(bar);
+    const legend = el("div", "hc-legend");
+    states.forEach(st => { if (!count[st]) return; const sp = el("span", "hc-lst"), d = el("i"); d.style.background = `var(--pg-${st})`; sp.append(d, document.createTextNode(count[st] + " " + st)); legend.appendChild(sp); });
+    if (extra) legend.appendChild(el("span", null, extra));
+    body.appendChild(legend);
+  }
+  function branchCard(t) {
+    const body = el("div", "hc-body");
+    const part = data.parts.find(pt => pt.branches.includes(t.id));
+    if (part) body.appendChild(el("div", "hc-branch", [part.field, part.title].filter(Boolean).join(" · ")));
+    const full = data.branchTitles[t.id] || t.id, m = full.match(/^([\d.]+)\s+(.*)$/);
+    const title = el("div", "hc-title");
+    if (m) { title.appendChild(el("span", "hc-num", m[1])); title.appendChild(document.createTextNode(m[2])); }
+    else title.textContent = full;
+    body.appendChild(title);
+    const ids = data.branches[t.id] || [];
+    const nex = ids.reduce((n, id) => n + (data.notes[id] || []).length, 0);
+    progress(body, ids, nex ? nex + (nex === 1 ? " exercise" : " exercises") : "");
+    return [body];
+  }
   function courseCard(t) {
     const c = data.courses.find(x => x.id === t.id);
     const body = el("div", "hc-body");
@@ -298,21 +343,8 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
       const m = pg.match(/^notes\/(.+)\.html$/);
       if (m && !ids.includes(m[1])) ids.push(m[1]);
     }));
-    const states = ["mastered", "reviewing", "learned"], count = {};
-    ids.forEach(id => { const st = window.StudyProgress ? window.StudyProgress.stateOf(id) : "new"; count[st] = (count[st] || 0) + 1; });
-    const done = states.reduce((n, st) => n + (count[st] || 0), 0);
-    const nums = el("div", "hc-cnums");
-    nums.append(el("b", null, String(done)), document.createTextNode("/ " + ids.length + " notes"));
-    if (ids.length) nums.appendChild(el("span", "hc-pct", Math.round(100 * done / ids.length) + "%"));
-    body.appendChild(nums);
-    const bar = el("div", "hc-cbar");
-    states.forEach(st => { if (!count[st]) return; const i = el("i"); i.style.width = (100 * count[st] / ids.length) + "%"; i.style.background = `var(--pg-${st})`; bar.appendChild(i); });
-    body.appendChild(bar);
-    const legend = el("div", "hc-legend");
-    states.forEach(st => { if (!count[st]) return; const sp = el("span", "hc-lst"), d = el("i"); d.style.background = `var(--pg-${st})`; sp.append(d, document.createTextNode(count[st] + " " + st)); legend.appendChild(sp); });
     const nch = (data.order[c.id] || []).length;
-    if (nch) legend.appendChild(el("span", null, nch + (nch === 1 ? " chapter" : " chapters")));
-    body.appendChild(legend);
+    progress(body, ids, nch ? nch + (nch === 1 ? " chapter" : " chapters") : "");
     return [body];
   }
   function marksCard(t) {
@@ -380,12 +412,20 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
     card.classList.remove("open");
     if (forLink) forLink.removeAttribute("aria-describedby");
     forLink = null;
+    unstash();
+  }
+  let stashed = null;
+  function unstash() {
+    if (stashed && stashed !== forLink && stashed.dataset.hcTitle != null) { stashed.title = stashed.dataset.hcTitle; delete stashed.dataset.hcTitle; }
+    if (stashed !== forLink) stashed = null;
   }
   function arm(a, delay) {
     clearTimeout(closeTimer);
     if (forLink === a) return;
     const t = target(a);
     if (!t) return;
+    unstash();
+    if (a.hasAttribute("title")) { a.dataset.hcTitle = a.title; a.removeAttribute("title"); stashed = a; }   // no native tip over the card
     clearTimeout(openTimer);
     openTimer = setTimeout(() => show(a, t), delay);
   }
@@ -396,13 +436,13 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
   }
   const scope = () => document.querySelector("main#quarto-document-content") || document.querySelector("main");
   const TRIGGERS = [".src-key[data-src]", ".problem-title", ".ng-panel g[data-id]", "a[href]"];   // a source key wins over its own link
-  const inScope = a => { const s = scope(); return (s && s.contains(a)) || !!a.closest(".cf-chips, .ng-panel"); };
+  const inScope = a => { const s = scope(); return (s && s.contains(a)) || !!a.closest(".cf-chips, .ng-panel, #quarto-sidebar, nav.quarto-page-breadcrumbs"); };
   const linkIn = e => {
     if (!e.target.closest) return null;
     for (const q of TRIGGERS) { const a = e.target.closest(q); if (a) return inScope(a) ? a : null; }
     return null;
   };
-  document.addEventListener("mouseover", e => { const a = linkIn(e); if (a) arm(a, OPEN_MS); });
+  document.addEventListener("mouseover", e => { const a = linkIn(e); if (a) arm(a, a.closest("#quarto-sidebar") ? SIDEBAR_MS : OPEN_MS); });
   document.addEventListener("mouseout", e => { const a = linkIn(e); if (a && !a.contains(e.relatedTarget)) disarm(); });
   document.addEventListener("focusin", e => { const a = linkIn(e); if (a && a.matches(":focus-visible")) arm(a, 0); });
   document.addEventListener("focusout", e => { if (linkIn(e)) disarm(); });
@@ -410,6 +450,6 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
   card.addEventListener("mouseleave", disarm);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && forLink) hide(); });
   document.addEventListener("mousedown", e => { if (forLink && !card.contains(e.target)) hide(); });
-  window.addEventListener("scroll", () => { if (forLink && !card.matches(":hover")) hide(); }, { passive: true });
+  document.addEventListener("scroll", e => { if (forLink && !card.contains(e.target) && !card.matches(":hover")) hide(); }, { capture: true, passive: true });
 })();
 </script>
