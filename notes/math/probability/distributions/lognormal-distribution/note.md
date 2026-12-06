@@ -5,7 +5,7 @@ requires: [math/probability/distributions/normal-distribution]
 status: draft
 ---
 
-<!-- Added 2026-12-03 from MIT 18.S096 Topics in Mathematics with Applications in Finance (Fall 2013), Lecture 3 (Probability Theory, section 1.1), in our own wording; proofs written out in steps. The numbers in the example were checked in Python. -->
+<!-- Added 2026-12-03 from MIT 18.S096 Topics in Mathematics with Applications in Finance (Fall 2013), Lecture 3 (Probability Theory, section 1.1), in our own wording; proofs written out in steps. The numbers in the example were checked in Python. Reviewed 2026-12-07: no remark blocks. -->
 
 A stock price cannot be negative, and its percentage changes, not its absolute changes, are roughly comparable over time. Modelling the *logarithm* of the price as normal captures both facts.
 

@@ -108,7 +108,7 @@ chapters:
   points:
   - id: '7.1'
     title: Exponential family
-    covers: [math/probability/distributions/exponential-family]
+    covers: [math/probability/distributions/exponential-family, math/probability/distributions/exponential-dispersion-family]
   - id: '7.2'
     title: Gamma and negative binomial examples
     covers: [math/probability/distributions/gamma-distribution, math/probability/distributions/negative-binomial-distribution]

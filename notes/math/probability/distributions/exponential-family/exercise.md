@@ -64,12 +64,6 @@ $$f(y;p)=\binom{y+k-1}{y}p^k(1-p)^y,\quad y=0,1,2,\dots$$
 Let $Y$ be a real-valued random variable whose moment generating function is finite on an open interval containing zero. Show that the first three cumulants are $\kappa_1=\mathbb E(Y)$, $\kappa_2=\operatorname{Var}(Y)$, $\kappa_3=\mathbb E(Y-\kappa_1)^3$, respectively. Use these to find the mean and variance of the negative binomial distribution $\mathrm{NegBin}(k,p)$ (in terms of $k$ and $p$).
 :::
 
-::: {.problem #prob-camii-sms-3-q9 origin="external" source="camii-sms-3-q9"}
-The probability density function of the Gamma distribution with shape parameter $\alpha>0$ and rate parameter $\beta>0$ is given by
-$$f(y;\alpha,\beta)=\frac{\beta^\alpha y^{\alpha-1}e^{-\beta y}}{\Gamma(\alpha)}.$$
-Show that this is an exponential dispersion family by finding the natural and dispersion parameters. Hint: It may be useful to know that the mean and variance of the Gamma distribution are $\alpha/\beta$ and $\alpha/\beta^2$, respectively.
-:::
-
 ::: {.problem #prob-mit18s096finps-2-q7 origin="external" source="mit18s096finps-2-q7"}
 A family of pdfs or pmfs is called an exponential family with parameter $\theta$ ($\theta$ is a vector) if it can be expressed as
 $$f(x\mid\theta)=h(x)c(\theta)\exp\left(\sum_{i=1}^kw_i(\theta)t_i(x)\right),$$

@@ -6,13 +6,15 @@ aliases: [math/probability/continuous/normal-distribution]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-17 from CS70 Note 20 (cs70-20.4), in our own wording; proofs written out in steps. The proof that the density integrates to 1 is our own addition (CS70 leaves it as an exercise). -->
+<!-- Added 2026-11-17 from CS70 Note 20 (cs70-20.4), in our own wording; proofs written out in steps. The proof that the density integrates to 1 is our own addition (CS70 leaves it as an exercise). Rewritten 2026-12-07 in review after CS 70 (Fall 2020) Note 20 §4, in our own words; two figures dropped. -->
+
+The normal distribution is by far the most common in applications. It has two parameters, and they turn out to be exactly the mean and the variance.
 
 ::: {#def-normal-distribution .definition name="Normal distribution"}
 
 For $\mu\in\mathbb R$ and $\sigma>0$, $X$ is *normal* (Gaussian) with parameters $\mu,\sigma^2$, written $X\sim N(\mu,\sigma^2)$, if it has density
 $$f(x)=\frac1{\sqrt{2\pi\sigma^2}}\,e^{-(x-\mu)^2/(2\sigma^2)}.$$
-$N(0,1)$ is the *standard normal* distribution. The graph of $f$ is a bell-shaped curve, symmetric about $\mu$, whose width is set by $\sigma$.
+$N(0,1)$ is the *standard normal* distribution.
 
 :::
 
@@ -96,33 +98,7 @@ If $X\sim N(\mu,\sigma^2)$, then $E[X]=\mu$ and $\mathrm{Var}(X)=\sigma^2$.
 
 :::
 
-::: {#fig-normal-distribution-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[->] (0,0) -- (7.4,0) node[lab, right] {$x$};
-\fill[shade, domain=1.5:5.5, variable=\x] (1.5,0) -- plot ({\x}, {5*exp(-((\x-3.5)^2)/(2*1^2))/(1*sqrt(2*pi))}) -- (5.5,0) -- cycle;
-\fill[hl cell, domain=2.5:4.5, variable=\x] (2.5,0) -- plot ({\x}, {5*exp(-((\x-3.5)^2)/(2*1^2))/(1*sqrt(2*pi))}) -- (4.5,0) -- cycle;
-\draw[emph, domain=0:7, samples=80, smooth, variable=\x] plot ({\x}, {5*exp(-((\x-3.5)^2)/(2*1^2))/(1*sqrt(2*pi))});
-\draw (1.5,0) -- (1.5,-0.08) node[tick, below] {$\mu-2\sigma$};
-\draw (2.5,0) -- (2.5,-0.08) node[tick, below] {$\mu-\sigma$};
-\draw (3.5,0) -- (3.5,-0.08) node[tick, below] {$\mu$};
-\draw (4.5,0) -- (4.5,-0.08) node[tick, below] {$\mu+\sigma$};
-\draw (5.5,0) -- (5.5,-0.08) node[tick, below] {$\mu+2\sigma$};
-\node[tick] at (3.5,0.6) {$68\%$};
-\draw[<->] (1.5,2.25) -- node[tick, above] {$95\%$} (5.5,2.25);
-\end{tikzpicture}
-\end{center}
-```
-
-About $68\%$ of a normal distribution lies within one standard deviation of the mean and about $95\%$ within two
-
-:::
-
 The parameters are the mean and the variance, which explains the notation. About $68\%$ of the probability lies within $\sigma$ of $\mu$, about $95\%$ within $2\sigma$ and $99.7\%$ within $3\sigma$; half of it lies within about $0.67\sigma$.
-
-## Sums of independent normal variables
 
 ::: {#thm-sum-of-standard-normals .theorem name="Combination of independent standard normals"}
 
@@ -141,40 +117,6 @@ If $X,Y\sim N(0,1)$ are independent and $a,b$ are constants, not both $0$, then 
 4. By step 1, $\Pr(aX+bY\le t)=\Pr(X\le t/c)=\Pr(cX\le t)$. This holds for every $t$, so $aX+bY$ has the same c.d.f., hence the same distribution, as $cX$.
 
 5. By @lem-normal-standardize, $cX\sim N(0,c^2)=N(0,a^2+b^2)$.
-
-:::
-
-::: {#fig-normal-distribution-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=0.9cm,y=0.9cm]
-\begin{scope}
-\clip (-2.6,-2.6) rectangle (2.6,2.6);
-\fill[tintA] (-2.6,3.1) -- (3.1,-2.6) -- (-2.6,-2.6) -- cycle;
-\draw[emph, primary] (-2.6,3.1) -- (3.1,-2.6);
-\foreach \r in {0.8,1.6,2.4} \draw[faint] (0,0) circle[radius=\r];
-\draw[->, muted] (-2.6,0) -- (2.6,0); \draw[->, muted] (0,-2.6) -- (0,2.6);
-\draw[<->, accent] (0,0) -- (0.25,0.25);
-\end{scope}
-\node[tick, accent] at (0.55,0.15) {$d$};
-\node[lab, primary] at (1.2,1.6) {$ax+by=t$};
-\node[lab] at (-1.3,-1.7) {$A$};
-\draw[->, emph, muted] (3,0) -- node[lab, above] {rotate} (4.2,0);
-\begin{scope}[xshift=7.2cm]
-\clip (-2.6,-2.6) rectangle (2.6,2.6);
-\fill[tintA] (-2.6,-2.6) rectangle (0.354,2.6);
-\draw[emph, primary] (0.354,-2.6) -- (0.354,2.6);
-\foreach \r in {0.8,1.6,2.4} \draw[faint] (0,0) circle[radius=\r];
-\draw[->, muted] (-2.6,0) -- (2.6,0); \draw[->, muted] (0,-2.6) -- (0,2.6);
-\end{scope}
-\node[lab, primary] at (8.9,1.6) {$x=d$};
-\node[lab] at (6.0,-1.7) {$T(A)$};
-\end{tikzpicture}
-\end{center}
-```
-
-The joint density of two independent standard normals is constant on circles about the origin, so rotating the half-plane $A=\{ax+by\le t\}$ onto $\{x\le d\}$, $d=t/\sqrt{a^2+b^2}$, does not change its probability.
 
 :::
 

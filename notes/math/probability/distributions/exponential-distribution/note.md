@@ -2,17 +2,17 @@
 title: "Exponential Distribution"
 sources: [cs70-20.3]
 requires: [math/probability/random-variables/continuous-random-variables, math/probability/distributions/geometric-distribution]
-aliases: [math/probability/continuous/exponential-distribution]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-17 from CS70 Note 20 (cs70-20.3), in our own wording; proofs written out in steps. -->
+<!-- Rewritten 2026-12-07 in review after CS 70 (Fall 2020) Note 20 §3, in our own words; remark turned into prose, two figures dropped. -->
+
+The geometric distribution is the wait for the first head, counted in discrete tosses. Real systems fail, clocks ring and apples fall at any instant, not on the tick of a clock, and the exponential distribution is the continuous-time version.
 
 ::: {#def-exponential-distribution .definition name="Exponential distribution"}
 
 For $\lambda>0$, $X$ is *exponential* with rate $\lambda$, written $X\sim\mathrm{Exp}(\lambda)$, if it has density
 $$f(x)=\begin{cases}\lambda e^{-\lambda x}&x\ge0,\\0&x<0.\end{cases}$$
-It models a waiting time in continuous time: until a component fails, a request arrives, an apple falls.
 
 :::
 
@@ -54,25 +54,6 @@ If $X\sim\mathrm{Exp}(\lambda)$, then $f$ is a density and $\Pr(X>t)=e^{-\lambda
 
 :::
 
-::: {#fig-exponential-distribution-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[->] (0,0) -- (6.2,0) node[lab, right] {$x$};
-\draw[->] (0,0) -- (0,2.4) node[lab, above] {$f(x)$};
-\fill[shade, domain=2:6, variable=\x] (2,0) -- plot ({\x}, {2.0*exp(-0.8*\x)}) -- (6,0) -- cycle;
-\draw[emph, domain=0:6, samples=80, smooth, variable=\x] plot ({\x}, {2.0*exp(-0.8*\x)});
-\draw (2,0) -- (2,-0.08) node[tick, below] {$x$};
-\node[lab] at (3.4,0.75) {$e^{-\lambda x}$};
-\end{tikzpicture}
-\end{center}
-```
-
-The tail $\Pr(X>x)=e^{-\lambda x}$ is the shaded area under the exponential density
-
-:::
-
 ::: {#thm-exponential-mean-variance .theorem name="Mean and variance of the exponential distribution"}
 
 If $X\sim\mathrm{Exp}(\lambda)$, then $E[X]=\dfrac1\lambda$ and $\mathrm{Var}(X)=\dfrac1{\lambda^2}$.
@@ -100,34 +81,12 @@ If $X\sim\mathrm{Exp}(\lambda)$ and $s,t\ge0$, then $\Pr(X>s+t\mid X>s)=\Pr(X>t)
 
 ::: {.proof}
 
-1. The event $X>s+t$ is contained in $X>s$, so by @def-conditional-probability and @prp-exponential-tail,
-   $$\Pr(X>s+t\mid X>s)=\frac{\Pr(X>s+t)}{\Pr(X>s)}=\frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}=\Pr(X>t).$$
+The event $X>s+t$ is contained in $X>s$, so by @def-conditional-probability and @prp-exponential-tail,
+$$\Pr(X>s+t\mid X>s)=\frac{\Pr(X>s+t)}{\Pr(X>s)}=\frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}=\Pr(X>t).$$
 
 :::
 
-::: {#fig-exponential-distribution-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[->] (0,0) -- (6.4,0) node[lab, right] {$x$};
-\draw[->] (0,0) -- (0,2.4) node[lab, above] {};
-\draw[emph, domain=0:6, samples=80, smooth, variable=\x] plot ({\x}, {2.0*exp(-0.8*\x)});
-\draw[hl, dashed, domain=1.8:6, samples=80, smooth, variable=\x] plot ({\x}, {2.0*exp(-0.8*(\x-1.8))});
-\draw (1.8,0) -- (1.8,-0.08) node[tick, below] {$s$};
-\draw[faint, dashed] (1.8,0) -- (1.8,2.0);
-\node[tick, text=accent, right] at (2.0,1.9) {density of $X-s$ given $X>s$};
-\end{tikzpicture}
-\end{center}
-```
-
-Memorylessness: given $X>s$, the remaining time $X-s$ has the same exponential density, shifted to start at $s$ (dashed)
-
-:::
-
-Having waited $s$ units of time without the event, the remaining wait has the same distribution as at the start.
-
-## A limit of geometric distributions
+Having waited $s$ units of time without the event, the remaining wait has the same distribution as at the start, just as for the geometric distribution.
 
 ::: {#prp-exponential-geometric-limit .proposition name="Exponential as a limit of geometric"}
 
@@ -148,8 +107,4 @@ $$\Pr(Y_\delta>t)\to e^{-\lambda t}\qquad\text{as }\delta\to0.$$
 
 :::
 
-::: {#rmk-exponential-rate}
-
-So the exponential distribution is the continuous-time version of the geometric distribution. The rate $\lambda$ (successes per unit time) plays the role of $p$, but it can be larger than $1$. The means match too: $E[Y_\delta]=\delta\cdot\frac1{\lambda\delta}=\frac1\lambda$.
-
-:::
+So the rate $\lambda$ (successes per unit time) plays the role of $p$, but it can be larger than $1$. The means match too: $E[Y_\delta]=\delta\cdot\frac1{\lambda\delta}=\frac1\lambda$.

@@ -1003,6 +1003,7 @@ parts:
           - lognormal-distribution
           - standard-distributions
           - exponential-family
+          - exponential-dispersion-family
       - id: math/probability/joint-distributions
         title: Joint Distributions
         desc: Joint distributions, derived distributions, transforms, iterated expectations

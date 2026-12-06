@@ -311,8 +311,6 @@ exclude:
   # probability: FIT1058 material that CS70 Notes 13-19 do not have
   - def-median                                       # Median
   - def-mode                                         # Mode
-  - rmk-standard-distributions-4                     # Geometric: two conventions
-  - rmk-standard-distributions-5                     # Memoryless property
   # FIT1058 worked examples whose content CS70 does not have
   - exm-sum-rule-lists
   - exm-product-rule-table
@@ -320,10 +318,6 @@ exclude:
   - exm-stars-and-bars-encoding
   - exm-ie-triple-member
   - exm-derangement-cases
-  - exm-standard-distributions-1                     # uniform examples
-  - exm-standard-distributions-1-2                   # binomial number example
-  - exm-standard-distributions-1-3                   # Poisson number example
-  - exm-standard-distributions-1-4                   # geometric number example
   - exm-coupon-collector-1
   # FIT1058 Course Notes exercises (CS70 has its own; none are in this repository yet)
   - prob-counting-01

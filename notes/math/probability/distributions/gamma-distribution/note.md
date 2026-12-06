@@ -5,7 +5,7 @@ requires: [math/probability/joint-distributions/transforms]
 status: draft
 ---
 
-<!-- Added 2026-11-28 from Cambridge Part IB Statistics (Lent 2025, lecturer's notes), Lecture 1 (review of the gamma, beta and chi-squared distributions), in our own wording; proofs written out in steps. -->
+<!-- Added 2026-11-28 from Cambridge Part IB Statistics (Lent 2025, lecturer's notes), Lecture 1 (review of the gamma, beta and chi-squared distributions), in our own wording; proofs written out in steps. Reviewed 2026-12-07: motivation from the source (sums of independent waiting times), no remark blocks to convert. -->
 
 The exponential distribution models one waiting time. Adding independent waiting times leads to the gamma family, which also contains the chi-squared distributions that appear throughout normal-sampling theory.
 

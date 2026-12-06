@@ -5,9 +5,9 @@ requires: [math/probability/distributions/geometric-distribution, math/probabili
 status: draft
 ---
 
-<!-- Added 2026-11-28 from Cambridge Part IB Statistics (Lent 2025, lecturer's notes), Lecture 1 (review of important distributions), in our own wording; proofs written out in steps. The R convention (failures before the $k$-th success) is mentioned only as a remark. -->
+<!-- Added 2026-11-28 from Cambridge Part IB Statistics (Lent 2025, lecturer's notes), Lecture 1 (review of important distributions), in our own wording; proofs written out in steps. The R convention (failures before the $k$-th success) is mentioned in a closing paragraph. Reviewed 2026-12-07; remark turned into prose. -->
 
-The geometric distribution counts the trials up to the first success. Waiting for the $k$-th success instead gives the negative binomial distribution.
+How many times must a fair coin be flipped to get $10$ heads? The geometric distribution counts the trials up to the first success; waiting for the $k$-th success instead gives the negative binomial distribution.
 
 ::: {#def-negative-binomial .definition name="Negative binomial distribution"}
 
@@ -69,8 +69,4 @@ The number of fair-coin tosses needed to see $10$ heads is $\mathrm{NegBin}(10,\
 
 :::
 
-::: {#rmk-negative-binomial-convention .remark name="Two conventions"}
-
 Some texts, and the statistics package R, call $Y=X-k$ (the number of *failures* before the $k$-th success) negative binomial. Its support is $\{0,1,2,\dots\}$ and its mean is $k(1-p)/p$. Always check which of the two variables is meant.
-
-:::

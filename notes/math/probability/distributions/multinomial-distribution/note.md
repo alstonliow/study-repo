@@ -5,7 +5,7 @@ requires: [math/probability/distributions/binomial-distribution, math/probabilit
 status: draft
 ---
 
-<!-- Added 2026-11-28 from Cambridge Part IB Statistics (Lent 2025, lecturer's notes), Lecture 1 (review of important distributions), in our own wording; proofs written out in steps. -->
+<!-- Added 2026-11-28 from Cambridge Part IB Statistics (Lent 2025, lecturer's notes), Lecture 1 (review of important distributions), in our own wording; proofs written out in steps. Reviewed 2026-12-07: no remark blocks. -->
 
 The binomial distribution counts the successes among $n$ trials with two outcomes. With $k$ possible outcomes per trial, the vector of counts is multinomial; it is the model behind contingency tables and goodness-of-fit tests.
 
