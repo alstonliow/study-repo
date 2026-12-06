@@ -2,7 +2,7 @@
 title: 1.2 Second note
 ---
 
-[Sources: `demo-1.2` · Prerequisites: [1.1 First note](/notes/t/alpha/first.html) · Status: draft]{.note-meta}
+[Sources: [`demo-1.2`]{.src-key data-src="demo-1.2"} · Prerequisites: [1.1 First note](/notes/t/alpha/first.html) · Status: draft]{.note-meta}
 
 ::: {.theorem}
 <span id="thm-gadget" class="anchor"></span>[**Theorem [1.2.1]{.num data-note="t/alpha/second"} (Gadget theorem)**]{.theorem-title} Gadgets follow from [Definition [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.html#def-widget).

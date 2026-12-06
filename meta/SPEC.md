@@ -946,7 +946,12 @@ types that do not exist yet; implementation goes in phases (§17.10).
    progress state and its counts of prerequisites, next notes and exercises.
    Data: the target page itself (fetched once, cached), `site-data.json` and
    `site/graph.json`; nothing new is generated. Links inside a card open no
-   further card (amended 2026-12-06).
+   further card. A cited source key (in the meta line and beside an exercise)
+   shows the resource, the path to the cited node and links to the Library and
+   to the node's web address; data: `site/sources.json`, written by
+   `build/web.py` (`source_cards`) from the resource model. An exercise title
+   shows the reader's marks on it, oldest first, once there is one (amended
+   2026-12-06).
 
 ### 17.7 Outlines, collections and placement
 

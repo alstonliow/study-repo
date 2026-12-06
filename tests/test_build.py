@@ -147,7 +147,7 @@ class TestCoding(Repo):
         self.assertIn("[Code]{.code-badge}", page)
         self.assertIn("::: {.coding-starter}", page)
         self.assertIn("::: {.coding-tests}", page)
-        self.assertIn("[DEMO 1.10 Basics exercises]{.problem-source}", page)   # a node id as source
+        self.assertIn('[[DEMO 1.10 Basics exercises]{.src-key data-src="res-demo-basics-exercises"}]{.problem-source}', page)   # a node id as source
         self.assertIn("{.solution-withheld}", page)
 
     def test_pdf_prints_starter_not_tests(self):
@@ -1060,7 +1060,7 @@ class TestResources(Repo):
         site = generate(self.root)
         first = (site / "notes/t/alpha/first.qmd").read_text()
         self.assertIn("DEMO 1.1 Q1", first)
-        self.assertIn("Sources: `demo-1.1`", first)
+        self.assertIn('Sources: [`demo-1.1`]{.src-key data-src="demo-1.1"}', first)
 
     def test_unresolved_key_is_an_error(self):
         self.edit("notes/t/alpha/second/note.md", "sources: [demo-1.2]", "sources: [demo-1.3]")

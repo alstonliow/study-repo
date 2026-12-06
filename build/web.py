@@ -198,6 +198,8 @@ def render_problems(note: Note, courses_of=None, keep=None, origin: bool = False
         word = NUMBERING.exercise_word(note)
         shown = NUMBERING.exercise(note, pid, on_page=True) if is_review else str(num)
         where = [f"from {note.display_title}"] if origin and not is_review else []
+        if src_label:                 # a hover card shows the cited node (hover-card.html, sources.json)
+            src_label = f'[{src_label}]{{.src-key data-src="{src}"}}'
         side = " · ".join(where + ([src_label] if src_label else []))
         coding = note.coding.get(pid)
         if coding:                    # statement, starter, tests (SPEC §6.4); runnable.html adds the editor
@@ -553,7 +555,7 @@ def build_page(note: Note, notes: dict[str, Note], owner: dict[str, str], svgs: 
 
     meta = []
     if note.front.get("sources"):
-        meta.append("Sources: " + ", ".join(f"`{s}`" for s in note.front["sources"]))
+        meta.append("Sources: " + ", ".join(f'[`{s}`]{{.src-key data-src="{s}"}}' for s in note.front["sources"]))
     reqs = [r for r in note.front.get("requires") or [] if r in notes]
     if reqs:
         meta.append("Prerequisites: " + ", ".join(f"[{notes[r].display_title}]({page_url(r)})" for r in reqs))
@@ -605,6 +607,36 @@ def rel_href(from_page: str, to_page: str) -> str:
     """Relative link between two site pages (raw HTML is not rewritten by Quarto)."""
     import posixpath
     return posixpath.relpath(to_page, posixpath.dirname(from_page))
+
+
+def source_cards(keys) -> dict:
+    """The hover card of each cited source key (SPEC §17.6 item 6, hover-card.html):
+    {"r": {resource id: [title, kind, Library page]},
+     "k": {key: [label, resource id, node id, node path (titles, outermost first), web address]}}.
+    The web address is the node's own, else the resource's, else "". Keys that
+    resolve to no node are left out."""
+    res_out: dict[str, list[str]] = {}
+    key_out: dict[str, list] = {}
+    for key in sorted(set(keys)):
+        res = REPO.sources.resolve(key)
+        if res is None:
+            continue
+        r = REPO.resources.get(res.resource)
+        if r is None or res.node not in r.nodes:
+            continue
+        path, nid = [], res.node
+        while nid in r.nodes:
+            n = r.nodes[nid]
+            loc = n.at.get(r.current, "")
+            path.append(f"{loc} {n.title}".strip() if loc and loc != n.title else n.title)
+            nid = n.parent
+        if res.question is not None:      # "CS364A E2 Ex. 15" under "2 Exercise set 2": the "Ex. 15"
+            label, short = REPO.sources.label(key), r.short(res.locator)
+            path.insert(0, label[len(short):].strip() if label.startswith(short) else label)
+        res_out.setdefault(r.id, [r.title, r.kind, library_url(r.id)])
+        url = r.nodes[res.node].extra.get("url") or r.meta.get("url") or ""
+        key_out[key] = [REPO.sources.label(key), r.id, res.node, path[::-1], str(url)]
+    return {"r": res_out, "k": key_out}
 
 
 def note_graph(ids: list[str]) -> dict:

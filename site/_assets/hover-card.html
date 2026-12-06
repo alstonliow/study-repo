@@ -4,7 +4,12 @@
      branch, opening paragraph or block, progress state and counts (prerequisites
      and next notes from graph.json, exercises from site-data). Blocks on the same
      page are cloned; other pages are fetched once and cached. Pointer devices
-     only: on touch a link just opens. Links inside a card do not open another. -->
+     only: on touch a link just opens. Links inside a card do not open another.
+     A cited source key (.src-key, in the meta line and beside an exercise) shows
+     the resource, the path to the cited node, and links to the Library and to the
+     node itself (site/sources.json, build/web.py source_cards). An exercise title
+     shows the reader's marks on it, oldest first (StudyProgress.log); only once
+     there is one. -->
 <style>
 .hc { position: absolute; z-index: 1055; width: min(31rem, calc(100vw - 16px)); box-sizing: border-box;
   background: var(--bs-body-bg); color: var(--bs-body-color); border: 1px solid var(--rule); border-radius: 12px;
@@ -43,6 +48,32 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
 .hc-state[data-state="reviewing"] { background: var(--pg-reviewing); border-color: var(--pg-reviewing); }
 .hc-state[data-state="mastered"]  { background: var(--pg-mastered);  border-color: var(--pg-mastered); }
 .hc-stats .hc-st { text-transform: capitalize; }
+/* source card */
+.hc-kind { display: inline-block; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 999px; padding: 0.05rem 0.5rem; margin-bottom: 0.45rem; }
+.hc-res { font-weight: 600; margin-bottom: 0.5rem; }
+.hc-path { list-style: none; margin: 0; padding: 0; }
+.hc-path li { position: relative; padding: 0.1rem 0 0.1rem 1rem; color: var(--notec); font-size: 0.86rem; }
+.hc-path li::before { content: ""; position: absolute; left: 0.3rem; top: 0; bottom: 0; border-left: 1px solid var(--rule); }
+.hc-path li::after { content: ""; position: absolute; left: 0.3rem; top: 0.8rem; width: 0.45rem; border-top: 1px solid var(--rule); }
+.hc-path li:last-child { color: var(--bs-body-color); font-size: 0.95rem; font-weight: 500; }
+.hc-path li:last-child::before { bottom: auto; height: 0.8rem; }
+.hc-path li:only-child { padding-left: 0; }
+.hc-path li:only-child::before, .hc-path li:only-child::after { display: none; }
+.hc-links { justify-content: flex-start; gap: 1rem; }
+.hc-links a { display: inline-flex; align-items: center; gap: 0.3rem; }
+.src-key[data-src] { cursor: help; }
+.src-key[data-src] code { text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 0.2em; }
+/* exercise marks */
+.hc.hc-marks { width: min(17rem, calc(100vw - 16px)); }
+.hc-marks .hc-body { padding: 0.7rem 1rem; }
+.hc-mtitle { font-weight: 600; margin-bottom: 0.5rem; }
+.hc-tl { list-style: none; margin: 0; padding: 0; }
+.hc-tl li { display: flex; align-items: center; gap: 0.55rem; position: relative; padding: 0.22rem 0; font-size: 0.86rem; }
+.hc-tl li + li::before { content: ""; position: absolute; left: 0.28rem; top: -0.35rem; height: 0.7rem; border-left: 1px solid var(--rule); }
+.hc-tl time { margin-left: auto; color: var(--notec); font-variant-numeric: tabular-nums; }
+.hc-tl .hc-st { text-transform: capitalize; }
+.problem-group .problem-title { cursor: default; }
 /* loading */
 .hc-skel span { display: block; height: 0.8rem; margin: 0.55rem 0; border-radius: 4px;
   background: linear-gradient(90deg, rgba(127,127,127,0.10), rgba(127,127,127,0.22), rgba(127,127,127,0.10));
@@ -96,9 +127,20 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
   }
   const blockOf = (anchor) => anchor && (kinds.length ? anchor.closest(blockSel()) : null);
 
-  // ---- what a link points at
+  let sources = null;
+  const loadSources = () => sources || (sources = fetch(new URL("sources.json", site.root)).then(r => r.json()).catch(() => ({ r: {}, k: {} })));
+  const marks = item => (window.StudyProgress && window.StudyProgress.log ? window.StudyProgress.log() : []).filter(m => m.i === item);
+  const day = t => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+  const icon = (name) => { const i = el("i", "bi bi-" + name); i.setAttribute("aria-hidden", "true"); return i; };
+
+  // ---- what a trigger points at
   function target(a) {
     if (!data || a.closest(".hc")) return null;
+    if (a.matches(".src-key[data-src]")) return { kind: "source", key: a.dataset.src };
+    if (a.matches(".problem-title")) {
+      const g = a.closest(".problem-group");
+      return g && g.dataset.item && marks(g.dataset.item).length ? { kind: "marks", item: g.dataset.item } : null;
+    }
     const href = a.getAttribute("href");
     if (!href || /^(mailto:|javascript:)/.test(href)) return null;
     let u;
@@ -150,6 +192,21 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
     const my = ++token;
     forLink = a;
     a.setAttribute("aria-describedby", "hover-card");
+    if (t.kind === "marks") {
+      fill(a, marksCard(t), "hc-marks");
+      requestAnimationFrame(() => { if (my === token) card.classList.add("open"); });
+      return;
+    }
+    if (t.kind === "source") {
+      const all = await loadSources();
+      if (my !== token) return;
+      const k = all.k && all.k[t.key], r = k && all.r[k[1]];
+      if (!r) return hide();
+      const c = { r: r[0], k: r[1], u: r[2] + "#" + k[2], n: k[3], x: k[4] };
+      fill(a, sourceCard(c), "hc-source");
+      requestAnimationFrame(() => { if (my === token) card.classList.add("open"); });
+      return;
+    }
     if (t.kind === "block" && t.same) {
       const b = blockOf(document.getElementById(t.hash));
       if (!b) return hide();
@@ -189,6 +246,38 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
     await typeset();
   }
 
+  function sourceCard(c) {
+    const body = el("div", "hc-body");
+    body.appendChild(el("span", "hc-kind", c.k.replace(/-/g, " ")));
+    body.appendChild(el("div", "hc-res", c.r));
+    const ul = el("ul", "hc-path");
+    c.n.forEach(t => ul.appendChild(el("li", null, t)));
+    body.appendChild(ul);
+    const foot = el("div", "hc-foot hc-links");
+    const lib = el("a"); lib.href = new URL(c.u.replace(/^\//, ""), site.root).href;
+    lib.append(icon("journal-bookmark"), document.createTextNode("Library"));
+    foot.appendChild(lib);
+    if (c.x) {
+      const x = el("a"); x.href = c.x; x.target = "_blank"; x.rel = "noopener";
+      x.append(icon("box-arrow-up-right"), document.createTextNode(new URL(c.x).hostname.replace(/^www\./, "")));
+      foot.appendChild(x);
+    }
+    return [body, foot];
+  }
+  function marksCard(t) {
+    const body = el("div", "hc-body");
+    body.appendChild(el("div", "hc-mtitle", data.exercises[t.item] || t.item));
+    const ul = el("ul", "hc-tl");
+    marks(t.item).forEach(m => {
+      const li = el("li");
+      const dot = el("i", "hc-state"); dot.dataset.state = m.s;
+      const tm = el("time", null, day(m.t)); tm.dateTime = new Date(m.t).toISOString();
+      li.append(dot, el("span", "hc-st", m.s), tm);
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
+    return [body];
+  }
   function noteCard(t, doc, g) {
     const body = el("div", "hc-body");
     const branch = t.id.split("/").slice(0, -1).join("/");
@@ -212,6 +301,8 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
     const st = el("span");
     const dot = el("i", "hc-state"); dot.dataset.state = state;
     st.append(dot, el("span", "hc-st", state));
+    const last = marks(t.id).pop();
+    if (last && state !== "new") st.appendChild(el("time", null, "· " + day(last.t)));
     foot.appendChild(st);
     const stat = (n, word) => { if (!n) return; const s = el("span"); s.append(el("b", null, String(n)), document.createTextNode(" " + word + (n === 1 ? "" : "s"))); foot.appendChild(s); };
     stat((g.pred[t.id] || []).length, "prerequisite");
@@ -253,7 +344,13 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
     closeTimer = setTimeout(hide, CLOSE_MS);
   }
   const scope = () => document.querySelector("main#quarto-document-content") || document.querySelector("main");
-  const linkIn = e => { const a = e.target.closest && e.target.closest("a[href]"); const s = scope(); return a && s && s.contains(a) ? a : null; };
+  const TRIGGERS = [".src-key[data-src]", ".problem-title", "a[href]"];     // a source key wins over its own link
+  const linkIn = e => {
+    if (!e.target.closest) return null;
+    const s = scope();
+    for (const q of TRIGGERS) { const a = e.target.closest(q); if (a) return s && s.contains(a) ? a : null; }
+    return null;
+  };
   document.addEventListener("mouseover", e => { const a = linkIn(e); if (a) arm(a, OPEN_MS); });
   document.addEventListener("mouseout", e => { const a = linkIn(e); if (a && !a.contains(e.relatedTarget)) disarm(); });
   document.addEventListener("focusin", e => { const a = linkIn(e); if (a && a.matches(":focus-visible")) arm(a, 0); });
