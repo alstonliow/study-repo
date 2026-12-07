@@ -101,8 +101,4 @@ Root the tree with edges $1\text{-}2$, $1\text{-}3$, $2\text{-}4$, $2\text{-}5$,
 
 :::
 
-::: {#rmk-lowest-common-ancestor-1 .remark name="Other methods"}
-
 The same table answers "the ancestor $k$ levels up" in $O(\log n)$ and, with an extra table of edge weights, path maxima or sums. An Euler tour of the tree turns LCA into a range-minimum query on depths, which a sparse table answers in $O(1)$ after $O(n\log n)$ preprocessing; Tarjan's offline method answers a batch of queries with union-find (@sec-cs-data-structures-union-find).
-
-:::

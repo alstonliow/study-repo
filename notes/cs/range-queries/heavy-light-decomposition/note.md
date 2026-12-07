@@ -59,8 +59,4 @@ For a path graph rooted at one end there is a single heavy path, so a path query
 
 :::
 
-::: {#rmk-hld-1 .remark name="Variants"}
-
 Subtree queries use the range $[\mathrm{pos}(v),\mathrm{pos}(v)+s(v)-1]$ of the same layout. Edge values are stored at the deeper endpoint, and the final range of a path query then excludes the lowest common ancestor. Lazy propagation (@sec-cs-range-queries-lazy-propagation) gives range updates along a path. Compared with link-cut trees (@sec-cs-advanced-data-structures-link-cut-trees), heavy-light decomposition needs a static tree but is shorter to write.
-
-:::

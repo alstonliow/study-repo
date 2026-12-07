@@ -101,8 +101,4 @@ For $a=(5,2,9,-3,5,20,10,-8)$ the tree is $T=(5,7,9,13,5,25,10,40)$: for instanc
 
 :::
 
-::: {#rmk-fenwick-tree-1 .remark name="Extensions"}
-
 The same index walks work in two dimensions: $T[i][j]$ stores the sum over a rectangle of blocks, and both operations become two nested loops, $O(\log^2 n)$. Storing differences $a_i-a_{i-1}$ instead turns range additions into two point updates. Unlike a segment tree, a Fenwick tree needs an invertible operation (sums, XOR) to answer arbitrary ranges; it cannot answer range minima this way.
-
-:::

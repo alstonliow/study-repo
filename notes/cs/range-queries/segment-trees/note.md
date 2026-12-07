@@ -71,8 +71,4 @@ For $a=(5,3,8,1,4,7,2,6)$ with $\star=\min$ the stored values are $3,1,4,2$ on t
 
 :::
 
-::: {#rmk-segment-trees-1 .remark name="Implementation and uses"}
-
 A segment tree is usually stored in an array of size $2N$ (with $N$ a power of two) where node $v$ has children $2v$ and $2v+1$. A node can store more than one number, so that one tree answers harder queries: for the maximum subarray sum, each node keeps the pair (total, best prefix, best suffix, best subarray), which is combined associatively. Descending the tree also finds, in $O(\log n)$, the first position whose value is at least a threshold (store maxima). Range *updates* need lazy propagation (@sec-cs-range-queries-lazy-propagation).
-
-:::

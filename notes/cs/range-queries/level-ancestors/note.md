@@ -93,8 +93,4 @@ Store, for every vertex, jump pointers to its ancestors at distance $2^j$ (@def-
 
 :::
 
-::: {#rmk-level-ancestors-1 .remark name="Linear space"}
-
 Ladders alone (without jump pointers) give $\langle n,\log n\rangle$: from $v$ one climbs a ladder, and each ladder step at least doubles the height, so $O(\log n)$ ladders suffice. Dietz, and Bender and Farach-Colton, reach $\langle n,1\rangle$ by keeping jump pointers only at the leaves of a macro tree with $O(n/\log n)$ leaves, below which micro trees of size $\tfrac14\log n$ are handled by lookup tables, as in @thm-rmq-linear. The problem is not harder in practice than LCA, but the known $O(1)$ methods are different from the RMQ ones.
-
-:::

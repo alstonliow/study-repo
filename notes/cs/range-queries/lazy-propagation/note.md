@@ -63,8 +63,4 @@ For $a=(1,2,3,4)$ the root stores $10$. After "add $5$ to positions $0..3$" the 
 
 :::
 
-::: {#rmk-lazy-propagation-1 .remark name="Combining several kinds of update"}
-
 For range *assignment* together with range *addition* a tag is a pair (assign $a$, then add $d$) and composition must follow the order of the operations: a later assignment erases the earlier tag, a later addition is added to the tag's $d$. Arithmetic progressions can be added lazily too: a tag $(c,d)$ meaning "add $c+kd$ to the $k$-th entry of the interval" composes by adding the two pairs, with the offset of a right child shifted by the length of its left sibling.
-
-:::
