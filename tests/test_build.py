@@ -112,16 +112,34 @@ class TestSite(Repo):
         ids = [s["id"] for s in m["sources"]]
         self.assertEqual(ids, ["notes", "blocks", "branches", "pages", "courses", "papers", "problems", "practice", "text"])
         fx = m["facets"]
-        self.assertEqual(list(fx), ["kind", "course", "part", "origin", "status", "judge", "list"])
+        core = ["kind", "course", "part", "origin", "status", "judge", "list"]
+        self.assertEqual(list(fx)[:len(core)], core)
+        rel = list(fx)[len(core):]                       # relation facets: each type, its inverse, @-references
+        self.assertEqual(rel[:4], ["requires", "required-by", "uses", "used-by"])
+        self.assertEqual(rel[-2:], ["references", "referenced-by"])
+        self.assertTrue(all(fx[f] == {"file": "search/entities.json"} for f in rel))
+        ents = json.loads((out / "entities.json").read_text())["values"]
+        self.assertEqual([e[0] for e in ents], list(range(len(ents))))
+        seen = set()
         for name, f in fx.items():                        # names are normalised: lower case, letters, digits, dots
-            for vid, label, names in f["values"]:
+            for vid, label, names in f.get("values", []) + (ents if name == "kind" else []):
                 self.assertTrue(names and all(re.fullmatch(r"[a-z0-9.]+", x) for x in names), (name, vid))
         for s in m["sources"]:
             if s["format"] != "table":
                 continue
             d = json.loads((out.parent / s["file"]).read_text())
             cols = d["cols"]
+            if "r" in cols:                                   # relations point to listed entities
+                i = cols.index("r")
+                for r in d["rows"]:
+                    for f, xs in (r[i] if len(r) > i and r[i] else {}).items():
+                        self.assertIn(f, rel)
+                        self.assertTrue(all(0 <= x < len(ents) for x in xs))
+                        seen |= {(f, ents[x][1]) for x in xs}
             for facet, col in s.get("facets", {}).items():   # every facet value is listed in the manifest
+                if facet in rel:
+                    self.assertEqual(col, "r." + facet)
+                    continue
                 ids = {v[0] for v in fx[facet]["values"]}
                 if col.startswith("="):
                     self.assertIn(col[1:], ids)
@@ -153,6 +171,9 @@ class TestSite(Repo):
                 self.assertEqual(d["values"]["o"][rows["#prob-first-01"][cols.index("o")]], "self")
                 self.assertEqual(s["facets"]["status"], "s")
                 self.assertEqual(fx["status"]["empty"], "n")
+        self.assertIn(("requires", "1.1 First note"), seen)              # second requires first
+        self.assertIn(("required-by", "1.2 Second note"), seen)
+        self.assertNotIn("prob-alpha-review-01", {x for _, x in seen})   # labelled as the pages do
 
     def test_plain_statement(self):
         sys.path.insert(0, str(BUILD))

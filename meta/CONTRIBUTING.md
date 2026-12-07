@@ -217,9 +217,12 @@ blocks, branches, pages and courses, written by `build/search_index.py`) and fal
 `search.json` for text. A new kind of searchable thing is one source function in `SOURCES` there.
 It also finds exercises, papers and online practice problems (a practice problem opens on its judge).
 Filters narrow it: `kind:thm`, `course:6.046`, `part:prob`, `origin:external`, `status:draft`,
-`judge:cses`, `list:hot100` (or any
-unique start of the facet's name, `k:thm c:6.046`). A finished filter becomes a chip under the input;
+`judge:cses`, `list:hot100` (or a start of the facet's name,
+`k:thm c:6.046`: the first facet in that order). A finished filter becomes a chip under the input;
 filters alone list everything that passes them.
+Relationships filter too, one facet per type in `meta/relations.yml` and per inverse, plus
+`@`-references: `uses:bayes`, `used-by:thm-bayes-theorem`, `requires:`, `references:`, ...
+Math symbols typed as characters match their TeX names (`σ-algebra` finds `$\sigma$-algebra`).
 
 ## Progress tracking
 

@@ -8,9 +8,13 @@
      source's "row" in the manifest.
      Filters: "kind:thm course:6.046 matroid" keeps the rows whose facet (listed
      in the manifest) has a value one of whose names starts with the text after
-     the colon; a facet may be named by any unique start ("k:thm"). A finished
+     the colon; a facet may be named by a start of its name ("k:thm"; the first
+     in manifest order, so c: is course and p: part). A finished
      filter (followed by a space) becomes a chip under the input, removed by its
      × or by Backspace at the start of the input. Filters alone list what passes.
+     Relation facets (uses:, used-by:, references:, ...) take their values from
+     search/entities.json, fetched when a query first names one.
+     Math symbols typed as characters match their TeX names (σ finds \sigma).
      Opened by the navbar button, "/", "s" and Ctrl/Cmd-K (not "f": the sidebar
      filter uses it). Quarto's own search widget is hidden. -->
 <style>
@@ -69,7 +73,21 @@
 
   // ---------- words
   const strip = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  // math typed as characters, as TeX names: "σ" matches $\sigma$, "≤" $\le$ and $\leq$, "ℝ" $\mathbb R$
+  const TEX = {};
+  "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega"
+    .split(" ").forEach((n, i) => { TEX[String.fromCharCode(0x3b1 + (i > 16 ? i + 1 : i))] = n; TEX[String.fromCharCode(0x391 + (i > 16 ? i + 1 : i))] = n; });
+  Object.assign(TEX, { "ς": "sigma", "ϕ": "phi", "ϵ": "epsilon", "ϑ": "theta", "ℓ": "ell",
+    "∑": "sum", "∏": "prod", "∫": "int", "∮": "oint", "∂": "partial", "∇": "nabla", "∞": "infty", "√": "sqrt",
+    "≤": "le", "≥": "ge", "≠": "ne", "≈": "approx", "≡": "equiv", "∼": "sim", "≅": "cong", "∝": "propto",
+    "∈": "in", "∉": "notin", "⊂": "subset", "⊆": "subseteq", "⊃": "supset", "⊇": "supseteq", "∪": "cup", "∩": "cap",
+    "∅": "emptyset", "∀": "forall", "∃": "exists", "¬": "neg", "∧": "land", "∨": "lor", "→": "to", "⇒": "implies",
+    "⟹": "implies", "⇔": "iff", "⟺": "iff", "↦": "mapsto", "×": "times", "·": "cdot", "∘": "circ", "⊗": "otimes",
+    "⊕": "oplus", "ℝ": "mathbb r", "ℕ": "mathbb n", "ℤ": "mathbb z", "ℚ": "mathbb q", "ℂ": "mathbb c",
+    "ℙ": "mathbb p", "𝔼": "mathbb e" });
+  const TEXCHARS = new RegExp("[" + Object.keys(TEX).join("") + "]", "gu");
   function words(s) {
+    s = s.replace(TEXCHARS, ch => " " + TEX[ch] + " ");
     return strip(s.replace(/['’]s\b/g, "").replace(/[–—‐‑’'_\\{}^$]/g, " ")).split(/[^a-z0-9ß-ɏͰ-ϿЀ-ӿ]+/).filter(Boolean);
   }
   function dl(a, b, max) {            // Damerau-Levenshtein (optimal string alignment), capped
@@ -164,21 +182,36 @@
 
   // ---------- filters (the manifest's facets)
   const norm = s => strip(s).replace(/[^a-z0-9.]/g, "");
-  function facetOf(key) {               // a facet by its name or a unique start of it
+  function facetOf(key) {               // a facet by its name, or the first in manifest order that starts so
     const names = Object.keys((manifest && manifest.facets) || {});
     const k = key.toLowerCase();
-    if (names.includes(k)) return k;
-    const hit = names.filter(n => n.startsWith(k));
-    return hit.length === 1 ? hit[0] : null;
+    return names.includes(k) ? k : names.find(n => n.startsWith(k)) || null;
   }
+  // a facet's values: in the manifest, or in a file fetched when a query first names the facet
+  const facetFiles = {};
+  function facetValues(facet) {
+    const f = manifest.facets[facet];
+    return f.values || (facetFiles[f.file] && facetFiles[f.file].values) || null;
+  }
+  function loadFacetFiles(text) {
+    const want = new Set();
+    for (const tok of text.split(/\s+/)) {
+      const m = KEY.exec(tok), facet = m && facetOf(m[1]);
+      const file = facet && manifest.facets[facet].file;
+      if (file && !facetFiles[file]) want.add(file);
+    }
+    return Promise.all([...want].map(file => fetch(new URL(file, S.root)).then(r => (r.ok ? r.json() : { values: [] }))
+      .catch(() => ({ values: [] })).then(d => { facetFiles[file] = d; })));
+  }
+  const KEY = /^([A-Za-z][A-Za-z-]*):(.*)$/;
   // a token "key:value" as {facet, ids, raw}, {facet, ids: null} while the value is empty, or null
   function filterOf(tok) {
-    const m = /^([A-Za-z]+):(.*)$/.exec(tok);
+    const m = KEY.exec(tok);
     const facet = m && facetOf(m[1]);
     if (!facet) return null;
-    const v = norm(m[2]);
-    if (!v) return { facet, ids: null, raw: tok };
-    const ids = new Set(manifest.facets[facet].values.filter(x => x[2].some(n => n.startsWith(v))).map(x => x[0]));
+    const v = norm(m[2]), values = facetValues(facet);
+    if (!v || !values) return { facet, ids: null, raw: tok };
+    const ids = new Set(values.filter(x => x[2].some(n => n.startsWith(v))).map(x => x[0]));
     return { facet, ids, raw: tok };
   }
   // the query: words to match, and the filters of the chips and of the input (OR within a facet)
@@ -197,7 +230,8 @@
     for (const [facet, ids] of flt) {
       const col = c.src.facets && c.src.facets[facet];
       if (!col) return false;
-      let v = col[0] === "=" ? col.slice(1) : c.cell(col);
+      const dot = col.indexOf(".");          // "r.uses": the uses entry of the row's relations
+      let v = col[0] === "=" ? col.slice(1) : dot > 0 ? (c.cell(col.slice(0, dot)) || {})[col.slice(dot + 1)] : c.cell(col);
       if (v == null) v = manifest.facets[facet].empty;
       if (!(Array.isArray(v) ? v.some(x => ids.has(x)) : ids.has(v))) return false;
     }
@@ -216,7 +250,7 @@
     return moved;
   }
   function chipLabel(f) {
-    const vals = manifest.facets[f.facet].values.filter(x => f.ids.has(x[0])).map(x => x[1]);
+    const vals = facetValues(f.facet).filter(x => f.ids.has(x[0])).map(x => x[1]);
     const shown = vals.length > 2 ? vals[0] + " +" + (vals.length - 1) : vals.join(", ");
     return "<b>" + esc(f.facet) + "</b> " + mark(shown, []);
   }
@@ -429,6 +463,7 @@
   async function update() {
     const my = ++seq;
     await loadIndex();
+    await loadFacetFiles(input.value);
     if (my !== seq) return;
     promote();
     renderChips();
