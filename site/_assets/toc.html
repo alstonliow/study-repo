@@ -1,9 +1,10 @@
 <!-- The page's contents (Quarto's "On this page", #TOC), made more useful:
      1. Under each section, its numbered blocks (definitions, theorems, examples,
         remarks), each with the number and name its title shows and a mark in
-        the colour of its kind. Only the section being read shows its blocks;
-        the block being read is lit.
-        The Exercises section lists its problems the same way: a progress dot
+        the colour of its kind; blocks above the first heading are listed first.
+        The block being read is lit.
+        The Exercises section lists its problems the same way, shown only while
+        that section is being read: a progress dot
         (coloured by progress.html) and the exercise label, the source muted.
      2. On narrow screens, where Quarto hides #TOC, a button at the right of the
         top bar opens the same contents as a panel.
@@ -13,8 +14,11 @@
      Block titles are read from the rendered page (.theorem-title, and the
      .proof-title of a remark block), so no kind table lives here. -->
 <style>
-  #TOC .toc-blocks { list-style: none; margin: 0.15rem 0 0.35rem; padding-left: 0.6rem; display: none; }
-  #TOC li:has(> a.active) > .toc-blocks, #TOC li:has(.toc-block.on) > .toc-blocks { display: block; }
+  /* display set with !important: Quarto's contents marks nested lists .collapse */
+  #TOC .toc-blocks { list-style: none; margin: 0.15rem 0 0.35rem; padding-left: 0.6rem; display: block !important; }
+  #TOC .toc-blocks.toc-probs { display: none !important; }
+  #TOC li:has(> a.active) > .toc-blocks.toc-probs, #TOC li:has(.toc-block.on) > .toc-blocks.toc-probs { display: block !important; }
+  #TOC .toc-lead > .toc-blocks { padding-left: 0; margin-top: 0; }
   .toc-block { display: block; padding: 0.08rem 0 0.08rem 0.55rem; font-size: 0.78rem; line-height: 1.35;
                color: color-mix(in srgb, var(--bs-body-color) 62%, transparent) !important; text-decoration: none;
                border-left: 2px solid color-mix(in srgb, var(--k, #999) 45%, transparent);
@@ -64,22 +68,41 @@
     const s = sec && (sec.tagName === "SECTION" ? sec : sec.closest("section"));
     if (s) liOf.set(s, a.closest("li"));
   });
-  const titles = main.querySelectorAll(".theorem-title, .block[id] > .remark .proof-title");
-  const entries = [];              // {target, link}
-  titles.forEach(t => {
-    const target = t.previousElementSibling && t.previousElementSibling.classList.contains("anchor")
-      ? t.previousElementSibling : t.closest(".block[id]");
-    if (!target || !target.id) return;
-    let sec = t.closest("section");
+  // the listed section a block sits in; null for the blocks above the first heading
+  const sectionOf = el => {
+    let sec = el.closest("section");
     while (sec && !liOf.has(sec)) sec = sec.parentElement && sec.parentElement.closest("section");
-    if (!sec) return;
-    const li = liOf.get(sec);
+    return sec || null;
+  };
+  // a section's list of blocks; those above the first heading get a list at the top of the contents
+  const root = toc.querySelector(":scope > ul");
+  let lead = null;
+  const blocksOf = (sec, probs) => {
+    let li;
+    if (sec) li = liOf.get(sec);
+    else {
+      if (!root) return null;
+      if (!lead) { lead = document.createElement("li"); lead.className = "toc-lead"; root.prepend(lead); }
+      li = lead;
+    }
     let ul = li.querySelector(":scope > .toc-blocks");
     if (!ul) {
       ul = document.createElement("ul");
       ul.className = "toc-blocks";
       li.insertBefore(ul, li.querySelector(":scope > ul"));
     }
+    if (probs) ul.classList.add("toc-probs");
+    return ul;
+  };
+  const titles = main.querySelectorAll(".theorem-title, .block[id] > .remark .proof-title");
+  const entries = [];              // {target, link}
+  titles.forEach(t => {
+    const target = t.previousElementSibling && t.previousElementSibling.classList.contains("anchor")
+      ? t.previousElementSibling : t.closest(".block[id]");
+    if (!target || !target.id) return;
+    const sec = sectionOf(t);
+    const ul = blocksOf(sec);
+    if (!ul) return;
     const num = t.querySelector(".num");
     const raw = t.textContent.replace(/\s+/g, " ").trim();
     const name = (raw.match(/\((.*)\)\s*\.?\s*$/) || [])[1];
@@ -100,16 +123,9 @@
 
   // exercises: one entry per problem under its section
   main.querySelectorAll('.problem[id^="prob-"]').forEach(p => {
-    let sec = p.closest("section");
-    while (sec && !liOf.has(sec)) sec = sec.parentElement && sec.parentElement.closest("section");
-    if (!sec) return;
-    const li = liOf.get(sec);
-    let ul = li.querySelector(":scope > .toc-blocks");
-    if (!ul) {
-      ul = document.createElement("ul");
-      ul.className = "toc-blocks";
-      li.insertBefore(ul, li.querySelector(":scope > ul"));
-    }
+    const sec = sectionOf(p);
+    const ul = blocksOf(sec, true);
+    if (!ul) return;
     const label = (p.querySelector(".problem-title") || {}).textContent || "Exercise";
     const src = (p.querySelector(".problem-source") || {}).textContent || "";
     const a = document.createElement("a");
@@ -130,6 +146,7 @@
 
   // the block being read: the last one whose top has passed a line a fifth down the screen
   if (entries.length) {
+    const first = [...liOf.keys()][0];
     let ticking = false;
     const light = () => {
       ticking = false;
@@ -137,7 +154,8 @@
       let cur = null;
       for (const e of entries) { if (e.target.getBoundingClientRect().top <= y) cur = e; else break; }
       // only while its own section is the one being read (a later section without blocks clears it)
-      if (cur && cur.section.getBoundingClientRect().bottom < y) cur = null;
+      if (cur && cur.section && cur.section.getBoundingClientRect().bottom < y) cur = null;
+      if (cur && !cur.section && first && first.getBoundingClientRect().top <= y) cur = null;
       entries.forEach(e => e.link.classList.toggle("on", e === cur));
     };
     window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(light); } }, { passive: true });
