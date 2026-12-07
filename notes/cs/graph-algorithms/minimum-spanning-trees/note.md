@@ -44,8 +44,4 @@ Kruskal's algorithm (@sec-cs-graph-algorithms-kruskal) and Prim's algorithm (@se
 | Prim (@thm-prim) | one tree, lightest edge leaving it | binary heap | $\lvert E\rvert\log\lvert V\rvert$ |
 | Prim (@thm-prim) | one tree, lightest edge leaving it | Fibonacci heap | $\lvert E\rvert+\lvert V\rvert\log\lvert V\rvert$ |
 
-::: {#rmk-minimum-spanning-trees-greedy .remark name="Greedy choice and optimal substructure"}
-
 The cut property is the "greedy choice" property, and contracting the chosen edge leaves a smaller MST problem ("optimal substructure"). The same structure, a *matroid*, is what makes greedy algorithms work in general. With negative weights nothing changes: only the order of the weights matters.
-
-:::

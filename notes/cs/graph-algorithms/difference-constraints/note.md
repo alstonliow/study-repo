@@ -72,8 +72,4 @@ The constraint graph of @exm-difference-constraints-1 (faint edges of weight $0$
 
 :::
 
-::: {#rmk-difference-constraints-1 .remark name="Using the reduction"}
-
 Constraints $x_j-x_i\ge c$ become $x_i-x_j\le-c$, and $x_j-x_i=c$ becomes two constraints. A solution stays a solution after adding a constant to every variable, so a problem asking for a particular value of one variable (or for $x_n-x_1$ as large as possible) is answered by the distances from that variable instead of from $0$. With integer $c_{ij}$ the solution is integral.
-
-:::

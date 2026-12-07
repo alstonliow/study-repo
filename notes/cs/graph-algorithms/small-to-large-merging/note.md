@@ -37,8 +37,4 @@ Process the vertices in post-order. The set of $v$ starts as $\{\mathrm{colour}(
 
 :::
 
-::: {#rmk-small-to-large-1 .remark name="Sack form"}
-
 The same bound holds if one keeps a global array of counters instead of sets: process the light children first and clear their effects, process the heavy child last and *keep* its effects, then add the light subtrees' vertices once more (using the Euler tour of @sec-cs-range-queries-euler-tour-technique to list them). Each vertex is re-added once per light edge above it, so at most $\log_2 n$ times by the doubling argument of Theorem @thm-small-to-large. The structure also works for maps from key to count, to merge multisets, or for merging sorted sequences when answering offline queries.
-
-:::

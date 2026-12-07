@@ -150,11 +150,7 @@ With a changeable priority queue on $n$ items whose `build`, `delete_min` and `d
 
 :::
 
-::: {#rmk-dijkstra-choice .remark name="Which version to use"}
-
 For dense graphs ($|E|=\Theta(|V|^2)$) the array version, $O(|V|^2)$, is optimal; for sparse graphs ($|E|=O(|V|)$) the heap version, $O(|V|\log|V|)$, is better. In theory one quotes $O(|E|+|V|\log|V|)$. With a negative weight the algorithm can fail: take edges $s\to a$ of weight $1$, $s\to b$ of weight $2$, $b\to a$ of weight $-2$ and $a\to c$ of weight $1$. It removes $a$ (with $d(a)=1$) before $b$ and sets $d(c)=2$; when $b$ is removed later, $d(a)$ drops to $0$, but $a$ is not processed again, so $d(c)$ stays $2$ although $\delta(s,c)=1$.
-
-:::
 
 | graph | weights | single-source algorithm | time $O(\cdot)$ |
 |---|---|---|---|

@@ -57,8 +57,4 @@ Triangles $\{1,2,3\}$ and $\{3,4,5\}$ have one articulation point, $3$. The bloc
 
 :::
 
-::: {#rmk-bct-1 .remark name="Queries"}
-
 To list or count the forbidden vertices of many queries, root the tree and use a prefix count of cut nodes along root paths together with the lowest common ancestor (@sec-cs-range-queries-lowest-common-ancestor): the count on $s\to t$ is $c(s)+c(t)-2c(\mathrm{lca})+[\mathrm{lca}\text{ is a cut node}]$ with the appropriate adjustment for $s,t$ themselves. Critical-city problems on a directed graph need dominator trees, not block-cut trees.
-
-:::

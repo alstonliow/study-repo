@@ -113,8 +113,4 @@ Johnson's algorithm solves APSP in $O(|V|^2\log|V|+|V|\cdot|E|)$ time.
 
 :::
 
-::: {#rmk-all-pairs-reductions .remark name="Reductions"}
-
 The proof uses no new induction: it *reduces* APSP with arbitrary weights to APSP with non-negative weights, and relies on the correctness of Bellman–Ford and Dijkstra. For dense graphs the bound is $O(|V|^3)$, which the simpler Floyd–Warshall algorithm also achieves (@thm-floyd-warshall).
-
-:::

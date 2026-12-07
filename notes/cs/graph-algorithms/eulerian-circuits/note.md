@@ -87,8 +87,4 @@ The circuit of @exm-eulerian-circuits-1, edges numbered in tour order. The first
 
 :::
 
-::: {#rmk-eulerian-circuits-1 .remark name="Paths and directed graphs"}
-
 If exactly two vertices have odd degree, start at one of them: the algorithm returns an Euler path ending at the other. In a directed graph the condition is $\deg^+(v)=\deg^-(v)$ for every $v$ (and the edges in one strongly connected component), and the same algorithm follows out-edges. Check connectivity separately, and use an explicit stack: recursion depth can reach $|E|$.
-
-:::

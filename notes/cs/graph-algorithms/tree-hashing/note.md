@@ -45,8 +45,4 @@ Two unrooted trees are isomorphic iff, after rooting each at its *centre* (one o
 
 :::
 
-::: {#rmk-tree-hash-1 .remark name="Collisions"}
-
 Canonical ids are exact; the randomised hash $H$ has collision probability about $n/p$ per comparison and should use a 61-bit modulus or two moduli. Both counts of distinct subtrees and equality tests between subtrees of one large tree (symmetry detection) follow from the ids.
-
-:::

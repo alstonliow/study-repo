@@ -136,38 +136,4 @@ Suppose $\delta(s,v)$ is known and finite for the vertices reachable from $s$, a
 \end{algorithm}
 ```
 
-::: {#fig-weighted-shortest-paths-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\node[small vertex] (s) at (0.00,0.00) {$s$};
-\node[small vertex] (a) at (1.50,0.70) {$a$};
-\node[small vertex] (b) at (3.00,0.70) {$b$};
-\node[small vertex] (c) at (1.50,-0.70) {$c$};
-\node[small vertex] (d) at (3.00,-0.70) {$d$};
-\node[small vertex] (t) at (4.50,0.00) {$t$};
-\draw[->, faint] (s) -- node[edge label, pos=0.5] {$3$} (a);
-\draw[->, hl] (s) -- node[edge label, pos=0.5] {$1$} (c);
-\draw[->, hl] (c) -- node[edge label, pos=0.5] {$1$} (a);
-\draw[->, hl] (a) -- node[edge label, pos=0.5] {$2$} (b);
-\draw[->, faint] (c) -- node[edge label, pos=0.5] {$6$} (d);
-\draw[->, hl] (a) -- node[edge label, pos=0.5] {$-2$} (d);
-\draw[->, faint] (b) -- node[edge label, pos=0.5] {$4$} (t);
-\draw[->, hl] (d) -- node[edge label, pos=0.5] {$1$} (t);
-\draw[->, faint] (b) -- node[edge label, pos=0.5] {$1$} (d);
-\node[lab,tick] at (0.00,0.45) {$0$};
-\node[lab,tick] at (1.50,1.15) {$2$};
-\node[lab,tick] at (3.00,1.15) {$4$};
-\node[lab,tick] at (1.50,-1.15) {$1$};
-\node[lab,tick] at (3.00,-1.15) {$0$};
-\node[lab,tick] at (4.50,0.45) {$1$};
-\end{tikzpicture}
-\end{center}
-```
-
-Parent pointers from the distances of @fig-weighted-shortest-paths-1 (small numbers). The highlighted edges $(u,v)$ satisfy $\delta(s,v)=\delta(s,u)+w(u,v)$, and each is kept as $P(v)=u$; they form a shortest-path tree. The edge $s\to a$ fails the test: $0+3\ne2$.
-
-:::
-
 With zero-weight cycles the pointers may loop, and one must break such loops; the details are a known exercise. So from now on we only compute the weights $\delta(s,v)$.

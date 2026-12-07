@@ -60,8 +60,4 @@ To count the paths with exactly $k$ edges, process each centroid $c$: do a DFS f
 
 :::
 
-::: {#rmk-centroid-decomposition-1 .remark name="The centroid tree"}
-
 The centroids, with each one attached to the centroid of the piece it was chosen in, form the *centroid tree* of height $O(\log n)$. Two vertices are joined in the original tree by a path through the lowest common ancestor of the two in the centroid tree. This is used for queries such as "nearest marked vertex" by storing, at each centroid, the best distance to a marked vertex in its piece.
-
-:::

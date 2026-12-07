@@ -172,11 +172,7 @@ Graph duplication for a graph with edges $a\to b$ ($4$), $a\to c$ ($2$), $c\to b
 
 :::
 
-::: {#rmk-bellman-ford-practice .remark name="The usual implementation"}
-
 Only two levels of $G'$ are needed at a time, so $O(|V|)$ space suffices. The traditional form keeps one estimate per vertex and relaxes every edge of $G$ in each of $|V|-1$ rounds; a further round that still lowers some estimate reveals a negative-weight cycle. Its estimates are no longer exactly the $k$-edge distances, so its proof is less direct, but it has the same $O(|V|\cdot|E|)$ time. A shortest walk from $s_0$ to $v_{|V|}$ for a witness $v$ has $|V|+1$ vertices, so it repeats a vertex of $G$, and the repeated part is a negative-weight cycle that can be returned.
-
-:::
 
 ```{=latex}
 \begin{algorithm}
@@ -200,39 +196,3 @@ Only two levels of $G'$ are needed at a time, so $O(|V|)$ space suffices. The tr
 \end{algorithm}
 ```
 
-::: {#fig-bellman-ford-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\node[small vertex] (a) at (0.00,0.00) {$a$};
-\node[small vertex] (b) at (1.80,0.80) {$b$};
-\node[small vertex] (c) at (1.80,-0.80) {$c$};
-\draw[->] (a) -- node[edge label, pos=0.5] {$4$} (b);
-\draw[->] (a) -- node[edge label, pos=0.5] {$2$} (c);
-\draw[->] (b) to[bend left=40] node[edge label, pos=0.5] {$3$} (c);
-\draw[->] (c) to[bend left=40] node[edge label, pos=0.5] {$-1$} (b);
-\node[lab,tick] at (3.60,1.00) {after};
-\node[lab,tick] at (4.70,1.00) {$d(a)$};
-\node[lab,tick] at (5.40,1.00) {$d(b)$};
-\node[lab,tick] at (6.10,1.00) {$d(c)$};
-\draw[faint] (3.1,0.8) -- (6.5,0.8);
-\node[lab,tick] at (3.60,0.55) {start};
-\node[lab,tick] at (4.70,0.55) {$0$};
-\node[lab,tick] at (5.40,0.55) {$\infty$};
-\node[lab,tick] at (6.10,0.55) {$\infty$};
-\node[lab,tick] at (3.60,0.10) {round 1};
-\node[lab,tick] at (4.70,0.10) {$0$};
-\node[lab,tick] at (5.40,0.10) {$\mathbf{1}$};
-\node[lab,tick] at (6.10,0.10) {$\mathbf{2}$};
-\node[lab,tick] at (3.60,-0.35) {round 2};
-\node[lab,tick] at (4.70,-0.35) {$0$};
-\node[lab,tick] at (5.40,-0.35) {$1$};
-\node[lab,tick] at (6.10,-0.35) {$2$};
-\end{tikzpicture}
-\end{center}
-```
-
-The usual Bellman–Ford on the graph of @fig-bellman-ford-1 from $a$, relaxing the edges in the order $a\to b$, $a\to c$, $b\to c$, $c\to b$ in each of the $|V|-1=2$ rounds (bold: changed). Round $1$ already reaches $d(b)=1$, a two-edge walk, so the estimates run ahead of the $k$-edge distances. Round $2$ changes nothing, and the final check finds no edge to relax, so there is no negative-weight cycle.
-
-:::

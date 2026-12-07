@@ -118,33 +118,6 @@ A digraph has a directed cycle if and only if, in the reverse finishing order of
 \end{algorithm}
 ```
 
-::: {#fig-depth-first-search-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\node[small vertex, fill=accentLight, draw=accent] (a) at (0.00,0.80) {$a$};
-\node[small vertex, fill=accentLight, draw=accent] (b) at (1.50,0.80) {$b$};
-\node[small vertex, fill=accentLight, draw=accent] (c) at (3.00,0.80) {$c$};
-\node[small vertex] (d) at (0.00,-0.80) {$d$};
-\node[small vertex] (e) at (1.50,-0.80) {$e$};
-\node[small vertex, fill=accentLight, draw=accent] (f) at (3.00,-0.80) {$f$};
-\draw[->, hl] (a) -- (b);
-\draw[->, faint] (a) -- (d);
-\draw[->, hl] (b) -- (c);
-\draw[->, faint] (b) -- (e);
-\draw[->, faint] (d) -- (e);
-\draw[->, faint] (e) -- (f);
-\draw[->, hl] (c) -- (f);
-\draw[->, hl, dashed] (f) -- (b);
-\end{tikzpicture}
-\end{center}
-```
-
-The DAG of @fig-depth-first-search-1 with an extra edge $f\to b$. Full-DFS from $a$ (alphabetical) is visiting $a,b,c,f$ (highlighted, the set $A$) when it examines $f\to b$ (dashed). Since $b\in A$, the tree path $b,c,f$ and the edge $f\to b$ form the cycle $b,c,f,b$.
-
-:::
-
 ## Topological sort by removing sources
 
 <!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 6 (the faster topological sort), in our own wording; proof written out in steps. The example and figure are our own. -->
@@ -193,27 +166,6 @@ Kahn's algorithm outputs a topological order of $G$ if $G$ is a DAG and reports 
 4. *Cycles are reported.* No vertex on a cycle can be output first among the cycle's vertices, since its predecessor on the cycle is still unoutput; so $|L|<|V|$.
 
 5. *Time.* Computing in-degrees and the main loop examine every edge once and every vertex once.
-
-:::
-
-::: {#fig-topological-sort-kahn}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=1.6cm,y=1.1cm,>=Stealth]
-\node[small vertex, fill=accentLight] (a) at (0,1) {$a$};
-\node[small vertex, fill=accentLight] (b) at (0,0) {$b$};
-\node[small vertex] (c) at (1,1) {$c$};
-\node[small vertex] (d) at (1,0) {$d$};
-\node[small vertex] (e) at (2,0.5) {$e$};
-\draw[->] (a) -- (c); \draw[->] (a) -- (d); \draw[->] (b) -- (d); \draw[->] (c) -- (e); \draw[->] (d) -- (e);
-\foreach \v/\k in {a/0,b/0,c/1,d/2,e/2} \node[lab,tick,above=7pt] at (\v) {$\k$};
-\node[lab,note,anchor=west] at (2.5,0.5) {output $a,b,c,d,e$};
-\end{tikzpicture}
-\end{center}
-```
-
-Kahn's algorithm on a small DAG; the numbers are the initial in-degrees. The sources $a,b$ start in the queue; removing $a$ frees $c$, removing $b$ frees $d$ (its count drops $2\to1\to0$), and $e$ goes last.
 
 :::
 

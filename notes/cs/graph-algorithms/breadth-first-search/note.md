@@ -125,11 +125,7 @@ Breadth-first search from $s$ (neighbours taken in alphabetical order). Each box
 
 :::
 
-::: {#rmk-breadth-first-search-queue .remark name="BFS with a queue"}
-
 BFS is usually written with one queue instead of separate levels: start with $s$ in the queue, and repeatedly remove the first vertex $u$ and append each unreached $v\in\operatorname{Adj}(u)$, setting $d(v)=d(u)+1$ and $P(v)=u$. The queue always holds the rest of one level followed by the start of the next, so vertices leave it in the order $L_0,L_1,\dots$, and the algorithm is the same.
-
-:::
 
 ```{=latex}
 \begin{algorithm}
