@@ -64,11 +64,33 @@ $$a_0=\frac1{2\pi}\int_0^{2\pi}f(x)\,dx,\qquad a_k=\frac1\pi\int_0^{2\pi}f(x)\co
 
 ::: {.proof}
 
-1. Take the inner product of both sides with $\cos kx$ (integrate term by term).
+1. Fix $k\ge1$ and take the inner product of both sides with $\cos kx$, integrating the series term by term. By @prp-trigonometric-orthogonality, the constant term, every sine term, and every cosine term with frequency $n\ne k$ are orthogonal to $\cos kx$. Thus
+   $$
+   \langle f,\cos kx\rangle
+   =a_k\langle\cos kx,\cos kx\rangle
+   =\pi a_k,
+   $$
+   so $a_k=\langle f,\cos kx\rangle/\pi$, which is the stated integral formula.
 
-2. By @prp-trigonometric-orthogonality every term on the right vanishes except $a_k\lVert\cos kx\rVert^2=\pi a_k$. This gives $a_k$.
+2. Taking the inner product with $\sin kx$ leaves only the matching sine term:
+   $$
+   \langle f,\sin kx\rangle
+   =b_k\langle\sin kx,\sin kx\rangle
+   =\pi b_k.
+   $$
+   Hence $b_k=\langle f,\sin kx\rangle/\pi$, giving its integral formula.
 
-3. The same argument with $\sin kx$ and with $1$ gives $b_k$ and $a_0$.
+3. Taking the inner product with $1$ makes all sine and cosine terms vanish. Since $\lVert1\rVert^2=2\pi$,
+   $$
+   \langle f,1\rangle=a_0\langle1,1\rangle=2\pi a_0,
+   $$
+   and therefore $a_0=\langle f,1\rangle/(2\pi)$, as stated. The different denominator comes from the constant function having squared norm $2\pi$, while each positive-frequency sine and cosine has squared norm $\pi$.
+
+4. Each calculation is the orthogonal projection formula: for the chosen direction $g\in\{1,\cos kx,\sin kx\}$, its coefficient is $\langle f,g\rangle/\lVert g\rVert^2$, and the projection onto its span is
+   $$
+   \operatorname{proj}_{g}f=\frac{\langle f,g\rangle}{\lVert g\rVert^2}g.
+   $$
+   Orthogonality lets us extract each Fourier coefficient independently, just as for an orthogonal basis in linear algebra.
 
 :::
 
