@@ -111,11 +111,27 @@ class TestSite(Repo):
         m = json.loads((out / "manifest.json").read_text())
         ids = [s["id"] for s in m["sources"]]
         self.assertEqual(ids, ["notes", "blocks", "branches", "pages", "courses", "problems", "text"])
+        fx = m["facets"]
+        self.assertEqual(list(fx), ["kind", "course", "part", "origin", "status"])
+        for name, f in fx.items():                        # names are normalised: lower case, letters, digits, dots
+            for vid, label, names in f["values"]:
+                self.assertTrue(names and all(re.fullmatch(r"[a-z0-9.]+", x) for x in names), (name, vid))
         for s in m["sources"]:
             if s["format"] != "table":
                 continue
             d = json.loads((out.parent / s["file"]).read_text())
             cols = d["cols"]
+            for facet, col in s.get("facets", {}).items():   # every facet value is listed in the manifest
+                ids = {v[0] for v in fx[facet]["values"]}
+                if col.startswith("="):
+                    self.assertIn(col[1:], ids)
+                    continue
+                for r in d["rows"]:
+                    v = r[cols.index(col)] if len(r) > cols.index(col) else None
+                    if v is not None and col in d["values"]:
+                        v = d["values"][col][v]
+                    for x in (v if isinstance(v, list) else [] if v is None else [v]):
+                        self.assertIn(x, ids, (s["id"], facet))
             self.assertTrue({"t", "h"} <= set(cols) | set(s.get("templates", {})))
             for c, vals in d["values"].items():
                 i = cols.index(c)
@@ -134,6 +150,9 @@ class TestSite(Repo):
                 self.assertIn("#prob-first-01", rows)
                 self.assertEqual(rows["#prob-first-withheld"][cols.index("s")], "w")
                 self.assertRegex(rows["#prob-first-01"][cols.index("l")], r"^Exercise [\d.]+$")
+                self.assertEqual(d["values"]["o"][rows["#prob-first-01"][cols.index("o")]], "self")
+                self.assertEqual(s["facets"]["status"], "s")
+                self.assertEqual(fx["status"]["empty"], "n")
 
     def test_plain_statement(self):
         sys.path.insert(0, str(BUILD))

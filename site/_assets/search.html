@@ -5,6 +5,11 @@
      words. A new source needs no change here unless it wants its own row
      layout: S.search.register(name, fn(item, qs) -> <li>), named by the
      source's "row" in the manifest.
+     Filters: "kind:thm course:6.046 matroid" keeps the rows whose facet (listed
+     in the manifest) has a value one of whose names starts with the text after
+     the colon; a facet may be named by any unique start ("k:thm"). A finished
+     filter (followed by a space) becomes a chip under the input, removed by its
+     × or by Backspace at the start of the input. Filters alone list what passes.
      Opened by the navbar button, "/", "s" and Ctrl/Cmd-K (not "f": the sidebar
      filter uses it). Quarto's own search widget is hidden. -->
 <style>
@@ -37,6 +42,13 @@
   #sp .sp-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #sp .sp-p { font-size: 0.8rem; opacity: 0.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #sp .sp-s { font-size: 0.85rem; opacity: 0.75; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #sp .sp-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.45rem 0.9rem 0; }
+  #sp .sp-chips:empty { display: none; }
+  #sp .sp-chip { display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.8rem; line-height: 1.5; padding: 0 0.15rem 0 0.55rem;
+                 border-radius: 999px; background: color-mix(in srgb, var(--accent, #3b6ea5) 16%, transparent); }
+  #sp .sp-chip b { font-weight: 400; opacity: 0.6; }
+  #sp .sp-chip button { border: 0; background: none; color: inherit; opacity: 0.55; padding: 0 0.3rem; line-height: 1; cursor: pointer; }
+  #sp .sp-chip button:hover { opacity: 1; }
   #sp .sp-st { font-size: 0.8em; opacity: 0.55; }
   #sp mark { background: color-mix(in srgb, var(--accent, #3b6ea5) 28%, transparent); color: inherit; padding: 0 0.05em; border-radius: 2px; }
   #sp mjx-container { font-size: 100%; }
@@ -49,9 +61,10 @@
 (function () {
   const S = window.StudySite;
   if (!S) return;
-  const MAXT = 12, MAXTEXT = 8;
+  const MAXT = 12, MAXTEXT = 8, MAXF = 50;    // MAXF: rows per group while filtering (no cap per group then)
   let manifest = null, sources = [], ready = null, index = null;
-  let box, input, list, sel = 0, lastQuery = "", seq = 0, opener = null;
+  let box, input, list, chipBox, sel = 0, lastQuery = "", seq = 0, opener = null;
+  let chips = [], flt = new Map();       // chips: [{facet, ids, raw}]; flt: facet -> Set of value ids (chips and input)
 
   // ---------- words
   const strip = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -96,8 +109,9 @@
   const FORMATS = {
     // search: [score, item] hits for the title list; results: the rows of an "after" source
     table: { prepare: (src, d) => table(src, d), search: (src, qs) => scoreAll(src.items, qs),
-             results: (src, qs) => pick(scoreAll(src.items, qs), src.limit || MAXTEXT) },
-    quarto: { prepare: (src, d) => fulltext(d), results: (src, qs, skip) => searchText(src.items, qs, skip) },
+             results: (src, qs) => pick(scoreAll(src.items, qs), flt.size ? MAXF : src.limit || MAXTEXT) },
+    quarto: { prepare: (src, d) => fulltext(d),          // page text has no facets: nothing passes a filter
+              results: (src, qs, skip) => (flt.size || !qs.length ? [] : searchText(src.items, qs, skip)) },
   };
   // row layouts by name (a source's "row"); other scripts may add their own
   const ROWS = { default: (c, qs) => row(url(c.href), icon(c), mark(c.title, qs), c.path, qs) };
@@ -147,6 +161,75 @@
     return ready;
   }
 
+  // ---------- filters (the manifest's facets)
+  const norm = s => strip(s).replace(/[^a-z0-9.]/g, "");
+  function facetOf(key) {               // a facet by its name or a unique start of it
+    const names = Object.keys((manifest && manifest.facets) || {});
+    const k = key.toLowerCase();
+    if (names.includes(k)) return k;
+    const hit = names.filter(n => n.startsWith(k));
+    return hit.length === 1 ? hit[0] : null;
+  }
+  // a token "key:value" as {facet, ids, raw}, {facet, ids: null} while the value is empty, or null
+  function filterOf(tok) {
+    const m = /^([A-Za-z]+):(.*)$/.exec(tok);
+    const facet = m && facetOf(m[1]);
+    if (!facet) return null;
+    const v = norm(m[2]);
+    if (!v) return { facet, ids: null, raw: tok };
+    const ids = new Set(manifest.facets[facet].values.filter(x => x[2].some(n => n.startsWith(v))).map(x => x[0]));
+    return { facet, ids, raw: tok };
+  }
+  // the query: words to match, and the filters of the chips and of the input (OR within a facet)
+  function query() {
+    const rest = [], fs = chips.slice();
+    for (const tok of input.value.split(/\s+/)) {
+      const f = tok && filterOf(tok);
+      if (!f) rest.push(tok);
+      else if (f.ids) fs.push(f);
+    }
+    flt = new Map();
+    fs.forEach(f => { const s = flt.get(f.facet) || new Set(); f.ids.forEach(i => s.add(i)); flt.set(f.facet, s); });
+    return words(rest.join(" "));
+  }
+  function passes(c) {
+    for (const [facet, ids] of flt) {
+      const col = c.src.facets && c.src.facets[facet];
+      if (!col) return false;
+      let v = col[0] === "=" ? col.slice(1) : c.cell(col);
+      if (v == null) v = manifest.facets[facet].empty;
+      if (!(Array.isArray(v) ? v.some(x => ids.has(x)) : ids.has(v))) return false;
+    }
+    return true;
+  }
+  // finished filters ("course:6.046 ") leave the input for chips
+  function promote() {
+    if (!manifest) return false;
+    const toks = input.value.split(/(\s+)/);
+    let moved = false;
+    for (let i = 0; i + 1 < toks.length; i += 2) {
+      const f = toks[i] && filterOf(toks[i]);
+      if (f && f.ids && f.ids.size) { chips.push(f); toks[i] = ""; toks[i + 1] = ""; moved = true; }
+    }
+    if (moved) input.value = toks.join("").replace(/^\s+/, "");
+    return moved;
+  }
+  function chipLabel(f) {
+    const vals = manifest.facets[f.facet].values.filter(x => f.ids.has(x[0])).map(x => x[1]);
+    const shown = vals.length > 2 ? vals[0] + " +" + (vals.length - 1) : vals.join(", ");
+    return "<b>" + esc(f.facet) + "</b> " + mark(shown, []);
+  }
+  function renderChips() {
+    chipBox.textContent = "";
+    chips.forEach(f => {
+      const s = document.createElement("span");
+      s.className = "sp-chip";
+      s.innerHTML = chipLabel(f) + '<button type="button" aria-label="Remove ' + esc(f.raw) + '">&times;</button>';
+      s.querySelector("button").addEventListener("click", () => { chips = chips.filter(x => x !== f); input.focus(); update(); });
+      chipBox.appendChild(s);
+    });
+  }
+
   // ---------- title matching
   // score one candidate for the query words qs, or 0 if some word has no match
   function score(c, qs) {
@@ -177,26 +260,28 @@
     if (own === qs.length && c.nw === qs.length && qs.every(q => c.tw.includes(q))) s += 0.4;
     return s * c.type;
   }
+  // [score, item] of the items passing the filters; with no words, all of them in order
   function scoreAll(items, qs) {
     const hits = [];
-    for (const c of items) {
-      const s = score(c, qs);
+    items.forEach((c, i) => {
+      if (flt.size && !passes(c)) return;
+      const s = qs.length ? score(c, qs) : 1 - i / items.length;
       if (s > 0) hits.push([s, c]);
-    }
+    });
     return hits;
   }
   // the best title hits of every loaded source
   function searchTitles(qs) {
     let hits = [];
     sources.forEach(src => { if (!src.after && src.items) hits = hits.concat(FORMATS[src.format].search(src, qs)); });
-    return pick(hits, MAXT);
+    return pick(hits, flt.size ? MAXF : MAXT);
   }
   // the best `max` of [score, item] hits, at most cap per group of a source
   function pick(hits, max) {
     hits.sort((a, b) => b[0] - a[0] || a[1].title.length - b[1].title.length);
     const out = [], per = {};
     for (const [, c] of hits) {
-      if (c.src.cap) {
+      if (c.src.cap && !flt.size) {
         const key = c.src.id + " " + c.g;
         if ((per[key] = (per[key] || 0) + 1) > c.src.cap) continue;
       }
@@ -317,7 +402,7 @@
       hits.forEach(e => list.appendChild(rowOf(e, qs, src)));
       more = true;
     });
-    box.classList.toggle("none", !titles.length && !more && !!qs.length);
+    box.classList.toggle("none", !titles.length && !more && !!(qs.length || flt.size));
     let at = 0;
     if (keep) list.querySelectorAll("li:not(.sp-sep) a").forEach((a, i) => { if (a.getAttribute("href") === keep) at = i; });
     select(at, false);
@@ -341,12 +426,14 @@
     typeset();
   }
   async function update() {
-    const q = input.value, my = ++seq;
-    lastQuery = q;
-    const qs = words(q);
-    if (!qs.length) { showRecent(); return; }
+    const my = ++seq;
     await loadIndex();
     if (my !== seq) return;
+    promote();
+    renderChips();
+    lastQuery = input.value;
+    const qs = query();
+    if (!qs.length && !flt.size) { showRecent(); return; }
     const titles = searchTitles(qs);
     render(qs, titles, null);
     // the "after" sources, each shown as soon as it is loaded
@@ -368,11 +455,12 @@
     root.id = "sp";
     root.hidden = true;
     root.innerHTML = '<div class="sp-back"></div><div class="sp-box" role="dialog" aria-label="Search"><div class="sp-in"><i class="bi bi-search"></i>' +
-      '<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search" placeholder="Search"><button class="sp-x" aria-label="Close">&times;</button></div><ul role="listbox"></ul></div>';
+      '<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search" placeholder="Search"><button class="sp-x" aria-label="Close">&times;</button></div><div class="sp-chips"></div><ul role="listbox"></ul></div>';
     document.body.appendChild(root);
     box = root.querySelector(".sp-box");
     input = root.querySelector("input");
     list = root.querySelector("ul");
+    chipBox = root.querySelector(".sp-chips");
     root.querySelector(".sp-back").addEventListener("mousedown", close);
     root.querySelector(".sp-x").addEventListener("click", close);
     input.addEventListener("input", update);
@@ -388,6 +476,9 @@
     });
     input.addEventListener("keydown", e => {
       if (e.key === "Escape") { e.preventDefault(); close(); }
+      else if (e.key === "Backspace" && chips.length && input.selectionStart === 0 && input.selectionEnd === 0) {
+        e.preventDefault(); chips.pop(); update();
+      }
       else if (e.key === "ArrowDown") { e.preventDefault(); select(sel + 1, true); }
       else if (e.key === "ArrowUp") { e.preventDefault(); select(sel - 1, true); }
       else if (e.key === "Enter") {

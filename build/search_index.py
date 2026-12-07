@@ -18,8 +18,9 @@ Bootstrap icon class, or "bar": the colour bar of the row's block kind); cap
 (at most this many rows of one group `g` in the results); lazy (fetched only
 when a query needs it); after (searched after the other sources, shown under
 a rule, skipping pages they already found); limit (most rows shown of an
-`after` source); row (the name of a registered row
-layout, default "default").
+`after` source); row (the name of a registered row layout, default
+"default"); facets (the facets its rows have: facet -> the column that holds
+the value, or "=value" for one value for every row).
 
 A table file: {"cols": [...], "values": {col: [...]}, "rows": [[...], ...]}.
 Columns:
@@ -31,11 +32,18 @@ Columns:
     g  group (for cap; the page of a '#' href)
     k  kind prefix of a block (kind_weight, the colour bar)
     s  solution of a problem: "s" reviewed, "d" draft, "w" withheld, none
+    pt part (a facet value), cs courses (a list of facet values), o origin
 A source may add its own columns and build a column from others with a
 template in the manifest (`templates`: {"t": "{l} ({m})"}), so a string is not
 stored twice. A column listed in `values` holds an index into that list:
 strings repeated across rows (paths, note pages) are stored once. A missing or
 null cell takes the default above.
+
+Facets are what a query can filter by ("kind:thm course:6.046 matroid", see
+FACETS): the manifest lists each facet's values as [id, label, names], with
+`empty` the value of a row that has no cell. A query value selects the values
+one of whose names starts with it, compared by norm(). A row of a source
+without the facet never passes a filter on it.
 
 Built only from the model (build/model.py), the numbering (web.NUMBERING) and
 the kind registry (build/kinds.py). Public only: never reads the private store.
@@ -70,6 +78,8 @@ class Table:
         for c in self.cols:
             v = cells.get(c)
             if c in self.shared and v is not None:
+                if isinstance(v, list):
+                    v = tuple(v)
                 v = self.shared[c].setdefault(v, len(self.shared[c]))
             row.append(v)
         while row and row[-1] is None:
@@ -89,6 +99,17 @@ class Context:
     branch_num: dict
     pages: list[tuple[str, str]]
     _branches: dict = field(default_factory=dict)
+
+    def part(self, n) -> str | None:
+        """The part facet value of a note: its part's slug."""
+        for title, bs in self.repo.parts:
+            if any(b == n.branch for b, _ in bs):
+                return slug(title)
+        return None
+
+    def courses(self, n, bid: str | None = None) -> list[str] | None:
+        """Course facet values of a note, or of one of its blocks."""
+        return (self.repo.block_courses(n, bid) if bid else self.repo.note_courses(n)) or None
 
     def branches(self) -> dict:
         """branch id -> (part title, numbered branch title), for the numbered branches."""
@@ -115,11 +136,12 @@ class Source:
     after: bool = False
     row: str = "default"
     templates: dict = field(default_factory=dict)
+    facets: dict = field(default_factory=dict)
 
     def spec(self) -> dict:
         d = {"id": self.id, "file": self.file or f"search/{self.id}.json", "format": self.format,
              "weight": self.weight, "icon": self.icon}
-        for k in ("kind_weight", "cap", "limit", "lazy", "after", "templates"):
+        for k in ("kind_weight", "cap", "limit", "lazy", "after", "templates", "facets"):
             if getattr(self, k):
                 d[k] = getattr(self, k)
         if self.row != "default":
@@ -130,22 +152,24 @@ class Source:
 # ---------- sources
 
 def notes_source(cx: Context) -> Table:
-    tb = Table(["t", "h", "p"], shared=("p",))
+    tb = Table(["t", "h", "p", "pt", "cs"], shared=("p", "pt", "cs"))
     br = cx.branches()
     for n in cx.notes.values():
         part, title = br.get(n.branch, ("", ""))
-        tb.add(t=n.display_title, h=f"notes/{n.id}.html", p=f"{part} › {title}" if title else "")
+        tb.add(t=n.display_title, h=f"notes/{n.id}.html", p=f"{part} › {title}" if title else "",
+               pt=cx.part(n), cs=cx.courses(n))
     return tb
 
 
 def blocks_source(cx: Context) -> Table:
     """Every block with a name and a kind, labelled as the page shows it:
     t = 'Theorem 8.1.2 (Name)' from l and m; c = kind word and note title."""
-    tb = Table(["l", "h", "p", "m", "w", "n", "g", "k"], shared=("p", "w", "n", "g"))
+    tb = Table(["l", "h", "p", "m", "w", "n", "g", "k", "pt", "cs"], shared=("p", "w", "n", "g", "pt", "cs"))
     br = cx.branches()
     for n in cx.notes.values():
         btitle = br.get(n.branch, ("", ""))[1]
         path = n.display_title + (f" › {btitle}" if btitle else "")
+        pt = cx.part(n)
         for name in model.PAGE_FILES:
             if name not in n.files:
                 continue
@@ -155,14 +179,14 @@ def blocks_source(cx: Context) -> Table:
                     continue
                 label = f"{k.word} {web.NUMBERING.block(d.id)}".strip()
                 tb.add(l=label, h=f"#{d.id}", p=path, m=d.name, w=k.word, n=n.display_title,
-                       g=f"notes/{n.id}.html", k=k.prefix)
+                       g=f"notes/{n.id}.html", k=k.prefix, pt=pt, cs=cx.courses(n, d.id))
     return tb
 
 
 def branches_source(cx: Context) -> Table:
-    tb = Table(["t", "h", "p"], shared=("p",))
+    tb = Table(["t", "h", "p", "pt"], shared=("p", "pt"))
     for bid, (part, title) in cx.branches().items():
-        tb.add(t=title, h=f"notes/{bid}/index.html", p=part)
+        tb.add(t=title, h=f"notes/{bid}/index.html", p=part, pt=slug(part))
     return tb
 
 
@@ -232,8 +256,9 @@ def problems_source(cx: Context) -> Table:
     """Every exercise of a note: its label as references show it ('Exercise
     8.1.3'), the note, the cited source, the start of the statement, and
     whether it has a solution."""
-    tb = Table(["l", "h", "n", "p", "m", "g", "s"], shared=("n", "p", "g"))
+    tb = Table(["l", "h", "n", "p", "m", "g", "s", "o", "pt", "cs"], shared=("n", "p", "g", "o", "pt", "cs"))
     for n in cx.notes.values():
+        pt = cx.part(n)
         sols = {d.attrs.get("for"): d for d in n.solution_divs}
         for pr in n.problems:
             if not pr.id:
@@ -245,27 +270,101 @@ def problems_source(cx: Context) -> Table:
                      else "d" if sol.attrs.get("status") == "draft" else "s")
             tb.add(l=web.NUMBERING.label(pr.id, n), h=f"#{pr.id}", n=n.display_title,
                    p=cx.repo.sources.label(src) if src else None, m=plain(pr.body) or None,
-                   g=f"notes/{n.id}.html", s=state)
+                   g=f"notes/{n.id}.html", s=state, o=pr.attrs.get("origin") or None, pt=pt,
+                   cs=cx.courses(n, pr.id))
     return tb
 
 
 # In ranking order: on equal scores, earlier sources come first.
 SOURCES: list[Source] = [
-    Source("notes", notes_source, 1, "bi-file-text"),
+    Source("notes", notes_source, 1, "bi-file-text", facets={"kind": "=note", "part": "pt", "course": "cs"}),
     Source("blocks", blocks_source, 0.9, "bar", cap=2, templates={"t": "{l} ({m})", "c": "{w} {n}"},
-           kind_weight={k.prefix: 0.6 for k in kinds.KINDS if k.group == "remark"}),
-    Source("branches", branches_source, 0.8, "bi-folder2"),
-    Source("pages", pages_source, 0.85, "bi-compass"),
-    Source("courses", courses_source, 0.6, "bi-compass"),
+           kind_weight={k.prefix: 0.6 for k in kinds.KINDS if k.group == "remark"},
+           facets={"kind": "k", "part": "pt", "course": "cs"}),
+    Source("branches", branches_source, 0.8, "bi-folder2", facets={"kind": "=branch", "part": "pt"}),
+    Source("pages", pages_source, 0.85, "bi-compass", facets={"kind": "=page"}),
+    Source("courses", courses_source, 0.6, "bi-compass", facets={"kind": "=course"}),
     Source("problems", problems_source, 1, "bi-pencil-square", lazy=True, after=True, cap=2, limit=6,
-           row="problem", templates={"t": "{l} · {n}", "c": "{l} {n} {p}"}),
+           row="problem", templates={"t": "{l} · {n}", "c": "{l} {n} {p}"},
+           facets={"kind": "=prob", "part": "pt", "course": "cs", "origin": "o", "status": "s"}),
     Source("text", None, 1, "bi-text-left", file="search.json", format="quarto", lazy=True, after=True),
 ]
 
 
-def manifest() -> dict:
-    return {"sources": [s.spec() for s in SOURCES],
+# ---------- facets: name -> (values(cx) as [(id, label, more names)], value of an empty cell)
+
+def norm(s: str) -> str:
+    """A facet name or query value compared: lower case, letters, digits and
+    dots only ("MIT 6.046" -> "mit6.046"); search.html does the same."""
+    return re.sub(r"[^a-z0-9.]", "", s.lower())
+
+
+def slug(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+
+
+def kind_values(cx: Context) -> list:
+    pages: list[tuple[str, str, list[str]]] = [("note", "Note", []), ("branch", "Branch", []),
+                                                ("page", "Page", []), ("course", "Course", [])]
+    return pages + [(k.prefix, k.word, [k.cls] if k.cls else []) for k in kinds.KINDS]
+
+
+def course_values(cx: Context) -> list:
+    return [(c.id, c.code, [c.code, *c.code.split(), c.name]) for c in cx.repo.courses]
+
+
+def part_values(cx: Context) -> list:
+    return [(slug(t), t, t.split()) for t, _ in cx.repo.parts]
+
+
+def origin_values(cx: Context) -> list:
+    seen = sorted({p.attrs.get("origin") for n in cx.notes.values() for p in n.problems} - {None, ""})
+    return [(o, o.capitalize(), []) for o in seen]
+
+
+def status_values(cx: Context) -> list:
+    return [("s", "Solution", ["solved"]), ("d", "Draft solution", ["draft"]),
+            ("w", "Solution withheld", ["withheld"]), ("n", "No solution", ["none", "unsolved"])]
+
+
+FACETS: dict[str, tuple[Callable[[Context], list], str]] = {
+    "kind": (kind_values, ""),
+    "course": (course_values, ""),
+    "part": (part_values, ""),
+    "origin": (origin_values, ""),
+    "status": (status_values, "n"),
+}
+
+
+def facets(cx: Context) -> dict:
+    out = {}
+    for name, (values, empty) in FACETS.items():
+        vals = []
+        for vid, label, more in values(cx):
+            names = list(dict.fromkeys(x for x in map(norm, [vid, label, *more]) if x))
+            vals.append([vid, label, names])
+        out[name] = {"values": vals, **({"empty": empty} if empty else {})}
+    return out
+
+
+def manifest(cx: Context) -> dict:
+    return {"sources": [s.spec() for s in SOURCES], "facets": facets(cx),
             "colours": {k.prefix: k.colour for k in kinds.KINDS if k.colour}}
+
+
+def check_facets(src: Source, tb: Table, fx: dict) -> None:
+    """Every facet cell of a table is a value of its facet."""
+    for name, col in src.facets.items():
+        ids = {v[0] for v in fx[name]["values"]}
+        if col.startswith("="):
+            got = {col[1:]}
+        else:
+            got = set()
+            for v in (tb.shared[col] if col in tb.shared else
+                      [r[tb.cols.index(col)] for r in tb.rows if len(r) > tb.cols.index(col)]):
+                got |= set(v) if isinstance(v, tuple) else {v} - {None}
+        if got - ids:
+            raise ValueError(f"search source {src.id}: {name} values not in the facet: {sorted(got - ids)[:5]}")
 
 
 def write(out: Path, repo, notes: dict, branch_num: dict, pages: list[tuple[str, str]]) -> None:
@@ -275,7 +374,10 @@ def write(out: Path, repo, notes: dict, branch_num: dict, pages: list[tuple[str,
         old.unlink()
     cx = Context(repo, notes, branch_num, pages)
     dump = lambda p, d: p.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    m = manifest(cx)
     for s in SOURCES:
         if s.build:
-            dump(out / f"{s.id}.json", s.build(cx).json())
-    dump(out / "manifest.json", manifest())
+            tb = s.build(cx)
+            check_facets(s, tb, m["facets"])
+            dump(out / f"{s.id}.json", tb.json())
+    dump(out / "manifest.json", m)
