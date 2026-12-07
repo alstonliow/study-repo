@@ -58,28 +58,5 @@ With children stored in an array indexed by $\Sigma$, `insert`, `search` and `st
 
 :::
 
-::: {#rmk-tries-1 .remark name="Array or hash table of children"}
-
 An array of children gives worst-case $O(1)$ steps but costs $|\Sigma|$ pointers per node, which is wasteful for large alphabets. A hash table of children uses space proportional to the number of edges, with $O(1)$ expected time per step. A trie also lists the stored strings in lexicographic order by a preorder traversal that visits children in label order.
 
-:::
-
-::: {#fig-tries-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=0.9cm,y=0.9cm]
-\foreach \c [count=\i] in {a,n,t} {
-  \node[small vertex, fill=accentLight] (v\i) at (\i*1.6,0) {};
-  \node[lab,tick] at (\i*1.6-0.8,0.3) {$\c$};
-}
-\node[small vertex] (v0) at (0,0) {};
-\draw[hl] (v0) -- (v1) -- (v2) -- (v3);
-\node[lab,note,anchor=west] at (5.3,0) {3 steps for $ant$, whatever $|S|$ is};
-\end{tikzpicture}
-\end{center}
-```
-
-`search(ant)` follows one edge per character: its cost depends on $|ant|=3$, not on the number of stored strings.
-
-:::

@@ -1455,8 +1455,10 @@ parts:
           - stacks-and-queues
           - hashing
           - binary-trees
+          - binary-search-trees
           - avl-trees
           - binary-heaps
+          - build-heap
           - fibonacci-heaps
           - two-three-trees
           - red-black-trees

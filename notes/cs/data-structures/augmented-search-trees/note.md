@@ -11,8 +11,4 @@ Augmentation (@def-subtree-augmentation) stores at every node a value computed f
 
 Two augmented trees have their own notes: order-statistic trees (@sec-cs-data-structures-order-statistic-trees), augmented with subtree sizes, and range trees (@sec-cs-range-queries-range-trees), which answer range queries.
 
-::: {#rmk-augmented-search-trees-finger .remark name="Finger search"}
-
 Linking the nodes of each level of a 2-3 tree to their neighbours, and storing in each node the smallest and largest key of its subtree, allows a search that starts from a known key $y$ and finds $x$ in $O(\log|{\rm rank}(x)-{\rm rank}(y)|)$ time: walk up and sideways from $y$ until a node's key range contains $x$, then down. Searches near a recent position are then cheap.
-
-:::

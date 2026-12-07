@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-11-23 from CLRS (3rd edition), Chapter 13, in our own wording; proofs written out in steps. The example trees are our own. -->
 
-AVL trees keep a node's two subtrees within height $1$ of each other. Red-black trees use a looser rule: one bit per node, a colour, which keeps the height below $2\log(n+1)$. An update repairs the colours along one path to the root and needs at most three rotations. Rotations (@def-rotation) and the binary search tree operations (@sec-cs-data-structures-binary-trees) are as before.
+AVL trees keep a node's two subtrees within height $1$ of each other. Red-black trees use a looser rule: one bit per node, a colour, which keeps the height below $2\log(n+1)$. An update repairs the colours along one path to the root and needs at most three rotations. Rotations (@def-rotation) and the binary search tree operations (@sec-cs-data-structures-binary-search-trees) are as before.
 
 ## Colours and black-height
 
@@ -94,11 +94,7 @@ Left: a red-black tree; red nodes are light, black nodes dark. Every path from t
 
 :::
 
-::: {#rmk-red-black-trees-1 .remark name="Red-black trees are 2-3-4 trees"}
-
 Merge every black node with its red children (rule 2 says they have no red children of their own). The merged nodes hold one, two or three keys, and by rule 3 every nil leaf lies at the same number of merged levels below the root. So a red-black tree is a binary encoding of a B-tree with $B=2$ (@def-b-tree), also called a 2-3-4 tree, as in @fig-red-black-trees-1. Red nodes are the "glue" inside a big node; the fix-up cases below are splits and merges of big nodes, written as recolourings and rotations.
-
-:::
 
 ## Insertion
 
@@ -152,53 +148,6 @@ When the loop ends, colour the root black. The result is a red-black tree. The l
 \end{algorithm}
 ```
 
-::: {#fig-red-black-trees-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[rb/.style={small vertex, fill=ink, text=white, draw=ink}, rr/.style={small vertex, fill=accentLight, draw=accent}, st/.style={lab,tick}]
-\node[rb] (g) at (1.0,0) {$g$};
-\node[rr] (p) at (0.3,-0.8) {$p$};
-\node[rr] (u) at (1.7,-0.8) {$u$};
-\node[rr] (z) at (-0.2,-1.6) {$z$};
-\draw (g)--(p) (g)--(u) (p)--(z);
-\draw[emph,->] (2.2,-0.8) -- (2.9,-0.8);
-\node[rr] (g2) at (4.0,0) {$g$};
-\node[rb] (p2) at (3.3,-0.8) {$p$};
-\node[rb] (u2) at (4.7,-0.8) {$u$};
-\node[rr] (z2) at (2.8,-1.6) {$z$};
-\draw (g2)--(p2) (g2)--(u2) (p2)--(z2);
-\node[lab] at (2.0,-2.3) {case 1: recolour, move up};
-\begin{scope}[xshift=6.4cm]
-\node[rb] (G) at (1.2,0) {$g$};
-\node[rr] (P) at (0.5,-0.8) {$p$};
-\node[rb] (U) at (1.9,-0.8) {$u$};
-\node[rr] (Z) at (1.0,-1.6) {$z$};
-\draw (G)--(P) (G)--(U) (P)--(Z);
-\draw[emph,->] (2.4,-0.8) -- (3.4,-0.8);
-\node[st] at (2.9,-0.5) {left at $p$};
-\node[rb] (G2) at (4.6,0) {$g$};
-\node[rr] (Z2) at (3.9,-0.8) {$z$};
-\node[rb] (U2) at (5.3,-0.8) {$u$};
-\node[rr] (P2) at (3.4,-1.6) {$p$};
-\draw (G2)--(Z2) (G2)--(U2) (Z2)--(P2);
-\draw[emph,->] (5.8,-0.8) -- (6.8,-0.8);
-\node[st] at (6.3,-0.5) {right at $g$};
-\node[rb] (Z3) at (7.8,-0.3) {$z$};
-\node[rr] (P3) at (7.2,-1.1) {$p$};
-\node[rr] (G3) at (8.4,-1.1) {$g$};
-\node[rb] (U3) at (8.9,-1.9) {$u$};
-\draw (Z3)--(P3) (Z3)--(G3) (G3)--(U3);
-\node[lab] at (4.6,-2.3) {cases 2 and 3: at most two rotations, then stop};
-\end{scope}
-\end{tikzpicture}
-\end{center}
-```
-
-The insertion cases, with $z$ the new red node (subtrees below are omitted; each is black-rooted). Case 1 pushes the blackness of $g$ down to its children and continues at $g$. Case 2 turns a "zig-zag" into case 3, and case 3 ends with one rotation; on the right, the names $z$ and $p$ have been swapped by case 2, so the node on top is the original $z$.
-
-:::
-
 ## Deletion
 
 Delete as in a binary search tree: if the node holding the key has two internal children, swap its item with its successor's item (and keep its colour), so that the node actually removed, $y$, has at most one internal child $x$, which takes its place ($x$ may be a nil leaf). If $y$ was red, all rules still hold. If $y$ was black, every path through $x$ has lost a black node; we say $x$ carries an *extra black*. If $x$ is red, colouring it black finishes. Otherwise $x$ is "doubly black", and the fix-up pushes the extra black up or uses it up.
@@ -227,34 +176,6 @@ If $x$ reaches the root, the extra black is dropped. The fix-up runs $O(\log n)$
 4. *Case 4.* After the rotation, $w$ sits where $p$ was, with $p$'s old colour, so the paths entering the subtree see the same top colour. The paths through $x$ gain the black node $p$ above them, which uses up the extra black. The paths through the old right child of $w$ lose the black $w$ but gain it back, since that child turns from red to black. The paths through the old left child of $w$ pass through $p$ (now black) instead of $w$ (black), so their count is unchanged. So rule 3 holds and no extra black remains.
 
 5. *Termination and cost.* Only case 2 continues, moving $x$ up one level, so there are $O(\log n)$ iterations. After case 1 the parent $p$ is red, so a following case 2 stops at once, and cases 3 and 4 stop anyway. So at most one case 1, one case 3 and one case 4 happen: at most three rotations.
-
-:::
-
-::: {#fig-red-black-trees-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[rb/.style={small vertex, fill=ink, text=white, draw=ink}, rr/.style={small vertex, fill=accentLight, draw=accent}, any/.style={small vertex, fill=primaryLight, draw=primary}, xx/.style={small vertex, fill=ink, text=white, draw=accent, double=accent, double distance=1pt}, st/.style={lab,tick}]
-\node[any] (p) at (0.9,0) {$p$};
-\node[xx] (x) at (0.3,-0.8) {$x$};
-\node[rb] (w) at (1.5,-0.8) {$w$};
-\node[any] (wl) at (1.0,-1.6) {$a$};
-\node[rr] (wr) at (2.0,-1.6) {$b$};
-\draw (p)--(x) (p)--(w) (w)--(wl) (w)--(wr);
-\draw[emph,->] (2.4,-0.8) -- (3.2,-0.8);
-\node[st] at (2.8,-0.5) {left at $p$};
-\node[any] (w2) at (4.6,0) {$w$};
-\node[rb] (p2) at (4.0,-0.8) {$p$};
-\node[rb] (wr2) at (5.2,-0.8) {$b$};
-\node[rb] (x2) at (3.5,-1.6) {$x$};
-\node[any] (wl2) at (4.5,-1.6) {$a$};
-\draw (w2)--(p2) (w2)--(wr2) (p2)--(x2) (p2)--(wl2);
-\node[lab] at (2.8,-2.3) {case 4: the extra black on $x$ is used up};
-\end{tikzpicture}
-\end{center}
-```
-
-Case 4 of the deletion fix-up. The doubly black node $x$ is drawn with a double ring; $p$, $w$'s new colour and $a$ have any colour (drawn mid-blue). After one left rotation at $p$ and three recolourings, every path keeps its black count and $x$ is an ordinary black node.
 
 :::
 

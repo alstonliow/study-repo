@@ -76,7 +76,7 @@ chapters:
     points:
       - id: "6.1"
         title: "Binary trees"
-        covers: [cs/data-structures/binary-trees]
+        covers: [cs/data-structures/binary-trees, cs/data-structures/binary-search-trees]
   - num: 7
     title: "AVL trees"
     points:
@@ -88,7 +88,7 @@ chapters:
     points:
       - id: "8.1"
         title: "Priority queues and heaps"
-        covers: [cs/data-structures/binary-heaps, cs/sorting/heap-sort]
+        covers: [cs/data-structures/binary-heaps, cs/data-structures/build-heap, cs/sorting/heap-sort]
   - num: 9
     title: "Breadth-first search"
     points:

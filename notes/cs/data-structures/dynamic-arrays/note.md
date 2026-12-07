@@ -99,11 +99,7 @@ Appending $1,2,\dots,5$ to a dynamic array. The array is reallocated only when f
 
 :::
 
-::: {#rmk-linked-lists-and-dynamic-arrays-growth .remark name="Any constant factor works"}
-
 Growing by any constant factor $c>1$ instead of $2$ also works: the copying costs form a geometric series with ratio $c$, summing to $O(k)$. Growing by a constant *amount* does not: copies at sizes $d,2d,3d,\dots$ cost $\Theta(k^2/d)$ in total.
-
-:::
 
 To keep the space linear when items are deleted, the array must also shrink, but shrinking as soon as it is half full would let alternating inserts and deletes at the boundary cost $\Theta(n)$ each.
 
@@ -139,60 +135,3 @@ Let a dynamic array double when full and, after a deletion, reallocate to length
 \end{algorithm}
 ```
 
-::: {#fig-linked-lists-and-dynamic-arrays-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[cell frame] (0.000,0.000) rectangle (0.550,0.550);
-\node[lab] at (0.275,0.275) {$x_0$};
-\draw[cell frame] (0.550,0.000) rectangle (1.100,0.550);
-\node[lab] at (0.825,0.275) {$x_1$};
-\draw[cell frame] (1.100,0.000) rectangle (1.650,0.550);
-\node[lab] at (1.375,0.275) {$x_2$};
-\draw[cell frame] (1.650,0.000) rectangle (2.200,0.550);
-\node[lab] at (1.925,0.275) {$x_3$};
-\draw[cell frame] (2.200,0.000) rectangle (2.750,0.550);
-\node[lab] at (2.475,0.275) {$x_4$};
-\draw[cell frame] (2.750,0.000) rectangle (3.300,0.550);
-\node[lab] at (3.025,0.275) {$x_5$};
-\draw[cell frame] (3.300,0.000) rectangle (3.850,0.550);
-\node[lab] at (3.575,0.275) {$x_6$};
-\draw[cell frame] (3.850,0.000) rectangle (4.400,0.550);
-\node[lab] at (4.125,0.275) {$x_7$};
-\node[lab,tick,anchor=west] at (4.70,0.28) {start: full};
-\draw[cell frame] (0.000,-0.720) rectangle (0.550,-0.170);
-\node[lab] at (0.275,-0.445) {$x_0$};
-\draw[cell frame] (0.550,-0.720) rectangle (1.100,-0.170);
-\node[lab] at (0.825,-0.445) {$x_1$};
-\draw[cell frame] (1.100,-0.720) rectangle (1.650,-0.170);
-\draw[cell frame] (1.650,-0.720) rectangle (2.200,-0.170);
-\draw[cell frame] (2.200,-0.720) rectangle (2.750,-0.170);
-\draw[cell frame] (2.750,-0.720) rectangle (3.300,-0.170);
-\draw[cell frame] (3.300,-0.720) rectangle (3.850,-0.170);
-\draw[cell frame] (3.850,-0.720) rectangle (4.400,-0.170);
-\node[lab,tick,anchor=west] at (4.70,-0.44) {after $6$ deletes: $n=2=m/4$, no shrink};
-\draw[cell frame] (0.000,-1.440) rectangle (0.550,-0.890);
-\node[lab] at (0.275,-1.165) {$x_0$};
-\draw[cell frame] (0.550,-1.440) rectangle (1.100,-0.890);
-\node[lab,tick,anchor=west] at (4.70,-1.17) {delete: $n=1<m/4$, reallocate to $2n=2$};
-\draw[cell frame] (0.000,-2.160) rectangle (0.550,-1.610);
-\node[lab] at (0.275,-1.885) {$x_0$};
-\draw[cell frame] (0.550,-2.160) rectangle (1.100,-1.610);
-\node[lab] at (0.825,-1.885) {$x_1$};
-\node[lab,tick,anchor=west] at (4.70,-1.89) {insert: room left};
-\draw[cell frame] (0.000,-2.880) rectangle (0.550,-2.330);
-\node[lab] at (0.275,-2.605) {$x_0$};
-\draw[cell frame] (0.550,-2.880) rectangle (1.100,-2.330);
-\node[lab] at (0.825,-2.605) {$x_1$};
-\draw[cell frame] (1.100,-2.880) rectangle (1.650,-2.330);
-\node[lab] at (1.375,-2.605) {$x_2$};
-\draw[cell frame] (1.650,-2.880) rectangle (2.200,-2.330);
-\node[lab,tick,anchor=west] at (4.70,-2.60) {insert: full, double to $4$};
-\end{tikzpicture}
-\end{center}
-```
-
-Deleting from a full array of length $8$ (empty cells are unused room). It shrinks only when fewer than a quarter of the slots are used, and then to twice the number of items, so the array is half full afterwards. One more insertion fits without copying, and a later doubling is again far away: inserts and deletes at the boundary cannot cause a copy each time.
-
-:::

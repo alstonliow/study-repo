@@ -1,7 +1,7 @@
 ---
 title: "Heap Sort"
 sources: [mit6006-8, mit6006r-8]
-requires: [cs/sorting/comparison-sorting, cs/data-structures/binary-heaps]
+requires: [cs/sorting/comparison-sorting, cs/data-structures/build-heap]
 status: draft
 ---
 

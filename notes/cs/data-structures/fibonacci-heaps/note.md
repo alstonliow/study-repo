@@ -39,41 +39,6 @@ $$
 $$
 An empty heap has $\Phi=0$ and $\Phi\ge0$ always, so the total amortised cost bounds the total actual cost. We scale one unit of potential to pay for the constant amount of work in $O(1)$ steps.
 
-::: {#fig-fibonacci-heaps-1}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[mk/.style={small vertex, fill=ink, text=white}]
-\node[small vertex] (r1) at (0,0) {$23$};
-\node[small vertex, fill=accentLight, draw=accent] (r2) at (1.4,0) {$3$};
-\node[small vertex] (r3) at (3.4,0) {$17$};
-\node[small vertex] (r4) at (4.8,0) {$24$};
-\draw[<->, faint] (r1)--(r2); \draw[<->, faint] (r2)--(r3); \draw[<->, faint] (r3)--(r4);
-\draw[<->, faint] (r4.north) to[bend right=12] (r1.north);
-\node[small vertex] (a1) at (0.7,-1.0) {$18$};
-\node[small vertex] (a2) at (1.4,-1.0) {$52$};
-\node[small vertex] (a3) at (2.1,-1.0) {$38$};
-\draw (r2)--(a1) (r2)--(a2) (r2)--(a3);
-\node[mk] (b1) at (0.7,-2.0) {$39$};
-\node[small vertex] (b3) at (2.1,-2.0) {$41$};
-\draw (a1)--(b1) (a3)--(b3);
-\node[small vertex] (c1) at (3.4,-1.0) {$30$};
-\draw (r3)--(c1);
-\node[mk] (d1) at (4.4,-1.0) {$26$};
-\node[small vertex] (d2) at (5.2,-1.0) {$46$};
-\draw (r4)--(d1) (r4)--(d2);
-\node[small vertex] (e1) at (4.4,-2.0) {$35$};
-\draw (d1)--(e1);
-\node[lab] (mn) at (1.4,1.0) {min};
-\draw[->] (mn)--(r2);
-\end{tikzpicture}
-\end{center}
-```
-
-A Fibonacci heap with $t(H)=4$ trees and $m(H)=2$ marked nodes (dark), so $\Phi(H)=8$. The roots form a circular list (thin arrows) with a pointer to the minimum $3$. Each tree is min-heap ordered; children lists are drawn as plain edges.
-
-:::
-
 ## Lazy operations
 
 ::: {#prp-fibonacci-heap-lazy .proposition name="Insert, find-min and union"}
@@ -203,33 +168,6 @@ Finally update the min pointer. To `delete(x)`, decrease its key to $-\infty$ an
 
 :::
 
-::: {#fig-fibonacci-heaps-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[mk/.style={small vertex, fill=ink, text=white}]
-\node[small vertex] (r) at (0,0) {$3$};
-\node[mk] (y) at (0,-0.9) {$18$};
-\node[small vertex] (s) at (-0.6,-1.8) {$25$};
-\node[small vertex, fill=accentLight, draw=accent] (x) at (0.6,-1.8) {$39$};
-\draw (r)--(y) (y)--(s) (y)--(x);
-\node[lab,tick, anchor=north] at (0.6,-2.15) {key $\to5$};
-\draw[emph,->] (1.6,-0.7) -- (2.6,-0.7);
-\node[small vertex] (R) at (3.4,0) {$3$};
-\node[small vertex, fill=accentLight, draw=accent] (X) at (4.3,0) {$5$};
-\node[small vertex] (Y) at (5.2,0) {$18$};
-\node[small vertex] (S) at (5.2,-0.9) {$25$};
-\draw (Y)--(S);
-\draw[<->, faint] (R)--(X); \draw[<->, faint] (X)--(Y);
-\node[lab,tick] at (4.6,-1.7) {$39$ cut; its marked parent $18$ cut too};
-\end{tikzpicture}
-\end{center}
-```
-
-`decrease_key` of $39$ to $5$. The new key breaks heap order, so $39$ (now $5$) is cut to the root list. Its parent $18$ was already marked, having lost a child before, so it is cut as well and unmarked. The cascade stops at the root $3$.
-
-:::
-
 ## Why the degrees stay logarithmic
 
 The cascading cuts are there for one reason: a node may lose at most one child before it is cut itself, which keeps the trees bushy.
@@ -274,8 +212,4 @@ by induction on $k$.
 
 So all the $O(D(n))$ bounds above are $O(\log n)$, which completes the table.
 
-::: {#rmk-fibonacci-heaps-1 .remark name="In practice"}
-
 With a Fibonacci heap, Dijkstra's algorithm and Prim's algorithm run in $O(|E|+|V|\log|V|)$ time, which is better than $O(|E|\log|V|)$ with a binary heap when the graph is dense. The constant factors and the pointer-heavy layout make Fibonacci heaps slow in practice, though, and simpler heaps (binary or pairing heaps) usually win for real inputs. The name comes from @thm-fibonacci-heap-degree.
-
-:::

@@ -17,38 +17,7 @@ A *stack* supports `push` (insert at the top), `pop` (remove the top) and `top`:
 
 All three can be stored in a dynamic array used as a circular buffer, with indices $\mathit{head}$ and $\mathit{tail}$ taken modulo the capacity, or in a doubly linked list. Either way each operation takes $O(1)$ time (amortized for the array, because of resizing).
 
-::: {#fig-stacks-and-queues-1}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=0.6cm,y=0.6cm]
-\foreach \c [count=\i] in {a,b,c} { \draw[cell frame] (0,\i-1) rectangle (1.4,\i); \node[lab] at (0.7,\i-0.5) {$\c$}; }
-\draw[->] (2.6,3.4) -- (1.6,2.6); \node[lab,tick] at (3.2,3.6) {push / pop};
-\node[lab] at (0.7,-0.6) {stack};
-\begin{scope}[xshift=4.5cm]
-\foreach \c [count=\i] in {a,b,c,d} { \draw[cell frame] (\i-1,1) rectangle (\i,2); \node[lab] at (\i-0.5,1.5) {$\c$}; }
-\draw[->] (-1.2,1.5) -- (-0.1,1.5); \node[lab,tick] at (-1.4,2.2) {dequeue};
-\draw[<-] (4.1,1.5) -- (5.2,1.5); \node[lab,tick] at (5.2,2.2) {enqueue};
-\node[lab] at (2,-0.6) {queue};
-\end{scope}
-\begin{scope}[xshift=10cm]
-\foreach \c [count=\i] in {a,b,c,d} { \draw[cell frame] (\i-1,1) rectangle (\i,2); \node[lab] at (\i-0.5,1.5) {$\c$}; }
-\draw[<->] (-1.2,1.5) -- (-0.1,1.5); \draw[<->] (4.1,1.5) -- (5.2,1.5);
-\node[lab] at (2,-0.6) {deque};
-\end{scope}
-\end{tikzpicture}
-\end{center}
-```
-
-The three restricted sequences. A stack changes only at its top; a queue inserts at the back and removes at the front; a deque does both at both ends.
-
-:::
-
-::: {#rmk-stacks-and-queues-1 .remark name="Nesting"}
-
 A stack is the natural memory for nested structure. To check that a string of brackets is balanced, push each opening bracket and, at each closing bracket, pop and check that the two match; the string is balanced exactly when no check fails and the stack ends empty. The same idea decodes nested repetitions such as $3[a2[c]]$: on `[` push the current string and count, on `]` pop them and append the repeated inner string.
-
-:::
 
 ## Monotonic stacks
 
@@ -103,22 +72,6 @@ A monotonic stack on daily temperatures. When index $6$ (value $72$) arrives, th
 ::: {#exm-stacks-and-queues-histogram .example name="Largest rectangle in a histogram"}
 
 For bars of heights $h[1..n]$, the largest rectangle that uses bar $j$ at full height spans from just after the previous lower bar to just before the next lower bar. One pass of an increasing monotonic stack finds both: when $j$ is popped by $i$ (so $h[i]<h[j]$), the right limit is $i-1$ and the left limit is one more than the index below $j$ on the stack. With equal heights only the last of them gets its full width, which is enough for the maximum. So the largest rectangle is found in $O(n)$ time. A decreasing stack counts trapped rain water the same way: each pop of $j$ fills the layer above $h[j]$ between its two neighbours on the stack.
-
-:::
-
-::: {#fig-stacks-and-queues-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=0.7cm,y=0.5cm]
-\foreach \v [count=\i] in {2,1,5,6,2,3} { \draw[bar] (\i-1,0) rectangle (\i,\v); \node[lab,tick] at (\i-0.5,-0.5) {\i}; }
-\fill[tintA] (2,0) rectangle (4,5); \draw[hl] (2,0) rectangle (4,5);
-\draw[<->] (2,6.8) -- (4,6.8); \node[lab,tick] at (3,7.4) {bars higher than $h[3]$};
-\end{tikzpicture}
-\end{center}
-```
-
-Heights $2,1,5,6,2,3$. Bar $3$ extends right until bar $5$ (lower) and left until bar $2$ (lower), giving the rectangle of area $2\cdot5=10$, which is the largest.
 
 :::
 

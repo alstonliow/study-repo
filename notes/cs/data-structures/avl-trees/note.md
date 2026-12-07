@@ -1,7 +1,7 @@
 ---
 title: "AVL Trees"
 sources: [mit6006-7, mit6006r-7]
-requires: [cs/data-structures/binary-trees]
+requires: [cs/data-structures/binary-search-trees]
 status: draft
 ---
 
@@ -31,30 +31,7 @@ Let $D$ be a node with left child $B$, let $A$ and $C$ be the left and right sub
 \end{algorithm}
 ```
 
-::: {#fig-avl-trees-1}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=0.9cm,y=0.9cm]
-\node[vertex] (d) at (1,2) {$D$}; \node[vertex] (b) at (0,1) {$B$};
-\node[lab] (a) at (-0.6,0) {$A$}; \node[lab] (c) at (0.6,0) {$C$}; \node[lab] (e) at (1.8,1) {$E$};
-\draw (d)--(b) (b)--(a) (b)--(c) (d)--(e);
-\node[lab] at (4.1,1.35) {right rotation at $D$};
-\draw[emph,->] (3.1,1) -- (5.1,1);
-\draw[emph,->] (5.1,0.7) -- (3.1,0.7);
-\node[lab] at (4.1,0.35) {left rotation at $B$};
-\node[vertex] (b2) at (7.2,2) {$B$}; \node[vertex] (d2) at (8.2,1) {$D$};
-\node[lab] (a2) at (6.4,1) {$A$}; \node[lab] (c2) at (7.6,0) {$C$}; \node[lab] (e2) at (8.8,0) {$E$};
-\draw (b2)--(a2) (b2)--(d2) (d2)--(c2) (d2)--(e2);
-\end{tikzpicture}
-\end{center}
-```
-
-A rotation changes $O(1)$ pointers and keeps the traversal order $A,B,C,D,E$.
-
-:::
-
-Both trees in @fig-avl-trees-1 have traversal order $A,B,C,D,E$ (each letter of a subtree standing for its nodes in order), so a rotation never changes the stored sequence or set. Rotations are enough to reach any shape: repeatedly rotating right turns any tree into a path hanging to the right, after at most $n-1$ rotations (each one increases the depth of the last node by one), and reversing these steps reaches any other tree with the same traversal order. So $O(n)$ rotations transform any tree into any other with the same order; AVL trees need only $O(\log n)$ per update.
+A rotation changes $O(1)$ pointers and keeps the traversal order $A,B,C,D,E$ (each letter of a subtree standing for its nodes in order), so it never changes the stored sequence or set. Any tree can be turned into any other with the same traversal order by $O(n)$ rotations; AVL trees need only $O(\log n)$ per update.
 
 ## Height balance
 
@@ -241,55 +218,6 @@ After adding or removing a leaf in an AVL tree, the tree can be made an AVL tree
 \end{algorithmic}
 \end{algorithm}
 ```
-
-::: {#fig-avl-trees-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\node[small vertex] (p1) at (0.00,-0.85) {$1$};
-\node[small vertex] (p2) at (0.70,0.00) {$2$};
-\node[small vertex] (p3) at (1.40,-1.70) {$3$};
-\node[small vertex] (p4) at (2.10,-0.85) {$4$};
-\node[small vertex] (p5) at (2.80,-1.70) {$5$};
-\node[small vertex, fill=accentLight, draw=accent] (p6) at (3.50,-2.55) {$6$};
-\draw[] (p2)--(p1);
-\draw[] (p2)--(p4);
-\draw[] (p4)--(p3);
-\draw[] (p4)--(p5);
-\draw[hl] (p5)--(p6);
-\node[lab,tick] at (0.38,-0.60) {$0$};
-\node[lab,tick] at (1.08,0.25) {$+2$};
-\node[lab,tick] at (1.78,-1.45) {$0$};
-\node[lab,tick] at (2.48,-0.60) {$+1$};
-\node[lab,tick] at (3.18,-1.45) {$+1$};
-\node[lab,tick] at (3.88,-2.30) {$0$};
-\node[small vertex] (q1) at (5.60,-1.70) {$1$};
-\node[small vertex, fill=accentLight, draw=accent] (q2) at (6.30,-0.85) {$2$};
-\node[small vertex] (q3) at (7.00,-1.70) {$3$};
-\node[small vertex, fill=accentLight, draw=accent] (q4) at (7.70,0.00) {$4$};
-\node[small vertex] (q5) at (8.40,-0.85) {$5$};
-\node[small vertex] (q6) at (9.10,-1.70) {$6$};
-\draw[] (q4)--(q2);
-\draw[] (q4)--(q5);
-\draw[] (q2)--(q1);
-\draw[] (q2)--(q3);
-\draw[] (q5)--(q6);
-\node[lab,tick] at (5.98,-1.45) {$0$};
-\node[lab,tick] at (6.68,-0.60) {$0$};
-\node[lab,tick] at (7.38,-1.45) {$0$};
-\node[lab,tick] at (8.08,0.25) {$0$};
-\node[lab,tick] at (8.78,-0.60) {$+1$};
-\node[lab,tick] at (9.48,-1.45) {$0$};
-\draw[emph,->] (4.1,-1.2) -- (5.1,-1.2);
-\node[lab,tick] at (4.60,-0.90) {left rotation at $2$};
-\end{tikzpicture}
-\end{center}
-```
-
-Inserting $6$ into the AVL tree $2(1,4(3,5))$ (small numbers are skews). Walking up from the new leaf, $5$ and $4$ get skew $1$, and $2$ gets skew $2$: the lowest unbalanced node. Its right child $4$ has skew $1$, so one left rotation at $2$ repairs it (case 1 of @lem-avl-local-rebalance), and the subtree is back to its old height, so no ancestor needs work.
-
-:::
 
 To find unbalanced nodes quickly, every node stores its height. This is an instance of a general technique.
 

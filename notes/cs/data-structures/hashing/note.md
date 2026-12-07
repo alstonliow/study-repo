@@ -126,17 +126,9 @@ Store $n$ keys in a hash table of size $m$ with a hash function drawn from a uni
 
 :::
 
-::: {#rmk-hashing-resizing .remark name="Keeping the table the right size"}
-
 As items are inserted and deleted, $n$ drifts away from $m$. When $n/m$ leaves a fixed range, build a new table of size $\Theta(n)$ with a freshly drawn hash function and reinsert everything in $O(n)$ expected time. The same argument as for dynamic arrays (@prp-dynamic-array-shrink) shows that the rebuilds cost $O(1)$ amortized per operation, so a hash table supports dictionary operations in *expected amortized* $O(1)$ time. The expectation is over the random choice of hash function only; no assumption about the input keys is needed.
 
-:::
-
-::: {#rmk-hashing-practice .remark name="Hashing in practice"}
-
 The simple *division method* $h(k)=k\bmod m$ is a heuristic that works when keys are spread evenly; a prime $m$ far from powers of $2$ and $10$ avoids common patterns in keys. Python's `dict` and `set` are hash tables (using *open addressing*, which stores colliding items in other slots of the same array instead of in chains). A hash table gives no help with order operations such as `find_min` or `find_next`, which take $\Theta(n)$ time.
-
-:::
 
 | set data structure | `build` | `find` | `insert`, `delete` | `find_min`, `find_max` | `find_prev`, `find_next` |
 |---|---|---|---|---|---|

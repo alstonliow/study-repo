@@ -1,7 +1,7 @@
 ---
 title: "Optimal Binary Search Trees"
 sources: [mit6046-10]
-requires: [cs/algorithm-design/interval-subproblems, cs/data-structures/binary-trees]
+requires: [cs/algorithm-design/interval-subproblems, cs/data-structures/binary-search-trees]
 status: draft
 ---
 
