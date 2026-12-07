@@ -432,9 +432,37 @@ parts:
           - digital-signatures
           - signature-schemes-and-pki
           - identification-protocols
+          - password-entropy-and-kdfs
           - authenticated-key-exchange
           - zero-knowledge-proofs
           - post-quantum-cryptography
+  - title: Developer Tools
+    field: Computer Science
+    branches:
+      - id: cs/shell
+        title: The Shell
+        desc: The shell and its language, quoting and expansion, streams and pipes, exit status, scripts and functions, environment variables, signals and job control, permissions, finding files and code, SSH, multiplexers and dotfiles
+        notes: [the-shell, quoting-and-expansion, streams-and-pipes, exit-status-and-control-flow, shell-scripts-and-functions, environment-variables, signals-and-job-control, file-permissions, finding-files-and-code, ssh-and-remote-machines, multiplexers-and-dotfiles]   # topic order on the website
+      - id: cs/editors
+        title: Editors
+        desc: Modal editing, Vim's command language, language servers and AI completion
+        notes: [modal-editing, vim-command-language, language-servers-and-ai-completion]   # topic order on the website
+      - id: cs/data-wrangling
+        title: Data Wrangling
+        desc: Regular expressions in practice, sed, awk, text-processing pipelines
+        notes: [regex-in-practice, sed, awk, text-pipelines]   # topic order on the website
+      - id: cs/version-control
+        title: Version Control
+        desc: Git's data model, staging and commits, branching and merging, remotes, undoing changes, collaboration
+        notes: [git-data-model, staging-and-commits, branching-and-merging, remotes, undoing-changes, collaboration]   # topic order on the website
+      - id: cs/debugging-profiling
+        title: Debugging and Profiling
+        desc: Debuggers and logging, system-call tracing, memory debugging, timing and benchmarking, CPU and memory profiling
+        notes: [debuggers-and-logging, system-call-tracing, memory-debugging, timing-and-benchmarking, cpu-profiling, memory-profiling]   # topic order on the website
+      - id: cs/build-and-release
+        title: Build and Release
+        desc: Build systems, dependencies and environments, semantic versioning, packaging and containers, testing and coverage, formatting, linting and CI
+        notes: [build-systems, dependencies-and-environments, semantic-versioning, packaging-and-containers, testing-and-coverage, formatting-linting-and-ci]   # topic order on the website
   - title: Computer Systems
     field: Computer Science
     branches:
