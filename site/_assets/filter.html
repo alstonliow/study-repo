@@ -5,6 +5,10 @@
      previous/next links follow that order, and blocks and exercises outside
      the selected courses' scope are folded into a one-line "Beyond ..."
      summary (meta/SPEC.md §13). The choice is kept per browser (localStorage).
+     Two or more courses: separate (one block per course, course order) or merged (the topic
+     tree of their union). The merged tree drops the field headings and any level with a
+     single section in it, opens its parts (everything when the union is small), and marks
+     each note with a dot per course in that course's chip colour.
      A course page's button (.cf-read) turns the filter on for that course. Data: site-data.json, loaded by site-data.html. -->
 <style>
   /* the picker: an icon in the sidebar's top row opens a searchable list of courses; ticked courses
@@ -61,6 +65,22 @@
              background: transparent; color: var(--accent, #3b6ea5); font: 600 0.9rem/1.3 "Source Sans 3", system-ui, sans-serif; cursor: pointer; }
   .cf-read:hover { background: color-mix(in srgb, var(--accent, #3b6ea5) 10%, transparent); }
   .cf-read[aria-pressed="true"] { background: var(--accent, #3b6ea5); color: var(--bs-body-bg, #fff); }
+  /* merged view: a colour per selected course (chip and the dots after each note) */
+  :root { --cm-0: #2f6fb0; --cm-1: #c4572d; --cm-2: #3d8b57; --cm-3: #8a5cc0; --cm-4: #a8820e; --cm-5: #23949a; }
+  body.quarto-dark { --cm-0: #7fb1e6; --cm-1: #e8957a; --cm-2: #8cc79c; --cm-3: #bda2e4; --cm-4: #dcc06a; --cm-5: #74cbd0; }
+  #quarto-sidebar.cm-on .cf-chip[style*="--cc"] { background: color-mix(in srgb, var(--cc) 15%, transparent);
+                                                   color: color-mix(in srgb, var(--cc) 80%, var(--bs-body-color)); }
+  #quarto-sidebar.cm-on .cf-chip[style*="--cc"] a::before { content: ""; display: inline-block; width: 0.45rem; height: 0.45rem; margin-right: 0.35rem;
+                                                             border-radius: 50%; background: var(--cc); vertical-align: 0.05em; }
+  .cm-dots { flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 0 0.15rem 0 0.4rem; }
+  .cm-dots i { display: block; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--cc); }
+  .cm-dots i.cm-not { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bs-body-color) 22%, transparent); }
+  /* merged view: all fields show; a field heading and a level with a single section in it give way to what is inside */
+  #quarto-sidebar.cm-on:not(.sb-filtering) ul.sb-tree > li.sb-field-off { display: list-item; }
+  #quarto-sidebar.cm-on li.cm-flat > .sidebar-item-container { display: none; }
+  #quarto-sidebar.cm-on ul.sb-tree > li { margin-top: 0.7rem; }
+  #quarto-sidebar.cm-on ul.sb-tree > li:first-child { margin-top: 0.25rem; }
+  #quarto-sidebar.cm-on li.cm-flat > ul.collapse { display: block !important; height: auto !important; padding-left: 0; margin-left: 0; }
   .course-hidden { display: none !important; }
   .scope-folded:not(.scope-open) { display: none !important; }
   /* a folded block: one line in the block's own colour, like a closed theorem box */
@@ -434,6 +454,68 @@
     });
   }
 
+  // merged view laid out: flatten, open, mark each note with its courses. undoMerged puts it back.
+  const SMALL = 30;   // a union this small opens down to the notes
+  function layoutMerged(data, sel) {
+    const sbox = document.getElementById("quarto-sidebar");
+    if (sbox) sbox.classList.add("cm-on");
+    const shown = li => !li.classList.contains("course-hidden");
+    const kids = li => { const ul = li.querySelector(":scope > ul"); return ul ? [...ul.children].filter(shown) : []; };
+    const isSec = li => li.classList.contains("sidebar-item-section");
+    [...topicTree.children].forEach(f => f.classList.add("cm-flat"));          // the field headings
+    // a level holding one section only gives way to it; a field's parts always keep their titles,
+    // since the field heading is already gone
+    topicTree.querySelectorAll("li.sidebar-item-section").forEach(li => {
+      if (!shown(li) || li.parentElement === topicTree) return;
+      const k = kids(li);
+      if (k.length === 1 && isSec(k[0])) k[0].classList.add("cm-flat");
+    });
+    // open: the parts (the first level under the field headings), or every level for a small union
+    const leaves = topicTree.querySelectorAll("li.sidebar-item:not(.sidebar-item-section):not(.course-hidden)").length;
+    const openUl = ul => {
+      if (ul.classList.contains("show")) return;
+      ul.classList.add("show");
+      ul.dataset.cmOpen = "1";
+      const li = ul.parentElement;
+      li.querySelectorAll(":scope > .sidebar-item-container [aria-controls='" + ul.id + "'], :scope > .sidebar-item-container [data-bs-target='#" + ul.id + "']")
+        .forEach(b => { b.classList.remove("collapsed"); b.setAttribute("aria-expanded", "true"); });
+    };
+    // the rows a reader sees first: a flattened level shows its children in its place
+    const firstRows = li => li.classList.contains("cm-flat") ? kids(li).flatMap(firstRows) : [li];
+    const parts = [...topicTree.children].filter(shown).flatMap(firstRows).filter(isSec);
+    const opens = leaves <= SMALL ? [...topicTree.querySelectorAll("li.sidebar-item-section")].filter(shown) : parts;
+    opens.forEach(li => { const ul = li.querySelector(":scope > ul.collapse"); if (ul) openUl(ul); });
+    // a dot per course after each note: filled when the note is in that course
+    Object.entries(leafMap()).forEach(([p, li]) => {
+      if (!shown(li)) return;
+      const box = li.querySelector(":scope > .sidebar-item-container") || li;
+      const mine = data.pages[p] || [];
+      const dots = document.createElement("span");
+      dots.className = "cm-dots";
+      dots.title = data.courses.filter(c => sel.includes(c.id) && mine.includes(c.id)).map(c => c.code).join(", ");
+      sel.forEach((id, i) => {
+        const d = document.createElement("i");
+        d.style.setProperty("--cc", "var(--cm-" + (i % 6) + ")");
+        if (!mine.includes(id)) d.className = "cm-not";
+        dots.appendChild(d);
+      });
+      box.appendChild(dots);
+    });
+  }
+  function undoMerged() {
+    const sbox = document.getElementById("quarto-sidebar");
+    if (sbox) sbox.classList.remove("cm-on");
+    if (!topicTree) return;
+    topicTree.querySelectorAll(".cm-flat").forEach(li => li.classList.remove("cm-flat"));
+    topicTree.querySelectorAll(".cm-dots").forEach(d => d.remove());
+    topicTree.querySelectorAll("ul[data-cm-open]").forEach(ul => {
+      delete ul.dataset.cmOpen;
+      ul.classList.remove("show");
+      ul.parentElement.querySelectorAll(":scope > .sidebar-item-container [aria-controls='" + ul.id + "'], :scope > .sidebar-item-container [data-bs-target='#" + ul.id + "']")
+        .forEach(b => { b.classList.add("collapsed"); b.setAttribute("aria-expanded", "false"); });
+    });
+  }
+
   function apply(data, sel) {
     const active = sel.length > 0;
     // sidebar: topic order when no filter, course order when filtered
@@ -442,7 +524,8 @@
       const merged = isMerged(sel);
       topicTree.querySelectorAll(".cm-hid").forEach(n => n.classList.remove("cm-hid", "course-hidden"));
       topicTree.classList.toggle("course-hidden", active && !merged);
-      if (merged) hideOutside(data, sel);
+      undoMerged();
+      if (merged) { hideOutside(data, sel); layoutMerged(data, sel); }
       if (active && !merged) {
         courseTree = buildCourseTree(data, sel);
         topicTree.after(courseTree);
@@ -573,6 +656,7 @@
         const c = byId[id];
         const chip = el("span", "cf-chip");
         chip.setAttribute("role", "listitem");
+        if (isMerged(sel)) chip.style.setProperty("--cc", "var(--cm-" + (sel.indexOf(id) % 6) + ")");
         const a = el("a");
         a.href = new URL("courses/" + id + ".html", root).href;
         a.textContent = c.code;
