@@ -1,7 +1,7 @@
 """The index of the site search (site/_assets/search.html).
 
 The search palette finds things of several kinds: notes, named blocks,
-branches, pages, courses, and the text of every page (Quarto's search.json).
+branches, pages, courses, exercises, and the text of every page (Quarto's search.json).
 Each kind is a *source*. This module writes
 
     site/search/manifest.json   the sources, in ranking order, and how to use them
@@ -17,7 +17,8 @@ kind_weight (a weight per block-kind prefix, overriding weight); icon (a
 Bootstrap icon class, or "bar": the colour bar of the row's block kind); cap
 (at most this many rows of one group `g` in the results); lazy (fetched only
 when a query needs it); after (searched after the other sources, shown under
-a rule, skipping pages they already found); row (the name of a registered row
+a rule, skipping pages they already found); limit (most rows shown of an
+`after` source); row (the name of a registered row
 layout, default "default").
 
 A table file: {"cols": [...], "values": {col: [...]}, "rows": [[...], ...]}.
@@ -29,6 +30,7 @@ Columns:
     c  context words, matched at a lower weight (default: p)
     g  group (for cap; the page of a '#' href)
     k  kind prefix of a block (kind_weight, the colour bar)
+    s  solution of a problem: "s" reviewed, "d" draft, "w" withheld, none
 A source may add its own columns and build a column from others with a
 template in the manifest (`templates`: {"t": "{l} ({m})"}), so a string is not
 stored twice. A column listed in `values` holds an index into that list:
@@ -42,6 +44,7 @@ the kind registry (build/kinds.py). Public only: never reads the private store.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -107,6 +110,7 @@ class Source:
     format: str = "table"
     kind_weight: dict = field(default_factory=dict)
     cap: int = 0
+    limit: int = 0
     lazy: bool = False
     after: bool = False
     row: str = "default"
@@ -115,7 +119,7 @@ class Source:
     def spec(self) -> dict:
         d = {"id": self.id, "file": self.file or f"search/{self.id}.json", "format": self.format,
              "weight": self.weight, "icon": self.icon}
-        for k in ("kind_weight", "cap", "lazy", "after", "templates"):
+        for k in ("kind_weight", "cap", "limit", "lazy", "after", "templates"):
             if getattr(self, k):
                 d[k] = getattr(self, k)
         if self.row != "default":
@@ -176,6 +180,75 @@ def courses_source(cx: Context) -> Table:
     return tb
 
 
+FENCE = re.compile(r"^(```|~~~).*?^\1\s*$", re.S | re.M)     # code blocks
+REF = re.compile(r"\(?@([a-z]+-[\w-]+)\)?")
+MARKUP = [
+    (re.compile(r"^\s*:::.*$|^\s*#+\s*", re.M), " "),           # div fences, heading marks
+    (re.compile(r"!\[[^\]]*\]\([^)]*\)"), " "),                  # images
+    (re.compile(r"\[([^\]]*)\]\([^)]*\)|\[([^\]]*)\]\{[^}]*\}"), r"\1\2"),   # links, spans
+    (re.compile(r"\{[.#][^}]*\}"), " "),                            # attributes
+    (re.compile(r"\*\*|__|(?<![\w$\\])[*_](?=\S)|(?<=\S)[*_](?![\w$])|`"), ""),   # emphasis, code marks
+]
+STATEMENT = 240                     # characters of a problem statement kept for matching and display
+
+
+# math as Pandoc reads it: $$...$$, or $...$ with no space inside either
+# dollar and no digit after the closing one ("$5 and $10" is not math)
+MATH = re.compile(r"(\$\$.+?\$\$|(?<!\\)\$(?![\s$]).*?(?<![\s\\])\$(?!\d))", re.S)
+ESCAPE = re.compile(r"\\([_*$\[\]#`])")
+
+
+def plain(text: str, limit: int = STATEMENT) -> str:
+    """The start of a Markdown statement as one line of text with its $TeX$
+    (a dollar sign in the text stays escaped, \\$): no code blocks, fences,
+    links or emphasis marks (outside math);
+    @-references become the kind word; cut at a word end outside math, at
+    most `limit` characters."""
+    t = REF.sub(lambda m: kinds.word(m.group(1)) or "", FENCE.sub(" ", text))
+    parts = MATH.split(t)
+    for i in range(0, len(parts), 2):             # the text between math
+        u = ESCAPE.sub(lambda m: f"\x00{ord(m.group(1))}\x01", parts[i])
+        for rx, to in MARKUP:
+            u = rx.sub(to, u)
+        parts[i] = re.sub("\x00(\\d+)\x01", lambda m: "\\$" if m.group(1) == "36" else chr(int(m.group(1))), u)
+    for i in range(1, len(parts), 2):             # display math inline, on one line
+        parts[i] = "$" + " ".join(parts[i].strip("$").split()) + "$"
+    t = " ".join("".join(parts).split())
+    if len(t) <= limit:
+        return t
+    out = ""
+    for i, part in enumerate(MATH.split(t)):
+        room = limit - len(out)
+        if len(part) <= room:
+            out += part
+        else:
+            if i % 2 == 0:                        # text: up to its last space that fits
+                out += part[:room].rsplit(" ", 1)[0] if " " in part[:room] else ""
+            break
+    return out.rstrip(" ,;:") + " …"
+
+
+def problems_source(cx: Context) -> Table:
+    """Every exercise of a note: its label as references show it ('Exercise
+    8.1.3'), the note, the cited source, the start of the statement, and
+    whether it has a solution."""
+    tb = Table(["l", "h", "n", "p", "m", "g", "s"], shared=("n", "p", "g"))
+    for n in cx.notes.values():
+        sols = {d.attrs.get("for"): d for d in n.solution_divs}
+        for pr in n.problems:
+            if not pr.id:
+                continue
+            src = pr.attrs.get("source", "")
+            sol = sols.get(pr.id)
+            state = ("w" if pr.attrs.get("solution") == "withheld"
+                     else None if not (sol and sol.body.strip())
+                     else "d" if sol.attrs.get("status") == "draft" else "s")
+            tb.add(l=web.NUMBERING.label(pr.id, n), h=f"#{pr.id}", n=n.display_title,
+                   p=cx.repo.sources.label(src) if src else None, m=plain(pr.body) or None,
+                   g=f"notes/{n.id}.html", s=state)
+    return tb
+
+
 # In ranking order: on equal scores, earlier sources come first.
 SOURCES: list[Source] = [
     Source("notes", notes_source, 1, "bi-file-text"),
@@ -184,6 +257,8 @@ SOURCES: list[Source] = [
     Source("branches", branches_source, 0.8, "bi-folder2"),
     Source("pages", pages_source, 0.85, "bi-compass"),
     Source("courses", courses_source, 0.6, "bi-compass"),
+    Source("problems", problems_source, 1, "bi-pencil-square", lazy=True, after=True, cap=2, limit=6,
+           row="problem", templates={"t": "{l} · {n}", "c": "{l} {n} {p}"}),
     Source("text", None, 1, "bi-text-left", file="search.json", format="quarto", lazy=True, after=True),
 ]
 

@@ -1,6 +1,6 @@
 <!-- The site search, replacing Quarto's: a palette over the sources listed in
      search/manifest.json (written by build/search_index.py: notes, named blocks,
-     branches, pages, courses as small tables, and Quarto's search.json for full
+     branches, pages, courses, exercises as small tables, and Quarto's search.json for full
      text, fetched after the first keystroke). Matching is typo-tolerant, by
      words. A new source needs no change here unless it wants its own row
      layout: S.search.register(name, fn(item, qs) -> <li>), named by the
@@ -37,6 +37,7 @@
   #sp .sp-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #sp .sp-p { font-size: 0.8rem; opacity: 0.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #sp .sp-s { font-size: 0.85rem; opacity: 0.75; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #sp .sp-st { font-size: 0.8em; opacity: 0.55; }
   #sp mark { background: color-mix(in srgb, var(--accent, #3b6ea5) 28%, transparent); color: inherit; padding: 0 0.05em; border-radius: 2px; }
   #sp mjx-container { font-size: 100%; }
   @media (max-width: 767px) {
@@ -93,8 +94,10 @@
   // A source has a format: how its file becomes items and how a query searches them.
   // "table": rows of build/search_index.py, matched by title words; "quarto": page text.
   const FORMATS = {
-    table: { prepare: (src, d) => table(src, d), search: (src, qs) => scoreAll(src.items, qs) },
-    quarto: { prepare: (src, d) => fulltext(d), search: (src, qs, skip) => searchText(src.items, qs, skip) },
+    // search: [score, item] hits for the title list; results: the rows of an "after" source
+    table: { prepare: (src, d) => table(src, d), search: (src, qs) => scoreAll(src.items, qs),
+             results: (src, qs) => pick(scoreAll(src.items, qs), src.limit || MAXTEXT) },
+    quarto: { prepare: (src, d) => fulltext(d), results: (src, qs, skip) => searchText(src.items, qs, skip) },
   };
   // row layouts by name (a source's "row"); other scripts may add their own
   const ROWS = { default: (c, qs) => row(url(c.href), icon(c), mark(c.title, qs), c.path, qs) };
@@ -117,7 +120,7 @@
       if (h.startsWith("#")) h = g + h;
       const m = get(r, "m"), c = get(r, "c");
       const tw = words(m === undefined ? t : m);
-      return { src, title: t, href: h, path: p, g, k, tw, cw: words(c === undefined ? p : c),
+      return { src, title: t, href: h, path: p, g, k, tw, cell: col => get(r, col), cw: words(c === undefined ? p : c),
                nw: tw.filter(w => !/^\d+$/.test(w)).length, type: kw[k] !== undefined ? kw[k] : src.weight };
     });
   }
@@ -182,10 +185,14 @@
     }
     return hits;
   }
-  // the best title hits of every loaded source, at most cap per group of a source
+  // the best title hits of every loaded source
   function searchTitles(qs) {
     let hits = [];
     sources.forEach(src => { if (!src.after && src.items) hits = hits.concat(FORMATS[src.format].search(src, qs)); });
+    return pick(hits, MAXT);
+  }
+  // the best `max` of [score, item] hits, at most cap per group of a source
+  function pick(hits, max) {
     hits.sort((a, b) => b[0] - a[0] || a[1].title.length - b[1].title.length);
     const out = [], per = {};
     for (const [, c] of hits) {
@@ -194,7 +201,7 @@
         if ((per[key] = (per[key] || 0) + 1) > c.src.cap) continue;
       }
       out.push(c);
-      if (out.length >= MAXT) break;
+      if (out.length >= max) break;
     }
     return out;
   }
@@ -257,10 +264,12 @@
 
   // ---------- rendering
   const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  // math as Pandoc reads it (build/search_index.py MATH): no space inside the dollars, no digit after
+  const MATH = /(?<!\\)\$(?![\s$])((?:[^$\\]|\\.)*?)(?<![\s\\])\$(?!\d)/;
   function mark(s, qs) {              // escape; highlight matching words outside $math$; $x$ -> \(x\)
-    return s.split(/\$([^$]*)\$/).map((part, i) => {
+    return s.split(MATH).map((part, i) => {
       if (i % 2) return "\\(" + esc(part) + "\\)";
-      return esc(part).replace(/[A-Za-z0-9À-ɏͰ-Ͽ]+/g, w => {
+      return esc(part.replace(/\\\$/g, "$")).replace(/[A-Za-z0-9À-ɏͰ-Ͽ]+/g, w => {
         const n = strip(w);
         return qs.some(q => wmatch(q, n) > 0) ? "<mark>" + w + "</mark>" : w;
       });
@@ -269,7 +278,7 @@
   function row(href, ico, title, sub, qs, snip) {
     const li = document.createElement("li");
     li.innerHTML = '<a class="sp-row" href="' + esc(href) + '"><span class="sp-ico">' + ico + '</span><span class="sp-main"><span class="sp-t">' +
-      title + "</span>" + (snip ? '<span class="sp-s">' + snip + "</span>" : sub ? '<span class="sp-p">' + mark(sub, []) + "</span>" : "") + "</span></a>";
+      title + "</span>" + (sub ? '<span class="sp-p">' + mark(sub, []) + "</span>" : "") + (snip ? '<span class="sp-s">' + snip + "</span>" : "") + "</span></a>";
     return li;
   }
   const url = h => new URL(h, S.root).href;
@@ -278,6 +287,13 @@
     const role = manifest.colours[c.k];
     return '<span class="sp-bar" style="background:var(' + (role ? "--" + role : "--rule") + ')"></span>';
   }
+  // an exercise: label and note, the cited source, the start of the statement, a mark for its solution
+  const SOLUTION = { s: ["bi-check2-circle", "Solution"], d: ["bi-pencil", "Draft solution"], w: ["bi-lock", "Solution withheld"] };
+  ROWS.problem = (c, qs) => {
+    const st = SOLUTION[c.cell("s")];
+    const badge = st ? ' <i class="bi ' + st[0] + ' sp-st" role="img" aria-label="' + st[1] + '"></i>' : "";
+    return row(url(c.href), icon(c), mark(c.title, qs) + badge, c.path, qs, mark(c.cell("m") || "", qs));
+  };
   const rowOf = (c, qs, src) => (ROWS[src.row || (src.format === "quarto" ? "quarto" : "default")] || ROWS.default)(c, qs, src);
   function select(i, scroll) {
     const lis = list.querySelectorAll("li:not(.sp-sep)");
@@ -333,18 +349,17 @@
     if (my !== seq) return;
     const titles = searchTitles(qs);
     render(qs, titles, null);
+    // the "after" sources, each shown as soon as it is loaded
     const after = sources.filter(s => s.after);
-    if (!after.length) return;
-    Promise.all(after.map(loadSource)).then(() => {
+    const skip = new Set(titles.map(c => c.href));
+    titles.forEach(c => { if (!c.href.includes("#")) skip.add(c.href); });     // a whole page found: none of its text
+    const done = new Map();
+    after.forEach(src => loadSource(src).then(() => setTimeout(() => {
       if (my !== seq) return;
-      setTimeout(() => {
-        if (my !== seq) return;
-        const skip = new Set(titles.map(c => c.href));
-        titles.forEach(c => { if (!c.href.includes("#")) skip.add(c.href); });     // a whole page found: none of its text
-        const later = after.map(src => [src, FORMATS[src.format].search(src, qs, skip)]);
-        if (later.some(([, h]) => h.length) || !titles.length) render(qs, titles, later);
-      }, 30);
-    });
+      done.set(src, FORMATS[src.format].results(src, qs, skip));
+      const later = after.filter(s => done.has(s)).map(s => [s, done.get(s)]);
+      if (later.some(([, h]) => h.length) || !titles.length) render(qs, titles, later);
+    }, 30)));
   }
   // ---------- palette
   function build() {

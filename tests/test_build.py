@@ -110,7 +110,7 @@ class TestSite(Repo):
         out = generate(self.root) / "search"
         m = json.loads((out / "manifest.json").read_text())
         ids = [s["id"] for s in m["sources"]]
-        self.assertEqual(ids, ["notes", "blocks", "branches", "pages", "courses", "text"])
+        self.assertEqual(ids, ["notes", "blocks", "branches", "pages", "courses", "problems", "text"])
         for s in m["sources"]:
             if s["format"] != "table":
                 continue
@@ -128,6 +128,22 @@ class TestSite(Repo):
                     self.assertRegex(r[cols.index("l")], r"^\w+( [\d.]+)?$")
                     self.assertTrue(r[cols.index("h")].startswith("#" + r[cols.index("k")] + "-"))
                     self.assertIn(r[cols.index("k")], m["colours"] | {"rmk": 0, "clm": 0, "fig": 0})
+            if s["id"] == "problems":                     # every exercise of a note, with its solution state
+                self.assertTrue(s["lazy"] and s["after"])
+                rows = {r[cols.index("h")]: r + [None] * (len(cols) - len(r)) for r in d["rows"]}
+                self.assertIn("#prob-first-01", rows)
+                self.assertEqual(rows["#prob-first-withheld"][cols.index("s")], "w")
+                self.assertRegex(rows["#prob-first-01"][cols.index("l")], r"^Exercise [\d.]+$")
+
+    def test_plain_statement(self):
+        sys.path.insert(0, str(BUILD))
+        from search_index import plain
+        self.assertEqual(plain("Show **that** $a_1 * b_2$ holds (@thm-x).\n\n```python\nx = 1\n```\n"),
+                         "Show that $a_1 * b_2$ holds Theorem.")
+        self.assertEqual(plain("Pay \\$5 and \\$10 for $x$."), "Pay \\$5 and \\$10 for $x$.")
+        self.assertEqual(plain("::: {.callout-note}\nSee [the notes](x.html) and $$\nx^2\n$$\n:::"), "See the notes and $x^2$")
+        cut = plain("word " * 10 + "$a + b + c$ tail", limit=60)
+        self.assertTrue(cut.endswith(" …") and cut.count("$") % 2 == 0)
 
     def test_note_graph(self):
         d = json.loads((generate(self.root) / "graph.json").read_text())
