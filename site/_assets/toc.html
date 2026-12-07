@@ -146,6 +146,42 @@
       MathJax.startup.promise.then(() => MathJax.typesetPromise && MathJax.typesetPromise([toc])).catch(() => {});
   }
 
+  // ---- 4. sections a filter hides (practice chips, course filter): their entries go too, and the
+  // section being read is found among the shown ones only. Quarto's own spy counts a hidden
+  // section (offsetTop 0) as already passed, so it lights the last hidden one; we correct it.
+  const secLinks = [...toc.querySelectorAll("a[data-scroll-target]")].map(a => {
+    const t = a.getAttribute("data-scroll-target") || "";
+    const el = t.startsWith("#") && document.getElementById(decodeURI(t.slice(1)));
+    return el ? { a, el, li: a.closest("li") } : null;
+  }).filter(Boolean);
+  if (secLinks.length) {
+    const shown = el => el.getClientRects().length > 0;
+    let fixing = false, sTick = false;
+    const sync = () => {
+      sTick = false;
+      fixing = true;
+      secLinks.forEach(s => { s.li.style.display = shown(s.el) ? "" : "none"; });
+      const vis = secLinks.filter(s => shown(s.el));
+      let cur = null;
+      if (vis.length) {
+        if (window.innerHeight + window.scrollY >= document.body.offsetHeight) cur = vis[vis.length - 1];
+        else for (const s of vis) { if (s.el.getBoundingClientRect().top <= 200) cur = s; else break; }
+      }
+      secLinks.forEach(s => s.a.classList.toggle("active", s === cur));
+      fixing = false;
+    };
+    const queueSync = () => { if (!sTick) { sTick = true; requestAnimationFrame(sync); } };
+    window.addEventListener("scroll", queueSync, { passive: true });
+    window.addEventListener("resize", queueSync);
+    // Quarto sets .active on its own timer: put it right after each change
+    new MutationObserver(() => { if (!fixing) queueSync(); })
+      .observe(toc, { attributes: true, attributeFilter: ["class"], subtree: true });
+    // a filter shows or hides sections by their style or class
+    new MutationObserver(queueSync)
+      .observe(main, { attributes: true, attributeFilter: ["style", "class", "hidden"], subtree: true });
+    queueSync();
+  }
+
   // ---- 3. reading progress (declared here, started below)
   const list0 = toc.querySelector(":scope > ul");
   const bar0 = document.querySelector(".quarto-secondary-nav");
