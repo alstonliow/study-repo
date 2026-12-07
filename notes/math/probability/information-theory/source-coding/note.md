@@ -5,7 +5,7 @@ requires: [math/probability/information-theory/entropy, math/probability/limit-t
 status: draft
 ---
 
-<!-- Added 2026-11-19 from UC Berkeley EECS126 (Fall 2021), note "Information Theory Introduction", Section 2, and Discussion 10, in our own wording; proofs written out in steps. -->
+<!-- Sources: UC Berkeley EECS 126 Fall 2021, note "Information Theory Introduction", Section 2 (eecs126-7), and Discussion 10 (eecs126d-10), own wording; proofs in steps; reviewed 2026-12-07 (remarks to prose, one figure, examples in example.md). -->
 
 A source emits i.i.d. symbols $X_1,X_2,\dots$ with PMF $p$. How many bits per symbol are needed to store them? The answer is the entropy $H(X)$ (@def-entropy).
 
@@ -29,7 +29,7 @@ $$2^{-n(H(X)+\varepsilon)}\le p(x_1)\cdots p(x_n)\le2^{-n(H(X)-\varepsilon)}.$$
 \end{center}
 ```
 
-For a biased binary source ($H<1$) the typical set is a vanishing fraction of all sequences, yet it carries almost all the probability; indexing only it needs about $nH$ bits
+For a biased binary source ($H<1$) the typical set is a vanishing fraction of all sequences, yet it carries almost all the probability; indexing only it needs about $nH$ bits.
 
 :::
 
@@ -103,51 +103,5 @@ $$H(X)\le L<H(X)+1.$$
 
 :::
 
-::: {#exm-huffman-five .example name="Five symbols"}
+The Huffman tree for five symbols is worked in @exm-huffman-five.
 
-For probabilities $0.4,0.2,0.2,0.1,0.1$, Huffman merges $0.1+0.1=0.2$, then two of the three $0.2$'s into $0.4$, then $0.2+0.4=0.6$, then $0.4+0.6$. One resulting set of lengths is $2,2,2,3,3$, with mean $2.2$ bits, against $H(X)\approx2.122$ bits.
-
-:::
-
-::: {#fig-source-coding-1}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\node[small vertex] (b) at (0.000,-1.900) {$b$};
-\node[small vertex] (n1) at (0.750,-0.950) {$0.4$};
-\node[small vertex] (c) at (1.500,-1.900) {$c$};
-\node[small vertex] (n3) at (2.250,0.000) {$1.0$};
-\node[small vertex] (d) at (3.000,-2.850) {$d$};
-\node[small vertex] (n0) at (3.750,-1.900) {$0.2$};
-\node[small vertex] (e) at (4.500,-2.850) {$e$};
-\node[small vertex] (n2) at (5.250,-0.950) {$0.6$};
-\node[small vertex] (a) at (6.000,-1.900) {$a$};
-\draw (n0)--(d);
-\draw (n0)--(e);
-\draw (n1)--(b);
-\draw (n1)--(c);
-\draw (n2)--(n0);
-\draw (n2)--(a);
-\draw (n3)--(n1);
-\draw (n3)--(n2);
-\node[lab,tick] at (3.225,-2.325) {0};
-\node[lab,tick] at (4.275,-2.325) {1};
-\node[lab,tick] at (0.225,-1.375) {0};
-\node[lab,tick] at (1.275,-1.375) {1};
-\node[lab,tick] at (4.350,-1.375) {0};
-\node[lab,tick] at (5.775,-1.375) {1};
-\node[lab,tick] at (1.350,-0.425) {0};
-\node[lab,tick] at (3.900,-0.425) {1};
-\node[lab,tick,anchor=north] at (6.000,-2.150) {$0.4$, \texttt{11}};
-\node[lab,tick,anchor=north] at (0.000,-2.150) {$0.2$, \texttt{00}};
-\node[lab,tick,anchor=north] at (1.500,-2.150) {$0.2$, \texttt{01}};
-\node[lab,tick,anchor=north] at (3.000,-3.100) {$0.1$, \texttt{100}};
-\node[lab,tick,anchor=north] at (4.500,-3.100) {$0.1$, \texttt{101}};
-\end{tikzpicture}
-\end{center}
-```
-
-The Huffman tree for probabilities $0.4,0.2,0.2,0.1,0.1$ (symbols $a$–$e$). Internal nodes show merged probabilities; each leaf shows its probability and codeword. The two $0.1$ symbols are merged first and end deepest, with $3$-bit codewords.
-
-:::

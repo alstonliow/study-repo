@@ -5,7 +5,7 @@ requires: [math/probability/information-theory/source-coding]
 status: draft
 ---
 
-<!-- Added 2026-11-19 from UC Berkeley EECS126 (Fall 2021), note "Capacity of the Binary Erasure Channel", in our own wording; proofs written out in steps. -->
+<!-- Source: UC Berkeley EECS 126 Fall 2021, note "Capacity of the Binary Erasure Channel" (eecs126-8), own wording; proofs in steps; reviewed 2026-12-07 (remarks to prose, one figure, examples in example.md). -->
 
 Communication has three stages: compress the source (@thm-source-coding), add redundancy against the noise of the channel, and send. The second stage asks: at what rate can bits cross a noisy channel reliably?
 
@@ -20,24 +20,6 @@ the largest mutual information (@def-relative-entropy) over input distributions.
 ::: {#thm-channel-coding .theorem name="Channel coding theorem (Shannon)"}
 
 Every rate $R<C$ is achievable, and no rate $R>C$ is.
-
-:::
-
-::: {#fig-channel-capacity-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[->] (0,0) -- (6.4,0) node[lab, right] {rate $R$};
-\path[shade] (0,-0.25) rectangle (4,0.25);
-\draw[hl] (4,-0.4) -- (4,0.4) node[tick, above] {$C$};
-\node[tick] at (2,0.55) {reliable codes exist};
-\node[tick] at (5.2,0.55) {impossible};
-\end{tikzpicture}
-\end{center}
-```
-
-The channel coding theorem divides the rates: below capacity $C$ the error probability can be made arbitrarily small, above it it cannot
 
 :::
 
@@ -92,26 +74,4 @@ The capacity of $\operatorname{BEC}(p)$ is $1-p$ bits per use, and every rate $R
 
 :::
 
-::: {#fig-channel-capacity-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[->] (0,0) -- (4.8,0) node[lab, right] {$p$};
-\draw[->] (0,0) -- (0,2.6) node[lab, above] {$C$};
-\draw[emph] (0,2.2) -- (4,0);
-\draw (4,0) -- (4,-0.08) node[tick, below] {$1$};
-\draw (0,2.2) -- (-0.08,2.2) node[tick, left] {$1$};
-\end{tikzpicture}
-\end{center}
-```
-
-The capacity of the binary erasure channel falls linearly, $C=1-p$: the fraction of bits that are erased is lost, and the rest arrives intact
-
-:::
-
-::: {#rmk-channel-capacity-feedback .remark name="With feedback it is easy"}
-
-If the sender learns which bits were erased, it can simply resend each erased bit; on average $1/(1-p)$ uses carry one bit, rate $1-p$. The theorem says the same rate is possible without feedback. Fountain codes (a lab topic of the course) achieve it in practice for erasures.
-
-:::
+If the sender learns which bits were erased, it can simply resend each erased bit; on average $1/(1-p)$ uses carry one bit, rate $1-p$. The theorem says the same rate is possible without feedback. Fountain codes achieve it in practice for erasures.
