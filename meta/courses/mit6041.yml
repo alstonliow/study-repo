@@ -323,7 +323,7 @@ chapters:
   points:
   - id: '14.1'
     title: Poisson process
-    covers: [def-poisson-process, fig-poisson-process-1, thm-poisson-process-counts, exm-poisson-process-bus]
+    covers: [def-poisson-process, fig-poisson-process-4, thm-poisson-process-counts, exm-poisson-process-bus]
 - num: 15
   title: 'Poisson process: merging, splitting, arrival times'
   points:

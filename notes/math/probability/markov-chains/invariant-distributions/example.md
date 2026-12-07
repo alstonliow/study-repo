@@ -43,3 +43,7 @@ Check the dropped equation: $\pi(A)=\pi(C)+\frac13\pi(D)=\frac{10+2}{39}$. The p
 The five-page web of @exm-web-chain-invariant; every link out of a page is followed with equal probability. Next to each page, its invariant probability.
 
 :::
+
+::: {#exm-two-state-invariant .example name="Invariant distributions of the two-state chain"}
+For the chain of @prp-two-state-chain, each balance equation reads $\pi(0)=(1-a)\pi(0)+a\pi(1)$, i.e. $a\pi(0)=a\pi(1)$. If $a>0$, this gives $\pi(0)=\pi(1)$, and with $\pi(0)+\pi(1)=1$ the only invariant distribution is $\bigl(\frac12,\frac12\bigr)$. If $a=0$, then $P$ is the identity, the chain never moves, and *every* distribution is invariant.
+:::

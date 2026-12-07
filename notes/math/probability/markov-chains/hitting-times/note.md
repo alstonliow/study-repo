@@ -5,7 +5,7 @@ requires: [math/probability/markov-chains/finite-markov-chains, math/probability
 status: draft
 ---
 
-<!-- Added 2026-11-17 from CS70 Note 21 (cs70-21), in our own wording; proofs written out in steps. -->
+<!-- Source: UC Berkeley CS 70, Fall 2020, Note 21 (cs70-21), own wording; proofs in steps; reviewed 2026-12-07 (remarks to prose, one figure, examples in example.md). -->
 
 Many questions about a Markov chain ask how long it takes to reach a set of states, or which of two sets it reaches first. Both are answered by conditioning on the first step.
 
@@ -74,7 +74,7 @@ $$\beta(i)=0\quad(i\in A),\qquad \beta(i)=1+\sum_{j}P(i,j)\beta(j)\quad(i\notin 
 \end{center}
 ```
 
-First-step analysis: from $i$ the chain spends one step, then continues from a neighbour $j$ with expected remaining time $h_j$, so $h_i=1+\sum_jP_{ij}h_j$
+First-step analysis: from $i$ the chain spends one step, then continues from a neighbour $j$ with expected remaining time $h_j$, so $h_i=1+\sum_jP_{ij}h_j$.
 
 :::
 
@@ -96,10 +96,6 @@ $$\alpha(i)=1\ (i\in A),\qquad\alpha(i)=0\ (i\in B),\qquad \alpha(i)=\sum_jP(i,j
 
 :::
 
-::: {#rmk-hitting-times-solving}
-
 1. The first step equations are linear, so one solves them like any linear system; often symmetry or a recurrence shortens the work (@exm-two-heads, @exm-gamblers-ruin).
 
 2. @thm-first-step-hitting-time assumes the means are finite. For a finite chain from which $A$ is reachable from every state, this holds, and the equations then have exactly one solution; we do not prove this here.
-
-:::

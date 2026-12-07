@@ -5,7 +5,7 @@ requires: [math/probability/markov-chains/invariant-distributions]
 status: draft
 ---
 
-<!-- Added 2026-11-19 from UC Berkeley EECS126 (Fall 2021), note "Reversible Markov Chains", in our own wording; proofs written out in steps. -->
+<!-- Source: UC Berkeley EECS 126 Fall 2021, note "Reversible Markov Chains" (eecs126-4), own wording; proofs in steps; reviewed 2026-12-07 (remarks to prose, one figure, examples in example.md). -->
 
 Solving $\pi P=\pi$ (@def-invariant-distribution) means solving one equation per state, each involving all its neighbours. Many chains satisfy a stronger, edge-by-edge balance that is much easier to solve.
 
@@ -14,26 +14,6 @@ Solving $\pi P=\pi$ (@def-invariant-distribution) means solving one equation per
 A distribution $\pi$ satisfies the *detailed balance equations* for the transition matrix $P$ if
 $$\pi(i)P(i,j)=\pi(j)P(j,i)\quad\text{for all states }i,j.$$
 A chain started from such a $\pi$ is called *reversible*.
-
-:::
-
-::: {#fig-reversible-markov-chains-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\node[vertex] (i) at (0,0) {$i$};
-\node[vertex] (j) at (3.4,0) {$j$};
-\draw[->] (i) to[bend left=30] (j);
-\draw[->] (j) to[bend left=30] (i);
-\node[tick, above] at (1.7,0.75) {$\pi_iP_{ij}$};
-\node[tick, below] at (1.7,-0.75) {$\pi_jP_{ji}$};
-\node[lab] at (1.7,0) {$=$};
-\end{tikzpicture}
-\end{center}
-```
-
-Detailed balance: for every pair of states the stationary flow along each edge is the same in both directions
 
 :::
 
@@ -71,34 +51,7 @@ $$P(i_0,i_1)P(i_1,i_2)\cdots P(i_{n-1},i_0)=P(i_0,i_{n-1})\cdots P(i_2,i_1)P(i_1
 
 :::
 
-::: {#fig-reversible-markov-chains-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\node[vertex] (a) at (0,0) {$i$};
-\node[vertex] (b) at (2.4,0) {$j$};
-\node[vertex] (c) at (1.2,1.8) {$k$};
-\draw[->, hl] (a) to[bend right=12] (b);
-\draw[->, hl] (b) to[bend right=12] (c);
-\draw[->, hl] (c) to[bend right=12] (a);
-\draw[->] (b) to[bend right=15] (a);
-\draw[->] (c) to[bend right=15] (b);
-\draw[->] (a) to[bend right=15] (c);
-\node[tick, right] at (3.2,1.2) {$P_{ij}P_{jk}P_{ki}=P_{ik}P_{kj}P_{ji}$};
-\end{tikzpicture}
-\end{center}
-```
-
-Kolmogorov's criterion: a chain is reversible exactly when every cycle has the same probability traversed either way (highlighted against outer arrows)
-
-:::
-
-::: {#exm-random-walk-on-graph .example name="Random walk on a graph"}
-
-On a connected undirected graph, move from a vertex $v$ to a uniformly random neighbour, $P(u,v)=1/\deg u$ for each edge $uv$. Then $\pi(v)=\deg v/(2|E|)$ satisfies detailed balance: $\pi(u)P(u,v)=1/(2|E|)=\pi(v)P(v,u)$. On a star with centre $c$ and three leaves, $\pi(c)=\tfrac36=\tfrac12$ and each leaf has $\tfrac16$.
-
-:::
+The random walk on a graph is the basic reversible chain (@exm-random-walk-on-graph).
 
 ::: {#fig-reversible-markov-chains-1}
 
@@ -119,8 +72,4 @@ Random walk on a star with three leaves (@exm-random-walk-on-graph). From the ce
 
 :::
 
-::: {#rmk-reversible-markov-chains-trees .remark name="Trees and birth–death chains"}
-
 Every chain whose transition graph (edges where $P(i,j)>0$) is a tree is reversible: a tree has no cycles of length more than two, so Kolmogorov's criterion holds trivially. Birth–death chains (@exm-birth-death-chain) are the main example; this is why their balance equations reduce to $\pi(i)p_i=\pi(i+1)q_{i+1}$.
-
-:::

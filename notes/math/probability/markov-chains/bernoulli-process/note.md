@@ -6,7 +6,7 @@ aliases: [math/probability/random-processes/bernoulli-process]   # old ids (move
 status: draft
 ---
 
-<!-- Added 2026-11-20 from MIT 6.041 (Fall 2010), Lecture 13, in our own wording; proofs written out in steps. -->
+<!-- Source: MIT 6.041 (Fall 2010), Lecture 13 (mit6041-13), own wording; proofs in steps; reviewed 2026-12-07 (remarks to prose, one figure, examples in example.md). -->
 
 The Bernoulli process is the discrete-time model of arrivals: in each time slot an arrival happens or not, independently. Its continuous-time limit is the Poisson process (@sec-math-probability-markov-chains-poisson-process).
 
@@ -15,40 +15,6 @@ The Bernoulli process is the discrete-time model of arrivals: in each time slot 
 A *Bernoulli process with parameter $p$* is a sequence $X_1,X_2,\dots$ of independent random variables with $\Pr(X_t=1)=p$ and $\Pr(X_t=0)=1-p$. Slot $t$ has an *arrival* (success) when $X_t=1$. Write
 $$S_n=X_1+\dots+X_n$$
 for the number of arrivals in the first $n$ slots, $Y_k$ for the time of the $k$-th arrival, and $T_1=Y_1$, $T_k=Y_k-Y_{k-1}$ for the *interarrival times*.
-
-:::
-
-::: {#fig-bernoulli-process-1}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[xscale=0.75]
-\draw[->] (0.3,0) -- (12.9,0) node[lab, right] {$t$};
-\draw (1,-0.08) -- (1,0.08); \node[tick, below] at (1,-0.08) {$1$};
-\draw (2,-0.08) -- (2,0.08); \node[tick, below] at (2,-0.08) {$2$};
-\draw (3,-0.08) -- (3,0.08); \node[tick, below] at (3,-0.08) {$3$};
-\draw (4,-0.08) -- (4,0.08); \node[tick, below] at (4,-0.08) {$4$};
-\draw (5,-0.08) -- (5,0.08); \node[tick, below] at (5,-0.08) {$5$};
-\draw (6,-0.08) -- (6,0.08); \node[tick, below] at (6,-0.08) {$6$};
-\draw (7,-0.08) -- (7,0.08); \node[tick, below] at (7,-0.08) {$7$};
-\draw (8,-0.08) -- (8,0.08); \node[tick, below] at (8,-0.08) {$8$};
-\draw (9,-0.08) -- (9,0.08); \node[tick, below] at (9,-0.08) {$9$};
-\draw (10,-0.08) -- (10,0.08); \node[tick, below] at (10,-0.08) {$10$};
-\draw (11,-0.08) -- (11,0.08); \node[tick, below] at (11,-0.08) {$11$};
-\draw (12,-0.08) -- (12,0.08); \node[tick, below] at (12,-0.08) {$12$};
-\draw[emph, primary] (2,0) -- (2,0.7); \fill[ink] (2,0.7) circle[pt];
-\draw[emph, primary] (3,0) -- (3,0.7); \fill[ink] (3,0.7) circle[pt];
-\draw[emph, primary] (7,0) -- (7,0.7); \fill[ink] (7,0.7) circle[pt];
-\draw[emph, primary] (11,0) -- (11,0.7); \fill[ink] (11,0.7) circle[pt];
-\draw[faint, <->] (0.5,1.05) -- (1.95,1.05) node[lab, midway, above] {$T_1$};
-\draw[faint, <->] (2.05,1.05) -- (2.95,1.05) node[lab, midway, above] {$T_2$};
-\draw[faint, <->] (3.05,1.05) -- (6.95,1.05) node[lab, midway, above] {$T_3$};
-\draw[faint, <->] (7.05,1.05) -- (10.95,1.05) node[lab, midway, above] {$T_4$};
-\end{tikzpicture}
-\end{center}
-```
-
-A Bernoulli process with arrivals in slots $2,3,7,11$: $Y_1,\dots,Y_4=2,3,7,11$ and interarrival times $2,1,4,4$.
 
 :::
 
@@ -80,7 +46,7 @@ $S_n\sim\mathrm{Bin}(n,p)$, with mean $np$ and variance $np(1-p)$, and $T_1\sim\
 \end{center}
 ```
 
-The number of arrivals $N_t$ in the first $t$ slots of a Bernoulli process with $p=0.3$. It is $\operatorname{Bin}(t,p)$, so it grows along the line $pt$
+The number of arrivals $N_t$ in the first $t$ slots of a Bernoulli process with $p=0.3$. It is $\operatorname{Bin}(t,p)$, so it grows along the line $pt$.
 
 :::
 
@@ -141,40 +107,4 @@ with $E[Y_k]=k/p$ and $\mathrm{Var}(Y_k)=k(1-p)/p^2$.
 
 :::
 
-::: {#fig-bernoulli-process-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[faint] (0,1.2) -- (6.4,1.2);
-\node[tick, left] at (0,1.2) {$p$};
-\node[hl dot] at (0.60,1.2) {};
-\node[hl dot] at (1.80,1.2) {};
-\node[hl dot] at (3.40,1.2) {};
-\node[hl dot] at (5.40,1.2) {};
-\draw[faint] (0,0.6) -- (6.4,0.6);
-\node[tick, left] at (0,0.6) {$q$};
-\node[dot] at (1.00,0.6) {};
-\node[dot] at (3.40,0.6) {};
-\node[dot] at (4.60,0.6) {};
-\draw[faint] (0,0) -- (6.4,0);
-\node[tick, left] at (0,0) {merged};
-\node[hl dot] at (0.60,0) {};
-\node[hl dot] at (1.00,0) {};
-\node[hl dot] at (1.80,0) {};
-\node[hl dot] at (3.40,0) {};
-\node[hl dot] at (4.60,0) {};
-\node[hl dot] at (5.40,0) {};
-\end{tikzpicture}
-\end{center}
-```
-
-Merging two independent Bernoulli processes with parameters $p$ and $q$: a slot has an arrival if either has one, which gives a Bernoulli process with parameter $1-(1-p)(1-q)$
-
-:::
-
-::: {#rmk-bernoulli-to-poisson .remark name="From Bernoulli to Poisson" related="thm-poisson-as-a-limit-of"}
-
-Cut time into slots of length $\delta$ and let $p=\lambda\delta$. In a fixed interval of length $t$ there are $t/\delta$ slots, so the count is $\mathrm{Bin}(t/\delta,\lambda\delta)$, which tends to $\mathrm{Poisson}(\lambda t)$ as $\delta\to0$; the geometric interarrival times, multiplied by $\delta$, tend to $\operatorname{Exp}(\lambda)$. The limit is the Poisson process (@def-poisson-process), and its merging and splitting rules (@thm-poisson-merging-splitting) are the limits of @thm-bernoulli-split-merge.
-
-:::
+Cut time into slots of length $\delta$ and let $p=\lambda\delta$. In a fixed interval of length $t$ there are $t/\delta$ slots, so the count is $\mathrm{Bin}(t/\delta,\lambda\delta)$, which tends to $\mathrm{Poisson}(\lambda t)$ as $\delta\to0$; the geometric interarrival times, multiplied by $\delta$, tend to $\operatorname{Exp}(\lambda)$. The limit is the Poisson process (@def-poisson-process, @thm-poisson-as-a-limit-of), and its merging and splitting rules (@thm-poisson-merging-splitting) are the limits of @thm-bernoulli-split-merge.
