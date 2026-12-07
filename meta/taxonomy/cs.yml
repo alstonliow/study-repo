@@ -455,6 +455,30 @@ parts:
         title: Quantum Complexity Theory
         desc: Gate-count lower bound for most functions, BPP, BQP and PSPACE, BQP in PSPACE, QMA, the local Hamiltonian problem and its QMA-completeness, other QMA problems, quantum interactive proofs
         notes: [gate-count-lower-bound, quantum-complexity-classes, bqp-in-pspace, qma, local-hamiltonian, local-hamiltonian-qma-complete, other-qma-problems, quantum-interactive-proofs]   # topic order on the website
+      - id: cs/quantum-information
+        title: Quantum Information
+        desc: Mixed states and density matrices, Holevo's theorem and limits of quantum encodings, random access codes, locally decodable codes and their quantum lower bound
+        notes: [mixed-states, holevo-and-low-dimensional-encodings, random-access-codes, locally-decodable-codes, ldc-lower-bound]   # topic order on the website
+      - id: cs/quantum-communication
+        title: Quantum Communication Complexity
+        desc: Classical communication complexity, the quantum models, distributed Deutsch-Jozsa, intersection, vector-in-subspace, quantum fingerprinting and the SWAP test
+        notes: [classical-communication-complexity, quantum-communication-models, distributed-deutsch-jozsa, quantum-intersection, vector-in-subspace, swap-test, quantum-fingerprinting]   # topic order on the website
+      - id: cs/quantum-nonlocality
+        title: Entanglement and Non-Locality
+        desc: Bell-type non-locality, the CHSH game, the magic square game, a non-local version of distributed Deutsch-Jozsa
+        notes: []   # topic order on the website
+      - id: cs/quantum-cryptography
+        title: Quantum Cryptography
+        desc: Quantum key distribution (BB84), reduced density matrices and the Schmidt decomposition, impossibility of perfect bit commitment, further protocols
+        notes: []   # topic order on the website
+      - id: cs/quantum-machine-learning
+        title: Quantum Machine Learning
+        desc: Learning from quantum data (PAC model, Fourier sampling, quantum examples), unsupervised learning, variational algorithms and provable speed-ups for optimization
+        notes: []   # topic order on the website
+      - id: cs/quantum-error-correction
+        title: Stabilizers and Error Correction
+        desc: Stabilizer states, Clifford circuits, the Gottesman-Knill theorem, T-gates and magic states, one-way quantum computing, classical and quantum error-correcting codes, fault tolerance and the threshold theorem
+        notes: []   # topic order on the website
   - title: Developer Tools
     field: Computer Science
     branches:
