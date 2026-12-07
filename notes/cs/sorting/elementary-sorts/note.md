@@ -188,8 +188,4 @@ Both sorts on $7,3,5,1,4$, one row per step. Selection sort (left) swaps a large
 
 :::
 
-::: {#rmk-comparison-sorting-swaps .remark name="Strengths of the two"}
-
 Selection sort makes only $O(n)$ swaps, which matters if moving an item is expensive. Insertion sort does one swap per *inversion* (pair out of order), so on an almost sorted array, with each item at most $k$ places from its final position, it runs in $O(nk)$ time.
-
-:::

@@ -97,8 +97,4 @@ The first round of @exm-ternary-search-1: $f(m_1)<f(m_2)$, so the minimum cannot
 
 :::
 
-::: {#rmk-ternary-search-1 .remark name="Plateaus and integers"}
-
 If $f$ may be constant on a stretch, equal values no longer say which side to drop and ternary search can fail; then binary search on the sign of $f(x+1)-f(x)$ (for integers) or of the derivative is safer. On integers, stop when $h-l\le2$ and check the remaining points directly.
-
-:::

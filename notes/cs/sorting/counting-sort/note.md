@@ -98,11 +98,7 @@ Counting sort is a stable sort that runs in $\Theta(n+u)$ time.
 
 :::
 
-::: {#rmk-linear-sorting-counting .remark name="Why it is called counting sort"}
-
 A common implementation avoids sequences: count how many items have each key, turn the counts into prefix sums (the first output position of each key), and place the items in input order at those positions. The bounds are the same.
-
-:::
 
 ```{=latex}
 \begin{algorithm}
@@ -126,64 +122,3 @@ A common implementation avoids sequences: count how many items have each key, tu
 \end{algorithm}
 ```
 
-::: {#fig-linear-sorting-4}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[cell frame] (1.200,1.400) rectangle (1.750,1.950);
-\node[lab] at (1.475,1.675) {$3\mathrm{a}$};
-\draw[cell frame] (1.750,1.400) rectangle (2.300,1.950);
-\node[lab] at (2.025,1.675) {$1\mathrm{b}$};
-\draw[cell frame] (2.300,1.400) rectangle (2.850,1.950);
-\node[lab] at (2.575,1.675) {$3\mathrm{c}$};
-\draw[cell frame] (2.850,1.400) rectangle (3.400,1.950);
-\node[lab] at (3.125,1.675) {$0\mathrm{d}$};
-\draw[cell frame] (3.400,1.400) rectangle (3.950,1.950);
-\node[lab] at (3.675,1.675) {$1\mathrm{e}$};
-\node[lab, anchor=east] at (1.100,1.675) {input};
-\draw[cell frame] (1.200,0.500) rectangle (1.750,1.050);
-\node[lab] at (1.475,0.775) {$1$};
-\node[lab,tick] at (1.475,0.320) {0};
-\draw[cell frame] (1.750,0.500) rectangle (2.300,1.050);
-\node[lab] at (2.025,0.775) {$2$};
-\node[lab,tick] at (2.025,0.320) {1};
-\draw[cell frame] (2.300,0.500) rectangle (2.850,1.050);
-\node[lab] at (2.575,0.775) {$0$};
-\node[lab,tick] at (2.575,0.320) {2};
-\draw[cell frame] (2.850,0.500) rectangle (3.400,1.050);
-\node[lab] at (3.125,0.775) {$2$};
-\node[lab,tick] at (3.125,0.320) {3};
-\node[lab, anchor=east] at (1.100,0.775) {counts $C$};
-\draw[cell frame] (1.200,-0.500) rectangle (1.750,0.050);
-\node[lab] at (1.475,-0.225) {$0$};
-\draw[cell frame] (1.750,-0.500) rectangle (2.300,0.050);
-\node[lab] at (2.025,-0.225) {$1$};
-\draw[cell frame] (2.300,-0.500) rectangle (2.850,0.050);
-\node[lab] at (2.575,-0.225) {$3$};
-\draw[cell frame] (2.850,-0.500) rectangle (3.400,0.050);
-\node[lab] at (3.125,-0.225) {$3$};
-\node[lab, anchor=east] at (1.100,-0.225) {starts};
-\draw[cell frame] (1.200,-1.400) rectangle (1.750,-0.850);
-\node[lab] at (1.475,-1.125) {$0\mathrm{d}$};
-\node[lab,tick] at (1.475,-1.580) {0};
-\draw[cell frame] (1.750,-1.400) rectangle (2.300,-0.850);
-\node[lab] at (2.025,-1.125) {$1\mathrm{b}$};
-\node[lab,tick] at (2.025,-1.580) {1};
-\draw[cell frame] (2.300,-1.400) rectangle (2.850,-0.850);
-\node[lab] at (2.575,-1.125) {$1\mathrm{e}$};
-\node[lab,tick] at (2.575,-1.580) {2};
-\draw[cell frame] (2.850,-1.400) rectangle (3.400,-0.850);
-\node[lab] at (3.125,-1.125) {$3\mathrm{a}$};
-\node[lab,tick] at (3.125,-1.580) {3};
-\draw[cell frame] (3.400,-1.400) rectangle (3.950,-0.850);
-\node[lab] at (3.675,-1.125) {$3\mathrm{c}$};
-\node[lab,tick] at (3.675,-1.580) {4};
-\node[lab, anchor=east] at (1.100,-1.125) {output $B$};
-\end{tikzpicture}
-\end{center}
-```
-
-Counting sort of @fig-linear-sorting-1 without sequences. Count the keys ($1,2,0,2$ for keys $0,1,2,3$), turn the counts into starting positions $0,1,3,3$ by prefix sums, then place the items in input order, each at the next free position of its key. The output $0\mathrm d,1\mathrm b,1\mathrm e,3\mathrm a,3\mathrm c$ is the same, and stable.
-
-:::

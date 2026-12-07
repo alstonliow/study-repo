@@ -185,8 +185,4 @@ Merge sort of $6,2,7,1,5,3,8,4$. The upper rows split the array in halves down t
 
 :::
 
-::: {#rmk-comparison-sorting-solving-recurrences .remark name="Three ways to solve a recurrence"}
-
 The recurrences of this note can be solved by *substitution* (guess the answer and check it by induction), by a *recursion tree* (add up the work at the nodes level by level), or by the *master theorem* (@thm-master-theorem), which packages the recursion-tree computation for $T(n)=aT(n/b)+f(n)$.
-
-:::
