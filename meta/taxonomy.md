@@ -101,6 +101,7 @@ a field. Course order for the next additions: 6.041 and 18.05 done (18.01, 18.06
 | CS70 Note 21 | `math/probability/markov-chains` |
 | MIT 6.006 lecture and recitation notes (Spring 2020) | `cs/data-structures`, `cs/graph-algorithms`, `cs/dynamic-programming` (new branches); `cs/algorithms` (model of computation), `cs/theory` (complexity classes); the general master theorem in `math/discrete/sequences/solving-recurrences` |
 | MIT 6.046 lecture and recitation notes (Spring 2015) | `cs/algorithm-design`, `cs/models-of-computation`, `cs/cryptography` (new branches); further notes in `cs/data-structures`, `cs/graph-algorithms`, `cs/dynamic-programming` and `cs/theory`; a matrix-multiplication section in `all-pairs-shortest-paths` |
+| Stanford CS255 lectures (Winter 2025, 18 lectures) and Boneh–Shoup v0.6 chapters 2–21 as readings | `cs/cryptography` (18 new notes, from encryption and MACs to zero knowledge); number-theory notes reused for Lectures 9 and 12 |
 | MIT 18.06SC lecture summaries (Fall 2011), Lectures 1–33 | `math/linear-algebra/*` (new part and six branches); the linear-algebra side of Markov matrices, the Fourier matrix and incidence matrices, linked to the existing notes |
 | MIT 18.01 lecture notes (Fall 2006), Lectures 1–37, and Supplementary Notes sections G, C, MVT, PI, FT, F, AV, INT and E (exercises) | `math/calculus/single-variable/*` (new part and seven branches) |
 | MIT 18.02 lecture notes (Fall 2007), Lectures 1–33, and Supplementary Notes D, M, K, TA, LS, SD, N, P, I, CV, G, V1–V6, V8–V15 and E (exercises) | `math/calculus/multivariable/*` (new part and five branches); vectors, matrices and determinants from `math/linear-algebra/systems` and `determinants` |
@@ -175,6 +176,7 @@ course files (`meta/courses/`), not here.
   shown as Computability and Complexity. No id changed.
 - 2026-11-18: Cryptography made its own part under Computer Science (it was a branch of Theory of
   Computation). No id changed.
+- 2026-12-07: Stanford CS255 (Introduction to Cryptography) added as a course; 18 new notes in `cs/cryptography`, 19 homework exercises from assignments 2–4 with draft solutions.
 - 2026-11-18: planned structure of three fields recorded; the part Probability renamed
   Probability and Statistics.
 - 2026-11-18: MIT 18.06 (Linear Algebra) added as a course; new part Linear Algebra (field Mathematics,

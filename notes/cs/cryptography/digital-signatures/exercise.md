@@ -1,0 +1,3 @@
+::: {.problem #prob-cs255hw-4-q2 origin="external" source="cs255hw-4-q2"}
+(RSA signatures) Consider again the RSA-FDH signature scheme. The public key is a pair $(N,e)$ where $N$ is an RSA modulus, and a signature on a message $m\in\mathcal M$ is defined as $\sigma:=H(m)^{1/e}\in\mathbb Z_N$, where $H:\mathcal M\to\mathbb Z_N$ is a hash function. Suppose the adversary can find three messages $m_1,m_2,m_3\in\mathcal M$ such that $H(m_1)\cdot H(m_2)=H(m_3)$ in $\mathbb Z_N$. Show that the resulting RSA-FDH signature scheme is no longer existentially unforgeable under a chosen message attack.
+:::

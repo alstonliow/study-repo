@@ -1817,10 +1817,28 @@ parts:
     branches:
       - id: cs/cryptography
         title: Cryptography
-        desc: Cryptographic hash functions, encryption, key exchange, signatures
+        desc: Ciphers and perfect secrecy, semantic security, block ciphers, MACs, hash functions, authenticated encryption, Diffie–Hellman, public-key encryption, signatures, identification, key exchange, post-quantum and zero-knowledge
         notes:   # topic order on the website
           - cryptographic-hash-functions
           - public-key-cryptography
+          - ciphers-and-perfect-secrecy
+          - semantic-security
+          - stream-ciphers
+          - block-ciphers-and-prf
+          - cpa-security-and-modes
+          - block-cipher-attacks
+          - message-authentication-codes
+          - collision-resistance-constructions
+          - authenticated-encryption
+          - dh-key-exchange-and-assumptions
+          - elgamal-encryption
+          - rsa-trapdoor-encryption
+          - digital-signatures
+          - signature-schemes-and-pki
+          - identification-protocols
+          - authenticated-key-exchange
+          - post-quantum-cryptography
+          - zero-knowledge-proofs
   - title: Computer Systems
     field: Computer Science
     branches:

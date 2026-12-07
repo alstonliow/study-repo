@@ -1,0 +1,119 @@
+# Dan Boneh and Victor Shoup, A Graduate Course in Applied Cryptography, version 0.6 (January 2023;
+# free online draft), as a resource (meta/SPEC.md §17.12). DRAFT for owner review. Kept locally in
+# raw/textbooks/BONEH_SHOUP. Locator = chapter number; a source key is bs-4. Only chapters CS255
+# (Winter 2025) lists as readings are placed; the book's exercises are never copied (owner rule).
+# Titles are our own short titles. Node ids are stable.
+id: res-boneh-shoup
+kind: textbook
+title: A Graduate Course in Applied Cryptography (Boneh and Shoup, v0.6)
+status: draft
+courses: [cs255]     # association only
+editions:
+- id: v0.6
+  current: true
+legacy_keys:
+  prefix: bs-
+  edition: v0.6
+  pattern: ^bs-(?P<section>\d+)$
+  label: Boneh–Shoup {section}
+nodes:
+- id: res-boneh-shoup-encryption-and-semantic-security
+  kind: chapter
+  title: Shannon ciphers and semantic security
+  at:
+    v0.6: '2'
+- id: res-boneh-shoup-stream-ciphers
+  kind: chapter
+  title: Stream ciphers
+  at:
+    v0.6: '3'
+- id: res-boneh-shoup-block-ciphers-and-prfs
+  kind: chapter
+  title: Block ciphers and PRFs
+  at:
+    v0.6: '4'
+- id: res-boneh-shoup-chosen-plaintext-security
+  kind: chapter
+  title: Chosen plaintext security
+  at:
+    v0.6: '5'
+- id: res-boneh-shoup-message-integrity
+  kind: chapter
+  title: Message integrity
+  at:
+    v0.6: '6'
+- id: res-boneh-shoup-universal-hashing-macs
+  kind: chapter
+  title: MACs from universal hashing
+  at:
+    v0.6: '7'
+- id: res-boneh-shoup-collision-resistant-hashing
+  kind: chapter
+  title: Collision resistant hashing
+  at:
+    v0.6: '8'
+- id: res-boneh-shoup-authenticated-encryption
+  kind: chapter
+  title: Authenticated encryption
+  at:
+    v0.6: '9'
+- id: res-boneh-shoup-public-key-tools
+  kind: chapter
+  title: Key exchange and trapdoor functions
+  at:
+    v0.6: '10'
+- id: res-boneh-shoup-public-key-encryption
+  kind: chapter
+  title: Public-key encryption
+  at:
+    v0.6: '11'
+- id: res-boneh-shoup-cca-secure-pke
+  kind: chapter
+  title: CCA secure public-key encryption
+  at:
+    v0.6: '12'
+- id: res-boneh-shoup-digital-signatures
+  kind: chapter
+  title: Digital signatures
+  at:
+    v0.6: '13'
+- id: res-boneh-shoup-one-time-signatures
+  kind: chapter
+  title: Hash-based signatures
+  at:
+    v0.6: '14'
+- id: res-boneh-shoup-elliptic-curves-pairings
+  kind: chapter
+  title: Elliptic curves and pairings
+  at:
+    v0.6: '15'
+- id: res-boneh-shoup-attacks-on-number-theory
+  kind: chapter
+  title: Attacks on number theoretic assumptions
+  at:
+    v0.6: '16'
+- id: res-boneh-shoup-lattice-cryptography
+  kind: chapter
+  title: Lattice-based cryptography
+  at:
+    v0.6: '17'
+- id: res-boneh-shoup-identification-protocols
+  kind: chapter
+  title: Identification and login protocols
+  at:
+    v0.6: '18'
+- id: res-boneh-shoup-sigma-protocols
+  kind: chapter
+  title: Sigma protocols
+  at:
+    v0.6: '19'
+- id: res-boneh-shoup-zero-knowledge
+  kind: chapter
+  title: Zero-knowledge proofs
+  at:
+    v0.6: '20'
+- id: res-boneh-shoup-authenticated-key-exchange
+  kind: chapter
+  title: Authenticated key exchange
+  at:
+    v0.6: '21'
