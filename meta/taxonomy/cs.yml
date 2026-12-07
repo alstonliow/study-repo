@@ -436,6 +436,17 @@ parts:
           - authenticated-key-exchange
           - zero-knowledge-proofs
           - post-quantum-cryptography
+  - title: Quantum Computing
+    field: Computer Science
+    branches:
+      - id: cs/quantum-foundations
+        title: Quantum Foundations
+        desc: Quantum states and qubits, measurement, unitary gates, teleportation, circuits and universal gate sets, queries and oracles
+        notes: [quantum-states, measurement, unitary-gates, teleportation, quantum-circuits, universal-gate-sets, quantum-oracles]   # topic order on the website
+      - id: cs/quantum-algorithms
+        title: Quantum Algorithms
+        desc: Deutsch-Jozsa, Bernstein-Vazirani, Simon, the quantum Fourier transform and phase estimation, Shor's algorithm, the hidden subgroup problem, Grover search and amplitude amplification
+        notes: [deutsch-jozsa, bernstein-vazirani, simon, quantum-fourier-transform, phase-estimation, factoring-to-period-finding, continued-fractions, shor-period-finding, hidden-subgroup-problem, grover, amplitude-amplification]   # topic order on the website
   - title: Developer Tools
     field: Computer Science
     branches:
