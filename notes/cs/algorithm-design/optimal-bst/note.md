@@ -49,47 +49,6 @@ Greedily putting the most frequent key at the root is not optimal: with weights 
 \end{algorithm}
 ```
 
-::: {#fig-interval-subproblems-4}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[cell frame] (0.000,0.000) rectangle (0.950,0.950);
-\node[lab] at (0.475,0.475) {$0$};
-\draw[cell frame] (0.950,0.000) rectangle (1.900,0.950);
-\node[lab] at (1.425,0.475) {$10\,/\,1$};
-\draw[cell frame] (1.900,0.000) rectangle (2.850,0.950);
-\node[lab] at (2.375,0.475) {$26\,/\,1$};
-\draw[hl cell] (2.850,0.000) rectangle (3.800,0.950);
-\node[lab] at (3.325,0.475) {$46\,/\,2$};
-\node[lab,tick,anchor=east] at (-0.050,0.475) {$i=1$};
-\draw[cell frame] (0.950,-0.950) rectangle (1.900,0.000);
-\node[lab] at (1.425,-0.475) {$0$};
-\draw[cell frame] (1.900,-0.950) rectangle (2.850,0.000);
-\node[lab] at (2.375,-0.475) {$8\,/\,2$};
-\draw[cell frame] (2.850,-0.950) rectangle (3.800,0.000);
-\node[lab] at (3.325,-0.475) {$25\,/\,3$};
-\node[lab,tick,anchor=east] at (-0.050,-0.475) {$i=2$};
-\draw[cell frame] (1.900,-1.900) rectangle (2.850,-0.950);
-\node[lab] at (2.375,-1.425) {$0$};
-\draw[cell frame] (2.850,-1.900) rectangle (3.800,-0.950);
-\node[lab] at (3.325,-1.425) {$9\,/\,3$};
-\node[lab,tick,anchor=east] at (-0.050,-1.425) {$i=3$};
-\draw[cell frame] (2.850,-2.850) rectangle (3.800,-1.900);
-\node[lab] at (3.325,-2.375) {$0$};
-\node[lab,tick,anchor=east] at (-0.050,-2.375) {$i=4$};
-\node[lab,tick] at (0.475,1.130) {$j=0$};
-\node[lab,tick] at (1.425,1.130) {$j=1$};
-\node[lab,tick] at (2.375,1.130) {$j=2$};
-\node[lab,tick] at (3.325,1.130) {$j=3$};
-\end{tikzpicture}
-\end{center}
-```
-
-The table for keys $1,2,3$ with weights $10,8,9$: each cell shows $e(i,j)$ and the best root $R(i,j)$; the cells $e(i,i-1)=0$ are empty trees. The answer $e(1,3)=46$ has root $2$, which gives the balanced tree of @fig-interval-subproblems-1.
-
-:::
-
 ::: {#fig-interval-subproblems-1}
 
 ```{=latex}

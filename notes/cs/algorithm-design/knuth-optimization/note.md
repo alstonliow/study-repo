@@ -43,8 +43,4 @@ Merging adjacent piles with cost equal to the combined size has $w(i,j)=S_j-S_{i
 
 :::
 
-::: {#rmk-knuth-1 .remark name="Implementation"}
-
 Fill the table by increasing $j-i$, store $K(i,j)$ next to $f(i,j)$, and take $K(i,i)=i$ as the initial value. The same bound is obtained by divide-and-conquer optimization (@sec-cs-algorithm-design-divide-and-conquer-dp) for each layer when the number of groups is fixed, and the optimal-BST algorithm (@sec-cs-algorithm-design-optimal-bst) is the classic application.
-
-:::

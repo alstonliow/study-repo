@@ -18,8 +18,4 @@ The hard part of dynamic programming is choosing subproblems. Natural choices ar
 | longest increasing subsequence (@sec-cs-algorithm-design-lis) | suffixes starting with $A[i]$ | constraint | $O(\lvert A\rvert^2)$ |
 | alternating coin game (@sec-cs-algorithm-design-coin-game) | substrings $x(i,j)$, and whose turn | expansion | $\Theta(n^2)$ |
 
-::: {#rmk-subproblem-design-expansion .remark name="Constraint and expansion"}
-
 If the relation lacks information to check a condition of the problem, or there is no natural smaller subproblem to recurse on, add a constraint (LIS: the subsequence starts here) or extra parameters (the coin game: whose turn). More subproblems give the relation more to work with; the usual trade-off is between the number of subproblems and the work per subproblem.
-
-:::

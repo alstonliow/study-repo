@@ -73,8 +73,4 @@ The minimum is $m(6)=2$ (as $3+3$). The ordered counts are $o=(1,1,1,2,4,6,9)$ f
 
 :::
 
-::: {#rmk-coin-change-1 .remark name="Order of the loops"}
-
 The ordered count and the combination count differ only in the loop order. Looping over $s$ outside and coins inside counts sequences (every order of the same coins is counted); looping over coins outside and sums inside counts multisets, because each coin value is introduced once, in a fixed order. This is the same pattern as unbounded knapsack (@sec-cs-algorithm-design-knapsack) with all values equal to $1$.
-
-:::

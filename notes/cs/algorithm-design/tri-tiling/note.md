@@ -9,11 +9,7 @@ status: draft
 
 Counting problems are dynamic programs too: the relation adds the counts of the cases of the last step instead of taking a minimum. When the board left after the last step is not of the original shape, a second family of subproblems is added (subproblem expansion, @sec-cs-algorithm-design-subproblem-design).
 
-::: {#rmk-tri-tiling-warm-up .remark name="Warm-up: one row"}
-
 The number $D_n$ of ways to write $n$ as an ordered sum of $1$, $3$ and $4$ (equivalently, to tile a $1\times n$ strip with pieces of these lengths) satisfies $D_n=D_{n-1}+D_{n-3}+D_{n-4}$, with $D_0=1$ and $D_k=0$ for $k<0$, by the length of the last piece: $D_0,\dots,D_8=1,1,1,2,4,6,9,15,25$.
-
-:::
 
 ::: {#exm-tri-tiling .example name="Domino tilings of a 3 × n board"}
 

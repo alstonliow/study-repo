@@ -83,8 +83,4 @@ $B(v)$ and $W(v)$ as given by the relation are the sizes of the largest independ
 
 :::
 
-::: {#rmk-tree-dp-1 .remark name="Other tree DPs"}
-
 The same shape solves minimum vertex cover and minimum dominating set on trees (more states per vertex), subtree sizes and sums of distances (a second pass from the root down, "rerooting"), and knapsack-like choices on trees (the children are merged one by one, like the items of a knapsack). Deep trees can overflow the call stack; an explicit stack or processing vertices in reverse BFS order avoids recursion.
-
-:::

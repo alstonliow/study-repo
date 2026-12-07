@@ -59,8 +59,4 @@ To split $x_1,\dots,x_n$ into $k$ groups minimising the sum of $(\text{group sum
 
 :::
 
-::: {#rmk-dc-opt-1 .remark name="Related optimizations"}
-
 The condition is easy to check by the "inequality of mixed differences": $c(a,d)-c(b,d)$ must be non-increasing in $d$... for $a<b$ the difference $c(b,d)-c(a,d)$ must be monotone in $d$. When the layers are not needed one at a time, the convex hull trick (@sec-cs-computational-geometry-convex-hull-trick) or Knuth's optimization (@sec-cs-algorithm-design-knuth-optimization) may apply.
-
-:::

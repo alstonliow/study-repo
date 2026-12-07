@@ -93,8 +93,4 @@ The optimal tour of @exm-bitmask-dp-tsp-small as a path through the subset table
 
 :::
 
-::: {#rmk-bitmask-dp-1 .remark name="Other subset DPs"}
-
 Assignment problems ("give each of $n$ workers one of $n$ jobs") use $x(S)$ with $|S|$ telling whose turn it is, in $O(n2^n)$. Iterating over all submasks $T\subseteq S$ of every $S$ (with `T = (T - 1) & S`) costs $3^n$ in total and handles partitions into groups. Profile DP for tilings keeps a bitmask of the cells of the current column that are already covered.
-
-:::

@@ -115,33 +115,3 @@ Given boxes with dimensions $(\ell_i,w_i,h_i)$, each usable in any rotation and 
 \end{algorithm}
 ```
 
-::: {#fig-interval-subproblems-5}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\node[lab,tick] at (0.00,0.00) {$(4,3,2)$};
-\node[lab,tick] at (1.30,0.00) {$12$};
-\node[lab,tick] at (2.40,0.00) {$2$};
-\node[lab,tick] at (0.00,-0.60) {$(4,2,3)$};
-\node[lab,tick] at (1.30,-0.60) {$8$};
-\node[lab,tick] at (2.40,-0.60) {$3$};
-\node[lab,tick] at (0.00,-1.20) {$(3,2,4)$};
-\node[lab,tick] at (1.30,-1.20) {$6$};
-\node[lab,tick] at (2.40,-1.20) {$6$};
-\node[lab,tick] at (0.00,0.55) {$(\ell,w,h)$};
-\node[lab,tick] at (1.30,0.55) {$\ell w$};
-\node[lab,tick] at (2.40,0.55) {$x(i)$};
-\draw[faint] (-0.7,0.33) -- (2.8,0.33);
-\draw[hl box] (3.80,-1.00) rectangle (5.20,-0.30);
-\node[lab,tick,anchor=west] at (5.30,-0.65) {base $4\times3$, height $2$};
-\draw[hl box] (3.98,-0.30) rectangle (5.03,1.10);
-\node[lab,tick,anchor=west] at (5.12,0.40) {base $3\times2$, height $4$};
-\draw[faint] (3.50,-1.0) -- (5.50,-1.0);
-\end{tikzpicture}
-\end{center}
-```
-
-Stacking copies of one $4\times3\times2$ box. Its three orientations, sorted by base area, with $x(i)$, the tallest tower having that orientation on top. Only the base $4\times3$ is strictly larger in both directions than the base $3\times2$, so the best tower (right) puts the box lying flat at the bottom and standing on its $3\times2$ face on top: height $2+4=6$.
-
-:::

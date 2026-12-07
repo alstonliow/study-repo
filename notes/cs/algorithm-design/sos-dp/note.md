@@ -55,8 +55,4 @@ To count, for each mask $S$, the number of array elements that are submasks of $
 
 :::
 
-::: {#rmk-sos-1 .remark name="Applications"}
-
 The transform turns OR-convolution into pointwise multiplication: for the OR-convolution $c(S)=\sum_{T\cup U=S}a(T)b(U)$ one has $\hat c=\hat a\cdot\hat b$ pointwise, so $c$ is found by two zeta transforms, a product, and a Möbius transform. Counting subsets of an array with a given AND uses the superset sum and inclusion-exclusion.
-
-:::

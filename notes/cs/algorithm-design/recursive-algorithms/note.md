@@ -149,11 +149,7 @@ Each subproblem is solved at most once: the first call stores its solution, and 
 
 :::
 
-::: {#rmk-recursive-algorithms-name .remark name="Why the name"}
-
 Richard Bellman chose the name in the 1950s, "programming" meaning planning or scheduling. Two slogans describe the method: *recurse but reuse* (top down) and *careful brute force* (bottom up: try everything, but organised so that each piece is tried once). It suits counting and optimisation problems, whose recurrences are often almost obviously correct. That a problem has a recursive solution built from optimal solutions of subproblems is called *optimal substructure*.
-
-:::
 
 ## A first dynamic program
 
@@ -183,8 +179,4 @@ Subproblems $\delta(s,v)$ for $v\in V$; relation $\delta(s,v)=\min\bigl(\{\delta
 
 Bowling (@sec-cs-algorithm-design-bowling) is a first dynamic program designed from scratch with this framework.
 
-::: {#rmk-recursive-algorithms-relation .remark name="How to find the relation"}
-
 Ask a question about the optimal solution whose answer would reduce the subproblem to smaller ones ("what happens to the first pin?" in bowling, @exm-bowling), then *locally brute-force* the question: try every answer and take the best. The algorithm is efficient when each question has only polynomially many answers; usually the work per subproblem is the number of answers.
-
-:::

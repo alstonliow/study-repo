@@ -67,8 +67,4 @@ For $A=\text{LOVE}$ and $B=\text{MOVIE}$ the distance is $2$: replace L by M, an
 
 :::
 
-::: {#rmk-edit-distance-1 .remark name="Related problems"}
-
 With only insertions and deletions the distance is $m+n-2\,\mathrm{LCS}(A,B)$ (@sec-cs-algorithm-design-lcs). Keeping only two rows of the table reduces the memory to $O(n)$, and an optimal sequence of edits is recovered by following back from $(m,n)$ to a predecessor attaining the minimum.
-
-:::
