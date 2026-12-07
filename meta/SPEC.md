@@ -34,7 +34,7 @@ mean the file for §N below. Open only the file a task needs.
 | 3 | Folder contents | [spec/s03-folder-contents.md](spec/s03-folder-contents.md) | 13 |
 | 4 | YAML header (`note.md`) | [spec/s04-yaml-header.md](spec/s04-yaml-header.md) | 34 |
 | 5 | Block types | [spec/s05-block-types.md](spec/s05-block-types.md) | 144 |
-| 6 | Problems and solutions | [spec/s06-problems-and-solutions.md](spec/s06-problems-and-solutions.md) | 168 |
+| 6 | Problems and solutions | [spec/s06-problems-and-solutions.md](spec/s06-problems-and-solutions.md) | 193 |
 | 7 | Writing conventions | [spec/s07-writing-conventions.md](spec/s07-writing-conventions.md) | 57 |
 | 8 | Granularity | [spec/s08-granularity.md](spec/s08-granularity.md) | 22 |
 | 9 | Freeze | [spec/s09-freeze.md](spec/s09-freeze.md) | 7 |

@@ -132,7 +132,7 @@ def fences(text: str) -> list[tuple[list[str], dict, str, int, int]]:
     return out
 
 
-CODING_LANGS = ("python", "c")   # languages of coding exercises (SPEC §6.4 items 1, 10)
+CODING_LANGS = ("python", "c", "bash")   # languages of coding exercises (SPEC §6.4 items 1, 10, 11)
 
 
 @dataclass
@@ -143,7 +143,7 @@ class Coding:
     tests: str
     packages: list[str]
     problems: list[str]       # form errors found while parsing
-    lang: str = "python"      # "python" or "c" (SPEC §6.4 item 10)
+    lang: str = "python"      # "python", "c" or "bash" (SPEC §6.4 items 10, 11)
 
 
 def fence_lang(classes: list[str]) -> str:

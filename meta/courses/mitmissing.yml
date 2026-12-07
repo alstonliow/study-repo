@@ -1,0 +1,163 @@
+# MIT Missing Semester course scope (meta/SPEC.md §13), drafted by Claude for owner review.
+# Chapters 1-8 = the 2026 lectures 1-6, 8 and 9 (Lecture 7, Agentic Coding, skipped by owner decision 2026-12-07);
+# chapters 9-12 = 2020 lectures for topics the 2026 edition lacks (Editors, Data Wrangling, Metaprogramming, Security).
+id: mitmissing
+code: MIT Missing Semester
+name: The Missing Semester of Your CS Education
+institution: MIT
+source_prefix: missing
+outline_from: MIT Missing Semester, IAP 2026 lectures, with four IAP 2020 lectures
+status: draft  # draft until the owner has reviewed the mapping
+exclude: []
+
+chapters:
+- num: 1
+  title: The shell
+  points:
+  - id: '1.1'
+    title: The shell and paths
+    covers: [cs/shell/the-shell]
+  - id: '1.2'
+    title: Quoting and expansions
+    covers: [cs/shell/quoting-and-expansion]
+  - id: '1.3'
+    title: Streams and pipes
+    covers: [cs/shell/streams-and-pipes]
+  - id: '1.4'
+    title: Exit status and control flow
+    covers: [cs/shell/exit-status-and-control-flow]
+  - id: '1.5'
+    title: Scripts and functions
+    covers: [cs/shell/shell-scripts-and-functions]
+  - id: '1.6'
+    title: File permissions
+    covers: [cs/shell/file-permissions]
+  - id: '1.7'
+    title: Finding files and code
+    covers: [cs/shell/finding-files-and-code]
+- num: 2
+  title: Command-line environment
+  points:
+  - id: '2.1'
+    title: Environment variables
+    covers: [cs/shell/environment-variables]
+  - id: '2.2'
+    title: Signals and job control
+    covers: [cs/shell/signals-and-job-control]
+  - id: '2.3'
+    title: Remote machines
+    covers: [cs/shell/ssh-and-remote-machines]
+  - id: '2.4'
+    title: Multiplexers and dotfiles
+    covers: [cs/shell/multiplexers-and-dotfiles]
+- num: 3
+  title: Development environment
+  points:
+  - id: '3.1'
+    title: Modal editing
+    covers: [cs/editors/modal-editing]
+  - id: '3.2'
+    title: Language servers and AI completion
+    covers: [cs/editors/language-servers-and-ai-completion]
+- num: 4
+  title: Debugging and profiling
+  points:
+  - id: '4.1'
+    title: Debuggers and logging
+    covers: [cs/debugging-profiling/debuggers-and-logging]
+  - id: '4.2'
+    title: Tracing system calls
+    covers: [cs/debugging-profiling/system-call-tracing]
+  - id: '4.3'
+    title: Memory debugging
+    covers: [cs/debugging-profiling/memory-debugging]
+  - id: '4.4'
+    title: Timing and benchmarking
+    covers: [cs/debugging-profiling/timing-and-benchmarking]
+  - id: '4.5'
+    title: CPU profiling
+    covers: [cs/debugging-profiling/cpu-profiling]
+  - id: '4.6'
+    title: Memory profiling
+    covers: [cs/debugging-profiling/memory-profiling]
+- num: 5
+  title: Version control
+  points:
+  - id: '5.1'
+    title: Git's data model
+    covers: [cs/version-control/git-data-model]
+  - id: '5.2'
+    title: Staging and commits
+    covers: [cs/version-control/staging-and-commits]
+  - id: '5.3'
+    title: Branching and merging
+    covers: [cs/version-control/branching-and-merging]
+  - id: '5.4'
+    title: Remotes
+    covers: [cs/version-control/remotes]
+  - id: '5.5'
+    title: Undoing changes
+    covers: [cs/version-control/undoing-changes]
+- num: 6
+  title: Shipping code
+  points:
+  - id: '6.1'
+    title: Dependencies and environments
+    covers: [cs/build-and-release/dependencies-and-environments]
+  - id: '6.2'
+    title: Versioning
+    covers: [cs/build-and-release/semantic-versioning]
+  - id: '6.3'
+    title: Packaging and containers
+    covers: [cs/build-and-release/packaging-and-containers]
+- num: 7
+  title: Beyond the code
+  points:
+  - id: '7.1'
+    title: Collaboration
+    covers: [cs/version-control/collaboration]
+- num: 8
+  title: Code quality
+  points:
+  - id: '8.1'
+    title: Testing and coverage
+    covers: [cs/build-and-release/testing-and-coverage]
+  - id: '8.2'
+    title: Formatting, linting and CI
+    covers: [cs/build-and-release/formatting-linting-and-ci]
+  - id: '8.3'
+    title: Regular expressions
+    covers: [cs/data-wrangling/regex-in-practice]
+- num: 9
+  title: Editors (Vim)
+  points:
+  - id: '9.1'
+    title: Vim's command language
+    covers: [cs/editors/vim-command-language]
+- num: 10
+  title: Data wrangling
+  points:
+  - id: '10.1'
+    title: sed
+    covers: [cs/data-wrangling/sed]
+  - id: '10.2'
+    title: awk
+    covers: [cs/data-wrangling/awk]
+  - id: '10.3'
+    title: Text pipelines
+    covers: [cs/data-wrangling/text-pipelines]
+- num: 11
+  title: Metaprogramming
+  points:
+  - id: '11.1'
+    title: Build systems
+    covers: [cs/build-and-release/build-systems]
+- num: 12
+  title: Security and cryptography
+  points:
+  - id: '12.1'
+    title: Password entropy and key derivation
+    covers: [cs/crypto-protocols/password-entropy-and-kdfs]
+  - id: '12.2'
+    title: Salted password storage
+    covers: [def-password-storage]

@@ -1,0 +1,75 @@
+# MIT Missing Semester of Your CS Education, IAP 2020, lecture notes with exercises (used for topics the 2026 edition dropped) (missing.csail.mit.edu, CC BY-NC-SA 4.0), as a resource (meta/SPEC.md §17.12).
+# DRAFT for owner review. Kept locally in raw/cs/MIT_MissingSemester/repo/_2020. Locator = lecture number in that year's
+# schedule; a source key is missing20-2, a lecture exercise missing20-2-q3 (numbered in the order of the
+# lecture's Exercises list). Titles are our own short titles.
+id: res-mit-missing-2020-lectures
+kind: course-notes
+title: MIT Missing Semester Lecture Notes (IAP 2020)
+status: draft
+courses:
+- mitmissing
+editions:
+- id: 2020-iap
+  current: true
+legacy_keys:
+  prefix: missing20-
+  edition: 2020-iap
+  pattern: ^missing20-(?P<section>\d+)(?:-q(?P<n>\d+))?$
+  label: Missing Sem. 2020 L{section}
+  problem_label: Missing Sem. 2020 L{section} Q{n}
+nodes:
+- id: res-mit-missing-2020-lectures-the-shell
+  kind: lecture
+  title: The shell
+  at:
+    2020-iap: '1'
+- id: res-mit-missing-2020-lectures-shell-tools-and-scripting
+  kind: lecture
+  title: Shell tools and scripting
+  at:
+    2020-iap: '2'
+- id: res-mit-missing-2020-lectures-editors
+  kind: lecture
+  title: Editors (Vim)
+  at:
+    2020-iap: '3'
+- id: res-mit-missing-2020-lectures-data-wrangling
+  kind: lecture
+  title: Data wrangling
+  at:
+    2020-iap: '4'
+- id: res-mit-missing-2020-lectures-command-line-environment
+  kind: lecture
+  title: Command-line environment
+  at:
+    2020-iap: '5'
+- id: res-mit-missing-2020-lectures-version-control
+  kind: lecture
+  title: Version control with Git
+  at:
+    2020-iap: '6'
+- id: res-mit-missing-2020-lectures-debugging-and-profiling
+  kind: lecture
+  title: Debugging and profiling
+  at:
+    2020-iap: '7'
+- id: res-mit-missing-2020-lectures-metaprogramming
+  kind: lecture
+  title: Metaprogramming
+  at:
+    2020-iap: '8'
+- id: res-mit-missing-2020-lectures-security-and-cryptography
+  kind: lecture
+  title: Security and cryptography
+  at:
+    2020-iap: '9'
+- id: res-mit-missing-2020-lectures-potpourri
+  kind: lecture
+  title: Potpourri
+  at:
+    2020-iap: '10'
+- id: res-mit-missing-2020-lectures-questions
+  kind: lecture
+  title: Questions and answers
+  at:
+    2020-iap: '11'

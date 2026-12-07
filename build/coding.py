@@ -1,6 +1,7 @@
 """Running coding exercises (meta/SPEC.md §6.4 items 8 and 10): a program followed by
-its tests, in a fresh CPython process (Python) or compiled with the local C compiler
-and run with each test in its own child process (C), with a time limit.
+its tests, in a fresh CPython process (Python), compiled with the local C compiler
+and run with each test in its own child process (C), or with each test in its own
+bash process in a fresh temporary directory (Bash, item 11), with a time limit.
 
 check.py uses run() on the solution (must pass) and on the starter (must fail).
 The code comes from build/model.py (the only parser of notes); nothing here
@@ -17,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 from dataclasses import dataclass, field
 
@@ -76,7 +78,11 @@ class Result:
 
 def run(code: str, tests: str, timeout: int = TIMEOUT, lang: str = "python") -> Result:
     """Run code + tests in the exercise's language."""
-    return run_c(code, tests, timeout) if lang == "c" else run_python(code, tests, timeout)
+    if lang == "c":
+        return run_c(code, tests, timeout)
+    if lang == "bash":
+        return run_bash(code, tests, timeout)
+    return run_python(code, tests, timeout)
 
 
 def run_python(code: str, tests: str, timeout: int = TIMEOUT) -> Result:
@@ -207,3 +213,64 @@ def run_c(code: str, tests: str, timeout: int = TIMEOUT) -> Result:
     if len(out) != len(names):
         return Result(error=f"crashed: the test driver stopped (exit status {p.returncode})")
     return Result(tests=[(n, ok == "1", m) for n, ok, m in out])
+
+
+# ---------------------------------------------------------------- Bash (SPEC §6.4 item 11)
+BASH_TEST = re.compile(r"^[ \t]*(?:function[ \t]+(test_\w+)|(test_\w+)[ \t]*\([ \t]*\))", re.M)
+BASH_PER_TEST = 5                  # seconds per test
+# Words a Bash exercise may not use: network, privileges, disks, the machine itself.
+BASH_BANNED = ("curl", "wget", "ssh", "scp", "sftp", "rsync", "nc", "ncat", "telnet", "sudo", "su",
+               "doas", "mkfs", "dd", "shutdown", "reboot", "halt", "launchctl", "systemctl", "crontab")
+BASH_BANNED_RE = re.compile(r"(?<![\w./-])(" + "|".join(BASH_BANNED) + r")(?![\w.-])|/dev/(?:tcp|udp)/"
+                            r"|\brm[ \t]+-[a-zA-Z]*[rR][a-zA-Z]*[ \t]+(?:/|~)(?:[ \t;|&]|$)", re.M)
+BASH_ENV = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LC_ALL": "C", "LANG": "C"}
+
+
+def bash() -> str | None:
+    return shutil.which("bash")
+
+
+def bash_tests(tests: str) -> list[str]:
+    """Names of the test_* functions the tests define, in order."""
+    return [a or b for a, b in BASH_TEST.findall(tests)]
+
+
+def bash_disallowed(code: str) -> set[str]:
+    """Banned commands or paths the code uses (comments ignored)."""
+    text = "\n".join(l for l in code.splitlines() if not l.lstrip().startswith("#"))
+    return {m.group(0).strip() for m in BASH_BANNED_RE.finditer(text)}
+
+
+def run_bash(code: str, tests: str, timeout: int = TIMEOUT) -> Result:
+    """Check the syntax of code + tests, then run each test_* function in its own
+    `bash --norc --noprofile` process, in a fresh temporary directory that is also HOME."""
+    sh = bash()
+    if not sh:
+        return Result(error="no bash found")
+    names = bash_tests(tests)
+    if not names:
+        return Result(error="the tests define no test_* function (test_name() { ...; })")
+    script = code + "\n" + tests + "\n"
+    p = subprocess.run([sh, "--norc", "--noprofile", "-n"], input=script, capture_output=True, text=True)
+    if p.returncode != 0:
+        return Result(error="bash syntax error: " + ((p.stderr.strip().splitlines() or ["?"])[0]).split(": ", 1)[-1])
+    out: list[tuple[str, bool, str]] = []
+    left = float(timeout)
+    for name in names:
+        with tempfile.TemporaryDirectory(prefix="study-bash-") as tmp:
+            env = dict(BASH_ENV, HOME=tmp, TMPDIR=tmp)
+            limit = min(BASH_PER_TEST, left)
+            if limit <= 0:
+                return Result(error=f"time limit of {timeout} s exceeded")
+            t0 = time.monotonic()
+            try:
+                p = subprocess.run([sh, "--norc", "--noprofile", "-c", script + name + "\n"], cwd=tmp, env=env,
+                                   capture_output=True, text=True, timeout=limit, stdin=subprocess.DEVNULL)
+            except subprocess.TimeoutExpired:
+                out.append((name, False, "time limit exceeded"))
+                left -= limit
+                continue
+            left -= time.monotonic() - t0
+            msg = "" if p.returncode == 0 else ((p.stderr.strip().splitlines() or [f"exit status {p.returncode}"])[-1])
+            out.append((name, p.returncode == 0, msg))
+    return Result(tests=out)

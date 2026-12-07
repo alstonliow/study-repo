@@ -253,6 +253,13 @@ def check_coding() -> None:
             parts = [("starter", c.starter), ("tests", c.tests)] + ([("solution", sols[0])] if sols and len(sols) == 1 else [])
             ok = True
             for what, code in parts:
+                if c.lang == "bash":         # SPEC §6.4 item 11: no network, privileges or outside paths
+                    bad = coding.bash_disallowed(code)
+                    if bad:
+                        errors.append(f"{where}: {what} of '{pid}' uses {', '.join(sorted(bad))} "
+                                      "(not allowed in a Bash exercise)")
+                        ok = False
+                    continue
                 if c.lang == "c":            # SPEC §6.4 item 10: headers from a fixed list
                     bad = coding.c_disallowed(code)
                     if bad:
@@ -270,10 +277,16 @@ def check_coding() -> None:
                     errors.append(f"{where}: {what} of '{pid}' imports {', '.join(sorted(bad))} "
                                   "(only the standard library and declared, allowed packages)")
                     ok = False
+            if c.lang == "bash" and not coding.bash_tests(c.tests):
+                errors.append(f"{where}: the tests of '{pid}' define no test_* function (test_name() {{ ...; }})")
+                ok = False
             if c.lang == "c" and not coding.c_tests(c.tests):
                 errors.append(f"{where}: the tests of '{pid}' define no test_* function (void test_name(void))")
                 ok = False
             if c.problems or not ok:
+                continue
+            if c.lang == "bash" and not coding.bash():
+                errors.append(f"{where}: '{pid}' is a Bash exercise, but no bash was found")
                 continue
             if c.lang == "c" and not coding.c_compiler():
                 errors.append(f"{where}: '{pid}' is a C exercise, but no C compiler (cc, gcc, clang) was found")

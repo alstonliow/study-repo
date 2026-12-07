@@ -277,7 +277,7 @@ def bank_url(cid: str, num) -> str:
 def coding_body(c: Coding) -> str:
     """A coding exercise on the website: the statement, then the starter and the
     tests in marked divs that site/_assets/runnable.html turns into an editor
-    (Python) or a read-only view with the tests folded (C, SPEC §6.4 item 10)."""
+    (Python) or a read-only view with the tests folded (C and Bash, SPEC §6.4 items 10, 11)."""
     starter = f"```{c.lang}\n{c.starter}\n```"
     tests = f"```{c.lang}\n{c.tests}\n```"
     return (f"{c.statement}\n\n::: {{.coding-starter}}\n{starter}\n:::\n\n"

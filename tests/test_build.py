@@ -369,6 +369,62 @@ def double(x):
         self.edit(self.EX, "{.c .tests}", "{.python .tests}")
         self.assertError("the .tests fence must be {.c .tests}")
 
+    def to_bash(self, sol_body: str = 'echo $(( 2 * $1 ))') -> None:
+        self.edit(self.EX, """```{.python .starter}
+def double(x):
+    \"\"\"Return 2 * x.\"\"\"
+    ...
+```
+
+```{.python .tests}
+def test_small():
+    assert double(2) == 4
+
+
+def test_zero():
+    assert double(0) == 0
+```""", """```{.bash .starter}
+double_it() { return 1; }
+```
+
+```{.bash .tests}
+test_small() { [[ "$(double_it 2)" == 4 ]]; }
+function test_zero { [[ "$(double_it 0)" == 0 ]]; }
+```""")
+        self.edit(self.SOL, """```{.python}
+def double(x):
+    \"\"\"Return 2 * x.\"\"\"
+    return 2 * x
+```""", "```{.bash}\ndouble_it() { %s; }\n```" % sol_body)
+
+    def test_bash_solution_runs(self):
+        self.to_bash()
+        r = self.check()
+        self.assertIn("coding: 1 exercises, 1 solutions run against their tests", r.stdout)
+        self.assertNotIn("prob-first-code", r.stdout)
+
+    def test_bash_wrong_solution(self):
+        self.to_bash('echo $(( $1 + 2 ))')
+        self.assertError("solution of 'prob-first-code' does not pass its tests: failed: test_zero")
+
+    def test_bash_syntax_error(self):
+        self.to_bash('echo $(( 2 * $1 )')
+        self.assertError("solution of 'prob-first-code' does not pass its tests: bash syntax error")
+
+    def test_bash_banned_command(self):
+        self.to_bash('curl -s example.com; echo $(( 2 * $1 ))')
+        self.assertError("solution of 'prob-first-code' uses curl")
+
+    def test_bash_runs_in_fresh_directory(self):
+        self.to_bash('touch mark; [[ $(ls | wc -l) -eq 1 && $(cd "$HOME" && pwd -P) == $(pwd -P) ]] && echo $(( 2 * $1 ))')
+        r = self.check()
+        self.assertNotIn("prob-first-code", r.stdout)
+
+    def test_bash_page_is_marked(self):
+        self.to_bash()
+        page = (generate(self.root) / "notes/t/alpha/first.qmd").read_text(encoding="utf-8")
+        self.assertIn('data-lang="bash"', page)
+
     def test_c_page_is_marked(self):
         self.to_c()
         page = (generate(self.root) / "notes/t/alpha/first.qmd").read_text(encoding="utf-8")

@@ -1,0 +1,65 @@
+# MIT Missing Semester of Your CS Education, IAP 2026, lecture notes with exercises (missing.csail.mit.edu, CC BY-NC-SA 4.0), as a resource (meta/SPEC.md §17.12).
+# DRAFT for owner review. Kept locally in raw/cs/MIT_MissingSemester/repo/_2026. Locator = lecture number in that year's
+# schedule; a source key is missing26-2, a lecture exercise missing26-2-q3 (numbered in the order of the
+# lecture's Exercises list). Titles are our own short titles.
+id: res-mit-missing-2026-lectures
+kind: course-notes
+title: MIT Missing Semester Lecture Notes (IAP 2026)
+status: draft
+courses:
+- mitmissing
+editions:
+- id: 2026-iap
+  current: true
+legacy_keys:
+  prefix: missing26-
+  edition: 2026-iap
+  pattern: ^missing26-(?P<section>\d+)(?:-q(?P<n>\d+))?$
+  label: Missing Sem. 2026 L{section}
+  problem_label: Missing Sem. 2026 L{section} Q{n}
+nodes:
+- id: res-mit-missing-2026-lectures-the-shell
+  kind: lecture
+  title: The shell
+  at:
+    2026-iap: '1'
+- id: res-mit-missing-2026-lectures-command-line-environment
+  kind: lecture
+  title: Command-line environment
+  at:
+    2026-iap: '2'
+- id: res-mit-missing-2026-lectures-development-environment
+  kind: lecture
+  title: Development environment
+  at:
+    2026-iap: '3'
+- id: res-mit-missing-2026-lectures-debugging-and-profiling
+  kind: lecture
+  title: Debugging and profiling
+  at:
+    2026-iap: '4'
+- id: res-mit-missing-2026-lectures-version-control
+  kind: lecture
+  title: Version control with Git
+  at:
+    2026-iap: '5'
+- id: res-mit-missing-2026-lectures-shipping-code
+  kind: lecture
+  title: Packaging and shipping code
+  at:
+    2026-iap: '6'
+- id: res-mit-missing-2026-lectures-agentic-coding
+  kind: lecture
+  title: Coding agents
+  at:
+    2026-iap: '7'
+- id: res-mit-missing-2026-lectures-beyond-the-code
+  kind: lecture
+  title: Collaboration and communication
+  at:
+    2026-iap: '8'
+- id: res-mit-missing-2026-lectures-code-quality
+  kind: lecture
+  title: Code quality and regular expressions
+  at:
+    2026-iap: '9'

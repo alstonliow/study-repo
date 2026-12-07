@@ -165,3 +165,29 @@ assert ucs("A", succ_small, lambda s: s == "A") == (0, ["A"])
        approach with its code folded, without **Run tests on it** or **Load
        into editor**. The exercise still counts as **Code** in the filter.
     6. *PDF.* As item 9, with the code printed as C.
+11. **Bash exercises** (approved by the owner on 2026-12-07, for MIT Missing
+    Semester and other shell material). A coding exercise may be in Bash: the
+    fences are `{.bash .starter}` and `{.bash .tests}`, and the solution is one
+    `{.bash}` fence. Items 1 to 9 apply, with these differences:
+    1. *Starter.* Our own Bash functions with a stub body (`return 1`); no
+       top-level commands besides definitions.
+    2. *Tests.* Functions `test_name() { ...; }` (or `function test_name`)
+       without arguments that return 0 on pass, built from `[[ ... ]]` and
+       command output compared with expected strings; a test may print a
+       short reason to stderr when it fails. Each test runs in its own
+       `bash --norc --noprofile` process with a time limit of 5 seconds, in a
+       fresh empty temporary directory that is also `HOME` and `TMPDIR`, with
+       `PATH=/usr/bin:/bin:/usr/sbin:/sbin` and `LC_ALL=C`. Tests create the
+       files they need.
+    3. *Portability.* Code must pass with Bash 3.2 (macOS) and Bash 5 (CI): no
+       `mapfile`, associative arrays or other Bash 4 features; coreutils,
+       `grep`, `sed`, `awk`, `sort`, `uniq`, `find`, `xargs`, `wc`, `tr` and
+       `cut` are used with POSIX options only. No network, privileges or
+       paths outside the temporary directory: a word list (`curl`, `wget`,
+       `ssh`, `sudo`, `dd`, `rm -r /`, `/dev/tcp/` and others) is an error.
+    4. *Checks.* `make check` first checks the syntax (`bash -n`) of code and
+       tests together, then runs code, tests and each test function, for the
+       solution (must pass) and the starter (must fail), within the
+       10-second limit of item 8. CI uses the Bash of its Ubuntu image.
+    5. *Website and PDF.* As C (item 10.5–10.6): not run in the browser; the
+       starter is shown as code to copy and the tests fold under **Tests**.
