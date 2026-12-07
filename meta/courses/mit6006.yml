@@ -154,4 +154,4 @@ chapters:
     points:
       - id: "19.1"
         title: "P, NP and reductions"
-        covers: [cs/theory/complexity-classes]
+        covers: [cs/time-complexity/complexity-classes]

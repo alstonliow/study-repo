@@ -119,4 +119,4 @@ One machine must run $n$ jobs with processing times $t_1,\dots,t_n$, one after t
 \end{algorithm}
 ```
 
-Small changes make interval problems hard: if each request may be served by only some of several non-identical machines, deciding whether all requests can be scheduled is NP-complete (@sec-cs-theory-np-complete-reductions). Then one looks for approximation algorithms (@sec-cs-approximation-algorithms-approximation-algorithms) or algorithms fast for small parameters (@sec-cs-approximation-algorithms-fixed-parameter-algorithms).
+Small changes make interval problems hard: if each request may be served by only some of several non-identical machines, deciding whether all requests can be scheduled is NP-complete (@sec-cs-time-complexity-np-complete-reductions). Then one looks for approximation algorithms (@sec-cs-approximation-algorithms-approximation-algorithms) or algorithms fast for small parameters (@sec-cs-approximation-algorithms-fixed-parameter-algorithms).

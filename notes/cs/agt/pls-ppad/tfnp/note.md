@@ -1,7 +1,7 @@
 ---
 title: "Search Problems: FNP, TFNP and Why NP-Completeness Is the Wrong Notion"
 sources: [cs364a-20]
-requires: [cs/agt/pls-ppad/local-search-and-pls, cs/theory/cook-levin]
+requires: [cs/agt/pls-ppad/local-search-and-pls, cs/time-complexity/cook-levin]
 status: draft
 ---
 

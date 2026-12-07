@@ -537,7 +537,7 @@ chapters:
     points:
       - id: "12"
         title: "The halting problem"
-        covers: [cs/theory/computability]
+        covers: [cs/computability/computability]
   - num: 13
     title: "Discrete probability"
     points:

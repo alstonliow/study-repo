@@ -161,7 +161,7 @@ chapters:
     points:
       - id: "16.1"
         title: "Reductions"
-        covers: [cs/theory/np-complete-reductions, def-np, def-polynomial-reduction, prp-np-complete-consequences]
+        covers: [cs/time-complexity/np-complete-reductions, def-np, def-polynomial-reduction, prp-np-complete-consequences]
   - num: 17
     title: "Approximation algorithms"
     points:
@@ -185,13 +185,13 @@ chapters:
     points:
       - id: "21.1"
         title: "Hash functions"
-        covers: [cs/cryptography/cryptographic-hash-functions]
+        covers: [cs/message-integrity/cryptographic-hash-functions]
   - num: 22
     title: "Encryption"
     points:
       - id: "22.1"
         title: "Encryption, key exchange, signatures"
-        covers: [cs/cryptography/public-key-cryptography, def-rsa, thm-rsa-correct, def-diffie-hellman-scheme]
+        covers: [cs/public-key-encryption/public-key-cryptography, def-rsa, thm-rsa-correct, def-diffie-hellman-scheme]
   - num: 23
     title: "Cache-oblivious algorithms"
     points:

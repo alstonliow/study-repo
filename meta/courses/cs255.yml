@@ -33,55 +33,55 @@ chapters:
   points:
   - id: '1.1'
     title: Ciphers and perfect secrecy
-    covers: [cs/cryptography/ciphers-and-perfect-secrecy]
+    covers: [cs/symmetric-encryption/ciphers-and-perfect-secrecy]
 - num: 2
   title: One-time pad and stream ciphers
   points:
   - id: '2.1'
     title: Semantic security
-    covers: [cs/cryptography/semantic-security]
+    covers: [cs/symmetric-encryption/semantic-security]
   - id: '2.2'
     title: Stream ciphers
-    covers: [cs/cryptography/stream-ciphers]
+    covers: [cs/symmetric-encryption/stream-ciphers]
 - num: 3
   title: Block ciphers
   points:
   - id: '3.1'
     title: Block ciphers and PRFs
-    covers: [cs/cryptography/block-ciphers-and-prf]
+    covers: [cs/symmetric-encryption/block-ciphers-and-prf]
 - num: 4
   title: Using a block cipher
   points:
   - id: '4.1'
     title: Modes of operation
-    covers: [cs/cryptography/cpa-security-and-modes]
+    covers: [cs/symmetric-encryption/cpa-security-and-modes]
 - num: 5
   title: CPA security and attacks on block ciphers
   points:
   - id: '5.1'
     title: Attacks on block ciphers
-    covers: [cs/cryptography/block-cipher-attacks]
+    covers: [cs/symmetric-encryption/block-cipher-attacks]
 - num: 6
   title: Message integrity
   points:
   - id: '6.1'
     title: MACs
-    covers: [cs/cryptography/message-authentication-codes]
+    covers: [cs/message-integrity/message-authentication-codes]
 - num: 7
   title: Collision resistant hashing
   points:
   - id: '7.1'
     title: Hashing
-    covers: [cs/cryptography/collision-resistance-constructions]
+    covers: [cs/message-integrity/collision-resistance-constructions]
   - id: '7.2'
     title: Hash functions
-    covers: [cs/cryptography/cryptographic-hash-functions]
+    covers: [cs/message-integrity/cryptographic-hash-functions]
 - num: 8
   title: Authenticated encryption
   points:
   - id: '8.1'
     title: Authenticated encryption
-    covers: [cs/cryptography/authenticated-encryption]
+    covers: [cs/message-integrity/authenticated-encryption]
 - num: 9
   title: Arithmetic modulo primes and cyclic groups
   points:
@@ -99,13 +99,13 @@ chapters:
   points:
   - id: '10.1'
     title: Key exchange and assumptions
-    covers: [cs/cryptography/dh-key-exchange-and-assumptions]
+    covers: [cs/public-key-encryption/dh-key-exchange-and-assumptions]
 - num: 11
   title: ElGamal
   points:
   - id: '11.1'
     title: ElGamal
-    covers: [cs/cryptography/elgamal-encryption]
+    covers: [cs/public-key-encryption/elgamal-encryption]
 - num: 12
   title: Trapdoor functions and RSA
   points:
@@ -114,40 +114,40 @@ chapters:
     covers: [math/discrete/number-theory/rsa]
   - id: '12.2'
     title: RSA as trapdoor permutation
-    covers: [cs/cryptography/rsa-trapdoor-encryption]
+    covers: [cs/public-key-encryption/rsa-trapdoor-encryption]
 - num: 13
   title: Digital signatures
   points:
   - id: '13.1'
     title: Signatures
-    covers: [cs/cryptography/digital-signatures]
+    covers: [cs/crypto-protocols/digital-signatures]
 - num: 14
   title: More signature schemes and PKI
   points:
   - id: '14.1'
     title: Signature schemes and PKI
-    covers: [cs/cryptography/signature-schemes-and-pki]
+    covers: [cs/crypto-protocols/signature-schemes-and-pki]
 - num: 15
   title: Identification protocols
   points:
   - id: '15.1'
     title: Identification
-    covers: [cs/cryptography/identification-protocols]
+    covers: [cs/crypto-protocols/identification-protocols]
 - num: 16
   title: Authenticated key exchange and TLS
   points:
   - id: '16.1'
     title: Key exchange
-    covers: [cs/cryptography/authenticated-key-exchange]
+    covers: [cs/crypto-protocols/authenticated-key-exchange]
 - num: 17
   title: Post-quantum cryptography
   points:
   - id: '17.1'
     title: Post-quantum
-    covers: [cs/cryptography/post-quantum-cryptography]
+    covers: [cs/crypto-protocols/post-quantum-cryptography]
 - num: 18
   title: Zero-knowledge proofs
   points:
   - id: '18.1'
     title: Zero knowledge
-    covers: [cs/cryptography/zero-knowledge-proofs]
+    covers: [cs/crypto-protocols/zero-knowledge-proofs]

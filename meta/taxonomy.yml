@@ -1859,9 +1859,9 @@ parts:
           - context-free-grammars
           - pushdown-automata
           - non-context-free-languages
-      - id: cs/theory
-        title: Computability and Complexity
-        desc: Turing machines, decidability, reducibility, self-reference, time and space complexity, NP- and PSPACE-completeness, hierarchy theorems, probabilistic computation, interactive proofs
+      - id: cs/computability
+        title: Computability
+        desc: Turing machines and their variants, decidability, undecidability, reducibility, computation histories, self-reference, the recursion theorem, decidability of logical theories
         notes:   # topic order on the website
           - turing-machines
           - turing-machine-variants
@@ -1872,16 +1872,28 @@ parts:
           - computability
           - recursion-theorem
           - logical-theories
+      - id: cs/time-complexity
+        title: Time Complexity
+        desc: Measuring running time, nondeterministic time, P and NP, the Cook–Levin theorem, NP-completeness proofs
+        notes:   # topic order on the website
           - time-complexity
           - nondeterministic-time
           - complexity-classes
           - cook-levin
           - np-complete-reductions
+      - id: cs/space-complexity
+        title: Space Complexity
+        desc: Space complexity, Savitch's theorem, PSPACE-completeness and games, L and NL, NL = coNL
+        notes:   # topic order on the website
           - space-complexity
           - savitch-theorem
           - games-and-geography
           - logarithmic-space
           - nl-equals-conl
+      - id: cs/advanced-complexity
+        title: Advanced Complexity
+        desc: Hierarchy theorems, provable intractability and oracles, probabilistic computation, branching programs, interactive proofs
+        notes:   # topic order on the website
           - hierarchy-theorems
           - intractability-and-oracles
           - probabilistic-computation
@@ -1891,30 +1903,42 @@ parts:
   - title: Cryptography
     field: Computer Science
     branches:
-      - id: cs/cryptography
-        title: Cryptography
-        desc: Ciphers and perfect secrecy, semantic security, block ciphers, MACs, hash functions, authenticated encryption, Diffie–Hellman, public-key encryption, signatures, identification, key exchange, post-quantum and zero-knowledge
+      - id: cs/symmetric-encryption
+        title: Symmetric Encryption
+        desc: Ciphers and perfect secrecy, semantic security, stream ciphers, block ciphers and PRFs, CPA security and modes, attacks on block ciphers
         notes:   # topic order on the website
-          - cryptographic-hash-functions
-          - public-key-cryptography
           - ciphers-and-perfect-secrecy
           - semantic-security
           - stream-ciphers
           - block-ciphers-and-prf
           - cpa-security-and-modes
           - block-cipher-attacks
+      - id: cs/message-integrity
+        title: Message Integrity
+        desc: Message authentication codes, cryptographic hash functions, collision-resistant constructions, authenticated encryption
+        notes:   # topic order on the website
           - message-authentication-codes
+          - cryptographic-hash-functions
           - collision-resistance-constructions
           - authenticated-encryption
+      - id: cs/public-key-encryption
+        title: Public-Key Encryption
+        desc: Public-key overview, Diffie–Hellman and discrete-log assumptions, ElGamal, RSA and trapdoor functions
+        notes:   # topic order on the website
+          - public-key-cryptography
           - dh-key-exchange-and-assumptions
           - elgamal-encryption
           - rsa-trapdoor-encryption
+      - id: cs/crypto-protocols
+        title: Signatures and Protocols
+        desc: Digital signatures, hash-based signatures and PKI, identification, authenticated key exchange, zero knowledge, post-quantum cryptography
+        notes:   # topic order on the website
           - digital-signatures
           - signature-schemes-and-pki
           - identification-protocols
           - authenticated-key-exchange
-          - post-quantum-cryptography
           - zero-knowledge-proofs
+          - post-quantum-cryptography
   - title: Computer Systems
     field: Computer Science
     branches:

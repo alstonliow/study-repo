@@ -1,7 +1,7 @@
 ---
 title: "Approximation Algorithms"
 sources: [mit6046-17, mit6046r-9]
-requires: [cs/theory/np-complete-reductions]
+requires: [cs/time-complexity/np-complete-reductions]
 aliases: [cs/theory/approximation-algorithms, cs/algorithm-topics/approximation-algorithms]   # old ids (moved)
 status: draft
 ---

@@ -64,7 +64,7 @@ Max-flow min-cut (@thm-max-flow-min-cut) is an instance: the maximum flow is an 
 2. The *ellipsoid method* (Khachiyan, 1979) was the first polynomial-time algorithm, but it is slow in practice.
 3. *Interior-point methods* (Karmarkar, 1984) move through the inside of the region; they are polynomial and practical.
 
-If the variables must be *integers*, the problem (integer linear programming) is NP-hard (@sec-cs-theory-np-complete-reductions).
+If the variables must be *integers*, the problem (integer linear programming) is NP-hard (@sec-cs-time-complexity-np-complete-reductions).
 
 :::
 

@@ -58,58 +58,58 @@ chapters:
     covers: [cs/automata/non-context-free-languages]
   - id: '5.2'
     title: Turing machines
-    covers: [cs/theory/turing-machines]
+    covers: [cs/computability/turing-machines]
 - num: 6
   title: Variants of Turing machines
   points:
   - id: '6.1'
     title: Multitape and nondeterministic machines, enumerators
-    covers: [cs/theory/turing-machine-variants]
+    covers: [cs/computability/turing-machine-variants]
 - num: 7
   title: Decidable problems about automata and grammars
   points:
   - id: '7.1'
     title: Decision procedures
-    covers: [cs/theory/decidable-languages]
+    covers: [cs/computability/decidable-languages]
 - num: 8
   title: Undecidability
   points:
   - id: '8.1'
     title: Diagonalization and the acceptance problem
-    covers: [cs/theory/undecidability]
+    covers: [cs/computability/undecidability]
 - num: 9
   title: Reducibility
   points:
   - id: '9.1'
     title: Reductions and mapping reducibility
-    covers: [cs/theory/reducibility]
+    covers: [cs/computability/reducibility]
 - num: 10
   title: Computation histories
   points:
   - id: '10.1'
     title: Linearly bounded automata and PCP
-    covers: [cs/theory/computation-histories]
+    covers: [cs/computability/computation-histories]
 - num: 11
   title: The recursion theorem and logic
   points:
   - id: '11.1'
     title: Self-reference
-    covers: [cs/theory/recursion-theorem]
+    covers: [cs/computability/recursion-theorem]
   - id: '11.2'
     title: Logical theories
-    covers: [cs/theory/logical-theories]
+    covers: [cs/computability/logical-theories]
 - num: 12
   title: Time complexity
   points:
   - id: '12.1'
     title: Time complexity and P
-    covers: [cs/theory/time-complexity]
+    covers: [cs/time-complexity/time-complexity]
 - num: 14
   title: NP
   points:
   - id: '14.1'
     title: Nondeterministic time and NP
-    covers: [cs/theory/nondeterministic-time]
+    covers: [cs/time-complexity/nondeterministic-time]
 - num: 15
   title: NP-completeness
   points:
@@ -127,19 +127,19 @@ chapters:
   points:
   - id: '17.1'
     title: Space classes and TQBF
-    covers: [cs/theory/space-complexity]
+    covers: [cs/space-complexity/space-complexity]
 - num: 18
   title: Savitch's theorem
   points:
   - id: '18.1'
     title: Savitch and PSPACE-completeness
-    covers: [cs/theory/savitch-theorem]
+    covers: [cs/space-complexity/savitch-theorem]
 - num: 19
   title: Games and logspace
   points:
   - id: '19.1'
     title: Formula game and generalized geography
-    covers: [cs/theory/games-and-geography]
+    covers: [cs/space-complexity/games-and-geography]
   - id: '19.2'
     title: L and NL
     covers: [def-l-nl, prp-path-nl]
@@ -151,40 +151,40 @@ chapters:
     covers: [def-log-space-reduction, thm-path-nl-complete, thm-nl-in-p]
   - id: '20.2'
     title: NL = coNL
-    covers: [cs/theory/nl-equals-conl]
+    covers: [cs/space-complexity/nl-equals-conl]
 - num: 21
   title: Hierarchy theorems
   points:
   - id: '21.1'
     title: Space and time hierarchies
-    covers: [cs/theory/hierarchy-theorems]
+    covers: [cs/advanced-complexity/hierarchy-theorems]
 - num: 22
   title: Intractability and oracles
   points:
   - id: '22.1'
     title: A natural intractable problem and relativization
-    covers: [cs/theory/intractability-and-oracles]
+    covers: [cs/advanced-complexity/intractability-and-oracles]
 - num: 23
   title: Probabilistic computation
   points:
   - id: '23.1'
     title: BPP and amplification
-    covers: [cs/theory/probabilistic-computation]
+    covers: [cs/advanced-complexity/probabilistic-computation]
 - num: 24
   title: Read-once branching programs
   points:
   - id: '24.1'
     title: Equivalence of read-once branching programs
-    covers: [cs/theory/branching-programs]
+    covers: [cs/advanced-complexity/branching-programs]
 - num: 25
   title: Interactive proofs
   points:
   - id: '25.1'
     title: Interactive proof systems
-    covers: [cs/theory/interactive-proofs]
+    covers: [cs/advanced-complexity/interactive-proofs]
 - num: 26
   title: coNP is in IP
   points:
   - id: '26.1'
     title: Arithmetization and counting assignments
-    covers: [cs/theory/conp-in-ip]
+    covers: [cs/advanced-complexity/conp-in-ip]

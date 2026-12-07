@@ -465,7 +465,7 @@ chapters:
         covers: [math/discrete/functions/countable-sets, math/discrete/functions/cantor-diagonalization]
       - id: "7.2"
         title: "The halting problem"
-        covers: [cs/theory/computability]
+        covers: [cs/computability/computability]
   - num: 8
     title: "Number theory"
     points:

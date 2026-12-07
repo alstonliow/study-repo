@@ -946,31 +946,31 @@ nodes:
       title: Polynomial time
       at:
         3e: '34.1'
-      covers: [cs/theory/time-complexity]
+      covers: [cs/time-complexity/time-complexity]
     - id: res-clrs-polynomial-verification
       kind: section
       title: Polynomial-time verification
       at:
         3e: '34.2'
-      covers: [cs/theory/nondeterministic-time]
+      covers: [cs/time-complexity/nondeterministic-time]
     - id: res-clrs-np-completeness-reducibility
       kind: section
       title: NP-completeness and reducibility
       at:
         3e: '34.3'
-      covers: [cs/theory/complexity-classes]
+      covers: [cs/time-complexity/complexity-classes]
     - id: res-clrs-np-completeness-proofs
       kind: section
       title: NP-completeness proofs
       at:
         3e: '34.4'
-      covers: [cs/theory/cook-levin]
+      covers: [cs/time-complexity/cook-levin]
     - id: res-clrs-np-complete-problems
       kind: section
       title: NP-complete problems
       at:
         3e: '34.5'
-      covers: [cs/theory/np-complete-reductions]
+      covers: [cs/time-complexity/np-complete-reductions]
   - id: res-clrs-approximation-algorithms
     kind: chapter
     title: Approximation algorithms
