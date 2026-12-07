@@ -1012,6 +1012,7 @@ parts:
           - derived-distributions
           - transforms
           - iterated-expectations
+          - random-sums
       - id: math/probability/limit-theorems
         title: Limit Theorems
         desc: Markov, Chebyshev and Chernoff bounds, coupon collector, hashing and load balancing, random graphs, the central limit theorem, modes of convergence

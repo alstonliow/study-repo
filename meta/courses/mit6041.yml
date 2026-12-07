@@ -297,13 +297,13 @@ chapters:
   points:
   - id: '10.1'
     title: Functions of a continuous random variable
-    covers: [rmk-derived-distributions-cdf-method, exm-derived-square, thm-derived-density-monotone, exm-derived-linear]
+    covers: [exm-derived-square, thm-derived-density-monotone, exm-derived-linear]
 - num: 11
   title: Convolution, covariance and correlation
   points:
   - id: '11.1'
     title: Sums of independent random variables
-    covers: [thm-convolution-density, exm-sum-of-uniforms, fig-derived-distributions-1, prob-mit6041f10-6-q1]
+    covers: [thm-convolution-density, exm-sum-of-uniforms, prob-mit6041f10-6-q1]
   - id: '11.2'
     title: Covariance and correlation
     covers: [math/probability/random-variables/covariance-and-correlation]
@@ -312,7 +312,7 @@ chapters:
   points:
   - id: '12.1'
     title: Conditional expectation as a random variable
-    covers: [math/probability/joint-distributions/iterated-expectations]
+    covers: [math/probability/joint-distributions/iterated-expectations, math/probability/joint-distributions/random-sums]
   - id: '12.2'
     title: Transforms
     covers: [math/probability/joint-distributions/transforms]

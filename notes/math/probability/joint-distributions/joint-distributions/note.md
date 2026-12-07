@@ -6,9 +6,9 @@ aliases: [math/probability/continuous/joint-distributions]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-19 from UC Berkeley EECS126 (Fall 2021), Homework 3, in our own wording; proofs written out in steps. -->
+<!-- Added 2026-11-19 from UC Berkeley EECS126 (Fall 2021), Homework 3, in our own wording; proofs written out in steps. Reviewed 2026-12-07: motivation after MIT 6.041 (Fall 2010) Lecture 10 (signal and noisy observation), two figures dropped. -->
 
-Several continuous random variables defined on the same experiment are described together by one joint density (@def-joint-density). This note adds marginals, conditioning and changes of variables.
+A signal $X$ is sent and a noisy version $Y$ is observed. The observer knows the prior density of $X$ and the noise model, the density of $Y$ given $X$, and wants the density of $X$ given the observed $Y$. For that we need marginal and conditional densities of a joint density (@def-joint-density).
 
 ::: {#def-marginal-conditional-density .definition name="Marginal and conditional densities"}
 
@@ -16,28 +16,6 @@ Let $X,Y$ have joint density $f_{X,Y}$ (@def-joint-density). The *marginal* dens
 $$f_X(x)=\int_{-\infty}^{\infty}f_{X,Y}(x,y)\,dy,\qquad f_Y(y)=\int_{-\infty}^{\infty}f_{X,Y}(x,y)\,dx,$$
 and where $f_X(x)>0$ the *conditional density* of $Y$ given $X=x$ is
 $$f_{Y\mid X}(y\mid x)=\frac{f_{X,Y}(x,y)}{f_X(x)}.$$
-
-:::
-
-::: {#fig-joint-distributions-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[->] (0,0) -- (4.4,0) node[lab, right] {$x$};
-\draw[->] (0,0) -- (0,3.4) node[lab, above] {$y$};
-\draw[faint, rotate around={30:(2.2,1.7)}] (2.2,1.7) ellipse (0.49 and 0.28);
-\draw[faint, rotate around={30:(2.2,1.7)}] (2.2,1.7) ellipse (0.98 and 0.56);
-\draw[faint, rotate around={30:(2.2,1.7)}] (2.2,1.7) ellipse (1.47 and 0.84);
-\draw[hl, domain=0.3:4.2, samples=80, smooth, variable=\x] plot ({\x}, {1.4*exp(-((\x-2.2)^2)/(2*0.62^2))/(0.62*sqrt(2*pi))});
-\draw[hl, domain=0.3:3.2, smooth, variable=\y] plot ({1.1*exp(-((\y-1.7)^2)/(2*0.52^2))/(0.52*sqrt(2*pi))}, {\y});
-\node[tick, text=accent] at (3.6,0.75) {$f_X$};
-\node[tick, text=accent] at (0.95,3.1) {$f_Y$};
-\end{tikzpicture}
-\end{center}
-```
-
-Contours of a joint density with its two marginals drawn along the axes: $f_X$ integrates out $y$ and $f_Y$ integrates out $x$
 
 :::
 
@@ -105,28 +83,4 @@ Let $X_1,\dots,X_n$ be independent with $X_i\sim\operatorname{Exp}(\lambda_i)$, 
 
 :::
 
-::: {#fig-joint-distributions-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[->] (0,0) -- (6.4,0) node[lab, right] {$t$};
-\draw[emph] (0,1.4) -- (4.6,1.4);
-\node[dot] at (4.6,1.4) {};
-\node[tick, right] at (4.70,1.4) {$X_1\sim\operatorname{Exp}(\lambda_1)$};
-\draw[emph] (0,0.8) -- (2.2,0.8);
-\node[hl dot] at (2.2,0.8) {};
-\node[tick, right] at (2.30,0.8) {$X_2\sim\operatorname{Exp}(\lambda_2)$};
-\draw[emph] (0,0.2) -- (3.5,0.2);
-\node[dot] at (3.5,0.2) {};
-\node[tick, right] at (3.6,0.2) {$X_3\sim\operatorname{Exp}(\lambda_3)$};
-\draw[hl, dashed] (2.2,1.7) -- (2.2,0) node[tick, below] {$\min_iX_i$};
-\end{tikzpicture}
-\end{center}
-```
-
-A race of independent exponential clocks: the first ring $\min_iX_i$ is exponential with rate $\sum_i\lambda_i$, and clock $j$ wins with probability $\lambda_j/\sum_i\lambda_i$
-
-:::
-
-This is the basic "race of exponential clocks" behind Poisson processes and continuous-time Markov chains (@sec-math-probability-markov-chains-poisson-process).
+This "race of exponential clocks" is the basis of Poisson processes and continuous-time Markov chains (@sec-math-probability-markov-chains-poisson-process): the first ring is $\operatorname{Exp}(\lambda)$ whichever clock wins, and clock $j$ wins with probability $\lambda_j/\lambda$.

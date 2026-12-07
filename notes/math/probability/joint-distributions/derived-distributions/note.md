@@ -6,20 +6,11 @@ aliases: [math/probability/continuous/derived-distributions]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-20 from MIT 6.041 (Fall 2010), Lectures 10 and 11, in our own wording; proofs written out in steps. -->
+<!-- Added 2026-11-20 from MIT 6.041 (Fall 2010), Lectures 10 and 11, in our own wording; proofs written out in steps. Reviewed 2026-12-07: remark turned into prose, two figures dropped. -->
 
 A *derived distribution* is the distribution of $Y=g(X)$ when the distribution of $X$ is known. For a discrete $X$ simply add up: $p_Y(y)=\sum_{x:\,g(x)=y}p_X(x)$. For a continuous $X$ work through the CDF.
 
-::: {#rmk-derived-distributions-cdf-method .remark name="The CDF method"}
-
-To find the density of $Y=g(X)$:
-
-1. compute $F_Y(y)=\Pr(g(X)\le y)$ by integrating $f_X$ over the set $\{x:g(x)\le y\}$;
-2. differentiate: $f_Y(y)=F_Y'(y)$.
-
-It works for any $g$, monotone or not, and also for functions of several variables.
-
-:::
+To find the density of $Y=g(X)$, first compute $F_Y(y)=\Pr(g(X)\le y)$ by integrating $f_X$ over the set $\{x:g(x)\le y\}$, then differentiate: $f_Y(y)=F_Y'(y)$. This works for any $g$, monotone or not, and for functions of several variables, such as the ratio $Z=Y/X$ of two coordinates of a point drawn uniformly from the triangle $0\le y\le x\le1$.
 
 ::: {#exm-derived-square .example name="Square of a random variable"}
 
@@ -28,25 +19,6 @@ $$F_Y(y)=\Pr(-\sqrt y\le X\le\sqrt y)=F_X(\sqrt y)-F_X(-\sqrt y),$$
 so
 $$f_Y(y)=\frac{f_X(\sqrt y)+f_X(-\sqrt y)}{2\sqrt y},\qquad y>0.$$
 For $X$ uniform on $[-1,1]$ this gives $f_Y(y)=\frac1{2\sqrt y}$ on $(0,1]$.
-
-:::
-
-::: {#fig-derived-distributions-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[->] (0,0) -- (4.8,0) node[lab, right] {$y$};
-\draw[->] (0,0) -- (0,2.6) node[lab, above] {$f_Y(y)$};
-\draw[emph, domain=0.15:4.0, samples=80, smooth, variable=\x] plot ({\x}, {0.5/sqrt(\x/4)/2});
-\draw[faint, dashed] (0,0.5) -- (4,0.5);
-\draw (4,0) -- (4,-0.08) node[tick, below] {$1$};
-\draw (0,0.5) -- (-0.08,0.5) node[tick, left] {$\tfrac12$};
-\end{tikzpicture}
-\end{center}
-```
-
-For $X$ uniform on $[0,1]$ the formula of @exm-derived-square gives $f_Y(y)=\frac1{2\sqrt y}$ on $(0,1]$: squaring crowds values towards $0$, and the density blows up there
 
 :::
 
@@ -123,26 +95,7 @@ The discrete version is the same formula with sums: $p_Z(z)=\sum_xp_X(x)p_Y(z-x)
 
 Let $X,Y$ be independent and uniform on $[0,1]$. The integrand $f_X(x)f_Y(z-x)$ is $1$ when $0\le x\le1$ and $0\le z-x\le1$, so $f_Z(z)$ is the length of $[\max(0,z-1),\min(1,z)]$:
 $$f_Z(z)=\begin{cases}z,&0\le z\le1,\\2-z,&1\le z\le2,\\0,&\text{otherwise,}\end{cases}$$
-a triangle (@fig-derived-distributions-1).
+a triangle with peak $1$ at $z=1$.
 
 :::
 
-::: {#fig-derived-distributions-1}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[scale=1.6]
-\draw[->] (-0.3,0) -- (2.5,0) node[lab, right] {$z$};
-\draw[->] (0,-0.1) -- (0,1.3) node[lab, above] {$f_Z(z)$};
-\draw[emph, primary] (-0.3,0) -- (0,0) -- (1,1) -- (2,0) -- (2.4,0);
-\draw[faint, dashed] (1,0) -- (1,1) -- (0,1);
-\node[lab, below] at (1,0) {$1$};
-\node[lab, below] at (2,0) {$2$};
-\node[lab, left] at (0,1) {$1$};
-\end{tikzpicture}
-\end{center}
-```
-
-The density of the sum of two independent uniforms on $[0,1]$.
-
-:::
