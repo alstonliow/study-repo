@@ -594,7 +594,7 @@ chapters:
     points:
       - id: "17.1"
         title: "Markov's inequality"
-        covers: [math/probability/limit-theorems/concentration-inequalities]
+        covers: [math/probability/limit-theorems/concentration-inequalities, math/probability/limit-theorems/law-of-large-numbers]
       - id: "17.2"
         title: "Chebyshev's inequality"
         covers: [thm-chebyshev-s-inequality]

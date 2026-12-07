@@ -6,35 +6,11 @@ aliases: [math/probability/hashing-and-load-balancing, math/probability/discrete
 status: draft
 ---
 
-<!-- Added 2026-11-17 from CS70 Note 18 (cs70-18.1, cs70-18.2), in our own wording; bounds proved in steps. The optional tighter load-balancing bound of the source is left out. -->
+<!-- Source: UC Berkeley CS 70, Fall 2020, Note 18 (cs70-18.1, cs70-18.2), own wording; reviewed 2026-12-07 (remarks to prose, one figure). The optional tighter load-balancing bound of the source is left out. -->
 
 ## The model
 
-::: {#rmk-hashing-and-load-balancing-1 .remark name="Balls and bins again"}
-
-A hash function sends each of $m$ keys to one of $n$ table positions; a simple scheduler sends each of $m$ jobs to one of $n$ processors. Modelling each key or job as going to a uniformly random place, independently of the others, both become $m$ balls thrown into $n$ bins (@exm-balls-and-bins). Two keys in the same position are a *collision*; the *load* of a processor is the number of jobs it receives.
-
-:::
-
-::: {#fig-hashing-and-load-balancing-1}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\foreach \b in {0,...,7} {\draw[emph] (\b+0.1,1.9) -- (\b+0.1,0) -- (\b+0.9,0) -- (\b+0.9,1.9); \node[tick] at (\b+0.5,-0.35) {$\b$};}
-\node[ball] at (3.5,0.4) {$1$};
-\node[hl ball] at (6.5,0.4) {$2$};
-\node[ball] at (1.5,0.4) {$3$};
-\node[hl ball] at (6.5,1.1) {$4$};
-\node[ball] at (0.5,0.4) {$5$};
-\node[ball] at (4.5,0.4) {$6$};
-\end{tikzpicture}
-\end{center}
-```
-
-Hashing $6$ keys into a table of $8$ slots: keys $2$ and $4$ land in the same slot, a collision.
-
-:::
+Throw $k$ balls independently into $n$ bins, each uniformly at random (@exm-balls-and-bins). How large can $k$ be while, with probability at least $\frac12$, no two balls share a bin? And if $k=n$, how many balls land in the fullest bin? These model two engineering problems: hashing $m$ keys into $n$ table positions, where two keys in one position are a *collision*, and scheduling $m$ jobs on $n$ processors, where the *load* of a processor is the number of jobs it receives. Random assignment keeps the demand on a resource predictable without any coordination.
 
 ## Hashing without collisions
 
@@ -98,13 +74,7 @@ The probability that $k$ keys hashed into $m=365$ slots all differ. It falls bel
 
 :::
 
-::: {#rmk-hashing-and-load-balancing-2 .remark name="About the square root of the table size"}
-
-For small $x$, $\ln(1-x)\approx-x$, so the bound in @prp-no-collision-exact is also a good approximation: $\Pr(\text{no collision})\approx e^{-m^2/(2n)}$. Setting this equal to $1-\varepsilon$ gives
-$$m\approx\sqrt{2\ln\tfrac1{1-\varepsilon}}\cdot\sqrt n,$$
-about $1.177\sqrt n$ for $\varepsilon=\frac12$. Both propositions say the same thing: collisions become likely once the number of keys is of order $\sqrt n$, so a collision-free table must be about the square of the number of keys. The birthday paradox is the case $n=365$, where $1.177\sqrt{365}\approx22.5$ against the exact $23$.
-
-:::
+For small $x$, $\ln(1-x)\approx-x$, so the bound in @prp-no-collision-exact is also a good approximation: $\Pr(\text{no collision})\approx e^{-m^2/(2n)}$. Setting this equal to $1-\varepsilon$ gives $m\approx\sqrt{2\ln\frac1{1-\varepsilon}}\cdot\sqrt n$, about $1.177\sqrt n$ for $\varepsilon=\frac12$. Collisions become likely once the number of keys is of order $\sqrt n$, so a collision-free table must be about the square of the number of keys. The birthday paradox is the case $n=365$, where $1.177\sqrt{365}\approx22.5$ against the exact $23$.
 
 ## Load balancing
 
@@ -131,46 +101,4 @@ So if $k!\ge2n$, then with probability at least $\frac12$ every processor gets f
 
 :::
 
-::: {#fig-hashing-and-load-balancing-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[->] (0,0) -- (8.6,0) node[lab, right] {bin};
-\draw[->] (0,0) -- (0,2.4) node[lab, above] {load};
-\path[bar] (0.160,0) rectangle (0.440,0.900);
-\path[bar] (0.560,0) rectangle (0.840,0.450);
-\path[bar] (0.960,0) rectangle (1.240,0.000);
-\path[bar] (1.360,0) rectangle (1.640,0.900);
-\path[bar] (1.760,0) rectangle (2.040,0.000);
-\path[bar] (2.160,0) rectangle (2.440,0.450);
-\path[bar] (2.560,0) rectangle (2.840,0.450);
-\path[hl cell] (2.960,0) rectangle (3.240,1.350);
-\path[bar] (3.360,0) rectangle (3.640,0.450);
-\path[bar] (3.760,0) rectangle (4.040,0.000);
-\path[bar] (4.160,0) rectangle (4.440,0.000);
-\path[bar] (4.560,0) rectangle (4.840,0.900);
-\path[bar] (4.960,0) rectangle (5.240,0.450);
-\path[bar] (5.360,0) rectangle (5.640,0.000);
-\path[bar] (5.760,0) rectangle (6.040,0.450);
-\path[bar] (6.160,0) rectangle (6.440,0.450);
-\path[bar] (6.560,0) rectangle (6.840,0.450);
-\path[bar] (6.960,0) rectangle (7.240,0.450);
-\path[bar] (7.360,0) rectangle (7.640,0.450);
-\path[bar] (7.760,0) rectangle (8.040,0.450);
-\draw (0,0.45) -- (-0.08,0.45) node[tick, left] {$1$};
-\draw (0,0.9) -- (-0.08,0.9) node[tick, left] {$2$};
-\draw (0,1.35) -- (-0.08,1.35) node[tick, left] {$3$};
-\end{tikzpicture}
-\end{center}
-```
-
-$20$ keys hashed into $20$ bins. The average load is $1$, but the fullest bin (highlighted) holds 3; the maximum load grows like $\ln n/\ln\ln n$
-
-:::
-
-::: {#rmk-hashing-and-load-balancing-3 .remark name="How large is the maximum load?"}
-
-The smallest $k$ with $k!\ge2n$ grows very slowly. With the approximation $\ln k!\approx k\ln k-k$ it is about $\frac{\ln n}{\ln\ln n}$. For example, $13!\approx6.2\times10^9$, so if $350$ million letters go to random addresses among $350$ million people, then with probability at least $\frac12$ nobody gets $13$ or more. Random assignment, with no coordination at all, keeps the load within a small factor of the average $1$.
-
-:::
+The smallest $k$ with $k!\ge2n$ grows very slowly: with $\ln k!\approx k\ln k-k$ it is about $\frac{\ln n}{\ln\ln n}$. For example, $13!\approx6.2\times10^9$, so if $350$ million letters go to random addresses among $350$ million people, then with probability at least $\frac12$ nobody gets $13$ or more.

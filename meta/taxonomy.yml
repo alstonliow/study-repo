@@ -1015,15 +1015,18 @@ parts:
           - random-sums
       - id: math/probability/limit-theorems
         title: Limit Theorems
-        desc: Markov, Chebyshev and Chernoff bounds, coupon collector, hashing and load balancing, random graphs, the central limit theorem, modes of convergence
+        desc: Markov, Chebyshev and Chernoff bounds, the law of large numbers, coupon collector, hashing and load balancing, random graphs, the central limit theorem, modes of convergence
         notes:   # topic order on the website
           - concentration-inequalities
+          - law-of-large-numbers
           - chernoff-bounds
           - coupon-collector
           - hashing-and-load-balancing
           - random-graphs
           - central-limit-theorem
           - modes-of-convergence
+          - lp-convergence
+          - limit-rules
       - id: math/probability/markov-chains
         title: Markov Processes
         desc: Finite and countable Markov chains, invariant distributions, hitting times, reversibility, Bernoulli and Poisson processes, continuous-time Markov chains

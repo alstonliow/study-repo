@@ -600,7 +600,7 @@ chapters:
     points:
       - id: "19.1"
         title: "Markov's and Chebyshev's theorems"
-        covers: [math/probability/limit-theorems/concentration-inequalities]
+        covers: [math/probability/limit-theorems/concentration-inequalities, math/probability/limit-theorems/law-of-large-numbers]
       - id: "19.3"
         title: "Properties of variance"
         covers: [math/probability/random-variables/variance, math/probability/random-variables/functions-of-random-variables, math/probability/random-variables/covariance-and-correlation]

@@ -6,7 +6,7 @@ aliases: [math/probability/discrete/chernoff-bounds, math/probability/tail-bound
 status: draft
 ---
 
-<!-- Added 2026-11-17 from MIT 6.042J, Mathematics for Computer Science (2015), Section 19.6, in our own wording; the example is our own; proofs written out in steps. -->
+<!-- Source: MIT 6.042J (2015) §19.6 (mcs-19.6) and UC Berkeley EECS 126 Fall 2021 concentration note (eecs126-1), own wording; reviewed 2026-12-07 (remark to prose, one figure, example moved to example.md). -->
 
 Markov's and Chebyshev's inequalities (@thm-markov-inequality, @thm-chebyshev-s-inequality) give tail bounds that decay polynomially. For a sum of many small independent variables, the tail decays exponentially.
 
@@ -30,34 +30,7 @@ $$\Pr\bigl(T\ge c\,E[T]\bigr)\le e^{-\beta(c)\,E[T]},\qquad\beta(c)=c\ln c-c+1.$
 
 :::
 
-::: {#fig-chernoff-bounds-1}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[xscale=1.8, yscale=1.8]
-\draw[->] (0.8,0) -- (3.4,0) node[lab, right] {$c$};
-\draw[->] (1,-0.1) -- (1,1.55) node[lab, above] {$\beta(c)$};
-\draw[emph, primary] plot[domain=1:3.2, samples=60] (\x,{\x*ln(\x)-\x+1});
-\foreach \c in {2,3} \draw (\c,0.04) -- (\c,-0.04) node[tick, below] {$\c$};
-\node[tick, below] at (1,0) {$1$};
-\node[hl dot] at (2,0.386) {}; \node[lab, above left] at (2,0.386) {$\beta(2)\approx0.39$};
-\end{tikzpicture}
-\end{center}
-```
-
-The exponent $\beta(c)=c\ln c-c+1$ in @thm-chernoff-bound. It is $0$ at $c=1$ and grows faster than linearly, so for a fixed factor $c>1$ the bound $e^{-\beta(c)E[T]}$ decays exponentially in $E[T]$.
-
-:::
-
-$\beta(c)>0$ for $c>1$ ($\beta(1)=0$ and $\beta'(c)=\ln c>0$), and for example $\beta(2)\approx0.386$, $\beta(3)\approx1.296$.
-
-::: {#exm-chernoff-coin .example name="Many heads"}
-
-Toss a fair coin $1000$ times, with $T$ the number of heads, $E[T]=500$. With $c=1.2$, $\beta(1.2)\approx0.0188$, so
-$$\Pr(T\ge600)\le e^{-0.0188\cdot500}\approx8\times10^{-5}.$$
-Chebyshev's inequality gives only $\Pr(|T-500|\ge100)\le\frac{250}{100^2}=0.025$ (@exm-markov-vs-chebyshev compares the weaker bounds). The true value is about $1.4\times10^{-10}$.
-
-:::
+The exponent $\beta$ is positive for $c>1$ ($\beta(1)=0$ and $\beta'(c)=\ln c>0$), so for a fixed factor $c$ the bound decays exponentially in $E[T]$; for example $\beta(2)\approx0.386$. A fair coin tossed $1000$ times has $\Pr(T\ge600)\le e^{-0.0188\cdot500}\approx8\times10^{-5}$ (@exm-chernoff-coin).
 
 ::: {#cor-murphys-law .corollary name="Murphy's law"}
 
@@ -74,13 +47,9 @@ $$\Pr(T=0)=\prod_i\bigl(1-\Pr(A_i)\bigr)\le\prod_ie^{-\Pr(A_i)}=e^{-E[T]}.$$
 
 If many independent things can go wrong and on average $10$ of them do, then the chance that none does is at most $e^{-10}<5\times10^{-5}$.
 
-::: {#rmk-chernoff-bounds-uses .remark name="Where it is used"}
+Chernoff bounds justify random load balancing, majority votes in randomized algorithms, and polling sample sizes. They need *mutual* independence and boundedness: pairwise independence is enough for Chebyshev but not for Chernoff.
 
-Chernoff bounds justify random load balancing (a server's load is a sum of many small independent jobs), randomized algorithms that repeat an experiment and take a majority vote, and the sample sizes in polling. They need *mutual* independence and boundedness: pairwise independence is enough for Chebyshev but not for Chernoff.
-
-:::
-
-<!-- Added 2026-11-19 from UC Berkeley EECS126 (Fall 2021), note "Concentration Inequalities", in our own wording; proof written out in steps. -->
+## Hoeffding's inequality
 
 ::: {#lem-hoeffding .lemma name="Hoeffding's lemma"}
 

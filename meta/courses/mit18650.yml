@@ -43,7 +43,7 @@ chapters:
       thm-continuous-mapping]
   - id: '1.5'
     title: Limits of sums and products
-    covers: [prp-limits-of-sums-products, rmk-limits-in-distribution]
+    covers: [prp-limits-of-sums-products]
   - id: '1.6'
     title: The delta method
     covers: [thm-delta-method, exm-delta-method-exponential]

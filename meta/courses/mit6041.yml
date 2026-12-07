@@ -21,13 +21,9 @@ exclude:
   # Stanford CS 97SI additions (2026-11-26) in shared notes
   - prp-pascal-table
     # MIT 18.650 integration (2026-11-21): its problems and blocks in shared notes
-  - def-lp-convergence
-  - prob-mit18650f16-1-q1
   - prob-mit18650f16-1-q2
   - prp-convergence-in-distribution-tests
   - prp-limits-of-sums-products
-  - prp-lp-convergence
-  - rmk-limits-in-distribution
 # MIT 18.065 integration (2026-11-21): its problems in shared notes
   - prob-mit18065ps-19-q8
   - prob-mit18065ps-20-q10
@@ -360,10 +356,10 @@ chapters:
   points:
   - id: '19.1'
     title: Markov and Chebyshev inequalities, weak law
-    covers: [math/probability/limit-theorems/concentration-inequalities]
+    covers: [math/probability/limit-theorems/concentration-inequalities, math/probability/limit-theorems/law-of-large-numbers]
   - id: '19.2'
     title: Convergence in probability
-    covers: [math/probability/limit-theorems/modes-of-convergence]
+    covers: [math/probability/limit-theorems/modes-of-convergence, math/probability/limit-theorems/limit-rules]
 - num: 20
   title: Central limit theorem
   points:

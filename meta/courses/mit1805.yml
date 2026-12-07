@@ -259,7 +259,7 @@ chapters:
   points:
   - id: '6.1'
     title: Law of large numbers
-    covers: [math/probability/limit-theorems/concentration-inequalities]
+    covers: [math/probability/limit-theorems/concentration-inequalities, math/probability/limit-theorems/law-of-large-numbers]
   - id: '6.2'
     title: Central limit theorem
     covers: [math/probability/limit-theorems/central-limit-theorem]

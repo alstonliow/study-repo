@@ -26,13 +26,9 @@ exclude:
   - prob-mit1805-2-q1
   - prob-mit1805-2-q2
     # MIT 18.650 integration (2026-11-21): its problems and blocks in shared notes
-  - def-lp-convergence
-  - prob-mit18650f16-1-q1
   - prob-mit18650f16-1-q2
   - prp-convergence-in-distribution-tests
   - prp-limits-of-sums-products
-  - prp-lp-convergence
-  - rmk-limits-in-distribution
 # MIT 18.065 integration (2026-11-21): its problems in shared notes
   - prob-mit18065ps-19-q8
   - prob-mit18065ps-20-q10
@@ -224,7 +220,7 @@ chapters:
   points:
   - id: '3.1'
     title: Markov, Chebyshev and the law of large numbers
-    covers: [math/probability/limit-theorems/concentration-inequalities]
+    covers: [math/probability/limit-theorems/concentration-inequalities, math/probability/limit-theorems/law-of-large-numbers]
   - id: '3.2'
     title: Chernoff and Hoeffding bounds
     covers: [math/probability/limit-theorems/chernoff-bounds]
@@ -236,7 +232,7 @@ chapters:
     covers: [math/probability/limit-theorems/central-limit-theorem]
   - id: '3.5'
     title: Modes of convergence
-    covers: [math/probability/limit-theorems/modes-of-convergence]
+    covers: [math/probability/limit-theorems/modes-of-convergence, math/probability/limit-theorems/limit-rules]
 - num: 4
   title: Random graphs
   points:

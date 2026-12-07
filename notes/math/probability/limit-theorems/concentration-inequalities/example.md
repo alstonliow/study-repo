@@ -10,9 +10,3 @@ Toss a fair coin $n$ times and let $X$ be the number of heads, so $E[X]=\frac n2
 
 3. The exact values are about $0.055$ for $n=10$ and $2.8\times10^{-7}$ for $n=100$. Both are bounds, not estimates, but Chebyshev's improves as $n$ grows and Markov's does not.
 :::
-
-::: {#exm-polling .example name="How large a poll?" level="easy"}
-To estimate the proportion $p$ of voters for a party to within $\varepsilon=0.1$ with confidence $95\%$ ($\delta=0.05$), @thm-coin-bias-sample-size asks for
-$$n\ge\frac1{4\cdot0.01\cdot0.05}=500$$
-people, chosen independently at random. The answer does not depend on the size of the population.
-:::

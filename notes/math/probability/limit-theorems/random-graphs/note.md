@@ -6,7 +6,7 @@ aliases: [math/probability/discrete/random-graphs, math/probability/tail-bounds/
 status: draft
 ---
 
-<!-- Added 2026-11-19 from UC Berkeley EECS126 (Fall 2021), note "Random Graphs", in our own wording; proofs written out in steps. -->
+<!-- Source: UC Berkeley EECS 126 Fall 2021, note "Random Graphs" (eecs126-5), own wording; reviewed 2026-12-07 (remark to prose, one figure, example moved to example.md). -->
 
 The Erdős–Rényi random graph is the simplest model of a random network. Many of its properties switch on abruptly as the edge probability crosses a threshold.
 
@@ -64,47 +64,6 @@ With $p=(\ln n+c)/n$ the probability that $G(n,p)$ is connected tends to $e^{-e^
 
 :::
 
-::: {#fig-random-graphs-1}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\coordinate (v0) at (1.72,0.53);
-\coordinate (v1) at (1.08,1.44);
-\coordinate (v2) at (0.03,1.80);
-\coordinate (v3) at (-1.04,1.47);
-\coordinate (v4) at (-1.70,0.58);
-\coordinate (v5) at (-1.72,-0.53);
-\coordinate (v6) at (-1.08,-1.44);
-\coordinate (v7) at (-0.03,-1.80);
-\coordinate (v8) at (1.04,-1.47);
-\coordinate (v9) at (1.70,-0.58);
-\draw[emph] (v0) -- (v1);
-\draw[emph] (v0) -- (v7);
-\draw[emph] (v1) -- (v2);
-\draw[emph] (v1) -- (v8);
-\draw[emph] (v2) -- (v7);
-\draw[emph] (v3) -- (v5);
-\draw[emph] (v5) -- (v8);
-\draw[emph] (v5) -- (v9);
-\node[small vertex] at (v0) {};
-\node[small vertex] at (v1) {};
-\node[small vertex] at (v2) {};
-\node[small vertex] at (v3) {};
-\node[small vertex, fill=accentLight, draw=accent] at (v4) {};
-\node[small vertex] at (v5) {};
-\node[small vertex, fill=accentLight, draw=accent] at (v6) {};
-\node[small vertex] at (v7) {};
-\node[small vertex] at (v8) {};
-\node[small vertex] at (v9) {};
-\end{tikzpicture}
-\end{center}
-```
-
-A sample of $G(10,0.25)$ with 8 edges. The two highlighted vertices are isolated, so the graph is not connected. Near the threshold of @thm-connectivity-threshold, isolated vertices are the typical obstacle to connectivity.
-
-:::
-
 We prove part 2 and the matching statement for isolated vertices, which is the heart of part 1: when $\lambda>1$ there are no isolated vertices, and one shows separately (by bounding the expected number of small components) that no other obstacle to connectivity survives.
 
 ::: {.proof}
@@ -120,14 +79,4 @@ We prove part 2 and the matching statement for isolated vertices, which is the h
 
 :::
 
-::: {#exm-random-graphs-isolated .example name="A thousand vertices"}
-
-With $n=1000$ and $\lambda=2$, $p=2\ln1000/1000\approx0.0138$, the mean degree is about $13.8$ and the expected number of isolated vertices is $1000(1-p)^{999}\approx9.2\times10^{-4}$. With $\lambda=\tfrac12$, $p\approx0.0035$ and the expected number of isolated vertices is about $31$.
-
-:::
-
-::: {#rmk-random-graphs-giant .remark name="Other thresholds"}
-
-Thresholds are typical of $G(n,p)$. With $p=c/n$, if $c<1$ all components have $O(\ln n)$ vertices, while if $c>1$ one *giant component* has a constant fraction of the vertices; the size of that fraction is found from a branching-process (Poisson offspring) approximation of the neighbourhood of a vertex.
-
-:::
+Thresholds are typical of $G(n,p)$. With $p=c/n$, if $c<1$ all components have $O(\ln n)$ vertices, while if $c>1$ one *giant component* has a constant fraction of the vertices, found from a branching-process (Poisson offspring) approximation of a vertex's neighbourhood. A concrete case is @exm-random-graphs-isolated.

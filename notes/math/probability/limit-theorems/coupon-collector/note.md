@@ -1,12 +1,14 @@
 ---
 title: "The coupon collector's problem"
-sources: [fit1058-cn-10.11, cs70-19.1.2]
+sources: [cs70-19.1.2]
 requires: [math/probability/distributions/geometric-distribution]
 aliases: [math/probability/coupon-collector, math/probability/discrete/coupon-collector, math/probability/tail-bounds/coupon-collector]   # old ids (moved)
 status: draft
 ---
 
-<!-- Migrated from 1058note notes/chapters/09-probability.tex: The coupon collector's problem. -->
+<!-- Source: UC Berkeley CS 70, Fall 2020, Note 19 §1.2 (cs70-19.1.2); reviewed 2026-12-07 (motivation, remark to prose, one figure; example moved to example.md). -->
+
+To collect a full set of $n$ different cards, one buys boxes that each hold a uniformly random card. The distribution of the number of boxes is hard to compute directly, but its expectation follows from linearity and the geometric distribution.
 
 ::: {#thm-coupon-collector .theorem name="Coupon collector"}
 
@@ -65,33 +67,4 @@ One run of collecting all faces of a die, which took 14 throws. New faces (dots)
 
 :::
 
-::: {#exm-coupon-collector-1 .example}
-
-To see all six faces of a die takes on average $6H_6=6\bigl(1+\frac12+\frac13+\frac14+\frac15+\frac16\bigr)=14.7$ throws.
-
-:::
-
-::: {#fig-coupon-collector-1}
-
-```{=latex}
-\begin{tikzpicture}[x=0.9cm, y=0.5cm]
-  \foreach \y in {2,4,6} {\draw[rule] (0.4,\y) -- (6.6,\y); \node[left, tick] at (0.4,\y) {$\y$};}
-  \draw (0.4,0) -- (6.6,0);
-  \foreach \k/\w/\t in {1/1/{\tfrac66}, 2/1.2/{\tfrac65}, 3/1.5/{\tfrac64}, 4/2/{\tfrac63}, 5/3/{\tfrac62}, 6/6/{\tfrac61}} {
-    \fill[primaryStrong] (\k-0.32,0) rectangle (\k+0.32,\w);
-    \node[above, tick] at (\k,\w) {$\t$};
-    \node[below, tick] at (\k,0) {$\k$};
-  }
-  \node[tick, text=muted] at (3.5,-1.5) {new face number};
-\end{tikzpicture}
-```
-
-Expected throws to see each new face of a die: $1, \tfrac65, \tfrac64, \tfrac63, \tfrac62, 6$. The last face alone takes $6$ throws on average, and the total is $14.7$
-
-:::
-
-::: {#rmk-coupon-collector-1 .remark name="The last few are expensive"}
-
-Since $H_n\approx\ln n$ (@sec-math-calculus-single-variable-limits-sums-and-series), collecting all $n$ types takes about $n\ln n$ draws, not about $n$. The early types come quickly; the last one alone takes $n$ draws on average.
-
-:::
+Since $H_n\approx\ln n$ (@sec-math-calculus-single-variable-limits-sums-and-series), collecting all $n$ types takes about $n\ln n$ draws, not about $n$: the early types come quickly, and the last one alone takes $n$ draws on average. For a die, $6H_6=6\bigl(1+\frac12+\cdots+\frac16\bigr)=14.7$ throws (@exm-coupon-collector-1).

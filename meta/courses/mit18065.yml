@@ -237,7 +237,7 @@ chapters:
   points:
   - id: '20.1'
     title: Markov and Chebyshev
-    covers: [thm-markov-inequality, rmk-concentration-inequalities-1]
+    covers: [thm-markov-inequality]
   - id: '20.2'
     title: Law of large numbers
     covers: [prp-sample-mean, thm-law-of-large-numbers]
