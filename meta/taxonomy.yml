@@ -592,6 +592,57 @@ parts:
           - graph-laplacians
           - distance-matrices-and-procrustes
           - matrix-derivatives
+  - title: Algebra
+    field: Mathematics
+    group: Algebra
+    branches:
+      - id: math/algebra/group-basics
+        title: Groups, Subgroups and Homomorphisms
+        desc: Groups, subgroups, homomorphisms, cyclic and dihedral groups, direct products
+        notes:   # topic order on the website
+          - groups-and-subgroups
+          - homomorphisms
+          - cyclic-groups
+          - dihedral-groups
+          - direct-products
+      - id: math/algebra/symmetric-groups
+        title: Symmetric Groups
+        desc: Cycle decomposition, order and generators of S_n, sign and the alternating group
+        notes:   # topic order on the website
+          - permutation-cycles-and-order
+          - sign-and-alternating-group
+      - id: math/algebra/cosets-and-quotients
+        title: Cosets and Quotient Groups
+        desc: Cosets and Lagrange's theorem, groups of small order, normal subgroups, quotient groups, the first isomorphism theorem
+        notes:   # topic order on the website
+          - lagrange-theorem
+          - small-groups
+          - normal-subgroups-and-quotients
+          - isomorphism-theorems
+      - id: math/algebra/group-actions
+        title: Group Actions
+        desc: Actions, orbits and stabilizers, Cayley's theorem, conjugation, the class equation, Cauchy's theorem, conjugacy classes of S_n and A_n
+        notes:   # topic order on the website
+          - group-actions
+          - orbit-stabilizer-theorem
+          - important-actions
+          - class-equation-and-p-groups
+          - conjugacy-in-symmetric-groups
+      - id: math/algebra/matrix-groups
+        title: Matrix Groups
+        desc: General and special linear groups, orthogonal and unitary groups, rotations and reflections, quaternions and groups of order 8
+        notes:   # topic order on the website
+          - general-and-special-linear-groups
+          - orthogonal-and-unitary-groups
+          - quaternions
+      - id: math/algebra/geometric-groups
+        title: Symmetries of Solids and the Möbius Group
+        desc: Symmetry groups of the cube and tetrahedron, Möbius maps, fixed points, three-transitivity, cross-ratios, the projective line
+        notes:   # topic order on the website
+          - symmetries-of-polyhedra
+          - mobius-group
+          - mobius-action-on-points-and-circles
+          - cross-ratios-and-projective-line
   - title: Multivariable Calculus
     field: Mathematics
     group: Calculus and Differential Equations
@@ -1040,12 +1091,37 @@ parts:
           - bernoulli-process
           - poisson-process
           - continuous-time-markov-chains
-      - id: math/probability/information-theory
-        title: Information Theory
-        desc: Entropy, mutual information, source coding, Huffman codes, channel capacity
-        notes:   # topic order on the website
+      - id: math/probability/information-measures
+        title: Information Measures
+        desc: Entropy, divergence, mutual information, data processing, f-divergences, capacity as information radius, Fano and Le Cam, entropy rate
+        notes:
           - entropy
+          - differential-entropy
+          - conditional-divergence-and-chain-rules
+          - data-processing-inequality
+          - f-divergences
+          - variational-characterizations
+          - strong-data-processing
+          - information-radius-and-saddle-point
+          - fano-and-le-cam
+          - entropy-rate
+      - id: math/probability/lossless-compression
+        title: Lossless Data Compression
+        desc: Source coding, Huffman codes, typical sets and the asymptotic equipartition property
+        notes:
           - source-coding
+      - id: math/probability/binary-hypothesis-testing
+        title: Hypothesis Testing and Information Projection
+        desc: Optimal tests, Stein and Chernoff regimes, information projection, Sanov's theorem, the error-exponent tradeoff
+        notes:
+          - neyman-pearson-tradeoff
+          - stein-and-chernoff-regimes
+          - information-projection-and-sanov
+          - error-exponent-tradeoff
+      - id: math/probability/channel-coding
+        title: Channel Coding
+        desc: Channels, capacity and the channel coding theorem
+        notes:
           - channel-capacity
   - title: Advanced Probability
     field: Mathematics
