@@ -1,7 +1,8 @@
 """The index of the site search (site/_assets/search.html).
 
 The search palette finds things of several kinds: notes, named blocks,
-branches, pages, courses, exercises, and the text of every page (Quarto's search.json).
+branches, pages, courses, exercises, papers, online practice problems
+(their judge's page), and the text of every page (Quarto's search.json).
 Each kind is a *source*. This module writes
 
     site/search/manifest.json   the sources, in ranking order, and how to use them
@@ -32,7 +33,8 @@ Columns:
     g  group (for cap; the page of a '#' href)
     k  kind prefix of a block (kind_weight, the colour bar)
     s  solution of a problem: "s" reviewed, "d" draft, "w" withheld, none
-    pt part (a facet value), cs courses (a list of facet values), o origin
+    pt part (a facet value), cs courses (a list of facet values), o origin,
+    j  judge, ls lists (facet values of a practice problem)
 A source may add its own columns and build a column from others with a
 template in the manifest (`templates`: {"t": "{l} ({m})"}), so a string is not
 stored twice. A column listed in `values` holds an index into that list:
@@ -209,10 +211,10 @@ REF = re.compile(r"\(?@([a-z]+-[\w-]+)\)?")
 MARKUP = [
     (re.compile(r"^\s*:::.*$|^\s*#+\s*", re.M), " "),           # div fences, heading marks
     (re.compile(r"!\[[^\]]*\]\([^)]*\)"), " "),                  # images
-    (re.compile(r"\[([^\]]*)\]\([^)]*\)|\[([^\]]*)\]\{[^}]*\}"), r"\1\2"),   # links, spans
     (re.compile(r"\{[.#][^}]*\}"), " "),                            # attributes
     (re.compile(r"\*\*|__|(?<![\w$\\])[*_](?=\S)|(?<=\S)[*_](?![\w$])|`"), ""),   # emphasis, code marks
 ]
+SPAN = re.compile(r"\[([^\[\]]*)\](?:\([^)]*\)|\{[^}]*\})")
 STATEMENT = 240                     # characters of a problem statement kept for matching and display
 
 
@@ -232,6 +234,11 @@ def plain(text: str, limit: int = STATEMENT) -> str:
     parts = MATH.split(t)
     for i in range(0, len(parts), 2):             # the text between math
         u = ESCAPE.sub(lambda m: f"\x00{ord(m.group(1))}\x01", parts[i])
+        while True:                               # links and spans, innermost first: [[2.9.1]{.num}](x.html)
+            v = SPAN.sub(r"\1", u)
+            if v == u:
+                break
+            u = v
         for rx, to in MARKUP:
             u = rx.sub(to, u)
         parts[i] = re.sub("\x00(\\d+)\x01", lambda m: "\\$" if m.group(1) == "36" else chr(int(m.group(1))), u)
@@ -275,6 +282,43 @@ def problems_source(cx: Context) -> Table:
     return tb
 
 
+def papers_source(cx: Context) -> Table:
+    """Every paper (resource of kind paper): its page, year and authors; the
+    authors' full names and the summary are context."""
+    tb = Table(["t", "h", "p", "c", "pt", "cs"], shared=("pt",))
+    part_of = {b: slug(t) for t, bs in cx.repo.parts for b, _ in bs}
+    for res in web.paper_resources():
+        pap = web.paper_of(res.id)
+        authors = " ".join(str(a) for a in res.meta.get("authors") or [])
+        info = web.paper_info(res)
+        courses = [c.id for c in cx.repo.courses if c.reading for pt in c.points if pt.paper == res.id]
+        tb.add(t=pap.title if pap else res.title, h=web.paper_href(res).lstrip("/"), p=info,
+               c=f"{info} {authors} {res.slug.replace('-', ' ')} {plain(web.paper_summary(res.id), 400)}",
+               pt=part_of.get(web.paper_branch(res)), cs=list(dict.fromkeys(courses)) or None)
+    return tb
+
+
+def practice_source(cx: Context) -> Table:
+    """Every online practice problem (SPEC §17.12.7 item 6): title and number,
+    its judge's page; the judge, its section and the notes it practises are
+    the line under the title."""
+    tb = Table(["t", "h", "p", "m", "c", "j", "ls", "pt"], shared=("j", "ls", "pt"))
+    part_of = {b: slug(t) for t, bs in cx.repo.parts for b, _ in bs}
+    for res, n in web.practice_nodes():
+        loc = res.locator(n.id)
+        labels = {str(x["id"]): str(x["label"]) for x in res.meta.get("lists") or []}
+        lists = [str(x) for x in n.extra.get("lists") or []]
+        sec = res.nodes.get(n.parent) if n.parent else None
+        notes = [cx.notes[l.other] for l in web.GRAPH.outgoing(n.id) if l.name == "practises" and l.other in cx.notes]
+        where = " ".join(x for x in [res.title, f"#{loc}" if loc else "",
+                                     sec.title if sec is not None and sec.kind == "section" else ""] if x)
+        tb.add(t=n.title, h=str(n.extra.get("url", "")), p=" · ".join([where, *(x.display_title for x in notes)]),
+               m=f"{n.title} {loc}", c=" ".join([res.title, res.id.removeprefix("res-"), *(labels.get(x, x) for x in lists),
+                                                 *(x.display_title for x in notes)]),
+               j=res.id.removeprefix("res-"), ls=lists or None, pt=part_of.get(notes[0].branch) if notes else None)
+    return tb
+
+
 # In ranking order: on equal scores, earlier sources come first.
 SOURCES: list[Source] = [
     Source("notes", notes_source, 1, "bi-file-text", facets={"kind": "=note", "part": "pt", "course": "cs"}),
@@ -284,9 +328,12 @@ SOURCES: list[Source] = [
     Source("branches", branches_source, 0.8, "bi-folder2", facets={"kind": "=branch", "part": "pt"}),
     Source("pages", pages_source, 0.85, "bi-compass", facets={"kind": "=page"}),
     Source("courses", courses_source, 0.6, "bi-compass", facets={"kind": "=course"}),
+    Source("papers", papers_source, 0.85, "bi-journal-text", facets={"kind": "=paper", "part": "pt", "course": "cs"}),
     Source("problems", problems_source, 1, "bi-pencil-square", lazy=True, after=True, cap=2, limit=6,
            row="problem", templates={"t": "{l} · {n}", "c": "{l} {n} {p}"},
            facets={"kind": "=prob", "part": "pt", "course": "cs", "origin": "o", "status": "s"}),
+    Source("practice", practice_source, 1, "bi-box-arrow-up-right", lazy=True, after=True, limit=6,
+           facets={"kind": "=practice", "part": "pt", "judge": "j", "list": "ls"}),
     Source("text", None, 1, "bi-text-left", file="search.json", format="quarto", lazy=True, after=True),
 ]
 
@@ -305,7 +352,8 @@ def slug(title: str) -> str:
 
 def kind_values(cx: Context) -> list:
     pages: list[tuple[str, str, list[str]]] = [("note", "Note", []), ("branch", "Branch", []),
-                                                ("page", "Page", []), ("course", "Course", [])]
+                                                ("page", "Page", []), ("course", "Course", []),
+                                                ("paper", "Paper", []), ("practice", "Practice problem", ["oj"])]
     return pages + [(k.prefix, k.word, [k.cls] if k.cls else []) for k in kinds.KINDS]
 
 
@@ -327,12 +375,27 @@ def status_values(cx: Context) -> list:
             ("w", "Solution withheld", ["withheld"]), ("n", "No solution", ["none", "unsolved"])]
 
 
+def judge_values(cx: Context) -> list:
+    judges = {res.id: res for res, _ in web.practice_nodes()}
+    return [(r.id.removeprefix("res-"), r.title, []) for r in judges.values()]
+
+
+def list_values(cx: Context) -> list:
+    seen: dict[str, str] = {}
+    for res, _ in web.practice_nodes():
+        for x in res.meta.get("lists") or []:
+            seen.setdefault(str(x["id"]), str(x["label"]))
+    return [(k, v, []) for k, v in seen.items()]
+
+
 FACETS: dict[str, tuple[Callable[[Context], list], str]] = {
     "kind": (kind_values, ""),
     "course": (course_values, ""),
     "part": (part_values, ""),
     "origin": (origin_values, ""),
     "status": (status_values, "n"),
+    "judge": (judge_values, ""),
+    "list": (list_values, ""),
 }
 
 
@@ -362,7 +425,7 @@ def check_facets(src: Source, tb: Table, fx: dict) -> None:
             got = set()
             for v in (tb.shared[col] if col in tb.shared else
                       [r[tb.cols.index(col)] for r in tb.rows if len(r) > tb.cols.index(col)]):
-                got |= set(v) if isinstance(v, tuple) else {v} - {None}
+                got |= set(v) if isinstance(v, (tuple, list)) else {v} - {None}
         if got - ids:
             raise ValueError(f"search source {src.id}: {name} values not in the facet: {sorted(got - ids)[:5]}")
 

@@ -215,7 +215,9 @@ The search box (navbar button, `/`, `s`, Ctrl/Cmd-K) is `site/_assets/search.htm
 matches typo-tolerantly over the sources listed in `site/search/manifest.json` (titles of notes, named
 blocks, branches, pages and courses, written by `build/search_index.py`) and falls back to Quarto's
 `search.json` for text. A new kind of searchable thing is one source function in `SOURCES` there.
-Filters narrow it: `kind:thm`, `course:6.046`, `part:prob`, `origin:external`, `status:draft` (or any
+It also finds exercises, papers and online practice problems (a practice problem opens on its judge).
+Filters narrow it: `kind:thm`, `course:6.046`, `part:prob`, `origin:external`, `status:draft`,
+`judge:cses`, `list:hot100` (or any
 unique start of the facet's name, `k:thm c:6.046`). A finished filter becomes a chip under the input;
 filters alone list everything that passes them.
 

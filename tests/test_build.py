@@ -110,9 +110,9 @@ class TestSite(Repo):
         out = generate(self.root) / "search"
         m = json.loads((out / "manifest.json").read_text())
         ids = [s["id"] for s in m["sources"]]
-        self.assertEqual(ids, ["notes", "blocks", "branches", "pages", "courses", "problems", "text"])
+        self.assertEqual(ids, ["notes", "blocks", "branches", "pages", "courses", "papers", "problems", "practice", "text"])
         fx = m["facets"]
-        self.assertEqual(list(fx), ["kind", "course", "part", "origin", "status"])
+        self.assertEqual(list(fx), ["kind", "course", "part", "origin", "status", "judge", "list"])
         for name, f in fx.items():                        # names are normalised: lower case, letters, digits, dots
             for vid, label, names in f["values"]:
                 self.assertTrue(names and all(re.fullmatch(r"[a-z0-9.]+", x) for x in names), (name, vid))
@@ -1290,6 +1290,20 @@ class TestPractice(Repo):
         self.assertIn('<span class="lc-tag">Top 1</span>', (site / "notes/t/alpha/first.qmd").read_text())
         self.assertIn('data-g="list" data-v="top">Top 1 <b>1</b>', (site / "practice.qmd").read_text())
 
+    def test_in_search(self):
+        self.write(extra="  lists: [top]\n")
+        text = (self.root / self.RES).read_text().replace("nodes:\n", "lists:\n- id: top\n  label: Top 1\nnodes:\n", 1)
+        (self.root / self.RES).write_text(text)
+        out = generate(self.root) / "search"
+        d = json.loads((out / "practice.json").read_text())
+        row = dict(zip(d["cols"], d["rows"][0]))
+        self.assertEqual((row["t"], row["h"], row["m"]), ("Two Gadgets", "https://judge.example/p/two-gadgets/", "Two Gadgets 7"))
+        self.assertEqual(row["p"], "Judge #7 · 1.1 First note")
+        self.assertEqual(d["values"]["ls"][row["ls"]], ["top"])
+        fx = json.loads((out / "manifest.json").read_text())["facets"]
+        self.assertEqual(fx["judge"]["values"], [["judge", "Judge", ["judge"]]])
+        self.assertEqual(fx["list"]["values"], [["top", "Top 1", ["top", "top1"]]])
+
     def test_problem_fields_are_checked(self):
         self.write(difficulty="tricky", url="judge.example/p")
         out = self.check().stdout
@@ -1479,6 +1493,13 @@ class TestPapers(PaperFixture):
         r = self.check()
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("paper note is still draft", r.stdout)
+
+    def test_in_search(self):
+        d = json.loads((generate(self.root) / "search" / "papers.json").read_text())
+        rows = {r[0]: dict(zip(d["cols"], r)) for r in d["rows"]}
+        self.assertEqual(list(rows), ["Widgets (Jones, 2010)", "Gadgets"])        # oldest first; a paper note's title
+        self.assertEqual(rows["Gadgets"]["h"], "papers/smith-2020-gadgets/index.html")
+        self.assertIn("Ann Smith Bo Lee", rows["Gadgets"]["c"])
 
     def test_bad_schema(self):
         self.edit(self.PAP, "id: pap-smith-2020-gadgets", "id: pap-other")

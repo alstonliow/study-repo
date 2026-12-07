@@ -1,6 +1,7 @@
 <!-- The site search, replacing Quarto's: a palette over the sources listed in
      search/manifest.json (written by build/search_index.py: notes, named blocks,
-     branches, pages, courses, exercises as small tables, and Quarto's search.json for full
+     branches, pages, courses, papers, exercises, online practice problems as
+     small tables, and Quarto's search.json for full
      text, fetched after the first keystroke). Matching is typo-tolerant, by
      words. A new source needs no change here unless it wants its own row
      layout: S.search.register(name, fn(item, qs) -> <li>), named by the
@@ -488,8 +489,8 @@
       }
     });
   }
-  function go(href, tab) {
-    if (tab) window.open(href, "_blank", "noopener");
+  function go(href, tab) {          // another site (an online judge) opens in a new tab, as its cards do
+    if (tab || new URL(href).origin !== window.location.origin) window.open(href, "_blank", "noopener");
     else { close(); window.location.href = href; }
   }
   function open() {
