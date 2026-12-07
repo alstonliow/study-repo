@@ -1,7 +1,7 @@
 ---
 title: "The EM Algorithm and the Evidence Lower Bound"
 sources: [cs229-11]
-requires: [ai/unsupervised-learning/gaussian-mixtures, math/optimization/convex-functions/convex-functions, math/probability/information-theory/entropy]
+requires: [ai/unsupervised-learning/gaussian-mixtures, math/optimization/convex-functions/convex-functions, math/probability/information-measures/entropy]
 status: draft
 ---
 

@@ -662,7 +662,7 @@ nodes:
   title: 'Fence Repair'
   at: {web: '3253'}
   url: http://poj.org/problem?id=3253
-  practises: [math/probability/information-theory/source-coding, cs/data-structures/binary-heaps]
+  practises: [math/probability/lossless-compression/source-coding, cs/data-structures/binary-heaps]
 - id: res-poj-minimum-cut
   kind: problem
   title: 'Minimum Cut'

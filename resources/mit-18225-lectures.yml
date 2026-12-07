@@ -367,7 +367,7 @@ nodes:
     covers:
     - math/combinatorics/concentration-and-entropy/shearers-lemma
     - math/combinatorics/concentration-and-entropy/sidorenko-by-entropy
-    - math/probability/information-theory/entropy
+    - math/probability/information-measures/entropy
 - id: res-mit-18225-lectures-forbidding-3-term-progressions
   kind: chapter
   title: Forbidding 3-term progressions

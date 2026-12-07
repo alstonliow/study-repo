@@ -1,7 +1,7 @@
 ---
 title: "Total Variation, KL Divergence and the Likelihood Principle"
 sources: [mit18650-3]
-requires: [math/statistics/foundations/statistical-models, math/probability/information-theory/entropy]
+requires: [math/statistics/foundations/statistical-models, math/probability/information-measures/entropy]
 aliases: [math/statistics/inference/kl-divergence-and-likelihood]   # old ids (moved)
 status: draft
 ---

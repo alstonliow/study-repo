@@ -8,6 +8,10 @@ source_prefix: mit18225
 outline_from: MIT 18.225 Graph Theory and Additive Combinatorics, Fall 2023 lecture notes (Zhao)
 status: draft
 exclude:
+  # MIT 6.441 problems (added 2026-12-07) in shared notes are outside this course.
+  - prob-mit6441ps-1-q1
+  - prob-mit6441ps-1-q5
+  - prob-mit6441ps-3-q1
   # Problems of other courses that sit in notes this course covers as a whole (the entropy notes of Section 5.5; scope_excludes.py, 2026-11-30)
   - prob-eecs126hw-10-q2
   - prob-eecs126hw-10-q3
@@ -207,7 +211,7 @@ chapters:
     covers:
     - math/combinatorics/concentration-and-entropy/shearers-lemma
     - math/combinatorics/concentration-and-entropy/sidorenko-by-entropy
-    - math/probability/information-theory/entropy
+    - math/probability/information-measures/entropy
 - num: 6
   title: Forbidding 3-term progressions
   points:

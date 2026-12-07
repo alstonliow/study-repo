@@ -10,6 +10,10 @@ outline_from: MIT 18.226 Probabilistic Methods in Combinatorics, Fall 2022 lectu
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # MIT 6.441 problems (added 2026-12-07) in shared notes are outside this course.
+  - prob-mit6441ps-1-q1
+  - prob-mit6441ps-1-q5
+  - prob-mit6441ps-3-q1
   # Other courses' problems that sit in shared notes this course covers (scope_excludes.py).
   - prob-camib-ats-2-q12
   - prob-eecs126-1-q2
@@ -180,7 +184,7 @@ chapters:
   points:
   - id: '10.1'
     title: Entropy
-    covers: [math/probability/information-theory/entropy]
+    covers: [math/probability/information-measures/entropy]
   - id: '10.2'
     title: Permanent and tournaments
     covers: [math/combinatorics/concentration-and-entropy/bregman-minc-permanent]

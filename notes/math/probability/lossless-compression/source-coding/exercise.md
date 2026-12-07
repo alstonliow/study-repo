@@ -83,3 +83,23 @@ def test_kraft_and_entropy():
         assert mean >= H - 1e-12
 ```
 :::
+
+::: {.problem #prob-mit6441ps-3-q4 origin="external" source="mit6441ps-3-q4"}
+Run-length encoding is a popular variable-length lossless compressor used in fax machines, image compression, etc. Consider compression of $S^n$ -- an i.i.d. $\mathrm{Bern}(\delta)$ source with very small $\delta=\frac1{128}$ using run-length encoding: A chunk of consecutive $r\le255$ zeros (resp. ones) is encoded into a zero (resp. one) followed by an 8-bit binary encoding of $r$ (If there are $>255$ consecutive zeros then two or more 9-bit blocks will be output). Compute the average achieved compression rate
+$$\lim_{n\to\infty}\frac1nE\bigl[\ell(f(S^n))\bigr].$$
+How does it compare with the optimal lossless compressor?
+
+Hint: Compute the expected number of 9-bit blocks output per chunk of consecutive zeros/ones; normalize by the expected length of the chunk.
+:::
+
+::: {.problem #prob-mit6441ps-3-q6 origin="external" source="mit6441ps-3-q6"}
+(Elias coding) In this problem all logarithms are binary.
+
+1. Consider the following universal compressor for natural numbers: For $x\in\mathbb N=\{1,2,\dots\}$, let $k(x)$ denote the length of its binary representation. Define its codeword $c(x)$ to be $k(x)$ zeros followed by the binary representation of $x$. Compute $c(10)$. Show that $c$ is a prefix code and describe how to decode a stream of codewords.
+2. Next we construct another code using the one above: Define the codeword $c'(x)$ to be $c(k(x))$ followed by the binary representation of $x$. Compute $c'(10)$. Show that $c'$ is a prefix code and describe how to decode a stream of codewords.
+3. Let $X$ be a random variable on $\mathbb N$ whose probability mass function is decreasing. Show that $E[\log(X)]\le H(X)$.
+4. Show that the average code length of $c$ satisfies $E[\ell(c(X))]\le2H(X)+2$ bit.
+5. Show that the average code length of $c'$ satisfies $E[\ell(c'(X))]\le H(X)+2\log(H(X)+1)+3$ bit.
+
+Comments: The two coding schemes are known as Elias $\gamma$-codes and $\delta$-codes.
+:::

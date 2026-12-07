@@ -1,7 +1,8 @@
 ---
 title: "Channel Capacity"
 sources: [eecs126-8]
-requires: [math/probability/information-theory/source-coding]
+requires: [math/probability/lossless-compression/source-coding]
+aliases: [math/probability/information-theory/channel-capacity]   # old ids (moved)
 status: draft
 ---
 

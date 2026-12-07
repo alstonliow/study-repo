@@ -1,11 +1,11 @@
 ---
 title: "Shearer's Entropy Lemma"
 sources: [mit18226-10]
-requires: [math/probability/information-theory/entropy, math/combinatorics/probabilistic-method/first-moment-method]
+requires: [math/probability/information-measures/entropy, math/combinatorics/probabilistic-method/first-moment-method]
 status: draft
 ---
 
-<!-- Added 2026-11-30 from MIT 18.226 (Fall 2022), Lecture 10, Sections 10.1 and 10.4, in our own wording; proofs written out in steps. The basic properties of entropy are in math/probability/information-theory/entropy (thm-entropy-properties); this note adds the combinatorial uses. -->
+<!-- Added 2026-11-30 from MIT 18.226 (Fall 2022), Lecture 10, Sections 10.1 and 10.4, in our own wording; proofs written out in steps. The basic properties of entropy are in math/probability/information-measures/entropy (thm-entropy-properties); this note adds the combinatorial uses. -->
 
 Throughout, $H$ is binary entropy and $H(X_1,\dots,X_n)$ the joint entropy. We use three facts from @thm-entropy-properties: the *uniform bound* $H(X)\le\log_2|\operatorname{supp}X|$ with equality for uniform $X$, the *chain rule* $H(X,Y)=H(X)+H(Y\mid X)$, and *dropping conditioning* $H(X\mid Y,Z)\le H(X\mid Z)$. A set $S$ of objects is counted by choosing a uniform element $X\in S$, so $H(X)=\log_2|S|$, and then bounding the entropy from above.
 

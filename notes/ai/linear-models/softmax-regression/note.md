@@ -1,7 +1,7 @@
 ---
 title: "Softmax and Cross Entropy"
 sources: [cs221-3]
-requires: [ai/linear-models/logistic-regression, math/probability/information-theory/entropy]
+requires: [ai/linear-models/logistic-regression, math/probability/information-measures/entropy]
 aliases: [ai/machine-learning/softmax-regression]   # old ids (moved)
 status: draft
 ---

@@ -2,12 +2,13 @@
 title: "Entropy and Mutual Information"
 sources: [eecs126-7, cs221-3]
 requires: [math/probability/random-variables/conditional-expectation]
+aliases: [math/probability/information-theory/entropy]   # old ids (moved)
 status: draft
 ---
 
 <!-- Sources: UC Berkeley EECS 126 Fall 2021, note "Information Theory Introduction", Section 1 (eecs126-7), and Stanford CS221 (cs221-3) for cross entropy and Gibbs' inequality; own wording; proofs in steps; reviewed 2026-12-07 (remarks to prose, one figure, examples in example.md). -->
 
-Entropy measures the uncertainty of a random variable, in bits: the average number of yes/no questions needed to learn its value (@sec-math-probability-information-theory-source-coding makes this precise). Logarithms are base $2$, and $0\log\frac10=0$.
+Entropy measures the uncertainty of a random variable, in bits: the average number of yes/no questions needed to learn its value (@sec-math-probability-lossless-compression-source-coding makes this precise). Logarithms are base $2$, and $0\log\frac10=0$.
 
 ::: {#def-entropy .definition name="Entropy"}
 

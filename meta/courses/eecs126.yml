@@ -13,6 +13,11 @@ outline_from: UC Berkeley EECS126 Probability and Random Processes, Fall 2021 su
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # MIT 6.441 problems (added 2026-12-07) in the shared entropy and source-coding notes are outside this course.
+  - prob-mit6441ps-1-q1
+  - prob-mit6441ps-3-q1
+  - prob-mit6441ps-3-q4
+  - prob-mit6441ps-3-q6
   # Cambridge IB Statistics example-sheet problems (added 2026-11-28) are outside this course.
   - prob-camib-sts-1-q10
   - prob-camib-sts-2-q1
@@ -268,13 +273,13 @@ chapters:
   points:
   - id: '8.1'
     title: Entropy
-    covers: [math/probability/information-theory/entropy, thm-gibbs-inequality]
+    covers: [math/probability/information-measures/entropy, thm-gibbs-inequality]
   - id: '8.2'
     title: Source coding
-    covers: [math/probability/information-theory/source-coding]
+    covers: [math/probability/lossless-compression/source-coding]
   - id: '8.3'
     title: Channel capacity
-    covers: [math/probability/information-theory/channel-capacity]
+    covers: [math/probability/channel-coding/channel-capacity]
 - num: 9
   title: Hypothesis testing
   points:

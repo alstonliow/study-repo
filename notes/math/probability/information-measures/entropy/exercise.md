@@ -60,3 +60,17 @@ $$D(p\|q)=E_{X\sim p}\Bigl[\log\Bigl(\frac{p(X)}{q(X)}\Bigr)\Bigr]=\sum_xp(x)\lo
 
 (b) Show that for any irreducible Markov chain with stationary distribution $\pi$, any other stationary distribution $\mu$ must be equal to $\pi$. Hint: Consider $D(\pi\|\mu P)$.
 :::
+
+::: {.problem #prob-mit6441ps-1-q1 origin="external" source="mit6441ps-1-q1"}
+Bob is to eat all the cookies from a jar containing three peanut butter, two chocolate, and one oatmeal cookies. He decides to proceed completely randomly. Denote by $X$ and $Y$ the flavor of the first and the second cookie he eats.
+
+1. Find $H(X)$, $H(Y)$, $H(X,Y)$, $H(Y\mid X)$, $H(X\mid Y)$, $I(X;Y)$, $D(P_{Y\mid X=\text{chocolate}}\,\|\,P_{Y\mid X=\text{oatmeal}})$ and $D(P_{Y\mid X=\text{oatmeal}}\,\|\,P_{Y\mid X=\text{chocolate}})$.
+2. Now, what if $Y$ denotes the flavor of the last cookie Bob eats?
+3. How much information is provided by the sequence in which the cookies are eaten?
+:::
+
+::: {.problem #prob-mit6441ps-3-q1 origin="external" source="mit6441ps-3-q1"}
+(Maximum entropy.) Prove that for any $X$ taking values on $\mathbb N=\{1,2,\dots\}$ such that $E X<\infty$,
+$$H(X)\le E X\cdot h\Bigl(\frac1{E X}\Bigr).$$
+Find the necessary and sufficient condition for equality. Hint: Find an appropriate $Q$ such that RHS $-$ LHS $=D(P_X\,\|\,Q)$.
+:::

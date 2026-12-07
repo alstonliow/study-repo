@@ -41,3 +41,14 @@ $$|A+B+C|^2\le|A+B|\,|A+C|\,|B+C|.$$
 *Shearer for sums.* Let $X,Y,Z$ be independent random integers. Prove that
 $$2H(X+Y+Z)\le H(X+Y)+H(X+Z)+H(Y+Z).$$
 :::
+
+::: {.problem #prob-mit6441ps-1-q5 origin="external" source="mit6441ps-1-q5"}
+1. Someone arranged a set of $n$ points in $\mathbb R^3$ in such a way that any of its projections on $xy$, $xz$ and $yz$-planes has cardinality $m$. Obviosly, $m\le n$. Show that also
+$$n\le m^{3/2}.\tag{1}$$
+(Hint: Han's inequality)
+2. Show that when $\sqrt m$ is integer there exists a configuration achieving (1) with equality.
+3. More generally, prove Shearer's lemma: For $n$ points in $\mathbb R^3$ let $m_1,m_2,m_3$ denote the number of distinct points projected onto the $xy$, $xz$ and $yz$-plane, respectively. Then:
+$$n\le\sqrt{m_1m_2m_3}.\tag{2}$$
+
+Comments: This is an example of an information-theoretic proof of a combinatorial result.
+:::

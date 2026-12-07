@@ -2479,7 +2479,7 @@ nodes:
     at: {web: '1161'}
     url: https://cses.fi/problemset/task/1161
     lists: [usaco-guide]
-    practises: [cs/data-structures/binary-heaps, math/probability/information-theory/source-coding]
+    practises: [cs/data-structures/binary-heaps, math/probability/lossless-compression/source-coding]
   - id: res-cses-coding-company
     kind: problem
     title: Coding Company
