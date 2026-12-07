@@ -20,18 +20,19 @@ Generated from the notes by `make readme`:
 |  | Combinatorics | 10 | 60 | 99 | 58 |
 |  | Extremal and Probabilistic Combinatorics | 9 | 118 | 164 | 117 |
 |  | Single Variable Calculus | 7 | 36 | 214 | 7 |
-|  | Linear Algebra | 13 | 66 | 226 | 262 |
-|  | Multivariable Calculus | 5 | 30 | 198 | 90 |
+|  | Linear Algebra | 13 | 67 | 237 | 263 |
+|  | Multivariable Calculus | 5 | 30 | 199 | 90 |
 |  | Matrix Calculus | 3 | 12 | 10 | 23 |
 |  | Differential Equations | 6 | 27 | 35 | 55 |
 |  | Real Analysis | 15 | 72 | 171 | 155 |
-|  | Probability | 7 | 47 | 232 | 127 |
-|  | Advanced Probability | 6 | 38 | 25 | 38 |
-|  | Statistics | 9 | 62 | 155 | 49 |
+|  | Complex Analysis | 11 | 47 | 74 | 37 |
+|  | Probability | 7 | 55 | 244 | 83 |
+|  | Advanced Probability | 6 | 38 | 38 | 38 |
+|  | Statistics | 9 | 70 | 171 | 57 |
 |  | Convex Optimization | 9 | 53 | 27 | 129 |
 |  | Combinatorial Optimization | 3 | 23 | 69 | 23 |
 |  | Numerical Analysis | 7 | 32 | 10 | 60 |
-|  | Mathematical Finance | 3 | 0 | 0 | 0 |
+|  | Mathematical Finance | 3 | 11 | 5 | 11 |
 | Computer Science | Algorithms | 7 | 104 | 75 | 119 |
 |  | Advanced Data Structures | 4 | 25 | 17 | 21 |
 |  | Advanced Algorithms | 5 | 45 | 41 | 49 |
@@ -41,16 +42,17 @@ Generated from the notes by `make readme`:
 |  | Computer Systems | 8 | 51 | 21 | 165 |
 | Artificial Intelligence | Search, Games and Constraints | 3 | 15 | 21 | 17 |
 |  | Probabilistic Reasoning | 3 | 13 | 16 | 12 |
-|  | Machine Learning | 7 | 33 | 15 | 52 |
-|  | Deep Learning | 5 | 30 | 45 | 64 |
-|  | Natural Language Processing and Language Models | 2 | 14 | 8 | 17 |
-|  | Reinforcement Learning and Control | 3 | 19 | 15 | 14 |
-| **Total** | | **184** | **1189** | **2309** | **1896** |
+|  | Machine Learning | 7 | 33 | 17 | 52 |
+|  | Deep Learning | 5 | 30 | 47 | 64 |
+|  | Natural Language Processing and Language Models | 7 | 49 | 21 | 49 |
+|  | Reinforcement Learning and Control | 3 | 20 | 19 | 15 |
+| **Total** | | **200** | **1300** | **2462** | **1942** |
 
-41 courses are mapped onto the topic tree:
+45 courses are mapped onto the topic tree:
 
 | Course | Title | Institution |
 |---|---|---|
+| LLM papers | From sequence-to-sequence models to foundation models |  |
 | CMU 15-213 | Introduction to Computer Systems | Carnegie Mellon University |
 | MIT 6.006 | Introduction to Algorithms | MIT |
 | MIT 6.041 | Probabilistic Systems Analysis and Applied Probability | MIT |
@@ -61,6 +63,7 @@ Generated from the notes by `make readme`:
 | MIT 18.01 | Single Variable Calculus | MIT |
 | MIT 18.02 | Multivariable Calculus | MIT |
 | MIT 18.03SC | Differential Equations | MIT |
+| MIT 18.04 | Complex Variables with Applications | MIT |
 | MIT 18.05 | Introduction to Probability and Statistics | MIT |
 | MIT 18.06 | Linear Algebra | MIT |
 | MIT 18.065 | Matrix Methods in Data Analysis, Signal Processing, and Machine Learning | MIT |
@@ -72,8 +75,10 @@ Generated from the notes by `make readme`:
 | MIT 18.433 | Combinatorial Optimization | MIT |
 | MIT 18.650 | Statistics for Applications | MIT |
 | MIT 18.S096 | Matrix Calculus for Machine Learning and Beyond | MIT |
+| MIT 18.S096 | Topics in Mathematics with Applications in Finance | MIT |
 | Monash FIT1058 | Foundations of Computing | Monash University |
 | CS364A | Algorithmic Game Theory | Stanford |
+| Stanford CS336 | Language Modeling from Scratch | Stanford |
 | Stanford CS221 | Artificial Intelligence: Principles and Techniques | Stanford University |
 | Stanford CS224N | Natural Language Processing with Deep Learning | Stanford University |
 | Stanford CS229 | Machine Learning | Stanford University |
