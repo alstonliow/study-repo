@@ -26,7 +26,7 @@ Generated from the notes by `make readme`:
 |  | Differential Equations | 6 | 27 | 35 | 55 |
 |  | Real Analysis | 15 | 72 | 171 | 155 |
 |  | Complex Analysis | 11 | 47 | 74 | 37 |
-|  | Probability | 7 | 55 | 244 | 83 |
+|  | Probability | 7 | 55 | 244 | 61 |
 |  | Advanced Probability | 6 | 38 | 38 | 38 |
 |  | Statistics | 9 | 70 | 171 | 57 |
 |  | Convex Optimization | 9 | 53 | 27 | 129 |
@@ -46,7 +46,7 @@ Generated from the notes by `make readme`:
 |  | Deep Learning | 5 | 30 | 47 | 64 |
 |  | Natural Language Processing and Language Models | 7 | 49 | 21 | 49 |
 |  | Reinforcement Learning and Control | 3 | 20 | 19 | 15 |
-| **Total** | | **200** | **1300** | **2462** | **1942** |
+| **Total** | | **200** | **1300** | **2462** | **1920** |
 
 45 courses are mapped onto the topic tree:
 

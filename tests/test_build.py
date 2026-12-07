@@ -49,7 +49,7 @@ def generate(root: Path, private: bool = False) -> Path:
 
 
 GENERATED = ["notes", "courses", "library", "library.qmd", "projects", "projects.qmd", "papers", "papers.qmd", "index.qmd",
-             "_nav.yml", "sidebar.json", "site-data.json", "graph.json", "bundle", "_bundle-head.html", "_bundle-body.html"]
+             "_nav.yml", "search", "sidebar.json", "site-data.json", "graph.json", "bundle", "_bundle-head.html", "_bundle-body.html"]
 
 
 def copy_generated(site: Path, dest: Path) -> None:
@@ -106,17 +106,28 @@ class TestSite(Repo):
         self.assertEqual(problems, [], "generated site differs from tests/expected/ "
                                        "(run: python3 tests/test_build.py --update, then review)")
 
-    def test_title_index(self):
-        d = json.loads((generate(self.root) / "find.json").read_text())
-        self.assertEqual(set(d), {"parts", "branches", "notes", "blocks", "pages"})
-        ids = [n[1] for n in d["notes"]]
-        self.assertIn("t/alpha/first", ids)
-        for title, ni, bid, prefix in d["blocks"]:       # label as on the page: 'Word number (Name)'
-            self.assertRegex(title, r"^\w+ [\d.]*\s*\(.+\)$|^\w+ \(.+\)$")
-            self.assertTrue(bid.startswith(prefix + "-"))
-            self.assertLess(ni, len(ids))
-        for _, part, bid in d["branches"]:
-            self.assertLess(part, len(d["parts"]))
+    def test_search_index(self):
+        out = generate(self.root) / "search"
+        m = json.loads((out / "manifest.json").read_text())
+        ids = [s["id"] for s in m["sources"]]
+        self.assertEqual(ids, ["notes", "blocks", "branches", "pages", "courses", "text"])
+        for s in m["sources"]:
+            if s["format"] != "table":
+                continue
+            d = json.loads((out.parent / s["file"]).read_text())
+            cols = d["cols"]
+            self.assertTrue({"t", "h"} <= set(cols) | set(s.get("templates", {})))
+            for c, vals in d["values"].items():
+                i = cols.index(c)
+                self.assertTrue(all(r[i] is None or r[i] < len(vals) for r in d["rows"] if len(r) > i))
+            if s["id"] == "notes":
+                self.assertIn("notes/t/alpha/first.html", [r[cols.index("h")] for r in d["rows"]])
+            if s["id"] == "blocks":                       # label as on the page: 'Word number', then '(Name)'
+                self.assertEqual(s["templates"]["t"], "{l} ({m})")
+                for r in d["rows"]:
+                    self.assertRegex(r[cols.index("l")], r"^\w+( [\d.]+)?$")
+                    self.assertTrue(r[cols.index("h")].startswith("#" + r[cols.index("k")] + "-"))
+                    self.assertIn(r[cols.index("k")], m["colours"] | {"rmk": 0, "clm": 0, "fig": 0})
 
     def test_note_graph(self):
         d = json.loads((generate(self.root) / "graph.json").read_text())

@@ -9,7 +9,7 @@
 - Course scope comes from meta/courses/*.yml through the model (SPEC §13):
   blocks outside a course's scope are wrapped so the course filter can fold them.
 - Writes site/notes/**, site/courses/**, site/index.qmd, site/_nav.yml,
-  site/sidebar.json, site/find.json (search titles), site/site-data.json,
+  site/sidebar.json, site/search/ (the search index, build/search_index.py), site/site-data.json,
   site/graph.json (per-note connection graph), site/sources.json (source hover cards), site/bundle/ and the two loaders
   site/_bundle-head.html and site/_bundle-body.html (all generated).
 
@@ -32,6 +32,7 @@ import yaml
 import filters
 import kinds
 import outline
+import search_index
 import summaries
 import tikz
 import web
@@ -119,41 +120,6 @@ def bundle_assets() -> None:
             f"<script>(function () {{ const o = {OFFSET};\n" + "\n".join(lines) + "\n})();</script>\n")
     (SITE / "_bundle-head.html").write_text(head, encoding="utf-8")
     (SITE / "_bundle-body.html").write_text(body, encoding="utf-8")
-
-
-def find_index(REPO, notes, branch_num, page_files) -> dict:
-    """The title index for the search palette (_assets/search.html): every note,
-    every named block, every branch, the top-level pages and the courses, as
-    compact arrays. parts = part titles; branches = [title with number, part
-    index, branch id]; notes = [display title, id, branch index or -1]; blocks = [label as
-    the page shows it ('Theorem 8.1.2 (Name)'), note index, block id, kind
-    prefix]; pages = [title, href]. Titles keep their $TeX$."""
-    parts: list[str] = []
-    branches: list[list] = []
-    bidx: dict[str, int] = {}
-    for part, bs in REPO.parts:
-        for bid, t in bs:
-            if bid in branch_num:
-                if not parts or parts[-1] != part:
-                    parts.append(part)
-                bidx[bid] = len(branches)
-                branches.append([f"{branch_num[bid]} {t}", len(parts) - 1, bid])
-    nlist, blocks = [], []
-    for n in notes.values():
-        nlist.append([n.display_title, n.id, bidx.get(n.branch, -1)])
-        for name in model.PAGE_FILES:
-            if name not in n.files:
-                continue
-            for d in n.files[name].divs:
-                k = kinds.of(d.id)
-                if not (d.id and d.name and k):
-                    continue
-                num = web.NUMBERING.block(d.id)
-                label = f"{k.word} {num}".strip() + f" ({d.name})"
-                blocks.append([label, len(nlist) - 1, d.id, k.prefix])
-    pages = [[page_title(f), f[:-4] + ".html"] for f in page_files]
-    pages += [[c.code + (f" – {c.name}" if c.name else ""), f"courses/{c.id}.html"] for c in REPO.courses]
-    return {"parts": parts, "branches": branches, "notes": nlist, "blocks": blocks, "pages": pages}
 
 
 def main() -> int:
@@ -364,9 +330,9 @@ def main() -> int:
     # in every page made each page about 4x slower to render and 500 KB larger.
     (SITE / "sidebar.json").write_text(json.dumps(sidebar_tree(sidebar), ensure_ascii=False,
                                                   separators=(",", ":")), encoding="utf-8")
-    (SITE / "find.json").write_text(json.dumps(
-        find_index(REPO, notes, branch_num, [pg.file for pg in web.PAGES if pg.nav]),
-        ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    # the search index (_assets/search.html): a manifest and one table per source
+    search_index.write(SITE / "search", REPO, notes, branch_num,
+                       [(page_title(pg.file), pg.file[:-4] + ".html") for pg in web.PAGES if pg.nav])
     # the per-note connection graph (_assets/note-graph.html), fetched only when opened
     (SITE / "graph.json").write_text(json.dumps(web.note_graph(list(notes)), ensure_ascii=False,
                                                 separators=(",", ":")), encoding="utf-8")

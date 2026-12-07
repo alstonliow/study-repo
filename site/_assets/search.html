@@ -1,7 +1,10 @@
-<!-- The site search, replacing Quarto's: a palette over a small title index
-     (find.json, written by build/make_site.py: notes, named blocks, branches,
-     pages, courses) with typo-tolerant word matching, and a full-text fallback
-     over Quarto's search.json that is fetched after the first keystroke.
+<!-- The site search, replacing Quarto's: a palette over the sources listed in
+     search/manifest.json (written by build/search_index.py: notes, named blocks,
+     branches, pages, courses as small tables, and Quarto's search.json for full
+     text, fetched after the first keystroke). Matching is typo-tolerant, by
+     words. A new source needs no change here unless it wants its own row
+     layout: S.search.register(name, fn(item, qs) -> <li>), named by the
+     source's "row" in the manifest.
      Opened by the navbar button, "/", "s" and Ctrl/Cmd-K (not "f": the sidebar
      filter uses it). Quarto's own search widget is hidden. -->
 <style>
@@ -45,11 +48,9 @@
 (function () {
   const S = window.StudySite;
   if (!S) return;
-  const ICONS = { n: "bi-file-text", f: "bi-folder2", p: "bi-compass", t: "bi-text-left", r: "bi-clock-history" };
-  const BAR = { def: "--defc", thm: "--thmc", prp: "--thmc", lem: "--thmc", cor: "--thmc", exm: "--exc", prob: "--exc" };
   const MAXT = 12, MAXTEXT = 8;
-  let index = null, indexLoading = null, text = null, textLoading = null;
-  let box, input, list, sel = 0, rows = [], lastQuery = "", seq = 0, opener = null;
+  let manifest = null, sources = [], ready = null, index = null;
+  let box, input, list, sel = 0, lastQuery = "", seq = 0, opener = null;
 
   // ---------- words
   const strip = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -88,39 +89,65 @@
     return 0;
   }
 
-  // ---------- title index
-  function prepare(d) {
-    const out = [];
-    const bpath = bi => (bi >= 0 ? d.parts[d.branches[bi][1]] + " › " + d.branches[bi][0] : "");
-    const mk = (k, title, href, path, own, ctx, extra) => Object.assign(
-      { k, title, href, path, tw: own, cw: ctx, nw: own.filter(w => !/^\d+$/.test(w)).length }, extra);
-    d.notes.forEach(n => out.push(mk("n", n[0], "notes/" + n[1] + ".html", bpath(n[2]), words(n[0]), words(bpath(n[2])), { type: 1 })));
-    d.blocks.forEach(b => {
-      const n = d.notes[b[1]];
-      const name = b[0].replace(/^[^(]*\(/, "").replace(/\)$/, "");
-      const kind = b[0].split(" ")[0];
-      const e = mk("b", b[0], "notes/" + n[1] + ".html#" + b[2], n[0] + (n[2] >= 0 ? " › " + d.branches[n[2]][0] : ""),
-        words(name), words(kind + " " + n[0]), { type: 0.9, pre: b[3], note: b[1] });
-      if (b[3] === "rmk" || b[3] === "clm") e.type = 0.6;
-      out.push(e);
+  // ---------- sources (search/manifest.json)
+  // A source has a format: how its file becomes items and how a query searches them.
+  // "table": rows of build/search_index.py, matched by title words; "quarto": page text.
+  const FORMATS = {
+    table: { prepare: (src, d) => table(src, d), search: (src, qs) => scoreAll(src.items, qs) },
+    quarto: { prepare: (src, d) => fulltext(d), search: (src, qs, skip) => searchText(src.items, qs, skip) },
+  };
+  // row layouts by name (a source's "row"); other scripts may add their own
+  const ROWS = { default: (c, qs) => row(url(c.href), icon(c), mark(c.title, qs), c.path, qs) };
+  S.search = { register: (name, fn) => { ROWS[name] = fn; } };
+
+  function table(src, d) {
+    const at = {};
+    d.cols.forEach((c, i) => { at[c] = i; });
+    const values = d.values || {};
+    const tpl = src.templates || {};
+    const get = (r, c) => {
+      if (tpl[c]) return tpl[c].replace(/\{(\w+)\}/g, (_, x) => get(r, x) || "");
+      const i = at[c], v = i === undefined ? undefined : r[i];
+      return v == null ? undefined : values[c] ? values[c][v] : v;
+    };
+    const kw = src.kind_weight || {};
+    return d.rows.map(r => {
+      const t = get(r, "t"), p = get(r, "p") || "", g = get(r, "g"), k = get(r, "k");
+      let h = get(r, "h");
+      if (h.startsWith("#")) h = g + h;
+      const m = get(r, "m"), c = get(r, "c");
+      const tw = words(m === undefined ? t : m);
+      return { src, title: t, href: h, path: p, g, k, tw, cw: words(c === undefined ? p : c),
+               nw: tw.filter(w => !/^\d+$/.test(w)).length, type: kw[k] !== undefined ? kw[k] : src.weight };
     });
-    d.branches.forEach(b => out.push(mk("f", b[0], "notes/" + b[2] + "/index.html", d.parts[b[1]], words(b[0]), words(d.parts[b[1]]), { type: 0.8 })));
-    d.pages.forEach(p => out.push(mk("p", p[0], p[1], "", words(p[0]), [], { type: p[1].startsWith("courses/") ? 0.6 : 0.85 })));
-    return out;
   }
-  function loadIndex() {
-    if (!indexLoading) {
-      indexLoading = fetch(new URL("find.json", S.root)).then(r => (r.ok ? r.json() : null)).then(d => {
-        index = d ? prepare(d) : [];
-        return index;
-      }).catch(() => (index = []));
+  function loadSource(src) {
+    if (!src.loading) {
+      src.loading = fetch(new URL(src.file, S.root)).then(r => (r.ok ? r.json() : null))
+        .then(d => { src.items = d ? FORMATS[src.format].prepare(src, d) : []; })
+        .catch(() => { src.items = []; });
     }
-    return indexLoading;
+    return src.loading;
+  }
+  // the manifest and every source not marked lazy; index = their items, in manifest order
+  function loadIndex() {
+    if (!ready) {
+      ready = fetch(new URL("search/manifest.json", S.root)).then(r => (r.ok ? r.json() : { sources: [] }))
+        .catch(() => ({ sources: [] }))
+        .then(m => {
+          manifest = m;
+          sources = m.sources.filter(s => FORMATS[s.format]).map(s => Object.assign({ items: null, loading: null }, s));
+          return Promise.all(sources.filter(s => !s.lazy).map(loadSource));
+        })
+        .then(() => { index = [].concat(...sources.filter(s => !s.after && s.items).map(s => s.items)); return index; });
+    }
+    return ready;
   }
 
+  // ---------- title matching
   // score one candidate for the query words qs, or 0 if some word has no match
   function score(c, qs) {
-    let sum = 0, own = 0, prev = -1, inOrder = true, adjacent = true, matched = 0;
+    let sum = 0, own = 0, prev = -1, inOrder = true, adjacent = true;
     for (const q of qs) {
       let best = 0, at = -1;
       for (let i = 0; i < c.tw.length; i++) {
@@ -128,7 +155,7 @@
         if (m > best) { best = m; at = i; }
       }
       if (best > 0) {
-        own++; matched++;
+        own++;
         if (at <= prev) inOrder = false;
         if (at !== prev + 1) adjacent = false;
         prev = at;
@@ -147,17 +174,24 @@
     if (own === qs.length && c.nw === qs.length && qs.every(q => c.tw.includes(q))) s += 0.4;
     return s * c.type;
   }
-  function searchTitles(qs) {
+  function scoreAll(items, qs) {
     const hits = [];
-    for (const c of index) {
+    for (const c of items) {
       const s = score(c, qs);
       if (s > 0) hits.push([s, c]);
     }
+    return hits;
+  }
+  // the best title hits of every loaded source, at most cap per group of a source
+  function searchTitles(qs) {
+    let hits = [];
+    sources.forEach(src => { if (!src.after && src.items) hits = hits.concat(FORMATS[src.format].search(src, qs)); });
     hits.sort((a, b) => b[0] - a[0] || a[1].title.length - b[1].title.length);
-    const out = [], perNote = {};
+    const out = [], per = {};
     for (const [, c] of hits) {
-      if (c.k === "b") {
-        if ((perNote[c.note] = (perNote[c.note] || 0) + 1) > 2) continue;
+      if (c.src.cap) {
+        const key = c.src.id + " " + c.g;
+        if ((per[key] = (per[key] || 0) + 1) > c.src.cap) continue;
       }
       out.push(c);
       if (out.length >= MAXT) break;
@@ -168,18 +202,12 @@
   // ---------- full text (Quarto's search.json)
   const META = /^(?:(?:Sources|Prerequisites|Leads to|Status|Uses|Requires)\b[^\n]*(?:\n|$))+/;
   const clean = t => t.replace(META, "").replace(/\\[()\[\]]|\$/g, "").replace(/\\(?=[A-Za-z])|[{}]/g, "").replace(/\s+/g, " ").trim();
-  function loadText() {
-    if (!textLoading) {
-      textLoading = fetch(new URL("search.json", S.root)).then(r => (r.ok ? r.json() : [])).then(d => {
-        text = d.filter(e => e.section !== "Connections" && e.section !== "Prerequisites").map(e => { e.text = clean(e.text); return { e, set: null, norm: null }; })
-          .filter(t => t.e.text);
-        return text;
-      }).catch(() => (text = []));
-    }
-    return textLoading;
+  function fulltext(d) {
+    return d.filter(e => e.section !== "Connections" && e.section !== "Prerequisites").map(e => { e.text = clean(e.text); return { e, set: null, norm: null }; })
+      .filter(t => t.e.text);
   }
   const lastRank = h => (/^(courses|library)\//.test(h) || /\/summary\.html/.test(h) ? 1 : 0);
-  function searchText(qs, skip) {
+  function searchText(text, qs, skip) {
     const hits = [];
     for (const t of text) {
       const e = t.e, page = e.href.split("#")[0];
@@ -225,6 +253,7 @@
     if (from > 0) s = s.replace(/^\S*\s/, "");
     return (from > 0 ? "…" : "") + s + (from + 130 < t.length ? "…" : "");
   }
+  ROWS.quarto = (e, qs, src) => row(url(e.href), '<i class="bi ' + src.icon + '"></i>', mark(e.title + (e.section ? " › " + e.section : ""), qs), "", qs, mark(snippet(e, qs), qs));
 
   // ---------- rendering
   const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -245,9 +274,11 @@
   }
   const url = h => new URL(h, S.root).href;
   function icon(c) {
-    if (c.k === "b") return '<span class="sp-bar" style="background:var(' + (BAR[c.pre] || "--rule") + ')"></span>';
-    return '<i class="bi ' + ICONS[c.k] + '"></i>';
+    if (c.src.icon !== "bar") return '<i class="bi ' + c.src.icon + '"></i>';
+    const role = manifest.colours[c.k];
+    return '<span class="sp-bar" style="background:var(' + (role ? "--" + role : "--rule") + ')"></span>';
   }
+  const rowOf = (c, qs, src) => (ROWS[src.row || (src.format === "quarto" ? "quarto" : "default")] || ROWS.default)(c, qs, src);
   function select(i, scroll) {
     const lis = list.querySelectorAll("li:not(.sp-sep)");
     if (!lis.length) { sel = 0; return; }
@@ -258,15 +289,19 @@
   function typeset() {
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([list]).catch(() => {});
   }
-  function render(qs, titles, texts) {
+  // titles: items of the title sources; later: [source, hits] of the "after" sources
+  function render(qs, titles, later) {
     const keep = list.querySelector("li.sel a") ? list.querySelector("li.sel a").getAttribute("href") : null;
     list.textContent = "";
-    titles.forEach(c => list.appendChild(row(url(c.href), icon(c), mark(c.title, qs), c.path, qs)));
-    if (texts && texts.length) {
-      if (titles.length) { const sep = document.createElement("li"); sep.className = "sp-sep"; list.appendChild(sep); }
-      texts.forEach(e => list.appendChild(row(url(e.href), icon({ k: "t" }), mark(e.title + (e.section ? " › " + e.section : ""), qs), "", qs, mark(snippet(e, qs), qs))));
-    }
-    box.classList.toggle("none", !titles.length && !(texts && texts.length) && !!qs.length);
+    titles.forEach(c => list.appendChild(rowOf(c, qs, c.src)));
+    let more = false;
+    (later || []).forEach(([src, hits]) => {
+      if (!hits.length) return;
+      if (titles.length || more) { const sep = document.createElement("li"); sep.className = "sp-sep"; list.appendChild(sep); }
+      hits.forEach(e => list.appendChild(rowOf(e, qs, src)));
+      more = true;
+    });
+    box.classList.toggle("none", !titles.length && !more && !!qs.length);
     let at = 0;
     if (keep) list.querySelectorAll("li:not(.sp-sep) a").forEach((a, i) => { if (a.getAttribute("href") === keep) at = i; });
     select(at, false);
@@ -298,18 +333,19 @@
     if (my !== seq) return;
     const titles = searchTitles(qs);
     render(qs, titles, null);
-    loadText().then(() => {
+    const after = sources.filter(s => s.after);
+    if (!after.length) return;
+    Promise.all(after.map(loadSource)).then(() => {
       if (my !== seq) return;
       setTimeout(() => {
         if (my !== seq) return;
         const skip = new Set(titles.map(c => c.href));
-        titles.forEach(c => { if (c.k !== "b") skip.add(c.href.split("#")[0]); });
-        const texts = searchText(qs, new Set([...skip].map(h => h)));
-        if (texts.length || !titles.length) render(qs, titles, texts);
+        titles.forEach(c => { if (!c.href.includes("#")) skip.add(c.href); });     // a whole page found: none of its text
+        const later = after.map(src => [src, FORMATS[src.format].search(src, qs, skip)]);
+        if (later.some(([, h]) => h.length) || !titles.length) render(qs, titles, later);
       }, 30);
     });
   }
-
   // ---------- palette
   function build() {
     if (box) return;

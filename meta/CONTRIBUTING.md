@@ -212,8 +212,9 @@ make site    # optional local preview
 ## Search
 
 The search box (navbar button, `/`, `s`, Ctrl/Cmd-K) is `site/_assets/search.html`, not Quarto's. It
-matches typo-tolerantly over `site/find.json` (titles of notes, named blocks, branches, pages and
-courses, written by `build/make_site.py`) and falls back to Quarto's `search.json` for text.
+matches typo-tolerantly over the sources listed in `site/search/manifest.json` (titles of notes, named
+blocks, branches, pages and courses, written by `build/search_index.py`) and falls back to Quarto's
+`search.json` for text. A new kind of searchable thing is one source function in `SOURCES` there.
 
 ## Progress tracking
 

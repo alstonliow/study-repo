@@ -8,7 +8,7 @@ project:
   resources:
     - site-data.json
     - sidebar.json
-    - find.json
+    - search/*
     - graph.json
     - sources.json
     - bundle/*
