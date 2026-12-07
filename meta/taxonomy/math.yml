@@ -1,0 +1,1509 @@
+# Taxonomy, field Mathematics: its parts and branches (meta/SPEC.md §2.5).
+# Order here is the order on the website: parts, branches, and the notes inside
+# each branch (folder names). Every note must be listed (make check).
+# Change together with meta/taxonomy.md.
+parts:
+  - title: Discrete Mathematics
+    field: Mathematics
+    group: Discrete Mathematics and Combinatorics   # course-filter group inside the field (SPEC §13 item 6)
+    branches:
+      - id: math/discrete/sets
+        title: Sets
+        desc: Sets, subsets, power sets, set operations, partitions
+        notes:   # topic order on the website
+          - sets-and-elements
+          - cardinality-and-standard-sets
+          - subsets
+          - power-set
+          - set-operations
+          - symmetric-difference
+          - cartesian-product
+          - partitions
+      - id: math/discrete/functions
+        title: Functions
+        desc: Functions, injections and bijections, inverses, composition
+        notes:   # topic order on the website
+          - definitions
+          - special-functions
+          - injections-surjections-bijections
+          - inverse-functions
+          - composition
+          - iterated-functions
+          - cryptosystems
+          - counting
+          - countable-sets
+          - cantor-diagonalization
+      - id: math/discrete/relations
+        title: Relations
+        desc: Binary relations, their properties, equivalence relations
+        notes:   # topic order on the website
+          - binary-relations
+          - properties
+          - combining
+          - equivalence-relations
+          - partial-orders
+          - counting
+      - id: math/discrete/proof
+        title: Proof
+        desc: Theorems and proofs, proof techniques, induction
+        notes:   # topic order on the website
+          - theorems-and-proofs
+          - finding-proofs
+          - techniques
+          - contradiction
+          - induction
+          - induction-examples
+          - induction-extended-example
+          - well-ordering-proofs
+          - state-machines
+          - structural-induction
+      - id: math/discrete/logic/propositional
+        title: Propositional Logic
+        desc: Connectives, laws of Boolean algebra, normal forms
+        notes:   # topic order on the website
+          - propositions
+          - connectives
+          - de-morgans-laws
+          - implication-and-equivalence
+          - tautologies
+          - laws-of-boolean-algebra
+          - normal-forms
+          - representing-statements
+          - universal-sets-of-operations
+          - models-and-entailment
+          - inference-rules
+      - id: math/discrete/logic/predicate
+        title: Predicate Logic
+        desc: Predicates and quantifiers
+        notes:   # topic order on the website
+          - predicates
+          - quantifiers
+          - multiple-quantifiers
+          - logic-with-quantifiers
+          - first-order-inference
+      - id: math/discrete/sequences
+        title: Sequences and Series
+        desc: Recurrences, limits, big-O, sums and series
+        notes:   # topic order on the website
+          - basic-sequences
+          - solving-recurrences
+          - fibonacci
+          - big-o
+      - id: math/discrete/number-theory
+        title: Number Theory
+        desc: Divisibility, gcd, modular arithmetic, Diffie–Hellman
+        notes:   # topic order on the website
+          - divisibility-and-primes
+          - sieve-of-eratosthenes
+          - remainders-and-parity
+          - gcd-and-euclidean-algorithm
+          - extended-euclidean-algorithm
+          - coprimality
+          - modular-arithmetic
+          - chinese-remainder-theorem
+          - euler-totient
+          - modular-exponentiation
+          - primitive-roots
+          - diffie-hellman
+          - rsa
+      - id: math/discrete/graph
+        title: Graph Theory
+        desc: Paths, connectivity, trees, planarity
+        notes:   # topic order on the website
+          - basic-definitions
+          - representing-graphs
+          - special-graphs
+          - degree
+          - isomorphism
+          - walks-paths-cycles
+          - directed-graphs
+          - connectivity
+          - bipartite-graphs
+          - euler-and-hamilton
+          - trees
+          - forests-and-spanning-trees
+          - planarity
+          - colouring
+          - games-on-graphs
+          - winning-positions
+          - nim
+          - sprague-grundy
+          - communication-networks
+      - id: math/discrete/polynomials
+        title: Polynomials and Codes
+        desc: Roots and interpolation, finite fields, secret sharing, error-correcting codes
+        notes:   # topic order on the website
+          - polynomials-and-roots
+          - interpolation
+          - finite-fields
+          - secret-sharing
+          - erasure-codes
+          - reed-solomon-codes
+  - title: Combinatorics
+    field: Mathematics
+    group: Discrete Mathematics and Combinatorics
+    branches:
+      - id: math/combinatorics/foundations
+        title: Counting Foundations
+        desc: Counting rules, inclusion–exclusion, selections
+        notes:   # topic order on the website
+          - sum-and-product-rules
+          - inclusion-exclusion
+          - derangements
+          - selection
+          - combinations
+          - catalan-numbers
+          - burnside-lemma
+          - stars-and-bars
+          - generating-functions
+          - catalan-generating-function
+          - catalan-interpretations
+          - twelvefold-way
+          - sign-reversing-involutions
+          - rational-generating-functions
+          - transfer-matrix-method
+      - id: math/combinatorics/permutations-and-statistics
+        title: Permutations and Statistics
+        desc: Notations, pattern avoidance, inversions, cycles, descents, Stirling and Eulerian numbers, set partitions
+        notes:   # topic order on the website
+          - permutations
+          - pattern-avoidance
+          - inversions
+          - cycles-and-records
+          - descents-and-major-index
+          - stirling-numbers
+          - set-partitions-and-rooks
+          - rook-polynomials-and-ferrers-boards
+          - eulerian-numbers
+          - alternating-permutations
+      - id: math/combinatorics/young-tableaux
+        title: Young Tableaux
+        desc: Young diagrams, the hook length formula, the Schensted correspondence, increasing subsequences
+        notes:   # topic order on the website
+          - young-diagrams-and-tableaux
+          - hook-length-formula
+          - hook-walk
+          - schensted-correspondence
+          - longest-increasing-subsequence
+      - id: math/combinatorics/q-analogues
+        title: q-Analogues
+        desc: q-numbers, Gaussian coefficients, diagrams in a box, subspaces over finite fields, q-multinomials
+        notes:   # topic order on the website
+          - q-binomial-coefficients
+          - q-binomials-and-young-diagrams
+          - grassmannians-over-finite-fields
+          - q-multinomial-coefficients
+      - id: math/combinatorics/posets-and-lattices
+        title: Posets and Lattices
+        desc: Linear extensions, lattices, distributive lattices, Sperner theory
+        notes:   # topic order on the website
+          - linear-extensions
+          - new-posets-from-old
+          - lattices
+          - distributive-lattices
+          - ranked-posets-and-sperner
+          - dilworth-and-greene
+          - differential-posets
+          - gaussian-unimodality
+      - id: math/combinatorics/mobius-inversion
+        title: Möbius Inversion
+        desc: The incidence algebra of a poset, the Möbius function and inversion, Möbius functions of the Boolean, partition and subspace lattices
+        notes:   # topic order on the website
+          - incidence-algebra
+          - mobius-inversion-formula
+          - mobius-functions-of-lattices
+      - id: math/combinatorics/partitions
+        title: Integer Partitions
+        desc: Generating function of partitions, Euler's pentagonal number theorem, Jacobi's triple product
+        notes:   # topic order on the website
+          - integer-partitions
+          - pentagonal-number-theorem
+          - jacobi-triple-product
+      - id: math/combinatorics/trees-and-determinants
+        title: Trees and Determinants
+        desc: Cayley's formula, parking functions, the matrix tree theorem, electrical networks, Eulerian cycles
+        notes:   # topic order on the website
+          - cayley-formula
+          - parking-functions
+          - matrix-tree-theorem
+          - cauchy-binet
+          - spanning-tree-counts
+          - electrical-networks
+          - eulerian-cycles-and-best
+      - id: math/combinatorics/lattice-paths-and-tilings
+        title: Lattice Paths and Tilings
+        desc: The Lindström–Gessel–Viennot lemma, plane partitions, domino tilings
+        notes:   # topic order on the website
+          - lindstrom-gessel-viennot
+          - plane-partitions
+          - domino-tilings
+      - id: math/combinatorics/symmetric-functions
+        title: Symmetric Functions
+        desc: Symmetric polynomials, Schur polynomials, Jacobi–Trudi, hook-content formula
+        notes:   # topic order on the website
+          - symmetric-polynomials
+          - schur-polynomials
+  - title: Extremal and Probabilistic Combinatorics
+    field: Mathematics
+    group: Discrete Mathematics and Combinatorics
+    branches:
+      - id: math/combinatorics/extremal-graph-theory
+        title: Extremal Graph Theory
+        desc: Ramsey numbers, Schur's theorem, Turán-type problems, forbidden subgraphs, dependent random choice
+        notes:   # topic order on the website
+          - ramsey-numbers
+          - schur-theorem
+          - mantel-theorem
+          - turan-theorem
+          - turan-density-and-supersaturation
+          - kovari-sos-turan
+          - hypergraph-kst
+          - erdos-stone-simonovits
+          - forbidding-cycles
+          - dependent-random-choice
+          - polarity-graph
+          - norm-graphs
+          - even-cycle-constructions
+      - id: math/combinatorics/probabilistic-method
+        title: The Probabilistic Method
+        desc: First and second moment methods, alterations, random constructions
+        notes:   # topic order on the website
+          - first-moment-method
+          - ramsey-lower-bounds
+          - lym-inequality
+          - bollobas-two-families
+          - erdos-ko-rado
+          - property-b
+          - list-colouring-bipartite
+          - hamilton-paths-in-tournaments
+          - sum-free-subsets
+          - caro-wei
+          - sampling-bounds
+          - unbalancing-lights
+          - crossing-number-inequality
+          - dominating-sets
+          - heilbronn-triangle-problem
+          - high-girth-high-chromatic
+          - random-greedy-colouring
+          - second-moment-method
+          - subgraph-thresholds
+          - monotone-thresholds
+          - clique-number-of-random-graph
+          - hardy-ramanujan
+          - distinct-subset-sums
+          - discrepancy
+          - nearly-equiangular-vectors
+          - hajos-conjecture
+      - id: math/combinatorics/local-lemma-and-correlation
+        title: Local Lemma and Correlation Inequalities
+        desc: The Lovász local lemma, correlation inequalities
+        notes:   # topic order on the website
+          - lovasz-local-lemma
+          - lll-hypergraph-colouring
+          - independent-transversal
+          - directed-cycles-divisible-by-k
+          - lopsided-local-lemma
+          - moser-tardos-algorithm
+          - harris-fkg-inequality
+          - janson-inequalities
+          - chromatic-number-of-random-graph
+      - id: math/combinatorics/concentration-and-entropy
+        title: Concentration and Entropy
+        desc: Concentration inequalities and entropy methods in combinatorics
+        notes:   # topic order on the website
+          - bounded-differences-inequality
+          - chromatic-number-concentration
+          - concentration-of-measure
+          - talagrand-inequality
+          - euclidean-tsp-concentration
+          - shearers-lemma
+          - bregman-minc-permanent
+          - counting-steiner-triple-systems
+          - sidorenko-by-entropy
+          - independent-sets-in-regular-graphs
+          - hypergraph-containers
+      - id: math/combinatorics/graph-regularity
+        title: Graph Regularity
+        desc: Szemerédi's regularity lemma, counting and removal lemmas, Roth's theorem by graphs
+        notes:   # topic order on the website
+          - regularity-lemma
+          - triangle-counting-lemma
+          - triangle-removal-lemma
+          - roth-by-graph-regularity
+          - behrend-construction
+          - graph-counting-and-removal
+          - strong-regularity-lemma
+          - induced-graph-removal
+          - graph-property-testing
+          - hypergraph-removal
+          - hypergraph-regularity
+      - id: math/combinatorics/pseudorandom-graphs
+        title: Pseudorandom Graphs
+        desc: Quasirandomness, expander mixing, Cayley graphs, Alon–Boppana
+        notes:   # topic order on the website
+          - quasirandom-graphs
+          - expander-mixing-lemma
+          - abelian-cayley-graphs
+          - quasirandom-groups
+          - sparse-quasirandom-cayley-graphs
+          - alon-boppana-bound
+      - id: math/combinatorics/graph-limits-and-inequalities
+        title: Graph Limits and Homomorphism Inequalities
+        desc: Graphons, cut distance, homomorphism densities, inequalities between densities
+        notes:   # topic order on the website
+          - graphons
+          - cut-distance
+          - homomorphism-density
+          - w-random-graphs
+          - graphon-counting-lemma
+          - weak-regularity-lemma
+          - compactness-of-graphon-space
+          - equivalence-of-graphon-convergence
+          - edge-triangle-density
+          - cauchy-schwarz-density-inequalities
+          - holder-density-inequalities
+          - lagrangian-method
+      - id: math/combinatorics/fourier-and-roth
+        title: Fourier Analysis and Roth's Theorem
+        desc: Fourier analysis on groups, Roth's theorem in finite fields and integers, arithmetic regularity
+        notes:   # topic order on the website
+          - progressions-and-szemeredi
+          - fourier-analysis-on-finite-field-spaces
+          - roth-in-the-finite-field-model
+          - fourier-analysis-on-the-integers
+          - roth-in-the-integers
+          - polynomial-method-cap-sets
+          - arithmetic-regularity-lemma
+          - popular-common-difference
+      - id: math/combinatorics/additive-structure
+        title: Structure of Set Addition
+        desc: Sumsets, Freiman's theorem, sum-product, Green–Tao
+        notes:   # topic order on the website
+          - small-doubling-and-freiman
+          - ruzsa-triangle-inequality
+          - plunnecke-inequality
+          - ruzsa-covering-lemma
+          - freiman-bounded-exponent
+          - freiman-homomorphisms
+          - ruzsa-modeling-lemma
+          - bogolyubov-lemma
+          - geometry-of-numbers
+          - gap-in-bohr-set
+          - freiman-theorem-proof
+          - polynomial-freiman-ruzsa
+          - additive-energy-and-bsg
+          - multiplication-table-problem
+          - szemeredi-trotter-and-elekes
+          - solymosi-sum-product
+          - green-tao-theorem
+          - relative-szemeredi-theorem
+          - transference-principle
+          - dense-model-theorem
+          - sparse-triangle-counting-lemma
+          - relative-roth-theorem
+  - title: Single Variable Calculus
+    field: Mathematics
+    group: Calculus and Differential Equations
+    branches:
+      - id: math/calculus/single-variable/limits
+        title: Sequences, Functions and Limits
+        desc: Limits of sequences, sums and series, graphs and symmetry of functions, limits, continuity
+        notes:   # topic order on the website
+          - limits-of-sequences
+          - sums-and-series
+          - functions-and-graphs
+          - limits-of-functions
+          - continuity
+      - id: math/calculus/single-variable/differentiation
+        title: Differentiation
+        desc: The derivative, differentiation rules, chain rule, implicit differentiation, exponentials and logarithms
+        notes:   # topic order on the website
+          - derivative
+          - differentiation-rules
+          - trigonometric-derivatives
+          - chain-rule
+          - implicit-differentiation
+          - exponentials-and-logarithms
+      - id: math/calculus/single-variable/applications-of-derivatives
+        title: Applications of Differentiation
+        desc: Approximation, curve sketching, optimization, related rates, Newton's method, the mean value theorem, L'Hôpital's rule
+        notes:   # topic order on the website
+          - linear-and-quadratic-approximation
+          - curve-sketching
+          - optimization
+          - related-rates
+          - newtons-method
+          - mean-value-theorem
+          - lhopitals-rule
+      - id: math/calculus/single-variable/integrals
+        title: The Definite Integral
+        desc: Antiderivatives, separable differential equations, Riemann sums, the fundamental theorems
+        notes:   # topic order on the website
+          - antiderivatives
+          - separable-differential-equations
+          - definite-integral
+          - fundamental-theorem
+      - id: math/calculus/single-variable/integration-techniques
+        title: Techniques of Integration
+        desc: Trigonometric integrals and substitutions, partial fractions, integration by parts
+        notes:   # topic order on the website
+          - trigonometric-integrals
+          - trigonometric-substitution
+          - partial-fractions
+          - integration-by-parts
+      - id: math/calculus/single-variable/applications-of-integrals
+        title: Applications of Integration
+        desc: Areas, volumes, average value and work, numerical integration, arclength and surface area, polar coordinates
+        notes:   # topic order on the website
+          - area-between-curves
+          - volumes
+          - average-value-and-work
+          - numerical-integration
+          - parametric-curves-and-arclength
+          - polar-coordinates
+      - id: math/calculus/single-variable/series
+        title: Improper Integrals and Series
+        desc: Improper integrals, approximating sums by integrals, convergence tests, power and Taylor series
+        notes:   # topic order on the website
+          - improper-integrals
+          - approximating-sums
+          - infinite-series
+          - taylor-series
+  - title: Linear Algebra
+    field: Mathematics
+    group: Linear Algebra and Numerical Analysis
+    branches:
+      - id: math/linear-algebra/systems
+        title: Systems of Equations
+        desc: Vectors, elimination, matrix multiplication and inverses, A = LU, transposes and permutations
+        notes:   # topic order on the website
+          - vectors-and-dot-products
+          - geometry-of-linear-equations
+          - elimination
+          - matrix-multiplication
+          - inverse-matrices
+          - lu-factorization
+          - transposes-and-permutations
+      - id: math/linear-algebra/vector-spaces
+        title: Vector Spaces
+        desc: Subspaces, nullspace, solving Ax = b, basis and dimension, the four fundamental subspaces
+        notes:   # topic order on the website
+          - vector-spaces-and-subspaces
+          - nullspace
+          - solving-ax-b
+          - independence-basis-dimension
+          - four-fundamental-subspaces
+          - matrix-spaces-and-rank-one
+          - incidence-matrices
+      - id: math/linear-algebra/orthogonality
+        title: Orthogonality
+        desc: Orthogonal subspaces, projections, least squares, Gram–Schmidt, Fourier series
+        notes:   # topic order on the website
+          - orthogonal-subspaces
+          - projections
+          - least-squares
+          - orthonormal-bases-and-gram-schmidt
+          - fourier-series
+      - id: math/linear-algebra/determinants
+        title: Determinants
+        desc: Properties, formulas and cofactors, Cramer's rule, inverses and volume
+        notes:   # topic order on the website
+          - properties-of-determinants
+          - determinant-formulas
+          - cramers-rule-and-volume
+      - id: math/linear-algebra/eigenvalues
+        title: Eigenvalues
+        desc: Eigenvalues, diagonalization, differential equations, Markov matrices, symmetric and complex matrices, Jordan form
+        notes:   # topic order on the website
+          - eigenvalues-and-eigenvectors
+          - diagonalization
+          - linear-differential-equations
+          - markov-matrices
+          - symmetric-matrices
+          - complex-matrices
+          - similar-matrices-and-jordan-form
+          - perron-frobenius
+      - id: math/linear-algebra/positive-definite
+        title: Positive Definite Matrices and SVD
+        desc: Positive definite matrices, singular value decomposition, linear transformations, change of basis, pseudoinverse
+        notes:   # topic order on the website
+          - positive-definite-matrices
+          - singular-value-decomposition
+          - linear-transformations
+          - change-of-basis
+          - pseudoinverse
+      - id: math/linear-algebra/abstract-vector-spaces
+        title: Abstract Vector Spaces
+        desc: Vector spaces over a field, quotients, the Steinitz exchange lemma and dimension, direct sums
+        notes:   # topic order on the website
+          - vector-spaces-over-a-field
+          - bases-and-dimension
+          - direct-sums
+      - id: math/linear-algebra/linear-maps
+        title: Linear Maps
+        desc: Linear maps and isomorphisms, matrices of linear maps, the first isomorphism theorem and rank–nullity, change of basis and the rank normal form
+        notes:   # topic order on the website
+          - linear-maps-and-isomorphisms
+          - matrices-of-linear-maps
+          - rank-nullity
+          - equivalence-and-rank
+      - id: math/linear-algebra/duality
+        title: Duality
+        desc: Dual spaces and dual bases, annihilators, dual maps, the double dual
+        notes:   # topic order on the website
+          - dual-spaces
+          - dual-maps
+      - id: math/linear-algebra/bilinear-forms
+        title: Bilinear and Quadratic Forms
+        desc: Bilinear forms and their matrices, symmetric and quadratic forms, Sylvester's law of inertia, Hermitian forms
+        notes:   # topic order on the website
+          - bilinear-forms
+          - symmetric-forms-and-quadratic-forms
+          - sylvester-law-of-inertia
+          - hermitian-forms
+      - id: math/linear-algebra/endomorphisms
+        title: Endomorphisms and Jordan Normal Form
+        desc: Determinants over a field, trace and eigenvalues of endomorphisms, the minimal polynomial, Cayley–Hamilton, Jordan normal form
+        notes:   # topic order on the website
+          - determinants-over-a-field
+          - eigenvalues-of-endomorphisms
+          - minimal-polynomial
+          - cayley-hamilton
+          - jordan-normal-form
+          - generalized-eigenspaces
+      - id: math/linear-algebra/inner-product-spaces
+        title: Inner Product Spaces
+        desc: Inner products and Cauchy–Schwarz, Gram–Schmidt and orthogonal complements, adjoints, orthogonal and unitary maps, the spectral theorem
+        notes:   # topic order on the website
+          - inner-products
+          - gram-schmidt-and-orthogonal-complements
+          - adjoints-and-isometries
+          - spectral-theorem
+      - id: math/linear-algebra/matrix-methods
+        title: Matrix Methods for Data
+        desc: Matrix norms and condition numbers, eigenvalue perturbation and interlacing, low-rank approximation and PCA, rank-one updates, randomized matrix multiplication, circulant matrices, graph Laplacians, distance matrices and Procrustes
+        notes:   # topic order on the website
+          - matrix-norms
+          - eigenvalue-perturbation-and-interlacing
+          - low-rank-approximation
+          - rank-one-updates
+          - randomized-matrix-multiplication
+          - circulant-matrices
+          - graph-laplacians
+          - distance-matrices-and-procrustes
+          - matrix-derivatives
+  - title: Algebra
+    field: Mathematics
+    group: Algebra
+    branches:
+      - id: math/algebra/group-basics
+        title: Groups, Subgroups and Homomorphisms
+        desc: Groups, subgroups, homomorphisms, cyclic and dihedral groups, direct products
+        notes:   # topic order on the website
+          - groups-and-subgroups
+          - homomorphisms
+          - cyclic-groups
+          - dihedral-groups
+          - direct-products
+      - id: math/algebra/symmetric-groups
+        title: Symmetric Groups
+        desc: Cycle decomposition, order and generators of S_n, sign and the alternating group
+        notes:   # topic order on the website
+          - permutation-cycles-and-order
+          - sign-and-alternating-group
+      - id: math/algebra/cosets-and-quotients
+        title: Cosets and Quotient Groups
+        desc: Cosets and Lagrange's theorem, groups of small order, normal subgroups, quotient groups, the first isomorphism theorem
+        notes:   # topic order on the website
+          - lagrange-theorem
+          - small-groups
+          - normal-subgroups-and-quotients
+          - isomorphism-theorems
+      - id: math/algebra/group-actions
+        title: Group Actions
+        desc: Actions, orbits and stabilizers, Cayley's theorem, conjugation, the class equation, Cauchy's theorem, conjugacy classes of S_n and A_n
+        notes:   # topic order on the website
+          - group-actions
+          - orbit-stabilizer-theorem
+          - important-actions
+          - class-equation-and-p-groups
+          - conjugacy-in-symmetric-groups
+      - id: math/algebra/matrix-groups
+        title: Matrix Groups
+        desc: General and special linear groups, orthogonal and unitary groups, rotations and reflections, quaternions and groups of order 8
+        notes:   # topic order on the website
+          - general-and-special-linear-groups
+          - orthogonal-and-unitary-groups
+          - quaternions
+      - id: math/algebra/geometric-groups
+        title: Symmetries of Solids and the Möbius Group
+        desc: Symmetry groups of the cube and tetrahedron, Möbius maps, fixed points, three-transitivity, cross-ratios, the projective line
+        notes:   # topic order on the website
+          - symmetries-of-polyhedra
+          - mobius-group
+          - mobius-action-on-points-and-circles
+          - cross-ratios-and-projective-line
+  - title: Multivariable Calculus
+    field: Mathematics
+    group: Calculus and Differential Equations
+    branches:
+      - id: math/calculus/multivariable/vectors
+        title: Vectors and Curves in Space
+        desc: Cross product and determinants, lines and planes, velocity and acceleration of moving points
+        notes:   # topic order on the website
+          - cross-product
+          - lines-and-planes
+          - vector-valued-functions
+      - id: math/calculus/multivariable/differentiation
+        title: Partial Differentiation
+        desc: Functions of several variables, partial derivatives, critical points, least squares, the chain rule, the gradient, Lagrange multipliers, non-independent variables, partial differential equations
+        notes:   # topic order on the website
+          - functions-of-several-variables
+          - partial-derivatives
+          - critical-points
+          - least-squares-fitting
+          - differentials-and-chain-rule
+          - gradient
+          - lagrange-multipliers
+          - non-independent-variables
+          - partial-differential-equations
+      - id: math/calculus/multivariable/multiple-integrals
+        title: Multiple Integrals
+        desc: Double integrals, polar coordinates, mass and moments, change of variables, triple integrals, spherical coordinates, gravitational attraction
+        notes:   # topic order on the website
+          - double-integrals
+          - polar-double-integrals
+          - mass-and-moments
+          - change-of-variables
+          - triple-integrals
+          - spherical-coordinates
+          - gravitational-attraction
+      - id: math/calculus/multivariable/line-integrals
+        title: Line Integrals and Green's Theorem
+        desc: Vector fields in the plane, work, conservative and gradient fields, Green's theorem, flux, simply connected regions
+        notes:   # topic order on the website
+          - vector-fields-and-line-integrals
+          - conservative-fields
+          - gradient-fields-and-potentials
+          - greens-theorem
+          - flux-and-normal-form-of-greens-theorem
+          - simply-connected-regions
+      - id: math/calculus/multivariable/vector-calculus-in-space
+        title: Vector Calculus in Space
+        desc: Surface integrals and flux, the divergence theorem, line integrals and curl in space, Stokes' theorem, div and curl in physics
+        notes:   # topic order on the website
+          - surface-integrals-and-flux
+          - divergence-theorem
+          - line-integrals-in-space
+          - stokes-theorem
+          - div-and-curl-in-physics
+  - title: Matrix Calculus
+    field: Mathematics
+    group: Calculus and Differential Equations
+    branches:
+      - id: math/calculus/matrix/derivatives
+        title: Derivatives as Linear Operators
+        desc: Derivatives of vector and matrix functions as linear operators, Jacobians and Kronecker products, gradients for general inner products, determinant and inverse, second derivatives, eigenproblems
+        notes:   # topic order on the website
+          - linear-operator-derivatives
+          - jacobians-and-kronecker-products
+          - gradients-in-inner-product-spaces
+          - derivatives-of-determinant-and-inverse
+          - hessians-and-bilinear-maps
+          - derivatives-of-eigenproblems
+      - id: math/calculus/matrix/computing-derivatives
+        title: Computing Derivatives
+        desc: Finite-difference checks, Newton's method for systems, forward-mode and reverse-mode automatic differentiation
+        notes:   # topic order on the website
+          - finite-difference-checks
+          - newtons-method-for-systems
+          - forward-mode-automatic-differentiation
+          - reverse-mode-automatic-differentiation
+      - id: math/calculus/matrix/functionals-and-random-functions
+        title: Functionals and Random Functions
+        desc: Calculus of variations and the Euler-Lagrange equations, derivatives of random functions and the reparameterization trick
+        notes:   # topic order on the website
+          - calculus-of-variations
+          - derivatives-of-random-functions
+  - title: Differential Equations
+    field: Mathematics
+    group: Calculus and Differential Equations
+    branches:
+      - id: math/differential-equations/first-order
+        title: First-Order Equations
+        desc: Modelling with ODEs, direction fields and existence, first-order linear equations and integrating factors, autonomous equations and stability
+        notes:   # topic order on the website
+          - modeling-with-odes
+          - direction-fields
+          - first-order-linear-equations
+          - autonomous-equations
+      - id: math/differential-equations/complex-and-sinusoids
+        title: Complex Numbers and Sinusoids
+        desc: Complex arithmetic and the complex exponential, sinusoidal functions, complex replacement for first-order equations
+        notes:   # topic order on the website
+          - complex-numbers
+          - sinusoidal-functions
+          - complex-replacement
+      - id: math/differential-equations/second-order-linear
+        title: Second-Order Linear Equations
+        desc: Characteristic equation and modes, damping, the exponential response formula and p(D), undetermined coefficients, resonance, frequency response and RLC circuits
+        notes:   # topic order on the website
+          - second-order-linear-equations
+          - damped-oscillators
+          - exponential-response-formula
+          - undetermined-coefficients
+          - resonance
+          - frequency-response
+      - id: math/differential-equations/fourier-and-laplace
+        title: Fourier Series and Laplace Transform
+        desc: Fourier series and periodic input, step and delta functions, impulse response and convolution, the Laplace transform, transfer functions and poles
+        notes:   # topic order on the website
+          - fourier-series-computation
+          - periodic-input
+          - step-and-delta-functions
+          - impulse-response-and-convolution
+          - laplace-transform
+          - inverse-laplace-and-ivps
+          - transfer-functions-and-poles
+      - id: math/differential-equations/linear-systems
+        title: Linear Systems
+        desc: First-order systems and the companion matrix, the eigenvalue method, phase portraits and the trace-determinant plane, fundamental matrices and variation of parameters
+        notes:   # topic order on the website
+          - first-order-systems
+          - eigenvalue-method
+          - linear-phase-portraits
+          - fundamental-matrices
+      - id: math/differential-equations/nonlinear-systems
+        title: Nonlinear Systems
+        desc: Autonomous systems in the phase plane, linearization and structural stability, limit cycles and chaos
+        notes:   # topic order on the website
+          - autonomous-systems
+          - linearization
+          - limit-cycles-and-chaos
+  - title: Real Analysis
+    field: Mathematics
+    group: Analysis
+    branches:
+      - id: math/analysis/real/real-numbers
+        title: The Real Numbers
+        desc: Ordered fields, suprema, the least upper bound property, the Archimedean property
+        notes:   # topic order on the website
+          - ordered-fields-and-completeness
+      - id: math/analysis/real/sequences
+        title: Sequences
+        desc: Convergence, boundedness, the sandwich rule, monotone sequences, nested intervals, Bolzano–Weierstrass, Cauchy sequences, limsup and liminf
+        notes:   # topic order on the website
+          - convergence-of-sequences
+          - monotone-sequences
+          - cauchy-sequences
+          - limsup-and-liminf
+      - id: math/analysis/real/series
+        title: Series
+        desc: Comparison and condensation tests, absolute and unconditional convergence, rearrangements, alternating series, the ratio test, Abel's test
+        notes:   # topic order on the website
+          - series-and-comparison
+          - absolute-convergence
+          - convergence-tests
+      - id: math/analysis/real/continuity
+        title: Continuity
+        desc: Continuity on a set, sequential continuity, extreme and intermediate values, continuous inverses, continuous induction, Heine–Borel
+        notes:   # topic order on the website
+          - continuous-functions
+          - extreme-and-intermediate-values
+          - compactness-of-closed-intervals
+      - id: math/analysis/real/differentiability
+        title: Differentiability
+        desc: Limits of functions, the derivative as a linear approximation, inverse functions, complex differentiability, Taylor's theorem
+        notes:   # topic order on the website
+          - differentiability-and-inverses
+          - taylors-theorem
+      - id: math/analysis/real/power-series
+        title: Power Series
+        desc: Radius of convergence, Cauchy–Hadamard, term-by-term differentiation, the exponential, sine, cosine and pi
+        notes:   # topic order on the website
+          - radius-of-convergence
+          - differentiating-power-series
+          - exponential-and-trigonometric-functions
+      - id: math/analysis/real/integration
+        title: The Riemann Integral
+        desc: Upper and lower sums, Riemann's criterion, properties of the integral, integrable functions, uniform continuity, the fundamental theorem, Lebesgue's criterion
+        notes:   # topic order on the website
+          - riemann-integral
+          - properties-of-the-integral
+          - integrable-functions
+          - fundamental-theorem-of-calculus
+          - lebesgue-criterion
+      - id: math/analysis/real/uniform-convergence
+        title: Uniform Convergence
+        desc: Pointwise and uniform convergence, uniformly Cauchy sequences, limits of continuous, integrable and differentiable functions, the Weierstrass M-test, power series, Weierstrass approximation
+        notes:   # topic order on the website
+          - uniform-convergence
+          - limits-integrals-derivatives
+          - series-of-functions
+          - weierstrass-approximation
+      - id: math/analysis/metric-spaces
+        title: Metric Spaces
+        desc: Metrics and norms, equivalence of norms in finite dimensions, open and closed sets, completeness, sequential compactness, continuous maps, the contraction mapping theorem, Picard–Lindelöf
+        notes:   # topic order on the website
+          - metric-spaces
+          - normed-spaces
+          - open-and-closed-sets
+          - completeness
+          - compact-metric-spaces
+          - continuous-maps
+          - contraction-mapping
+          - picard-lindelof
+      - id: math/analysis/topology
+        title: Topological Spaces
+        desc: Topologies, continuity and homeomorphisms, Hausdorff spaces, closure and interior, subspace, product and quotient topologies, connectedness, compactness
+        notes:   # topic order on the website
+          - topological-spaces
+          - closure-and-interior
+          - subspace-product-quotient
+          - connectedness
+          - compact-spaces
+      - id: math/analysis/differentiation
+        title: Differentiation in Several Variables
+        desc: The derivative as a linear map, partial derivatives, the operator norm, the chain rule, the mean value inequality, the inverse function theorem, second derivatives and Taylor's theorem
+        notes:   # topic order on the website
+          - derivative-of-maps
+          - chain-rule-and-mean-value
+          - inverse-function-theorem
+          - second-derivatives
+      - id: math/analysis/measure-theory
+        title: Measure and Integration
+        desc: σ-algebras, π- and d-systems, measures, Carathéodory's extension theorem, Lebesgue measure, measurable functions, the Lebesgue integral, monotone and dominated convergence, convergence in measure, product measures and Fubini, Hölder and Minkowski, L^p spaces, the Fourier transform
+        notes:   # topic order on the website
+          - sigma-algebras
+          - measures
+          - caratheodory-extension
+          - lebesgue-measure
+          - measurable-functions
+          - lebesgue-integral
+          - convergence-theorems
+          - convergence-in-measure
+          - product-measures
+          - integral-inequalities
+          - lp-spaces
+          - fourier-transform
+          - fourier-inversion
+      - id: math/analysis/banach-spaces
+        title: Banach Spaces
+        desc: Bounded linear maps and the operator norm, dual spaces and adjoints, sequence spaces, Riesz's lemma, the Hahn–Banach theorem and the double dual, the Baire category theorem, the uniform boundedness principle, the open mapping and closed graph theorems
+        notes:   # topic order on the website
+          - bounded-linear-maps
+          - sequence-spaces
+          - riesz-lemma
+          - hahn-banach
+          - double-dual
+          - baire-category
+          - uniform-boundedness
+          - open-mapping
+      - id: math/analysis/function-spaces
+        title: Spaces of Continuous Functions
+        desc: Urysohn's lemma and the Tietze extension theorem, the Arzelà–Ascoli theorem, the Stone–Weierstrass theorem
+        notes:   # topic order on the website
+          - urysohn-tietze
+          - arzela-ascoli
+          - stone-weierstrass
+      - id: math/analysis/hilbert-spaces
+        title: Hilbert Spaces and Operators
+        desc: Hilbert spaces, orthogonal projection and the Riesz representation theorem, orthonormal bases and Parseval, the spectrum of a bounded operator, compact operators, the spectral theorem for compact self-adjoint operators
+        notes:   # topic order on the website
+          - hilbert-spaces
+          - riesz-representation
+          - orthonormal-bases
+          - spectrum
+          - compact-operators
+          - spectral-theorem-compact
+  - title: Complex Analysis
+    field: Mathematics
+    group: Analysis
+    branches:
+      - id: math/complex-analysis/complex-numbers-and-functions
+        title: The Complex Plane and Functions
+        desc: Roots and de Moivre's formula, the argument and its branches, the logarithm and complex powers, functions as mappings
+        notes:   # topic order on the website
+          - roots-and-de-moivre
+          - argument-and-branches
+          - complex-logarithm-and-powers
+          - complex-functions-as-mappings
+      - id: math/complex-analysis/analytic-functions
+        title: Analytic Functions
+        desc: Limits and continuity, the complex derivative, the Cauchy–Riemann equations, elementary functions, branch cuts and composition, the point at infinity
+        notes:   # topic order on the website
+          - limits-and-continuity
+          - complex-derivative
+          - cauchy-riemann-equations
+          - elementary-functions
+          - branch-cuts-and-composition
+          - point-at-infinity
+      - id: math/complex-analysis/contour-integration
+        title: Contour Integration and Cauchy's Theorem
+        desc: Complex line integrals, the fundamental theorem for line integrals, Cauchy's theorem, deformation of contours
+        notes:   # topic order on the website
+          - complex-line-integrals
+          - fundamental-theorem-for-line-integrals
+          - cauchys-theorem
+          - deformation-of-contours
+      - id: math/complex-analysis/cauchy-integral-formula
+        title: Cauchy's Integral Formula
+        desc: The integral formula and its derivative version, the mean value property and the maximum modulus principle, Liouville's theorem and the fundamental theorem of algebra
+        notes:   # topic order on the website
+          - integral-formula
+          - formula-for-derivatives
+          - mean-value-and-maximum-modulus
+          - liouville-and-fta
+      - id: math/complex-analysis/harmonic-functions
+        title: Harmonic Functions and Flows
+        desc: Harmonic functions and conjugates, the maximum principle and mean value property, orthogonal level curves, complex potentials of two-dimensional flows
+        notes:   # topic order on the website
+          - harmonic-functions
+          - harmonic-conjugates
+          - maximum-principle-and-mean-value
+          - orthogonality-of-level-curves
+          - complex-potentials-and-flows
+      - id: math/complex-analysis/series-and-singularities
+        title: Taylor and Laurent Series, Singularities
+        desc: Taylor's theorem for analytic functions, Laurent series, isolated singularities and the Casorati–Weierstrass theorem, zeros, poles, the identity theorem
+        notes:   # topic order on the website
+          - taylor-series-of-analytic-functions
+          - laurent-series
+          - classification-of-singularities
+          - poles-and-zeros
+      - id: math/complex-analysis/residues
+        title: Residues
+        desc: Residues and how to compute them, the residue theorem, the residue at infinity
+        notes:   # topic order on the website
+          - residues-and-computation
+          - residue-theorem
+          - residue-at-infinity
+      - id: math/complex-analysis/real-integrals
+        title: Real Integrals by Residues
+        desc: Integrals over the real line, over a period, with branch cuts (keyhole contour), principal values and indented contours, Fourier integrals and Jordan's lemma
+        notes:   # topic order on the website
+          - integrals-over-the-real-line
+          - trigonometric-integrals
+          - branch-cut-integrals
+          - principal-value-and-indented-contours
+          - fourier-transform-by-residues
+      - id: math/complex-analysis/conformal-maps
+        title: Conformal Maps
+        desc: Conformal mappings, fractional linear transformations, reflection and symmetry, the Riemann mapping theorem and standard maps, the Dirichlet problem by conformal maps, flows around cylinders
+        notes:   # topic order on the website
+          - conformal-mappings
+          - fractional-linear-transformations
+          - reflection-and-symmetry
+          - riemann-mapping-theorem
+          - dirichlet-problem-by-conformal-maps
+          - flows-around-cylinders
+      - id: math/complex-analysis/argument-principle
+        title: The Argument Principle
+        desc: Winding numbers and the principle of the argument, Rouché's theorem, the Nyquist criterion for stability
+        notes:   # topic order on the website
+          - principle-of-the-argument
+          - rouches-theorem
+          - nyquist-criterion
+      - id: math/complex-analysis/analytic-continuation-and-transforms
+        title: Analytic Continuation, the Gamma Function and the Laplace Transform
+        desc: Analytic continuation and its uniqueness, the Gamma function and its continuation, the Laplace transform as an analytic function and its inversion by residues
+        notes:   # topic order on the website
+          - analytic-continuation
+          - gamma-function
+          - laplace-transform-complex
+  - title: Probability
+    field: Mathematics
+    group: Probability
+    branches:
+      - id: math/probability/foundations
+        title: Probability Spaces
+        desc: Sample spaces, events, conditional probability, Bayes' theorem
+        notes:   # topic order on the website
+          - sample-spaces
+          - events
+          - conditional-probability
+          - bayes-theorem
+      - id: math/probability/random-variables
+        title: Random Variables
+        desc: Random variables, expectation and variance, indicators, functions of random variables, covariance, conditional expectation, continuous random variables, Buffon's needle
+        notes:   # topic order on the website
+          - random-variables
+          - expectation-and-variance
+          - variance
+          - indicator-variables
+          - functions-of-random-variables
+          - covariance-and-correlation
+          - conditional-expectation
+          - continuous-random-variables
+          - joint-densities
+          - buffons-needle
+      - id: math/probability/distributions
+        title: Distributions
+        desc: Uniform, binomial, hypergeometric, Poisson, geometric, exponential and normal distributions, overview of standard distributions, the exponential family
+        notes:   # topic order on the website
+          - uniform-distribution
+          - binomial-distribution
+          - hypergeometric-distribution
+          - multinomial-distribution
+          - poisson-distribution
+          - geometric-distribution
+          - negative-binomial-distribution
+          - exponential-distribution
+          - gamma-distribution
+          - normal-distribution
+          - lognormal-distribution
+          - standard-distributions
+          - exponential-family
+          - exponential-dispersion-family
+      - id: math/probability/joint-distributions
+        title: Joint Distributions
+        desc: Joint distributions, derived distributions, transforms, iterated expectations
+        notes:   # topic order on the website
+          - joint-distributions
+          - derived-distributions
+          - transforms
+          - iterated-expectations
+          - random-sums
+      - id: math/probability/limit-theorems
+        title: Limit Theorems
+        desc: Markov, Chebyshev and Chernoff bounds, the law of large numbers, coupon collector, hashing and load balancing, random graphs, the central limit theorem, modes of convergence
+        notes:   # topic order on the website
+          - concentration-inequalities
+          - law-of-large-numbers
+          - chernoff-bounds
+          - coupon-collector
+          - hashing-and-load-balancing
+          - random-graphs
+          - central-limit-theorem
+          - modes-of-convergence
+          - lp-convergence
+          - limit-rules
+      - id: math/probability/markov-chains
+        title: Markov Processes
+        desc: Finite and countable Markov chains, invariant distributions, hitting times, reversibility, Bernoulli and Poisson processes, continuous-time Markov chains
+        notes:   # topic order on the website
+          - finite-markov-chains
+          - invariant-distributions
+          - periodicity-and-convergence
+          - hitting-times
+          - countable-markov-chains
+          - reversible-markov-chains
+          - bernoulli-process
+          - poisson-process
+          - continuous-time-markov-chains
+      - id: math/probability/information-measures
+        title: Information Measures
+        desc: Entropy, divergence, mutual information, data processing, f-divergences, capacity as information radius, Fano and Le Cam, entropy rate
+        notes:
+          - entropy
+          - differential-entropy
+          - conditional-divergence-and-chain-rules
+          - data-processing-inequality
+          - f-divergences
+          - variational-characterizations
+          - strong-data-processing
+          - information-radius-and-saddle-point
+          - fano-and-le-cam
+          - entropy-rate
+      - id: math/probability/lossless-compression
+        title: Lossless Data Compression
+        desc: Source coding, Huffman codes, typical sets and the asymptotic equipartition property
+        notes:
+          - source-coding
+      - id: math/probability/binary-hypothesis-testing
+        title: Hypothesis Testing and Information Projection
+        desc: Optimal tests, Stein and Chernoff regimes, information projection, Sanov's theorem, the error-exponent tradeoff
+        notes:
+          - neyman-pearson-tradeoff
+          - stein-and-chernoff-regimes
+          - information-projection-and-sanov
+          - error-exponent-tradeoff
+      - id: math/probability/channel-coding
+        title: Channel Coding
+        desc: Channels, capacity and the channel coding theorem
+        notes:
+          - channel-capacity
+  - title: Advanced Probability
+    field: Mathematics
+    group: Probability
+    branches:
+      - id: math/probability/measure-theoretic
+        title: Measure-Theoretic Foundations
+        desc: Probability spaces and independence of σ-algebras, distribution functions and laws, Skorokhod representation, tail events and Kolmogorov's zero-one law, uniform integrability, characteristic functions and weak convergence, ergodic theorems, the strong law of large numbers
+        notes:   # topic order on the website
+          - probability-spaces-and-independence
+          - distribution-functions
+          - tail-events
+          - uniform-integrability
+          - general-conditional-expectation
+          - weak-convergence
+          - portmanteau-and-prokhorov
+          - ergodic-theorems
+          - strong-law-of-large-numbers
+      - id: math/probability/martingales
+        title: Discrete-Time Martingales
+        desc: Filtrations, martingales and stopping times, optional stopping, Doob's maximal inequalities, upcrossings and martingale convergence in L^p and L^1, backwards martingales, the Radon-Nikodym theorem
+        notes:   # topic order on the website
+          - martingales-and-stopping-times
+          - doob-inequalities
+          - martingale-convergence
+          - lp-and-l1-martingale-convergence
+          - backwards-martingales
+          - radon-nikodym
+      - id: math/probability/continuous-time
+        title: Continuous-Time Processes
+        desc: Cadlag processes, finite-dimensional distributions and Kolmogorov's continuity criterion, continuous-time stopping times and hitting times, continuous-time martingales and regularisation
+        notes:   # topic order on the website
+          - continuous-time-processes
+          - continuous-time-stopping-times
+          - continuous-time-martingales
+      - id: math/probability/brownian-motion
+        title: Brownian Motion
+        desc: Definition and Wiener's construction, invariance properties, Blumenthal's zero-one law, the strong Markov property and reflection principle, harmonic functions and the Dirichlet problem, recurrence and transience, Skorokhod embedding and Donsker's invariance principle
+        notes:   # topic order on the website
+          - definition-and-construction
+          - blumenthal-and-path-properties
+          - strong-markov-and-reflection
+          - harmonic-functions-and-dirichlet-problem
+          - recurrence-and-transience
+          - skorokhod-embedding-and-donsker
+      - id: math/probability/large-deviations
+        title: Large Deviations
+        desc: Exponential decay of tail probabilities of sums and Cramér's theorem
+        notes:   # topic order on the website
+          - cramers-theorem
+      - id: math/probability/stochastic-calculus
+        title: Stochastic Calculus
+        desc: Gaussian white noise, Lebesgue-Stieltjes integrals, local martingales, quadratic variation, the Ito integral and Ito's formula, Levy's characterisation, Girsanov's theorem, stochastic differential equations and their PDEs
+        notes:   # topic order on the website
+          - white-noise-and-wiener-integral
+          - lebesgue-stieltjes-integral
+          - finite-variation-and-previsible-processes
+          - local-martingales
+          - square-integrable-martingales
+          - quadratic-variation
+          - ito-integral
+          - itos-formula
+          - levy-and-dubins-schwarz
+          - girsanov-theorem
+          - sde-existence-and-uniqueness
+          - sde-examples
+          - sde-and-pdes
+  - title: Statistics
+    field: Mathematics
+    group: Statistics
+    branches:
+      - id: math/probability/estimation
+        title: Linear Estimation and Filtering
+        desc: Linear and MMSE estimation, jointly Gaussian vectors, the Kalman filter
+        notes:   # topic order on the website
+          - linear-estimation
+          - jointly-gaussian
+          - kalman-filter
+      - id: math/statistics/foundations
+        title: Statistical Models and Sampling
+        desc: Estimators and their properties, statistical models, sampling distributions of the normal sample, Gaussian projections, the empirical distribution function, Slutsky and the delta method
+        notes:   # topic order on the website
+          - classical-estimation
+          - statistical-models
+          - sampling-distributions
+          - gaussian-projections
+          - empirical-cdf
+          - slutsky-and-delta-method
+      - id: math/statistics/point-estimation
+        title: Point Estimation
+        desc: Estimators and their properties, maximum likelihood, method of moments, unbiased estimation, Fisher information, sufficiency, Rao-Blackwell, exponential families
+        notes:   # topic order on the website
+          - unbiased-estimators
+          - method-of-moments
+          - kl-divergence-and-likelihood
+          - fisher-information
+          - sufficient-statistics
+          - minimal-sufficiency
+          - rao-blackwell
+      - id: math/statistics/interval-estimation
+        title: Confidence Intervals
+        desc: Confidence intervals, pivotal quantities, asymptotic intervals, the bootstrap
+        notes:   # topic order on the website
+          - confidence-intervals
+          - pivotal-quantities
+          - asymptotic-confidence-intervals
+          - bootstrap
+      - id: math/statistics/hypothesis-testing
+        title: Hypothesis Testing
+        desc: Significance testing, the Neyman-Pearson lemma, composite hypotheses, Wald and likelihood ratio tests, t, chi-square and F tests, power, goodness of fit, contingency tables, exact tests
+        notes:   # topic order on the website
+          - hypothesis-testing
+          - significance-testing
+          - t-tests
+          - chi-square-and-f-tests
+          - parametric-tests
+          - composite-hypotheses
+          - goodness-of-fit
+          - contingency-tables
+          - exact-tests
+      - id: math/statistics/bayesian
+        title: Bayesian Statistics
+        desc: Bayesian updating, predictive probabilities, odds and Bayes factors, conjugate priors, choosing priors, credible intervals
+        notes:   # topic order on the website
+          - bayesian-inference
+          - bayesian-updating
+          - odds-and-prediction
+          - conjugate-priors
+          - credible-intervals
+          - bayesian-estimators
+          - tweedies-formula
+      - id: math/statistics/linear-models
+        title: Linear Models
+        desc: Least squares regression, the linear model and its tests, ANOVA, diagnostics, model selection, nonparametric regression
+        notes:   # topic order on the website
+          - least-squares-regression
+          - multiple-linear-regression
+          - gauss-markov
+          - regression-inference
+          - linear-model-confidence-sets
+          - anova-nested-models
+          - two-sample-power
+          - leverage-and-influence
+          - misspecified-linear-models
+          - m-estimation
+          - box-cox-transformation
+          - prediction-error-in-linear-models
+          - model-selection-criteria
+          - nonparametric-regression
+      - id: math/statistics/glm
+        title: Generalized Linear Models
+        desc: Canonical-link GLMs and their normal equations, overdispersion, analysis of deviance, GLM diagnostics, binomial and Poisson regression, the Poisson trick, log-linear models for contingency tables
+        notes:   # topic order on the website
+          - generalized-linear-models
+          - exponential-family-inference
+          - glm-canonical-form
+          - deviance
+          - overdispersion
+          - analysis-of-deviance
+          - glm-diagnostics
+          - binomial-regression
+          - poisson-regression
+          - poisson-trick
+          - log-linear-models
+      - id: math/statistics/time-series
+        title: Time Series Analysis
+        desc: Stationarity and the Wold decomposition, ARMA and ARIMA models, unit-root tests, estimation and order selection, volatility models (ARCH, GARCH), vector autoregressions, cointegration, state-space models and the Kalman filter
+        notes:   # topic order on the website
+          - stationarity-and-wold
+          - arma-models
+          - arima-and-unit-roots
+          - arma-estimation
+          - volatility-estimation
+          - arch-and-garch
+          - vector-autoregression
+          - cointegration-and-vecm
+          - state-space-models
+  - title: Convex Optimization
+    field: Mathematics
+    group: Optimization
+    branches:
+      - id: math/optimization/foundations
+        title: Optimization Foundations
+        desc: Gradient descent, the descent lemma and stochastic gradient descent
+        # TODO (2026-12-02, not yet written): optimality conditions for unconstrained problems, first and second order (no source in raw/)
+        notes: [gradient-descent]   # topic order on the website
+      - id: math/optimization/convex-sets
+        title: Convex Sets
+        desc: Affine and convex sets, cones, polyhedra, operations preserving convexity, generalized inequalities, separating hyperplanes, dual cones
+        notes:   # topic order on the website
+          - affine-and-convex-sets
+          - examples-of-convex-sets
+          - operations-preserving-convex-sets
+          - generalized-inequalities
+          - separating-hyperplanes
+          - dual-cones
+      - id: math/optimization/convex-functions
+        title: Convex Functions
+        desc: Convexity conditions, operations preserving convexity, conjugates, quasiconvex and log-concave functions
+        notes:   # topic order on the website
+          - convex-functions
+          - operations-preserving-convex-functions
+          - conjugate-function
+          - quasiconvex-functions
+          - log-concave-functions
+      - id: math/optimization/convex-problems
+        title: Convex Optimization Problems
+        desc: Standard form, equivalent problems, LP, QP, SOCP, geometric and semidefinite programs, vector optimization
+        notes:   # topic order on the website
+          - optimization-problems
+          - equivalent-problems
+          - linear-and-quadratic-programs
+          - second-order-cone-programs
+          - geometric-programs
+          - semidefinite-programs
+          - vector-optimization
+      - id: math/optimization/duality
+        title: Duality
+        desc: Lagrange dual function and problem, strong duality, KKT conditions, sensitivity, reformulations
+        notes:   # topic order on the website
+          - lagrange-dual-function
+          - lagrange-dual-problem
+          - kkt-conditions
+          - sensitivity-analysis
+          - duality-and-reformulations
+      - id: math/optimization/applications
+        title: Applications
+        desc: Norm approximation, regularization and robust fitting, statistical estimation, experiment design, ellipsoids and centering, classification
+        notes:   # topic order on the website
+          - norm-approximation
+          - regularized-and-robust-approximation
+          - statistical-estimation
+          - experiment-design
+          - extremal-ellipsoids
+          - linear-discrimination
+      - id: math/optimization/descent-newton-interior-point
+        title: Descent, Newton and Interior-Point Methods
+        desc: Line searches and linear convergence, momentum, structured linear equations, Newton's method, self-concordance, equality constraints, barrier and primal-dual interior-point methods
+        notes: [descent-methods, quadratic-rate-and-momentum, structured-linear-equations, newtons-method-for-minimization, self-concordance, equality-constrained-minimization, barrier-method, phase-one-and-complexity, primal-dual-interior-point]   # topic order on the website
+      - id: math/optimization/first-order-methods
+        title: First-Order and Nonsmooth Methods
+        desc: Subgradients, the subgradient method and its projected and stochastic versions, mirror descent, proximal operators, proximal gradient methods (ISTA, FISTA), coordinate descent
+        notes:   # topic order on the website
+          - subgradients
+          - subgradient-method
+          - projected-subgradient-method
+          - mirror-descent
+          - stochastic-subgradient-method
+          - proximal-operators
+          - proximal-gradient-method
+          - coordinate-descent
+      - id: math/optimization/further-methods
+        title: Quasi-Newton, Trust-Region, Derivative-Free and Splitting Methods
+        desc: Quasi-Newton and BFGS, trust regions and CCSA, adjoint gradients, derivative-free methods, dual decomposition and ADMM
+        notes: [quasi-newton-methods, trust-region-methods, adjoint-methods, derivative-free-optimization, dual-decomposition, admm]   # topic order on the website
+  - title: Combinatorial Optimization
+    field: Mathematics
+    group: Optimization
+    branches:
+      - id: math/combinatorial-optimization/polyhedra
+        title: Polyhedra and Linear Programming
+        desc: Fourier–Motzkin elimination, Farkas' lemma, LP duality, faces and vertices of polyhedra, polytopes of combinatorial objects, total unimodularity, the ellipsoid method
+        notes:   # topic order on the website
+          - fourier-motzkin
+          - farkas-lemma
+          - lp-duality
+          - faces-of-polyhedra
+          - vertices-of-polyhedra
+          - simplex-method
+          - combinatorial-polytopes
+          - total-unimodularity
+          - ellipsoid-method
+          - lp-complexity
+      - id: math/combinatorial-optimization/matching
+        title: Matching
+        desc: Augmenting paths, König's theorem, the assignment problem and the Hungarian method, Edmonds' blossom algorithm, the Tutte–Berge formula
+        notes:   # topic order on the website
+          - augmenting-paths
+          - konig-theorem
+          - hungarian-method
+          - blossom-algorithm
+          - tutte-berge-formula
+      - id: math/combinatorial-optimization/matroids
+        title: Matroids
+        desc: Matroids and circuits, the greedy algorithm, rank and span, the matroid polytope, matroid intersection and its polytope, minimum-cost arborescences, duality and matroid union
+        notes:   # topic order on the website
+          - matroids
+          - matroid-greedy
+          - matroid-rank
+          - matroid-polytope
+          - matroid-intersection
+          - matroid-intersection-polytope
+          - arborescences
+          - matroid-union
+  - title: Numerical Analysis
+    field: Mathematics
+    group: Linear Algebra and Numerical Analysis
+    branches:
+      - id: math/numerical/floating-point
+        title: Floating Point and Stability
+        desc: IEEE floating-point arithmetic, conditioning of problems, stability and backward error, rounding errors in summation
+        notes:   # topic order on the website
+          - floating-point-arithmetic
+          - conditioning
+          - stability-and-backward-error
+          - summation-error
+      - id: math/numerical/qr-and-least-squares
+        title: QR Factorization and Least Squares
+        desc: Householder reflectors and Givens rotations, Gram-Schmidt in floating point, algorithms for least squares
+        notes:   # topic order on the website
+          - householder-qr
+          - gram-schmidt-in-floating-point
+          - least-squares-algorithms
+      - id: math/numerical/direct-solvers
+        title: Direct Solvers
+        desc: Triangular systems, stability of LU with partial pivoting, Cholesky, caches and blocked algorithms, sparse direct solvers
+        notes:   # topic order on the website
+          - triangular-systems
+          - lu-stability
+          - cholesky-factorization
+          - caches-and-blocking
+          - sparse-direct-solvers
+      - id: math/numerical/eigenvalue-algorithms
+        title: Eigenvalue Algorithms
+        desc: Schur factorization, Hessenberg reduction, power and inverse iteration, the QR algorithm with and without shifts
+        notes:   # topic order on the website
+          - schur-factorization
+          - hessenberg-reduction
+          - power-and-inverse-iteration
+          - qr-algorithm
+          - shifted-qr-algorithm
+      - id: math/numerical/krylov-methods
+        title: Krylov Subspace Methods
+        desc: Arnoldi and Lanczos iterations, GMRES, conjugate gradients and their convergence, preconditioning, biconjugate gradients
+        notes:   # topic order on the website
+          - arnoldi-iteration
+          - lanczos-and-restarting
+          - gmres
+          - conjugate-gradient
+          - cg-convergence
+          - preconditioning
+          - biconjugate-gradient
+      - id: math/numerical/quadrature
+        title: Quadrature and Approximation
+        desc: Convergence of the trapezoidal rule, Chebyshev approximation, Clenshaw-Curtis and Gaussian quadrature, adaptive and multidimensional integration
+        notes:   # topic order on the website
+          - trapezoidal-rule-convergence
+          - chebyshev-approximation
+          - clenshaw-curtis-quadrature
+          - gaussian-quadrature
+          - adaptive-and-multidimensional-quadrature
+      - id: math/numerical/ordinary-differential-equations
+        title: Ordinary Differential Equations
+        desc: One-step methods, order and error, stability regions, stiffness and implicit methods
+        notes:   # topic order on the website
+          - one-step-methods
+          - stiffness-and-implicit-methods
+          - ode-sensitivity-analysis
+  - title: Mathematical Finance
+    field: Mathematics
+    group: Mathematical Finance
+    branches:
+      - id: math/finance/portfolio-theory
+        title: Portfolio Theory and Risk
+        desc: Mean-variance portfolios and the efficient frontier, the risk-free asset and the CAPM, expected utility, constraints and estimation, value at risk and expected shortfall
+        notes:   # topic order on the website
+          - mean-variance-portfolios
+          - risk-free-asset-and-capm
+          - expected-utility-portfolios
+          - portfolio-constraints-and-estimation
+          - risk-measures
+      - id: math/finance/factor-models
+        title: Factor Models
+        desc: Linear factor models (macroeconomic and fundamental), statistical factor models by factor analysis and principal components
+        notes:   # topic order on the website
+          - linear-factor-models
+          - statistical-factor-models
+      - id: math/finance/derivatives-pricing
+        title: Derivatives Pricing
+        desc: Forwards and no-arbitrage, binomial pricing and risk-neutral probabilities, the Black-Scholes model, recovering beliefs from state prices
+        notes:   # topic order on the website
+          - forwards-and-no-arbitrage
+          - binomial-pricing
+          - black-scholes
+          - ross-recovery

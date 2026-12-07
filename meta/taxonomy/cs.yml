@@ -1,0 +1,472 @@
+# Taxonomy, field Computer Science: its parts and branches (meta/SPEC.md §2.5).
+# Order here is the order on the website: parts, branches, and the notes inside
+# each branch (folder names). Every note must be listed (make check).
+# Change together with meta/taxonomy.md.
+parts:
+  - title: Algorithms
+    field: Computer Science
+    branches:
+      - id: cs/algorithms
+        title: Foundations
+        desc: Problems, algorithms and models of computation, divide and conquer, randomized algorithms
+        notes:   # topic order on the website
+          - problems-and-algorithms
+          - divide-and-conquer
+          - strassen
+          - randomized-algorithms
+          - freivalds
+      - id: cs/data-structures
+        title: Data Structures
+        desc: Sequences and sets, amortized analysis, hashing, binary trees, heaps, balanced search trees, augmentation, tries, disjoint sets
+        notes:   # topic order on the website
+          - interfaces
+          - linked-lists-and-dynamic-arrays
+          - linked-lists
+          - dynamic-arrays
+          - amortized-analysis
+          - stacks-and-queues
+          - hashing
+          - binary-trees
+          - binary-search-trees
+          - avl-trees
+          - binary-heaps
+          - build-heap
+          - fibonacci-heaps
+          - two-three-trees
+          - red-black-trees
+          - augmented-search-trees
+          - order-statistic-trees
+          - skip-lists
+          - tries
+          - union-find
+      - id: cs/sorting
+        title: Sorting and Selection
+        desc: Comparison sorts, lower bounds, sorting in linear time, selection
+        notes:   # topic order on the website
+          - comparison-sorting
+          - elementary-sorts
+          - merge-sort
+          - binary-search
+          - ternary-search
+          - heap-sort
+          - quicksort
+          - comparison-lower-bounds
+          - linear-sorting
+          - counting-sort
+          - radix-sort
+          - selection
+          - randomized-selection
+          - median-of-medians
+      - id: cs/graph-algorithms
+        title: Graph Algorithms
+        desc: Breadth- and depth-first search, strongly connected components, shortest paths, minimum spanning trees
+        notes:   # topic order on the website
+          - breadth-first-search
+          - depth-first-search
+          - topological-sort
+          - strongly-connected-components
+          - two-satisfiability
+          - bridges-and-articulation-points
+          - block-cut-trees
+          - tree-hashing
+          - centroid-decomposition
+          - small-to-large-merging
+          - eulerian-circuits
+          - weighted-shortest-paths
+          - dag-shortest-paths
+          - bellman-ford
+          - difference-constraints
+          - dijkstra
+          - all-pairs-shortest-paths
+          - shortest-paths-by-squaring
+          - johnson
+          - minimum-spanning-trees
+          - kruskal
+          - prim
+      - id: cs/range-queries
+        title: Range Queries
+        desc: Prefix sums, Fenwick trees, segment trees, lazy propagation, range trees, Cartesian trees, lowest common ancestors, range minimum queries, level ancestors
+        notes:   # topic order on the website
+          - prefix-sums
+          - fenwick-trees
+          - segment-trees
+          - lazy-propagation
+          - heavy-light-decomposition
+          - range-trees
+          - cartesian-trees
+          - lowest-common-ancestor
+          - range-minimum-query
+          - level-ancestors
+          - euler-tour-technique
+      - id: cs/algorithm-design
+        title: Dynamic Programming
+        desc: Recursive algorithm design, subproblems, classic dynamic programs, pseudopolynomial time, tree and bitmask DP
+        notes:   # topic order on the website
+          - recursive-algorithms
+          - bowling
+          - subproblem-design
+          - lcs
+          - lis
+          - coin-game
+          - more-dynamic-programs
+          - floyd-warshall
+          - arithmetic-parenthesization
+          - piano-fingering
+          - pseudopolynomial-time
+          - rod-cutting
+          - subset-sum
+          - knapsack
+          - coin-change
+          - edit-distance
+          - digit-dp
+          - divide-and-conquer-dp
+          - interval-subproblems
+          - knuth-optimization
+          - longest-palindromic-subsequence
+          - optimal-bst
+          - tri-tiling
+          - tree-dp
+          - bitmask-dp
+          - sos-dp
+      - id: cs/algorithm-patterns
+        title: Techniques
+        desc: Greedy algorithms, interval scheduling, two pointers, sliding windows, backtracking, in-place array and matrix techniques
+        notes:   # topic order on the website
+          - greedy-algorithms
+          - weighted-interval-scheduling
+          - two-pointers
+          - sliding-window
+          - backtracking
+          - array-techniques
+          - meet-in-the-middle
+          - bitset-optimization
+  - title: Advanced Data Structures
+    field: Computer Science
+    branches:
+      - id: cs/hashing
+        title: Hashing
+        desc: Perfect hashing, independent hash families, linear probing, cuckoo hashing
+        notes:   # topic order on the website
+          - perfect-hashing
+          - independent-hash-families
+          - linear-probing
+          - cuckoo-hashing
+      - id: cs/integer-data-structures
+        title: Integer Data Structures
+        desc: van Emde Boas trees, y-fast trees, fusion trees, packed and signature sorting, predecessor lower bounds
+        notes:   # topic order on the website
+          - van-emde-boas
+          - y-fast-trees
+          - fusion-trees
+          - packed-and-signature-sorting
+          - predecessor-lower-bounds
+      - id: cs/advanced-data-structures
+        title: Dynamic Trees
+        desc: Splay trees, dynamic optimality, link-cut trees, Euler tour trees, dynamic connectivity
+        notes:   # topic order on the website
+          - splay-trees
+          - dynamic-optimality
+          - link-cut-trees
+          - euler-tour-trees
+          - dynamic-connectivity
+          - connectivity-lower-bound
+      - id: cs/data-structure-models
+        title: Other Models
+        desc: Persistence and retroactivity, kinetic structures, B-trees, fractional cascading, succinct structures, ordered file maintenance, cache-oblivious structures
+        notes:   # topic order on the website
+          - persistent-data-structures
+          - retroactive-data-structures
+          - kinetic-data-structures
+          - b-trees
+          - fractional-cascading
+          - rank-and-select
+          - succinct-trees
+          - ordered-file-maintenance
+          - cache-oblivious-algorithms
+          - cache-oblivious-b-trees
+  - title: Advanced Algorithms
+    field: Computer Science
+    branches:
+      - id: cs/graph-optimization
+        title: Flows and Matching
+        desc: Maximum flow and minimum cut, minimum-cost flow, global and T-odd minimum cuts, bipartite and stable matching
+        notes:   # topic order on the website
+          - maximum-flow
+          - ford-fulkerson
+          - flow-applications
+          - bipartite-matching
+          - min-cost-flow
+          - min-cost-circulation
+          - min-mean-cycle-cancelling
+          - global-minimum-cut
+          - minimum-t-odd-cut
+          - stable-matching
+      - id: cs/strings
+        title: Strings
+        desc: String matching, Rabin-Karp, automata, Knuth-Morris-Pratt, Manacher, suffix tries, arrays and trees
+        notes:   # topic order on the website
+          - string-matching
+          - rabin-karp
+          - string-matching-automaton
+          - knuth-morris-pratt
+          - manacher
+          - minimal-rotation
+          - suffix-tries
+          - suffix-arrays
+          - suffix-trees
+          - dc3-suffix-arrays
+          - compact-suffix-arrays
+      - id: cs/computational-geometry
+        title: Computational Geometry
+        desc: Vectors and the cross product, segment intersection, convex hulls, sweep lines, half-plane intersection, linear programming in the plane, Voronoi diagrams
+        notes:   # topic order on the website
+          - vector-geometry
+          - segment-intersection
+          - convex-hull
+          - graham-scan
+          - convex-hull-trick
+          - sweep-line
+          - planar-point-location
+          - half-plane-intersection
+          - seidel-lp
+          - randomized-incremental-hull
+          - voronoi-diagrams
+          - fortune-sweep
+      - id: cs/approximation-algorithms
+        title: Approximation
+        desc: Approximation algorithms, Christofides, LP rounding and primal-dual, facility location, cuts, fixed-parameter algorithms
+        notes:   # topic order on the website
+          - approximation-algorithms
+          - christofides
+          - lp-rounding-and-primal-dual
+          - facility-location
+          - max-cut
+          - sparsest-cut
+          - fixed-parameter-algorithms
+      - id: cs/algorithm-topics
+        title: Further Topics
+        desc: Linear programming, the FFT, distributed algorithms, XOR basis
+        notes:   # topic order on the website
+          - linear-programming
+          - fast-fourier-transform
+          - cooley-tukey-algorithms
+          - distributed-algorithms
+          - xor-basis
+  - title: Algorithmic Game Theory
+    field: Computer Science
+    branches:
+      - id: cs/agt/auction-basics
+        title: Games, Mechanisms and Single-Item Auctions
+        desc: Mechanism design, price of anarchy and equilibrium complexity (overview); sealed-bid auctions, DSIC, the Vickrey auction
+        notes:   # topic order on the website
+          - overview
+          - single-item-auctions
+      - id: cs/agt/myerson-lemma
+        title: Myerson's Lemma
+        desc: Single-parameter environments, monotone allocation rules, Myerson's lemma, sponsored search auctions
+        notes:
+          - single-parameter-environments
+          - myersons-lemma
+          - sponsored-search
+      - id: cs/agt/algorithmic-mechanism-design
+        title: Algorithmic Mechanism Design
+        desc: Knapsack auctions, monotone approximation algorithms, the revelation principle
+        notes:
+          - knapsack-auctions
+          - revelation-principle
+      - id: cs/agt/revenue-maximization
+        title: Revenue-Maximizing Auctions
+        desc: Virtual valuations, Myerson's optimal auction, the prophet inequality, simple near-optimal auctions, Bulow-Klemperer
+        notes:
+          - revenue-and-virtual-valuations
+          - optimal-auctions
+          - prophet-inequality
+          - simple-near-optimal-auctions
+          - bulow-klemperer
+      - id: cs/agt/vcg-and-combinatorial-auctions
+        title: VCG and Combinatorial Auctions
+        desc: The VCG mechanism, combinatorial auctions, spectrum auctions, reverse greedy auctions
+        notes:
+          - vcg-mechanism
+          - combinatorial-auctions
+          - spectrum-auctions
+      - id: cs/agt/beyond-quasi-linearity
+        title: Beyond Quasi-Linear Utilities
+        desc: Budget constraints and the clinching auction, house allocation and top trading cycles
+        notes:
+          - clinching-auction
+          - house-allocation
+      - id: cs/agt/matching-markets
+        title: Matching Markets
+        desc: Kidney exchange, incentives in stable matching
+        notes:
+          - kidney-exchange
+          - stable-matching-incentives
+      - id: cs/agt/price-of-anarchy
+        title: Selfish Routing and the Price of Anarchy
+        desc: Selfish routing, Pigou-like worst cases, over-provisioning, atomic routing games
+        notes:   # topic order on the website
+          - selfish-routing
+          - pigou-bound
+          - over-provisioning
+          - atomic-selfish-routing
+      - id: cs/agt/equilibrium-hierarchy
+        title: Potential Games and the Equilibrium Hierarchy
+        desc: Rosenthal's potential, congestion games, pure, mixed, correlated and coarse correlated equilibria
+        notes:   # topic order on the website
+          - potential-games
+          - equilibrium-hierarchy
+      - id: cs/agt/smooth-games
+        title: Smooth Games and Equilibrium Refinements
+        desc: Location games, smoothness and robust price of anarchy, network cost-sharing, price of stability, strong Nash equilibria
+        notes:   # topic order on the website
+          - location-games
+          - smooth-games
+          - network-cost-sharing
+          - strong-nash-equilibria
+      - id: cs/agt/dynamics
+        title: Learning and Dynamics in Games
+        desc: Best-response dynamics, multiplicative weights, no-regret and no-swap-regret dynamics, the minimax theorem
+        notes:   # topic order on the website
+          - best-response-dynamics
+          - multiplicative-weights
+          - no-regret-dynamics
+          - swap-regret
+          - minimax-via-no-regret
+      - id: cs/agt/pls-ppad
+        title: Complexity of Equilibria
+        desc: Local search and PLS, congestion games, TFNP, PPAD and Sperner's lemma
+        notes:   # topic order on the website
+          - local-search-and-pls
+          - congestion-games-pls
+          - tfnp
+          - ppad-and-sperner
+  - title: Theory of Computation
+    field: Computer Science
+    branches:
+      - id: cs/automata
+        title: Automata and Formal Languages
+        desc: Finite automata, nondeterminism, regular expressions, the pumping lemmas, context-free grammars, pushdown automata
+        notes:   # topic order on the website
+          - finite-automata
+          - nondeterministic-finite-automata
+          - regular-expressions
+          - nonregular-languages
+          - context-free-grammars
+          - pushdown-automata
+          - non-context-free-languages
+      - id: cs/computability
+        title: Computability
+        desc: Turing machines and their variants, decidability, undecidability, reducibility, computation histories, self-reference, the recursion theorem, decidability of logical theories
+        notes:   # topic order on the website
+          - turing-machines
+          - turing-machine-variants
+          - decidable-languages
+          - undecidability
+          - reducibility
+          - computation-histories
+          - computability
+          - recursion-theorem
+          - logical-theories
+      - id: cs/time-complexity
+        title: Time Complexity
+        desc: Measuring running time, nondeterministic time, P and NP, the Cook–Levin theorem, NP-completeness proofs
+        notes:   # topic order on the website
+          - time-complexity
+          - nondeterministic-time
+          - complexity-classes
+          - cook-levin
+          - np-complete-reductions
+      - id: cs/space-complexity
+        title: Space Complexity
+        desc: Space complexity, Savitch's theorem, PSPACE-completeness and games, L and NL, NL = coNL
+        notes:   # topic order on the website
+          - space-complexity
+          - savitch-theorem
+          - games-and-geography
+          - logarithmic-space
+          - nl-equals-conl
+      - id: cs/advanced-complexity
+        title: Advanced Complexity
+        desc: Hierarchy theorems, provable intractability and oracles, probabilistic computation, branching programs, interactive proofs
+        notes:   # topic order on the website
+          - hierarchy-theorems
+          - intractability-and-oracles
+          - probabilistic-computation
+          - branching-programs
+          - interactive-proofs
+          - conp-in-ip
+  - title: Cryptography
+    field: Computer Science
+    branches:
+      - id: cs/symmetric-encryption
+        title: Symmetric Encryption
+        desc: Ciphers and perfect secrecy, semantic security, stream ciphers, block ciphers and PRFs, CPA security and modes, attacks on block ciphers
+        notes:   # topic order on the website
+          - ciphers-and-perfect-secrecy
+          - semantic-security
+          - stream-ciphers
+          - block-ciphers-and-prf
+          - cpa-security-and-modes
+          - block-cipher-attacks
+      - id: cs/message-integrity
+        title: Message Integrity
+        desc: Message authentication codes, cryptographic hash functions, collision-resistant constructions, authenticated encryption
+        notes:   # topic order on the website
+          - message-authentication-codes
+          - cryptographic-hash-functions
+          - collision-resistance-constructions
+          - authenticated-encryption
+      - id: cs/public-key-encryption
+        title: Public-Key Encryption
+        desc: Public-key overview, Diffie–Hellman and discrete-log assumptions, ElGamal, RSA and trapdoor functions
+        notes:   # topic order on the website
+          - public-key-cryptography
+          - dh-key-exchange-and-assumptions
+          - elgamal-encryption
+          - rsa-trapdoor-encryption
+      - id: cs/crypto-protocols
+        title: Signatures and Protocols
+        desc: Digital signatures, hash-based signatures and PKI, identification, authenticated key exchange, zero knowledge, post-quantum cryptography
+        notes:   # topic order on the website
+          - digital-signatures
+          - signature-schemes-and-pki
+          - identification-protocols
+          - authenticated-key-exchange
+          - zero-knowledge-proofs
+          - post-quantum-cryptography
+  - title: Computer Systems
+    field: Computer Science
+    branches:
+      - id: cs/data-representation
+        title: Data Representation
+        desc: Bits and bit operations, unsigned and two's-complement integers, conversion and arithmetic, byte ordering, IEEE floating point, C pointers and memory
+        notes: [bits-and-bit-operations, integer-encodings, integer-conversion, integer-arithmetic, byte-ordering, ieee-floating-point, floating-point-rounding, c-pointers-and-memory]   # topic order on the website
+      - id: cs/machine-level
+        title: Machine-Level Programming
+        desc: x86-64 machine state, data movement and arithmetic, condition codes and control, procedures and the stack, arrays and structures, buffer overflow, code optimization and instruction-level parallelism
+        notes: [x86-64-basics, data-movement-and-arithmetic, condition-codes-and-jumps, loops-and-switch, procedures-and-the-stack, arrays-and-structs, buffer-overflow, code-optimization, instruction-level-parallelism]   # topic order on the website
+      - id: cs/memory-hierarchy
+        title: The Memory Hierarchy
+        desc: Storage technologies, locality, caching in the hierarchy, cache organization and performance, blocking
+        notes: [storage-technologies, locality, caching-in-the-hierarchy, cache-organization, cache-performance, cache-blocking]   # topic order on the website
+      - id: cs/linking
+        title: Linking
+        desc: Object files and symbols, symbol resolution and relocation, static and shared libraries, interpositioning
+        notes: [object-files-and-symbols, symbol-resolution-and-relocation, libraries-and-dynamic-linking]   # topic order on the website
+      - id: cs/exceptional-control-flow
+        title: Exceptional Control Flow
+        desc: Exceptions, processes, process control, signals and safe signal handling
+        notes: [exceptions, processes, process-control, signals, signal-handling]   # topic order on the website
+      - id: cs/virtual-memory
+        title: Virtual Memory and Allocation
+        desc: Address spaces and paging, address translation, Linux virtual memory, dynamic memory allocation, garbage collection, memory bugs
+        notes: [address-spaces-and-paging, vm-memory-management-and-protection, address-translation, linux-virtual-memory, dynamic-memory-allocation, implicit-free-lists, explicit-and-segregated-lists, garbage-collection, memory-bugs]   # topic order on the website
+      - id: cs/systems-io-networking
+        title: System I/O and Networking
+        desc: Unix I/O, file sharing and redirection, networks and the Internet, the sockets interface, HTTP and web servers
+        notes: [unix-io, file-sharing-and-redirection, network-basics, sockets-interface, http-and-web-servers]   # topic order on the website
+      - id: cs/concurrency
+        title: Concurrency
+        desc: Concurrent servers, threads, semaphores, producer-consumer and readers-writers, thread safety and deadlock, thread-level parallelism
+        notes: [concurrent-servers, threads, semaphores-and-mutual-exclusion, producer-consumer-and-readers-writers, thread-safety-and-deadlock, thread-level-parallelism]   # topic order on the website

@@ -639,6 +639,55 @@ class TestIncremental(unittest.TestCase):
         self.assertEqual(self.run_inc(), "full")
 
 
+class TestNewNote(Repo):
+    def split_taxonomy(self) -> None:
+        """Turn the fixture taxonomy into the include form: one file per part."""
+        tax = (self.root / "meta/taxonomy.yml").read_text()
+        (self.root / "meta/taxonomy").mkdir()
+        (self.root / "meta/taxonomy/t.yml").write_text(tax)
+        (self.root / "meta/taxonomy.yml").write_text("include:\n  - taxonomy/t.yml\n")
+
+    def test_new_note_in_split_taxonomy_and_course(self):
+        self.split_taxonomy()
+        self.assertEqual(self.check().returncode, 0)
+        r = run("new_note.py", self.root, "t/alpha/middle", "--title", "Middle: a test",
+                "--after", "first", "--requires", "t/alpha/first", "--sources", "demo-1.1",
+                "--course", "demo", "--point", "2.1")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        note = (self.root / "notes/t/alpha/middle/note.md").read_text()
+        self.assertIn('title: "Middle: a test"\nsources: [demo-1.1]\nrequires: [t/alpha/first]\nstatus: draft\n', note)
+        self.assertIn("          - first\n          - middle\n          - second\n",
+                      (self.root / "meta/taxonomy/t.yml").read_text())
+        self.assertIn("covers: [def-third, t/alpha/middle]", (self.root / "meta/courses/demo.yml").read_text())
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_new_note_refuses_bad_input(self):
+        r = run("new_note.py", self.root, "t/gamma/x", "--title", "X", "--requires", "t/no/such",
+                "--sources", "nowhere-1")
+        self.assertEqual(r.returncode, 1)
+        for msg in ("branch 't/gamma'", "--requires t/no/such", "--sources nowhere-1"):
+            self.assertIn(msg, r.stdout)
+        r = run("new_note.py", self.root, "t/alpha/first", "--title", "X")
+        self.assertIn("already exists", r.stdout)
+        self.assertFalse((self.root / "notes/t/gamma").exists())
+
+    def test_move_note_across_taxonomy_files(self):
+        self.split_taxonomy()
+        t = (self.root / "meta/taxonomy/t.yml").read_text()
+        i = t.index("      - id: t/beta")
+        (self.root / "meta/taxonomy/t.yml").write_text(t[:i])
+        (self.root / "meta/taxonomy/u.yml").write_text("parts:\n  - title: More\n    branches:\n" + t[i:])
+        (self.root / "meta/taxonomy.yml").write_text("include:\n  - taxonomy/t.yml\n  - taxonomy/u.yml\n")
+        self.assertEqual(self.check().returncode, 0)
+        r = run("move_note.py", self.root, "t/alpha/second", "t/beta/gadgets")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("second", (self.root / "meta/taxonomy/t.yml").read_text())
+        self.assertIn("          - third\n          - gadgets\n", (self.root / "meta/taxonomy/u.yml").read_text())
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+
 class TestMove(Repo):
     def move(self, old: str, new: str) -> subprocess.CompletedProcess:
         r = run("move_note.py", self.root, old, new)

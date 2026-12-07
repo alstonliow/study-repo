@@ -38,3 +38,6 @@ meta/PLAN.zh.md
 
 # Python bytecode
 __pycache__/
+
+# Local caches of build/check.py (coding exercise runs)
+.cache/

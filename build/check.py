@@ -8,6 +8,7 @@ Read-only: never modifies files and never runs git write commands.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import ast
 import re
 import subprocess
@@ -280,8 +281,24 @@ def check_coding() -> None:
             jobs.append((where, pid, "starter", c.starter, c.tests, c.lang))
             if sols and len(sols) == 1:
                 jobs.append((where, pid, "solution", sols[0], c.tests, c.lang))
+    # cache of finished runs, keyed by code, tests, language and coding.py itself; runs that
+    # hit an error (time limit, crash) are never cached. STUDY_NO_CACHE=1 runs everything.
+    import hashlib, json, os
+    from model import ROOT
+    cpath = ROOT / ".cache" / "coding.json"
+    salt = hashlib.sha256(Path(coding.__file__).read_bytes()).hexdigest()
+    cache = {} if os.environ.get("STUDY_NO_CACHE") == "1" or not cpath.exists() else json.loads(cpath.read_text())
+    keys = [hashlib.sha256("\0".join([salt, j[5], j[3], j[4]]).encode()).hexdigest() for j in jobs]
+
+    def one(k, j):
+        if k in cache:
+            return coding.Result(**cache[k])
+        return coding.run(j[3], j[4], lang=j[5])
     with ThreadPoolExecutor(max_workers=8) as pool:
-        results = list(pool.map(lambda j: coding.run(j[3], j[4], lang=j[5]), jobs))
+        results = list(pool.map(lambda kj: one(*kj), zip(keys, jobs)))
+    fresh = {k: dataclasses.asdict(r) for k, r in zip(keys, results) if not r.error}
+    cpath.parent.mkdir(exist_ok=True)
+    cpath.write_text(json.dumps(fresh))
     ran = 0
     for (where, pid, what, *_), r in zip(jobs, results):
         if what == "solution":

@@ -10,7 +10,10 @@
 5. `meta/taxonomy.md` fixes the top two levels and the branches;
    `meta/taxonomy.yml` is the machine-readable list of parts and branches (order,
    display title, one-line description) and, for each branch, the order of its
-   notes (`notes:`, folder names). Every note is listed there; topic order on
+   notes (`notes:`, folder names). It may hold the parts itself (`parts:`) or,
+   as in this repository, list one file per field under `include:` (paths
+   relative to `meta/`, for example `taxonomy/math.yml`), read in that order;
+   "meta/taxonomy.yml" then means those files together. Every note is listed there; topic order on
    the website comes only from this list, never from source keys. The two files
    are changed together. A part may name its `field:` (for example
    `Mathematics`, `Computer Science`); parts of one field are listed together and

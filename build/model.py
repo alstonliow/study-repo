@@ -419,6 +419,34 @@ class Course:
         return None
 
 
+def taxonomy_files(meta: Path) -> list[Path]:
+    """The files holding the taxonomy's parts, in website order: meta/taxonomy.yml itself,
+    or the files it lists under `include:` (paths relative to meta/), one per field."""
+    top = meta / "taxonomy.yml"
+    if not top.exists():
+        return []
+    data = yaml.safe_load(top.read_text(encoding="utf-8")) or {}
+    inc = data.get("include")
+    return [meta / f for f in inc] if inc else [top]
+
+
+def load_taxonomy(meta: Path) -> dict:
+    """{"parts": [...]}: the parts of every taxonomy file, in order."""
+    parts: list = []
+    for f in taxonomy_files(meta):
+        parts += (yaml.safe_load(f.read_text(encoding="utf-8")) or {}).get("parts") or []
+    return {"parts": parts}
+
+
+def taxonomy_file_of(meta: Path, branch: str) -> Path | None:
+    """The taxonomy file that lists branch `branch` (for scripts that edit it as text)."""
+    pat = re.compile(r"^\s*- id: " + re.escape(branch) + r"\s*$", re.M)
+    for f in taxonomy_files(meta):
+        if pat.search(f.read_text(encoding="utf-8")):
+            return f
+    return None
+
+
 def folders_in(notes: Path) -> list[Path]:
     return sorted({p.parent for p in notes.rglob("*.md")}) if notes.exists() else []
 
@@ -431,10 +459,8 @@ class Repo:
         pdir = root / "private"
         self.private_missing = private and not pdir.is_dir()
         self.private = private and pdir.is_dir()
-        tax = yaml.safe_load((META / "taxonomy.yml").read_text(encoding="utf-8")) or {}
-        ptax: dict = {}
-        if self.private and (pdir / "meta" / "taxonomy.yml").exists():
-            ptax = yaml.safe_load((pdir / "meta" / "taxonomy.yml").read_text(encoding="utf-8")) or {}
+        tax = load_taxonomy(META)
+        ptax: dict = load_taxonomy(pdir / "meta") if self.private else {}
         self.public_branches = {b["id"] for p in tax.get("parts") or [] for b in p.get("branches") or []}
         tax = {"parts": merge_parts(tax.get("parts") or [], ptax.get("parts") or [])}
         self.private_branches = {b["id"] for p in ptax.get("parts") or [] for b in p.get("branches") or []}
@@ -777,6 +803,16 @@ class Repo:
                     out.append(("warning", f"{nid}: prerequisite {r} is already implied by another one"))
             if len(set(reqs)) != len(reqs):
                 out.append(("warning", f"{nid}: a prerequisite is listed twice"))
+        # gaps in the graph (learning paths are read from it): a note without prerequisites
+        # that is not the first of its branch, and a note nothing connects to at all
+        needed = {r for nid in self.notes for r in self.requires(nid)}
+        for nid, n in self.notes.items():
+            if self.requires(nid) or n.visibility != "public":
+                continue
+            if self.branch_order.get(n.branch, [])[:1] != [n.slug]:
+                out.append(("warning", f"{nid}: no prerequisites, but it is not the first note of its branch"))
+            if nid not in needed:
+                out.append(("warning", f"{nid}: isolated in the prerequisite graph (no requires, required by none)"))
         return out
 
     def taxonomy_problems(self) -> list[str]:
