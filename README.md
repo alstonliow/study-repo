@@ -33,12 +33,12 @@ Generated from the notes by `make readme`:
 |  | Combinatorial Optimization | 3 | 23 | 69 | 23 |
 |  | Numerical Analysis | 7 | 32 | 10 | 60 |
 |  | Mathematical Finance | 3 | 11 | 5 | 11 |
-| Computer Science | Algorithms | 7 | 106 | 75 | 99 |
+| Computer Science | Algorithms | 7 | 106 | 75 | 84 |
 |  | Advanced Data Structures | 4 | 25 | 17 | 21 |
 |  | Advanced Algorithms | 5 | 45 | 41 | 49 |
 |  | Algorithmic Game Theory | 12 | 38 | 102 | 34 |
 |  | Theory of Computation | 2 | 32 | 53 | 59 |
-|  | Cryptography | 1 | 2 | 0 | 1 |
+|  | Cryptography | 1 | 20 | 19 | 1 |
 |  | Computer Systems | 8 | 51 | 21 | 165 |
 | Artificial Intelligence | Search, Games and Constraints | 3 | 15 | 21 | 17 |
 |  | Probabilistic Reasoning | 3 | 13 | 16 | 12 |
@@ -46,9 +46,9 @@ Generated from the notes by `make readme`:
 |  | Deep Learning | 5 | 30 | 47 | 64 |
 |  | Natural Language Processing and Language Models | 7 | 49 | 21 | 49 |
 |  | Reinforcement Learning and Control | 3 | 20 | 19 | 15 |
-| **Total** | | **200** | **1302** | **2462** | **1900** |
+| **Total** | | **200** | **1320** | **2481** | **1885** |
 
-45 courses are mapped onto the topic tree:
+46 courses are mapped onto the topic tree:
 
 | Course | Title | Institution |
 |---|---|---|
@@ -78,6 +78,7 @@ Generated from the notes by `make readme`:
 | MIT 18.S096 | Topics in Mathematics with Applications in Finance | MIT |
 | Monash FIT1058 | Foundations of Computing | Monash University |
 | CS364A | Algorithmic Game Theory | Stanford |
+| CS 255 | Introduction to Cryptography | Stanford |
 | Stanford CS336 | Language Modeling from Scratch | Stanford |
 | Stanford CS221 | Artificial Intelligence: Principles and Techniques | Stanford University |
 | Stanford CS224N | Natural Language Processing with Deep Learning | Stanford University |

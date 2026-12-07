@@ -73,11 +73,7 @@ Next permutation of $13542$: the suffix $542$ is nonincreasing, so $i=2$; the sm
 
 :::
 
-::: {#rmk-array-techniques-rotate .remark name="Rotation by reversals"}
-
 Rotating $A[1..n]$ right by $k$ (with $k$ taken mod $n$) sends $A=XY$, with $|Y|=k$, to $YX$. Since $(X^RY^R)^R=YX$, where $^R$ is reversal, it suffices to reverse the whole array, then its first $k$ entries, then the remaining $n-k$: $O(n)$ time, $O(1)$ space.
-
-:::
 
 ::: {#prp-array-techniques-missing .proposition name="Smallest missing positive"}
 
@@ -97,13 +93,9 @@ The smallest positive integer not in $A[1..n]$ can be found in $O(n)$ time and $
 
 ## Matrices
 
-::: {#rmk-array-techniques-matrix .remark name="Matrix tricks"}
-
 - *Rotate a square matrix $90^\circ$ clockwise* in place: transpose it, then reverse each row. Entry $(r,c)$ goes to $(c,r)$ and then to $(c,n+1-r)$, which is where a clockwise turn sends it.
 - *Spiral order*: keep the bounds top, bottom, left, right; read the top row, the right column, the bottom row reversed and the left column upwards, shrinking each bound after its side is read, until the bounds cross.
 - *Zero the rows and columns of every $0$* in $O(1)$ extra space: record in two flags whether row $1$ and column $1$ contain a $0$, then use row $1$ and column $1$ as the marks for the other columns and rows, and zero row $1$ and column $1$ last.
-
-:::
 
 ::: {#prp-staircase-search .proposition name="Search in a sorted matrix"}
 
@@ -121,19 +113,3 @@ If every row and every column of an $m\times n$ matrix $M$ is sorted increasingl
 
 :::
 
-::: {#fig-array-techniques-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=0.6cm,y=0.6cm]
-\foreach \row [count=\r] in {{1,4,7,11},{2,5,8,12},{3,6,9,16},{10,13,14,17}} {
-  \foreach \v [count=\c] in \row { \draw[cell frame] (\c-1,4-\r) rectangle (\c,5-\r); \node[lab,tick] at (\c-0.5,4.5-\r) {$\v$}; }
-}
-\draw[->,hl] (3.5,3.5) -- (1.5,3.5) -- (1.5,1.5);
-\end{tikzpicture}
-\end{center}
-```
-
-Searching for $6$ from the top-right corner: $11>6$ and $7>6$ move left, $4<6$ and $5<6$ move down, and then $6$ is found.
-
-:::

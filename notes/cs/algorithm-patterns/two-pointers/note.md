@@ -59,51 +59,12 @@ To list all triples of values summing to $0$, sort $A$ in $O(n\log n)$ time, the
 
 :::
 
-::: {#fig-two-pointers-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=0.6cm,y=0.35cm]
-\foreach \v [count=\i] in {1,8,6,2,5,4,8,3,7} { \draw[bar] (\i-0.6,0) rectangle (\i-0.4,\v); \node[lab,tick] at (\i-0.5,-0.7) {\i}; }
-\fill[tintA] (1.5,0) rectangle (8.5,7);
-\draw[hl] (1.5,7) -- (8.5,7);
-\node[lab,note,anchor=west] at (9.3,4) {$(9-2)\cdot7=49$};
-\end{tikzpicture}
-\end{center}
-```
-
-Heights $1,8,6,2,5,4,8,3,7$. The best container uses lines $2$ and $9$ and holds $49$. The scan reaches it by first discarding line $1$, the shorter of lines $1$ and $9$.
-
-:::
-
 ::: {#exm-two-pointers-rain .example name="Trapped rain water"}
 
 Water above bar $i$ rises to $\min(L_i,R_i)$, where $L_i=\max h[1..i]$ and $R_i=\max h[i..n]$, so the total is $\sum_i(\min(L_i,R_i)-h[i])$. Two pointers find it with $O(1)$ extra space: keep the running maxima $L$ from the left and $R$ from the right. If $L\le R$, the true $R_\ell$ is at least $R\ge L=L_\ell$, so bar $\ell$ holds exactly $L-h[\ell]$; add it and move $\ell$. Otherwise handle $r$ symmetrically.
 
 :::
 
-::: {#fig-two-pointers-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=0.5cm,y=0.5cm]
-\foreach \v/\w [count=\i] in {0/0,1/1,0/1,2/2,1/2,0/2,1/2,3/3,2/2,1/2,2/2,1/1} {
-  \fill[tintA] (\i-1,\v) rectangle (\i,\w);
-  \draw[bar] (\i-1,0) rectangle (\i,\v);
-}
-\draw[faint] (0,0) -- (12,0);
-\end{tikzpicture}
-\end{center}
-```
-
-Bars $0,1,0,2,1,0,1,3,2,1,2,1$ trap $6$ units of water (shaded): each bar is filled up to the lower of the highest bars on its two sides.
-
-:::
-
 ## Pointers in the same direction
 
-::: {#rmk-two-pointers-1 .remark name="Read and write pointers"}
-
 To compact an array in place, a *read* pointer $i$ scans every position and a *write* pointer $w$ marks the end of the kept prefix. For moving all zeros to the end while keeping the order of the other values: for $i=1,\dots,n$, if $A[i]\ne0$, swap $A[i]$ with $A[w+1]$ and set $w\gets w+1$. The invariant is that $A[1..w]$ holds the nonzero values among $A[1..i]$ in their original order, and $A[w+1..i]$ holds only zeros. It takes $O(n)$ time and $O(1)$ extra space.
-
-:::

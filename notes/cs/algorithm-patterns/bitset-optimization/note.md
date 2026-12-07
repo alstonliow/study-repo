@@ -47,8 +47,4 @@ The transitive closure of a graph with $n$ vertices by the Floyd–Warshall-styl
 
 :::
 
-::: {#rmk-bitset-1 .remark name="Use and limits"}
-
 The gain is a constant factor $w$ and so applies when $n^2$ or $n^3$ is just too large, for example $n=5000$ in $O(n^3/w)$ or knapsack feasibility by shifting: $S\leftarrow S\,|\,(S\ll x)$ in $O(N/w)$ per item. Constraints that are cubic and under 2–3 seconds are often a sign of this technique.
-
-:::

@@ -76,21 +76,4 @@ To find every start of a substring of $s$ that is a permutation of $p$, slide a 
 
 :::
 
-::: {#fig-sliding-window-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=0.65cm,y=0.65cm]
-\foreach \c [count=\i] in {c,b,a,e,b,a,b,a,c,d} { \draw[cell frame] (\i-1,0) rectangle (\i,1); \node[lab] at (\i-0.5,0.5) {$\c$}; }
-\draw[hl] (0,-0.1) rectangle (3,1.1);
-\draw[hl] (6,-0.1) rectangle (9,1.1);
-\node[lab,tick] at (0.5,-0.5) {1}; \node[lab,tick] at (6.5,-0.5) {7};
-\end{tikzpicture}
-\end{center}
-```
-
-The windows of width $3$ in $cbaebabacd$ whose character counts equal those of $abc$.
-
-:::
-
 The maximum of every fixed-width window is not a counting state; it needs the monotonic queue (@prp-monotonic-queue).

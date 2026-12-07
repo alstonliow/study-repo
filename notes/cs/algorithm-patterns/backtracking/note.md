@@ -69,11 +69,7 @@ The state-space tree for the subsets of $\{1,2,3\}$: at depth $k$ the left branc
 
 :::
 
-::: {#rmk-backtracking-1 .remark name="Combinations without repeats"}
-
 To list multisets of values from a list $v_1,\dots,v_m$ (each usable many times) with a given sum, make the choices nondecreasing in index: a node whose last choice was $v_i$ may only extend by $v_i,\dots,v_m$. Then each multiset is built in exactly one order. With the values sorted, a branch can stop as soon as the remaining target is negative. Listing all strings obtained by choosing one letter per digit is the simplest case: the tree is a product of independent choices.
-
-:::
 
 ## Pruning
 
@@ -89,35 +85,10 @@ To place $n$ queens on an $n\times n$ board with no two in the same row, column 
 
 :::
 
-::: {#fig-backtracking-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=0.6cm,y=0.6cm]
-\foreach \r in {0,...,3} \foreach \c in {0,...,3} { \draw[cell frame] (\c,3-\r) rectangle (\c+1,4-\r); }
-\foreach \r/\c in {0/1,1/3,2/0,3/2} { \draw[hl cell] (\c,3-\r) rectangle (\c+1,4-\r); \node[hl dot] at (\c+0.5,3.5-\r) {}; }
-\begin{scope}[xshift=4cm]
-\foreach \r in {0,...,3} \foreach \c in {0,...,3} { \draw[cell frame] (\c,3-\r) rectangle (\c+1,4-\r); }
-\node[hl dot] at (0.5,3.5) {}; \node[hl dot] at (2.5,2.5) {};
-\foreach \c in {0,1,2,3} { \node[lab] at (\c+0.5,1.5) {$\times$}; }
-\node[lab,note,anchor=west] at (4.3,1.5) {dead end: prune};
-\end{scope}
-\end{tikzpicture}
-\end{center}
-```
-
-Left: a solution for $n=4$. Right: after queens at $(1,1)$ and $(2,3)$, every square of row $3$ is attacked, so the search abandons this branch and undoes the second queen.
-
-:::
-
 ::: {#exm-backtracking-grid .example name="Paths in a grid"}
 
 To decide whether a word $w$ can be spelled by a path of horizontally or vertically adjacent cells of a letter grid, each cell used at most once, start a search from every cell matching $w[1]$. At depth $k$ step to a neighbour holding $w[k+1]$ that is not on the current path. Mark a cell when entering it and unmark it when backtracking, so the marks are always exactly the current path.
 
 :::
 
-::: {#rmk-backtracking-2 .remark name="Cutting a string"}
-
 Partitions of a string into palindromes are enumerated by choosing the end of the first piece, keeping it only if it is a palindrome, and recursing on the rest. Precomputing whether each $s[i..j]$ is a palindrome (by dynamic programming over increasing lengths) makes every test $O(1)$.
-
-:::

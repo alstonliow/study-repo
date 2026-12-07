@@ -37,8 +37,4 @@ With items $1,2,3,4$ and $t=5$, the halves $\{1,2\},\{3,4\}$ give sums $A=\{0,1,
 
 :::
 
-::: {#rmk-mitm-1 .remark name="When it applies"}
-
 The summary of a half must be small and combine independently (sums, XORs, a path of a grid reaching the diagonal). Typical uses: subset sums and knapsack with small $n$ but huge values, grid path counting with $n+m\le40$ where the middle antidiagonal is the meeting point, and searches whose state splits into two independent halves. The cost $2^{n/2}$ often needs the combination step to be $O(\log)$ per element.
-
-:::
