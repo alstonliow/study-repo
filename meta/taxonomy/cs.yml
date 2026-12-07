@@ -445,8 +445,16 @@ parts:
         notes: [quantum-states, measurement, unitary-gates, teleportation, quantum-circuits, universal-gate-sets, quantum-oracles]   # topic order on the website
       - id: cs/quantum-algorithms
         title: Quantum Algorithms
-        desc: Deutsch-Jozsa, Bernstein-Vazirani, Simon, the quantum Fourier transform and phase estimation, Shor's algorithm, the hidden subgroup problem, Grover search and amplitude amplification
-        notes: [deutsch-jozsa, bernstein-vazirani, simon, quantum-fourier-transform, phase-estimation, factoring-to-period-finding, continued-fractions, shor-period-finding, hidden-subgroup-problem, grover, amplitude-amplification]   # topic order on the website
+        desc: Deutsch-Jozsa, Bernstein-Vazirani, Simon, the quantum Fourier transform and phase estimation, Shor's algorithm, the hidden subgroup problem, Grover search and amplitude amplification, quantum walks, Hamiltonian simulation (Trotter, linear combinations of unitaries, block-encodings), the HHL algorithm
+        notes: [deutsch-jozsa, bernstein-vazirani, simon, quantum-fourier-transform, phase-estimation, factoring-to-period-finding, continued-fractions, shor-period-finding, hidden-subgroup-problem, grover, amplitude-amplification, quantum-walk-search, quantum-walk-applications, hamiltonian-simulation, trotter-decomposition, linear-combination-of-unitaries, block-encodings, hhl-algorithm]   # topic order on the website
+      - id: cs/quantum-query-complexity
+        title: Quantum Query Complexity
+        desc: The quantum query model, the polynomial method, the adversary method, the generalized adversary bound as lower and upper bound, composition and AND-OR trees
+        notes: [quantum-query-complexity, polynomial-method, adversary-method, generalized-adversary-bound, adversary-upper-bound, adversary-applications]   # topic order on the website
+      - id: cs/quantum-complexity
+        title: Quantum Complexity Theory
+        desc: Gate-count lower bound for most functions, BPP, BQP and PSPACE, BQP in PSPACE, QMA, the local Hamiltonian problem and its QMA-completeness, other QMA problems, quantum interactive proofs
+        notes: [gate-count-lower-bound, quantum-complexity-classes, bqp-in-pspace, qma, local-hamiltonian, local-hamiltonian-qma-complete, other-qma-problems, quantum-interactive-proofs]   # topic order on the website
   - title: Developer Tools
     field: Computer Science
     branches:
