@@ -70,6 +70,12 @@ Hence $A^k\to0$ as $k\to\infty$ exactly when every $\lvert\lambda_i\rvert<1$.
 
 :::
 
+A difference equation $\mathbf{u}_{k+1}=A\mathbf{u}_k$ describes a discrete-time system: the same linear transformation updates the current state at every step. Iterating gives $\mathbf{u}_k=A^k\mathbf{u}_0$.
+
+If $A$ is diagonalizable, its eigenvectors are independent evolution modes. Along an eigenvector $\mathbf{x}_i$, one update multiplies the state by $\lambda_i$, so after $k$ updates that component is multiplied by $\lambda_i^k$. Thus $|\lambda_i|<1$ gives decay, $|\lambda_i|>1$ gives growth, and a negative eigenvalue alternates the component's sign. For example, with $A=\operatorname{diag}(2,0.5)$ and $\mathbf{u}_0=(1,1)^{\mathsf T}$, $\mathbf{u}_k=(2^k,0.5^k)^{\mathsf T}$: one mode grows while the other decays.
+
+The spectral radius is $\rho(A)=\max_i|\lambda_i|$. For a diagonalizable matrix, $\rho(A)<1$ means every initial state converges to zero; if $\rho(A)>1$, some initial states grow. When $\rho(A)=1$, eigenvalue moduli alone do not determine the behavior.
+
 ::: {#fig-diagonalization-4}
 
 ```{=latex}
