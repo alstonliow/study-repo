@@ -103,3 +103,58 @@ nodes:
   title: Channels with input constraints, Gaussian channels
   at:
     2016-spring: '17'
+- id: res-mit-6441-lectures-lattice-codes
+  kind: lecture
+  title: Lattice codes
+  at:
+    2016-spring: '18'
+- id: res-mit-6441-lectures-energy-per-bit-and-continuous-time-channels
+  kind: lecture
+  title: Energy per bit and continuous-time channels
+  at:
+    2016-spring: '19'
+- id: res-mit-6441-lectures-strong-converse-dispersion-and-source-channel-separation
+  kind: lecture
+  title: Strong converse, dispersion and source-channel separation
+  at:
+    2016-spring: '20'
+- id: res-mit-6441-lectures-channel-coding-with-feedback
+  kind: lecture
+  title: Channel coding with feedback
+  at:
+    2016-spring: '21'
+- id: res-mit-6441-lectures-capacity-achieving-codes-via-forney-concatenation
+  kind: lecture
+  title: Capacity-achieving codes via Forney concatenation
+  at:
+    2016-spring: '22'
+- id: res-mit-6441-lectures-rate-distortion-theory
+  kind: lecture
+  title: Rate-distortion theory
+  at:
+    2016-spring: '23'
+- id: res-mit-6441-lectures-rate-distortion-achievability
+  kind: lecture
+  title: Rate-distortion achievability
+  at:
+    2016-spring: '24'
+- id: res-mit-6441-lectures-evaluating-r-d-and-lossy-source-channel-separation
+  kind: lecture
+  title: Evaluating R(D) and lossy source-channel separation
+  at:
+    2016-spring: '25'
+- id: res-mit-6441-lectures-multiple-access-channel
+  kind: lecture
+  title: Multiple-access channel
+  at:
+    2016-spring: '26'
+- id: res-mit-6441-lectures-examples-of-macs-maximal-error-and-zero-error-capacity
+  kind: lecture
+  title: Examples of MACs, maximal error and zero-error capacity
+  at:
+    2016-spring: '27'
+- id: res-mit-6441-lectures-random-number-generators
+  kind: lecture
+  title: Random number generators
+  at:
+    2016-spring: '28'
