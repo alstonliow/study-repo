@@ -55,3 +55,11 @@ Assuming $r$ divides $N$, write down a simple closed form for the formula for th
 
 (b) Show that $F_N^4=I$. What can you conclude about the eigenvalues of $F_N$?
 :::
+
+::: {.problem #prob-dewolfqc-15-q6 origin="external" source="dewolfqc-15-q6"}
+(a) Let $x\in\{0,1\}^n$. Suppose we apply the $2n$-qubit Fourier transform $F_{2^{2n}}$ on the $2n$-bit basis state $|x\rangle|0^n\rangle$, followed by $F_{2^n}^{-1}$ on the last $n$ qubits (and identity on the first $n$ qubits).
+Show that we end up with the $2n$-qubit state $|+\rangle^{\otimes n}|x\rangle$.
+
+(b) Consider a circuit $C$ that implements $F_{2^{2n}}$ in some way using arbitrary 1-qubit and 2-qubit gates ($C$ can do anything, it need not be one of the specific QFT circuits from the lecture notes).
+Show that there must be $\Omega(n)$ 2-qubit gates in $C$ where the control bit lies in the first $n$ qubits of the state and the target qubit lies in the second $n$ qubits (or vice versa).
+:::
