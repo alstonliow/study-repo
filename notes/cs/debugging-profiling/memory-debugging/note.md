@@ -6,11 +6,13 @@ status: draft
 ---
 
 
-<!-- Added 2026-12-08 from MIT Missing Semester (IAP 2026), Lecture 4 "Memory Debugging" (sanitizers, Valgrind); in our own wording, the example our own and checked with clang's AddressSanitizer. -->
+<!-- Added 2026-12-08 from MIT Missing Semester (IAP 2026 Lecture 4 "Debugging and Profiling": sanitizers, Valgrind); in our own wording. Rewritten 2026-12-08 in documentation style (SPEC §5.10): ids renamed: def-memory-errors to cpt-memory-errors, def-sanitizer to cpt-sanitizer, exm-asan-overflow to ses-asan-demo, def-valgrind to cmd-valgrind. Valgrind is not available on this macOS version and is only described. -->
 
 Memory bugs in C and C++ (buffer overflows, use after free, leaks) are among the most dangerous bugs: they rarely crash at the faulty instruction, but silently corrupt data that something else uses much later, far from the cause. Tools that check every memory access turn such delayed symptoms into an immediate, precise report.
 
-::: {#def-memory-errors .definition name="Kinds of memory errors"}
+## Concepts
+
+::: {#cpt-memory-errors .concept name="Kinds of memory errors"}
 
 - a *buffer overflow* reads or writes past the end (or before the start) of an array, on the stack, the heap or in global data;
 - a *use after free* accesses heap memory after it was freed (*use after return*: stack memory of a function that has returned);
@@ -19,7 +21,7 @@ Memory bugs in C and C++ (buffer overflows, use after free, leaks) are among the
 
 :::
 
-::: {#def-sanitizer .definition name="Sanitizer"}
+::: {#cpt-sanitizer .concept name="Sanitizer"}
 
 A *sanitizer* is a compiler option that adds checks to the compiled program, which then reports the first violation with a stack trace and stops. The main ones, for `gcc` and `clang`:
 
@@ -52,16 +54,68 @@ An array of four `int`s between AddressSanitizer's red zones. Writing `a[4]` tou
 
 :::
 
-::: {#exm-asan-overflow .example name="An off-by-one loop"}
 
-A program allocates `int *a = malloc(4 * sizeof *a)` and fills it with `for (int i = 0; i <= 4; i++) a[i] = i;`. Compiled normally it usually runs without complaint, overwriting whatever follows the block. Compiled with `-fsanitize=address -g`, it stops at the fifth iteration with `heap-buffer-overflow` and `WRITE of size 4`, followed by the stack trace of the write and of the `malloc` that allocated the block: the loop bound should be `i < 4`.
+## Commands
+
+::: {#cmd-sanitizer-flags .command name="cc -fsanitize"}
+
+`cc -g -fsanitize=address <file.c> -o <prog>` compiles with AddressSanitizer (@cpt-sanitizer); running `<prog>` then reports the first error.
+
+`-g`
+: keep debug symbols, so the report names source lines
+
+`-fsanitize=address,undefined`
+: several sanitizers at once (not `address` with `thread`)
+
+`ASAN_OPTIONS=detect_leaks=1`
+: report leaked blocks at exit (on by default on Linux, off on macOS)
 
 :::
 
-::: {#def-valgrind .definition name="Valgrind"}
+::: {#cmd-valgrind .command name="valgrind"}
 
-*Valgrind* runs an unmodified program on a simulated processor and checks every memory access in software. Its default tool, Memcheck, reports invalid reads and writes, uses of uninitialised values and, with `valgrind --leak-check=full prog`, every leaked block with the stack trace of its allocation.
+`valgrind [--leak-check=full] <prog>` runs an unmodified program on a simulated processor and checks every memory access in software. Its default tool, Memcheck, reports invalid reads and writes, uses of uninitialised values and, with `--leak-check=full`, every leaked block with the stack trace of its allocation. It needs no recompilation, so it works on programs and libraries without source code, but it is much slower than a sanitizer (often twenty to fifty times). The same simulated processor supports other tools, among them the profilers of @sec-cs-debugging-profiling-cpu-profiling and @sec-cs-debugging-profiling-memory-profiling.
 
 :::
 
-Valgrind needs no recompilation, so it works on programs and libraries without source code, but it is much slower than a sanitizer (often twenty to fifty times). Its simulated processor supports other tools as well, among them the profilers of @sec-cs-debugging-profiling-cpu-profiling and @sec-cs-debugging-profiling-memory-profiling. How heap allocators lay out blocks, and how these bugs look in C code, is covered in @sec-cs-virtual-memory-dynamic-memory-allocation and @sec-cs-virtual-memory-memory-bugs.
+How heap allocators lay out blocks, and how these bugs look in C code, is covered in @sec-cs-virtual-memory-dynamic-memory-allocation and @sec-cs-virtual-memory-memory-bugs.
+
+## Walkthrough
+
+::: {#ses-asan-demo .session name="An off-by-one loop"}
+
+The program allocates room for four `int`s and fills five (`i <= 4`). Compiled normally it runs without complaint, overwriting whatever follows the block; with AddressSanitizer it stops at the fifth iteration (@cpt-memory-errors):
+
+```
+@@SES:asan-demo@@
+```
+
+The report names the bug (`heap-buffer-overflow`), the access (`WRITE of size 4`), the stack of the write and the `malloc` that allocated the block: the loop bound should be `i < 4`. The plain build exited with status 0 and no message.
+
+:::
+
+## Pitfalls
+
+::: {#pit-sanitizer-slow-prod .pitfall name="Sanitizers in production builds"}
+
+A sanitized binary is about twice as slow and larger. Use it in tests and continuous integration (@sec-cs-build-and-release-formatting-linting-and-ci), not in releases.
+
+:::
+
+::: {#pit-sanitizer-silent-pass .pitfall name="No report is not a proof"}
+
+A sanitizer only checks the accesses that actually happen in a run. Run it with tests that exercise the code, including edge cases.
+
+:::
+
+::: {#pit-sanitizer-mix .pitfall name="Mixing incompatible sanitizers"}
+
+AddressSanitizer and ThreadSanitizer cannot be used in one binary; build twice.
+
+:::
+
+::: {.callout-note collapse="true" title="Optional: leaks on macOS"}
+
+`leaks --atExit -- ./prog` lists leaked blocks of a running program on macOS, where Valgrind is not supported.
+
+:::

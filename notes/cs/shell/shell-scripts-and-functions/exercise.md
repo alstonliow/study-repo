@@ -15,7 +15,7 @@ You might see commands like `cmd --flag -- --notaflag`. The `--` is a special ar
 :::
 
 ::: {#prob-missing-describe-path-code .problem .coding origin="adapted" source="missing26-1-q8" tags="test,conditionals"}
-Write a Bash function `describe PATH` that tests its argument (@def-shell-conditionals) and prints one word: `file` for a regular file, `directory` for a directory, `missing` if nothing exists at that path, and `other` for anything else. It returns status $0$, except $1$ for `missing`. The path may contain spaces.
+Write a Bash function `describe PATH` that tests its argument (@cpt-shell-conditionals) and prints one word: `file` for a regular file, `directory` for a directory, `missing` if nothing exists at that path, and `other` for anything else. It returns status $0$, except $1$ for `missing`. The path may contain spaces.
 
 ```{.bash .starter}
 describe() {

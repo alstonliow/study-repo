@@ -9,5 +9,5 @@ newest_file() {
 }
 ```
 
-`-type f` keeps only regular files, and `-exec ... {} +` passes the names to `ls` as arguments, so names with spaces arrive intact (@def-xargs explains the same problem for `xargs`). With very many files `find` splits them over several `ls` calls, each sorted on its own; then the newest file of each batch would have to be compared again. Listing all files by recency is the same command without `head`.
+`-type f` keeps only regular files, and `-exec ... {} +` passes the names to `ls` as arguments, so names with spaces arrive intact (@cmd-xargs explains the same problem for `xargs`). With very many files `find` splits them over several `ls` calls, each sorted on its own; then the newest file of each batch would have to be compared again. Listing all files by recency is the same command without `head`.
 :::

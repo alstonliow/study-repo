@@ -17,5 +17,5 @@ run_until_fail() {
 }
 ```
 
-`> "$out" 2>&1` sends both streams into one file (@def-redirection): first standard output is redirected, then standard error is made a copy of it. The `while` loop runs as long as its condition command succeeds (@def-shell-conditionals).
+`> "$out" 2>&1` sends both streams into one file (@cpt-redirection): first standard output is redirected, then standard error is made a copy of it. The `while` loop runs as long as its condition command succeeds (@cpt-shell-conditionals).
 :::

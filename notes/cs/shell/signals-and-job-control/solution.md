@@ -11,5 +11,5 @@ pidwait() {
 }
 ```
 
-Each check costs one system call, and between checks the shell sleeps, so a long wait uses almost no CPU time; the price is that `pidwait` may return up to $0.1$ s after the process ends. A finished child of the calling shell counts as gone only once the shell has collected its status, which Bash does by itself when the child exits (@def-job-control).
+Each check costs one system call, and between checks the shell sleeps, so a long wait uses almost no CPU time; the price is that `pidwait` may return up to $0.1$ s after the process ends. A finished child of the calling shell counts as gone only once the shell has collected its status, which Bash does by itself when the child exits (@cpt-job-control).
 :::

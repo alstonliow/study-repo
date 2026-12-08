@@ -11,7 +11,7 @@ xargs`.
 :::
 
 ::: {#prob-missing-newest-file-code .problem .coding origin="adapted" source="missing26-2-q8" tags="find,ls,mtime"}
-Write a Bash function `newest_file DIR` that prints the path of the most recently modified regular file anywhere below the directory `DIR`, as `find` (@def-find) would print it, starting with `DIR/`. File names may contain spaces (but not newlines). If there is no file, it prints nothing.
+Write a Bash function `newest_file DIR` that prints the path of the most recently modified regular file anywhere below the directory `DIR`, as `find` (@cmd-find) would print it, starting with `DIR/`. File names may contain spaces (but not newlines). If there is no file, it prints nothing.
 
 ```{.bash .starter}
 newest_file() {

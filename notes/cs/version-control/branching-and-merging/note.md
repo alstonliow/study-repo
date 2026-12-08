@@ -14,7 +14,7 @@ Two features developed at the same time should not get in each other's way, yet 
 
 ::: {#cpt-git-branch .concept name="Branch"}
 
-A *branch* is a reference (@def-git-reference) to a commit, its *tip*. Its history is every commit reachable from the tip along parent edges. `HEAD` names the current branch, and a commit made on it moves only that branch's tip forward.
+A *branch* is a reference (@cpt-git-reference) to a commit, its *tip*. Its history is every commit reachable from the tip along parent edges. `HEAD` names the current branch, and a commit made on it moves only that branch's tip forward.
 
 :::
 

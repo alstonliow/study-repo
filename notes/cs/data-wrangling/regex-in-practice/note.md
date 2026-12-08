@@ -6,11 +6,13 @@ status: draft
 ---
 
 
-<!-- Added 2026-12-08 from MIT Missing Semester (IAP 2026), Lecture 9 "Regular expressions" (syntax, capture groups, limitations), with the 2020 Lecture 4 "Data Wrangling" for greediness and the sed dialect; in our own wording, examples our own and checked with Python and grep. -->
+<!-- Added 2026-12-08 from MIT Missing Semester (IAP 2026 Lecture 9 "Regular expressions", 2020 Lecture 4); in our own wording. Rewritten 2026-12-08 in documentation style (SPEC §5.10): ids renamed: def-practical-regex to cpt-practical-regex, exm-regex-patterns-in-practice to ses-regex-demo, def-regex-dialects to cpt-regex-dialects, def-greedy-lazy to cpt-greedy-lazy, exm-greedy to ses-regex-demo, def-capture-group to cpt-capture-group. -->
 
 Searching code, filtering logs and rewriting text all need a way to describe *sets* of strings, such as "four digits, a dash, two digits". Regular expressions are that language; every command-line tool and editor understands some dialect of it.
 
-::: {#def-practical-regex .definition name="Regular expression syntax" related="def-regular-expression"}
+## Syntax
+
+::: {#cpt-practical-regex .concept name="Regular expression syntax" related="def-regular-expression"}
 
 A *regular expression* (regex) is a pattern; a string *matches* if some substring of it is described by the pattern. The common building blocks are
 
@@ -32,13 +34,7 @@ The alternation `r1|r2` matches whatever `r1` or `r2` matches.
 
 The mathematical regular expressions of automata theory (@def-regular-expression) have only union, concatenation and star; the operators `?`, `+`, `{n}` and character classes are abbreviations of these. Back-references and the other extensions below go beyond them.
 
-::: {#exm-regex-patterns-in-practice .example name="Patterns and what they accept"}
-
-`colou?r` matches `color` and `colour`. `^(ab)+$` matches the whole lines `ab` and `abab` but not `aab`. `\d{4}-\d{2}-\d{2}` matches `2026-01-14`, and also the impossible date `2026-01-99`: a regex checks shape, not meaning. `\bsem\w*` finds `semester` and `seminar` in `missing semester seminar` but nothing inside `missing`.
-
-:::
-
-::: {#def-regex-dialects .definition name="Dialects"}
+::: {#cpt-regex-dialects .concept name="Dialects"}
 
 The meaning of special characters varies between tools:
 
@@ -50,15 +46,9 @@ The meaning of special characters varies between tools:
 
 :::
 
-::: {#def-greedy-lazy .definition name="Greedy and lazy quantifiers"}
+::: {#cpt-greedy-lazy .concept name="Greedy and lazy quantifiers"}
 
 `*`, `+` and `?` are *greedy*: among the matches starting at a position they take the longest. In Perl-compatible dialects `*?`, `+?` and `??` are *lazy* and take the shortest. POSIX tools (`grep`, `sed`, `awk`) have only greedy quantifiers.
-
-:::
-
-::: {#exm-greedy .example name="A user named \"Disconnected from\""}
-
-In the log line `sshd[2631]: Disconnected from invalid user Disconnected from 46.97.239.16 port 55920`, deleting the match of the greedy `.*Disconnected from ` leaves `46.97.239.16 port 55920`: `.*` runs to the *last* occurrence. The lazy `.*?Disconnected from ` stops at the first and leaves `invalid user Disconnected from 46.97…`. Neither is robust; matching the whole line, with the user name as a group between the fixed words `user` and `port` (@exm-sed-capture), is.
 
 :::
 
@@ -78,10 +68,92 @@ The text matched by the lazy and by the greedy pattern: both start at the beginn
 
 :::
 
-::: {#def-capture-group .definition name="Capture groups and back-references"}
 
-Each parenthesised group is numbered by its opening parenthesis, from $1$. The text it matched can be extracted (Python: `re.match(...).group(1)`) or reused in a replacement as `\1`, `\2`, … (`sed`, Vim) or `$1`, `$2` (VS Code). In Python `re.match(r"\d{4}-(\d{2})-\d{2}", "2026-01-14").group(1)` is `"01"`.
+::: {#cpt-capture-group .concept name="Capture groups and back-references"}
+
+Each parenthesised group is numbered by its opening parenthesis, from 1. The text it matched can be extracted (Python: `re.match(...).group(1)`) or reused in a replacement as `\1`, `\2`, ... (`sed`, Vim) or `$1`, `$2` (VS Code).
 
 :::
 
+## Commands
+
+::: {#cmd-grep-regex .command name="grep -E, grep -o"}
+
+`grep -E '<re>' <file>...` uses extended regular expressions (@cpt-regex-dialects); `grep` itself is described with its other flags at @cmd-grep.
+
+`-o`
+: print only the matched part of each line, one match per line
+
+`-w`
+: match only whole words
+
+`-E`
+: extended syntax: `+ ? | ( ) { }` are operators
+
+:::
+
+## Walkthrough
+
+::: {#ses-regex-demo .session name="Patterns, dialects and greedy matching"}
+
+A file `t` holds the lines `color`, `colour`, `ab`, `abab`, `aab`, `2026-01-14`, `2026-01-99` and `missing semester seminar`. A regex checks the shape of a string, not its meaning, and the dialect decides what `?` and `+` do:
+
+```
+$ grep -E 'colou?r' t
+color
+colour
+$ grep -E '^(ab)+$' t
+ab
+abab
+$ grep -E '[0-9]{4}-[0-9]{2}-[0-9]{2}' t
+2026-01-14
+2026-01-99
+$ grep -oE '\bsem[a-z]*' t
+semester
+seminar
+$ grep 'colou?r' t; echo $?
+1
+$ grep -o 'colou\?r' t
+color
+colour
+$ sed -E 's/.*Disconnected from //' log
+46.97.239.16 port 55920
+$ python3 -c "import re; l=open('log').read(); print(re.sub(r'.*?Disconnected from ','',l,count=1),end='')"
+invalid user Disconnected from 46.97.239.16 port 55920
+$ python3 -c "import re; print(re.match(r'\d{4}-(\d{2})-\d{2}', '2026-01-14').group(1))"
+01
+$ sed -E 's/.*user (.*) [^ ]+ port [0-9]+$/\1/' log
+Disconnected from
+```
+
+`colou?r` matched `color` and `colour` only with `-E`; as a basic expression the `?` is a literal character and nothing matched (status 1), while `\?` is the GNU/BSD extension that makes it an operator. `^(ab)+$` accepted `ab` and `abab` but not `aab`. The date pattern accepted `2026-01-99` too. `\bsem[a-z]*` found `semester` and `seminar` but nothing inside `missing`.
+
+The log line `sshd[2631]: Disconnected from invalid user Disconnected from 46.97.239.16 port 55920` has a user whose name is `Disconnected from`. The greedy `.*Disconnected from ` runs to the *last* occurrence and leaves the address; the lazy `.*?Disconnected from ` (Python only) stops at the first and leaves `invalid user Disconnected from 46.97...`. Neither is robust. Matching the whole line, with the name as a group between the fixed words `user` and `port` (@cpt-capture-group), is: it printed `Disconnected from`, the user name.
+
+:::
+
+## Pitfalls
+
+::: {#pit-regex-validate .pitfall name="A regex checks shape, not meaning"}
+
+`\d{4}-\d{2}-\d{2}` accepts `2026-01-99`. Parse the date with a library when the value matters.
+
+:::
+
+::: {#pit-regex-greedy .pitfall name="Greedy matches swallow too much"}
+
+`<.*>` on `<a><b>` matches the whole string. Use `<[^>]*>` (works everywhere) or the lazy `<.*?>` where it exists.
+
+:::
+
+::: {#pit-regex-shell-quoting .pitfall name="The shell sees your pattern first"}
+
+Put the pattern in single quotes (@cpt-quoting): an unquoted `*`, `?` or `$` is expanded by the shell before `grep` runs.
+
+:::
+
+::: {.callout-note collapse="true" title="Optional: what a regex cannot do"}
+
 Regular expressions describe exactly the regular languages, so some sets of strings cannot be written as a regex: $\{a^n b^n : n\ge 0\}$, and with it balanced parentheses, nested HTML or JSON (@sec-cs-automata-nonregular-languages). For structured formats a real parser (`jq` for JSON, a language's JSON or HTML library) is the right tool; a regex is for line-oriented text and for search.
+
+:::

@@ -18,5 +18,5 @@ top_extensions() {
 }
 ```
 
-This is the top-$k$ idiom (@def-top-k-idiom): `sort | uniq -c` counts equal lines, the second `sort` orders by count descending (`-k1,1nr`) and breaks ties by the extension (`-k2,2`), and the last `awk` removes the padding `uniq -c` puts before the counts. Dropping one leading dot makes `.bashrc` a name without a dot, while `.cache/i.md` still counts as `md`.
+This is the top-$k$ idiom (@cpt-top-k-idiom): `sort | uniq -c` counts equal lines, the second `sort` orders by count descending (`-k1,1nr`) and breaks ties by the extension (`-k2,2`), and the last `awk` removes the padding `uniq -c` puts before the counts. Dropping one leading dot makes `.bashrc` a name without a dot, while `.cache/i.md` still counts as `md`.
 :::

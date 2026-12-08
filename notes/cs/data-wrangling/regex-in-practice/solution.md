@@ -15,5 +15,5 @@ aaa_endings() {
 }
 ```
 
-Lowering the case first lets one pattern match `a` and `A`. The pattern `^([^a]*a){3}` matches a prefix containing exactly three `a`s; it is enough that such a prefix exists (@def-practical-regex). The greedy `.*` in `sed` takes as much as it can while leaving two characters for the group (@def-greedy-lazy). Here `apple` and `salsa` have too few `a`s and `Alabama's` ends in `'s`, leaving seven words.
+Lowering the case first lets one pattern match `a` and `A`. The pattern `^([^a]*a){3}` matches a prefix containing exactly three `a`s; it is enough that such a prefix exists (@cpt-practical-regex). The greedy `.*` in `sed` takes as much as it can while leaving two characters for the group (@cpt-greedy-lazy). Here `apple` and `salsa` have too few `a`s and `Alabama's` ends in `'s`, leaving seven words.
 :::

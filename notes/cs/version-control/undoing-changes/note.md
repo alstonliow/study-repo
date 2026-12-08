@@ -6,23 +6,11 @@ status: draft
 ---
 
 
-<!-- Added 2026-12-08 from MIT Missing Semester (IAP 2026), Lecture 5 "Undo" and "Advanced Git" (amend, reset, restore, revert, stash, bisect, blame), with the 2020 Lecture 6 for `git bisect`; in our own wording. -->
+<!-- Added 2026-12-08 from MIT Missing Semester (IAP 2026 Lecture 5 "Version control", 2020 Lecture 6: undoing, stash, bisect); in our own wording. Rewritten 2026-12-08 in documentation style (SPEC §5.10): ids renamed: def-git-undo to cmd-git-reset, def-git-stash to cmd-git-stash, def-git-reflog to cmd-git-reflog, def-git-bisect to cmd-git-bisect. The sessions ses-undo-demo and ses-bisect-demo are real output of throwaway repositories (Git 2.55.0, fixed author and dates, run by the owner from git-owner.sh). -->
 
-Mistakes are routine: a typo in the last commit message, a file staged by accident, an experiment that went nowhere, a commit that introduced a bug weeks ago. Since commits are immutable, Git "undoes" by moving references and copying snapshots, and knowing which of the three versions of a file (@def-staging-area) each command touches tells us what is safe.
+Mistakes are routine: a typo in the last commit message, a file staged by accident, an experiment that went nowhere, a commit that introduced a bug weeks ago. Since commits are immutable, Git "undoes" by moving references and copying snapshots, and knowing which of the three versions of a file (@cpt-staging-area) each command touches tells us what is safe.
 
-::: {#def-git-undo .definition name="Undo commands"}
-
-| command | effect |
-|---|---|
-| `git restore f` | discard unstaged changes: copy `f` from the staging area to the working tree |
-| `git restore --staged f` | unstage: copy `f` from `HEAD` to the staging area (the working file is kept) |
-| `git commit --amend` | replace the last commit by a new one with the current staging area and a new message |
-| `git reset rev` | move the current branch to `rev` and reset the staging area to it; the working tree is kept |
-| `git reset --soft rev` | move the branch only |
-| `git reset --hard rev` | move the branch and overwrite staging area and working tree with `rev` |
-| `git revert rev` | create a new commit that applies the inverse of commit `rev`'s changes |
-
-:::
+## What each command can destroy
 
 The commands differ in what they can destroy. `git restore f` and `git reset --hard` throw away uncommitted work for good. `git commit --amend` and `git reset` move a branch away from commits, which are then no longer on the branch; if those commits were pushed, use `git revert` instead, which only adds history and is safe on shared branches.
 
@@ -49,24 +37,231 @@ Two ways to undo commit `c`: `git reset` moves the branch back, dropping `c` fro
 
 :::
 
-::: {#def-git-stash .definition name="Stash"}
 
-`git stash` saves the uncommitted changes (staged and unstaged) as a special commit on a stack and resets the working tree and staging area to `HEAD`. `git stash pop` re-applies the most recent stash and drops it, `git stash list` shows the stack. It clears the decks to switch branches or pull without committing half-done work.
+::: {#cpt-git-reflog .concept name="Reflog"}
 
-:::
-
-::: {#def-git-reflog .definition name="Reflog"}
-
-Git records every value that `HEAD` and each branch have had in the *reflog*, shown by `git reflog`. A commit "lost" by `reset`, `rebase` or `--amend` is still in the object store for a while (until garbage collection), so `git reset --hard HEAD@{1}`, or a new branch at the id found in the reflog, brings it back.
+Git records every value that `HEAD` and each branch have had in the *reflog*. A commit "lost" by `reset`, `rebase` or `--amend` is still in the object store for a while (until garbage collection), so it can be brought back by a new branch or a reset to the id found in the reflog.
 
 :::
 
-::: {#def-git-bisect .definition name="Bisect"}
+## Commands
 
-`git bisect` finds the commit that introduced a bug by binary search. After `git bisect start`, `git bisect bad` (the current commit has the bug) and `git bisect good rev` (an older commit without it), Git checks out a commit halfway between; we test it and answer `good` or `bad`, and Git halves the range again. Among $n$ candidate commits this needs about $\lceil \log_2 n \rceil$ tests, and `git bisect run script` automates the answers with a script's exit status (@def-exit-status).
+::: {#cmd-git-restore .command name="git restore"}
+
+`git restore <file>` discards unstaged changes: it copies the file from the staging area to the working tree.
+
+`--staged`
+: unstage: copy the file from `HEAD` to the staging area, keeping the working file
 
 :::
 
-With $1000$ commits between a good and a bad version, bisect needs about $10$ tests: $2^{10} = 1024 \geq 1000$. Together with `git blame`, which shows the last commit to touch each line, and `git log -S text`, which lists the commits that added or removed `text`, it answers the question "when, and why, did this change?" that version control exists to answer.
+::: {#cmd-git-reset .command name="git reset"}
+
+`git reset <rev>` moves the current branch to `rev` and resets the staging area to it; the working tree is kept. Commits that are no longer reachable from any branch disappear from the log (@cpt-commit-graph).
+
+`--soft`
+: move the branch only
+
+`--hard`
+: move the branch and overwrite the staging area and the working tree with `rev`, losing uncommitted work
+
+`git commit --amend`
+: replace the last commit by a new one with the current staging area and a new message
+
+:::
+
+::: {#cmd-git-revert .command name="git revert"}
+
+`git revert <rev>` creates a new commit that applies the inverse of commit `rev`'s changes. History only grows, so it is safe on shared branches.
+
+`--no-edit`
+: keep the generated message
+
+:::
+
+::: {#cmd-git-stash .command name="git stash"}
+
+`git stash` saves the uncommitted changes (staged and unstaged) as a special commit on a stack and resets the working tree and staging area to `HEAD`; it clears the decks to switch branches or pull without committing half-done work.
+
+`pop`, `list`
+: re-apply the most recent stash and drop it; show the stack
+
+:::
+
+::: {#cmd-git-reflog .command name="git reflog"}
+
+`git reflog` lists the values `HEAD` has had, newest first, as `HEAD@{n}` (@cpt-git-reflog). `git reset --hard HEAD@{1}` returns to the previous one.
+
+:::
+
+::: {#cmd-git-bisect .command name="git bisect"}
+
+`git bisect` finds the commit that introduced a bug by binary search: Git checks out a commit halfway between a good and a bad one, we test it and answer, and Git halves the range again. Among $n$ candidate commits this needs about $\lceil \log_2 n \rceil$ tests.
+
+`start`, `bad`, `good <rev>`
+: begin; the current commit has the bug; an older commit without it
+
+`run <script>`
+: automate the answers with the script's exit status (@cpt-exit-status): 0 is good, 1 to 127 bad
+
+`reset`
+: end the search and return to the original branch
+
+:::
+
+With $1000$ commits between a good and a bad version, bisect needs about $10$ tests: $2^{10} = 1024 \geq 1000$. Together with `git blame`, which shows the last commit to touch each line, and `git log -S text`, which lists the commits that added or removed `text` (@cmd-git-log), it answers the question "when, and why, did this change?" that version control exists to answer.
+
+## Walkthrough
+
+::: {#ses-undo-demo .session name="Undoing at each level"}
+
+The repository has two commits. We undo an unstaged change, an accidental `git add`, a misspelled message, a lost commit and a published commit, then set work aside:
+
+```
+$ git init
+Initialized empty Git repository in /private/tmp/demo/u/.git/
+$ echo oops >> a.txt; git status --short
+ M a.txt
+$ git restore a.txt; git status --short; cat a.txt
+v1
+v2
+$ echo x > b.txt; git add b.txt; git status --short
+A  b.txt
+$ git restore --staged b.txt; git status --short
+?? b.txt
+$ git add b.txt; git commit -m "adde b"
+[main 61c20db] adde b
+ 1 file changed, 1 insertion(+)
+ create mode 100644 b.txt
+$ git commit --amend -m "add b"
+[main 5957a88] add b
+ Date: Thu Jan 1 10:48:00 2026 +0000
+ 1 file changed, 1 insertion(+)
+ create mode 100644 b.txt
+$ git log --oneline
+5957a88 add b
+8cce468 second change
+eece940 add a
+$ git reset --hard HEAD~1
+HEAD is now at 8cce468 second change
+$ git log --oneline
+8cce468 second change
+eece940 add a
+$ git reflog
+8cce468 HEAD@{0}: reset: moving to HEAD~1
+5957a88 HEAD@{1}: commit (amend): add b
+61c20db HEAD@{2}: commit: adde b
+8cce468 HEAD@{3}: commit: second change
+eece940 HEAD@{4}: commit (initial): add a
+$ git reset --hard HEAD@{1}
+HEAD is now at 5957a88 add b
+$ git log --oneline
+5957a88 add b
+8cce468 second change
+eece940 add a
+$ git revert --no-edit HEAD
+[main 0da0de1] Revert "add b"
+ Date: Thu Jan 1 10:56:00 2026 +0000
+ 1 file changed, 1 deletion(-)
+ delete mode 100644 b.txt
+$ git log --oneline
+0da0de1 Revert "add b"
+5957a88 add b
+8cce468 second change
+eece940 add a
+$ echo wip >> a.txt; git stash
+Saved working directory and index state WIP on main: 0da0de1 Revert "add b"
+$ git status --short; git stash list
+stash@{0}: WIP on main: 0da0de1 Revert "add b"
+$ git stash pop
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   a.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (5819b318dc936a17dce9a47c92fbbf138e04decc)
+$ git status --short
+ M a.txt
+```
+
+`git restore` brought the file back from the staging area; `restore --staged` only unstaged `b.txt`. `--amend` replaced the commit "adde b" by "add b" with a new id. `reset --hard HEAD~1` dropped that commit from the branch, and the reflog still listed it, so `reset --hard HEAD@{1}` returned. `git revert` added a commit that cancels the last one instead of removing it, and `git stash` set the half-done change aside and `pop` brought it back (@fig-undoing-changes-1).
+
+:::
+
+::: {#ses-bisect-demo .session name="Finding the commit that broke a file"}
+
+Eight commits each write `value.txt`; the test script `test.sh` succeeds while the file contains `ok`. From commit 5 on, the file says `broken`. `git bisect run` tests about $\log_2 8 = 3$ commits instead of 8 (@cmd-git-bisect):
+
+```
+$ git log --oneline
+a07fad8 change 8
+e7a9650 change 7
+1b13e86 change 6
+3b42349 change 5
+abfee63 change 4
+1c6a300 change 3
+d49454e change 2
+203c0a6 change 1
+$ git bisect start
+status: waiting for both 'good' and 'bad' commits
+$ git bisect bad
+status: waiting for 'good' commit(s), 'bad' commit known
+$ git bisect good HEAD~7
+Bisecting: 3 revisions left to test after this (roughly 2 steps)
+[abfee63b57fbe4a395d3361d9f6948c3924575aa] change 4
+$ git bisect run ./test.sh
+running './test.sh'
+Bisecting: 1 revision left to test after this (roughly 1 step)
+[1b13e8668551bbcbb07ce90d5f61be481483d40c] change 6
+running './test.sh'
+Bisecting: 0 revisions left to test after this (roughly 0 steps)
+[e7a96503b1d9aabe62823f0600b5c98704890b98] change 7
+running './test.sh'
+a07fad8258d94dfcd899123baf9f495cdfa91e31 is the first 'bad' commit
+commit a07fad8258d94dfcd899123baf9f495cdfa91e31
+Author: Ada Demo <ada@example.com>
+Date:   Thu Jan 1 11:03:00 2026 +0000
+
+    change 8
+
+ n.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+bisect found first 'bad' commit
+$ git bisect reset
+Previous HEAD position was e7a9650 change 7
+Switched to branch 'main'
+$ git log -S broken --oneline
+3b42349 change 5
+```
+
+Git named the first bad commit, and `git log -S` finds the same commit by the text it introduced.
+
+:::
+
+## Pitfalls
+
+::: {#pit-reset-hard-lost .pitfall name="reset --hard and restore lose uncommitted work"}
+
+Nothing in the repository holds uncommitted changes, so no reflog can bring them back. Commit or stash first when in doubt.
+
+:::
+
+::: {#pit-amend-pushed .pitfall name="Amending or resetting pushed commits"}
+
+Others who fetched the old commits now hold two versions of the history. On a shared branch use `git revert` (@cmd-git-fetch).
+
+:::
+
+::: {#pit-secret-in-history .pitfall name="A secret in history"}
 
 Removing a file from *all* of history, for example a committed password, cannot be done with these commands, since every old commit still contains it; it needs tools that rewrite every commit (`git filter-repo`), a forced push, and changing the leaked secret anyway.
+
+:::
+
+::: {.callout-note collapse="true" title="Optional: finding lost commits"}
+
+`git fsck --lost-found` lists commits that no reference reaches, which helps after the reflog has expired.
+
+:::

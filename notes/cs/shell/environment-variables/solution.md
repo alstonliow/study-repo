@@ -14,5 +14,5 @@ polo() {
 }
 ```
 
-The quotes in `cd "$MARCO_DIR"` keep a name with spaces as one argument (@def-quoting). A script could not do this: run as a separate process, its `cd` would change only its own directory.
+The quotes in `cd "$MARCO_DIR"` keep a name with spaces as one argument (@cpt-quoting). A script could not do this: run as a separate process, its `cd` would change only its own directory.
 :::

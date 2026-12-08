@@ -6,11 +6,13 @@ status: draft
 ---
 
 
-<!-- Added 2026-12-08 from MIT Missing Semester (IAP 2020), Lecture 1 (`ls -l`, permissions on files and directories, the root user and `sudo`), with the 2026 Lecture 1 exercises on `chmod +x`; in our own wording, examples our own and checked in Bash. -->
+<!-- Added 2026-12-08 from MIT Missing Semester (IAP 2020), Lecture 1 (`ls -l`, permissions on files and directories, the root user and `sudo`), with the 2026 Lecture 1 exercises on `chmod +x`; in our own wording. Rewritten 2026-12-08 in documentation style (SPEC §5.10): ids renamed: def-permission-bits to cpt-permission-bits, def-chmod to cmd-chmod, exm-chmod to ses-permissions-demo, def-root-user to cpt-root-user. -->
 
 Files are also a way for programs to communicate, and whether a program may read, change or run a file depends on who runs it. `ls -l` shows this information at the start of every line.
 
-::: {#def-permission-bits .definition name="Owner, group and permission bits"}
+## Permissions
+
+::: {#cpt-permission-bits .concept name="Owner, group and permission bits"}
 
 Every file has an *owner* (a user), a *group*, and nine *permission bits*: read (`r`), write (`w`) and execute (`x`) for each of three classes, the owner (`u`), members of the group (`g`) and all others (`o`). A process is checked against exactly one class: the owner's bits if it runs as the owner, else the group's if it runs in the group, else the others'.
 
@@ -44,32 +46,94 @@ The mode `drwxr-xr-x` of a directory: the owner may list, change and enter it; g
 
 :::
 
+
 For a regular file the bits mean what they say: read its contents, change them, run it as a program. For a *directory*:
 
 - `r` allows listing its entries (`ls`);
 - `w` allows creating, deleting and renaming entries in it, so deleting a file needs write permission on the directory, not on the file;
 - `x` ("search") allows entering it with `cd` and reaching files inside it by name, which every directory on a path needs.
 
-::: {#def-chmod .definition name="chmod"}
+::: {#cpt-root-user .concept name="The root user and sudo"}
 
-`chmod mode file` changes the permission bits. A *symbolic* mode is a class (`u`, `g`, `o`, or `a` for all), an operator (`+` add, `-` remove, `=` set exactly) and permissions, several separated by commas: `chmod u+x,g-r f`. An *octal* mode gives each class as one digit, the sum of $4$ (`r`), $2$ (`w`) and $1$ (`x`):
-
-$$
-\texttt{rwxr-x---} = (4+2+1)(4+0+1)(0+0+0) = 750.
-$$
+The *root* user (user id 0) passes (almost) every permission check: it may read, change and delete any file. `sudo cmd` runs `cmd` as root after checking that the user is allowed to and asking for the user's password; `whoami` shows who a command runs as. Day-to-day work is done as an ordinary user so that a mistake cannot damage the whole system; `sudo` is for the single command that needs more.
 
 :::
 
-::: {#exm-chmod .example name="Making a script executable"}
+## Commands
 
-A new file usually has mode `-rw-r--r--` ($644$). `./check.sh` then fails with "Permission denied", since no one has `x`. After `chmod +x check.sh` the mode is `-rwxr-xr-x` ($755$) and the kernel runs the file using its shebang line (@def-shell-script). `chmod 750 check.sh` gives `-rwxr-x---`.
+::: {#cmd-chmod .command name="chmod"}
+
+`chmod <mode> <file>...` changes the permission bits. A *symbolic* mode is a class (`u`, `g`, `o`, or `a` for all), an operator and permissions, several separated by commas: `chmod u+x,g-r f`. An *octal* mode gives each class as one digit, the sum of 4 (`r`), 2 (`w`) and 1 (`x`): `rwxr-x---` is $(4+2+1)(4+0+1)(0+0+0) = 750$.
+
+`+`, `-`, `=`
+: add, remove or set exactly the listed permissions
+
+`-R`
+: apply the change to a directory and everything below it
 
 :::
 
-::: {#def-root-user .definition name="The root user and sudo"}
+::: {#cmd-chown .command name="chown"}
 
-The *root* user (user id $0$) passes (almost) every permission check: it may read, change and delete any file. `sudo cmd` runs `cmd` as root after checking that the user is allowed to and asking for the user's password; `whoami` and `id -u` show who a command runs as. `chown user:group file` changes the owner and group of a file, which only root may do.
+`chown <user>[:<group>] <file>...` changes the owner and group of a file; only root may do this. `id -u` prints the user id of the caller.
 
 :::
 
-Day-to-day work is done as an ordinary user so that a mistake cannot damage the whole system; `sudo` is for the single command that needs more. Remember that it applies to that command only, not to the redirections the shell performs around it (@def-redirection).
+## Walkthrough
+
+::: {#ses-permissions-demo .session name="Making a script executable"}
+
+A new file gets mode `-rw-r--r--` (644): nobody has `x`, so the kernel refuses to run it. The columns after the mode of `ls -l` (owner, size, date) are cut away here.
+
+```
+$ ls -l check.sh | cut -c1-10
+-rw-r--r--
+$ ./check.sh
+bash: ./check.sh: Permission denied
+$ chmod +x check.sh
+$ ls -l check.sh | cut -c1-10
+-rwxr-xr-x
+$ ./check.sh
+checked
+$ chmod 750 check.sh; ls -l check.sh | cut -c1-10
+-rwxr-x---
+$ chmod g-x,o+r check.sh; ls -l check.sh | cut -c1-10
+-rwxr--r--
+$ chmod -x d; cd d
+bash: cd: d: Permission denied
+$ chmod u+x d; ls d
+f
+$ chmod -w d; touch d/g; ls d
+touch: d/g: Permission denied
+f
+```
+
+`chmod +x` added the bit for all three classes (755); `chmod 750` removed everything for others, and the symbolic `g-x,o+r` took the group's `x` away and gave others `r` again. For the directory `d`, losing `x` made `cd d` fail, and losing `w` made creating the file `d/g` fail while listing still worked.
+
+:::
+
+## Pitfalls
+
+::: {#pit-chmod-777 .pitfall name="chmod 777 as a cure"}
+
+Giving every user write and execute access hides a wrong owner or a wrong mode and exposes the file to everyone. Find out which class the failing process belongs to and fix that class.
+
+:::
+
+::: {#pit-directory-write .pitfall name="Deleting a file needs the directory, not the file"}
+
+A read-only file in a writable directory can still be deleted, and a writable file in a read-only directory cannot.
+
+:::
+
+::: {#pit-sudo-habit .pitfall name="sudo for everything"}
+
+Running a whole session as root, or prefixing a command with `sudo` until the error goes away, lets one mistake touch the whole system. Use `sudo` for the one command that needs it (@pit-sudo-redirect).
+
+:::
+
+::: {.callout-note collapse="true" title="Optional: the setuid bit"}
+
+A fourth digit in front of the octal mode holds special bits: `4` (setuid) makes a program run as the file's owner, which is how `sudo` and `passwd` can act for root.
+
+:::

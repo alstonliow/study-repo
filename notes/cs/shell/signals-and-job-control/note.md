@@ -6,17 +6,19 @@ status: draft
 ---
 
 
-<!-- Added 2026-12-08 from MIT Missing Semester (IAP 2026), Lecture 2 "Signals" (Ctrl-C, SIGQUIT, SIGTERM, job control, nohup, SIGKILL, trap); in our own wording, examples our own and checked in Bash. -->
+<!-- Added 2026-12-08 from MIT Missing Semester (IAP 2026), Lecture 2 (signals, job control, `trap`); in our own wording. Rewritten 2026-12-08 in documentation style (SPEC §5.10): ids renamed: def-signals-from-the-shell to cpt-signals-from-the-shell, def-common-signals to cpt-common-signals, def-job-control to cpt-job-control, def-trap to cmd-trap. -->
 
 Pressing Ctrl-C usually stops a running program, but not always. The reason is that Ctrl-C does not stop anything by itself: it makes the shell send the program a message, and the program decides how to react.
 
-::: {#def-signals-from-the-shell .definition name="Signals, as the shell user sees them" related="def-signal"}
+## Signals and jobs
 
-A *signal* is a small numbered message sent to a process, a software interrupt. When a process receives one it stops what it is doing and, depending on the signal and on the handlers it installed, ignores it, runs a handler and continues, stops, or terminates. `kill -SIG pid` sends signal `SIG` to the process `pid`; `kill -l` lists the signals. How the kernel delivers signals and how a C program handles them is the subject of @sec-cs-exceptional-control-flow-signals.
+::: {#cpt-signals-from-the-shell .concept name="Signals, as the shell user sees them" related="def-signal"}
+
+A *signal* is a small numbered message sent to a process, a software interrupt. When a process receives one it stops what it is doing and, depending on the signal and on the handlers it installed, ignores it, runs a handler and continues, stops, or terminates. How the kernel delivers signals and how a C program handles them is the subject of @sec-cs-exceptional-control-flow-signals.
 
 :::
 
-::: {#def-common-signals .definition name="Common signals"}
+::: {#cpt-common-signals .concept name="Common signals"}
 
 | signal | number | sent by | default action | catchable |
 |---|---|---|---|---|
@@ -29,18 +31,13 @@ A *signal* is a small numbered message sent to a process, a software interrupt. 
 | `SIGCONT` | | `fg`, `bg` | continue a stopped process | yes |
 | `SIGKILL` | 9 | `kill -KILL pid` | terminate | no |
 
+`SIGTERM` is the polite request to exit, letting the program clean up. `SIGKILL` cannot be caught or ignored and always ends the process at once, which can leave temporary files and child processes behind, so it is the last resort. A process killed by signal $n$ reports the exit status $128+n$ (@cpt-exit-status).
+
 :::
 
-A program that installs a handler for `SIGINT`, for example to save its state, will not stop on Ctrl-C; Ctrl-\\ (`SIGQUIT`) or `kill` may still end it. `SIGTERM` is the polite request to exit, letting the program clean up. `SIGKILL` cannot be caught or ignored and always ends the process at once, which can leave temporary files and child processes behind, so it is the last resort. A process killed by signal $n$ reports the exit status $128+n$: after `kill -TERM`, `wait` returns $143$.
+::: {#cpt-job-control .concept name="Jobs and job control"}
 
-::: {#def-job-control .definition name="Jobs and job control"}
-
-A *job* is a pipeline started from an interactive shell. `cmd &` starts it in the *background* and returns the prompt at once; `$!` is its process id. Ctrl-Z stops the foreground job. Then
-
-- `jobs` lists the jobs with their numbers;
-- `fg %n` continues job `n` in the foreground, `bg %n` in the background;
-- `kill %n` signals job `n` without knowing its process id;
-- `wait [pid]` waits until a child process (by default every background child) finishes.
+A *job* is a pipeline started from an interactive shell. `cmd &` starts it in the *background* and returns the prompt at once; `$!` is its process id. Ctrl-Z stops the foreground job, and `fg` and `bg` continue it in the foreground or background.
 
 :::
 
@@ -70,19 +67,103 @@ The states of a job and the keys and commands that move it between them
 
 :::
 
-Background jobs are still children of the shell: closing the terminal sends them `SIGHUP`, which ends them. `nohup cmd &` starts a command that ignores `SIGHUP` (its output goes to `nohup.out`), and `disown` detaches a job that is already running; a terminal multiplexer is the more convenient solution (@def-tmux).
 
-`kill -0 pid` sends no signal but still reports, through its exit status, whether the process exists and may be signalled, which a script can use to wait for a process that is not its own child.
+## Commands
 
-::: {#def-trap .definition name="trap"}
+::: {#cmd-kill .command name="kill"}
 
-`trap 'commands' SIG...` makes a script run `commands` when it receives one of the listed signals; the pseudo-signal `EXIT` stands for the script's end, however it ends. The usual use is cleanup:
+`kill [-<SIG>] <pid | %n>...` sends a signal (default `SIGTERM`) to a process, or to job `n` without knowing its process id.
 
-```bash
+`-l`
+: list the signals
+
+`-0`
+: send no signal, but report through the exit status whether the process exists and may be signalled
+
+`-KILL`, `-STOP`, `-INT`
+: send that signal instead
+
+:::
+
+::: {#cmd-jobs .command name="jobs, fg, bg, wait"}
+
+`jobs` lists the jobs with their numbers. `fg %<n>` continues job `n` in the foreground, `bg %<n>` in the background, and `wait [<pid>]` waits until a child process (by default every background child) finishes and returns its status.
+
+:::
+
+::: {#cmd-trap .command name="trap"}
+
+`trap '<commands>' <SIG>...` makes a script run `commands` when it receives one of the listed signals; the pseudo-signal `EXIT` stands for the script's end, however it ends. The usual use is cleanup:
+
+`trap 'rm -f "$tmp"' EXIT`
+: removes the temporary file whether the script finishes, fails under `set -e` or is interrupted with Ctrl-C
+
+:::
+
+::: {#cmd-nohup .command name="nohup, disown"}
+
+`nohup <cmd> &` starts a command that ignores `SIGHUP`, so it survives closing the terminal (its output goes to `nohup.out`); `disown` detaches a job that is already running. A terminal multiplexer is the more convenient solution (@cpt-tmux).
+
+:::
+
+## Walkthrough
+
+::: {#ses-signals-demo .session name="Stopping a background job, and cleaning up"}
+
+A background `sleep` is started, checked and killed; `wait` returns its status as $128+15$ (@cpt-common-signals). Afterwards `kill -0` finds no such process:
+
+```
+$ sleep 100 & pid=$!; jobs
+[1]+  Running                 sleep 100 &
+$ kill -0 $pid; echo $?
+0
+$ { kill $pid; wait $pid; } 2>/dev/null; echo $?
+143
+$ kill -0 $pid 2>/dev/null; echo $?
+1
+$ cat t.sh
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
+test -e "$tmp" && echo "temp file exists"
+$ bash t.sh
+temp file exists
+$ bash -c 'trap "echo caught" INT; kill -INT $$; echo after'
+caught
+after
+$ { bash -c 'kill -KILL $$'; } 2>/dev/null; echo $?
+137
+$ kill -l | head -3
+ 1) SIGHUP	 2) SIGINT	 3) SIGQUIT	 4) SIGILL
+ 5) SIGTRAP	 6) SIGABRT	 7) SIGEMT	 8) SIGFPE
+ 9) SIGKILL	10) SIGBUS	11) SIGSEGV	12) SIGSYS
 ```
 
-removes the temporary file whether the script finishes, fails under `set -e` or is interrupted with Ctrl-C.
+The script `t.sh` created a temporary file, registered its removal with `trap ... EXIT` and ended; the file was removed by the trap. The last commands show that a handler for `SIGINT` keeps the program alive (`caught`, then `after`), that `SIGKILL` ends a shell with status $137 = 128+9$, and the beginning of the list of signals of this system (numbers differ between systems).
+
+:::
+
+## Pitfalls
+
+::: {#pit-sigkill-first .pitfall name="kill -9 as the first move"}
+
+`SIGKILL` gives the program no chance to clean up and can leave lock files and child processes behind. Try `SIGTERM`, then `SIGINT`, and `-KILL` last.
+
+:::
+
+::: {#pit-background-hangup .pitfall name="Background jobs die with the terminal"}
+
+Closing the terminal sends `SIGHUP` to its jobs. Use `nohup`, `disown` or a multiplexer for anything long.
+
+:::
+
+::: {#pit-trap-single-quotes .pitfall name="Double quotes in trap"}
+
+`trap "rm $tmp" EXIT` expands `$tmp` when the trap is set, not when it runs; with single quotes the command is expanded at the time of the signal.
+
+:::
+
+::: {.callout-note collapse="true" title="Optional: the number 128 + n"}
+
+Shells report a process killed by signal $n$ as status $128+n$, so a status of 130 usually means Ctrl-C and 143 `SIGTERM`.
 
 :::

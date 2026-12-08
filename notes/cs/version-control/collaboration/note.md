@@ -6,11 +6,13 @@ status: draft
 ---
 
 
-<!-- Added 2026-12-08 from MIT Missing Semester (IAP 2026), Lecture 8 "Beyond the Code" (one-way communication: comments, READMEs, commit messages; collaboration: contributing, bug reports, pull requests, reviewing); in our own wording, examples our own. -->
+<!-- Added 2026-12-08 from MIT Missing Semester (IAP 2026 Lecture 8 "Beyond code", contributing and code review); in our own wording. Rewritten 2026-12-08 in documentation style (SPEC §5.10): ids renamed: def-useful-comment to cpt-useful-comment, def-commit-message to cpt-commit-message, def-bug-report to cpt-bug-report, def-code-review-practice to cpt-code-review-practice. The session ses-message-demo is real output of a throwaway repository (Git 2.55.0, fixed author and dates, run by the owner from git-owner.sh); the message and code in it are made up. -->
 
 Code is read far more often than it is written, mostly by people who lack the author's context: new teammates, maintainers, or the author six months later. What they need most, and what is lost first, is the *why*; the *what* can usually be read from the code itself.
 
-::: {#def-useful-comment .definition name="Comments worth writing"}
+## Writing for readers
+
+::: {#cpt-useful-comment .concept name="Comments worth writing"}
 
 A comment should say what the code cannot: why it is written this way. Kinds that nearly always pay off:
 
@@ -26,19 +28,17 @@ A comment should say what the code cannot: why it is written this way. Kinds tha
 
 A README answers, in this order, what the project does, why the reader should care, how to use it and how to install it: a one-line summary first, so a visitor can decide in seconds, then more depth, and usage before installation.
 
-::: {#def-commit-message .definition name="Commit message"}
+::: {#cpt-commit-message .concept name="Commit message"}
 
 A commit message is a short *subject* line saying what the commit does, then, for anything not trivial, a *body* that records why: the problem that forced the change, the alternatives considered, the trade-offs and anything surprising. For complex changes a useful order is
-
 $$
 \text{problem} \;\to\; \text{solution} \;\to\; \text{implications}.
 $$
-
 Detail scales with difficulty: a typo fix needs only a subject, a subtle concurrency fix may deserve paragraphs.
 
 :::
 
-The commit history is the record that `git blame` and `git log` consult when someone asks why a line is the way it is (@def-git-basics), so a message such as "fixed bug" wastes that record. Each commit should hold one coherent change (@exm-separate-commits): mixing a refactoring with a feature hides which change fixed what and slows review. A language model asked to write a message from the diff alone sees only the *what*; it helps more when it is told to ask for the missing *why*.
+The commit history is the record that `git blame` and `git log` consult when someone asks why a line is the way it is (@cmd-git-log), so a message such as "fixed bug" wastes that record. Each commit should hold one coherent change (@ses-staging-demo): mixing a refactoring with a feature hides which change fixed what and slows review. A language model asked to write a message from the diff alone sees only the *what*; it helps more when it is told to ask for the missing *why*.
 
 ::: {#fig-collaboration-1}
 
@@ -59,7 +59,8 @@ Users far outnumber contributors, who outnumber maintainers; every report and pu
 
 :::
 
-::: {#def-bug-report .definition name="Good bug report"}
+
+::: {#cpt-bug-report .concept name="Good bug report"}
 
 A bug report should let a maintainer understand and reproduce the problem without a round of questions:
 
@@ -74,7 +75,7 @@ Before filing, search for an existing issue and add to it instead. Security vuln
 
 A *pull request* (@sec-cs-version-control-remotes) should contain one isolated change, follow the project's `CONTRIBUTING.md`, and explain why the change is needed and why this is a good way to make it, pointing reviewers to the parts that need care. Contributions fall under the project's licence, which matters for copyleft licences such as the GPL. Code generated with AI tools is the contributor's responsibility like any other: accepting a change means the maintainers maintain it, so the contributor must understand it and make the case that it is worth that cost.
 
-::: {#def-code-review-practice .definition name="Code review practice"}
+::: {#cpt-code-review-practice .concept name="Code review practice"}
 
 Good review comments
 
@@ -84,5 +85,86 @@ Good review comments
 - explain why a change is suggested;
 - say which points block the merge and which are preferences;
 - acknowledge what is done well, and stop before burying the author in nits.
+
+:::
+
+## Commands
+
+::: {#cmd-git-commit-message .command name="git commit -m"}
+
+`git commit -m "<subject>" -m "<body>"` records a commit with a message of several paragraphs: the first `-m` is the subject line, each further one a paragraph of the body (@cpt-commit-message). Without `-m`, the editor opens with the message to fill in.
+
+`git log -1`
+: print the last commit with its whole message
+
+`git log --format='%h %s'`
+: one line per commit: short id and subject
+
+:::
+
+::: {#cmd-gh-pr .command name="gh pr create"}
+
+`gh pr create` opens a pull request for the current branch with the GitHub command-line tool; `--title` and `--body` set its text, and `gh pr view` shows it together with the review comments. The description follows the advice above: why the change, why this way, where to look.
+
+:::
+
+## Walkthrough
+
+::: {#ses-message-demo .session name="A message that records why"}
+
+A file `client.py` first holds a call `upload()`. The next change adds a retry count. The commit has a subject and a body that says what failed, what helped and what was tried and dropped; `git log` then shows it, and `git blame` and `git log -S` lead from a line back to the message:
+
+```
+$ git init
+Initialized empty Git repository in /private/tmp/demo/c/.git/
+$ git add client.py
+$ git commit -m 'Retry failed uploads' -m 'Uploads over the flaky lab network failed about one time in ten and lost the file silently. Retrying three times brought the failure rate in the test below one in a thousand. A longer backoff was tried and dropped: it made the tool feel hung.'
+[main 790261b] Retry failed uploads
+ 1 file changed, 1 insertion(+)
+$ git log -1
+commit 790261b7b7375744b8c9d42accb74a2e25e1c422
+Author: Ada Demo <ada@example.com>
+Date:   Thu Jan 1 11:44:00 2026 +0000
+
+    Retry failed uploads
+    
+    Uploads over the flaky lab network failed about one time in ten and lost the file silently. Retrying three times brought the failure rate in the test below one in a thousand. A longer backoff was tried and dropped: it made the tool feel hung.
+$ git log --format='%h %s'
+790261b Retry failed uploads
+4ea28ee add upload
+$ git blame -s client.py
+^4ea28ee 1) upload()
+790261b7 2) retries = 3  # three tries survived the lab network in testing
+$ git log -S"retries" --oneline
+790261b Retry failed uploads
+```
+
+Months later, the line `retries = 3` leads through `git blame` to this commit, and its body answers the question "why three?" without anyone having to ask the author. A subject alone, such as "Fixed bug", would not.
+
+:::
+
+## Pitfalls
+
+::: {#pit-message-what-only .pitfall name="A message that only repeats the diff"}
+
+"Change retries to 3" says what the diff already shows. Say why.
+
+:::
+
+::: {#pit-bug-report-vague .pitfall name="A bug report without a reproduction"}
+
+"It crashes" costs the maintainer a round of questions. Give the versions, the steps and the smallest input that still fails.
+
+:::
+
+::: {#pit-review-nits .pitfall name="Review that buries the author in nits"}
+
+Mark what blocks the merge and what is a preference, and stop before the list outgrows the change.
+
+:::
+
+::: {.callout-note collapse="true" title="Optional: conventions for commit messages"}
+
+Many projects ask for a subject of at most about 50 characters in the imperative mood ("Add", "Fix"), a blank line, and a body wrapped near 72 columns. Some add structured prefixes such as `fix:` or `feat:` so that release notes can be generated.
 
 :::

@@ -15,7 +15,7 @@ Process substitution `<(command)` lets you use a command's output as if it were 
 :::
 
 ::: {#prob-missing-marco-polo-code .problem .coding origin="adapted" source="missing26-2-q4" tags="shell-functions,cd"}
-Write two Bash functions. `marco` saves the current working directory (@def-working-directory); `polo` then changes back to the directory saved by the last `marco`, wherever it is run from. Both must work for directory names containing spaces.
+Write two Bash functions. `marco` saves the current working directory (@cpt-working-directory); `polo` then changes back to the directory saved by the last `marco`, wherever it is run from. Both must work for directory names containing spaces.
 
 ```{.bash .starter}
 marco() {

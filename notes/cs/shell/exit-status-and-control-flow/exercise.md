@@ -11,7 +11,7 @@ Status](https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html).
 :::
 
 ::: {#prob-missing-run-until-fail-code .problem .coding origin="adapted" source="missing26-2-q5" tags="exit-status,loops,redirection"}
-A command fails only rarely, and to debug it we want the output of a failing run. Write a Bash function `run_until_fail` that takes a command with its arguments, `run_until_fail CMD ARGS...`, and runs it again and again until it exits with a nonzero status (@def-exit-status). It then prints everything the failing run wrote, standard output and standard error together in the order written, followed by the line `failed after N runs`, where `N` counts all runs including the failing one.
+A command fails only rarely, and to debug it we want the output of a failing run. Write a Bash function `run_until_fail` that takes a command with its arguments, `run_until_fail CMD ARGS...`, and runs it again and again until it exits with a nonzero status (@cpt-exit-status). It then prints everything the failing run wrote, standard output and standard error together in the order written, followed by the line `failed after N runs`, where `N` counts all runs including the failing one.
 
 ```{.bash .starter}
 run_until_fail() {
