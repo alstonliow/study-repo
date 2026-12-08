@@ -85,8 +85,8 @@ parts:
         notes: [recurrent-neural-networks, lstm, attention-and-transformers, recurrence-vs-attention, position-representations, encoder-decoder, beam-search, machine-translation, vision-transformers]   # topic order on the website
       - id: ai/deep-unsupervised-learning
         title: Deep Unsupervised Learning
-        desc: Variational autoencoders, autoregressive image models, GANs, diffusion models, contrastive learning
-        notes: [variational-autoencoders, autoregressive-image-models, generative-adversarial-networks, diffusion-models, contrastive-learning]   # topic order on the website
+        desc: The generative modeling problem, autoregressive models, variational autoencoders, normalizing flows, GANs and their extensions, energy-based models, score matching, diffusion and score-based SDE models, contrastive learning
+        notes: [generative-modeling-problem, autoregressive-models, variational-autoencoders, autoregressive-image-models, normalizing-flows, generative-adversarial-networks, gan-extensions, energy-based-models, score-matching, annealed-langevin-ncsn, diffusion-models, score-based-sde, contrastive-learning]   # topic order on the website
   - title: Natural Language Processing and Language Models
     field: Artificial Intelligence
     branches:

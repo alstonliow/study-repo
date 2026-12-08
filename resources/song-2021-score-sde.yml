@@ -1,0 +1,104 @@
+# Song, Sohl-Dickstein, Kingma, Kumar, Ermon and Poole, "Score-Based Generative Modeling through Stochastic Differential Equations" (ICLR 2021, arXiv 2011.13456), as a resource (meta/SPEC.md §17.12). Used for the forward and reverse SDE, the VE and VP SDEs, predictor-corrector sampling and the probability flow ODE.
+# DRAFT for owner review. Kept locally in raw/papers. Locators are section numbers of the arXiv version named under editions (v2).
+# Paper relationships (SPEC §17.16.5): unifies score matching with Langevin dynamics (Song and Ermon 2019) and denoising diffusion models as discretisations of two SDEs.
+id: res-song-2021-score-sde
+kind: paper
+title: Score-Based Generative Modeling through Stochastic Differential Equations (Song et al., 2021)
+status: draft
+authors:
+- Yang Song
+- Jascha Sohl-Dickstein
+- Diederik P. Kingma
+- Abhishek Kumar
+- Stefano Ermon
+- Ben Poole
+year: 2021
+url: https://arxiv.org/abs/2011.13456
+builds-on:
+- res-song-2019-score-matching
+introduces:
+- def-forward-sde
+- def-sde-score-model
+- thm-probability-flow-ode
+- def-predictor-corrector
+editions:
+- id: arxiv-v2
+  current: true
+  html: https://arxiv.org/html/2011.13456v2
+  pdf: https://arxiv.org/pdf/2011.13456v2
+nodes:
+- id: res-song-2021-score-sde-introduction
+  kind: section
+  title: Continuous noise levels as an SDE
+  at:
+    arxiv-v2: '1'
+- id: res-song-2021-score-sde-background
+  kind: section
+  title: Score matching with Langevin dynamics and DDPM
+  at:
+    arxiv-v2: '2'
+- id: res-song-2021-score-sde-framework
+  kind: section
+  title: The SDE framework
+  at:
+    arxiv-v2: '3'
+  nodes:
+  - id: res-song-2021-score-sde-perturbing-data-with-sdes
+    kind: section
+    title: Perturbing data with SDEs
+    at:
+      arxiv-v2: '3.1'
+    covers:
+    - def-forward-sde
+  - id: res-song-2021-score-sde-reversing-the-sde
+    kind: section
+    title: Generating samples by reversing the SDE
+    at:
+      arxiv-v2: '3.2'
+    covers:
+    - thm-reverse-sde
+  - id: res-song-2021-score-sde-estimating-scores
+    kind: section
+    title: Estimating the scores
+    at:
+      arxiv-v2: '3.3'
+    covers:
+    - def-sde-score-model
+  - id: res-song-2021-score-sde-examples
+    kind: section
+    title: VE, VP and sub-VP SDEs
+    at:
+      arxiv-v2: '3.4'
+    covers:
+    - prp-ve-vp-sde
+    - prp-vp-kernel
+- id: res-song-2021-score-sde-solving
+  kind: section
+  title: Solving the reverse SDE
+  at:
+    arxiv-v2: '4'
+  nodes:
+  - id: res-song-2021-score-sde-solvers
+    kind: section
+    title: General-purpose numerical SDE solvers
+    at:
+      arxiv-v2: '4.1'
+  - id: res-song-2021-score-sde-predictor-corrector
+    kind: section
+    title: Predictor-corrector samplers
+    at:
+      arxiv-v2: '4.2'
+    covers:
+    - def-predictor-corrector
+  - id: res-song-2021-score-sde-probability-flow
+    kind: section
+    title: Probability flow ODE and exact likelihood
+    at:
+      arxiv-v2: '4.3'
+    covers:
+    - thm-probability-flow-ode
+  - id: res-song-2021-score-sde-architecture
+    kind: section
+    title: Architecture improvements
+    at:
+      arxiv-v2: '4.4'

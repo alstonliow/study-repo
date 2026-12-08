@@ -1,0 +1,44 @@
+# Song and Ermon, "Generative Modeling by Estimating Gradients of the Data Distribution" (NeurIPS 2019, arXiv 1907.05600), as a resource (meta/SPEC.md §17.12). Used for score matching, Langevin sampling and noise conditional score networks.
+# DRAFT for owner review. Kept locally in raw/papers. Locators are section numbers of the arXiv version named under editions (v3).
+id: res-song-2019-score-matching
+kind: paper
+title: Generative Modeling by Estimating Gradients of the Data Distribution (Song and Ermon, 2019)
+status: draft
+authors: [Yang Song, Stefano Ermon]
+year: 2019
+url: https://arxiv.org/abs/1907.05600
+introduces: [def-ncsn, def-annealed-langevin]
+editions:
+- id: arxiv-v3
+  current: true
+  html: https://arxiv.org/html/1907.05600v3
+  pdf: https://arxiv.org/pdf/1907.05600v3
+nodes:
+- id: res-song-2019-score-matching-introduction
+  kind: section
+  title: Gradients of the log-density instead of the density
+  at:
+    arxiv-v3: '1'
+- id: res-song-2019-score-matching-score-matching
+  kind: section
+  title: Score matching and Langevin dynamics
+  at:
+    arxiv-v3: '2'
+  covers: [def-score-function, def-score-matching, def-denoising-score-matching, def-sliced-score-matching, def-langevin-dynamics, def-ebm]
+- id: res-song-2019-score-matching-challenges
+  kind: section
+  title: Manifold, low-density and mixing obstacles
+  at:
+    arxiv-v3: '3'
+  covers: [prp-score-ignores-weights]
+- id: res-song-2019-score-matching-ncsn
+  kind: section
+  title: Noise conditional score networks and annealed sampling
+  at:
+    arxiv-v3: '4'
+  covers: [def-ncsn, def-annealed-langevin]
+- id: res-song-2019-score-matching-experiments
+  kind: section
+  title: Image generation experiments
+  at:
+    arxiv-v3: '5'
