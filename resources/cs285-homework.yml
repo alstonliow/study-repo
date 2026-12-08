@@ -1,0 +1,43 @@
+# UC Berkeley CS 285 Deep Reinforcement Learning, Homework (Fall 2023), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
+# Kept locally in raw/ai/UCB_CS285/homework_fall2023. Locator = homework number; a source key is cs285hw-2-q1.
+# Only the written analysis questions become exercises (coding parts are skipped; HW4 is not in raw/). Titles are our own short titles.
+# Problem numbers q<n> follow the order of the analysis questions in each handout. Node ids are stable.
+id: res-cs285-homework
+kind: homework
+title: UC Berkeley CS 285 Homework (Fall 2023)
+status: draft
+courses: [cs285]
+editions:
+- id: 2023-fall
+  current: true
+legacy_keys:
+  prefix: cs285hw-
+  edition: 2023-fall
+  pattern: ^cs285hw-(?P<section>\d+)(?:-q(?P<n>\d+))?$
+  label: CS285 HW{section}
+  problem_label: CS285 HW{section} Q{n}
+nodes:
+- id: res-cs285-homework-imitation-learning
+  kind: homework
+  title: Imitation learning
+  at:
+    2023-fall: '1'
+  covers: [ai/reinforcement-learning/imitation-learning]
+- id: res-cs285-homework-policy-gradients
+  kind: homework
+  title: Policy gradients
+  at:
+    2023-fall: '2'
+  covers: [ai/reinforcement-learning/policy-gradient, ai/reinforcement-learning/improving-policy-gradient]
+- id: res-cs285-homework-q-learning-and-actor-critic
+  kind: homework
+  title: Q-learning and actor-critic
+  at:
+    2023-fall: '3'
+  covers: [ai/reinforcement-learning/deep-q-networks, ai/reinforcement-learning/ddpg-and-td3, ai/reinforcement-learning/soft-actor-critic]
+- id: res-cs285-homework-exploration-and-offline-rl
+  kind: homework
+  title: Exploration and offline RL
+  at:
+    2023-fall: '5'
+  covers: [ai/reinforcement-learning/random-network-distillation, ai/reinforcement-learning/offline-rl]

@@ -1,0 +1,41 @@
+# OpenAI Spinning Up in Deep RL documentation (Josh Achiam, 2018; MIT licence), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
+# Kept locally in raw/ai/OPENAI_SPINNINGUP (docs .rst). Locator = the page name under docs/ (algorithms/ddpg -> ddpg).
+# Selective (2026-12-08): only the pages used by the CS285 notes are listed. Titles are our own short titles. Node ids are stable.
+id: res-spinningup
+kind: course-notes
+title: Spinning Up in Deep RL (OpenAI)
+status: draft
+courses: [cs285]
+editions:
+- id: 2018
+  current: true
+legacy_keys:
+  prefix: spinningup-
+  edition: '2018'
+  pattern: ^spinningup-(?P<section>[a-z0-9-]+)$
+  label: Spinning Up {section}
+nodes:
+- id: res-spinningup-policy-optimization-intro
+  kind: section
+  title: Policy optimization, the choices of weights in the gradient
+  at:
+    '2018': rl-intro3
+  covers: [ai/reinforcement-learning/generalized-advantage-estimation]
+- id: res-spinningup-ddpg
+  kind: section
+  title: Deep deterministic policy gradient
+  at:
+    '2018': ddpg
+  covers: [ai/reinforcement-learning/ddpg-and-td3]
+- id: res-spinningup-td3
+  kind: section
+  title: Twin delayed DDPG
+  at:
+    '2018': td3
+  covers: [ai/reinforcement-learning/ddpg-and-td3]
+- id: res-spinningup-sac
+  kind: section
+  title: Soft actor-critic
+  at:
+    '2018': sac
+  covers: [ai/reinforcement-learning/soft-actor-critic]

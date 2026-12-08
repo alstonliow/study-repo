@@ -79,3 +79,13 @@ def test_consistent_critic_gives_no_update():
     assert np.allclose(bootstrapped_update(theta, phi, rollout, V, 1.0, 1.0), theta)
 ```
 :::
+
+<!-- Added 2026-12-08 from UC Berkeley CS285 (Fall 2023) Homework 2, analysis (same MDP as prob-cs285hw-2-q1). -->
+
+::: {.problem #prob-cs285hw-2-q3 origin="external" source="cs285hw-2-q3"}
+In the MDP and with the policy $\pi_\theta$ of @prob-cs285hw-2-q1, apply return-to-go as an advantage estimator.
+
+(a) Write the modified policy gradient and confirm that it is unbiased.
+
+(b) Compute the variance of the return-to-go policy gradient and plot it on $[0,1]$ alongside the variance of the original estimator.
+:::

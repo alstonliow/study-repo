@@ -5,7 +5,7 @@ requires: [ai/reinforcement-learning/function-approximation, ai/convolutional-ne
 status: draft
 ---
 
-<!-- Added 2026-12-03 from Mnih et al., Playing Atari with Deep Reinforcement Learning (arXiv 1312.5602, 2013), sections 2, 4, 4.1 and 5, in our own wording. The variance proposition and its proof, and the size computations in the example, are our own. The paper has no target network; that idea comes from later work whose source is not in raw/, so it is mentioned in the last remark without a citation (TODO: add a source when the paper is downloaded). -->
+<!-- Added 2026-12-03 from Mnih et al., Playing Atari with Deep Reinforcement Learning (arXiv 1312.5602, 2013), sections 2, 4, 4.1 and 5, in our own wording. The variance proposition and its proof, and the size computations in the example, are our own. The paper has no target network; that idea comes from later work whose source is not in raw/, so it is mentioned in the last remark; its definition is in ai/reinforcement-learning/ddpg-and-td3 (Spinning Up, Homework 3 of CS285). -->
 
 Q-learning with function approximation (@def-q-function-approximation) works with any parametrized $Q_\theta$. A *deep Q-network* takes $Q_\theta$ to be a deep neural network, so that the agent can learn from raw inputs such as the pixels of a game screen, without hand-designed features. Two things make this hard. Neural networks are trained on (nearly) independent samples from a fixed distribution, while the successive states of an agent are strongly correlated, and the distribution changes as the agent's policy changes. And the Q-learning target depends on the weights being learned, so the problem is not a supervised one with fixed labels.
 
@@ -107,6 +107,6 @@ The score of an episode is a noisy measure of progress, since small changes of t
 
 ::: {#rmk-deep-q-networks-1 .remark name="Limits and later improvements"}
 
-Uniform sampling treats all transitions as equally useful, and the finite memory overwrites old ones by recent ones; sampling transitions from which the network can learn most is a natural refinement. Later versions of deep Q-learning also compute the target $y$ from a separate copy of the network whose weights are updated only occasionally, so that the target does not move with every step. The 2013 algorithm above does not do this. <!-- TODO: add the source for the target network when the paper is in raw/. -->
+Uniform sampling treats all transitions as equally useful, and the finite memory overwrites old ones by recent ones; sampling transitions from which the network can learn most is a natural refinement. Later versions of deep Q-learning also compute the target $y$ from a separate copy of the network whose weights are updated only occasionally, so that the target does not move with every step (@def-target-network). The 2013 algorithm above does not do this.
 
 :::

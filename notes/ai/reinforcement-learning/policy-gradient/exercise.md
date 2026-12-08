@@ -69,3 +69,27 @@ def test_rewarded_action_becomes_likelier():
     assert z[1] > z[0]
 ```
 :::
+
+<!-- Added 2026-12-08 from UC Berkeley CS285 (Fall 2023) Homework 2, analysis. The MDP of the first two questions is drawn in the handout; the text below describes it completely. The fourth analysis question (importance sampling on a chain MDP) is not included, since its MDP exists only as a figure. -->
+
+::: {.problem #prob-cs285hw-2-q1 origin="external" source="cs285hw-2-q1"}
+Consider the following infinite-horizon MDP with two states, $s_1$ and a terminal state $s_F$. At each step, the agent stays in state $s_1$ and receives reward $1$ if it takes action $a_1$, and receives reward $0$ and terminates the episode (moving to $s_F$) otherwise. Parametrize the policy as stationary (not dependent on time) with a single parameter:
+$$
+\pi_\theta(a_1\mid s_1)=\theta,\qquad\pi_\theta(a_2\mid s_1)=1-\theta.
+$$
+Applying policy gradients.
+
+(a) Use policy gradients to compute the gradient of the expected return $R(\tau)$ with respect to the parameter $\theta$. Do not use discounting.
+
+Hint: to compute $\sum_{k=1}^\infty k\alpha^{k-1}$, you can write
+$$
+\sum_{k=1}^\infty k\alpha^{k-1}=\sum_{k=1}^\infty\frac{d}{d\alpha}\alpha^k=\frac{d}{d\alpha}\sum_{k=1}^\infty\alpha^k.
+$$
+(b) Compute the expected return of the policy $\mathbb{E}_{\tau\sim\pi_\theta}R(\tau)$ directly. Compute the gradient of this expression with respect to $\theta$ and verify that this matches the policy gradient.
+:::
+
+::: {.problem #prob-cs285hw-2-q2 origin="external" source="cs285hw-2-q2"}
+In the MDP and with the policy $\pi_\theta$ of the previous problem, compute the variance of the policy gradient in closed form and describe the properties of the variance with respect to $\theta$. For what value(s) of $\theta$ is variance minimal? Maximal? (Once you have an exact expression for the variance you can eyeball the min/max).
+
+Hint: Once you have it expressed as a sum of terms $P(\theta)/Q(\theta)$ where $P$ and $Q$ are polynomials, you can use a symbolic computing program (Mathematica, SymPy, etc) to simplify to a single rational expression.
+:::

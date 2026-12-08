@@ -1,0 +1,53 @@
+# UC Berkeley CS 285 Deep Reinforcement Learning, Decision Making, and Control scope (meta/SPEC.md §13), drafted by Claude for owner review.
+# Added 2026-12-08. Only the Fall 2023 homework handouts are in raw/ (no lecture notes; slides are excluded content), so chapter = homework topic. Text comes from Spinning Up (MIT licence) and the handouts; the Sutton and Barto PDF in raw/textbooks is damaged (no trailer, cannot be read) and was not used. Homework 4 (model-based RL) is not in raw/; the model-based chapter is not integrated yet.
+# Coding parts of the homework are not taken (owner decision, token saving). No solutions.
+id: cs285
+code: UC Berkeley CS285
+name: Deep Reinforcement Learning
+institution: UC Berkeley
+source_prefix: cs285hw
+outline_from: UC Berkeley CS285 Deep Reinforcement Learning, Fall 2023 homework 1, 2, 3 and 5
+status: draft  # draft until the owner has reviewed the mapping
+
+exclude: []
+
+chapters:
+- num: 1
+  title: Imitation learning
+  points:
+  - id: '1.1'
+    title: Behavior cloning and DAgger
+    covers: [ai/reinforcement-learning/imitation-learning]
+- num: 2
+  title: Policy gradients
+  points:
+  - id: '2.1'
+    title: Policy gradient
+    covers: [ai/reinforcement-learning/policy-gradient]
+  - id: '2.2'
+    title: Baselines and advantages
+    covers: [ai/reinforcement-learning/improving-policy-gradient]
+  - id: '2.3'
+    title: Generalized advantage estimation
+    covers: [ai/reinforcement-learning/generalized-advantage-estimation]
+- num: 3
+  title: Q-learning and actor-critic
+  points:
+  - id: '3.1'
+    title: Deep Q-networks
+    covers: [ai/reinforcement-learning/deep-q-networks]
+  - id: '3.2'
+    title: Target networks, DDPG and TD3
+    covers: [ai/reinforcement-learning/ddpg-and-td3]
+  - id: '3.3'
+    title: Soft actor-critic
+    covers: [ai/reinforcement-learning/soft-actor-critic]
+- num: 5
+  title: Exploration and offline RL
+  points:
+  - id: '5.1'
+    title: Random network distillation
+    covers: [ai/reinforcement-learning/random-network-distillation]
+  - id: '5.2'
+    title: CQL, AWAC and IQL
+    covers: [ai/reinforcement-learning/offline-rl]
