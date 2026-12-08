@@ -27,7 +27,7 @@
   .summary-filters.sf-collapsed fieldset, .summary-filters.sf-collapsed .sf-reset { display: none; }
   .sf-hidden { display: none !important; }
   .summary-intro { display: block; color: var(--notec); font-size: 0.9rem; margin-bottom: 0.4rem; }
-  .solutions-hidden .problem-group .callout { display: none !important; }
+  .solutions-hidden .problem-group :is(.callout, .sol-none) { display: none !important; }
   @media print {
     #quarto-sidebar, #quarto-margin-sidebar, .navbar, #quarto-header, .summary-filters, nav.page-navigation,
     .page-footer, .pg-mark, .pg-note-row, .beyond-summary, .quarto-title-breadcrumbs, .course-banner,
@@ -112,6 +112,10 @@
       const ok = (!summary || s.kind.includes(kind)) && groupOk(el, s);
       el.classList.toggle("sf-hidden", !ok);
       total++; if (ok) shown++;
+    });
+    main.querySelectorAll(".problem-table .pg-dot[data-item]").forEach(d => {
+      const g = main.querySelector(`.problem-group[data-item="${d.dataset.item}"]`);
+      d.closest("tr").hidden = !!g && g.classList.contains("sf-hidden");
     });
     // headings with nothing visible under them
     if (summary) main.querySelectorAll("h3").forEach(h => {
@@ -240,7 +244,7 @@
     bar.className = "summary-filters exercise-filters";
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", "Filter exercises");
-    probs[0].before(bar);
+    (document.querySelector("main .problem-table") || probs[0]).before(bar);
     build(bar, "study-exercise-filters", false);
   });
 })();

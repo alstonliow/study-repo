@@ -215,7 +215,7 @@ class TestCoding(Repo):
         self.assertIn("::: {.coding-starter}", page)
         self.assertIn("::: {.coding-tests}", page)
         self.assertIn('[[DEMO 1.10 Basics exercises]{.src-key data-src="res-demo-basics-exercises"}]{.problem-source}', page)   # a node id as source
-        self.assertIn("{.solution-withheld}", page)
+        self.assertIn("{.sol-none .sol-withheld}", page)
 
     def test_pdf_prints_starter_not_tests(self):
         r = run("make_pdf.py", self.root, "--markdown-only", "--name", "t")
@@ -2095,7 +2095,7 @@ class TestPrivate(Repo):
         self.assertIn('data-ptype="pt-count-widgets" data-ptype-label="数小部件 (Count widgets)" data-set="exercises" '
                       'data-topics="t/alpha/first" data-topic-labels="1.1 First note"', bank)
         self.assertIn('data-set="review"', bank)
-        self.assertIn("Draft solution", bank)
+        self.assertIn(".sol-draft", bank)
         self.assertIn("[Exercise 1]{.problem-title}", bank)
         first = (site / "notes/t/alpha/first.qmd").read_text()
         self.assertIn("题库: [TUT1 Ch 1: 2](/courses/tut/bank-1.html?topic=t/alpha/first)", first)

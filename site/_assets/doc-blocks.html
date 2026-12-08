@@ -120,6 +120,61 @@ main .example { --k-head: var(--db-ex-bg); --k-title: var(--db-ex-title); }
 .example .t-bar, #code .t-bar { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 1; }
 .example .t-lang, #code .t-lang { font: 600 0.68rem/1 "Source Sans 3", system-ui, sans-serif; padding: 0.25rem 0.45rem; border-radius: 4px; background: #fbbf24; color: #422006; }
 @media print { .session .t-bar { display: none; } }
+/* ---- exercises: a problem table (USACO Guide's Problems tables), neutral cards with a title strip, a Solution toggle ---- */
+.problem-table { margin: 0.8rem 0 1.6rem; overflow-x: auto; }
+.problem-table table { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; border: 1px solid var(--db-line); border-radius: 8px;
+  overflow: hidden; background: var(--db-card); font: 0.88rem/1.4 "Source Sans 3", system-ui, sans-serif; }
+.problem-table :is(th, td) { padding: 0.55rem 0.8rem; border: 0; border-top: 1px solid var(--db-line); vertical-align: middle; background: none; box-shadow: none; }
+.problem-table thead th { border-top: 0; background: var(--db-head); color: var(--db-muted); font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.problem-table tbody tr { cursor: pointer; }
+.problem-table tbody tr:hover td { background: var(--db-head); }
+.problem-table :is(th, td):first-child { width: 2.2rem; padding-right: 0; text-align: center; }
+.problem-table .pg-dot { width: 1.05rem; height: 1.05rem; vertical-align: middle; border-width: 2px; }
+.problem-table td:nth-child(2) { color: var(--db-muted); white-space: nowrap; }
+.problem-table td:nth-child(3) { min-width: 9rem; }
+.problem-table td:nth-child(3) a { color: inherit; font-weight: 600; text-decoration: none; }
+.problem-table td:nth-child(n+4) { white-space: nowrap; }
+.kind-pill, .sol-pill { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+.kind-written { background: var(--db-blue-bg); color: var(--db-blue-title); }
+.kind-code { background: var(--db-pur-bg); color: var(--db-pur-title); }
+.sol-pill-draft { background: var(--db-yel-bg); color: var(--db-yel-title); }
+.sol-pill-done { background: var(--db-grn-bg); color: var(--db-grn-title); }
+.sol-pill-none { color: var(--db-muted); }
+@media (max-width: 575px) { .problem-table :is(th, td):nth-child(4) { display: none; } .problem-table :is(th, td) { padding: 0.5rem 0.5rem; }
+  .problem-table td:nth-child(2) { white-space: normal; font-size: 0.8rem; } .problem-table td:nth-child(3) { min-width: 0; } }
+
+main .problem { padding: 0 1rem 0.9rem; border: 1px solid var(--db-line); border-radius: 8px; overflow: hidden; background: var(--db-card);
+  scroll-margin-top: 4.5rem; }
+main .problem > p:has(> .problem-title) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem; margin: 0 -1rem 0.8rem;
+  padding: 0.55rem 1rem; background: var(--db-head); border-bottom: 1px solid var(--db-line); font: 0.9rem/1.4 "Source Sans 3", system-ui, sans-serif; }
+main .problem .problem-title { order: 0; font-size: 1em; color: var(--db-muted); }
+main .problem .problem-name { order: 1; font-weight: 600; }
+main .problem :is(.level-badge, .code-badge) { order: 2; margin-left: 0; }
+main .problem .problem-source { order: 3; margin-left: auto; font-size: 0.85em; color: var(--db-muted); }
+main .problem .pg-mark { order: 4; float: none; margin-left: 0; }
+main .problem:target { border-color: var(--db-muted); }
+@media (max-width: 575px) { main .problem .pg-mark { margin-left: auto; } }
+
+.sol-none, div.callout.sol-toggle > .callout-header { display: inline-flex !important; align-items: center; gap: 0.4rem; width: auto;
+  margin: 0; padding: 0.3rem 0.8rem !important; border: 1px solid var(--db-line) !important; border-radius: 6px; background: var(--db-card) !important;
+  font: 600 0.82rem/1.4 "Source Sans 3", system-ui, sans-serif; color: inherit; opacity: 1; }
+.problem-group > p:has(> .sol-none) { margin: 0.5rem 0 0; }
+.sol-none { color: var(--db-muted); opacity: 0.55; cursor: not-allowed; user-select: none; }
+.sol-none .bi { font-size: 0.85em; }
+div.callout.sol-toggle { margin: 0.5rem 0 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+div.callout.sol-toggle > .callout-header { cursor: pointer; }
+div.callout.sol-toggle > .callout-header:hover { background: var(--db-head) !important; }
+div.callout.sol-toggle .callout-icon-container { display: none; }
+div.callout.sol-toggle .callout-title-container { flex: none !important; display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; padding: 0; }
+div.callout.sol-draft .callout-title-container::after { content: "Draft"; padding: 0.05rem 0.45rem; border-radius: 999px;
+  background: var(--db-yel-bg); color: var(--db-yel-title); font-size: 0.68rem; font-weight: 600; }
+div.callout.sol-toggle .callout-btn-toggle { padding: 0 !important; margin: 0; }
+div.callout.sol-toggle .callout-btn-toggle .callout-toggle::before { font-size: 0.8rem; }
+div.callout.sol-toggle .callout-body-container { margin: 0.5rem 0 0; padding: 0.8rem 1rem !important; border: 1px solid var(--db-line);
+  border-radius: 8px; background: var(--db-head); }
+div.callout.sol-toggle .callout-body-container > :last-child { margin-bottom: 0; }
+@media print { .sol-none, div.callout.sol-toggle > .callout-header { display: none !important; } }
 </style>
 <script>
 (function () {
@@ -155,5 +210,10 @@ main .example { --k-head: var(--db-ex-bg); --k-title: var(--db-ex-title); }
     bar.appendChild(tag);
     code.closest("pre").appendChild(bar);
   });
+  document.querySelectorAll(".problem-table tbody tr").forEach((tr) => {
+    const a = tr.querySelector('a[href^="#"]');
+    if (a) tr.addEventListener("click", (e) => { if (!e.target.closest("a, button")) a.click(); });
+  });
+  document.querySelectorAll(".sol-none").forEach((s) => s.setAttribute("aria-disabled", "true"));
 })();
 </script>

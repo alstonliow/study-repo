@@ -6,6 +6,7 @@ then these page functions; shared logic lives in the model and its helpers
 from __future__ import annotations
 
 import os
+import re
 import html
 import json
 import textwrap
@@ -181,17 +182,19 @@ def link_refs(text: str, here) -> str:
     return "".join(out)
 
 
-def render_problems(note: Note, courses_of=None, keep=None, origin: bool = False) -> str:
+def render_problems(note: Note, courses_of=None, keep=None, origin: bool = False, table: bool = False) -> str:
     """Exercises of a note (or review folder) with collapsed solutions.
     courses_of(pid) -> course ids (default: the note's scope); keep(pid) -> bool
     drops problems (used by course summaries); origin=True notes where each
     exercise comes from (summary pages). Exercises are numbered 1, 2, 3 on the
-    page; synthesis problems are Review 8.1, 8.2 (numbering.py)."""
+    page; synthesis problems are Review 8.1, 8.2 (numbering.py). table=True puts a
+    problem table above the cards when there are at least three (note pages)."""
     courses_of = courses_of or (lambda pid: REPO.block_courses(note, pid))
     sols = {a.get("for"): body for a, body in top_level_divs(note.solutions) if "solution" in a["classes"]}
     draft = {a.get("for") for a, _ in top_level_divs(note.solutions)
              if "solution" in a["classes"] and a.get("status") == "draft"}
     out = []
+    rows = []
     num = 0
     for a, body in top_level_divs(note.exercises):
         if "problem" not in a["classes"]:
@@ -217,17 +220,25 @@ def render_problems(note: Note, courses_of=None, keep=None, origin: bool = False
         if coding:                    # statement, starter, tests (SPEC §6.4); runnable.html adds the editor
             badge += "[Code]{.code-badge}"
             body = coding_body(coding)
-        group = [f"{f} {{#{pid} .problem}}\n[{word} {shown}]{{.problem-title}}"
+        name, body = lead_in(body)    # the bold lead-in of a statement is its name, shown in the title strip
+        named = f"[{name}]{{.problem-name}}" if name else ""
+        group = [f"{f} {{#{pid} .problem}}\n[{word} {shown}]{{.problem-title}}{named}"
                  f"[{side}]{{.problem-source}}{badge}\n\n{body.strip()}\n{f}\n"]
         if a.get("solution") == "withheld":
-            group.append("[Solution withheld: the source asks that solutions are not published.]"
-                         "{.solution-withheld}\n")
+            state = "withheld"
+            group.append('[[]{.bi .bi-lock}Solution]{.sol-none .sol-withheld}\n')
         elif sols.get(pid, "").strip():   # empty TODO stubs are not shown
+            state = "draft" if pid in draft else "solved"
             sb = sols[pid]
             f2 = fence_for(sb)
-            title = "Draft solution (not yet reviewed)" if pid in draft else "Solution"
-            group.append(f'{f2} {{.callout-tip collapse="true" appearance="simple" title="{title}"}}\n'
+            cls = " .sol-draft" if state == "draft" else ""
+            group.append(f'{f2} {{.callout-tip .sol-toggle{cls} collapse="true" appearance="simple" title="Solution"}}\n'
                          f"{sb.strip()}\n{f2}\n")
+        else:
+            state = "none"
+            group.append("[Solution]{.sol-none}\n")
+        rows.append((pid, f"{word} {shown}", name, src, REPO.sources.label(src) if src else "",
+                     "code" if coding else "written", state))
         inner = "\n".join(group)
         fo = fence_for(inner)
         cs = " ".join(courses_of(pid))
@@ -244,7 +255,39 @@ def render_problems(note: Note, courses_of=None, keep=None, origin: bool = False
         out.append(f'{fo} {{.problem-group data-courses="{cs}" data-item="{pid}" data-level="{lv}" {kind} '
                    f'data-source="{rid}" data-source-label="{rlabel}"{ydata}}}\n'
                    f'{inner}\n{fo}\n')
+    if table and len(rows) >= 3:
+        out.insert(0, problem_table(rows))
     return "\n".join(out)
+
+
+LEAD_IN = re.compile(r"\A\s*\*\*([^*\n]{1,90}?)\*\*([.:])?[ \t]*\n?")
+
+
+def lead_in(body: str) -> tuple[str, str]:
+    """The bold lead-in of a problem statement (**Twin Primes.** ...) as its name,
+    and the statement without it. Part labels such as **(a)** are not names."""
+    m = LEAD_IN.match(body)
+    if not m or m.group(1).lstrip().startswith("("):
+        return "", body
+    return m.group(1).strip().rstrip(".:").strip(), body[m.end():]
+
+
+SOL_CELL = {"draft": "[Draft]{.sol-pill .sol-pill-draft}", "solved": "[Solution]{.sol-pill .sol-pill-done}",
+            "withheld": "[]{.bi .bi-lock .sol-pill-none}", "none": "[–]{.sol-pill-none}"}
+
+
+def problem_table(rows: list) -> str:
+    """The problem table above the exercise cards of a note page, after the USACO
+    Guide's problem tables: progress dot, source, name, kind, solution state. A row
+    links to its card (doc-blocks.html makes the whole row a target)."""
+    def cell(x: str) -> str:
+        return x.replace("|", "\\|")
+    lines = ["| | Source | Problem | Kind | Solution |", "|:-|:-|:-|:-|:-|"]
+    for pid, shown, name, src, label, kind, state in rows:
+        source = f'[{cell(label)}]{{.src-key data-src="{src}"}}' if label else ""
+        lines.append(f'| []{{.pg-dot data-item="{pid}"}} | {source} | [{cell(name or shown)}](#{pid}) '
+                     f'| [{kind.capitalize()}]{{.kind-pill .kind-{kind}}} | {SOL_CELL[state]} |')
+    return "::: {.problem-table}\n" + "\n".join(lines) + "\n:::\n"
 
 
 def bank_data(a: dict, res) -> str:
@@ -556,7 +599,7 @@ def build_page(note: Note, notes: dict[str, Note], owner: dict[str, str], svgs: 
     if note.code.strip():
         parts.append("## Code\n\n" + wrap_scope(note.code.strip(), note))
     if note.exercises.strip():
-        parts.append("## Exercises\n\n" + render_problems(note))
+        parts.append("## Exercises\n\n" + render_problems(note, table=True))
     practice = practice_nodes(note.id)
     if practice:
         parts.append("## Practice {.lc-section}\n\n" + practice_cards(practice))

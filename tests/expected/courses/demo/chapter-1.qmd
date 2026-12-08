@@ -57,7 +57,7 @@ Gadgets follow from [Definition [1.1.1]{.num data-note="t/alpha/first"}](/notes/
 Show that a widget is a widget.
 :::
 
-::: {.callout-tip collapse="true" appearance="simple" title="Draft solution (not yet reviewed)"}
+::: {.callout-tip .sol-toggle .sol-draft collapse="true" appearance="simple" title="Solution"}
 1. By [Theorem [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.html#thm-widget).
 :::
 
@@ -69,6 +69,8 @@ Show that a widget is a widget.
 
 Statement two.
 :::
+
+[Solution]{.sol-none}
 
 ::::
 
@@ -98,7 +100,7 @@ def test_zero():
 :::
 :::
 
-::: {.callout-tip collapse="true" appearance="simple" title="Draft solution (not yet reviewed)"}
+::: {.callout-tip .sol-toggle .sol-draft collapse="true" appearance="simple" title="Solution"}
 ```{.python}
 def double(x):
     """Return 2 * x."""
@@ -117,7 +119,7 @@ def double(x):
 Statement three, whose source forbids published solutions.
 :::
 
-[Solution withheld: the source asks that solutions are not published.]{.solution-withheld}
+[[]{.bi .bi-lock}Solution]{.sol-none .sol-withheld}
 
 ::::
 
@@ -133,7 +135,7 @@ Statement three, whose source forbids published solutions.
 Combine [Theorem [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.html#thm-widget) and [Theorem [1.2.1]{.num data-note="t/alpha/second"}](/notes/t/alpha/second.html#thm-gadget).
 :::
 
-::: {.callout-tip collapse="true" appearance="simple" title="Draft solution (not yet reviewed)"}
+::: {.callout-tip .sol-toggle .sol-draft collapse="true" appearance="simple" title="Solution"}
 1. Use both theorems.
 :::
 

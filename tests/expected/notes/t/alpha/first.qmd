@@ -36,6 +36,15 @@ An example with $x$ and $y$, and [Definition [1.1.1]{.num data-note="t/alpha/fir
 
 ## Exercises
 
+::: {.problem-table}
+| | Source | Problem | Kind | Solution |
+|:-|:-|:-|:-|:-|
+| []{.pg-dot data-item="prob-first-01"} | [DEMO 1.1 Q1]{.src-key data-src="demo-1.1-q1"} | [Exercise 1](#prob-first-01) | [Written]{.kind-pill .kind-written} | [Draft]{.sol-pill .sol-pill-draft} |
+| []{.pg-dot data-item="prob-first-02"} | [DEMO 1.1 Q2]{.src-key data-src="demo-1.1-q2"} | [Exercise 2](#prob-first-02) | [Written]{.kind-pill .kind-written} | [–]{.sol-pill-none} |
+| []{.pg-dot data-item="prob-first-code"} | [DEMO 1.10 Basics exercises]{.src-key data-src="res-demo-basics-exercises"} | [Exercise 3](#prob-first-code) | [Code]{.kind-pill .kind-code} | [Draft]{.sol-pill .sol-pill-draft} |
+| []{.pg-dot data-item="prob-first-withheld"} | [DEMO 1.1 Q3]{.src-key data-src="demo-1.1-q3"} | [Exercise 4](#prob-first-withheld) | [Written]{.kind-pill .kind-written} | []{.bi .bi-lock .sol-pill-none} |
+:::
+
 :::: {.problem-group data-courses="demo" data-item="prob-first-01" data-level="medium" data-kind="written" data-source="res-demo" data-source-label="Demo course notes"}
 ::: {#prob-first-01 .problem}
 [Exercise 1]{.problem-title}[[DEMO 1.1 Q1]{.src-key data-src="demo-1.1-q1"}]{.problem-source} [medium]{.level-badge .level-medium}
@@ -43,7 +52,7 @@ An example with $x$ and $y$, and [Definition [1.1.1]{.num data-note="t/alpha/fir
 Show that a widget is a widget.
 :::
 
-::: {.callout-tip collapse="true" appearance="simple" title="Draft solution (not yet reviewed)"}
+::: {.callout-tip .sol-toggle .sol-draft collapse="true" appearance="simple" title="Solution"}
 1. By [Theorem [1.1.1]{.num data-note="t/alpha/first"}](#thm-widget).
 :::
 
@@ -55,6 +64,8 @@ Show that a widget is a widget.
 
 Statement two.
 :::
+
+[Solution]{.sol-none}
 
 ::::
 
@@ -84,7 +95,7 @@ def test_zero():
 :::
 :::
 
-::: {.callout-tip collapse="true" appearance="simple" title="Draft solution (not yet reviewed)"}
+::: {.callout-tip .sol-toggle .sol-draft collapse="true" appearance="simple" title="Solution"}
 ```{.python}
 def double(x):
     """Return 2 * x."""
@@ -103,7 +114,7 @@ def double(x):
 Statement three, whose source forbids published solutions.
 :::
 
-[Solution withheld: the source asks that solutions are not published.]{.solution-withheld}
+[[]{.bi .bi-lock}Solution]{.sol-none .sol-withheld}
 
 ::::
 
