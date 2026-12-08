@@ -643,6 +643,45 @@ parts:
           - mobius-group
           - mobius-action-on-points-and-circles
           - cross-ratios-and-projective-line
+      - id: math/algebra/group-structure
+        title: Isomorphism Theorems, Simple Groups and Sylow Theorems
+        desc: The second and third isomorphism theorems, simplicity of A_n, Sylow theorems and their applications, semidirect products
+        notes:   # topic order on the website
+          - second-and-third-isomorphism-theorems
+          - simplicity-of-alternating-groups
+          - sylow-theorems
+          - simple-groups-of-small-order
+          - semidirect-products
+      - id: math/algebra/rings
+        title: Rings, Ideals and Fields
+        desc: Rings and polynomial rings, ideals and quotient rings, ring isomorphism theorems and characteristic, prime and maximal ideals, integral domains and fields of fractions
+        notes:   # topic order on the website
+          - rings-and-polynomial-rings
+          - ideals-and-quotient-rings
+          - ring-isomorphism-theorems
+          - prime-and-maximal-ideals
+          - field-of-fractions
+      - id: math/algebra/factorization
+        title: Factorization in Rings
+        desc: Irreducibles and primes, Euclidean domains and PIDs, UFDs, Gauss's lemma, Eisenstein's criterion, Gaussian and algebraic integers, Noetherian rings
+        notes:   # topic order on the website
+          - irreducibles-and-primes
+          - euclidean-domains-and-pids
+          - unique-factorization-domains
+          - gauss-lemma-and-polynomial-rings
+          - irreducibility-criteria
+          - gaussian-integers
+          - algebraic-integers
+          - noetherian-rings
+      - id: math/algebra/modules
+        title: Modules
+        desc: Modules over a ring, free modules, Smith normal form, the structure theorem over Euclidean domains, modules over F[X] and normal forms of matrices
+        notes:   # topic order on the website
+          - modules-and-submodules
+          - free-and-finitely-generated-modules
+          - smith-normal-form
+          - structure-theorem-for-modules
+          - modules-over-polynomial-rings
   - title: Multivariable Calculus
     field: Mathematics
     group: Calculus and Differential Equations
@@ -1110,6 +1149,10 @@ parts:
         desc: Source coding, Huffman codes, typical sets and the asymptotic equipartition property
         notes:
           - source-coding
+          - optimal-variable-length-codes
+          - fixed-length-compression
+          - shannon-mcmillan
+          - universal-compression
       - id: math/probability/binary-hypothesis-testing
         title: Hypothesis Testing and Information Projection
         desc: Optimal tests, Stein and Chernoff regimes, information projection, Sanov's theorem, the error-exponent tradeoff
@@ -1123,6 +1166,11 @@ parts:
         desc: Channels, capacity and the channel coding theorem
         notes:
           - channel-capacity
+          - channel-codes-and-weak-converse
+          - achievability-bounds
+          - linear-codes
+          - shannon-capacity-theorem
+          - gaussian-channels
   - title: Advanced Probability
     field: Mathematics
     group: Probability

@@ -1,0 +1,35 @@
+# Cambridge Part IB Groups, Rings and Modules lecture notes (Lent 2016, O. Randal-Williams, notes taken by D. Chua), as a
+# resource (meta/SPEC.md §17.12). DRAFT for owner review. Unofficial student notes, no stated licence: kept only locally in
+# raw/math/CAM_IB_GROUPS_RINGS_MODULES. Locator = chapter (1 Groups, 2 Rings, 3 Modules); a source key is camib-grm-2.
+# Titles are our own.
+id: res-cam-ib-grm-notes
+kind: course-notes
+title: Cambridge IB Groups, Rings and Modules Lecture Notes (Chua)
+status: draft
+courses:
+- camib-grm
+editions:
+- id: chua-2016
+  current: true
+legacy_keys:
+  prefix: camib-grm-
+  edition: chua-2016
+  pattern: ^camib-grm-(?P<section>\d+)(?:-q(?P<n>\d+))?$
+  label: IB GRM Chapter {section}
+  problem_label: IB GRM Chapter {section} Q{n}
+nodes:
+- id: res-cam-ib-grm-notes-groups
+  kind: lecture
+  title: Groups
+  at:
+    chua-2016: '1'
+- id: res-cam-ib-grm-notes-rings
+  kind: lecture
+  title: Rings
+  at:
+    chua-2016: '2'
+- id: res-cam-ib-grm-notes-modules
+  kind: lecture
+  title: Modules
+  at:
+    chua-2016: '3'

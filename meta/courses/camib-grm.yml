@@ -1,0 +1,89 @@
+# Cambridge IB Groups, Rings and Modules course scope (meta/SPEC.md §13), drafted by Claude for owner review.
+# Chapters 1-3 = chapters Groups, Rings, Modules of the Lent 2016 lecture notes (O. Randal-Williams, notes taken by D. Chua).
+# The notes are unofficial student notes with no stated licence: kept only in raw/, never copied; all notes are in our own words.
+# Chapter 1 mostly reuses the IA Groups notes (recalled in the lectures) and the notes of math/algebra/group-actions.
+# Example sheets 1-4 (Lent 2026) are added as exercise statements only (cheap mode, no solutions;
+# see resources/cam-ib-grm-sheets.yml). Section 3.5 (conjugacy of matrices, starred) is in modules-over-polynomial-rings.
+id: camib-grm
+code: Cambridge IB Groups, Rings and Modules
+name: Groups, Rings and Modules
+institution: University of Cambridge
+source_prefix: camib-grm-
+outline_from: Cambridge Part IB Groups, Rings and Modules (Lent 2016, O. Randal-Williams), notes taken by D. Chua
+status: draft  # draft until the owner has reviewed the mapping
+
+exclude: []
+
+chapters:
+- num: 1
+  title: Groups
+  points:
+  - id: '1.1'
+    title: Basic concepts (recalled from IA)
+    covers: [math/algebra/group-basics/groups-and-subgroups, math/algebra/cosets-and-quotients/lagrange-theorem]
+  - id: '1.2'
+    title: Normal subgroups, quotients and isomorphism theorems
+    covers: [math/algebra/cosets-and-quotients/normal-subgroups-and-quotients, math/algebra/group-basics/homomorphisms, math/algebra/cosets-and-quotients/isomorphism-theorems, math/algebra/group-structure/second-and-third-isomorphism-theorems]
+  - id: '1.3'
+    title: Permutation groups and group actions
+    covers: [math/algebra/symmetric-groups/permutation-cycles-and-order, math/algebra/symmetric-groups/sign-and-alternating-group, math/algebra/group-actions/group-actions, math/algebra/group-actions/orbit-stabilizer-theorem, math/algebra/group-actions/important-actions]
+  - id: '1.4'
+    title: Conjugacy, centralizers, normalizers and simplicity of A_n
+    covers: [math/algebra/group-actions/conjugacy-in-symmetric-groups, math/algebra/group-structure/simplicity-of-alternating-groups]
+  - id: '1.5'
+    title: Finite p-groups
+    covers: [math/algebra/group-actions/class-equation-and-p-groups]
+  - id: '1.6'
+    title: Finite abelian groups
+    covers: [math/algebra/modules/structure-theorem-for-modules]
+  - id: '1.7'
+    title: Sylow theorems, simple groups and semidirect products
+    covers: [math/algebra/group-structure/sylow-theorems, math/algebra/group-structure/simple-groups-of-small-order, math/algebra/group-structure/semidirect-products]
+  - id: '1.8'
+    title: Examples of finite linear groups
+    covers: [math/algebra/matrix-groups/general-and-special-linear-groups]
+- num: 2
+  title: Rings
+  points:
+  - id: '2.1'
+    title: Definitions and examples
+    covers: [math/algebra/rings/rings-and-polynomial-rings]
+  - id: '2.2'
+    title: Homomorphisms, ideals, quotients and isomorphisms
+    covers: [math/algebra/rings/ideals-and-quotient-rings, math/algebra/rings/ring-isomorphism-theorems]
+  - id: '2.3'
+    title: Integral domains, field of fractions, maximal and prime ideals
+    covers: [math/algebra/rings/prime-and-maximal-ideals, math/algebra/rings/field-of-fractions]
+  - id: '2.4'
+    title: Factorization in integral domains
+    covers: [math/algebra/factorization/irreducibles-and-primes, math/algebra/factorization/euclidean-domains-and-pids, math/algebra/factorization/unique-factorization-domains]
+  - id: '2.5'
+    title: Factorization in polynomial rings
+    covers: [math/algebra/factorization/gauss-lemma-and-polynomial-rings, math/algebra/factorization/irreducibility-criteria]
+  - id: '2.6'
+    title: Gaussian integers
+    covers: [math/algebra/factorization/gaussian-integers]
+  - id: '2.7'
+    title: Algebraic integers
+    covers: [math/algebra/factorization/algebraic-integers]
+  - id: '2.8'
+    title: Noetherian rings
+    covers: [math/algebra/factorization/noetherian-rings]
+- num: 3
+  title: Modules
+  points:
+  - id: '3.1'
+    title: Definitions and examples
+    covers: [math/algebra/modules/modules-and-submodules]
+  - id: '3.2'
+    title: Direct sums and free modules
+    covers: [math/algebra/modules/free-and-finitely-generated-modules]
+  - id: '3.3'
+    title: Matrices over Euclidean domains
+    covers: [math/algebra/modules/smith-normal-form, math/algebra/modules/structure-theorem-for-modules]
+  - id: '3.4'
+    title: Modules over F[X] and normal forms for matrices
+    covers: [math/algebra/modules/modules-over-polynomial-rings]
+  - id: '3.5'
+    title: Conjugacy of matrices
+    covers: [math/algebra/modules/modules-over-polynomial-rings]

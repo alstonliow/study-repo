@@ -1,0 +1,42 @@
+# Cambridge Part IB Groups, Rings and Modules example sheets 1-4, Lent 2026 (D. Ranganathan), as a resource
+# (meta/SPEC.md §17.12). DRAFT for owner review. No licence is stated: the sheets are kept only locally in
+# raw/math/CAM_IB_GROUPS_RINGS_MODULES/example-sheets-2025-2026. Locator = sheet number; a source key is camib-grms-3-q5
+# (question numbers as printed). Titles are our own.
+# Exercises are statements only (cheap mode, no solutions, so make check warns 'has no solution'). All questions are added except
+# sheet 3 Q15, which refers to definitions of SL_2 and PSL_2 given elsewhere (not on the sheet).
+id: res-cam-ib-grm-sheets
+kind: homework
+title: Cambridge IB Groups, Rings and Modules Example Sheets (2025-26)
+status: draft
+courses:
+- camib-grm
+editions:
+- id: 2025-26
+  current: true
+legacy_keys:
+  prefix: camib-grms-
+  edition: 2025-26
+  pattern: ^camib-grms-(?P<section>\d+)(?:-q(?P<n>\d+))?$
+  label: IB GRM Sheet {section}
+  problem_label: IB GRM Sheet {section} Q{n}
+nodes:
+- id: res-cam-ib-grm-sheets-groups
+  kind: homework
+  title: "Group actions, Sylow theorems, simple groups, semidirect products"
+  at:
+    2025-26: '1'
+- id: res-cam-ib-grm-sheets-rings-and-ideals
+  kind: homework
+  title: "Rings, ideals, quotients, fields of fractions"
+  at:
+    2025-26: '2'
+- id: res-cam-ib-grm-sheets-factorization
+  kind: homework
+  title: "Euclidean domains, UFDs, irreducibility, sums of squares"
+  at:
+    2025-26: '3'
+- id: res-cam-ib-grm-sheets-modules
+  kind: homework
+  title: "Modules, Smith normal form, abelian groups, Jordan form"
+  at:
+    2025-26: '4'
