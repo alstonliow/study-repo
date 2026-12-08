@@ -46,6 +46,20 @@
    on purpose, because its source's licence forbids publishing solutions
    (§10). `make check` does not warn about it, and a `solution` for it is an
    error.
+7. Online review (owner decision, 2026-12-08). The owner may review from the
+   website: mark a solution reviewed (remove `status="draft"`), edit a
+   solution's body, or change a note's `status` (`draft`/`done`). The page
+   sends the change with the sync key to the Worker in `sync/` (`POST
+   /review`), which commits it to `main` through the GitHub Contents API with a
+   fine-grained token (contents: write on this repository only, a Worker secret
+   the owner sets). It is the only automated committer, an exception to the
+   rule that only the owner commits. It edits text, not the model: it touches
+   only the targeted block (by `for=`) or the front-matter `status` line, and
+   rejects a change to any other line, an unbalanced `:::` fence or a changed
+   id. It refuses when the file's sha has changed since the page read it, and
+   writes the message `docs(review): <id> …` without a trailer. CI's `make
+   check` still guards the result before deploy. After online edits the owner
+   runs `git pull` before committing locally.
 
 ### 6.3 Synthesis problems (`review/`)
 

@@ -50,7 +50,7 @@ Gadgets follow from [Definition [1.1.1]{.num data-note="t/alpha/first"}](/notes/
 
 ### [1.1]{.num data-note="t/alpha/first"} First note [→](/notes/t/alpha/first.html){.summary-src title="Open the note"}
 
-:::: {.problem-group data-courses="demo" data-item="prob-first-01" data-level="medium" data-kind="written" data-source="res-demo" data-source-label="Demo course notes"}
+:::: {.problem-group data-courses="demo" data-item="prob-first-01" data-level="medium" data-kind="written" data-source="res-demo" data-source-label="Demo course notes" data-file="notes/t/alpha/first/solution.md"}
 ::: {#prob-first-01 .problem}
 [Exercise 1]{.problem-title}[from 1.1 First note · [DEMO 1.1 Q1]{.src-key data-src="demo-1.1-q1"}]{.problem-source} [medium]{.level-badge .level-medium}
 
@@ -63,7 +63,7 @@ Show that a widget is a widget.
 
 ::::
 
-:::: {.problem-group data-courses="demo" data-item="prob-first-02" data-level="" data-kind="written" data-source="res-demo" data-source-label="Demo course notes"}
+:::: {.problem-group data-courses="demo" data-item="prob-first-02" data-level="" data-kind="written" data-source="res-demo" data-source-label="Demo course notes" data-file="notes/t/alpha/first/solution.md"}
 ::: {#prob-first-02 .problem}
 [Exercise 2]{.problem-title}[from 1.1 First note · [DEMO 1.1 Q2]{.src-key data-src="demo-1.1-q2"}]{.problem-source}
 
@@ -74,7 +74,7 @@ Statement two.
 
 ::::
 
-:::: {.problem-group data-courses="demo" data-item="prob-first-code" data-level="" data-kind="code" data-packages="" data-source="res-demo" data-source-label="Demo course notes"}
+:::: {.problem-group data-courses="demo" data-item="prob-first-code" data-level="" data-kind="code" data-packages="" data-source="res-demo" data-source-label="Demo course notes" data-file="notes/t/alpha/first/solution.md"}
 ::: {#prob-first-code .problem}
 [Exercise 3]{.problem-title}[from 1.1 First note · [DEMO 1.10 Basics exercises]{.src-key data-src="res-demo-basics-exercises"}]{.problem-source}[Code]{.code-badge}
 
@@ -112,7 +112,7 @@ def double(x):
 
 ::::
 
-:::: {.problem-group data-courses="demo" data-item="prob-first-withheld" data-level="" data-kind="written" data-source="res-demo" data-source-label="Demo course notes"}
+:::: {.problem-group data-courses="demo" data-item="prob-first-withheld" data-level="" data-kind="written" data-source="res-demo" data-source-label="Demo course notes" data-file="notes/t/alpha/first/solution.md"}
 ::: {#prob-first-withheld .problem}
 [Exercise 4]{.problem-title}[from 1.1 First note · [DEMO 1.1 Q3]{.src-key data-src="demo-1.1-q3"}]{.problem-source}
 
@@ -128,7 +128,7 @@ Statement three, whose source forbids published solutions.
 
 [Problems that combine several topics of the chapter.]{.summary-intro}
 
-:::: {.problem-group .synthesis data-courses="demo" data-item="prob-alpha-review-01" data-level="hard" data-kind="written" data-source="" data-source-label="Other"}
+:::: {.problem-group .synthesis data-courses="demo" data-item="prob-alpha-review-01" data-level="hard" data-kind="written" data-source="" data-source-label="Other" data-file="notes/t/alpha/review/solution.md"}
 ::: {#prob-alpha-review-01 .problem}
 [Review 1.1]{.problem-title}[]{.problem-source} [hard]{.level-badge .level-hard}
 

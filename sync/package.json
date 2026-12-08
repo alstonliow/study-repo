@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "cf dev",
-    "deploy": "cf deploy"
+    "deploy": "cf deploy",
+    "test": "node --test test/*.test.mjs",
+    "mock-github": "node test/mock-github.mjs"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^2.0.0-rc.9",

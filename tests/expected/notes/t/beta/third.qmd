@@ -2,7 +2,7 @@
 title: 2.1 Third note
 ---
 
-[Prerequisites: [1.1 First note](/notes/t/alpha/first.html)]{.note-meta}
+[Prerequisites: [1.1 First note](/notes/t/alpha/first.html)]{.note-meta data-file="notes/t/beta/third/note.md" data-status="done"}
 
 ::: {.definition}
 <span id="def-third" class="anchor"></span>[**Definition [2.1.1]{.num data-note="t/beta/third"} (Third)**]{.theorem-title} Covered by block id. Back to [1.1 First note](/notes/t/alpha/first.html).

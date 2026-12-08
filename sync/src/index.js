@@ -4,6 +4,9 @@
 // A posted mark replaces the stored one only when it is newer.
 // Every request needs "Authorization: Bearer <SYNC_TOKEN>"; browsers are let in
 // only from ALLOWED_ORIGINS (comma-separated).
+// /review and /review/* are the online review (review.js, SPEC §6.2 item 7).
+
+import { handleReview, ReviewError } from "./review.js";
 
 const STATES = new Set(["new", "learned", "reviewing", "mastered"]);
 const ITEM = /^[^\x00-\x1f\x7f]{1,300}$/;   // ids are bound, never spliced into SQL
@@ -26,8 +29,17 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     const reply = (body, status = 200) => Response.json(body, { status, headers: cors });
 
-    if (new URL(request.url).pathname !== "/progress") return reply({ error: "not found" }, 404);
+    const path = new URL(request.url).pathname;
+    if (path !== "/progress" && path !== "/review" && !path.startsWith("/review/")) return reply({ error: "not found" }, 404);
     if (!(await authorised(request, env))) return reply({ error: "unauthorised" }, 401);
+    if (path !== "/progress") {
+      try { return reply(await handleReview(request, env)); }
+      catch (e) {
+        if (e instanceof ReviewError) return reply({ error: e.message }, e.status);
+        console.error("review failed:", e);
+        return reply({ error: "review failed" }, 500);
+      }
+    }
     ready ||= env.DB.prepare(SCHEMA).run().catch(e => { ready = null; throw e; });
     await ready;
 

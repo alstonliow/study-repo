@@ -1,0 +1,293 @@
+<!-- Online review (SPEC §6.2 item 7): with a sync key stored in this browser
+     (progress.html, localStorage study-progress-sync-key) that the Worker in sync/
+     accepts (GET /review/auth, remembered for the tab in sessionStorage), the owner
+     can mark a draft solution reviewed, edit a solution's Markdown with a preview,
+     and set a note's status (draft/done). Each save is one commit by the Worker
+     (sync/src/review.js); the page then shows the change until CI renders it.
+     Targets: .problem-group[data-file][data-item] with a .sol-toggle callout, and
+     .note-meta[data-file][data-status] (build/web.py, public notes only).
+     The preview is a small Markdown subset (paragraphs, lists, emphasis, code,
+     tables, ::: divs) with MathJax; the built page is the real rendering. -->
+<style>
+.rv-bar { display: none; gap: 0.35rem; margin-left: 0.4rem; vertical-align: top; }
+body.rv-on .rv-bar { display: inline-flex; }
+.rv-btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.8rem; border: 1px solid var(--db-line);
+  border-radius: 6px; background: var(--db-card); color: inherit; font: 600 0.82rem/1.4 "Source Sans 3", system-ui, sans-serif; cursor: pointer; }
+.rv-btn:hover:not(:disabled) { background: var(--db-head); }
+.rv-btn:disabled { opacity: 0.55; cursor: default; }
+.rv-btn .bi { font-size: 0.85em; }
+.rv-btn.rv-ok { background: var(--db-grn-bg); color: var(--db-grn-title); border-color: transparent; }
+.rv-btn.rv-ok:hover:not(:disabled) { filter: brightness(0.97); }
+.rv-btn.rv-err { border-color: var(--db-yel-icon); color: var(--db-yel-title); }
+.rv-btn.rv-busy .bi::before { content: "\F130"; display: inline-block; animation: rv-spin 1s linear infinite; }
+@keyframes rv-spin { to { transform: rotate(360deg); } }
+.rv-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.8rem; margin: 0; }
+.rv-editor textarea { width: 100%; min-height: 18rem; resize: vertical; padding: 0.7rem 0.8rem; border: 1px solid var(--db-line);
+  border-radius: 6px; background: var(--db-card); color: inherit; font: 0.8rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; tab-size: 2; }
+.rv-editor textarea:focus { outline: 2px solid var(--db-def-line); outline-offset: -1px; }
+.rv-preview { min-width: 0; max-height: 36rem; overflow: auto; padding: 0.7rem 0.9rem; border: 1px solid var(--db-line);
+  border-radius: 6px; background: var(--db-card); }
+.rv-preview > :last-child { margin-bottom: 0; }
+.rv-preview .rv-div { margin: 0.6rem 0; padding: 0.5rem 0.8rem; border-left: 3px solid var(--db-line); }
+.rv-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.rv-actions .rv-btn:last-child { margin-left: auto; }
+@media (max-width: 767px) { .rv-editor { grid-template-columns: minmax(0, 1fr); } .rv-editor textarea { min-height: 12rem; } }
+.rv-status { display: inline-flex; vertical-align: 0.05em; border: 1px solid var(--db-line); border-radius: 999px; overflow: hidden; }
+.rv-status button { padding: 0.05rem 0.6rem; border: 0; background: none; color: var(--db-muted); font: 600 0.72rem/1.5 "Source Sans 3", system-ui, sans-serif; cursor: pointer; }
+.rv-status button + button { border-left: 1px solid var(--db-line); }
+.rv-status button[aria-pressed="true"][data-v="draft"] { background: var(--db-yel-bg); color: var(--db-yel-title); }
+.rv-status button[aria-pressed="true"][data-v="done"] { background: var(--db-grn-bg); color: var(--db-grn-title); }
+.rv-status button:disabled { cursor: default; }
+.rv-status.rv-busy { opacity: 0.55; }
+.rv-status.rv-err { border-color: var(--db-yel-icon); }
+@media print { .rv-bar, .rv-status { display: none !important; } }
+</style>
+<script>
+(function () {
+  const cfg = window.STUDY_PROGRESS_CONFIG || {};
+  const url = (cfg.SYNC_URL || "").replace(/\/+$/, "");
+  let key = null;
+  try { key = localStorage.getItem("study-progress-sync-key"); } catch (e) { /* private mode */ }
+  if (!url || !key) return;
+  const OKKEY = "study-review-ok";
+
+  async function api(path, body) {
+    let r;
+    try {
+      r = await fetch(url + path, {
+        method: body ? "POST" : "GET", body: body && JSON.stringify(body),
+        headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+      });
+    } catch (e) { throw { status: 0, error: "network" }; }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw { status: r.status, error: j.error || String(r.status) };
+    return j;
+  }
+  const label = (e) => e.status === 409 ? "Changed · reload" : e.status === 401 ? "Wrong key" : "Failed";
+  const block = (file, pid) => api("/review/block?" + new URLSearchParams(pid ? { file, for: pid } : { file }));
+
+  function button(icon, text, cls) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "rv-btn" + (cls ? " " + cls : "");
+    b.innerHTML = `<i class="bi ${icon}" aria-hidden="true"></i><span></span>`;
+    b.lastChild.textContent = text;
+    return b;
+  }
+  // run a save on a button: busy while it runs, its label shows a failure
+  async function busy(b, fn) {
+    const text = b.lastChild.textContent;
+    b.disabled = true; b.classList.add("rv-busy"); b.classList.remove("rv-err");
+    try { await fn(); b.lastChild.textContent = text; }
+    catch (e) { console.warn("review:", e && e.error, e); b.lastChild.textContent = label(e || {}); b.classList.add("rv-err"); }
+    finally { b.disabled = false; b.classList.remove("rv-busy"); }
+  }
+
+  // ---------- solutions ----------
+  function markReviewed(group) {
+    const call = group.querySelector(".sol-toggle");
+    call.classList.remove("sol-draft");
+    const ok = group.querySelector(".rv-bar .rv-ok");
+    if (ok) ok.remove();
+    const row = document.querySelector(`.problem-table a[href="#${CSS.escape(group.dataset.item)}"]`);
+    const pill = row && row.closest("tr").querySelector(".sol-pill-draft");
+    if (pill) { pill.classList.replace("sol-pill-draft", "sol-pill-done"); pill.textContent = "Solution"; }
+  }
+
+  function decorate(group) {
+    const call = group.querySelector(":scope > .sol-toggle, :scope > div > .sol-toggle");
+    const head = call && call.querySelector(":scope > .callout-header");
+    if (!head || call.querySelector(".rv-bar")) return;
+    const file = group.dataset.file, pid = group.dataset.item;
+    const bar = document.createElement("span");
+    bar.className = "rv-bar";
+    head.after(bar);
+    if (call.classList.contains("sol-draft")) {
+      const ok = button("bi-check2", "Reviewed", "rv-ok");
+      ok.onclick = () => busy(ok, async () => {
+        const { sha } = await block(file, pid);
+        await api("/review", { file, for: pid, sha, reviewed: true });
+        markReviewed(group);
+      });
+      bar.appendChild(ok);
+    }
+    const ed = button("bi-pencil", "Edit");
+    ed.onclick = () => busy(ed, async () => {
+      const got = await block(file, pid);
+      openEditor(group, call, got, ed);
+    });
+    bar.appendChild(ed);
+  }
+
+  function openEditor(group, call, got, edBtn) {
+    const collapse = call.querySelector(".callout-collapse");
+    const body = call.querySelector(".callout-body-container");
+    if (!body || body.querySelector(".rv-editor")) return;
+    if (collapse) collapse.classList.add("show");
+    const head = call.querySelector(".callout-header");
+    if (head) head.setAttribute("aria-expanded", "true");
+    const kept = [...body.childNodes];
+    kept.forEach((n) => n.remove());
+    edBtn.disabled = true;
+    const ed = document.createElement("div");
+    ed.className = "rv-editor";
+    const ta = document.createElement("textarea");
+    ta.value = got.body;
+    ta.spellcheck = false;
+    ta.setAttribute("aria-label", "Solution");
+    const pv = document.createElement("div");
+    pv.className = "rv-preview";
+    const acts = document.createElement("div");
+    acts.className = "rv-actions";
+    ed.append(ta, pv, acts);
+    body.appendChild(ed);
+    let timer = null;
+    const draw = () => { pv.innerHTML = markdown(ta.value); typeset(pv); };
+    ta.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(draw, 250); });
+    draw();
+    ta.focus();
+    const close = (html) => {
+      ed.remove();
+      if (html === undefined) kept.forEach((n) => body.appendChild(n));
+      else { body.innerHTML = html; typeset(body); }
+      edBtn.disabled = false;
+    };
+    const save = (reviewed) => async () => {
+      await api("/review", { file: group.dataset.file, for: group.dataset.item, sha: got.sha, body: ta.value, ...(reviewed ? { reviewed: true } : {}) });
+      if (reviewed) markReviewed(group);
+      close(markdown(ta.value));
+    };
+    const s = button("bi-check2", "Save");
+    s.onclick = () => busy(s, save(false));
+    acts.appendChild(s);
+    if (got.draft && call.classList.contains("sol-draft")) {
+      const sr = button("bi-check2-all", "Save as reviewed", "rv-ok");
+      sr.onclick = () => busy(sr, save(true));
+      acts.appendChild(sr);
+    }
+    const c = button("bi-x", "Cancel");
+    c.onclick = () => close();
+    acts.appendChild(c);
+  }
+
+  // ---------- note status ----------
+  function statusControl(meta) {
+    if (meta.querySelector(".rv-status")) return;
+    const file = meta.dataset.file;
+    let state = meta.dataset.status;
+    const box = document.createElement("span");
+    box.className = "rv-status";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", "Status");
+    const draw = () => box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === state)));
+    for (const v of ["draft", "done"]) {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.v = v; b.textContent = v;
+      b.onclick = async () => {
+        if (v === state || box.classList.contains("rv-busy")) return;
+        box.classList.add("rv-busy"); box.classList.remove("rv-err");
+        try {
+          const { sha } = await block(file);
+          await api("/review", { file, sha, status: v });
+          state = meta.dataset.status = v;
+        } catch (e) { console.warn("review:", e && e.error, e); box.classList.add("rv-err"); }
+        box.classList.remove("rv-busy");
+        draw();
+      };
+      box.appendChild(b);
+    }
+    draw();
+    const old = meta.querySelector(".note-status");
+    if (old) old.replaceWith(box);
+    else {
+      if (meta.textContent.trim()) meta.append(" · ");
+      meta.append("Status: ", box);
+    }
+  }
+
+  // ---------- preview: a small Markdown subset ----------
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function inline(t) {
+    const keep = [];
+    const put = (h) => `\u0000${keep.push(h) - 1}\u0000`;
+    t = t.replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => put(`<span class="math display">\\[${esc(m)}\\]</span>`))
+         .replace(/(^|[^\\$])\$([^$\n]+?)\$/g, (_, p, m) => p + put(`<span class="math inline">\\(${esc(m)}\\)</span>`))
+         .replace(/`([^`]+)`/g, (_, m) => put(`<code>${esc(m)}</code>`));
+    t = esc(t)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g, "$1<em>$2</em>")
+      .replace(/(^|[^\w])_([^_\s][^_]*?)_(?!\w)/g, "$1<em>$2</em>")
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, a, h) => /^(https?:|#|\/)/.test(h) ? `<a href="${h}">${a}</a>` : a)
+      .replace(/\[([^\]]+)\]\{[^}]*\}/g, "$1");
+    return t.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[i]);
+  }
+  function markdown(src) {
+    const lines = src.replace(/\r\n?/g, "\n").split("\n");
+    const out = [];
+    const stack = [];
+    let para = [];
+    const flush = () => {
+      if (!para.length) return;
+      const text = para.join("\n");
+      para = [];
+      let m;
+      if ((m = text.match(/^(\d+)[.)]\s+([\s\S]*)$/))) out.push(`<ol start="${m[1]}"><li>${inline(m[2])}</li></ol>`);
+      else if ((m = text.match(/^[-*+]\s+([\s\S]*)$/))) out.push(`<ul>${text.split(/\n(?=[-*+]\s)/).map((l) => `<li>${inline(l.replace(/^[-*+]\s+/, ""))}</li>`).join("")}</ul>`);
+      else if (/^\|.*\|\s*\n\|[\s:|-]+\|/.test(text)) {
+        const rows = text.split("\n").filter((l, i) => i !== 1).map((l) => l.replace(/^\||\|\s*$/g, "").split("|"));
+        out.push("<table class=\"table\">" + rows.map((r, i) => "<tr>" + r.map((c) => i ? `<td>${inline(c.trim())}</td>` : `<th>${inline(c.trim())}</th>`).join("") + "</tr>").join("") + "</table>");
+      } else if ((m = text.match(/^(#{1,6})\s+(.*)$/))) out.push(`<h${m[1].length + 3}>${inline(m[2])}</h${m[1].length + 3}>`);
+      else out.push(`<p>${inline(text)}</p>`);
+    };
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      let m;
+      if ((m = l.match(/^(`{3,}|~{3,})\s*\{?\.?([\w-]*)/))) {
+        flush();
+        const fence = m[1], code = [];
+        for (i++; i < lines.length && !lines[i].startsWith(fence); i++) code.push(lines[i]);
+        out.push(`<pre><code>${esc(code.join("\n"))}</code></pre>`);
+      } else if ((m = l.match(/^:{3,}\s*\{(.*)\}\s*$/))) {
+        flush();
+        const cls = (m[1].match(/\.([\w-]+)/) || [])[1] || "";
+        const name = (m[1].match(/name="([^"]*)"/) || [])[1];
+        out.push(`<div class="rv-div">` + (name || cls ? `<p><strong>${inline(name || cls.charAt(0).toUpperCase() + cls.slice(1))}.</strong></p>` : ""));
+        stack.push(1);
+      } else if (/^:{3,}\s*$/.test(l) && stack.length) { flush(); stack.pop(); out.push("</div>"); }
+      else if (/^\s*\$\$\s*$/.test(l)) {
+        flush();
+        const tex = [];
+        for (i++; i < lines.length && !/^\s*\$\$\s*$/.test(lines[i]); i++) tex.push(lines[i]);
+        out.push(`<p><span class="math display">\\[${esc(tex.join("\n"))}\\]</span></p>`);
+      } else if (!l.trim()) flush();
+      else if (/^<!--/.test(l)) { flush(); while (i < lines.length && !/-->/.test(lines[i])) i++; }
+      else para.push(l);
+    }
+    flush();
+    while (stack.pop()) out.push("</div>");
+    return out.join("\n");
+  }
+  function typeset(el) {
+    const mj = window.MathJax;
+    if (mj && mj.typesetPromise) { if (mj.typesetClear) mj.typesetClear([el]); mj.typesetPromise([el]).catch(() => {}); }
+  }
+
+  // ---------- start ----------
+  function enable() {
+    document.body.classList.add("rv-on");
+    document.querySelectorAll(".problem-group[data-file][data-item]").forEach(decorate);
+    document.querySelectorAll(".note-meta[data-file][data-status]").forEach(statusControl);
+  }
+  async function start() {
+    let ok = null;
+    try { ok = sessionStorage.getItem(OKKEY); } catch (e) { /* private mode */ }
+    if (ok !== key) {
+      try { await api("/review/auth"); } catch (e) { return; }
+      try { sessionStorage.setItem(OKKEY, key); } catch (e) { /* private mode */ }
+    }
+    enable();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>

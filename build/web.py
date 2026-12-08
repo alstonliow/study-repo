@@ -182,6 +182,12 @@ def link_refs(text: str, here) -> str:
     return "".join(out)
 
 
+def editable(note: Note) -> bool:
+    """A public note of this repository: the online review may change its status
+    and its solutions (SPEC §6.2 item 7); private and bank notes never."""
+    return note.visibility == "public" and not note.bank and note.dir.startswith("notes/")
+
+
 def render_problems(note: Note, courses_of=None, keep=None, origin: bool = False, table: bool = False) -> str:
     """Exercises of a note (or review folder) with collapsed solutions.
     courses_of(pid) -> course ids (default: the note's scope); keep(pid) -> bool
@@ -252,6 +258,8 @@ def render_problems(note: Note, courses_of=None, keep=None, origin: bool = False
         ydata = f' data-year="{year}"' if year else ""          # Year facet (SPEC §17.15.7)
         if note.bank:                                            # bank facets (SPEC §17.15.10)
             ydata += bank_data(a, res)
+        if editable(note):                                       # online review (review.html, SPEC §6.2)
+            ydata += f' data-file="{note.dir}/solution.md"'
         out.append(f'{fo} {{.problem-group data-courses="{cs}" data-item="{pid}" data-level="{lv}" {kind} '
                    f'data-source="{rid}" data-source-label="{rlabel}"{ydata}}}\n'
                    f'{inner}\n{fo}\n')
@@ -624,13 +632,15 @@ def build_page(note: Note, notes: dict[str, Note], owner: dict[str, str], svgs: 
         meta.append("题库: " + ", ".join(f"[{code} Ch {num}: {k}]({bank_url(cid, num)}?topic={note.id})"
                                         for cid, code, num, k in bank))
     if note.front.get("status") == "draft":
-        meta.append("Status: draft")
+        meta.append("Status: [draft]{.note-status}")
     front: dict[str, object] = {"title": note.display_title}
     if note.aliases:   # redirect pages at the old addresses of a moved note
         front["aliases"] = [f"/notes/{a}.html" for a in note.aliases]
     head = "---\n" + yaml.safe_dump(front, allow_unicode=True) + "---\n\n"
-    if meta:
-        head += "[" + " · ".join(meta) + "]{.note-meta}\n\n"
+    review = (f' data-file="{note.dir}/note.md" data-status="{note.front.get("status", "")}"'
+              if editable(note) else "")              # online review (review.html, SPEC §6.2)
+    if meta or review:
+        head += "[" + " · ".join(meta) + "]{.note-meta" + review + "}\n\n"
     return head + body + "\n"
 
 

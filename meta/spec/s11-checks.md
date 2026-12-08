@@ -28,4 +28,4 @@ fixture repository (`tests/fixture`) and compares the generated pages with
 `tests/expected`; CI runs it before `make check`. Any change to the build
 scripts keeps `make test` passing; an intended change of output is accepted
 with `python3 tests/test_build.py --update` and reviewed in the diff. `build/make_site.py` uses the same model; no
-other script parses notes on its own.
+other script parses notes on its own (the review Worker's textual edits, §6.2 item 7, are the one exception).
