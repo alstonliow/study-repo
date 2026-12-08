@@ -8,11 +8,13 @@
 :root { --db-blue-bg: #eff6ff; --db-blue-title: #1e40af; --db-blue-text: #1d4ed8; --db-blue-icon: #60a5fa;
   --db-yel-bg: #fefce8; --db-yel-title: #854d0e; --db-yel-text: #a16207; --db-yel-icon: #facc15;
   --db-pur-bg: #faf5ff; --db-pur-title: #6b21a8; --db-pur-text: #7e22ce; --db-pur-icon: #c084fc;
+  --db-grn-bg: #f0fdf4; --db-grn-title: #166534; --db-grn-text: #15803d; --db-grn-icon: #4ade80;
   --db-card: #ffffff; --db-line: #e5e7eb; --db-head: #f9fafb; --db-muted: #6b7280;
   --db-code-bg: #1e1e2e; --db-code-fg: #e5e7eb; --db-code-dim: #9ca3af; --db-code-prompt: #4ade80; }
 body.quarto-dark { --db-blue-bg: rgb(29 78 216 / 25%); --db-blue-title: #bfdbfe; --db-blue-text: #dbeafe; --db-blue-icon: #93c5fd;
   --db-yel-bg: rgb(161 98 7 / 25%); --db-yel-title: #fef08a; --db-yel-text: #fef9c3; --db-yel-icon: #eab308;
   --db-pur-bg: rgb(126 34 206 / 25%); --db-pur-title: #e9d5ff; --db-pur-text: #f3e8ff; --db-pur-icon: #d8b4fe;
+  --db-grn-bg: rgb(21 128 61 / 25%); --db-grn-title: #bbf7d0; --db-grn-text: #dcfce7; --db-grn-icon: #86efac;
   --db-card: #1f2937; --db-line: #374151; --db-head: #111827; --db-muted: #9ca3af; --db-code-bg: #111827; }
 
 .concept, .pitfall, .command, .session, div.callout.callout-note {
@@ -78,6 +80,47 @@ div.callout.callout-note code { color: inherit; background: rgb(127 127 127 / 14
 .panel-tabset div.sourceCode, .panel-tabset pre { border: 0; border-radius: 6px; background: var(--db-code-bg) !important; }
 .panel-tabset pre { padding: 0.9rem 1rem; }
 .panel-tabset pre code { color: var(--db-code-fg); font-size: 0.82rem; }
+
+/* ---- layer 1: the theorem-like blocks of math and AI notes in the same language ---- */
+/* definition (blue) and example (green): panels with a small solid icon; the numbered title stays */
+main .definition, main .definition.theorem, main .example, main .example.theorem {
+  position: relative; margin: 1.1rem 0; padding: 1rem 1rem 1rem 2.75rem; border: 0; border-radius: 6px;
+  background: var(--db-blue-bg); color: var(--db-blue-text);
+  font-family: "Source Sans 3", system-ui, sans-serif; font-size: 0.9rem; line-height: 1.55; }
+main .definition, main .definition.theorem { padding-left: 1rem; }
+main .example, main .example.theorem { background: var(--db-grn-bg); color: var(--db-grn-text); }
+main .definition .theorem-title { color: var(--db-blue-title); font-size: 1em; font-weight: 600; }
+main .example .theorem-title { color: var(--db-grn-title); font-size: 1em; font-weight: 600; }
+.example > i.db-icon { position: absolute; left: 1rem; top: 1rem; font-size: 1.05rem; line-height: 1.4; color: var(--db-blue-icon); }
+.example > i.db-icon { color: var(--db-grn-icon); }
+.definition a, .example a { color: inherit; text-decoration: underline; }
+.definition code, .example code { color: inherit; background: rgb(127 127 127 / 14%); }
+
+/* theorem, proposition, lemma, corollary: a white card with a grey title strip */
+main :is(.theorem, .proposition, .lemma, .corollary):not(.definition):not(.example) {
+  margin: 1.1rem 0; padding: 0 0 0.9rem; border: 1px solid var(--db-line); border-radius: 8px; overflow: hidden;
+  background: var(--db-card); box-shadow: 0 1px 2px rgb(0 0 0 / 5%); }
+main :is(.theorem, .proposition, .lemma, .corollary):not(.definition):not(.example) > * { margin-left: 1rem; margin-right: 1rem; }
+main :is(.theorem, .proposition, .lemma, .corollary):not(.definition):not(.example) > :last-child { margin-bottom: 0; }
+main :is(.theorem, .proposition, .lemma, .corollary):not(.definition):not(.example) .theorem-title {
+  display: block; margin: 0 -1rem 0.7rem; padding: 0.55rem 1rem; background: var(--db-head); border-bottom: 1px solid var(--db-line);
+  font: 600 0.9rem/1.4 "Source Sans 3", system-ui, sans-serif; color: inherit; }
+
+/* code of examples: a dark block with a language tag; Quarto's copy button stays */
+.example div.sourceCode, .example pre, #code div.sourceCode { position: relative; margin: 0.6rem 0; border: 0; border-radius: 6px;
+  background: var(--db-code-bg) !important; }
+.example pre, #code pre { padding: 0.9rem 1rem; background: var(--db-code-bg) !important; border: 0; border-radius: 6px; }
+.example div.sourceCode > pre, #code div.sourceCode > pre { margin: 0; }
+.example pre code, #code pre code { color: var(--db-code-fg); font-size: 0.82rem; background: none; }
+.example pre code span, #code pre code span { color: var(--db-code-fg); }
+.example pre code span.co, #code pre code span.co { color: var(--db-code-dim); font-style: italic; }
+.example pre code span.st, #code pre code span.st, .example pre code span.ss, #code pre code span.ss { color: #86efac; }
+.example pre code span.kw, #code pre code span.kw, .example pre code span.cf, #code pre code span.cf, .example pre code span.im, #code pre code span.im { color: #c4b5fd; }
+.example pre code span.dv, #code pre code span.dv, .example pre code span.fl, #code pre code span.fl { color: #fbbf24; }
+.example pre code span.bu, #code pre code span.bu, .example pre code span.fu, #code pre code span.fu { color: #7dd3fc; }
+.example .code-with-copy .t-bar, #code .code-with-copy .t-bar { right: 2.8rem; }
+.example .t-bar, #code .t-bar { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 1; }
+.example .t-lang, #code .t-lang { font: 600 0.68rem/1 "Source Sans 3", system-ui, sans-serif; padding: 0.25rem 0.45rem; border-radius: 4px; background: #fbbf24; color: #422006; }
 @media print { .session .t-bar { display: none; } }
 </style>
 <script>
@@ -85,6 +128,15 @@ div.callout.callout-note code { color: inherit; background: rgb(127 127 127 / 14
   document.querySelectorAll(".concept, .pitfall").forEach((box) => {
     const icon = box.classList.contains("pitfall") ? "bi-exclamation-triangle-fill" : "bi-info-circle-fill";
     box.insertAdjacentHTML("afterbegin", `<i class="bi ${icon} db-icon" aria-hidden="true"></i>`);
+  });
+  document.querySelectorAll("main .example").forEach((box) => {
+    box.insertAdjacentHTML("afterbegin", `<i class="bi bi-lightbulb-fill db-icon" aria-hidden="true"></i>`);
+  });
+  document.querySelectorAll(".example pre.python, #code pre.python").forEach((pre) => {
+    if (pre.closest(".session")) return;
+    const tag = document.createElement("span"); tag.className = "t-bar";
+    tag.innerHTML = '<span class="t-lang">PYTHON</span>';
+    (pre.closest("div.sourceCode") || pre).appendChild(tag);
   });
   const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   document.querySelectorAll(".session pre code").forEach((code) => {
