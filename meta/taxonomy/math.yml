@@ -363,6 +363,10 @@ parts:
           - cauchy-schwarz-density-inequalities
           - holder-density-inequalities
           - lagrangian-method
+  - title: Additive Combinatorics
+    field: Mathematics
+    group: Discrete Mathematics and Combinatorics
+    branches:
       - id: math/combinatorics/fourier-and-roth
         title: Fourier Analysis and Roth's Theorem
         desc: Fourier analysis on groups, Roth's theorem in finite fields and integers, arithmetic regularity
@@ -1133,56 +1137,6 @@ parts:
           - bernoulli-process
           - poisson-process
           - continuous-time-markov-chains
-      - id: math/probability/information-measures
-        title: Information Measures
-        desc: Entropy, divergence, mutual information, data processing, f-divergences, capacity as information radius, Fano and Le Cam, entropy rate
-        notes:
-          - entropy
-          - differential-entropy
-          - conditional-divergence-and-chain-rules
-          - data-processing-inequality
-          - f-divergences
-          - variational-characterizations
-          - strong-data-processing
-          - information-radius-and-saddle-point
-          - fano-and-le-cam
-          - assouad-lemma
-          - entropy-rate
-      - id: math/probability/lossless-compression
-        title: Lossless Data Compression
-        desc: Source coding, Huffman codes, typical sets and the asymptotic equipartition property
-        notes:
-          - source-coding
-          - optimal-variable-length-codes
-          - fixed-length-compression
-          - shannon-mcmillan
-          - universal-compression
-      - id: math/probability/binary-hypothesis-testing
-        title: Hypothesis Testing and Information Projection
-        desc: Optimal tests, Stein and Chernoff regimes, information projection, Sanov's theorem, the error-exponent tradeoff
-        notes:
-          - neyman-pearson-tradeoff
-          - stein-and-chernoff-regimes
-          - information-projection-and-sanov
-          - error-exponent-tradeoff
-      - id: math/probability/channel-coding
-        title: Channel Coding
-        desc: Channels, capacity and the channel coding theorem
-        notes:
-          - channel-capacity
-          - channel-codes-and-weak-converse
-          - achievability-bounds
-          - linear-codes
-          - shannon-capacity-theorem
-          - gaussian-channels
-          - energy-per-bit
-          - strong-converse-and-dispersion
-          - channel-coding-with-feedback
-          - multiple-access-channel
-      - id: math/probability/rate-distortion
-        title: Rate-Distortion Theory
-        desc: Lossy compression, the rate-distortion function and joint source-channel coding
-        notes: [rate-distortion-function, rate-distortion-theorem, evaluating-rate-distortion]
   - title: Advanced Probability
     field: Mathematics
     group: Probability
@@ -1249,6 +1203,60 @@ parts:
           - sde-existence-and-uniqueness
           - sde-examples
           - sde-and-pdes
+  - title: Information Theory
+    field: Mathematics
+    group: Probability
+    branches:
+      - id: math/probability/information-measures
+        title: Information Measures
+        desc: Entropy, divergence, mutual information, data processing, f-divergences, capacity as information radius, Fano and Le Cam, entropy rate
+        notes:
+          - entropy
+          - differential-entropy
+          - conditional-divergence-and-chain-rules
+          - data-processing-inequality
+          - f-divergences
+          - variational-characterizations
+          - strong-data-processing
+          - information-radius-and-saddle-point
+          - fano-and-le-cam
+          - assouad-lemma
+          - entropy-rate
+      - id: math/probability/lossless-compression
+        title: Lossless Data Compression
+        desc: Source coding, Huffman codes, typical sets and the asymptotic equipartition property
+        notes:
+          - source-coding
+          - optimal-variable-length-codes
+          - fixed-length-compression
+          - shannon-mcmillan
+          - universal-compression
+      - id: math/probability/binary-hypothesis-testing
+        title: Hypothesis Testing and Information Projection
+        desc: Optimal tests, Stein and Chernoff regimes, information projection, Sanov's theorem, the error-exponent tradeoff
+        notes:
+          - neyman-pearson-tradeoff
+          - stein-and-chernoff-regimes
+          - information-projection-and-sanov
+          - error-exponent-tradeoff
+      - id: math/probability/channel-coding
+        title: Channel Coding
+        desc: Channels, capacity and the channel coding theorem
+        notes:
+          - channel-capacity
+          - channel-codes-and-weak-converse
+          - achievability-bounds
+          - linear-codes
+          - shannon-capacity-theorem
+          - gaussian-channels
+          - energy-per-bit
+          - strong-converse-and-dispersion
+          - channel-coding-with-feedback
+          - multiple-access-channel
+      - id: math/probability/rate-distortion
+        title: Rate-Distortion Theory
+        desc: Lossy compression, the rate-distortion function and joint source-channel coding
+        notes: [rate-distortion-function, rate-distortion-theorem, evaluating-rate-distortion]
   - title: Statistics
     field: Mathematics
     group: Statistics
