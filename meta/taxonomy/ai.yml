@@ -25,6 +25,10 @@ parts:
         title: Bayesian Networks
         desc: Bayesian networks, sampling-based inference, parameter learning
         notes: [bayesian-networks, variable-elimination, rejection-sampling, likelihood-weighting, gibbs-sampling, conditional-independence, parameter-learning]   # topic order on the website
+      - id: ai/graphical-models
+        title: Probabilistic Graphical Models
+        desc: Markov random fields, I-maps, elimination orderings, belief propagation, junction trees, MAP inference, MCMC, mean field, learning and structure learning
+        notes: [markov-random-fields, i-maps-and-equivalence, elimination-orderings, belief-propagation, junction-tree, loopy-belief-propagation, graph-cuts-map, map-lp-and-dual-decomposition, importance-sampling, metropolis-hastings, mean-field-inference, mrf-learning, dirichlet-prior-for-bayesian-networks, structure-learning]   # topic order on the website
       - id: ai/temporal-models
         title: Temporal Models
         desc: Hidden Markov models, filtering, Viterbi algorithm, particle filtering

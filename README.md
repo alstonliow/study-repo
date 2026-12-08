@@ -16,48 +16,55 @@ Generated from the notes by `make readme`:
 
 | Field | Part | Branches | Notes | Exercises | Figures |
 |---|---|--:|--:|--:|--:|
-| Mathematics | Discrete Mathematics | 10 | 92 | 245 | 79 |
-|  | Combinatorics | 10 | 60 | 99 | 58 |
-|  | Extremal and Probabilistic Combinatorics | 9 | 118 | 164 | 117 |
+| Mathematics | Discrete Mathematics | 10 | 94 | 245 | 79 |
+|  | Combinatorics | 10 | 61 | 99 | 58 |
+|  | Extremal and Probabilistic Combinatorics | 7 | 88 | 148 | 87 |
+|  | Additive Combinatorics | 2 | 30 | 17 | 30 |
 |  | Single Variable Calculus | 7 | 36 | 214 | 7 |
 |  | Linear Algebra | 13 | 67 | 237 | 263 |
+|  | Algebra | 10 | 46 | 105 | 23 |
 |  | Multivariable Calculus | 5 | 30 | 199 | 90 |
 |  | Matrix Calculus | 3 | 12 | 10 | 23 |
 |  | Differential Equations | 6 | 27 | 35 | 55 |
 |  | Real Analysis | 15 | 72 | 171 | 155 |
 |  | Complex Analysis | 11 | 47 | 74 | 37 |
-|  | Probability | 7 | 55 | 244 | 61 |
+|  | Probability | 6 | 55 | 248 | 58 |
 |  | Advanced Probability | 6 | 38 | 38 | 38 |
-|  | Statistics | 9 | 70 | 171 | 57 |
+|  | Information Theory | 5 | 33 | 68 | 14 |
+|  | Statistics | 10 | 79 | 208 | 57 |
 |  | Convex Optimization | 9 | 53 | 27 | 129 |
 |  | Combinatorial Optimization | 3 | 23 | 69 | 23 |
 |  | Numerical Analysis | 7 | 32 | 10 | 60 |
 |  | Mathematical Finance | 3 | 11 | 5 | 11 |
-| Computer Science | Algorithms | 7 | 106 | 75 | 84 |
+| Computer Science | Algorithms | 7 | 114 | 75 | 84 |
 |  | Advanced Data Structures | 4 | 25 | 17 | 21 |
-|  | Advanced Algorithms | 5 | 45 | 41 | 49 |
+|  | Advanced Algorithms | 5 | 46 | 41 | 49 |
 |  | Algorithmic Game Theory | 12 | 38 | 102 | 34 |
-|  | Theory of Computation | 2 | 32 | 53 | 59 |
-|  | Cryptography | 1 | 20 | 19 | 1 |
+|  | Theory of Computation | 5 | 32 | 53 | 59 |
+|  | Cryptography | 4 | 21 | 20 | 2 |
+|  | Quantum Computing | 10 | 74 | 179 | 48 |
+|  | Developer Tools | 6 | 36 | 39 | 36 |
 |  | Computer Systems | 8 | 51 | 21 | 165 |
 | Artificial Intelligence | Search, Games and Constraints | 3 | 15 | 21 | 17 |
-|  | Probabilistic Reasoning | 3 | 13 | 16 | 12 |
-|  | Machine Learning | 7 | 33 | 17 | 52 |
-|  | Deep Learning | 5 | 30 | 47 | 64 |
+|  | Probabilistic Reasoning | 4 | 27 | 16 | 21 |
+|  | Machine Learning | 7 | 35 | 21 | 52 |
+|  | Deep Learning | 5 | 38 | 47 | 72 |
 |  | Natural Language Processing and Language Models | 7 | 49 | 21 | 49 |
-|  | Reinforcement Learning and Control | 3 | 20 | 19 | 15 |
-| **Total** | | **200** | **1320** | **2481** | **1885** |
+|  | Reinforcement Learning and Control | 3 | 26 | 25 | 15 |
+| **Total** | | **238** | **1561** | **2925** | **2021** |
 
-46 courses are mapped onto the topic tree:
+55 courses are mapped onto the topic tree:
 
 | Course | Title | Institution |
 |---|---|---|
 | LLM papers | From sequence-to-sequence models to foundation models |  |
 | CMU 15-213 | Introduction to Computer Systems | Carnegie Mellon University |
+| CMU 36-705 | Intermediate Statistics | Carnegie Mellon University |
 | MIT 6.006 | Introduction to Algorithms | MIT |
 | MIT 6.041 | Probabilistic Systems Analysis and Applied Probability | MIT |
 | MIT 6.042J | Mathematics for Computer Science | MIT |
 | MIT 6.046 | Design and Analysis of Algorithms | MIT |
+| MIT 6.441 | Information Theory | MIT |
 | MIT 6.851 | Advanced Data Structures | MIT |
 | MIT 6.854J | Advanced Algorithms | MIT |
 | MIT 18.01 | Single Variable Calculus | MIT |
@@ -76,9 +83,13 @@ Generated from the notes by `make readme`:
 | MIT 18.650 | Statistics for Applications | MIT |
 | MIT 18.S096 | Matrix Calculus for Machine Learning and Beyond | MIT |
 | MIT 18.S096 | Topics in Mathematics with Applications in Finance | MIT |
+| MIT Missing Semester | The Missing Semester of Your CS Education | MIT |
 | Monash FIT1058 | Foundations of Computing | Monash University |
+| de Wolf QC | Quantum Computing | QuSoft/CWI and University of Amsterdam |
 | CS364A | Algorithmic Game Theory | Stanford |
+| CS 228 | Probabilistic Graphical Models | Stanford |
 | CS 255 | Introduction to Cryptography | Stanford |
+| Stanford CS236 | Deep Generative Models | Stanford |
 | Stanford CS336 | Language Modeling from Scratch | Stanford |
 | Stanford CS221 | Artificial Intelligence: Principles and Techniques | Stanford University |
 | Stanford CS224N | Natural Language Processing with Deep Learning | Stanford University |
@@ -88,9 +99,12 @@ Generated from the notes by `make readme`:
 | Stanford EE364A | Convex Optimization I | Stanford University |
 | UC Berkeley CS70 | Discrete Mathematics and Probability Theory | UC Berkeley |
 | UC Berkeley CS188 | Introduction to Artificial Intelligence | UC Berkeley |
+| UC Berkeley CS285 | Deep Reinforcement Learning | UC Berkeley |
 | UC Berkeley EECS126 | Probability and Random Processes | UC Berkeley |
 | Cambridge IA Analysis I | Analysis I | University of Cambridge |
+| Cambridge IA Groups | Groups | University of Cambridge |
 | Cambridge IB Analysis and Topology | Analysis and Topology | University of Cambridge |
+| Cambridge IB Groups, Rings and Modules | Groups, Rings and Modules | University of Cambridge |
 | Cambridge IB Linear Algebra | Linear Algebra | University of Cambridge |
 | Cambridge IB Statistics | Statistics | University of Cambridge |
 | Cambridge II Linear Analysis | Linear Analysis | University of Cambridge |

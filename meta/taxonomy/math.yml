@@ -106,6 +106,8 @@ parts:
           - primitive-roots
           - diffie-hellman
           - rsa
+          - lucas-theorem
+          - sums-of-squares
       - id: math/discrete/graph
         title: Graph Theory
         desc: Paths, connectivity, trees, planarity
@@ -162,6 +164,7 @@ parts:
           - sign-reversing-involutions
           - rational-generating-functions
           - transfer-matrix-method
+          - counting-by-dp
       - id: math/combinatorics/permutations-and-statistics
         title: Permutations and Statistics
         desc: Notations, pattern avoidance, inversions, cycles, descents, Stirling and Eulerian numbers, set partitions

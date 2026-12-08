@@ -83,6 +83,7 @@ parts:
           - minimum-spanning-trees
           - kruskal
           - prim
+          - dominator-trees
       - id: cs/range-queries
         title: Range Queries
         desc: Prefix sums, Fenwick trees, segment trees, lazy propagation, range trees, Cartesian trees, lowest common ancestors, range minimum queries, level ancestors
@@ -98,6 +99,7 @@ parts:
           - range-minimum-query
           - level-ancestors
           - euler-tour-technique
+          - mex-and-mode-queries
       - id: cs/algorithm-design
         title: Dynamic Programming
         desc: Recursive algorithm design, subproblems, classic dynamic programs, pseudopolynomial time, tree and bitmask DP
@@ -128,6 +130,7 @@ parts:
           - tree-dp
           - bitmask-dp
           - sos-dp
+          - k-smallest-subset-sums
       - id: cs/algorithm-patterns
         title: Techniques
         desc: Greedy algorithms, interval scheduling, two pointers, sliding windows, backtracking, in-place array and matrix techniques
@@ -140,6 +143,11 @@ parts:
           - array-techniques
           - meet-in-the-middle
           - bitset-optimization
+          - interactive-problems
+          - construction-techniques
+          - subgrid-counting
+          - simulation-with-cycles
+          - greedy-exchange
   - title: Advanced Data Structures
     field: Computer Science
     branches:
@@ -232,6 +240,7 @@ parts:
           - randomized-incremental-hull
           - voronoi-diagrams
           - fortune-sweep
+          - manhattan-and-trace
       - id: cs/approximation-algorithms
         title: Approximation
         desc: Approximation algorithms, Christofides, LP rounding and primal-dual, facility location, cuts, fixed-parameter algorithms
