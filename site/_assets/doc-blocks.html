@@ -9,12 +9,16 @@
   --db-yel-bg: #fefce8; --db-yel-title: #854d0e; --db-yel-text: #a16207; --db-yel-icon: #facc15;
   --db-pur-bg: #faf5ff; --db-pur-title: #6b21a8; --db-pur-text: #7e22ce; --db-pur-icon: #c084fc;
   --db-grn-bg: #f0fdf4; --db-grn-title: #166534; --db-grn-text: #15803d; --db-grn-icon: #4ade80;
+  --db-org-bg: #ffedd5; --db-org-line: #fdba74; --db-org-title: #9a3412;
+  --db-tel-bg: #ccfbf1; --db-tel-line: #5eead4; --db-tel-title: #115e59;
   --db-card: #ffffff; --db-line: #e5e7eb; --db-head: #f9fafb; --db-muted: #6b7280;
   --db-code-bg: #1e1e2e; --db-code-fg: #e5e7eb; --db-code-dim: #9ca3af; --db-code-prompt: #4ade80; }
 body.quarto-dark { --db-blue-bg: rgb(29 78 216 / 25%); --db-blue-title: #bfdbfe; --db-blue-text: #dbeafe; --db-blue-icon: #93c5fd;
   --db-yel-bg: rgb(161 98 7 / 25%); --db-yel-title: #fef08a; --db-yel-text: #fef9c3; --db-yel-icon: #eab308;
   --db-pur-bg: rgb(126 34 206 / 25%); --db-pur-title: #e9d5ff; --db-pur-text: #f3e8ff; --db-pur-icon: #d8b4fe;
   --db-grn-bg: rgb(21 128 61 / 25%); --db-grn-title: #bbf7d0; --db-grn-text: #dcfce7; --db-grn-icon: #86efac;
+  --db-org-bg: rgb(194 65 12 / 30%); --db-org-line: rgb(251 146 60 / 45%); --db-org-title: #fed7aa;
+  --db-tel-bg: rgb(15 118 110 / 30%); --db-tel-line: rgb(45 212 191 / 45%); --db-tel-title: #99f6e4;
   --db-card: #1f2937; --db-line: #374151; --db-head: #111827; --db-muted: #9ca3af; --db-code-bg: #111827; }
 
 .concept, .pitfall, .command, .session, div.callout.callout-note {
@@ -105,6 +109,11 @@ main :is(.theorem, .proposition, .lemma, .corollary):not(.definition):not(.examp
 main :is(.theorem, .proposition, .lemma, .corollary):not(.definition):not(.example) .theorem-title {
   display: block; margin: 0 -1rem 0.7rem; padding: 0.55rem 1rem; background: var(--db-head); border-bottom: 1px solid var(--db-line);
   font: 600 0.9rem/1.4 "Source Sans 3", system-ui, sans-serif; color: inherit; }
+
+main :is(.theorem, .proposition, .lemma):not(.definition):not(.example) { border-color: var(--db-org-line); }
+main :is(.theorem, .proposition, .lemma):not(.definition):not(.example) .theorem-title { background: var(--db-org-bg); border-bottom-color: var(--db-org-line); color: var(--db-org-title); }
+main .corollary:not(.definition):not(.example) { border-color: var(--db-tel-line); }
+main .corollary:not(.definition):not(.example) .theorem-title { background: var(--db-tel-bg); border-bottom-color: var(--db-tel-line); color: var(--db-tel-title); }
 
 /* code of examples: a dark block with a language tag; Quarto's copy button stays */
 .example div.sourceCode, .example pre, #code div.sourceCode { position: relative; margin: 0.6rem 0; border: 0; border-radius: 6px;
