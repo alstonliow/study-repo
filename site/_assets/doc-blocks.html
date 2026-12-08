@@ -11,6 +11,8 @@
   --db-grn-bg: #f0fdf4; --db-grn-title: #166534; --db-grn-text: #15803d; --db-grn-icon: #4ade80;
   --db-org-bg: #ffedd5; --db-org-line: #fdba74; --db-org-title: #9a3412;
   --db-tel-bg: #ccfbf1; --db-tel-line: #5eead4; --db-tel-title: #115e59;
+  --db-def-bg: #dbe8fb; --db-def-line: #93b4e8; --db-def-title: #1e4fa8;
+  --db-ex-bg: #d9efde; --db-ex-line: #8cc79b; --db-ex-title: #1f6b36;
   --db-card: #ffffff; --db-line: #e5e7eb; --db-head: #f9fafb; --db-muted: #6b7280;
   --db-code-bg: #1e1e2e; --db-code-fg: #e5e7eb; --db-code-dim: #9ca3af; --db-code-prompt: #4ade80; }
 body.quarto-dark { --db-blue-bg: rgb(29 78 216 / 25%); --db-blue-title: #bfdbfe; --db-blue-text: #dbeafe; --db-blue-icon: #93c5fd;
@@ -19,6 +21,8 @@ body.quarto-dark { --db-blue-bg: rgb(29 78 216 / 25%); --db-blue-title: #bfdbfe;
   --db-grn-bg: rgb(21 128 61 / 25%); --db-grn-title: #bbf7d0; --db-grn-text: #dcfce7; --db-grn-icon: #86efac;
   --db-org-bg: rgb(194 65 12 / 30%); --db-org-line: rgb(251 146 60 / 45%); --db-org-title: #fed7aa;
   --db-tel-bg: rgb(15 118 110 / 30%); --db-tel-line: rgb(45 212 191 / 45%); --db-tel-title: #99f6e4;
+  --db-def-bg: rgb(96 140 220 / 24%); --db-def-line: rgb(120 160 235 / 55%); --db-def-title: #9dbcf2;
+  --db-ex-bg: rgb(90 180 120 / 22%); --db-ex-line: rgb(110 190 135 / 55%); --db-ex-title: #9fd6ad;
   --db-card: #1f2937; --db-line: #374151; --db-head: #111827; --db-muted: #9ca3af; --db-code-bg: #111827; }
 
 .concept, .pitfall, .command, .session, div.callout.callout-note {
@@ -86,34 +90,19 @@ div.callout.callout-note code { color: inherit; background: rgb(127 127 127 / 14
 .panel-tabset pre code { color: var(--db-code-fg); font-size: 0.82rem; }
 
 /* ---- layer 1: the theorem-like blocks of math and AI notes in the same language ---- */
-/* definition (blue) and example (green): panels with a small solid icon; the numbered title stays */
-main .definition, main .definition.theorem, main .example, main .example.theorem {
-  position: relative; margin: 1.1rem 0; padding: 1rem 1rem 1rem 2.75rem; border: 0; border-radius: 6px;
-  background: var(--db-blue-bg); color: var(--db-blue-text);
-  font-family: "Source Sans 3", system-ui, sans-serif; font-size: 0.9rem; line-height: 1.55; }
-main .definition, main .definition.theorem { padding-left: 1rem; }
-main .example, main .example.theorem { background: var(--db-grn-bg); color: var(--db-grn-text); }
-main .definition .theorem-title { color: var(--db-blue-title); font-size: 1em; font-weight: 600; }
-main .example .theorem-title { color: var(--db-grn-title); font-size: 1em; font-weight: 600; }
-.example > i.db-icon { position: absolute; left: 1rem; top: 1rem; font-size: 1.05rem; line-height: 1.4; color: var(--db-blue-icon); }
-.example > i.db-icon { color: var(--db-grn-icon); }
-.definition a, .example a { color: inherit; text-decoration: underline; }
-.definition code, .example code { color: inherit; background: rgb(127 127 127 / 14%); }
-
-/* theorem, proposition, lemma, corollary: a white card with a grey title strip */
-main :is(.theorem, .proposition, .lemma, .corollary):not(.definition):not(.example) {
-  margin: 1.1rem 0; padding: 0 0 0.9rem; border: 1px solid var(--db-line); border-radius: 8px; overflow: hidden;
-  background: var(--db-card); box-shadow: 0 1px 2px rgb(0 0 0 / 5%); }
-main :is(.theorem, .proposition, .lemma, .corollary):not(.definition):not(.example) > * { margin-left: 1rem; margin-right: 1rem; }
-main :is(.theorem, .proposition, .lemma, .corollary):not(.definition):not(.example) > :last-child { margin-bottom: 0; }
-main :is(.theorem, .proposition, .lemma, .corollary):not(.definition):not(.example) .theorem-title {
-  display: block; margin: 0 -1rem 0.7rem; padding: 0.55rem 1rem; background: var(--db-head); border-bottom: 1px solid var(--db-line);
-  font: 600 0.9rem/1.4 "Source Sans 3", system-ui, sans-serif; color: inherit; }
-
-main :is(.theorem, .proposition, .lemma):not(.definition):not(.example) { border-color: var(--db-org-line); }
-main :is(.theorem, .proposition, .lemma):not(.definition):not(.example) .theorem-title { background: var(--db-org-bg); border-bottom-color: var(--db-org-line); color: var(--db-org-title); }
-main .corollary:not(.definition):not(.example) { border-color: var(--db-tel-line); }
-main .corollary:not(.definition):not(.example) .theorem-title { background: var(--db-tel-bg); border-bottom-color: var(--db-tel-line); color: var(--db-tel-title); }
+/* definition (blue), theorem/proposition/lemma (orange), corollary (teal), example (green): a faintly tinted card whose title is a stronger tinted strip */
+main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) {
+  margin: 1.1rem 0; padding: 0 0 0.9rem; border: 0; border-radius: 8px; overflow: hidden; box-shadow: none; color: inherit;
+  --k-head: var(--db-org-bg); --k-title: var(--db-org-title); }
+main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) { background: color-mix(in srgb, var(--k-head) 40%, transparent); }
+main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) > * { margin-left: 1rem; margin-right: 1rem; }
+main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) > :last-child { margin-bottom: 0; }
+main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) .theorem-title {
+  display: block; margin: 0 -1rem 0.7rem; padding: 0.55rem 1rem; background: var(--k-head); color: var(--k-title);
+  font: 600 0.9rem/1.4 "Source Sans 3", system-ui, sans-serif; }
+main .corollary { --k-head: var(--db-tel-bg); --k-title: var(--db-tel-title); }
+main .definition { --k-head: var(--db-def-bg); --k-title: var(--db-def-title); }
+main .example { --k-head: var(--db-ex-bg); --k-title: var(--db-ex-title); }
 
 /* code of examples: a dark block with a language tag; Quarto's copy button stays */
 .example div.sourceCode, .example pre, #code div.sourceCode { position: relative; margin: 0.6rem 0; border: 0; border-radius: 6px;
@@ -137,9 +126,6 @@ main .corollary:not(.definition):not(.example) .theorem-title { background: var(
   document.querySelectorAll(".concept, .pitfall").forEach((box) => {
     const icon = box.classList.contains("pitfall") ? "bi-exclamation-triangle-fill" : "bi-info-circle-fill";
     box.insertAdjacentHTML("afterbegin", `<i class="bi ${icon} db-icon" aria-hidden="true"></i>`);
-  });
-  document.querySelectorAll("main .example").forEach((box) => {
-    box.insertAdjacentHTML("afterbegin", `<i class="bi bi-lightbulb-fill db-icon" aria-hidden="true"></i>`);
   });
   document.querySelectorAll(".example pre.python, #code pre.python").forEach((pre) => {
     if (pre.closest(".session")) return;
