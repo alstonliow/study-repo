@@ -175,9 +175,13 @@ MARGIN = 3.0
 # (defc blue, thmc terracotta, exc green), so web, figures and PDF match.
 COLOR_HEADER = r"""
 \newtcolorbox{stbox}[1]{enhanced, breakable, frame hidden, sharp corners, boxrule=0pt,
-  colback=#1!5!white, borderline west={2pt}{0pt}{#1}, left=12pt, right=11pt, top=8pt, bottom=8pt,
+  colback=#1!7!white, left=12pt, right=11pt, top=0pt, bottom=8pt,
   before skip=12pt, after skip=12pt, fontupper=\linespread{1.18}\selectfont,
   before upper={\colorlet{thmheadc}{#1}}}
+% the title of a definition, result or example: a strip across the top of its box
+\newcommand{\ststrip}[1]{\par\noindent\hspace*{-12pt}{\setlength{\fboxsep}{6pt}%
+  \colorbox{thmheadc!22}{\parbox{\dimexpr\linewidth+23pt-12pt\relax}{\raggedright\upshape\color{thmheadc!80!black}#1}}}%
+  \par\nobreak\vskip 7pt\noindent\ignorespaces}
 \renewcommand{\exercisecolor}{thmc}
 """
 LEVELS = ("easy", "medium", "hard", "unrated")

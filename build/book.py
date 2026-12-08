@@ -382,6 +382,9 @@ class Book:
         num = self.numbering.block(d.id)
         word = k.word if k else ""
         name = f" ({d.name})" if d.name else ""
+        if self.o.style == "color" and k and k.colour:      # the title is a tinted strip across the box
+            return (f"`\\ststrip{{`{{=latex}}**{word}{' ' + num if num else ''}**"
+                    f"{name}`}}`{{=latex}}")
         return (f"`\\textcolor{{thmheadc}}{{\\upshape `{{=latex}}**{word}{' ' + num if num else ''}**"
                 f"{name}.`}}`{{=latex}}")
 
