@@ -28,3 +28,21 @@ Let $P,Q$ be distributions such that for all $\alpha\in[0,1]$ we have
 $$\beta_\alpha(P,Q)\triangleq\min_{P_{Z\mid X}:\,P[Z=0]\ge\alpha}Q[Z=0]=\alpha^2.$$
 Find $\mathrm{TV}(P,Q)$, $D(P\,\|\,Q)$ and $D(Q\,\|\,P)$.
 :::
+
+::: {.problem #prob-mit6441ps-5-q4 origin="external" source="mit6441ps-5-q4"}
+Let $P_0$ and $P_1$ be distributions on $\mathcal X$. Recall that the region of achievable pairs $(P_0[Z=0],P_1[Z=0])$ via randomized tests $P_{Z\mid X}\colon\mathcal X\to\{0,1\}$ is denoted
+$$\mathcal R(P_0,P_1)\triangleq\bigcup_{P_{Z\mid X}}(P_0[Z=0],P_1[Z=0])\subseteq[0,1]^2.$$
+Let also $P_{Y\mid X}\colon\mathcal X\to\mathcal Y$ be a random transformation, which carries $P_j$ to $Q_j$ according to $P_j\xrightarrow{P_{Y\mid X}}Q_j$, $j=0,1$. Compare the regions $\mathcal R(P_0,P_1)$ and $\mathcal R(Q_0,Q_1)$. What does this say about $\beta_\alpha(P_0,P_1)$ vs. $\beta_\alpha(Q_0,Q_1)$?
+
+Comment: This is the most general form of data-processing, all the other ones (divergence, mutual information, $f$-divergence, total-variation, Rényi-divergence, etc) are corollaries.
+:::
+
+::: {.problem #prob-mit6441ps-5-q5 origin="external" source="mit6441ps-5-q5"}
+Let $P_0$ and $P_1$ be two distributions on a finite alphabet $\mathcal X$ such that $P_0\sim P_1$ (that is, $P_0(x)>0\iff P_1(x)>0$). Denote the loglikehood ratio by
+$$F=\log\frac{P_0(X)}{P_1(X)}.$$
+Denote by $P_F^0$ and $P_F^1$ the distribution of $F$ under $P_0$ and $P_1$, resp. (That is, $P_F^0,P_F^1$ are distributions on $\mathbb R$).
+
+1. Can distribution $P_F^1$ be recovered from $P_F^0$?
+2. What are the general properties of $P_F^0$? (list as many as possible)
+3. Given a distribution $Q$ on $\mathbb R$ with such properties can you define $P_0$ and $P_1$ such that $P_F^0=Q$?
+:::

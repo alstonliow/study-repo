@@ -53,6 +53,16 @@ nodes:
   title: Fixed-length lossless compression
   at:
     2016-spring: '7'
+- id: res-mit-6441-lectures-compressing-stationary-ergodic-sources
+  kind: lecture
+  title: Compressing stationary ergodic sources
+  at:
+    2016-spring: '8'
+- id: res-mit-6441-lectures-universal-compression
+  kind: lecture
+  title: Universal compression
+  at:
+    2016-spring: '9'
 - id: res-mit-6441-lectures-binary-hypothesis-testing
   kind: lecture
   title: Binary hypothesis testing
@@ -73,3 +83,23 @@ nodes:
   title: Hypothesis testing asymptotics II
   at:
     2016-spring: '13'
+- id: res-mit-6441-lectures-channel-coding
+  kind: lecture
+  title: Channel coding
+  at:
+    2016-spring: '14'
+- id: res-mit-6441-lectures-channel-coding-achievability-bounds
+  kind: lecture
+  title: Channel coding, achievability bounds
+  at:
+    2016-spring: '15'
+- id: res-mit-6441-lectures-linear-codes-and-channel-capacity
+  kind: lecture
+  title: Linear codes and channel capacity
+  at:
+    2016-spring: '16'
+- id: res-mit-6441-lectures-channels-with-input-constraints
+  kind: lecture
+  title: Channels with input constraints, Gaussian channels
+  at:
+    2016-spring: '17'
