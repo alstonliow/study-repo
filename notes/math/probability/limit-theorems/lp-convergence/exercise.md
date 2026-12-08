@@ -17,3 +17,11 @@ Convergence of random variables
 
    b) Prove that $nX_n\xrightarrow[n\to\infty]{\mathbb{P}}0$.
 :::
+
+::: {.problem #prob-cmu36705hw-3-q2 origin="external" source="cmu36705hw-3-q2"}
+Show that a sequence $X_1,\dots,X_n$ converges in quadratic mean to a constant $c$ if and only if $E[X_n]\to c$ and $\operatorname{Var}(X_n)\to0$, as $n\to\infty$.
+:::
+
+::: {.problem #prob-cmu36705hw-3-q3 origin="external" source="cmu36705hw-3-q3"}
+Let $X_1,\dots,X_n$ and $X$ be bounded random variables, i.e. for some constant $M>0$, we have that $|X|\le M$ and for all $i$, $|X_i|\le M$. Show that in this special case, convergence in probability implies convergence in quadratic mean.
+:::

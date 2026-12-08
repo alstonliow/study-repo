@@ -59,3 +59,7 @@ Come up with examples of random variables $X_1,\dots,X_n$ in which (1) and (2) a
 
 *Note (these notes):* The notes state, for $S_n=X_1+\dots+X_n$, the first moment bound (1) $P(|S_n|\ge\lambda)\le\frac1\lambda\sum_{i=1}^nE|X_i|$ (Markov's inequality, @thm-markov-inequality) and the second moment bound (2) $P(|S_n|\ge\lambda)\le\frac1{\lambda^2}\sum_{i=1}^n\mathrm{Var}(X_i)$ (Chebyshev's inequality, @thm-chebyshev-s-inequality), for pairwise independent $X_i$ (and mean zero, implicitly).
 :::
+
+::: {.problem #prob-cmu36705hw-2-q3 origin="external" source="cmu36705hw-2-q3"}
+Construct a random variable $X$ for which Chebyshev's inequality is tight, that is, $P(|X-\mu|>t)=\sigma^2/t^2$.
+:::

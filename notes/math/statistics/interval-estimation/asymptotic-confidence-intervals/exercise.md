@@ -82,3 +82,7 @@ $$\mathbb{P}[I\ni\theta]\to.95,\quad n\to\infty .$$
 
 4. Is $M_n$ unbiased?
 :::
+
+::: {.problem #prob-cmu36705hw-10-q1 origin="external" source="cmu36705hw-10-q1"}
+Let $X_1,\dots,X_n\sim\text{Bernoulli}(p)$ and $Y_1,\dots,Y_m\sim\text{Bernoulli}(q)$. Construct an asymptotic $1-\alpha$ confidence interval for $\psi=\log(p/q)$.
+:::

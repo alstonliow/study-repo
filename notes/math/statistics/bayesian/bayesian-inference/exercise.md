@@ -65,3 +65,21 @@ $$p_{Y|X}(y \mid x) = \begin{cases} \dfrac{e^{-x} x^y}{y!} & y = 0, 1, 2, \ldots
   ii. Find the conditional expectation estimate of $X$ from the observed particle count $y$. Hint: you might want to express $x f_{X|Y}(x \mid y)$ in terms of $f_{X|Y}(x \mid y+1)$.
 (c) Compare the two estimators you constructed in part (a) and part (b).
 :::
+
+::: {.problem #prob-cmu36705hw-13-q1 origin="external" source="cmu36705hw-13-q1"}
+Let $X_1,\dots,X_n\sim N(\mu,1)$. Let $\mu$ have a $N(a,b^2)$ prior.
+
+(a) Find the posterior.
+
+(b) Find $c_1$ and $c_2$ so that $P(c_1<\mu<c_2\mid X_1,\dots,X_n)=1-\alpha$.
+
+(c) Show that, from the frequentist perspective, $P(\mu\in C)\to1-\alpha$ as $n\to\infty$ where $C=[c_1,c_2]$.
+:::
+
+::: {.problem #prob-cmu36705hw-13-q2 origin="external" source="cmu36705hw-13-q2"}
+Consider a model $(p_\theta:\theta\in\Theta)$ where the parameter space $\Theta=\{\theta_1,\dots,\theta_k\}$ is finite. Let $\pi$ be a prior for $\theta$. Let $\theta^*$ denote that true value of $\theta$. In other words, we observe $X_1,\dots,X_n\sim p_{\theta^*}$. Show that a necessary and sufficient condition for the posterior to concentrate at $\theta^*$ is $\pi(\theta^*)>0$. That is, let $b_n=P(\theta=\theta^*\mid X_1,\dots,X_n)$. Then $b_n\xrightarrow{P}1$ if and only if $\pi(\theta^*)>0$.
+:::
+
+::: {.problem #prob-cmu36705hw-13-q3 origin="external" source="cmu36705hw-13-q3"}
+Let $X_1,\dots,X_n\sim p_\theta$ where $\theta\in\mathbb R$. The posterior density is $$p(\theta\mid X_1,\dots,X_n)\propto L(\theta)\pi(\theta)$$ where $L(\theta)$ is the likelihood and $\pi(\theta)$ is the prior. Give an informal, heuristic argument to show that the posterior is approximately Normal. Hint: write $L(\theta)=e^{\ell(\theta)}$ where $\ell(\theta)$ is the log-likelihood. Now Taylor expand the log-likelihood around the mle.
+:::

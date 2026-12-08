@@ -10,6 +10,8 @@ outline_from: MIT 18.226 Probabilistic Methods in Combinatorics, Fall 2022 lectu
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+# CMU 36-705 problems (cmu36705hw-*) in notes this course covers (SPEC §13).
+  - prob-cmu36705hw-2-q2
   # MIT 6.441 problems (added 2026-12-07) in shared notes are outside this course.
   - prob-mit6441ps-1-q1
   - prob-mit6441ps-1-q5

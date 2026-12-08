@@ -13,6 +13,16 @@ outline_from: Cambridge Part II Statistical Modelling (Michaelmas 2024) lecturer
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+# CMU 36-705 problems (cmu36705hw-*) in notes this course covers (SPEC §13).
+- prob-cmu36705hw-12-q4
+- prob-cmu36705hw-13-q4
+- prob-cmu36705hw-5-q5
+- prob-cmu36705hw-6-q4
+- prob-cmu36705hw-7-q2
+- prob-cmu36705hw-8-q1
+- prob-cmu36705hw-8-q2
+- prob-cmu36705hw-8-q3
+- prob-cmu36705hw-8-q4
 # Problems of other courses that sit in notes this course covers (SPEC §13).
 - prob-camib-sts-1-q2
 - prob-camib-sts-2-q6

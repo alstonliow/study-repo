@@ -12,6 +12,19 @@ outline_from: Cambridge Part IB Statistics (Lent 2025) lecturer's notes, lecture
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+# CMU 36-705 problems (cmu36705hw-*) in notes this course covers (SPEC §13).
+- prob-cmu36705hw-10-q1
+- prob-cmu36705hw-2-q4
+- prob-cmu36705hw-4-q4
+- prob-cmu36705hw-4-q5
+- prob-cmu36705hw-5-q2
+- prob-cmu36705hw-5-q3
+- prob-cmu36705hw-5-q4
+- prob-cmu36705hw-6-q4
+- prob-cmu36705hw-7-q2
+- prob-cmu36705hw-8-q1
+- prob-cmu36705hw-9-q4
+- prob-cmu36705hw-9-q5
 # Problems of other courses that sit in notes this course covers (SPEC §13).
 - prob-count-sketch-code
 - prob-cs70-16-q2

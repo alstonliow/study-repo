@@ -67,3 +67,29 @@ In the normal linear model, find the Fisher information matrix for the parameter
 ::: {.problem #prob-camii-sms-3-q3 origin="external" source="camii-sms-3-q3"}
 Suppose $Y_1,\dots,Y_n$ is an i.i.d. sample from $N(\mu,1)$. What is the asymptotic distribution of the maximum likelihood estimator of $\mathbb P(Y_1<0)$?
 :::
+
+::: {.problem #prob-cmu36705hw-6-q4 origin="external" source="cmu36705hw-6-q4"}
+Let $X_1,\dots,X_n\sim\text{Poisson}(\lambda)$.
+
+(a) Find the method of moments estimator, the maximum likelihood estimator and the Fisher information $I(\lambda)$.
+
+(b) Use the fact that the mean and variance of the Poisson distribution are both $\lambda$ to propose two unbiased estimators of $\lambda$. Show that one of these estimators has a larger variance than the other.
+:::
+
+::: {.problem #prob-cmu36705hw-7-q2 origin="external" source="cmu36705hw-7-q2"}
+Suppose that $X_1,\dots,X_n\sim N(\mu,1)$. Suppose we want to estimate $\mu^2$. It turns out the best unbiased estimator in this problem is $\bar X_n^2-1/n$.
+
+(a) Calculate the Cramér-Rao lower bound on the variance of any unbiased estimator of $\mu^2$. To do this, you need the following general form of the Cramér-Rao lower bound: If $W=W(X_1,\dots,X_n)$ is a function of the data and $E_\theta[W]$ is a differentiable function of $\theta$ then $$\operatorname{Var}_\theta(W)\ge\frac{\left(\frac d{d\theta}E_\theta[W]\right)^2}{I_n(\theta)}.$$
+
+(b) Show that the estimator above has a larger variance than the lower bound. This shows that in some problems the Cramér-Rao lower bound is not achievable.
+:::
+
+::: {.problem #prob-cmu36705hw-8-q1 origin="external" source="cmu36705hw-8-q1"}
+Let $X_1,\dots,X_n\sim N(\mu,\sigma^2)$.
+
+(a) Find the Fisher information matrix.
+
+(b) Find the limiting distribution of the mle.
+
+(c) Find the mle of $\psi=\mu/\sigma$ and find its limiting distribution.
+:::

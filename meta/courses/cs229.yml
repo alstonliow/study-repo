@@ -13,6 +13,9 @@ status: draft  # draft until the owner has reviewed the mapping
 
 # Exercises from other courses in the notes CS229 covers (CS229 has no problem sets here).
 exclude:
+# CMU 36-705 problems (cmu36705hw-*) in notes this course covers (SPEC §13).
+- prob-cmu36705hw-5-q1
+- prob-cmu36705hw-5-q5
 # Stanford CS224N integration (2026-11-29): its problems in shared notes
 - prob-cs224na-2-q2
 - prob-cs224na-2-q3

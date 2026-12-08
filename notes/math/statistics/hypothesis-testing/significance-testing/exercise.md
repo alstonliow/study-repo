@@ -69,3 +69,7 @@ The R functions dnbinom, pnbinom, etc. might be helpful. For example, dnbinom(5,
 
 (e) Read <https://en.wikipedia.org/wiki/Likelihood_principle>, appreciate the voltmeter story, and summarize the main points we are getting at via the earlier parts of this problem regarding frequentist and Bayesian experiments.
 :::
+
+::: {.problem #prob-cmu36705hw-9-q3 origin="external" source="cmu36705hw-9-q3"}
+Let $X_1,\dots,X_n\sim p(x;\theta)$. Let $T_n$ be a test statistic for testing $H_0:\theta=\theta_0$. Assume that $T_n$ has a continuous distribution and that we reject when $T$ is large. Recall that the p-value is $$p=P_{\theta_0}\bigl(T_n(X_1^*,\dots,X_n^*)>T(X_1,\dots,X_n)\bigr)$$ where $X_1^*,\dots,X_n^*\sim p(x;\theta_0)$. Show that, when $H_0$ is true, $p$ has a uniform $(0,1)$ distribution. Hint: Note that we can write $p=\int_{T(X_1,\dots,X_n)}^\infty f_0(t)\,dt$ where $f_0(t)$ is the density of $T(X_1,\dots,X_n)$ under $H_0$.
+:::

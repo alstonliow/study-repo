@@ -10,6 +10,10 @@ outline_from: MIT 18.650 Statistics for Applications, Fall 2016 lecture slides (
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+# CMU 36-705 problems (cmu36705hw-*) in notes this course covers (SPEC §13).
+  - prob-cmu36705hw-6-q4
+  - prob-cmu36705hw-7-q2
+  - prob-cmu36705hw-8-q1
   # Cambridge IB Statistics example-sheet problems (added 2026-11-28) are outside this course.
   - prob-camib-sts-1-q9
   - prob-camib-sts-3-q9

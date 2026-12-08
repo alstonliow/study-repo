@@ -13,6 +13,10 @@ outline_from: "Mathematics for Computer Science, 2015 edition, Chapters 1-21"
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+# CMU 36-705 problems (cmu36705hw-*) in notes this course covers (SPEC §13).
+  - prob-cmu36705hw-2-q2
+  - prob-cmu36705hw-2-q3
+  - prob-cmu36705hw-2-q5
   # MIT 18.212 problems in shared notes (2026-11-30)
   - prob-mit18212ps-1-q19
   # Stanford CS 97SI additions (2026-11-26) in shared notes

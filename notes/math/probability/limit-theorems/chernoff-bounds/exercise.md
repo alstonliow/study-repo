@@ -28,3 +28,9 @@ By letting $t$ take values in some larger interval than $[0,1]$, show that the t
 
 *Note (these notes):* The notes' Chernoff bound (6), a different form from @thm-chernoff-bound: if $X_1,\dots,X_n$ are independent with $|X_i|\le K$ almost surely, means $\mu_i$ and variances $\sigma_i^2$, then for every $\lambda>0$, $P(|S_n-\mu|\ge\lambda\sigma)\le C\max\bigl(e^{-c\lambda^2},e^{-c\lambda\sigma/K}\bigr)$, where $\mu=\sum\mu_i$, $\sigma^2=\sum\sigma_i^2$ and $C,c>0$ are constants. The proof reduces to $\mu_i=0$, $K=1$, bounds $Ee^{tX_i}\le e^{O(t^2\sigma_i^2)}$ for $t\in[0,1]$, applies Markov's inequality to $e^{tS_n}$, and optimizes over $t\in[0,1]$.
 :::
+
+::: {.problem #prob-cmu36705hw-2-q2 origin="external" source="cmu36705hw-2-q2"}
+Suppose that we have a positive random variable $X\ge0$, and suppose further that its mgf $M_X(t)$ exists for all $t\ge0$. Show that,
+$$\inf_{k=0,1,2,\dots}\frac{E[X^k]}{u^k}\le\inf_{t\ge0}\frac{E[\exp(tX)]}{\exp(tu)}.$$
+This implies that the best moment tail bound is never worse than the best Chernoff bound. We usually use the Chernoff method because it is typically much easier to find the best $t$ than to find the best $k$.
+:::

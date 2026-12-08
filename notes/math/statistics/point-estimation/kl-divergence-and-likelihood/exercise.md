@@ -39,3 +39,31 @@ Total variation distance
 
 4. Show that the Poisson distribution with parameter $1/n$ converges in total variation distance to the Dirac distribution at zero (i.e., the distribution of the random variable that is always equal to zero).
 :::
+
+::: {.problem #prob-cmu36705hw-6-q1 origin="external" source="cmu36705hw-6-q1"}
+A geometric distribution is the distribution of the number of coin flips needed to see one head. Suppose that $X_1,\dots,X_n\sim\text{Geom}(p)$, i.e. the samples have a geometric distribution with parameter $p$.
+
+(a) Find a minimal sufficient statistic.
+
+(b) Show that this is an exponential family.
+
+(c) Compute the MLE.
+:::
+
+::: {.problem #prob-cmu36705hw-6-q3 origin="external" source="cmu36705hw-6-q3"}
+Let $X_1,\dots,X_n\sim\text{Unif}[a,b]$.
+
+(a) Find a minimal sufficient statistic.
+
+(b) Is this an exponential family?
+
+(c) Compute the MLE for $a$ and $b$.
+:::
+
+::: {.problem #prob-cmu36705hw-6-q5 origin="external" source="cmu36705hw-6-q5"}
+Let $X_1,\dots,X_n$ be a random sample from a distribution with density: $$p(x;\theta)=\theta x^{-2},\qquad0<\theta\le x<\infty.$$
+
+(a) Find the MLE for $\theta$.
+
+(b) Find the Method of Moments estimator for $\theta$.
+:::

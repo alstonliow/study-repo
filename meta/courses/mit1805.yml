@@ -10,6 +10,14 @@ outline_from: MIT 18.05 Introduction to Probability and Statistics, Spring 2022 
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+# CMU 36-705 problems (cmu36705hw-*) in notes this course covers (SPEC §13).
+  - prob-cmu36705hw-12-q3
+  - prob-cmu36705hw-13-q1
+  - prob-cmu36705hw-13-q2
+  - prob-cmu36705hw-13-q3
+  - prob-cmu36705hw-2-q3
+  - prob-cmu36705hw-2-q5
+  - prob-cmu36705hw-9-q3
   # MIT 18.212 problems in shared notes (2026-11-30)
   - prob-mit18212ps-1-q19
   # Cambridge IB Statistics example-sheet problems (added 2026-11-28) are outside this course.

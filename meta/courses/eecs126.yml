@@ -13,6 +13,13 @@ outline_from: UC Berkeley EECS126 Probability and Random Processes, Fall 2021 su
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+# CMU 36-705 problems (cmu36705hw-*) in notes this course covers (SPEC §13).
+  - prob-cmu36705hw-2-q1
+  - prob-cmu36705hw-2-q2
+  - prob-cmu36705hw-2-q3
+  - prob-cmu36705hw-2-q5
+  - prob-cmu36705hw-3-q4
+  - prob-cmu36705hw-3-q5
   # MIT 6.441 problems (added 2026-12-07) in the shared entropy and source-coding notes are outside this course.
   - prob-mit6441ps-1-q1
   - prob-mit6441ps-3-q1

@@ -71,3 +71,15 @@ where $c(\theta)\ge0$ and $w_1(\theta),\cdots,w_k(\theta)$ are real-valued funct
 
 Prove that log-normal distribtuion, Poisson distribution, and exponential distribution are exponential families.
 :::
+
+::: {.problem #prob-cmu36705hw-5-q5 origin="external" source="cmu36705hw-5-q5"}
+For the following distributions, check that they are in an exponential family by appropriately re-writing their density. List the sufficient statistics and canonical parameters.
+
+(a) The Gamma distribution with shape parameter $k$ and scale $\theta$.
+
+(b) The central $\chi^2$ distribution with $k$ degrees of freedom.
+
+(c) The multinomial distribution (treat the number of trials $n$ as fixed).
+
+In each case, also compute the log-partition function $A$ and differentiate it to obtain the expected value of the sufficient statistics.
+:::

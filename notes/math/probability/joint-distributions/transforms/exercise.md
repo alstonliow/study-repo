@@ -20,3 +20,7 @@ $$U\begin{pmatrix}X\\Y\end{pmatrix}\overset{d}{=}\begin{pmatrix}X\\Y\end{pmatrix
 
 (c) Conclude that $X$ and $Y$ must be Gaussians.
 :::
+
+::: {.problem #prob-cmu36705hw-2-q1 origin="external" source="cmu36705hw-2-q1"}
+Find the moment generating function for (a) the Normal distribution, (b) the Gamma distribution and (c) the Poisson distribution.
+:::

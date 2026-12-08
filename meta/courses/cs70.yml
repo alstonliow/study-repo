@@ -18,6 +18,9 @@ outline_from: "UC Berkeley CS 70 Course Notes (Fall 2020), Notes 1-21 (mapped ro
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+# CMU 36-705 problems (cmu36705hw-*) in notes this course covers (SPEC §13).
+  - prob-cmu36705hw-2-q3
+  - prob-cmu36705hw-2-q5
   # MIT 6.042J (MCS) problems in shared notes (2026-11-30)
   - prob-mcs-14-q53
   # MIT 18.212 problems in shared notes (2026-11-30)

@@ -116,3 +116,23 @@ Would you reject independence of being happy and being in a relationship, with a
 
 *Note (these notes):* In question 2a the handout writes $\hat q=\frac1n\sum X_i$; it means $\frac1n\sum Y_i$, as used here.
 :::
+
+::: {.problem #prob-cmu36705hw-8-q2 origin="external" source="cmu36705hw-8-q2"}
+Let $X\sim\text{Bin}(n,p)$. We want to test $$H_0:p=p_0\quad\text{versus}\quad H_1:p\ne p_0.$$
+
+(a) Find the Wald test statistic and the critical value. (i.e. when do we reject $H_0$?)
+
+(b) Find the likelihood ratio test and the critical value.
+:::
+
+::: {.problem #prob-cmu36705hw-8-q3 origin="external" source="cmu36705hw-8-q3"}
+Let $X_1,\dots,X_n\sim N(\mu,\sigma^2)$. We want to test $$H_0:\mu=\mu_0\quad\text{versus}\quad H_1:\mu\ne\mu_0.$$
+
+(a) Find the Wald test statistic and the critical value. (i.e. when do we reject $H_0$?)
+
+(b) Find the likelihood ratio test and the critical value.
+:::
+
+::: {.problem #prob-cmu36705hw-8-q4 origin="external" source="cmu36705hw-8-q4"}
+Another popular test is the score test. Let $X_1,\dots,X_n\sim p(x;\theta)$. Suppose that $\theta\in\mathbb R$. We want to test $$H_0:\theta=\theta_0\quad\text{versus}\quad H_1:\theta\ne\theta_0.$$ Let $$S_n(\theta)=\sum_i\frac{\partial\log p(X_i;\theta)}{\partial\theta}$$ be the score function. We will use $S_n(\theta_0)$ as a test statistic. Find the limiting distribution of $S_n(\theta_0)$ under $H_0$. When do we reject $H_0$? Note that, to do this test, we never need to estimate $\theta$.
+:::

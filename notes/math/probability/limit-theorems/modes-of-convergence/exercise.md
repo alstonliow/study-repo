@@ -79,3 +79,14 @@ Random variable $X$ is uniformly distributed between $-1.0$ and $1.0$. Let $X_1,
 (b) $W_i = \max(X_1, \ldots, X_i)$
 (c) $V_i = X_1 \cdot X_2 \cdot \ldots \cdot X_i$
 :::
+
+::: {.problem #prob-cmu36705hw-3-q4 origin="external" source="cmu36705hw-3-q4"}
+Show that the following RVs converge in probability to 1.
+
+- $Y_n=1+nX_n$ where $X_n\sim\text{Ber}(1/n)$.
+- $Y_n=\frac1n\sum_{i=1}^nX_i^2$ where $X_i\sim N(0,1)$.
+:::
+
+::: {.problem #prob-cmu36705hw-3-q5 origin="external" source="cmu36705hw-3-q5"}
+Let $X_n\sim\text{Ber}(1/2+1/n)$, and let $X\sim\text{Ber}(1/2)$. Does $X_n$ converge to $X$ in distribution? Does it converge in probability?
+:::

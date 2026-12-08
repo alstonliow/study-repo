@@ -43,3 +43,11 @@ where $g=9.81$ and $\varepsilon\sim N(0,\sigma^2)$. Estimate $v$ from the follow
 | $\sin(2\alpha)$ | 0.1736 | 0.3420 | 0.5 | 0.6428 | 0.7660 | 0.8660 | 0.9397 | 0.9848 | 1 |
 | range (m) | 4860 | 9580 | 14080 | 18100 | 21550 | 24350 | 26400 | 27700 | 28300 |
 :::
+
+::: {.problem #prob-cmu36705hw-12-q3 origin="external" source="cmu36705hw-12-q3"}
+Let $$Y_i=\beta X_i+\epsilon_i$$ where $E[\epsilon_i]=0$ and $\operatorname{Var}[\epsilon_i]=\sigma^2$.
+
+(a) Find the least squares estimator $\hat\beta$.
+
+(b) Find the limiting distribution of $\sqrt n(\hat\beta-\beta)$ (not conditional on the $X_i$'s).
+:::
