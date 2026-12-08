@@ -1110,6 +1110,9 @@ parts:
           - concentration-inequalities
           - law-of-large-numbers
           - chernoff-bounds
+          - sub-gaussian-variables
+          - gaussian-and-chi-square-concentration
+          - johnson-lindenstrauss
           - coupon-collector
           - hashing-and-load-balancing
           - random-graphs
@@ -1143,6 +1146,7 @@ parts:
           - strong-data-processing
           - information-radius-and-saddle-point
           - fano-and-le-cam
+          - assouad-lemma
           - entropy-rate
       - id: math/probability/lossless-compression
         title: Lossless Data Compression
@@ -1171,6 +1175,14 @@ parts:
           - linear-codes
           - shannon-capacity-theorem
           - gaussian-channels
+          - energy-per-bit
+          - strong-converse-and-dispersion
+          - channel-coding-with-feedback
+          - multiple-access-channel
+      - id: math/probability/rate-distortion
+        title: Rate-Distortion Theory
+        desc: Lossy compression, the rate-distortion function and joint source-channel coding
+        notes: [rate-distortion-function, rate-distortion-theorem, evaluating-rate-distortion]
   - title: Advanced Probability
     field: Mathematics
     group: Probability
@@ -1258,6 +1270,8 @@ parts:
           - gaussian-projections
           - empirical-cdf
           - slutsky-and-delta-method
+          - stochastic-order-notation
+          - statistical-functionals
       - id: math/statistics/point-estimation
         title: Point Estimation
         desc: Estimators and their properties, maximum likelihood, method of moments, unbiased estimation, Fisher information, sufficiency, Rao-Blackwell, exponential families
@@ -1269,6 +1283,8 @@ parts:
           - sufficient-statistics
           - minimal-sufficiency
           - rao-blackwell
+          - decision-theory
+          - mle-consistency
       - id: math/statistics/interval-estimation
         title: Confidence Intervals
         desc: Confidence intervals, pivotal quantities, asymptotic intervals, the bootstrap
@@ -1277,6 +1293,7 @@ parts:
           - pivotal-quantities
           - asymptotic-confidence-intervals
           - bootstrap
+          - bootstrap-variance
       - id: math/statistics/hypothesis-testing
         title: Hypothesis Testing
         desc: Significance testing, the Neyman-Pearson lemma, composite hypotheses, Wald and likelihood ratio tests, t, chi-square and F tests, power, goodness of fit, contingency tables, exact tests
@@ -1290,6 +1307,7 @@ parts:
           - goodness-of-fit
           - contingency-tables
           - exact-tests
+          - multiple-testing
       - id: math/statistics/bayesian
         title: Bayesian Statistics
         desc: Bayesian updating, predictive probabilities, odds and Bayes factors, conjugate priors, choosing priors, credible intervals
@@ -1319,6 +1337,8 @@ parts:
           - prediction-error-in-linear-models
           - model-selection-criteria
           - nonparametric-regression
+          - gaussian-sequence-model
+          - kernel-density-estimation
       - id: math/statistics/glm
         title: Generalized Linear Models
         desc: Canonical-link GLMs and their normal equations, overdispersion, analysis of deviance, GLM diagnostics, binomial and Poisson regression, the Poisson trick, log-linear models for contingency tables
@@ -1347,6 +1367,11 @@ parts:
           - vector-autoregression
           - cointegration-and-vecm
           - state-space-models
+      - id: math/statistics/causal-inference
+        title: Causal Inference
+        desc: Potential outcomes, causal estimands, randomized experiments and adjustment
+        notes:   # topic order on the website
+          - potential-outcomes
   - title: Convex Optimization
     field: Mathematics
     group: Optimization

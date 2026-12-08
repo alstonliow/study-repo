@@ -12,3 +12,7 @@ Hint: Express the right-hand side of the above formula as a double summation the
 $$p_Y(y) = \frac{1}{b-a+1}, \qquad y = a, a+1, \ldots, b$$
 where $a$ and $b$ are nonnegative integers with $b > a$. Note that for $y = a, a+1, \ldots, b$, $p_Y(y)$ does not depend explicitly on $y$ since it is a uniform PMF.
 :::
+
+::: {.problem #prob-cmu36705hw-2-q5 origin="external" source="cmu36705hw-2-q5"}
+Suppose that $X\ge0$ is a continuous random variable and that $X$ has finite mean $\mu$. Show that $$\mu=\int_0^\infty P(X>x)\,dx.$$
+:::

@@ -59,7 +59,7 @@ parts:
       - id: ai/learning-theory
         title: Learning Theory
         desc: Empirical risk minimization, uniform convergence, sample complexity, VC dimension
-        notes: [empirical-risk-minimization, vc-dimension]   # topic order on the website
+        notes: [empirical-risk-minimization, vc-dimension, glivenko-cantelli-classes, rademacher-complexity]   # topic order on the website
       - id: ai/unsupervised-learning
         title: Unsupervised Learning
         desc: k-means, hierarchical clustering, mixtures of Gaussians, the EM algorithm, principal component analysis, independent components analysis
@@ -131,9 +131,8 @@ parts:
         notes: [markov-decision-processes, policy-evaluation, value-iteration, policy-iteration]   # topic order on the website
       - id: ai/reinforcement-learning
         title: Reinforcement Learning
-        desc: Model-based and model-free learning, exploration and bandits (regret, explore-then-commit, UCB), function approximation, TD learning, deep Q-networks, policy gradient
-        # TODO (2026-12-03, not yet written): deep RL beyond DQN (target networks, policy-gradient and actor-critic methods for deep networks; no source in raw/)
-        notes: [model-based-rl, model-free-rl, exploration, multi-armed-bandits, explore-then-commit, upper-confidence-bound, function-approximation, td-learning, deep-q-networks, policy-gradient, improving-policy-gradient, grpo-and-reasoning-rl]   # topic order on the website
+        desc: Model-based and model-free learning, exploration and bandits (regret, explore-then-commit, UCB), function approximation, TD learning, deep Q-networks, policy gradient, imitation learning, advantage estimation, DDPG/TD3/SAC, exploration bonuses, offline RL
+        notes: [model-based-rl, model-free-rl, exploration, multi-armed-bandits, explore-then-commit, upper-confidence-bound, function-approximation, td-learning, deep-q-networks, policy-gradient, imitation-learning, improving-policy-gradient, generalized-advantage-estimation, ddpg-and-td3, soft-actor-critic, grpo-and-reasoning-rl, random-network-distillation, offline-rl]   # topic order on the website
       - id: ai/optimal-control
         title: Optimal Control
         desc: Continuous-state MDPs, LQR, differential dynamic programming, LQG
