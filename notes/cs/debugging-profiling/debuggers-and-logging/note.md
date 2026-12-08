@@ -225,6 +225,8 @@ Target 0: (fact) stopped.
 Process 65455 exited with status = 9 (0x00000009) killed
 ```
 
+`r` held a leftover value before line 3 ran, then `1`, `2` and `6` as the loop multiplied; the watchpoint stopped the program at each change. `finish` was itself interrupted by the next change of `r` (old value 2, new value 6), so the program did not yet return to `main`. The backtrace shows the call chain `fact` called from `main`.
+
 :::
 
 ## Pitfalls

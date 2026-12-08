@@ -87,7 +87,42 @@ How heap allocators lay out blocks, and how these bugs look in C code, is covere
 The program allocates room for four `int`s and fills five (`i <= 4`). Compiled normally it runs without complaint, overwriting whatever follows the block; with AddressSanitizer it stops at the fifth iteration (@cpt-memory-errors):
 
 ```
-@@SES:asan-demo@@
+$ cat -n overflow.c
+     1	#include <stdlib.h>
+     2	int main(void) {
+     3	    int *a = malloc(4 * sizeof *a);
+     4	    for (int i = 0; i <= 4; i++)
+     5	        a[i] = i;
+     6	    free(a);
+     7	    return 0;
+     8	}
+$ cc -g -o plain overflow.c && ./plain; echo "status $?"
+status 0
+$ cc -g -fsanitize=address -o asan overflow.c && ./asan 2>&1 | grep -v "^    #[3-9]" | sed -e "s/==[0-9]*==/==PID==/" -e "s/0x[0-9a-f]*/ADDR/g" | head -24
+==PID===============================================================
+==PID==ERROR: AddressSanitizer: heap-buffer-overflow on address ADDR at pc ADDR bp ADDR sp ADDR
+WRITE of size 4 at ADDR thread T0
+    #0 ADDR in main overflow.c:5
+    #1 ADDR in start+ADDR (dyld:arm64e+ADDR)
+
+ADDR is located 0 bytes after 16-byte region [ADDR,ADDR)
+allocated by thread T0 here:
+    #0 ADDR in malloc+ADDR (libclang_rt.asan_osx_dynamic.dylib:arm64e+ADDR)
+    #1 ADDR in main overflow.c:3
+    #2 ADDR in start+ADDR (dyld:arm64e+ADDR)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow overflow.c:5 in main
+Shadow bytes around the buggy address:
+  ADDR: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  ADDR: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  ADDR: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  ADDR: fa fa fd fa fa fa fd fd fa fa fd fd fa fa 00 07
+  ADDR: fa fa 00 06 fa fa 00 06 fa fa 00 fa fa fa 00 00
+=>ADDR: fa fa 00 00[fa]fa fa fa fa fa fa fa fa fa fa fa
+  ADDR: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  ADDR: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  ADDR: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  ADDR: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
 ```
 
 The report names the bug (`heap-buffer-overflow`), the access (`WRITE of size 4`), the stack of the write and the `malloc` that allocated the block: the loop bound should be `i < 4`. The plain build exited with status 0 and no message.

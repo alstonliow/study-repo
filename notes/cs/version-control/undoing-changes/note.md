@@ -196,44 +196,45 @@ Eight commits each write `value.txt`; the test script `test.sh` succeeds while t
 
 ```
 $ git log --oneline
-a07fad8 change 8
-e7a9650 change 7
-1b13e86 change 6
-3b42349 change 5
-abfee63 change 4
-1c6a300 change 3
-d49454e change 2
-203c0a6 change 1
+123dbf0 change 8
+ea5cab9 change 7
+732d010 change 6
+ead7af1 change 5
+ebbdf73 change 4
+af792c1 change 3
+d5177db change 2
+42509f6 change 1
 $ git bisect start
 status: waiting for both 'good' and 'bad' commits
 $ git bisect bad
 status: waiting for 'good' commit(s), 'bad' commit known
 $ git bisect good HEAD~7
 Bisecting: 3 revisions left to test after this (roughly 2 steps)
-[abfee63b57fbe4a395d3361d9f6948c3924575aa] change 4
+[ebbdf73875dfa2b35e12861ca19b85251dd0f8df] change 4
 $ git bisect run ./test.sh
 running './test.sh'
 Bisecting: 1 revision left to test after this (roughly 1 step)
-[1b13e8668551bbcbb07ce90d5f61be481483d40c] change 6
+[732d010ab7f0162d407f6ebc0131a95217015878] change 6
 running './test.sh'
 Bisecting: 0 revisions left to test after this (roughly 0 steps)
-[e7a96503b1d9aabe62823f0600b5c98704890b98] change 7
+[ead7af18fd3cf333ec439ec5b82df7311fb26cd1] change 5
 running './test.sh'
-a07fad8258d94dfcd899123baf9f495cdfa91e31 is the first 'bad' commit
-commit a07fad8258d94dfcd899123baf9f495cdfa91e31
+ead7af18fd3cf333ec439ec5b82df7311fb26cd1 is the first 'bad' commit
+commit ead7af18fd3cf333ec439ec5b82df7311fb26cd1
 Author: Ada Demo <ada@example.com>
-Date:   Thu Jan 1 11:03:00 2026 +0000
+Date:   Thu Jan 1 10:02:00 2026 +0000
 
-    change 8
+    change 5
 
- n.txt | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+ n.txt     | 2 +-
+ value.txt | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
 bisect found first 'bad' commit
 $ git bisect reset
-Previous HEAD position was e7a9650 change 7
+Previous HEAD position was ead7af1 change 5
 Switched to branch 'main'
 $ git log -S broken --oneline
-3b42349 change 5
+ead7af1 change 5
 ```
 
 Git named the first bad commit, and `git log -S` finds the same commit by the text it introduced.
