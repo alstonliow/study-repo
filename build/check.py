@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-from kinds import ID_PREFIXES, NO_ID_CLASSES
+from kinds import ID_PREFIXES, LAYOUT_CLASSES, NO_ID_CLASSES
 import readme_stats
 from model import MATH, REF, ROOT, load
 
@@ -105,7 +105,7 @@ def check_notes() -> None:
                     if bid.split("-", 1)[0] not in ID_PREFIXES:
                         warnings.append(f"{where}: id '{bid}' has an unknown prefix")
                 elif (f.name != "solution.md" and d.depth == 0 and classes
-                      and not NO_ID_CLASSES & set(classes) and classes[0] not in ("tikz-figure",)):
+                      and not NO_ID_CLASSES & set(classes) and classes[0] not in LAYOUT_CLASSES):
                     missing_ids.append(where)
                 if "problem" in classes:
                     if md.name != ("bank.md" if note.bank else "exercise.md"):

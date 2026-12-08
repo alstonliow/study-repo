@@ -259,7 +259,17 @@
       seg.appendChild(b);
     });
     row.appendChild(seg);
-    document.getElementById("quarto-sidebar").classList.add("sb-fielded");
+    const sbox = document.getElementById("quarto-sidebar");
+    sbox.classList.add("sb-fielded");
+    // the open part's row sticks just under this row, whatever its height (course chips wrap)
+    // (sticky offsets count from inside the sidebar's top padding, which the row itself covers)
+    const top = () => {
+      sbox.style.setProperty("--sb-top", (row.offsetHeight - (parseFloat(getComputedStyle(sbox).paddingTop) || 0)) + "px");
+      const part = sbox.querySelector("ul.sb-tree > li > ul > li.sidebar-item-section > .sidebar-item-container");
+      if (part && part.offsetHeight) sbox.style.setProperty("--sb-part", part.offsetHeight + "px");
+    };
+    top();
+    if (window.ResizeObserver) new ResizeObserver(top).observe(row);
     const lis = [...ul.children];
     const show = i => {
       lis.forEach((li, j) => li.classList.toggle("sb-field-off", j !== i));

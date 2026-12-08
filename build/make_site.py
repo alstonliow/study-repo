@@ -78,7 +78,7 @@ def sidebar_tree(items: list) -> list:
 # files (site/bundle/), not inlined into every page: pages are smaller, and a
 # change to a script does not mean rendering the pages again.
 BUNDLE = ["site-data", "sidebar", "toc", "search", "filter", "progress", "activity", "summary", "export-builder", "pseudocode",
-          "widgets", "runnable", "copy-tex", "map", "note-graph", "hover-card", "practice", "paper-reader", "library"]
+          "widgets", "runnable", "copy-tex", "doc-blocks", "map", "note-graph", "hover-card", "practice", "paper-reader", "library"]
 BLOCK = re.compile(r"<!--.*?-->|<(script|style)\b([^>]*)>(.*?)</\1>", re.S)
 OFFSET = "document.querySelector('meta[name=\"quarto:offset\"]').content"
 

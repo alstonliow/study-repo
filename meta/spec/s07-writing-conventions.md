@@ -54,3 +54,11 @@
      if it is worth keeping. A review turns each existing remark into prose or
      drops it; the remark's id goes, and course files that named it are
      updated.
+10. Tool notes (owner decision, 2026-12-08): notes about software tools (the
+    Developer Tools part; later other tool content) read like documentation,
+    not a textbook. Order: the problem in one or two sentences from the
+    source; concepts (`concept` blocks) with a figure; commands (`command`
+    blocks, a `panel-tabset` for platform or version variants); one walkthrough
+    `session` with real output; pitfalls (`pitfall` blocks); an optional
+    collapsed extra. No `definition`, `example` or theorem blocks unless a
+    real mathematical fact needs one. Sample: `cs/version-control/branching-and-merging`.

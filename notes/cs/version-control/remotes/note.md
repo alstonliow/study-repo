@@ -58,6 +58,6 @@ After `git fetch`, the new commits `c` and `d` are present locally and `origin/m
 
 :::
 
-`git push` only moves a remote branch *forward*: if the remote branch has commits we do not have, the push is refused, since moving the branch would drop them from it. We first fetch and merge (or rebase), then push again. `git push --force` overrides this check and discards the remote's extra commits, which is why history that others have fetched should not be rewritten (@def-git-rebase); `--force-with-lease` forces only if the remote branch is still where our last fetch saw it.
+`git push` only moves a remote branch *forward*: if the remote branch has commits we do not have, the push is refused, since moving the branch would drop them from it. We first fetch and merge (or rebase), then push again. `git push --force` overrides this check and discards the remote's extra commits, which is why history that others have fetched should not be rewritten (@cpt-git-rebase); `--force-with-lease` forces only if the remote branch is still where our last fetch saw it.
 
 Git is not GitHub: Git is the version control tool, while GitHub, GitLab and Bitbucket are hosts that store repositories and add collaboration features. GitHub's way of contributing to a project one cannot push to is the *pull request*. One *forks* the repository (a copy under one's own account), pushes a branch with the change to the fork, and asks the maintainers to merge that branch; they review it, discuss and request changes, and merge it if they accept it (@sec-cs-version-control-collaboration).

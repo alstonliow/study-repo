@@ -65,6 +65,8 @@ class Resolver:
         word = t.kind.word if t.kind else ""
         from model import REF
         name = REF.sub(lambda m: self.title(m.group(1)), t.name)   # a name may cite: keep it plain text
+        if t.kind and t.kind.doc and name:                       # documentation-style blocks: by name (SPEC §5)
+            return f"`{name}`" if t.kind.prefix == "cmd" else name
         return f"{word} ({name})" if name else f"{word} in {t.note.display_title}"
 
     def title(self, ref: str) -> str:

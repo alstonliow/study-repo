@@ -108,9 +108,21 @@ def anchor(block_id: str) -> str:
     return f'<span id="{block_id}" class="anchor"></span>'
 
 
+def doc_title(d) -> str:
+    """Title of a documentation-style block (kinds.Kind.doc), SPEC §5, on a line
+    of its own: the name, set as code for a command."""
+    k = kinds.of(d.id)
+    name = d.name or (k.word if k else "")
+    if k and k.prefix == "cmd":
+        return f"[`{name}`]{{.doc-title}}\n\n"
+    return f"[{name}]{{.doc-title}}\n\n"
+
+
 def block_title(d, holder) -> str:
     """'Theorem 8.1.2 (Name)' in Quarto's title style."""
     k = kinds.of(d.id)
+    if k and k.doc:
+        return doc_title(d)
     n = NUMBERING.block(d.id)
     inner = f"{k.word if k else ''} {num(n, holder.id)}" if n else (k.word if k else "")
     if d.name:

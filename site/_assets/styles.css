@@ -269,10 +269,26 @@ nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec);
   color: var(--accent); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
 }
 #quarto-sidebar .sidebar-menu-container > ul > li.sidebar-item-section { margin-top: 0.9rem; }
-/* branches: 1 Sets, 2 Functions, ... */
+/* parts under a field (Linear Algebra, Algorithms): the first level a reader sees under the field switch.
+   The open part's row stays at the top of the sidebar while its chapters scroll under it. */
 #quarto-sidebar .sidebar-menu-container > ul > li > ul > li.sidebar-item-section > .sidebar-item-container .menu-text {
-  color: var(--bs-body-color); font-weight: 600;
+  color: var(--bs-body-color); font-weight: 650; font-size: 0.95rem;
 }
+#quarto-sidebar .sidebar-menu-container > ul > li > ul > li.sidebar-item-section { margin-top: 0.1rem; }
+#quarto-sidebar .sidebar-menu-container > ul > li > ul > li.sidebar-item-section > .sidebar-item-container > .sidebar-link { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+/* under the field switch the field heading is hidden (sidebar.html): no space kept for it */
+#quarto-sidebar.sb-fielded:not(.sb-filtering):not(.cf-on) .sidebar-menu-container > ul > li.sidebar-item-section { margin-top: 0.3rem; }
+#quarto-sidebar .sidebar-menu-container > ul > li > ul > li.sidebar-item-section:has(> ul.show) { margin-bottom: 0.45rem; }
+#quarto-sidebar .sidebar-menu-container > ul > li > ul > li.sidebar-item-section:has(> ul.show) > .sidebar-item-container {
+  position: sticky; top: var(--sb-top, 0); z-index: 2; background: var(--sidebg);
+}
+/* and the open chapter's row sticks just under it */
+#quarto-sidebar ul.sidebar-section.depth2 > li.sidebar-item-section:has(> ul.show) > .sidebar-item-container {
+  position: sticky; top: calc(var(--sb-top, 0px) + var(--sb-part, 1.9rem)); z-index: 1; background: var(--sidebg);
+}
+/* the notes of an open chapter: a thin guide down the number column groups them */
+#quarto-sidebar ul.sidebar-section.depth3 { margin-left: 0.4rem; padding-left: 0.35rem; border-left: 1px solid var(--rule); }
+#quarto-sidebar ul.sidebar-section.depth3 a.sidebar-link.active { margin-left: calc(-0.35rem - 1px); padding-left: calc(0.35rem + 1px); }
 #quarto-sidebar li.sidebar-item-section:has(a.sidebar-link.active) > .sidebar-item-container .menu-text { color: var(--accent); }
 /* current page */
 #quarto-sidebar a.sidebar-link.active {
@@ -281,10 +297,13 @@ nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec);
   box-shadow: inset 2px 0 0 var(--accent);
   border-radius: 0 3px 3px 0; padding-left: 0.4rem; margin-left: -0.4rem;
 }
-/* one line per title (the whole title shows on hover); the current page keeps its full title */
+/* titles wrap under their own text: the progress dot and the number are columns, the words a hanging block */
 #quarto-sidebar .sidebar-item-container { align-items: center; }
 #quarto-sidebar .sidebar-item-container > a.sidebar-link { flex: 1 1 auto; min-width: 0; }
-#quarto-sidebar a.sidebar-link:not(.active) .menu-text { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#quarto-sidebar a.sidebar-link .menu-text { display: flex; align-items: baseline; line-height: 1.3; overflow-wrap: anywhere; }
+#quarto-sidebar a.sidebar-link .menu-text > .pg-dot, #quarto-sidebar a.sidebar-link .menu-text > .sb-num { flex: none; }
+#quarto-sidebar a.sidebar-link .menu-text > .pg-dot { align-self: center; }
+#quarto-sidebar .sidebar-item-container > .sidebar-link { padding-top: 0.2rem; padding-bottom: 0.2rem; }
 /* a section that only toggles (no page of its own): its title is cut to one line too */
 #quarto-sidebar button.sidebar-item-toggle.sidebar-link { display: flex; align-items: center; width: 100%; min-width: 0; }
 #quarto-sidebar button.sidebar-item-toggle.sidebar-link .menu-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -295,7 +314,6 @@ nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec);
 /* keyboard focus is always visible, on the row rather than outside it */
 #quarto-sidebar a.sidebar-link:focus-visible, #quarto-sidebar button.sidebar-link:focus-visible, #quarto-sidebar .sidebar-item-toggle:focus-visible {
   outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
-#quarto-sidebar a.sidebar-link.active .menu-text { white-space: normal; overflow-wrap: anywhere; }
 /* the chevron of a linked section: its own target, apart from the title link */
 #quarto-sidebar .sidebar-item-container > a.sidebar-link ~ .sidebar-item-toggle {
   flex: none; display: inline-flex; align-items: center; justify-content: center;

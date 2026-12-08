@@ -20,6 +20,7 @@ class Kind:
     xref: bool             # may be cited with @
     summary: bool          # listed (statement only) on chapter summaries
     colour: str = ""       # colour role in figures.tex / styles.css (defc, thmc, exc)
+    doc: bool = False      # documentation-style block of tool notes (SPEC §5): titled by its name, unnumbered
 
 
 KINDS: tuple[Kind, ...] = (
@@ -33,6 +34,11 @@ KINDS: tuple[Kind, ...] = (
     Kind("rmk", "remark", "Remark", "remark", False, False, False),
     Kind("clm", "claim", "Claim", "remark", False, False, False),
     Kind("prob", "problem", "Exercise", "exercise", True, True, False),
+    # documentation-style blocks for tool notes (SPEC §5, §7.9): no numbers, cited by name
+    Kind("cpt", "concept", "Concept", "def", False, True, True, "defc", doc=True),
+    Kind("cmd", "command", "Command", "def", False, True, True, "defc", doc=True),
+    Kind("ses", "session", "Session", "example", False, True, False, "exc", doc=True),
+    Kind("pit", "pitfall", "Pitfall", "remark", False, True, False, "thmc", doc=True),
 )
 
 BY_PREFIX = {k.prefix: k for k in KINDS}
@@ -49,6 +55,7 @@ XREF_PREFIXES = tuple(k.prefix for k in KINDS if k.xref)
 SUMMARY_PREFIXES = tuple(k.prefix for k in KINDS if k.summary)
 RESULT_PREFIXES = tuple(k.prefix for k in KINDS if k.group == "result")
 NO_ID_CLASSES = {"proof", "solution"}          # never carry an id (SPEC §5.2)
+LAYOUT_CLASSES = ("tikz-figure", "panel-tabset", "callout-note")   # layout containers, not blocks: no id
 
 
 def of(block_id: str | None) -> Kind | None:

@@ -6,46 +6,35 @@ status: draft
 ---
 
 
-<!-- Added 2026-12-08 from MIT Missing Semester (IAP 2026), Lecture 5 "Modeling history" (branches and merge commits) and "Branching and merging" (branch, switch, merge, mergetool, rebase), with the merge-conflict exercise for the conflict markers; in our own wording, examples our own. -->
+<!-- Added 2026-12-08 from MIT Missing Semester (IAP 2026), Lecture 5 "Modeling history" (branches and merge commits) and "Branching and merging" (branch, switch, merge, mergetool, rebase), with the merge-conflict exercise for the conflict markers; in our own wording, examples our own. Rewritten 2026-12-08 as the demo page of documentation-style blocks (owner approval 2026-12-08): def-git-branch, def-git-merge, def-merge-conflict and def-git-rebase became cpt- blocks with the same names; the session is real output of a throwaway repository (git 2.55.0, fixed author and dates), with the line `?? log.txt` left out (the demo wrote its log inside the repository). -->
 
-Two features developed at the same time should not get in each other's way, yet both must end up in the product. In Git's data model this costs almost nothing: a branch is only a name for a commit, and combining two lines of development is a commit with two parents.
+Two features developed at the same time should not get in each other's way, yet both must end up in the product. Git makes this cheap: a branch is only a name for a commit, and joining two lines of work is one more commit.
 
-::: {#def-git-branch .definition name="Branch"}
+## How branches work
 
-A *branch* is a reference (@def-git-reference) to a commit, the branch's *tip*; the commits reachable from the tip through parent edges are the branch's history. `git branch name` creates a branch at the current commit, `git switch name` makes it current (it sets `HEAD` to it and updates the working tree), and `git switch -c name` (or `git checkout -b name`) does both. `git branch` lists the branches.
+::: {#cpt-git-branch .concept name="Branch"}
 
-:::
-
-Committing on the current branch moves only that branch's reference; the others stay where they are. `git switch --detach rev` (or `git checkout rev`) sets `HEAD` to a commit directly instead of to a branch, a *detached HEAD*: commits made there belong to no branch and are easily lost unless a branch is created for them.
-
-::: {#def-git-merge .definition name="Merge"}
-
-`git merge b` combines branch `b` into the current branch. Let the *merge base* be the most recent common ancestor of the two tips.
-
-- If the current tip is itself the merge base, the current branch is simply moved forward to `b`'s tip: a *fast-forward*, with no new commit.
-- Otherwise Git combines the changes made on each side since the merge base, file by file, and records the result as a *merge commit* whose two parents are the two tips.
+A *branch* is a reference (@def-git-reference) to a commit, its *tip*. Its history is every commit reachable from the tip along parent edges. `HEAD` names the current branch, and a commit made on it moves only that branch's tip forward.
 
 :::
 
-::: {#def-merge-conflict .definition name="Merge conflict"}
+So creating a branch copies nothing, and switching branches only rewrites the working tree to match another tip. If `HEAD` points at a commit instead of a branch (a *detached HEAD*), new commits belong to no branch.
 
-When both sides changed the same lines differently, Git cannot choose and reports a *conflict*. It leaves the file with both versions between markers,
+::: {#cpt-git-merge .concept name="Merge"}
 
-```
-<<<<<<< HEAD
-the current branch's version
-=======
-the merged branch's version
->>>>>>> b
-```
-
-stops the merge, and lists the file as unmerged in `git status`. We edit the file into the intended result, remove the markers, `git add` it and finish with `git commit` (or `git merge --continue`); `git merge --abort` returns to the state before the merge, and `git mergetool` opens a dedicated tool for the resolution.
+Merging branch `b` into the current branch starts from the *merge base*, the most recent common ancestor of the two tips. If the current tip is the merge base, the current branch just moves forward to `b`'s tip: a *fast-forward*, with no new commit. Otherwise Git combines the changes each side made since the merge base and records a *merge commit* with both tips as parents.
 
 :::
 
-::: {#def-git-rebase .definition name="Rebase"}
+::: {#cpt-merge-conflict .concept name="Merge conflict"}
 
-`git rebase b` takes the commits of the current branch that are not on `b` and re-applies them, one at a time, on top of `b`'s tip, then moves the current branch to the last of the new commits. The new commits have the same changes but different parents, hence different ids; the old ones are no longer on any branch.
+A *conflict* arises when both sides changed the same lines differently since the merge base. Git stops the merge, marks the file as unmerged, and writes both versions into it between the markers `<<<<<<<`, `=======` and `>>>>>>>`, ours above the middle marker and theirs below.
+
+:::
+
+::: {#cpt-git-rebase .concept name="Rebase"}
+
+Rebasing the current branch onto `b` re-applies its commits that are not on `b`, one by one, on top of `b`'s tip, and moves the branch to the last new commit. The new commits carry the same changes but have new parents, hence new ids.
 
 :::
 
@@ -76,4 +65,160 @@ Combining a branch `feat` (commit `x`) with `main` (commit `c`): a merge adds a 
 
 :::
 
-Merging preserves history exactly as it happened; rebasing rewrites it into a straight line that is easier to read. Since a rebase replaces commits, it should only be applied to commits nobody else has based work on: rewriting commits that others have fetched forces them to reconcile two versions of the same changes (@sec-cs-version-control-remotes). `git rebase -i` additionally lets us reorder, squash, edit or drop commits while replaying them.
+A merge keeps history as it happened; a rebase rewrites it into a straight line that is easier to read.
+
+## Commands
+
+::: {#cmd-git-switch .command name="git switch"}
+
+`git switch [-c] <branch>` makes `<branch>` current: `HEAD` points at it and the working tree is rewritten to its tip.
+
+`-c`
+: create the branch at the current commit first
+
+`--detach <commit>`
+: point `HEAD` at a commit instead of a branch
+
+:::
+
+`git switch` appeared in Git 2.23; older Git does the same with `git checkout`.
+
+::: {.panel-tabset}
+
+### Git 2.23 and later
+
+```
+git switch feat
+git switch -c feat
+```
+
+### Older Git
+
+```
+git checkout feat
+git checkout -b feat
+```
+
+:::
+
+::: {#cmd-git-merge .command name="git merge"}
+
+`git merge <branch>` merges `<branch>` into the current branch (@cpt-git-merge).
+
+`--abort`
+: give up a merge with conflicts and restore the state before it
+
+`--continue`
+: finish the merge once the conflicts are resolved and staged
+
+`--no-ff`
+: make a merge commit even when a fast-forward is possible
+
+:::
+
+::: {#cmd-git-rebase .command name="git rebase"}
+
+`git rebase <branch>` replays the current branch onto `<branch>` (@cpt-git-rebase).
+
+`-i`
+: choose, reorder, squash or reword the commits before replaying them
+
+`--continue`, `--abort`
+: go on after resolving a conflict in one replayed commit, or give up
+
+:::
+
+`git branch` lists the branches, `git mergetool` opens a merge tool on the conflicted files, and `git log --graph --oneline --all` draws the shape of the history.
+
+## Walkthrough
+
+::: {#ses-merge-conflict .session name="A merge conflict, start to finish"}
+
+A file `app.conf` with the lines `greeting = "hello"` and `color = "blue"` is committed on `main`. Branch `feat` sets the colour to green while `main` sets it to red, so both sides change the same line (@cpt-merge-conflict).
+
+```
+$ git switch -c feat
+Switched to a new branch 'feat'
+$ sed -i '' 's/blue/green/' app.conf
+$ git commit -qam "use green"
+$ git switch main
+Switched to branch 'main'
+$ sed -i '' 's/blue/red/' app.conf
+$ git commit -qam "use red"
+$ git merge feat
+Auto-merging app.conf
+CONFLICT (content): Merge conflict in app.conf
+Automatic merge failed; fix conflicts and then commit the result.
+$ cat app.conf
+greeting = "hello"
+<<<<<<< HEAD
+color = "red"
+=======
+color = "green"
+>>>>>>> feat
+$ git status --short
+UU app.conf
+```
+
+`UU` means unmerged on both sides; the line `greeting`, changed by neither side, merged without asking. We replace the marked region by `color = "teal"`, then stage and commit:
+
+```
+$ git add app.conf
+$ git commit -q --no-edit
+$ git log --graph --oneline --all
+*   9443080 Merge branch 'feat'
+|\
+| * a4045ae use green
+* | 3cacaba use red
+|/
+* 2e8d87c add config
+```
+
+A branch `docs` that starts at `main`'s tip merges as a fast-forward, with no new commit:
+
+```
+$ git switch -c docs
+Switched to a new branch 'docs'
+$ git commit -qam "add pointer"
+$ git switch main
+Switched to branch 'main'
+$ git merge docs
+Updating 9443080..1d8b702
+Fast-forward
+ app.conf | 1 +
+ 1 file changed, 1 insertion(+)
+```
+
+:::
+
+## Pitfalls
+
+::: {#pit-rebase-shared-commits .pitfall name="Rebasing commits others already have"}
+
+Teammates who fetched the old commits now hold two versions of the same changes (@sec-cs-version-control-collaboration). Rebase only commits that exist nowhere else; for shared ones, merge.
+
+:::
+
+::: {#pit-detached-head-commits .pitfall name="Committing on a detached HEAD"}
+
+The new commits are on no branch and disappear from view after switching away. Run `git switch -c <name>` first to keep them.
+
+:::
+
+::: {#pit-committed-conflict-markers .pitfall name="Committing the conflict markers"}
+
+`git add` accepts a file that still contains `<<<<<<<`. Search the file for the markers before committing.
+
+:::
+
+::: {#pit-switch-uncommitted .pitfall name="Switching with uncommitted changes"}
+
+Git refuses to switch when the change would be overwritten. Commit it first, or set it aside with `git stash`.
+
+:::
+
+::: {.callout-note collapse="true" title="Optional: interactive rebase"}
+
+`git rebase -i <branch>` opens the list of commits to be replayed, one per line, each with the command `pick`. Changing a command to `reword`, `edit`, `squash` or `drop`, or reordering the lines, rewrites the history accordingly when the list is saved.
+
+:::

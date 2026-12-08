@@ -89,7 +89,7 @@ def title_blocks(text: str, title_of, anchor) -> str:
     """Give numbered blocks their own title instead of Quarto's/LaTeX's numbering.
 
     For every block with a numbered kind (kinds.Kind.numbered, except exercises
-    and figures), title_of(div) returns the title Markdown (or None to leave the
+    and figures) or a documentation-style kind (kinds.Kind.doc), title_of(div) returns the title Markdown (or None to leave the
     block alone) and anchor(id) the markup that keeps its id as a link target.
     The id and name are removed from the div, so no other numbering applies.
     Line count is unchanged, so nested blocks keep their positions."""
@@ -97,7 +97,7 @@ def title_blocks(text: str, title_of, anchor) -> str:
     lines = text.split("\n")
     for d in reversed(divs_in(text)):
         k = kinds.of(d.id)
-        if not d.id or k is None or not k.numbered or k.prefix in ("prob", "fig"):
+        if not d.id or k is None or not (k.numbered or k.doc) or k.prefix in ("prob", "fig"):
             continue
         title = title_of(d)
         if title is None:

@@ -1,0 +1,112 @@
+<!-- Documentation-style blocks of tool notes (SPEC §5, kinds.Kind.doc), after the
+     USACO Guide's components: borderless pale panels with a small solid icon and
+     a small coloured title (concept blue like its Info box, pitfall yellow like
+     its Warning, the collapsible extra purple like its Optional box); a command
+     is a small table card; a session is a dark code block with a SHELL tag and a
+     Copy button that copies only the commands (lines starting with "$ "). -->
+<style>
+:root { --db-blue-bg: #eff6ff; --db-blue-title: #1e40af; --db-blue-text: #1d4ed8; --db-blue-icon: #60a5fa;
+  --db-yel-bg: #fefce8; --db-yel-title: #854d0e; --db-yel-text: #a16207; --db-yel-icon: #facc15;
+  --db-pur-bg: #faf5ff; --db-pur-title: #6b21a8; --db-pur-text: #7e22ce; --db-pur-icon: #c084fc;
+  --db-card: #ffffff; --db-line: #e5e7eb; --db-head: #f9fafb; --db-muted: #6b7280;
+  --db-code-bg: #1e1e2e; --db-code-fg: #e5e7eb; --db-code-dim: #9ca3af; --db-code-prompt: #4ade80; }
+body.quarto-dark { --db-blue-bg: rgb(29 78 216 / 25%); --db-blue-title: #bfdbfe; --db-blue-text: #dbeafe; --db-blue-icon: #93c5fd;
+  --db-yel-bg: rgb(161 98 7 / 25%); --db-yel-title: #fef08a; --db-yel-text: #fef9c3; --db-yel-icon: #eab308;
+  --db-pur-bg: rgb(126 34 206 / 25%); --db-pur-title: #e9d5ff; --db-pur-text: #f3e8ff; --db-pur-icon: #d8b4fe;
+  --db-card: #1f2937; --db-line: #374151; --db-head: #111827; --db-muted: #9ca3af; --db-code-bg: #111827; }
+
+.concept, .pitfall, .command, .session, div.callout.callout-note {
+  font-family: "Source Sans 3", system-ui, sans-serif; font-size: 0.9rem; line-height: 1.55; }
+.concept > :last-child, .pitfall > :last-child, .command > :last-child, .session > :last-child { margin-bottom: 0; }
+
+/* panels: concept (blue) and pitfall (yellow) */
+.concept, .pitfall { position: relative; margin: 1.1rem 0; padding: 1rem 1rem 1rem 2.75rem; border-radius: 6px;
+  background: var(--db-blue-bg); color: var(--db-blue-text); }
+.pitfall { background: var(--db-yel-bg); color: var(--db-yel-text); }
+.concept p:has(> .doc-title), .pitfall p:has(> .doc-title) { margin: 0 0 0.3rem; }
+.concept .doc-title, .pitfall .doc-title { font-weight: 600; color: var(--db-blue-title); }
+.pitfall .doc-title { color: var(--db-yel-title); }
+.concept > i.db-icon, .pitfall > i.db-icon { position: absolute; left: 1rem; top: 1rem; font-size: 1.05rem; line-height: 1.4; color: var(--db-blue-icon); }
+.pitfall > i.db-icon { color: var(--db-yel-icon); }
+.concept a, .pitfall a { color: inherit; text-decoration: underline; }
+.concept code, .pitfall code { color: inherit; background: rgb(127 127 127 / 14%); }
+
+/* command: a small table card */
+.command { margin: 1.1rem 0; border: 1px solid var(--db-line); border-radius: 8px; overflow: hidden;
+  background: var(--db-card); box-shadow: 0 1px 2px rgb(0 0 0 / 5%); }
+.command > p:has(> .doc-title) { margin: 0; padding: 0.55rem 1rem; background: var(--db-head); border-bottom: 1px solid var(--db-line); }
+.command .doc-title code { background: none; padding: 0; color: inherit; font-weight: 700; font-size: 0.95em; }
+.command > p:not(:has(> .doc-title)) { margin: 0; padding: 0.7rem 1rem; }
+.command dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: 0; }
+.command dt, .command dd { margin: 0; padding: 0.45rem 1rem; border-top: 1px solid var(--db-line); }
+.command dt { font-weight: 400; white-space: nowrap; }
+.command dd { color: var(--db-muted); padding-left: 0.25rem; }
+.command dt code { background: none; padding: 0; }
+
+/* session: a dark code block with a caption */
+.session { margin: 1.1rem 0; }
+.session > p:has(> .doc-title) { margin: 0 0 0.35rem; font-weight: 600; }
+.session > p:not(:has(> .doc-title)) { margin: 0.5rem 0; }
+.session div.sourceCode, .session pre { position: relative; margin: 0.5rem 0; border: 0; border-radius: 6px;
+  background: var(--db-code-bg) !important; }
+.session pre { padding: 0.9rem 1rem; }
+.session pre code { white-space: pre-wrap; color: var(--db-code-fg); font-size: 0.82rem; }
+.session .t-p { color: var(--db-code-prompt); user-select: none; }
+.session .t-c { color: #f9fafb; }
+.session .t-o { color: var(--db-code-dim); }
+.session .code-copy-button { display: none; }
+.session .t-bar { position: absolute; top: 0.5rem; right: 0.5rem; display: flex; gap: 0.35rem; }
+.session .t-bar > * { font: 600 0.68rem/1 "Source Sans 3", system-ui, sans-serif; padding: 0.25rem 0.45rem; border-radius: 4px; border: 0; }
+.session .t-copy { background: #e5e7eb; color: #374151; cursor: pointer; }
+.session .t-copy:hover { background: #fff; }
+.session .t-lang { background: #fbbf24; color: #422006; }
+
+/* collapsible extra: USACO's purple Optional box (Quarto callout) */
+div.callout.callout-note { margin: 1.1rem 0; border: 0 !important; border-radius: 6px; background: var(--db-pur-bg) !important;
+  box-shadow: none; color: var(--db-pur-text); }
+div.callout.callout-note .callout-header { background: none !important; border: 0; color: var(--db-pur-title); font-weight: 600; padding: 0.8rem 1rem; }
+div.callout.callout-note .callout-icon::before { content: "\F46A" !important; font-family: "bootstrap-icons"; color: var(--db-pur-icon); background: none !important; }
+div.callout.callout-note .callout-icon-container .callout-icon { background-image: none !important; }
+div.callout.callout-note .callout-body-container { padding: 0 1rem 0.9rem 2.75rem; }
+div.callout.callout-note code { color: inherit; background: rgb(127 127 127 / 14%); }
+
+/* platform tabs: a segmented control */
+.panel-tabset .nav-tabs { border: 0; gap: 0.25rem; font-family: "Source Sans 3", system-ui, sans-serif; font-size: 0.82rem; }
+.panel-tabset .nav-tabs .nav-link { border: 1px solid var(--db-line); border-radius: 999px; padding: 0.2rem 0.8rem; color: var(--db-muted); }
+.panel-tabset .nav-tabs .nav-link.active { background: var(--db-head); color: inherit; border-color: var(--db-muted); }
+.panel-tabset .tab-content { border: 0; padding: 0.5rem 0 0; }
+.panel-tabset div.sourceCode, .panel-tabset pre { border: 0; border-radius: 6px; background: var(--db-code-bg) !important; }
+.panel-tabset pre { padding: 0.9rem 1rem; }
+.panel-tabset pre code { color: var(--db-code-fg); font-size: 0.82rem; }
+@media print { .session .t-bar { display: none; } }
+</style>
+<script>
+(function () {
+  document.querySelectorAll(".concept, .pitfall").forEach((box) => {
+    const icon = box.classList.contains("pitfall") ? "bi-exclamation-triangle-fill" : "bi-info-circle-fill";
+    box.insertAdjacentHTML("afterbegin", `<i class="bi ${icon} db-icon" aria-hidden="true"></i>`);
+  });
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  document.querySelectorAll(".session pre code").forEach((code) => {
+    const cmds = [];
+    const lines = code.textContent.replace(/\n$/, "").split("\n");
+    code.innerHTML = lines.map((l) => {
+      if (l.startsWith("$ ")) { cmds.push(l.slice(2)); return `<span class="t-p">$ </span><span class="t-c">${esc(l.slice(2))}</span>`; }
+      return `<span class="t-o">${esc(l)}</span>`;
+    }).join("\n");
+    const bar = document.createElement("div");
+    bar.className = "t-bar";
+    if (cmds.length) {
+      const b = document.createElement("button");
+      b.className = "t-copy"; b.type = "button"; b.textContent = "Copy";
+      b.addEventListener("click", () => navigator.clipboard.writeText(cmds.join("\n") + "\n").then(() => {
+        b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1200);
+      }));
+      bar.appendChild(b);
+    }
+    const tag = document.createElement("span"); tag.className = "t-lang"; tag.textContent = "SHELL";
+    bar.appendChild(tag);
+    code.closest("pre").appendChild(bar);
+  });
+})();
+</script>

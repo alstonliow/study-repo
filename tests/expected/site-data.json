@@ -144,6 +144,30 @@
    "class": "problem",
    "word": "Exercise",
    "group": "exercise"
+  },
+  {
+   "prefix": "cpt",
+   "class": "concept",
+   "word": "Concept",
+   "group": "def"
+  },
+  {
+   "prefix": "cmd",
+   "class": "command",
+   "word": "Command",
+   "group": "def"
+  },
+  {
+   "prefix": "ses",
+   "class": "session",
+   "word": "Session",
+   "group": "example"
+  },
+  {
+   "prefix": "pit",
+   "class": "pitfall",
+   "word": "Pitfall",
+   "group": "remark"
   }
  ],
  "groups": [

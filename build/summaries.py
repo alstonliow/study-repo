@@ -22,7 +22,7 @@ from types import SimpleNamespace
 
 import yaml
 
-from kinds import SUMMARY_PREFIXES, word
+from kinds import SUMMARY_PREFIXES, group, of, word
 NO_BLOCKS = SimpleNamespace(blocks={})   # a summary owns no blocks: every reference becomes a link
 
 
@@ -43,12 +43,13 @@ def statements(note, keep=lambda bid: True) -> list:
 
 def item(note, d, ctx, courses: list[str] | None) -> str:
     pre = d.id.split("-", 1)[0]
-    kind = "def" if pre == "def" else "result"
+    kind = "def" if group(d.id) == "def" else "result"
     body = d.body.strip()
     fence = ctx.fence_for(body)
     q = lambda t: t.replace('"', "&quot;")       # attribute values
     number = ctx.block_number(d.id, note.id)
-    head = f"[{word(d.id)}{' ' + number if number else ''}]{{.summary-kind}}" + (f" {d.name}" if d.name else "") + \
+    shown = f"`{d.name}`" if pre == "cmd" and d.name else d.name     # commands are set as code
+    head = f"[{word(d.id)}{' ' + number if number else ''}]{{.summary-kind}}" + (f" {shown}" if d.name else "") + \
         f" [→]({ctx.page_url(note.id)}#{d.id}){{.summary-src title=\"{q(note.display_title)}\"}}"
     cls = f".summary-item .k-{pre} .scope-block" if courses is not None else f".summary-item .k-{pre}"
     attrs = f'data-kind="{kind}" data-item="{note.id}"' + \

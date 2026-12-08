@@ -3,7 +3,8 @@
 Content blocks are Pandoc fenced divs (`:::`).
 
 Allowed classes: `definition`, `theorem`, `proposition`, `lemma`, `corollary`,
-`claim`, `proof`, `example`, `remark`, `problem`, `solution`. The registry of
+`claim`, `proof`, `example`, `remark`, `problem`, `solution`, and for tool
+notes `concept`, `command`, `session`, `pitfall` (item 10). The registry of
 kinds (prefix, word, numbering, colour) is `build/kinds.py` (§16.7).
 
 1. Every block in `note.md`, `example.md` and `exercise.md` carries a stable id
@@ -127,6 +128,26 @@ kinds (prefix, word, numbering, colour) is `build/kinds.py` (§16.7).
      tests (§6.4, item 8).
      Experiments whose results are plots are run once locally; the numbers go
      into a static pgfplots/TikZ figure (item 7).
+10. **Documentation-style blocks** (owner decision, 2026-12-08), for tool notes
+    (§7.10) only, in place of `definition` and `example`. Unnumbered, cited by
+    name with `@`; styled after the USACO Guide (`site/_assets/doc-blocks.html`).
+    - `concept` (`cpt-`, `name` = the term): an idea other notes cite (branch,
+      commit). Blue panel; listed on summaries.
+    - `command` (`cmd-`, `name` = the command, set as code): a line with the
+      synopsis in code (`` `git merge <branch>` `` and what it does), then the
+      options as a definition list (`` `--abort` `` / `: meaning`). Table card;
+      listed on summaries, so a chapter summary is its command sheet.
+    - `session` (`ses-`, `name` = a caption): prose and plain ```` ``` ````
+      blocks of a terminal session; lines starting with `$ ` are commands, the
+      rest output. The output is real, from running the commands (fixed author
+      and dates for git), never invented. Dark code block with a Copy button
+      that copies the commands only.
+    - `pitfall` (`pit-`, `name` = the mistake): what goes wrong and the fix, in
+      two or three sentences. Yellow panel.
+    - Layout containers with no id: `::: {.panel-tabset}` with `###` tabs for
+      platform or version variants (macOS / Linux, new / old command), and
+      `::: {.callout-note collapse="true" title="Optional: ..."}` for material
+      beyond the course.
 
 ```markdown
 ::: {#def-tautology .definition}

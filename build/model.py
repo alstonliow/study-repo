@@ -15,6 +15,8 @@ from typing import Any
 
 import yaml
 
+import kinds
+
 import projects as project_files
 import papers as paper_files
 import resources as resource_files
@@ -36,7 +38,9 @@ REVIEW = "review"   # folder name for a branch's synthesis problems (SPEC §6.3)
 
 OPEN = re.compile(r"^(:{3,})\s*\{(.*)\}\s*$")
 CLOSE = re.compile(r"^(:{3,})\s*$")
-REF = re.compile(r"(?<![\w@])@((?:def|thm|prp|lem|cor|exm|prob|fig|rmk|clm|rem|sec|res|prj|pap)-[A-Za-z0-9-]*[A-Za-z0-9])")
+# block prefixes come from the kind registry (kinds.py); sec, res, prj, pap and the legacy rem are not blocks
+REF = re.compile(r"(?<![\w@])@((?:" + "|".join(dict.fromkeys(kinds.ID_PREFIXES + ("rem", "sec", "res", "prj", "pap")))
+                 + r")-[A-Za-z0-9-]*[A-Za-z0-9])")
 RAW = re.compile(r"^([ \t]*)```\{=latex\}\n(.*?)\n[ \t]*```", re.S | re.M)
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 MATH = re.compile(r"\$\$.*?\$\$|(?<![\\$])\$[^$\n]+?\$", re.S)   # display and inline maths

@@ -371,8 +371,14 @@ class Book:
         return f"{word} *{name}*" if name else (f"{word} in *{title}*" if title else word)
 
     def block_title(self, d) -> str:
-        """LaTeX title of a numbered block: 'Theorem 8.1.2 (Name).'"""
+        """LaTeX title of a numbered block: 'Theorem 8.1.2 (Name).'; a
+        documentation-style block (kinds.Kind.doc) by its name: 'Branch.',
+        'git merge', 'Pitfall: Name.'"""
         k = kinds.of(d.id)
+        if k and k.doc:
+            name = d.name or k.word
+            text = f"`{name}`" if k.prefix == "cmd" else f"**{'Pitfall: ' if k.prefix == 'pit' else ''}{name}.**"
+            return f"`\\textcolor{{thmheadc}}{{\\upshape `{{=latex}}{text}`}}`{{=latex}}\n\n"
         num = self.numbering.block(d.id)
         word = k.word if k else ""
         name = f" ({d.name})" if d.name else ""
