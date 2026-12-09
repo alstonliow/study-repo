@@ -128,7 +128,7 @@ nodes:
   at: {web: '189A'}
   url: https://codeforces.com/problemset/problem/189/A
   cf_rating: 1300
-  practises: [cs/algorithm-design/knapsack, cs/algorithm-design/coin-change]
+  practises: [cs/algorithm-design/coin-change, cs/algorithm-design/knapsack]
 - id: res-codeforces-t-primes
   kind: problem
   title: T-primes
@@ -633,7 +633,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/888/D
   cf_rating: 1600
   lists: [usaco-guide]
-  practises: [math/combinatorics/foundations/combinations]
+  practises: [math/combinatorics/foundations/combinations, math/combinatorics/foundations/inclusion-exclusion]
 - id: res-codeforces-linova-and-kingdom
   kind: problem
   title: Linova and Kingdom
@@ -692,7 +692,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/1514/C
   cf_rating: 1600
   lists: [usaco-guide]
-  practises: [math/discrete/number-theory/divisibility-and-primes, math/discrete/number-theory/sieve-of-eratosthenes]
+  practises: [math/discrete/number-theory/divisibility-and-primes, math/discrete/number-theory/gcd-and-euclidean-algorithm]
 - id: res-codeforces-guess-the-k-th-zero-easy-version
   kind: problem
   title: Guess the K-th Zero (Easy version)
@@ -773,7 +773,7 @@ nodes:
   at: {web: '474D'}
   url: https://codeforces.com/problemset/problem/474/D
   cf_rating: 1700
-  practises: [cs/algorithm-design/subproblem-design]
+  practises: [cs/algorithm-design/subproblem-design, cs/range-queries/prefix-sums]
 - id: res-codeforces-ilya-and-escalator
   kind: problem
   title: Ilya and Escalator
@@ -1450,7 +1450,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/1458/B
   cf_rating: 2000
   lists: [usaco-guide]
-  practises: [cs/algorithm-design/knapsack, cs/algorithm-design/coin-change]
+  practises: [cs/algorithm-design/knapsack]
 - id: res-codeforces-gcd-and-mst
   kind: problem
   title: GCD and MST
@@ -1597,7 +1597,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/837/D
   cf_rating: 2100
   lists: [usaco-guide]
-  practises: [cs/algorithm-design/knapsack, cs/algorithm-design/coin-change]
+  practises: [cs/algorithm-design/knapsack]
 - id: res-codeforces-connected-components
   kind: problem
   title: Connected Components?
@@ -2012,7 +2012,7 @@ nodes:
   at: {web: '708C'}
   url: https://codeforces.com/problemset/problem/708/C
   cf_rating: 2300
-  practises: [cs/algorithm-design/tree-dp, cs/graph-algorithms/centroid-decomposition]
+  practises: [cs/algorithm-design/tree-dp]
 - id: res-codeforces-sonya-and-problem-wihtout-a-legend
   kind: problem
   title: Sonya and Problem Wihtout a Legend
@@ -2741,7 +2741,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/10/D
   cf_rating: 2800
   lists: [usaco-guide]
-  practises: [cs/algorithm-design/lis]
+  practises: [cs/algorithm-design/lis, cs/algorithm-design/lcs]
 - id: res-codeforces-little-elephant-and-strings
   kind: problem
   title: Little Elephant and Strings

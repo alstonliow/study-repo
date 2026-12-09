@@ -390,7 +390,7 @@ nodes:
   url: http://poj.org/problem?id=2112
   rating: 4
   lists: [cs97si]
-  practises: [cs/graph-optimization/ford-fulkerson, cs/sorting/ternary-search]
+  practises: [cs/graph-optimization/ford-fulkerson, cs/sorting/ternary-search, cs/algorithm-design/floyd-warshall]
 - id: res-poj-going-home
   kind: problem
   title: 'Going Home'

@@ -68,7 +68,7 @@ nodes:
     at: {web: '1622'}
     url: https://cses.fi/problemset/task/1622
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/backtracking, math/discrete/sets/power-set]
+    practises: [cs/algorithm-patterns/backtracking]
   - id: res-cses-apple-division
     kind: problem
     title: Apple Division
@@ -163,7 +163,7 @@ nodes:
     title: Grid Coloring I
     at: {web: '3311'}
     url: https://cses.fi/problemset/task/3311
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/algorithm-patterns/construction-techniques]
   - id: res-cses-digit-queries
     kind: problem
     title: Digit Queries
@@ -1041,7 +1041,7 @@ nodes:
     at: {web: '1687'}
     url: https://cses.fi/problemset/task/1687
     lists: [usaco-guide]
-    practises: [cs/range-queries/lowest-common-ancestor]
+    practises: [cs/range-queries/level-ancestors, cs/range-queries/lowest-common-ancestor]
   - id: res-cses-company-queries-ii
     kind: problem
     title: Company Queries II
@@ -1635,13 +1635,13 @@ nodes:
     at: {web: '2138'}
     url: https://cses.fi/problemset/task/2138
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/topological-sort]
+    practises: [cs/graph-algorithms/topological-sort, cs/algorithm-patterns/bitset-optimization]
   - id: res-cses-reachability-queries
     kind: problem
     title: Reachability Queries
     at: {web: '2143'}
     url: https://cses.fi/problemset/task/2143
-    practises: [cs/graph-algorithms/strongly-connected-components, cs/graph-algorithms/topological-sort]
+    practises: [cs/graph-algorithms/strongly-connected-components, cs/graph-algorithms/topological-sort, cs/algorithm-patterns/bitset-optimization]
   - id: res-cses-cut-and-paste
     kind: problem
     title: Cut and Paste
@@ -1914,7 +1914,7 @@ nodes:
     at: {web: '2419'}
     url: https://cses.fi/problemset/task/2419
     lists: [usaco-guide]
-    practises: [math/combinatorics/foundations/combinations]
+    practises: [math/combinatorics/foundations/combinations, math/discrete/number-theory/lucas-theorem]
   - id: res-cses-sos-bit-problem
     kind: problem
     title: SOS Bit Problem
@@ -2037,7 +2037,7 @@ nodes:
     title: Strongly Connected Edges
     at: {web: '2177'}
     url: https://cses.fi/problemset/task/2177
-    practises: [math/discrete/graph/directed-graphs]
+    practises: [math/discrete/graph/directed-graphs, cs/graph-algorithms/bridges-and-articulation-points]
   - id: res-cses-even-outdegree-edges
     kind: problem
     title: Even Outdegree Edges
@@ -2105,7 +2105,7 @@ nodes:
     title: Tree Isomorphism I
     at: {web: '1700'}
     url: https://cses.fi/problemset/task/1700
-    practises: [math/discrete/graph/isomorphism]
+    practises: [math/discrete/graph/isomorphism, cs/graph-algorithms/tree-hashing]
   - id: res-cses-tree-isomorphism-ii
     kind: problem
     title: Tree Isomorphism II
@@ -2625,7 +2625,7 @@ nodes:
     title: GCD Subsets
     at: {web: '3161'}
     url: https://cses.fi/problemset/task/3161
-    practises: [math/discrete/number-theory/gcd-and-euclidean-algorithm]
+    practises: [math/discrete/number-theory/gcd-and-euclidean-algorithm, math/combinatorics/foundations/inclusion-exclusion]
   - id: res-cses-minimum-cost-pairs
     kind: problem
     title: Minimum Cost Pairs

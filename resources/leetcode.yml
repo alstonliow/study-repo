@@ -506,7 +506,7 @@ nodes:
   url: https://leetcode.com/problems/longest-valid-parentheses/
   difficulty: hard
   lists: [hot100]
-  practises: [cs/algorithm-design/subproblem-design]
+  practises: [cs/algorithm-design/subproblem-design, cs/data-structures/stacks-and-queues]
 - id: res-leetcode-maximum-subarray
   kind: problem
   title: "Maximum Subarray"
@@ -665,7 +665,7 @@ nodes:
   at: {web: '1192'}
   url: https://leetcode.com/problems/critical-connections-in-a-network/
   difficulty: hard
-  practises: [cs/graph-algorithms/strongly-connected-components]
+  practises: [cs/graph-algorithms/bridges-and-articulation-points]
 - id: res-leetcode-longest-increasing-path-in-a-matrix
   kind: problem
   title: "Longest Increasing Path in a Matrix"
@@ -1096,7 +1096,7 @@ nodes:
   at: {web: '518'}
   url: https://leetcode.com/problems/coin-change-ii/
   difficulty: medium
-  practises: [cs/algorithm-design/knapsack]
+  practises: [cs/algorithm-design/coin-change]
 - id: res-leetcode-last-stone-weight-ii
   kind: problem
   title: "Last Stone Weight II"
@@ -1201,14 +1201,14 @@ nodes:
   at: {web: '110'}
   url: https://leetcode.com/problems/balanced-binary-tree/
   difficulty: easy
-  practises: [cs/data-structures/avl-trees]
+  practises: [cs/data-structures/binary-trees]
 - id: res-leetcode-erect-the-fence
   kind: problem
   title: "Erect the Fence"
   at: {web: '587'}
   url: https://leetcode.com/problems/erect-the-fence/
   difficulty: hard
-  practises: [cs/computational-geometry/convex-hull]
+  practises: [cs/computational-geometry/graham-scan, cs/computational-geometry/convex-hull]
 - id: res-leetcode-merge-sorted-array
   kind: problem
   title: "Merge Sorted Array"

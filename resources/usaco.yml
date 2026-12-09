@@ -36,7 +36,7 @@ nodes:
     at: {web: '592'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=592
     lists: [usaco-guide]
-    practises: [cs/sorting/comparison-sorting]
+    practises: [cs/sorting/ternary-search, cs/sorting/comparison-sorting]
   - id: res-usaco-don-t-be-last
     kind: problem
     title: Don't Be Last!
@@ -85,7 +85,7 @@ nodes:
     at: {web: '832'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=832
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/sorting/ternary-search, cs/graph-algorithms/topological-sort]
   - id: res-usaco-family-tree
     kind: problem
     title: Family Tree
@@ -362,7 +362,7 @@ nodes:
     at: {web: '644'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=644
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/depth-first-search, cs/graph-algorithms/breadth-first-search]
+    practises: [cs/graph-algorithms/depth-first-search, cs/graph-algorithms/breadth-first-search, cs/data-structures/union-find]
   - id: res-usaco-counting-haybales
     kind: problem
     title: Counting Haybales
@@ -390,7 +390,7 @@ nodes:
     at: {web: '690'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=690
     lists: [usaco-guide]
-    practises: [cs/sorting/binary-search]
+    practises: [cs/sorting/ternary-search]
   - id: res-usaco-hoof-paper-scissors
     kind: problem
     title: Hoof, Paper, Scissors
@@ -593,7 +593,7 @@ nodes:
     at: {web: '991'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=991
     lists: [usaco-guide]
-    practises: [cs/sorting/binary-search]
+    practises: [cs/sorting/ternary-search]
   - id: res-usaco-wormhole-sort
     kind: problem
     title: Wormhole Sort
