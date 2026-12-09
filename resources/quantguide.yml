@@ -1,0 +1,533 @@
+# QuantGuide (quantguide.io), a quant interview question bank, as a resource (meta/SPEC.md §17.12.7 item 6).
+# DRAFT for owner review. One node per free problem of three playlists (Quant Trader 75,
+# Top 50, Coins): the official title, the link and QuantGuide's own difficulty, checked on
+# the playlist pages on 2026-12-09. Premium problems are left out. Statements, hints,
+# discussions and solutions are never copied. The site has no problem numbers, so nodes
+# have no locator. Brainteasers without a fitting note (Stack Double, Bridge Crossing,
+# Least Multiple of 15, 100 Lights) are skipped. Node ids are the problem's slug.
+id: res-quantguide
+kind: problem-set
+title: QuantGuide
+status: draft
+url: https://www.quantguide.io/questions
+editions:
+- id: web
+  current: true
+lists:
+- id: trader75
+  label: Trader 75
+  title: Quant Trader 75
+  url: https://www.quantguide.io/playlist/trader75
+- id: top50
+  label: Top 50
+  title: Top 50
+  url: https://www.quantguide.io/playlist/top50
+- id: coins
+  label: Coins
+  title: Coins Playlist
+  url: https://www.quantguide.io/playlist/coins
+nodes:
+- id: res-quantguide-circular-charlie
+  kind: problem
+  title: "Circular Charlie"
+  url: https://www.quantguide.io/questions/circular-charlie
+  difficulty: easy
+  lists: [trader75]
+  practises: [math/probability/foundations/sample-spaces, math/combinatorics/foundations/combinations]
+- id: res-quantguide-modified-deck-pair
+  kind: problem
+  title: "Modified Deck Pair"
+  url: https://www.quantguide.io/questions/modified-deck-pair
+  difficulty: easy
+  lists: [trader75]
+  practises: [math/combinatorics/foundations/selection, math/probability/foundations/conditional-probability]
+- id: res-quantguide-unfriendly
+  kind: problem
+  title: "Unfriendly"
+  url: https://www.quantguide.io/questions/unfriendly
+  difficulty: easy
+  lists: [trader75]
+  practises: [math/combinatorics/foundations/inclusion-exclusion, math/probability/foundations/events]
+- id: res-quantguide-2d-paths-iii
+  kind: problem
+  title: "2D Paths III"
+  url: https://www.quantguide.io/questions/2d-paths-iii
+  difficulty: medium
+  lists: [trader75]
+  practises: [math/combinatorics/lattice-paths-and-tilings/lindstrom-gessel-viennot, math/combinatorics/foundations/counting-by-dp]
+- id: res-quantguide-9-sum-ii
+  kind: problem
+  title: "9 Sum II"
+  url: https://www.quantguide.io/questions/9-sum-ii
+  difficulty: medium
+  lists: [trader75]
+  practises: [math/combinatorics/foundations/stars-and-bars, math/combinatorics/foundations/counting-by-dp]
+- id: res-quantguide-matching-die-pair
+  kind: problem
+  title: "Matching Die Pair"
+  url: https://www.quantguide.io/questions/matching-die-pair
+  difficulty: easy
+  lists: [trader75]
+  practises: [math/probability/foundations/conditional-probability, math/probability/foundations/events]
+- id: res-quantguide-red-blue-equality
+  kind: problem
+  title: "Red Blue Equality"
+  url: https://www.quantguide.io/questions/red-blue-equality
+  difficulty: easy
+  lists: [trader75]
+  practises: [math/probability/foundations/conditional-probability, math/probability/foundations/events]
+- id: res-quantguide-rainbow-selection
+  kind: problem
+  title: "Rainbow Selection"
+  url: https://www.quantguide.io/questions/rainbow-selection
+  difficulty: medium
+  lists: [trader75]
+  practises: [math/probability/foundations/conditional-probability, math/combinatorics/foundations/selection]
+- id: res-quantguide-secrets
+  kind: problem
+  title: "Secrets"
+  url: https://www.quantguide.io/questions/secrets
+  difficulty: medium
+  lists: [trader75]
+  practises: [math/probability/foundations/bayes-theorem, math/probability/foundations/conditional-probability]
+- id: res-quantguide-couples-reunited
+  kind: problem
+  title: "Couples Reunited"
+  url: https://www.quantguide.io/questions/couples-reunited
+  difficulty: easy
+  lists: [trader75]
+  practises: [math/probability/random-variables/expectation-and-variance, math/probability/random-variables/indicator-variables]
+- id: res-quantguide-even-doubles
+  kind: problem
+  title: "Even Doubles"
+  url: https://www.quantguide.io/questions/even-doubles
+  difficulty: easy
+  lists: [trader75]
+  practises: [math/probability/random-variables/random-variables, math/probability/foundations/events]
+- id: res-quantguide-median-roll
+  kind: problem
+  title: "Median Roll"
+  url: https://www.quantguide.io/questions/median-roll
+  difficulty: easy
+  lists: [trader75]
+  practises: [math/probability/random-variables/expectation-and-variance, math/probability/random-variables/random-variables]
+- id: res-quantguide-combinatorial-electrician
+  kind: problem
+  title: "Combinatorial Electrician"
+  url: https://www.quantguide.io/questions/combinatorial-electrician
+  difficulty: medium
+  lists: [trader75]
+  practises: [math/probability/random-variables/indicator-variables, math/combinatorics/foundations/selection]
+- id: res-quantguide-local-maxima
+  kind: problem
+  title: "Local Maxima"
+  url: https://www.quantguide.io/questions/local-maxima
+  difficulty: medium
+  lists: [trader75]
+  practises: [math/probability/random-variables/expectation-and-variance, math/probability/random-variables/indicator-variables]
+- id: res-quantguide-minimax-box
+  kind: problem
+  title: "Minimax Box"
+  url: https://www.quantguide.io/questions/minimax-box
+  difficulty: hard
+  lists: [trader75]
+  practises: [ai/games/simultaneous-games, math/probability/random-variables/expectation-and-variance]
+- id: res-quantguide-beta-difference
+  kind: problem
+  title: "Beta Difference"
+  url: https://www.quantguide.io/questions/beta-difference
+  difficulty: easy
+  lists: [trader75]
+  practises: [math/probability/random-variables/continuous-random-variables, math/probability/distributions/standard-distributions]
+- id: res-quantguide-random-angle-ii
+  kind: problem
+  title: "Random Angle II"
+  url: https://www.quantguide.io/questions/random-angle-ii
+  difficulty: easy
+  lists: [trader75]
+  practises: [math/probability/distributions/uniform-distribution, math/probability/random-variables/continuous-random-variables]
+- id: res-quantguide-last-lightbulb
+  kind: problem
+  title: "Last Lightbulb"
+  url: https://www.quantguide.io/questions/last-lightbulb
+  difficulty: medium
+  lists: [trader75]
+  practises: [math/probability/random-variables/continuous-random-variables, math/probability/distributions/exponential-distribution]
+- id: res-quantguide-overlapping-segments
+  kind: problem
+  title: "Overlapping Segments"
+  url: https://www.quantguide.io/questions/overlapping-segments
+  difficulty: medium
+  lists: [trader75]
+  practises: [math/probability/random-variables/continuous-random-variables, math/probability/random-variables/joint-densities]
+- id: res-quantguide-the-sum-is-right
+  kind: problem
+  title: "The Sum Is Right"
+  url: https://www.quantguide.io/questions/the-sum-is-right
+  difficulty: hard
+  lists: [trader75]
+  practises: [math/probability/joint-distributions/derived-distributions, math/probability/random-variables/continuous-random-variables]
+- id: res-quantguide-high-or-die
+  kind: problem
+  title: "High or Die"
+  url: https://www.quantguide.io/questions/high-or-die
+  difficulty: easy
+  lists: [trader75]
+  practises: [math/probability/random-variables/expectation-and-variance, math/probability/foundations/sample-spaces]
+- id: res-quantguide-matrix-editor
+  kind: problem
+  title: "Matrix Editor"
+  url: https://www.quantguide.io/questions/matrix-editor
+  difficulty: medium
+  lists: [trader75]
+  practises: [math/probability/random-variables/conditional-expectation, math/probability/joint-distributions/iterated-expectations]
+- id: res-quantguide-unlucky-seven-i
+  kind: problem
+  title: "Unlucky Seven I"
+  url: https://www.quantguide.io/questions/unlucky-seven-i
+  difficulty: medium
+  lists: [trader75]
+  practises: [math/probability/random-variables/conditional-expectation, math/probability/joint-distributions/iterated-expectations]
+- id: res-quantguide-overlapping-data
+  kind: problem
+  title: "Overlapping Data"
+  url: https://www.quantguide.io/questions/overlapping-data
+  difficulty: medium
+  lists: [trader75]
+  practises: [math/probability/random-variables/covariance-and-correlation]
+- id: res-quantguide-careful-side-choice
+  kind: problem
+  title: "Careful Side Choice"
+  url: https://www.quantguide.io/questions/careful-side-choice
+  difficulty: medium
+  lists: [trader75]
+  practises: [math/probability/foundations/conditional-probability]
+- id: res-quantguide-king-activity
+  kind: problem
+  title: "King Activity"
+  url: https://www.quantguide.io/questions/king-activity
+  difficulty: medium
+  lists: [trader75]
+  practises: [math/combinatorics/foundations/inclusion-exclusion, math/probability/foundations/events]
+- id: res-quantguide-take-and-roll-i
+  kind: problem
+  title: "Take and Roll I"
+  url: https://www.quantguide.io/questions/take-and-roll-i
+  difficulty: medium
+  lists: [trader75]
+  practises: [math/probability/random-variables/expectation-and-variance]
+- id: res-quantguide-optimal-marbles-i
+  kind: problem
+  title: "Optimal Marbles I"
+  url: https://www.quantguide.io/questions/optimal-marbles-i
+  difficulty: hard
+  lists: [trader75]
+  practises: [math/probability/random-variables/expectation-and-variance]
+- id: res-quantguide-optimal-marbles-ii
+  kind: problem
+  title: "Optimal Marbles II"
+  url: https://www.quantguide.io/questions/optimal-marbles-ii
+  difficulty: hard
+  lists: [trader75]
+  practises: [math/probability/random-variables/expectation-and-variance]
+- id: res-quantguide-place-or-take
+  kind: problem
+  title: "Place or Take"
+  url: https://www.quantguide.io/questions/place-or-take
+  difficulty: hard
+  lists: [trader75]
+  practises: [math/probability/random-variables/expectation-and-variance]
+- id: res-quantguide-rng-on-rng
+  kind: problem
+  title: "RNG on RNG"
+  url: https://www.quantguide.io/questions/rng-on-rng
+  difficulty: hard
+  lists: [trader75]
+  practises: [math/probability/random-variables/continuous-random-variables]
+- id: res-quantguide-18-sides
+  kind: problem
+  title: "18 Sides"
+  url: https://www.quantguide.io/questions/18-sides
+  difficulty: easy
+  lists: [trader75]
+  practises: [math/probability/foundations/sample-spaces, math/combinatorics/foundations/sum-and-product-rules]
+- id: res-quantguide-multiple-divisors-i
+  kind: problem
+  title: "Multiple Divisors I"
+  url: https://www.quantguide.io/questions/multiple-divisors-i
+  difficulty: easy
+  lists: [trader75]
+  practises: [math/probability/foundations/events, math/probability/foundations/sample-spaces]
+- id: res-quantguide-cat-dog-line
+  kind: problem
+  title: "Cat Dog Line"
+  url: https://www.quantguide.io/questions/cat-dog-line
+  difficulty: medium
+  lists: [trader75]
+  practises: [math/combinatorics/permutations-and-statistics/permutations, math/probability/foundations/sample-spaces]
+- id: res-quantguide-repeated-flipper
+  kind: problem
+  title: "Repeated Flipper"
+  url: https://www.quantguide.io/questions/repeated-flipper
+  difficulty: medium
+  lists: [trader75, coins]
+  practises: [math/probability/foundations/events, math/probability/markov-chains/finite-markov-chains]
+- id: res-quantguide-couple-handshakes
+  kind: problem
+  title: "Couple Handshakes"
+  url: https://www.quantguide.io/questions/couple-handshakes
+  difficulty: easy
+  lists: [top50]
+  practises: [math/combinatorics/foundations/combinations, math/combinatorics/foundations/sum-and-product-rules]
+- id: res-quantguide-theater-seating
+  kind: problem
+  title: "Theater Seating"
+  url: https://www.quantguide.io/questions/theater-seating
+  difficulty: easy
+  lists: [top50]
+  practises: [math/combinatorics/foundations/selection, math/combinatorics/permutations-and-statistics/permutations]
+- id: res-quantguide-number-50
+  kind: problem
+  title: "Number 50"
+  url: https://www.quantguide.io/questions/number-50
+  difficulty: medium
+  lists: [top50]
+  practises: [math/combinatorics/foundations/combinations, math/combinatorics/foundations/stars-and-bars]
+- id: res-quantguide-picture-day
+  kind: problem
+  title: "Picture Day"
+  url: https://www.quantguide.io/questions/picture-day
+  difficulty: medium
+  lists: [top50]
+  practises: [math/combinatorics/permutations-and-statistics/permutations, math/combinatorics/foundations/selection]
+- id: res-quantguide-colorful-socks-i
+  kind: problem
+  title: "Colorful Socks I"
+  url: https://www.quantguide.io/questions/colorful-socks-i
+  difficulty: easy
+  lists: [top50]
+  practises: [math/combinatorics/foundations/selection, math/probability/foundations/sample-spaces]
+- id: res-quantguide-poker-hands-i
+  kind: problem
+  title: "Poker Hands I"
+  url: https://www.quantguide.io/questions/poker-hands-i
+  difficulty: easy
+  lists: [top50]
+  practises: [math/combinatorics/foundations/selection, math/probability/foundations/events]
+- id: res-quantguide-probability-of-unfair-coin-i
+  kind: problem
+  title: "Probability of Unfair Coin I"
+  url: https://www.quantguide.io/questions/probability-of-unfair-coin-i
+  difficulty: easy
+  lists: [top50, coins]
+  practises: [math/probability/foundations/bayes-theorem, math/probability/foundations/sample-spaces]
+- id: res-quantguide-chess-tournament-i
+  kind: problem
+  title: "Chess Tournament I"
+  url: https://www.quantguide.io/questions/chess-tournament-i
+  difficulty: medium
+  lists: [top50]
+  practises: [math/combinatorics/foundations/combinations, math/probability/foundations/events]
+- id: res-quantguide-comparing-flips-ii
+  kind: problem
+  title: "Comparing Flips II"
+  url: https://www.quantguide.io/questions/comparing-flips-ii
+  difficulty: medium
+  lists: [top50, coins]
+  practises: [math/probability/random-variables/expectation-and-variance, math/probability/random-variables/conditional-expectation]
+- id: res-quantguide-dice-order-i
+  kind: problem
+  title: "Dice Order I"
+  url: https://www.quantguide.io/questions/dice-order-i
+  difficulty: medium
+  lists: [top50]
+  practises: [math/probability/foundations/conditional-probability, math/combinatorics/permutations-and-statistics/permutations]
+- id: res-quantguide-odd-coin-flips
+  kind: problem
+  title: "Odd Coin Flips"
+  url: https://www.quantguide.io/questions/odd-coin-flips
+  difficulty: medium
+  lists: [top50, coins]
+  practises: [math/probability/foundations/conditional-probability, math/probability/distributions/binomial-distribution]
+- id: res-quantguide-forming-a-triangle
+  kind: problem
+  title: "Forming a Triangle"
+  url: https://www.quantguide.io/questions/forming-a-triangle
+  difficulty: hard
+  lists: [top50]
+  practises: [math/probability/random-variables/continuous-random-variables, math/probability/random-variables/joint-densities]
+- id: res-quantguide-free-sundae
+  kind: problem
+  title: "Free Sundae"
+  url: https://www.quantguide.io/questions/free-sundae
+  difficulty: hard
+  lists: [top50]
+  practises: [math/probability/foundations/conditional-probability]
+- id: res-quantguide-random-subsets
+  kind: problem
+  title: "Random Subsets"
+  url: https://www.quantguide.io/questions/random-subsets
+  difficulty: hard
+  lists: [top50]
+  practises: [math/combinatorics/foundations/inclusion-exclusion, math/probability/foundations/events]
+- id: res-quantguide-soccer-practice
+  kind: problem
+  title: "Soccer Practice"
+  url: https://www.quantguide.io/questions/soccer-practice
+  difficulty: hard
+  lists: [top50]
+  practises: [math/probability/foundations/conditional-probability, math/probability/foundations/events]
+- id: res-quantguide-basic-dice-game-i
+  kind: problem
+  title: "Basic Dice Game I"
+  url: https://www.quantguide.io/questions/basic-dice-game-i
+  difficulty: easy
+  lists: [top50]
+  practises: [math/probability/random-variables/expectation-and-variance, math/probability/random-variables/conditional-expectation]
+- id: res-quantguide-magic-doors
+  kind: problem
+  title: "Magic Doors"
+  url: https://www.quantguide.io/questions/magic-doors
+  difficulty: easy
+  lists: [top50]
+  practises: [math/probability/foundations/bayes-theorem, math/probability/foundations/conditional-probability]
+- id: res-quantguide-collecting-toys-i
+  kind: problem
+  title: "Collecting Toys I"
+  url: https://www.quantguide.io/questions/collecting-toys-i
+  difficulty: medium
+  lists: [top50]
+  practises: [math/probability/limit-theorems/coupon-collector, math/probability/random-variables/expectation-and-variance]
+- id: res-quantguide-heads-and-tails-i
+  kind: problem
+  title: "Heads and Tails I"
+  url: https://www.quantguide.io/questions/heads-and-tails-i
+  difficulty: medium
+  lists: [top50, coins]
+  practises: [math/probability/random-variables/expectation-and-variance, math/probability/random-variables/indicator-variables]
+- id: res-quantguide-repetitious-game-ii
+  kind: problem
+  title: "Repetitious Game II"
+  url: https://www.quantguide.io/questions/repetitious-game-ii
+  difficulty: medium
+  lists: [top50]
+  practises: [math/probability/random-variables/expectation-and-variance, math/probability/markov-chains/hitting-times]
+- id: res-quantguide-six-card-sum
+  kind: problem
+  title: "Six Card Sum"
+  url: https://www.quantguide.io/questions/six-card-sum
+  difficulty: medium
+  lists: [top50]
+  practises: [math/probability/foundations/sample-spaces, math/combinatorics/foundations/selection]
+- id: res-quantguide-expected-chord-length
+  kind: problem
+  title: "Expected Chord Length"
+  url: https://www.quantguide.io/questions/expected-chord-length
+  difficulty: hard
+  lists: [top50]
+  practises: [math/probability/random-variables/continuous-random-variables, math/probability/random-variables/expectation-and-variance]
+- id: res-quantguide-marble-runs
+  kind: problem
+  title: "Marble Runs"
+  url: https://www.quantguide.io/questions/marble-runs
+  difficulty: hard
+  lists: [top50]
+  practises: [math/probability/random-variables/expectation-and-variance, math/probability/markov-chains/finite-markov-chains]
+- id: res-quantguide-ramen-bowl
+  kind: problem
+  title: "Ramen Bowl"
+  url: https://www.quantguide.io/questions/ramen-bowl
+  difficulty: hard
+  lists: [top50]
+  practises: [math/probability/random-variables/expectation-and-variance]
+- id: res-quantguide-sum-exceedance-i
+  kind: problem
+  title: "Sum Exceedance I"
+  url: https://www.quantguide.io/questions/sum-exceedance-i
+  difficulty: hard
+  lists: [top50]
+  practises: [math/probability/limit-theorems/concentration-inequalities, math/probability/random-variables/continuous-random-variables]
+- id: res-quantguide-digit-sum
+  kind: problem
+  title: "Digit Sum"
+  url: https://www.quantguide.io/questions/digit-sum
+  difficulty: medium
+  lists: [top50]
+  practises: [math/combinatorics/foundations/stars-and-bars, math/combinatorics/foundations/counting-by-dp]
+- id: res-quantguide-defining-regression
+  kind: problem
+  title: "Defining Regression"
+  url: https://www.quantguide.io/questions/defining-regression
+  difficulty: easy
+  lists: [top50]
+  practises: [math/statistics/linear-models/least-squares-regression, math/statistics/linear-models/multiple-linear-regression]
+- id: res-quantguide-double-data-trouble-i
+  kind: problem
+  title: "Double Data Trouble I"
+  url: https://www.quantguide.io/questions/double-data-trouble-i
+  difficulty: easy
+  lists: [top50]
+  practises: [math/statistics/linear-models/least-squares-regression, math/statistics/linear-models/multiple-linear-regression]
+- id: res-quantguide-ols-review-i
+  kind: problem
+  title: "OLS Review I"
+  url: https://www.quantguide.io/questions/ols-review-i
+  difficulty: easy
+  lists: [top50]
+  practises: [math/statistics/linear-models/least-squares-regression, math/statistics/linear-models/gauss-markov]
+- id: res-quantguide-coin-streak
+  kind: problem
+  title: "Coin Streak"
+  url: https://www.quantguide.io/questions/coin-streak
+  difficulty: easy
+  lists: [coins]
+  practises: [math/probability/random-variables/expectation-and-variance, math/probability/markov-chains/finite-markov-chains]
+- id: res-quantguide-expecting-heads
+  kind: problem
+  title: "Expecting Heads"
+  url: https://www.quantguide.io/questions/expecting-heads
+  difficulty: easy
+  lists: [coins]
+  practises: [math/probability/random-variables/conditional-expectation, math/probability/random-variables/expectation-and-variance]
+- id: res-quantguide-head-tail-sequence
+  kind: problem
+  title: "Head Tail Sequence"
+  url: https://www.quantguide.io/questions/head-tail-sequence
+  difficulty: easy
+  lists: [coins]
+  practises: [math/probability/markov-chains/hitting-times, math/probability/foundations/events]
+- id: res-quantguide-reflip
+  kind: problem
+  title: "Reflip"
+  url: https://www.quantguide.io/questions/reflip
+  difficulty: easy
+  lists: [coins]
+  practises: [math/probability/random-variables/expectation-and-variance]
+- id: res-quantguide-coin-flipping-competition-i
+  kind: problem
+  title: "Coin Flipping Competition I"
+  url: https://www.quantguide.io/questions/coin-flipping-competition-i
+  difficulty: medium
+  lists: [coins]
+  practises: [math/probability/foundations/conditional-probability, math/probability/random-variables/random-variables]
+- id: res-quantguide-dicecoin-paradigm
+  kind: problem
+  title: "Dice-Coin Paradigm"
+  url: https://www.quantguide.io/questions/dicecoin-paradigm
+  difficulty: medium
+  lists: [coins]
+  practises: [math/probability/foundations/bayes-theorem, math/probability/foundations/conditional-probability]
+- id: res-quantguide-flip-again
+  kind: problem
+  title: "Flip Again"
+  url: https://www.quantguide.io/questions/flip-again
+  difficulty: medium
+  lists: [coins]
+  practises: [math/probability/random-variables/expectation-and-variance]
+- id: res-quantguide-coin-flipping-competition-ii
+  kind: problem
+  title: "Coin Flipping Competition II"
+  url: https://www.quantguide.io/questions/coin-flipping-competition-ii
+  difficulty: hard
+  lists: [coins]
+  practises: [math/probability/random-variables/random-variables, math/probability/random-variables/continuous-random-variables]
