@@ -1,6 +1,6 @@
 ---
 title: "Non-Context-Free Languages"
-sources: [mit18404j-5]
+sources: [mit18404j-5, sipser3e-2]
 requires: [cs/automata/pushdown-automata]
 status: draft
 ---
@@ -79,6 +79,8 @@ Proof of @thm-pumping-lemma-cfl. Left: a variable $R$ repeats on a long path, so
 :::
 
 ## Examples
+
+Two further languages, one needing pumping down and one with crossing dependencies, are treated in @exm-increasing-counts-not-cf and @exm-crossing-dependencies-not-cf.
 
 ::: {#exm-anbncn-not-cf .example name="$a^kb^kc^k$ is not context-free"}
 

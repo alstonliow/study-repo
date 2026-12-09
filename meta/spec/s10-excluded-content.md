@@ -26,6 +26,14 @@ assigns in its problem sets, which cite them by number only. They follow the
 homework rule above: statement verbatim, `origin="external"`, `source` a key of
 the Sipser resource, solutions in our own words with `status="draft"`. The book's Selected Solutions are never read or copied.
 
+Sipser's worked examples and section content are also allowed (owner decision,
+2026-12-09): an example in `example.md` may treat the same object as one of the
+book's Examples (the same language, machine, grammar or reduction), and the
+book's definitions, theorems and proofs may be integrated into notes. The text
+and every worked step are written in our own words; the book's prose is never
+copied. `sources` uses the chapter key (`sipser3e-<ch>`) and a comment names
+the book's Example or Theorem number. The Selected Solutions stay excluded.
+
 A second public exception (owner decision, 2026-11-25): from Cormen, Leiserson,
 Rivest and Stein, *Introduction to Algorithms* (3rd edition, resource `res-clrs`),
 the chapter-end Problems of the chapters the resource lists, and the section

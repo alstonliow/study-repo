@@ -1,6 +1,6 @@
 ---
 title: "The Hierarchy Theorems"
-sources: [mit18404j-21]
+sources: [mit18404j-21, sipser3e-9]
 requires: [cs/space-complexity/nl-equals-conl, cs/computability/undecidability]
 aliases: [cs/theory/hierarchy-theorems]   # old ids (moved)
 status: draft
@@ -15,6 +15,8 @@ More space or time lets a machine decide more languages. The proofs are diagonal
 $f:\mathbb N\to\mathbb N$ with $f(n)\ge\log n$ is *space constructible* if some TM, on input $1^n$, writes the binary representation of $f(n)$ using space $O(f(n))$. $t(n)\ge n\log n$ is *time constructible* if some TM, on input $1^n$, writes the binary representation of $t(n)$ in time $O(t(n))$. All the usual functions ($\log n$, $n^k$, $n\log n$, $2^n$) qualify.
 
 :::
+
+Constructibility is checked for $n^2$ in @exm-space-constructible-square and for $\lfloor n\sqrt n\rfloor$ in @exm-time-constructible-root.
 
 ::: {#thm-space-hierarchy .theorem name="Space hierarchy theorem"}
 
@@ -59,6 +61,8 @@ For every space constructible $f$ there is a language decidable in space $O(f(n)
 The diagonal input in the proof of @thm-space-hierarchy. Padding the description of $M$ makes the input long enough that $M$'s simulation fits in $D$'s budget, so $D$ can flip $M$'s answer.
 
 :::
+
+How long the padded input must be for a concrete machine is worked out in @exm-padding-threshold.
 
 ::: {#cor-space-separations .corollary name="Space separations"}
 

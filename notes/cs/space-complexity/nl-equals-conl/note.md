@@ -1,6 +1,6 @@
 ---
 title: "NL = coNL"
-sources: [mit18404j-20, mit18404j-21]
+sources: [mit18404j-20, mit18404j-21, sipser3e-8]
 requires: [cs/space-complexity/logarithmic-space]
 aliases: [cs/theory/nl-equals-conl]   # old ids (moved)
 status: draft
@@ -89,6 +89,8 @@ Inductive counting (@thm-immerman-szelepcsenyi): from the size $c_i$ of the set 
 Let $G$ have nodes $s,a,b,t$ and edges $s\to a$, $a\to b$, $t\to b$. Then $R_0=\{s\}$, $R_1=\{s,a\}$, $R_2=R_3=\{s,a,b\}$, so $c_0,c_1,c_2,c_3=1,2,3,3$. To certify that $t$ is unreachable, a branch guesses paths to $s$, $a$ and $b$ (of lengths $0,1,2$), reaches the count $3=c_3$, and has not met $t$.
 
 :::
+
+One counting step, with honest and dishonest branches, is worked in @exm-inductive-step, and the final test with a reachable and an unreachable target in @exm-reachable-target.
 
 ::: {#cor-nl-complete-complements .corollary name="The complement of PATH is NL-complete"}
 

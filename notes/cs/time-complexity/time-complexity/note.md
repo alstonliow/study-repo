@@ -1,6 +1,6 @@
 ---
 title: "Time Complexity and the Class P"
-sources: [mit18404j-12, mit18404j-14]
+sources: [mit18404j-12, mit18404j-14, sipser3e-7]
 requires: [cs/computability/logical-theories, math/discrete/sequences/big-o]
 aliases: [cs/theory/time-complexity]   # old ids (moved)
 status: draft
@@ -21,6 +21,8 @@ $$
 $$
 
 :::
+
+The constants behind the $O$ in this definition are found in @exm-big-o-witnesses, logarithms and exponent forms in @exm-log-bases-and-orders, and strict comparisons with $o$ in @exm-small-o-chain.
 
 ::: {#exm-anbn-time .example name="Deciding $a^kb^k$ on one tape"}
 

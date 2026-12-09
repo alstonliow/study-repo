@@ -1,6 +1,6 @@
 ---
 title: "Nondeterministic Time and NP"
-sources: [mit18404j-14]
+sources: [mit18404j-14, sipser3e-7]
 requires: [cs/time-complexity/time-complexity]
 aliases: [cs/theory/nondeterministic-time]   # old ids (moved)
 status: draft
@@ -49,6 +49,8 @@ The string $c$ is a *certificate* for $w$.
 3. The complement $\overline{\mathit{HAMPATH}}$ is not known to be in $\mathrm{NP}$: there is no obvious short proof that a graph has *no* Hamiltonian path. The class of complements of $\mathrm{NP}$ languages is $\mathrm{coNP}$.
 
 :::
+
+Verifiers are written out and traced for CLIQUE in @exm-clique-verifier, and for subset sum, both as a verifier and as a guessing machine, in @exm-subset-sum-guess.
 
 ::: {#fig-nondeterministic-time-1}
 

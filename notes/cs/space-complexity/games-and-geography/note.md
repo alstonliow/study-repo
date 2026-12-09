@@ -1,6 +1,6 @@
 ---
 title: "Games and PSPACE"
-sources: [mit18404j-19]
+sources: [mit18404j-19, sipser3e-8]
 requires: [cs/space-complexity/savitch-theorem]
 aliases: [cs/theory/games-and-geography]   # old ids (moved)
 status: draft
@@ -24,9 +24,9 @@ Let $\phi=\exists x_1\,\forall x_2\,\exists x_3\cdots Q x_m\,[\psi]$ be a quanti
 
 ::: {.proof}
 
-1. E has a winning strategy iff $\phi$ is true: "E can choose $x_1$ so that, whatever A chooses for $x_2$, E can choose $x_3$ so that …" is word for word the meaning of the quantifiers.
+1. E has a winning strategy iff $\phi$ is true: "E can choose $x_1$ so that, whatever A chooses for $x_2$, E can choose $x_3$ so that …" is word for word the meaning of the quantifiers. Two small games, one won by each player, are played out in @exm-formula-game-two.
 
-2. So $\mathit{FORMULAGAME}=\mathit{TQBF}$ restricted to alternating quantifiers. Any quantified formula can be put in that form by inserting dummy quantified variables that do not occur in $\psi$, so the restricted problem is still PSPACE-complete (@thm-tqbf-pspace-complete).
+2. So $\mathit{FORMULAGAME}=\mathit{TQBF}$ restricted to alternating quantifiers. Any quantified formula can be put in that form by inserting dummy quantified variables that do not occur in $\psi$, so the restricted problem is still PSPACE-complete (@thm-tqbf-pspace-complete). The padding is shown in @exm-alternating-padding.
 
 :::
 

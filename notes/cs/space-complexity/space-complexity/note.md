@@ -1,6 +1,6 @@
 ---
 title: "Space Complexity and PSPACE"
-sources: [mit18404j-17]
+sources: [mit18404j-17, sipser3e-8]
 requires: [cs/time-complexity/cook-levin]
 aliases: [cs/theory/space-complexity]   # old ids (moved)
 status: draft
@@ -46,6 +46,8 @@ Hence $\mathrm P\subseteq\mathrm{PSPACE}$, and also $\mathrm{NP}\subseteq\mathrm
 3. For $\mathrm{NP}\subseteq\mathrm{PSPACE}$: a polynomial-time NTM's branches have polynomial length; a deterministic machine can try the branches one after another, reusing the same space for each, plus space for the current sequence of choices.
 
 :::
+
+SAT is placed in linear space in @exm-sat-linear-space, and the complement of NFA universality in nondeterministic linear space in @exm-allnfa-complement.
 
 ::: {#fig-space-complexity-1}
 

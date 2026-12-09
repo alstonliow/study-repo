@@ -1,6 +1,6 @@
 ---
 title: "Undecidability and Diagonalization"
-sources: [mit18404j-8]
+sources: [mit18404j-8, sipser3e-4]
 requires: [cs/computability/decidable-languages, math/discrete/functions/cantor-diagonalization]
 aliases: [cs/theory/undecidability]   # old ids (moved)
 status: draft
@@ -82,6 +82,8 @@ The diagonal argument of @thm-atm-undecidable: entry $(i,j)$ is $H$'s answer on 
 Counting gives a softer result: there are countably many TMs but uncountably many languages over $\Sigma$, so some languages are not even recognizable (@prp-most-problems-undecidable). The diagonal argument above gives an explicit undecidable language.
 
 :::
+
+Countability by one-to-one correspondence is illustrated in @exm-even-numbers-same-size and @exm-rationals-countable, and a diagonal language built from binary sequences in @exm-language-characteristic-sequence.
 
 ## Recognizable and co-recognizable
 

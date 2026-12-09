@@ -1,6 +1,6 @@
 ---
 title: "Nonregular Languages and the Pumping Lemma"
-sources: [mit18404j-3]
+sources: [mit18404j-3, sipser3e-1]
 requires: [cs/automata/regular-expressions]
 status: draft
 ---
@@ -56,6 +56,8 @@ Proof of @thm-pumping-lemma-regular: within the first $p$ symbols the run repeat
 :::
 
 To show $A$ is not regular: assume it is, take its pumping length $p$, choose a string $s\in A$ with $|s|\ge p$ (the choice is ours), and show that *every* split $s=xyz$ with $|y|>0$ and $|xy|\le p$ has some $xy^iz\notin A$.
+
+A unary language of square lengths and a language that needs pumping down are treated in @exm-squares-nonregular and @exm-more-zeros-nonregular.
 
 ::: {#exm-0n1n-nonregular .example name="$0^k1^k$ is not regular"}
 

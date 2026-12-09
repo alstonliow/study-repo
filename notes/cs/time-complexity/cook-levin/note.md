@@ -1,6 +1,6 @@
 ---
 title: "NP-Completeness and the Cook–Levin Theorem"
-sources: [mit18404j-15, mit18404j-16]
+sources: [mit18404j-15, mit18404j-16, sipser3e-7]
 requires: [cs/time-complexity/complexity-classes, math/discrete/logic/propositional/normal-forms]
 aliases: [cs/theory/cook-levin]   # old ids (moved)
 status: draft
@@ -55,6 +55,8 @@ $\mathit{3SAT}\le_{\mathrm p}\mathit{CLIQUE}$.
 4. Conversely, a $k$-clique has exactly one node per triple (nodes in a triple are not adjacent) and contains no contradictory pair. Setting all its literals true is consistent and makes every clause true.
 
 :::
+
+The construction is carried out on a satisfiable and an unsatisfiable formula in @exm-sat-clique-instance.
 
 ::: {#fig-cook-levin-1}
 
@@ -205,6 +207,8 @@ $\mathit{SAT}$ is NP-complete.
 The tableau in the proof of @thm-cook-levin. The highlighted $2\times3$ window shows a legal move ($q_0$ reads $w_1$, writes $a$, moves right into $q_2$); the formula checks every window.
 
 :::
+
+Legal and illegal windows for a one-transition machine are sorted in @exm-tableau-windows.
 
 ::: {#thm-3sat-np-complete .theorem name="3SAT is NP-complete"}
 

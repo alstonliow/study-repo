@@ -1,6 +1,6 @@
 ---
 title: "Probabilistic Computation and BPP"
-sources: [mit18404j-23, mit18404j-24]
+sources: [mit18404j-23, mit18404j-24, sipser3e-10]
 requires: [cs/time-complexity/nondeterministic-time, math/probability/limit-theorems/chernoff-bounds]
 aliases: [cs/theory/probabilistic-computation]   # old ids (moved)
 status: draft
@@ -41,6 +41,8 @@ Let $0\le\varepsilon<\tfrac12$ and let $M_1$ decide $A$ in polynomial time with 
 3. By the Chernoff bound (@thm-chernoff-bound) this probability is at most $e^{-ck}$ for a constant $c>0$ depending on $\varepsilon$. Taking $k=\lceil r(n)/(c\log_2 e)\rceil$, a polynomial number of runs, makes it at most $2^{-r(n)}$.
 
 :::
+
+Amplification is computed for three and five runs in @exm-majority-three-runs, and the product check below is run on concrete matrices in @exm-product-check-numeric.
 
 ::: {#fig-probabilistic-computation-1}
 

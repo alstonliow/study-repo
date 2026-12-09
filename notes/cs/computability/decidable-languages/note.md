@@ -1,6 +1,6 @@
 ---
 title: "Decidable Problems about Automata and Grammars"
-sources: [mit18404j-7]
+sources: [mit18404j-7, sipser3e-4]
 requires: [cs/computability/turing-machine-variants]
 aliases: [cs/theory/decidable-languages]   # old ids (moved)
 status: draft
@@ -78,6 +78,8 @@ The marking algorithm for $E_{\mathsf{DFA}}$ (@thm-edfa-decidable): no marked (s
 
 :::
 
+Two DFAs are compared through their symmetric difference in @exm-eqdfa-symmetric-difference.
+
 ## Context-free grammars
 
 ::: {#thm-acfg-decidable .theorem name="Acceptance and emptiness for grammars"}
@@ -139,3 +141,5 @@ Not everything about grammars is decidable: $EQ_{\mathsf{CFG}}$ (equal languages
 The four classes of languages met so far, each strictly inside the next, with a language that separates each class from the one inside it.
 
 :::
+
+The marking test for emptiness of a grammar is run in @exm-grammar-emptiness-marking, and the derivation-length bound for membership in @exm-cnf-derivation-length.

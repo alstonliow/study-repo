@@ -1,6 +1,6 @@
 ---
 title: "Savitch's Theorem and PSPACE-Completeness"
-sources: [mit18404j-18]
+sources: [mit18404j-18, sipser3e-8]
 requires: [cs/space-complexity/space-complexity]
 aliases: [cs/theory/savitch-theorem]   # old ids (moved)
 status: draft
@@ -51,6 +51,8 @@ For $s(n)\ge n$, $\mathrm{NSPACE}(s(n))\subseteq\mathrm{SPACE}(s(n)^2)$. In part
 ```
 
 The midpoint search is the space-efficient analogue of repeated squaring. Note that the time is exponential: space is saved by recomputing.
+
+The recursion is traced on a four-node path graph in @exm-canyield-trace, and its space is counted for an $n^3$-space machine in @exm-savitch-space-count.
 
 ::: {#fig-savitch-theorem-1}
 

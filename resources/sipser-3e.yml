@@ -4,6 +4,7 @@
 # a source key is sipser3e-7-q13 (Problem 7.13). Only the problems that MIT 18.404J
 # (Fall 2020) assigns in its problem sets are copied (owner decision, 2026-11-23, SPEC §10);
 # the book's Selected Solutions are never read or copied. Titles are our own short titles.
+# Sections without `covers` have no note yet (2026-12-09). Chapter 0 is left out.
 # Node ids are stable: never renamed when a title or a locator changes.
 id: res-sipser-3e
 kind: textbook
@@ -25,48 +26,291 @@ nodes:
   title: Finite automata and regular expressions
   at:
     3e-us: '1'
+  nodes:
+  - id: res-sipser-3e-dfa
+    kind: section
+    title: Deterministic finite automata
+    at:
+      3e-us: '1.1'
+    covers: [cs/automata/finite-automata]
+  - id: res-sipser-3e-nfa
+    kind: section
+    title: Nondeterminism
+    at:
+      3e-us: '1.2'
+    covers: [cs/automata/nondeterministic-finite-automata]
+  - id: res-sipser-3e-regex
+    kind: section
+    title: Regular expressions
+    at:
+      3e-us: '1.3'
+    covers: [cs/automata/regular-expressions]
+  - id: res-sipser-3e-nonregular
+    kind: section
+    title: Nonregular languages
+    at:
+      3e-us: '1.4'
+    covers: [cs/automata/nonregular-languages]
 - id: res-sipser-3e-context-free-languages
   kind: chapter
   title: Grammars and pushdown automata
   at:
     3e-us: '2'
+  nodes:
+  - id: res-sipser-3e-cfg
+    kind: section
+    title: Context-free grammars
+    at:
+      3e-us: '2.1'
+    covers: [cs/automata/context-free-grammars]
+  - id: res-sipser-3e-pda
+    kind: section
+    title: Pushdown automata
+    at:
+      3e-us: '2.2'
+    covers: [cs/automata/pushdown-automata]
+  - id: res-sipser-3e-non-cfl
+    kind: section
+    title: Non-context-free languages
+    at:
+      3e-us: '2.3'
+    covers: [cs/automata/non-context-free-languages]
+  - id: res-sipser-3e-dcfl
+    kind: section
+    title: Deterministic context-free languages
+    at:
+      3e-us: '2.4'
 - id: res-sipser-3e-church-turing-thesis
   kind: chapter
   title: Turing machines and their variants
   at:
     3e-us: '3'
+  nodes:
+  - id: res-sipser-3e-tm
+    kind: section
+    title: Turing machines
+    at:
+      3e-us: '3.1'
+    covers: [cs/computability/turing-machines]
+  - id: res-sipser-3e-tm-variants
+    kind: section
+    title: Variants of Turing machines
+    at:
+      3e-us: '3.2'
+    covers: [cs/computability/turing-machine-variants]
+  - id: res-sipser-3e-algorithm-definition
+    kind: section
+    title: What an algorithm is
+    at:
+      3e-us: '3.3'
+    covers: [cs/computability/turing-machine-variants]
 - id: res-sipser-3e-decidability
   kind: chapter
   title: Decidable and undecidable languages
   at:
     3e-us: '4'
+  nodes:
+  - id: res-sipser-3e-decidable
+    kind: section
+    title: Decidable languages
+    at:
+      3e-us: '4.1'
+    covers: [cs/computability/decidable-languages]
+  - id: res-sipser-3e-undecidable
+    kind: section
+    title: Undecidability
+    at:
+      3e-us: '4.2'
+    covers: [cs/computability/undecidability]
 - id: res-sipser-3e-reducibility
   kind: chapter
   title: Reductions
   at:
     3e-us: '5'
+  nodes:
+  - id: res-sipser-3e-language-theory-undecidable
+    kind: section
+    title: Undecidable language problems
+    at:
+      3e-us: '5.1'
+    covers: [cs/computability/reducibility, cs/computability/computation-histories]
+  - id: res-sipser-3e-pcp
+    kind: section
+    title: Post correspondence problem
+    at:
+      3e-us: '5.2'
+    covers: [cs/computability/computation-histories]
+  - id: res-sipser-3e-mapping-reducibility
+    kind: section
+    title: Mapping reducibility
+    at:
+      3e-us: '5.3'
+    covers: [cs/computability/reducibility]
 - id: res-sipser-3e-advanced-computability
   kind: chapter
   title: Recursion theorem and logical theories
   at:
     3e-us: '6'
+  nodes:
+  - id: res-sipser-3e-recursion-theorem
+    kind: section
+    title: Recursion theorem
+    at:
+      3e-us: '6.1'
+    covers: [cs/computability/recursion-theorem]
+  - id: res-sipser-3e-logical-theories
+    kind: section
+    title: Logical theories
+    at:
+      3e-us: '6.2'
+    covers: [cs/computability/logical-theories]
+  - id: res-sipser-3e-turing-reducibility
+    kind: section
+    title: Turing reducibility
+    at:
+      3e-us: '6.3'
+  - id: res-sipser-3e-information
+    kind: section
+    title: Descriptive complexity
+    at:
+      3e-us: '6.4'
 - id: res-sipser-3e-time-complexity
   kind: chapter
   title: P, NP and NP-completeness
   at:
     3e-us: '7'
+  nodes:
+  - id: res-sipser-3e-measuring-time
+    kind: section
+    title: Measuring time
+    at:
+      3e-us: '7.1'
+    covers: [cs/time-complexity/time-complexity]
+  - id: res-sipser-3e-class-p
+    kind: section
+    title: The class P
+    at:
+      3e-us: '7.2'
+    covers: [cs/time-complexity/time-complexity, cs/time-complexity/nondeterministic-time]
+  - id: res-sipser-3e-class-np
+    kind: section
+    title: The class NP
+    at:
+      3e-us: '7.3'
+    covers: [cs/time-complexity/nondeterministic-time]
+  - id: res-sipser-3e-np-completeness
+    kind: section
+    title: NP-completeness
+    at:
+      3e-us: '7.4'
+    covers: [cs/time-complexity/cook-levin]
+  - id: res-sipser-3e-np-complete-problems
+    kind: section
+    title: More NP-complete problems
+    at:
+      3e-us: '7.5'
+    covers: [cs/time-complexity/cook-levin]
 - id: res-sipser-3e-space-complexity
   kind: chapter
   title: PSPACE, L and NL
   at:
     3e-us: '8'
+  nodes:
+  - id: res-sipser-3e-savitch
+    kind: section
+    title: Savitch theorem
+    at:
+      3e-us: '8.1'
+    covers: [cs/space-complexity/savitch-theorem]
+  - id: res-sipser-3e-pspace
+    kind: section
+    title: PSPACE
+    at:
+      3e-us: '8.2'
+    covers: [cs/space-complexity/space-complexity]
+  - id: res-sipser-3e-pspace-completeness
+    kind: section
+    title: PSPACE-completeness
+    at:
+      3e-us: '8.3'
+    covers: [cs/space-complexity/space-complexity, cs/space-complexity/savitch-theorem, cs/space-complexity/games-and-geography]
+  - id: res-sipser-3e-l-nl
+    kind: section
+    title: L and NL
+    at:
+      3e-us: '8.4'
+    covers: [cs/space-complexity/logarithmic-space]
+  - id: res-sipser-3e-nl-completeness
+    kind: section
+    title: NL-completeness
+    at:
+      3e-us: '8.5'
+    covers: [cs/space-complexity/logarithmic-space]
+  - id: res-sipser-3e-nl-conl
+    kind: section
+    title: NL and coNL
+    at:
+      3e-us: '8.6'
+    covers: [cs/space-complexity/nl-equals-conl]
 - id: res-sipser-3e-intractability
   kind: chapter
   title: Hierarchy theorems and oracles
   at:
     3e-us: '9'
+  nodes:
+  - id: res-sipser-3e-hierarchy
+    kind: section
+    title: Hierarchy theorems
+    at:
+      3e-us: '9.1'
+    covers: [cs/advanced-complexity/hierarchy-theorems, cs/advanced-complexity/intractability-and-oracles]
+  - id: res-sipser-3e-relativization
+    kind: section
+    title: Relativization
+    at:
+      3e-us: '9.2'
+    covers: [cs/advanced-complexity/intractability-and-oracles]
+  - id: res-sipser-3e-circuits
+    kind: section
+    title: Circuit complexity
+    at:
+      3e-us: '9.3'
 - id: res-sipser-3e-advanced-complexity
   kind: chapter
   title: Randomness and interactive proofs
   at:
     3e-us: '10'
+  nodes:
+  - id: res-sipser-3e-approximation
+    kind: section
+    title: Approximation algorithms
+    at:
+      3e-us: '10.1'
+    covers: [cs/approximation-algorithms/approximation-algorithms]
+  - id: res-sipser-3e-probabilistic
+    kind: section
+    title: Probabilistic algorithms
+    at:
+      3e-us: '10.2'
+    covers: [cs/advanced-complexity/probabilistic-computation, cs/advanced-complexity/branching-programs]
+  - id: res-sipser-3e-alternation
+    kind: section
+    title: Alternation
+    at:
+      3e-us: '10.3'
+  - id: res-sipser-3e-interactive-proofs
+    kind: section
+    title: Interactive proofs
+    at:
+      3e-us: '10.4'
+    covers: [cs/advanced-complexity/interactive-proofs, cs/advanced-complexity/conp-in-ip]
+  - id: res-sipser-3e-parallel
+    kind: section
+    title: Parallel computation
+    at:
+      3e-us: '10.5'
+  - id: res-sipser-3e-cryptography
+    kind: section
+    title: Cryptography
+    at:
+      3e-us: '10.6'

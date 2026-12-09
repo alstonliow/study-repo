@@ -1,6 +1,6 @@
 ---
 title: "Interactive Proof Systems"
-sources: [mit18404j-25]
+sources: [mit18404j-25, sipser3e-10]
 requires: [cs/advanced-complexity/probabilistic-computation, math/discrete/graph/isomorphism]
 aliases: [cs/theory/interactive-proofs]   # old ids (moved)
 status: draft
@@ -54,6 +54,8 @@ $\mathit{ISO}=\{\langle G,H\rangle: G\cong H\}$ (@def-graph-isomorphism) is in $
 3. *Soundness.* If $G_1\cong G_2$, then a random relabelling of $G_1$ and a random relabelling of $G_2$ have the same distribution. So $H$ carries no information about $i$, and any prover answers correctly with probability exactly $\tfrac12$ in each round. $V$ accepts with probability $\tfrac14\le\tfrac13$.
 
 :::
+
+One round on non-isomorphic graphs is traced in @exm-noniso-round, and the distribution a cheating prover faces on isomorphic graphs is computed in @exm-noniso-cheating.
 
 ::: {#fig-interactive-proofs-1}
 

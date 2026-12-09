@@ -1,6 +1,6 @@
 ---
 title: "Logarithmic Space: L and NL"
-sources: [mit18404j-19, mit18404j-20]
+sources: [mit18404j-19, mit18404j-20, sipser3e-8]
 requires: [cs/space-complexity/savitch-theorem]
 aliases: [cs/theory/logarithmic-space]   # old ids (moved)
 status: draft
@@ -47,6 +47,8 @@ $\mathit{PATH}\in\mathrm{NL}$ (@prp-path-in-p).
 
 :::
 
+The machine is run on two small graphs in @exm-path-guess-trace.
+
 Whether $\mathit{PATH}\in\mathrm L$ is open; this is the $\mathrm L$ versus $\mathrm{NL}$ question. By @thm-savitch, $\mathrm{NL}\subseteq\mathrm{SPACE}(\log^2n)$ (Savitch's proof works for $s(n)\ge\log n$).
 
 ::: {#def-configuration-graph .definition name="Configuration graph"}
@@ -66,6 +68,8 @@ The *configuration graph* $G_{M,w}$ of a log-space TM $M$ on $w$ has a node for 
 2. Decide whether an accepting configuration is reachable from the start, in polynomial time (@prp-path-in-p).
 
 :::
+
+The number of configurations of a concrete machine is bounded in @exm-config-count.
 
 ::: {#fig-logarithmic-space-1}
 

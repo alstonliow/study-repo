@@ -1,6 +1,6 @@
 ---
 title: "The Recursion Theorem for Turing Machines"
-sources: [mit18404j-11]
+sources: [mit18404j-11, sipser3e-6]
 requires: [cs/computability/computability, cs/computability/reducibility]
 aliases: [cs/theory/recursion-theorem]   # old ids (moved)
 status: draft
@@ -34,6 +34,8 @@ When $B$ runs after $A$, the tape holds $\langle B\rangle$, so $B$ prints the de
 :::
 
 The trick avoids circularity: $A$ is defined from $B$, and $B$ is defined without reference to $A$, finding $A$ by applying $q$ to what $A$ printed.
+
+A self-printing program with the same two-part structure is in @exm-quine-program.
 
 ::: {#fig-recursion-theorem-1}
 
@@ -76,6 +78,8 @@ $$
 :::
 
 In practice: a TM description may include the step "obtain own description $\langle R\rangle$".
+
+A machine that uses its own description to check lengths is built in @exm-self-length.
 
 ::: {#cor-atm-via-recursion .corollary name="A second proof that $A_{\mathsf{TM}}$ is undecidable"}
 
@@ -137,3 +141,5 @@ For every computable function $f$ on TM descriptions there is a TM $F$ such that
 The self-referential machine of @cor-atm-via-recursion; the diagonal argument of @thm-atm-undecidable becomes a direct program.
 
 :::
+
+The fixed point for swapping accept and reject is found in @exm-fixed-point-swap.

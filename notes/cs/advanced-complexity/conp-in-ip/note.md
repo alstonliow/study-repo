@@ -1,6 +1,6 @@
 ---
 title: "coNP ⊆ IP: Arithmetization and the Sumcheck Protocol"
-sources: [mit18404j-25, mit18404j-26]
+sources: [mit18404j-25, mit18404j-26, sipser3e-10]
 requires: [cs/advanced-complexity/interactive-proofs, cs/advanced-complexity/branching-programs]
 aliases: [cs/theory/conp-in-ip]   # old ids (moved)
 status: draft
@@ -33,6 +33,8 @@ $$
 :::
 
 This is the same idea as for branching programs (@def-arithmetization-bp): extend a Boolean function to a low-degree polynomial on a large field, where two different polynomials rarely agree.
+
+A formula is arithmetized and counted on a small case in @exm-arithmetize-count.
 
 ::: {#thm-sharp-sat-ip .theorem name="#SAT has an interactive proof"}
 
@@ -99,6 +101,8 @@ Let $\phi=(x_1\vee x_2)\wedge\neg x_1$, so $p=(x_1+x_2-x_1x_2)(1-x_1)$ and $\#\p
 3. $T_2(5)=14\equiv0$, and $V$ computes $p(3,5)=(3+5-15)(1-3)=14\equiv0$. All checks pass.
 
 :::
+
+A dishonest prover claiming a false count is caught in @exm-sumcheck-cheat, and an unsatisfiable formula is certified in @exm-unsat-certificate.
 
 ::: {#fig-conp-in-ip-1}
 

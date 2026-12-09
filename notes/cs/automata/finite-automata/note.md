@@ -1,6 +1,6 @@
 ---
 title: "Finite Automata and Regular Languages"
-sources: [mit18404j-1]
+sources: [mit18404j-1, sipser3e-1]
 requires: [math/discrete/proof/state-machines]
 status: draft
 ---
@@ -36,6 +36,8 @@ and we say that $M$ *recognizes* $L(M)$.
 :::
 
 A DFA reads its input once, left to right, and remembers only its current state: a finite amount of memory, fixed in advance and independent of the input length.
+
+A running sum with a reset symbol and a DFA that detects the pattern $001$ are built and traced in @exm-dfa-running-sum-reset and @exm-dfa-contains-pattern.
 
 ::: {#exm-dfa-divisible-by-three .example name="Binary numbers divisible by 3"}
 
@@ -83,6 +85,8 @@ A\cup B,\qquad A\circ B=AB=\{xy: x\in A,\ y\in B\},\qquad A^*=\{x_1x_2\cdots x_k
 $$
 
 These are *union*, *concatenation* and *star*. Note $\varepsilon\in A^*$ for every $A$ (take $k=0$).
+
+The three operations are written out on finite sets of words in @exm-regular-operations-words.
 
 :::
 

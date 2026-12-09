@@ -1,6 +1,6 @@
 ---
 title: "Context-Free Grammars"
-sources: [mit18404j-3, mit18404j-4]
+sources: [mit18404j-3, mit18404j-4, sipser3e-2]
 requires: [cs/automata/nonregular-languages]
 status: draft
 ---
@@ -57,6 +57,8 @@ The parse tree of $a+a\times a$ in $G_2$ (@exm-cfg-examples). The product $a\tim
 
 :::
 
+A grammar for the union of two languages is built in @exm-cfg-union-of-two-languages.
+
 ## Ambiguity
 
 ::: {#def-ambiguous-grammar .definition name="Ambiguous grammar"}
@@ -93,6 +95,8 @@ The grammar $E\to E+E\mid E\times E\mid(E)\mid a$ generates the same strings as 
 Two parse trees of $a+a\times a$ in the ambiguous grammar of @exm-ambiguous-grammar: left $a+(a\times a)$, right $(a+a)\times a$.
 
 :::
+
+A complete conversion is worked step by step in @exm-cnf-conversion-worked.
 
 ## Chomsky normal form
 

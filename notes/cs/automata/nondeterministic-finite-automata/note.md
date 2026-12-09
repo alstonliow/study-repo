@@ -1,6 +1,6 @@
 ---
 title: "Nondeterministic Finite Automata"
-sources: [mit18404j-2]
+sources: [mit18404j-2, sipser3e-1]
 requires: [cs/automata/finite-automata]
 status: draft
 ---
@@ -22,6 +22,8 @@ From a state, a symbol may lead to several states, to none, and an *$\varepsilon
 :::
 
 Think of $N$ as following all choices at once: it accepts if *some* branch of the computation ends in an accept state after the whole input is read. A branch with no available move dies. Equivalently, $N$ guesses the right choices, and acceptance means a good guess exists.
+
+An NFA with two cycles that uses $\varepsilon$-arrows is built in @exm-nfa-unary-two-or-three.
 
 ::: {#exm-nfa-third-from-end .example name="A 1 three places from the end"}
 
@@ -51,6 +53,8 @@ Let $C=\{w\in\{0,1\}^*: \text{the third symbol from the end of } w \text{ is } 1
 The NFA of @exm-nfa-third-from-end. On a $1$, state $q_1$ has two moves (stay, or go to $q_2$); state $q_4$ has no moves, so a branch that guessed too early dies.
 
 :::
+
+A subset construction for an NFA with an $\varepsilon$-arrow is carried out in @exm-subset-construction-epsilon.
 
 ## Equivalence with DFAs
 

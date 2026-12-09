@@ -1,6 +1,6 @@
 ---
 title: "Provable Intractability and Oracles"
-sources: [mit18404j-22]
+sources: [mit18404j-22, sipser3e-9]
 requires: [cs/advanced-complexity/hierarchy-theorems]
 aliases: [cs/theory/intractability-and-oracles]   # old ids (moved)
 status: draft
@@ -37,6 +37,8 @@ An EXPTIME-complete language is not in $\mathrm P$. An EXPSPACE-complete languag
 $EQ_{\mathsf{REX}}=\{\langle R_1,R_2\rangle: R_1,R_2 \text{ are equivalent regular expressions}\}$. Allowing the *exponentiation* operator $R^{k}=R\,R\cdots R$ ($k$ copies, with $k$ written in binary) gives the larger problem $EQ_{\mathsf{REX}\uparrow}$.
 
 :::
+
+The size saving that the exponent operator buys is shown with numbers in @exm-exponent-shortcut.
 
 ::: {#prp-eq-rex-pspace .proposition name="$EQ_{\mathsf{REX}}\in\mathrm{PSPACE}$"}
 
@@ -79,6 +81,8 @@ An *oracle TM* $M^A$ for a language $A$ has an extra *oracle tape*; when it ente
 :::
 
 For example $\overline{\mathit{SAT}}\in\mathrm P^{\mathit{SAT}}$ (ask, then flip the answer), so $\mathrm{coNP}\subseteq\mathrm P^{\mathit{SAT}}$.
+
+Tautologies are decided with one query in @exm-tautology-one-query, and the non-minimal formulas, a language in $\mathrm{NP}^{\mathit{SAT}}$ not known to be in $\mathrm{NP}$, are treated in @exm-min-formula-oracle.
 
 ::: {#thm-relativization .theorem name="Baker–Gill–Solovay"}
 

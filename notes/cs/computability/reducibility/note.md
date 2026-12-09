@@ -1,6 +1,6 @@
 ---
 title: "Reducibility"
-sources: [mit18404j-9]
+sources: [mit18404j-9, sipser3e-5]
 requires: [cs/computability/undecidability]
 aliases: [cs/theory/reducibility]   # old ids (moved)
 status: draft
@@ -146,3 +146,5 @@ $EQ_{\mathsf{TM}}=\{\langle M_1,M_2\rangle: L(M_1)=L(M_2)\}$ is neither Turing-r
 Where the languages of this note sit.
 
 :::
+
+Concrete runs of reductions are in @exm-reduction-trace, @exm-halt-to-acceptance and @exm-etm-to-eqtm.

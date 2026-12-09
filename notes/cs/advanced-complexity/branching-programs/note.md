@@ -1,6 +1,6 @@
 ---
 title: "Branching Programs and Arithmetization"
-sources: [mit18404j-23, mit18404j-24]
+sources: [mit18404j-23, mit18404j-24, sipser3e-10]
 requires: [cs/advanced-complexity/probabilistic-computation]
 aliases: [cs/theory/branching-programs]   # old ids (moved)
 status: draft
@@ -79,6 +79,8 @@ For ROBPs $B_1,B_2$: $B_1\equiv B_2$ iff $p_{B_1}=p_{B_2}$ as polynomials. Each 
 
 :::
 
+A larger read-once program, for parity of three variables, is built and arithmetized in @exm-robp-parity.
+
 ::: {#exm-arithmetize-robp .example name="Evaluating at a non-Boolean point"}
 
 For the ROBP of @exm-robp, $p_B=x_1\big(x_2+(1-x_2)x_3\big)$. At $(a_1,a_2,a_3)=(2,3,4)$ over $\mathbb F_7$: the node $x_2$ gets $2$, the node $x_3$ gets $2\cdot(1-3)=-4\equiv3$, and output $1$ gets $2\cdot3+3\cdot4=18\equiv4$. Output $0$ gets $1\cdot(1-2)+3\cdot(1-4)=-10\equiv4$; the two outputs always sum to $1$. Another ROBP that queries $x_3$ before $x_2$ computes $x_1(x_3+(1-x_3)x_2)$, the same polynomial, so it also gives $4$.
@@ -154,6 +156,8 @@ $$
 5. Adding the two failure probabilities gives at most $(m-1)d/q+d/q=md/q$.
 
 :::
+
+The bad points of a concrete difference polynomial are counted in @exm-schwartz-zippel-tight, and @exm-random-boolean-test-fails shows why random Boolean points would not suffice.
 
 ::: {#thm-eq-robp-bpp .theorem name="$EQ_{\mathsf{ROBP}}\in\mathrm{BPP}$"}
 

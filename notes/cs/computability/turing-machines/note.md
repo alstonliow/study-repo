@@ -1,6 +1,6 @@
 ---
 title: "Turing Machines"
-sources: [mit18404j-5]
+sources: [mit18404j-5, sipser3e-3]
 requires: [cs/automata/non-context-free-languages]
 aliases: [cs/theory/turing-machines]   # old ids (moved)
 status: draft
@@ -59,6 +59,8 @@ The language of $M$ is $L(M)=\{w: M \text{ accepts } w\}$. A language is *Turing
 :::
 
 So a recognizer must accept the strings in the language but may loop on the others; a decider must always answer.
+
+A decider for strings of zeros whose length is a power of 2 is traced in @exm-tm-power-of-two, a formal machine for $w\#w$ in @exm-tm-hash-copy, and a machine that checks $i\times j=k$ in @exm-tm-multiplication.
 
 ::: {#exm-tm-abc .example name="A decider for $a^kb^kc^k$"}
 

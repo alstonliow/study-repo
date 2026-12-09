@@ -1,6 +1,6 @@
 ---
 title: "Decidability of Logical Theories"
-sources: [mit18404j-11]
+sources: [mit18404j-11, sipser3e-6]
 requires: [cs/computability/recursion-theorem, math/discrete/logic/predicate/multiple-quantifiers]
 aliases: [cs/theory/logical-theories]   # old ids (moved)
 status: draft
@@ -21,6 +21,8 @@ $$
 :::
 
 For example, with $+$ as the ternary relation $\{(a,b,c): a+b=c\}$, the sentence $\forall x\,\exists y\,(y+y=x\vee \exists z\,(z{=}1\wedge y+y+z=x))$ (every number is even or odd, with $1$ expressible) lies in $\mathrm{Th}(\mathbb N,+)$.
+
+Sentences versus formulas, and truth depending on the model, are illustrated in @exm-formula-sentence-truth.
 
 ::: {#thm-presburger-decidable .theorem name="Presburger arithmetic is decidable"}
 
@@ -64,6 +66,8 @@ The DFA for $x+y=z$ in the proof of @thm-presburger-decidable, reading columns $
 
 :::
 
+The automaton for a quantified formula is built step by step in @exm-presburger-even-automaton.
+
 ::: {#thm-arithmetic-undecidable .theorem name="Arithmetic is undecidable"}
 
 $\mathrm{Th}(\mathbb N,+,\times)$ is undecidable.
@@ -79,6 +83,8 @@ $\mathrm{Th}(\mathbb N,+,\times)$ is undecidable.
 3. Then $M$ accepts $w$ iff the sentence $\exists x\,\phi_{M,w}(x)$ is true. A decider for $\mathrm{Th}(\mathbb N,+,\times)$ would decide $A_{\mathsf{TM}}$.
 
 :::
+
+Defining primality with $+$ and $\times$ is shown in @exm-prime-formula.
 
 ::: {#cor-goedel-tm .corollary name="Incompleteness" related="thm-goedel-incompleteness"}
 

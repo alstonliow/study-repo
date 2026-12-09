@@ -1,6 +1,6 @@
 ---
 title: "Regular Expressions"
-sources: [mit18404j-2, mit18404j-3]
+sources: [mit18404j-2, mit18404j-3, sipser3e-1]
 requires: [cs/automata/nondeterministic-finite-automata]
 status: draft
 ---
@@ -35,6 +35,8 @@ Star binds tightest, then concatenation, then union. $\Sigma$ abbreviates the un
 
 :::
 
+Expressions are read and written for several languages in @exm-regex-describe-languages.
+
 ## From expressions to automata
 
 ::: {#thm-regex-to-nfa .theorem name="Regular expressions give regular languages"}
@@ -52,6 +54,8 @@ For every regular expression $R$, the language $L(R)$ is regular.
 3. *Composite cases.* If $L(R_1)$ and $L(R_2)$ are regular, then so are their union, concatenation and star, by @thm-regular-closed-union and @thm-regular-closed-concat-star.
 
 :::
+
+The construction of @thm-regex-to-nfa is run on $(ab\cup a)^*$ in @exm-regex-to-nfa-star, together with a much smaller equivalent NFA.
 
 ## From automata to expressions
 

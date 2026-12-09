@@ -1,6 +1,6 @@
 ---
 title: "Computation Histories, Linearly Bounded Automata and PCP"
-sources: [mit18404j-10]
+sources: [mit18404j-10, sipser3e-5]
 requires: [cs/computability/reducibility]
 aliases: [cs/theory/computation-histories]   # old ids (moved)
 status: draft
@@ -15,6 +15,8 @@ A computation of a TM can be written down as a string. Questions of the form "do
 An *accepting computation history* of a TM $M$ on $w$ is a sequence of configurations $C_1,C_2,\dots,C_l$ (@def-configuration) where $C_1$ is the start configuration on $w$, each $C_{i}$ yields $C_{i+1}$, and $C_l$ is accepting. We write it as the string $\#C_1\#C_2\#\cdots\#C_l\#$. $M$ accepts $w$ iff such a history exists.
 
 :::
+
+A history for a small machine is written out in @exm-history-string.
 
 ## Linearly bounded automata
 
@@ -98,6 +100,8 @@ $ALL_{\mathsf{CFG}}=\{\langle G\rangle: G \text{ is a CFG and } L(G)=\Sigma^*\}$
 
 :::
 
+The configuration count behind @prp-alba-decidable is worked numerically in @exm-lba-configuration-bound.
+
 ## The Post correspondence problem
 
 ::: {#def-pcp .definition name="Post correspondence problem"}
@@ -157,3 +161,5 @@ The match of @exm-pcp: the five dominoes, and the common string they spell on to
 5. To force the start domino, put a new symbol $*$ before every symbol of each top string and after every symbol of each bottom string; the start domino also gets a $*$ at the front of its bottom string, so it is the only domino whose two rows begin with the same symbol and only it can begin a match, and a final domino $\big[\tfrac{*\diamond}{\diamond}\big]$ lets the rows end together.
 
 :::
+
+The dominoes for a tiny machine and the match they form are in @exm-pcp-from-tm.

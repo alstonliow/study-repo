@@ -1,6 +1,6 @@
 ---
 title: "Variants of Turing Machines and the Church–Turing Thesis"
-sources: [mit18404j-6]
+sources: [mit18404j-6, sipser3e-3]
 requires: [cs/computability/turing-machines]
 aliases: [cs/theory/turing-machine-variants]   # old ids (moved)
 status: draft
@@ -69,6 +69,8 @@ The simulation of @thm-multitape-equivalent: three tapes (heads shaded) are stor
 
 :::
 
+A two-tape machine for $w\#w$ is counted step by step in @exm-two-tape-copy-compare.
+
 ## Nondeterministic machines
 
 ::: {#def-ntm .definition name="Nondeterministic Turing machine"}
@@ -116,6 +118,8 @@ The deterministic simulation of @thm-ntm-equivalent visits the configurations of
 
 :::
 
+A nondeterministic machine for composite numbers, and how the deterministic simulation runs it, is worked in @exm-ntm-composite.
+
 ## Enumerators
 
 ::: {#def-enumerator .definition name="Enumerator"}
@@ -153,3 +157,5 @@ Many other models (the $\lambda$-calculus, register machines, Post systems, ordi
 For objects $O_1,\dots,O_k$ (numbers, graphs, automata, grammars, Turing machines) we write $\langle O_1,\dots,O_k\rangle$ for a fixed encoding of them as a string over some alphabet. A TM given an input that is not a valid encoding rejects it, so we may assume inputs are well formed.
 
 :::
+
+Encoding a graph and deciding connectivity is done in @exm-graph-connectivity.

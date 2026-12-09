@@ -1,6 +1,6 @@
 ---
 title: "Pushdown Automata"
-sources: [mit18404j-4]
+sources: [mit18404j-4, sipser3e-2]
 requires: [cs/automata/context-free-grammars]
 status: draft
 ---
@@ -22,6 +22,8 @@ A transition $(r,c)\in\delta(q,a,b)$, written $a,b\to c$, means: in state $q$, r
 :::
 
 The stack is a memory of unbounded size, but only its top is visible. PDAs are nondeterministic by definition; deterministic PDAs are strictly weaker.
+
+A PDA that must guess which of two counts to match is built in @exm-pda-equal-a-b-or-c.
 
 ::: {#exm-pda-0n1n .example name="A PDA for $0^k1^k$"}
 
@@ -59,6 +61,8 @@ For $\{ww^{\mathcal R}: w\in\{0,1\}^*\}$, where $w^{\mathcal R}$ is $w$ reversed
 :::
 
 ## Grammars and pushdown automata
+
+The construction is traced on a small grammar in @exm-cfg-to-pda-trace.
 
 ::: {#thm-cfg-to-pda .theorem name="From grammars to pushdown automata"}
 
