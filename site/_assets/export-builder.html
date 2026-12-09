@@ -6,9 +6,9 @@
      repository root for a LaTeX PDF. Choices are kept per browser.
      (Not named export.html: Quarto would treat it as the output of export.qmd.) -->
 <style>
-  .export-builder { font: 0.88rem/1.5 "Source Sans 3", system-ui, sans-serif; margin: 0.6rem 0 1.4rem; }
-  .export-builder fieldset { border: 1px solid var(--rule, #ddd); border-radius: 4px; padding: 0.55rem 0.9rem 0.7rem; margin: 0 0 0.8rem; }
-  .export-builder legend { float: none; width: auto; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em;
+  .export-builder { font: var(--fs-md)/1.5 "Source Sans 3", system-ui, sans-serif; margin: 0.6rem 0 1.4rem; }
+  .export-builder fieldset { border: 1px solid var(--rule, #ddd); border-radius: var(--r-sm); padding: 0.55rem 0.9rem 0.7rem; margin: 0 0 0.8rem; }
+  .export-builder legend { float: none; width: auto; font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.07em;
     text-transform: uppercase; color: var(--notec, #777); padding: 0 0.3rem; margin: 0; }
   .export-builder label { cursor: pointer; margin-right: 1rem; white-space: nowrap; }
   .export-builder input { margin-right: 0.3rem; vertical-align: -1px; }
@@ -20,26 +20,26 @@
   .export-builder details > summary { cursor: pointer; color: var(--bs-body-color); }
   .export-builder details .ex-notes { padding: 0.15rem 0 0.3rem 1.6rem; columns: 2 18rem; }
   .export-builder details .ex-notes label { display: block; white-space: normal; }
-  .export-builder .ex-note { color: var(--notec, #777); font-size: 0.8rem; }
+  .export-builder .ex-note { color: var(--notec, #777); font-size: var(--fs-sm); }
   .export-builder .ex-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 0.4rem; }
-  .export-builder button { font: inherit; padding: 0.3rem 0.9rem; border: 1px solid var(--rule, #ccc); border-radius: 3px;
+  .export-builder button { font: inherit; padding: 0.3rem 0.9rem; border: 1px solid var(--rule, #ccc); border-radius: var(--r-sm);
     background: none; color: inherit; cursor: pointer; }
   .export-builder button.primary { border-color: var(--accent, #2f5d8f); color: var(--accent, #2f5d8f); font-weight: 600; }
   .export-builder .ex-status { color: var(--notec, #777); }
   .export-builder select, .export-builder .ex-text, .export-builder .ex-num { font: inherit; padding: 0.15rem 0.4rem;
-    border: 1px solid var(--rule, #ccc); border-radius: 3px; background: none; color: inherit; }
+    border: 1px solid var(--rule, #ccc); border-radius: var(--r-sm); background: none; color: inherit; }
   .export-builder select { max-width: 100%; }
   .export-builder .ex-num { width: 4.5rem; }
   .export-builder .ex-text { width: 16rem; }
   .export-builder .ex-wide { width: 26rem; max-width: 100%; }
-  .export-builder button.ex-small { padding: 0.1rem 0.6rem; font-size: 0.8rem; }
+  .export-builder button.ex-small { padding: 0.1rem 0.6rem; font-size: var(--fs-sm); }
   .export-builder .ex-tools { margin: 0.3rem 0; }
-  .export-builder .ex-field { font-weight: 700; margin: 0.5rem 0 0.1rem; color: var(--notec, #777); font-size: 0.78rem;
+  .export-builder .ex-field { font-weight: 700; margin: 0.5rem 0 0.1rem; color: var(--notec, #777); font-size: var(--fs-sm);
     letter-spacing: 0.05em; text-transform: uppercase; }
   .export-builder .ex-part { padding-left: 1.4rem; }
   .export-builder .ex-cmd { margin-top: 0.6rem; }
-  .export-builder textarea { width: 100%; font: 0.8rem/1.4 ui-monospace, Menlo, monospace; padding: 0.4rem; margin-top: 0.3rem;
-    border: 1px solid var(--rule, #ccc); border-radius: 3px; background: none; color: inherit; }
+  .export-builder textarea { width: 100%; font: var(--fs-sm)/1.4 ui-monospace, Menlo, monospace; padding: 0.4rem; margin-top: 0.3rem;
+    border: 1px solid var(--rule, #ccc); border-radius: var(--r-sm); background: none; color: inherit; }
   #export-output .ex-doc-title { font-size: 2rem; margin: 1rem 0 0.5rem; }
   #export-output .ex-toc { margin: 0 0 2rem; }
   #export-output .ex-toc ol { padding-left: 1.2rem; }

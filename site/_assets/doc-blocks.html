@@ -26,11 +26,11 @@ body.quarto-dark { --db-blue-bg: rgb(29 78 216 / 25%); --db-blue-title: #bfdbfe;
   --db-card: #1f2937; --db-line: #374151; --db-head: #111827; --db-muted: #9ca3af; --db-code-bg: #111827; }
 
 .concept, .pitfall, .command, .session, div.callout.callout-note {
-  font-family: "Source Sans 3", system-ui, sans-serif; font-size: 0.9rem; line-height: 1.55; }
+  font-family: "Source Sans 3", system-ui, sans-serif; font-size: var(--fs-md); line-height: 1.55; }
 .concept > :last-child, .pitfall > :last-child, .command > :last-child, .session > :last-child { margin-bottom: 0; }
 
 /* panels: concept (blue) and pitfall (yellow) */
-.concept, .pitfall { position: relative; margin: 1.1rem 0; padding: 1rem 1rem 1rem 2.75rem; border-radius: 6px;
+.concept, .pitfall { position: relative; margin: 1.1rem 0; padding: 1rem 1rem 1rem 2.75rem; border-radius: var(--r-md);
   background: var(--db-blue-bg); color: var(--db-blue-text); }
 .pitfall { background: var(--db-yel-bg); color: var(--db-yel-text); }
 .concept p:has(> .doc-title), .pitfall p:has(> .doc-title) { margin: 0 0 0.3rem; }
@@ -42,7 +42,7 @@ body.quarto-dark { --db-blue-bg: rgb(29 78 216 / 25%); --db-blue-title: #bfdbfe;
 .concept code, .pitfall code { color: inherit; background: rgb(127 127 127 / 14%); }
 
 /* command: a small table card */
-.command { margin: 1.1rem 0; border: 1px solid var(--db-line); border-radius: 8px; overflow: hidden;
+.command { margin: 1.1rem 0; border: 1px solid var(--db-line); border-radius: var(--r-md); overflow: hidden;
   background: var(--db-card); box-shadow: 0 1px 2px rgb(0 0 0 / 5%); }
 .command > p:has(> .doc-title) { margin: 0; padding: 0.55rem 1rem; background: var(--db-head); border-bottom: 1px solid var(--db-line); }
 .command .doc-title code { background: none; padding: 0; color: inherit; font-weight: 700; font-size: 0.95em; }
@@ -57,22 +57,22 @@ body.quarto-dark { --db-blue-bg: rgb(29 78 216 / 25%); --db-blue-title: #bfdbfe;
 .session { margin: 1.1rem 0; }
 .session > p:has(> .doc-title) { margin: 0 0 0.35rem; font-weight: 600; }
 .session > p:not(:has(> .doc-title)) { margin: 0.5rem 0; }
-.session div.sourceCode, .session pre { position: relative; margin: 0.5rem 0; border: 0; border-radius: 6px;
+.session div.sourceCode, .session pre { position: relative; margin: 0.5rem 0; border: 0; border-radius: var(--r-md);
   background: var(--db-code-bg) !important; }
 .session pre { padding: 0.9rem 1rem; }
-.session pre code { white-space: pre-wrap; color: var(--db-code-fg); font-size: 0.82rem; }
+.session pre code { white-space: pre-wrap; color: var(--db-code-fg); font-size: var(--fs-sm); }
 .session .t-p { color: var(--db-code-prompt); user-select: none; }
 .session .t-c { color: #f9fafb; }
 .session .t-o { color: var(--db-code-dim); }
 .session .code-copy-button { display: none; }
 .session .t-bar { position: absolute; top: 0.5rem; right: 0.5rem; display: flex; gap: 0.35rem; }
-.session .t-bar > * { font: 600 0.68rem/1 "Source Sans 3", system-ui, sans-serif; padding: 0.25rem 0.45rem; border-radius: 4px; border: 0; }
+.session .t-bar > * { font: 600 var(--fs-xs)/1 "Source Sans 3", system-ui, sans-serif; padding: 0.25rem 0.45rem; border-radius: var(--r-sm); border: 0; }
 .session .t-copy { background: #e5e7eb; color: #374151; cursor: pointer; }
 .session .t-copy:hover { background: #fff; }
 .session .t-lang { background: #fbbf24; color: #422006; }
 
 /* collapsible extra: USACO's purple Optional box (Quarto callout) */
-div.callout.callout-note { margin: 1.1rem 0; border: 0 !important; border-radius: 6px; background: var(--db-pur-bg) !important;
+div.callout.callout-note { margin: 1.1rem 0; border: 0 !important; border-radius: var(--r-md); background: var(--db-pur-bg) !important;
   box-shadow: none; color: var(--db-pur-text); }
 div.callout.callout-note .callout-header { background: none !important; border: 0; color: var(--db-pur-title); font-weight: 600; padding: 0.8rem 1rem; }
 div.callout.callout-note .callout-icon::before { content: "\F46A" !important; font-family: "bootstrap-icons"; color: var(--db-pur-icon); background: none !important; }
@@ -81,35 +81,35 @@ div.callout.callout-note .callout-body-container { padding: 0 1rem 0.9rem 2.75re
 div.callout.callout-note code { color: inherit; background: rgb(127 127 127 / 14%); }
 
 /* platform tabs: a segmented control */
-.panel-tabset .nav-tabs { border: 0; gap: 0.25rem; font-family: "Source Sans 3", system-ui, sans-serif; font-size: 0.82rem; }
-.panel-tabset .nav-tabs .nav-link { border: 1px solid var(--db-line); border-radius: 999px; padding: 0.2rem 0.8rem; color: var(--db-muted); }
+.panel-tabset .nav-tabs { border: 0; gap: 0.25rem; font-family: "Source Sans 3", system-ui, sans-serif; font-size: var(--fs-sm); }
+.panel-tabset .nav-tabs .nav-link { border: 1px solid var(--db-line); border-radius: var(--r-pill); padding: 0.2rem 0.8rem; color: var(--db-muted); }
 .panel-tabset .nav-tabs .nav-link.active { background: var(--db-head); color: inherit; border-color: var(--db-muted); }
 .panel-tabset .tab-content { border: 0; padding: 0.5rem 0 0; }
-.panel-tabset div.sourceCode, .panel-tabset pre { border: 0; border-radius: 6px; background: var(--db-code-bg) !important; }
+.panel-tabset div.sourceCode, .panel-tabset pre { border: 0; border-radius: var(--r-md); background: var(--db-code-bg) !important; }
 .panel-tabset pre { padding: 0.9rem 1rem; }
-.panel-tabset pre code { color: var(--db-code-fg); font-size: 0.82rem; }
+.panel-tabset pre code { color: var(--db-code-fg); font-size: var(--fs-sm); }
 
 /* ---- layer 1: the theorem-like blocks of math and AI notes in the same language ---- */
 /* definition (blue), theorem/proposition/lemma (orange), corollary (teal), example (green): a faintly tinted card whose title is a stronger tinted strip */
 main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) {
-  margin: 1.1rem 0; padding: 0 0 0.9rem; border: 0; border-radius: 8px; overflow: hidden; box-shadow: none; color: inherit;
+  margin: 1.1rem 0; padding: 0 0 0.9rem; border: 0; border-radius: var(--r-md); overflow: hidden; box-shadow: none; color: inherit;
   --k-head: var(--db-org-bg); --k-title: var(--db-org-title); }
 main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) { background: color-mix(in srgb, var(--k-head) 40%, transparent); }
 main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) > * { margin-left: 1rem; margin-right: 1rem; }
 main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) > :last-child { margin-bottom: 0; }
 main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) .theorem-title {
   display: block; margin: 0 -1rem 0.7rem; padding: 0.55rem 1rem; background: var(--k-head); color: var(--k-title);
-  font: 600 0.9rem/1.4 "Source Sans 3", system-ui, sans-serif; }
+  font: 600 var(--fs-md)/1.4 "Source Sans 3", system-ui, sans-serif; }
 main .corollary { --k-head: var(--db-tel-bg); --k-title: var(--db-tel-title); }
 main .definition { --k-head: var(--db-def-bg); --k-title: var(--db-def-title); }
 main .example { --k-head: var(--db-ex-bg); --k-title: var(--db-ex-title); }
 
 /* code of examples: a dark block with a language tag; Quarto's copy button stays */
-.example div.sourceCode, .example pre, #code div.sourceCode { position: relative; margin: 0.6rem 0; border: 0; border-radius: 6px;
+.example div.sourceCode, .example pre, #code div.sourceCode { position: relative; margin: 0.6rem 0; border: 0; border-radius: var(--r-md);
   background: var(--db-code-bg) !important; }
-.example pre, #code pre { padding: 0.9rem 1rem; background: var(--db-code-bg) !important; border: 0; border-radius: 6px; }
+.example pre, #code pre { padding: 0.9rem 1rem; background: var(--db-code-bg) !important; border: 0; border-radius: var(--r-md); }
 .example div.sourceCode > pre, #code div.sourceCode > pre { margin: 0; }
-.example pre code, #code pre code { color: var(--db-code-fg); font-size: 0.82rem; background: none; }
+.example pre code, #code pre code { color: var(--db-code-fg); font-size: var(--fs-sm); background: none; }
 .example pre code span, #code pre code span { color: var(--db-code-fg); }
 .example pre code span.co, #code pre code span.co { color: var(--db-code-dim); font-style: italic; }
 .example pre code span.st, #code pre code span.st, .example pre code span.ss, #code pre code span.ss { color: #86efac; }
@@ -118,14 +118,14 @@ main .example { --k-head: var(--db-ex-bg); --k-title: var(--db-ex-title); }
 .example pre code span.bu, #code pre code span.bu, .example pre code span.fu, #code pre code span.fu { color: #7dd3fc; }
 .example .code-with-copy .t-bar, #code .code-with-copy .t-bar { right: 2.8rem; }
 .example .t-bar, #code .t-bar { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 1; }
-.example .t-lang, #code .t-lang { font: 600 0.68rem/1 "Source Sans 3", system-ui, sans-serif; padding: 0.25rem 0.45rem; border-radius: 4px; background: #fbbf24; color: #422006; }
+.example .t-lang, #code .t-lang { font: 600 var(--fs-xs)/1 "Source Sans 3", system-ui, sans-serif; padding: 0.25rem 0.45rem; border-radius: var(--r-sm); background: #fbbf24; color: #422006; }
 @media print { .session .t-bar { display: none; } }
 /* ---- exercises: a problem table (USACO Guide's Problems tables), neutral cards with a title strip, a Solution toggle ---- */
 .problem-table { margin: 0.8rem 0 1.6rem; overflow-x: auto; }
-.problem-table table { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; border: 1px solid var(--db-line); border-radius: 8px;
-  overflow: hidden; background: var(--db-card); font: 0.88rem/1.4 "Source Sans 3", system-ui, sans-serif; }
+.problem-table table { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; border: 1px solid var(--db-line); border-radius: var(--r-md);
+  overflow: hidden; background: var(--db-card); font: var(--fs-md)/1.4 "Source Sans 3", system-ui, sans-serif; }
 .problem-table :is(th, td) { padding: 0.55rem 0.8rem; border: 0; border-top: 1px solid var(--db-line); vertical-align: middle; background: none; box-shadow: none; }
-.problem-table thead th { border-top: 0; background: var(--db-head); color: var(--db-muted); font-size: 0.7rem; font-weight: 600;
+.problem-table thead th { border-top: 0; background: var(--db-head); color: var(--db-muted); font-size: var(--fs-xs); font-weight: 600;
   letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 .problem-table tbody tr { cursor: pointer; }
 .problem-table tbody tr:hover td { background: var(--db-head); }
@@ -135,19 +135,19 @@ main .example { --k-head: var(--db-ex-bg); --k-title: var(--db-ex-title); }
 .problem-table td:nth-child(3) { min-width: 9rem; }
 .problem-table td:nth-child(3) a { color: inherit; font-weight: 600; text-decoration: none; }
 .problem-table td:nth-child(n+4) { white-space: nowrap; }
-.kind-pill, .sol-pill { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+.kind-pill, .sol-pill { display: inline-block; padding: 0.1rem 0.55rem; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 600; }
 .kind-written { background: var(--db-blue-bg); color: var(--db-blue-title); }
 .kind-code { background: var(--db-pur-bg); color: var(--db-pur-title); }
 .sol-pill-draft { background: var(--db-yel-bg); color: var(--db-yel-title); }
 .sol-pill-done { background: var(--db-grn-bg); color: var(--db-grn-title); }
 .sol-pill-none { color: var(--db-muted); }
 @media (max-width: 575px) { .problem-table :is(th, td):nth-child(4) { display: none; } .problem-table :is(th, td) { padding: 0.5rem 0.5rem; }
-  .problem-table td:nth-child(2) { white-space: normal; font-size: 0.8rem; } .problem-table td:nth-child(3) { min-width: 0; } }
+  .problem-table td:nth-child(2) { white-space: normal; font-size: var(--fs-sm); } .problem-table td:nth-child(3) { min-width: 0; } }
 
-main .problem { padding: 0 1rem 0.9rem; border: 1px solid var(--db-line); border-radius: 8px; overflow: hidden; background: var(--db-card);
+main .problem { padding: 0 1rem 0.9rem; border: 1px solid var(--db-line); border-radius: var(--r-md); overflow: hidden; background: var(--db-card);
   scroll-margin-top: 4.5rem; }
 main .problem > p:has(> .problem-title) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem; margin: 0 -1rem 0.8rem;
-  padding: 0.55rem 1rem; background: var(--db-head); border-bottom: 1px solid var(--db-line); font: 0.9rem/1.4 "Source Sans 3", system-ui, sans-serif; }
+  padding: 0.55rem 1rem; background: var(--db-head); border-bottom: 1px solid var(--db-line); font: var(--fs-md)/1.4 "Source Sans 3", system-ui, sans-serif; }
 main .problem .problem-title { order: 0; font-size: 1em; color: var(--db-muted); }
 main .problem .problem-name { order: 1; font-weight: 600; }
 main .problem :is(.level-badge, .code-badge) { order: 2; margin-left: 0; }
@@ -163,8 +163,8 @@ main .problem:target { border-color: var(--db-muted); }
 @media (max-width: 575px) { main .problem .pg-mark { margin-left: auto; } }
 
 .sol-none, div.callout.sol-toggle > .callout-header { display: inline-flex !important; align-items: center; gap: 0.4rem; width: auto;
-  margin: 0; padding: 0.3rem 0.8rem !important; border: 1px solid var(--db-line) !important; border-radius: 6px; background: var(--db-card) !important;
-  font: 600 0.82rem/1.4 "Source Sans 3", system-ui, sans-serif; color: inherit; opacity: 1; }
+  margin: 0; padding: 0.3rem 0.8rem !important; border: 1px solid var(--db-line) !important; border-radius: var(--r-md); background: var(--db-card) !important;
+  font: 600 var(--fs-sm)/1.4 "Source Sans 3", system-ui, sans-serif; color: inherit; opacity: 1; }
 .problem-group > p:has(> .sol-none) { margin: 0.5rem 0 0; }
 .sol-none { color: var(--db-muted); opacity: 0.55; cursor: not-allowed; user-select: none; }
 .sol-none .bi { font-size: 0.85em; }
@@ -173,12 +173,12 @@ div.callout.sol-toggle > .callout-header { cursor: pointer; }
 div.callout.sol-toggle > .callout-header:hover { background: var(--db-head) !important; }
 div.callout.sol-toggle .callout-icon-container { display: none; }
 div.callout.sol-toggle .callout-title-container { flex: none !important; display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; padding: 0; }
-div.callout.sol-draft .callout-title-container::after { content: "Draft"; padding: 0.05rem 0.45rem; border-radius: 999px;
-  background: var(--db-yel-bg); color: var(--db-yel-title); font-size: 0.68rem; font-weight: 600; }
+div.callout.sol-draft .callout-title-container::after { content: "Draft"; padding: 0.05rem 0.45rem; border-radius: var(--r-pill);
+  background: var(--db-yel-bg); color: var(--db-yel-title); font-size: var(--fs-xs); font-weight: 600; }
 div.callout.sol-toggle .callout-btn-toggle { padding: 0 !important; margin: 0; }
-div.callout.sol-toggle .callout-btn-toggle .callout-toggle::before { font-size: 0.8rem; }
+div.callout.sol-toggle .callout-btn-toggle .callout-toggle::before { font-size: var(--fs-sm); }
 div.callout.sol-toggle .callout-body-container { margin: 0.5rem 0 0; padding: 0.8rem 1rem !important; border: 1px solid var(--db-line);
-  border-radius: 8px; background: var(--db-head); }
+  border-radius: var(--r-md); background: var(--db-head); }
 div.callout.sol-toggle .callout-body-container > :last-child { margin-bottom: 0; }
 @media print { .sol-none, div.callout.sol-toggle > .callout-header { display: none !important; } }
 </style>

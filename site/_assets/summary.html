@@ -10,15 +10,15 @@
      whether it is open is kept per browser too. Printing the page prints what the filters show. -->
 <style>
   .summary-filters { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin: 0.6rem 0 1.4rem; padding: 0.7rem 0.9rem;
-    border: 1px solid var(--rule, #ddd); border-radius: 4px; font: 0.82rem/1.5 "Source Sans 3", system-ui, sans-serif; }
+    border: 1px solid var(--rule, #ddd); border-radius: var(--r-sm); font: var(--fs-sm)/1.5 "Source Sans 3", system-ui, sans-serif; }
   .summary-filters fieldset { border: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.7rem; }
   .summary-filters legend { float: left; margin: 0 0.4rem 0 0; padding: 0; font-size: inherit; font-weight: 700;
-    color: var(--notec, #777); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.7rem; }
+    color: var(--notec, #777); text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--fs-xs); }
   .summary-filters label { cursor: pointer; white-space: nowrap; }
   .summary-filters input { margin-right: 0.25rem; vertical-align: -1px; }
   .summary-filters .sf-count { margin-left: auto; color: var(--notec, #777); align-self: center; }
   .summary-filters .sf-toggle { flex-basis: 100%; display: flex; align-items: center; gap: 0.35rem; margin: 0; padding: 0;
-    border: none; background: none; color: var(--notec, #777); font: inherit; font-size: 0.7rem; font-weight: 700;
+    border: none; background: none; color: var(--notec, #777); font: inherit; font-size: var(--fs-xs); font-weight: 700;
     text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; text-align: left; }
   .summary-filters .sf-toggle::before { content: "▸"; display: inline-block; transition: transform 0.15s; }
   .summary-filters .sf-toggle[aria-expanded="true"]::before { transform: rotate(90deg); }
@@ -26,7 +26,7 @@
   .summary-filters.sf-collapsed .sf-toggle { flex-basis: auto; }
   .summary-filters.sf-collapsed fieldset, .summary-filters.sf-collapsed .sf-reset { display: none; }
   .sf-hidden { display: none !important; }
-  .summary-intro { display: block; color: var(--notec); font-size: 0.9rem; margin-bottom: 0.4rem; }
+  .summary-intro { display: block; color: var(--notec); font-size: var(--fs-md); margin-bottom: 0.4rem; }
   .solutions-hidden .problem-group :is(.callout, .sol-none) { display: none !important; }
   @media print {
     #quarto-sidebar, #quarto-margin-sidebar, .navbar, #quarto-header, .summary-filters, nav.page-navigation,

@@ -11,14 +11,14 @@
      steps); its code is folded under "Show the code", with "Run tests on it"
      and "Load into editor" (asks before replacing the reader's own code). -->
 <style>
-.run-cell { border: 1px solid var(--rule); border-radius: 6px; margin: 1rem 0; overflow: hidden; }
+.run-cell { border: 1px solid var(--rule); border-radius: var(--r-md); margin: 1rem 0; overflow: hidden; }
 .run-cell div.sourceCode, .run-cell pre.sourceCode { margin: 0 !important; border: 0 !important; border-radius: 0 !important; }
 .run-edit { display: block; width: 100%; border: 0; resize: vertical; padding: .6rem .8rem; margin: 0;
   font-family: var(--bs-font-monospace); font-size: .875em; line-height: 1.5; tab-size: 4;
   background: color-mix(in srgb, var(--accent) var(--tint), transparent); color: inherit; outline: none; }
 .run-bar { display: flex; align-items: center; gap: .35rem; padding: .3rem .5rem;
-  border-top: 1px solid var(--rule); background: var(--sidebg); font-size: .8rem; }
-.run-bar button { font: inherit; line-height: 1.4; padding: .15rem .6rem; border-radius: 4px; cursor: pointer;
+  border-top: 1px solid var(--rule); background: var(--sidebg); font-size: var(--fs-sm); }
+.run-bar button { font: inherit; line-height: 1.4; padding: .15rem .6rem; border-radius: var(--r-sm); cursor: pointer;
   border: 1px solid var(--rule); background: transparent; color: inherit; }
 .run-bar button:hover { border-color: var(--accent); color: var(--accent); }
 .run-bar button.run-go { background: var(--accent); border-color: var(--accent); color: var(--sidebg); font-weight: 600; }
@@ -26,7 +26,7 @@
 .run-bar button:disabled { opacity: .6; cursor: wait; }
 .run-meta { margin-left: auto; opacity: .65; font-family: var(--bs-font-monospace); }
 .run-out { border-top: 1px solid var(--rule); padding: .5rem .8rem; }
-.run-out::before { content: "Output"; display: block; font-size: .7rem; letter-spacing: .06em;
+.run-out::before { content: "Output"; display: block; font-size: var(--fs-xs); letter-spacing: .06em;
   text-transform: uppercase; opacity: .6; margin-bottom: .2rem; }
 .run-out pre { margin: 0; padding: 0; border: 0; background: none; white-space: pre-wrap;
   font-size: .85em; max-height: 24rem; overflow: auto; }
@@ -35,7 +35,7 @@
 .run-out.err pre { color: var(--bs-danger); }
 @media print { .run-bar, .run-edit, .run-out { display: none !important; } .run-cell { border: 0; } }
 .code-badge { margin-left: 0.6em; font-size: 0.72em; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
-  color: var(--accent); border: 1px solid currentColor; border-radius: 3px; padding: 0 .35em; }
+  color: var(--accent); border: 1px solid currentColor; border-radius: var(--r-sm); padding: 0 .35em; }
 .coding-cell { margin: .8rem 0; }
 .coding-cell .run-edit { min-height: 8rem; }
 .coding-tests > details > summary { cursor: pointer; font-size: .85em; color: var(--notec); margin: .3rem 0; }
@@ -45,7 +45,7 @@
 .coding-results li.bad::before { content: "\2717  "; color: var(--bs-danger); font-weight: 700; }
 .coding-results li.bad .msg { color: var(--bs-danger); }
 .coding-total { margin-top: .3rem; font-size: .85em; font-weight: 600; }
-.sol-label { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; opacity: .6; margin: .2rem 0 .3rem; }
+.sol-label { font-size: var(--fs-xs); letter-spacing: .06em; text-transform: uppercase; opacity: .6; margin: .2rem 0 .3rem; }
 details.sol-code { margin: .6rem 0 .2rem; }
 details.sol-code > summary { cursor: pointer; font-size: .85em; font-weight: 600; color: var(--accent); margin: .2rem 0 .4rem; }
 details.sol-code .run-cell { margin: .4rem 0 0; }

@@ -15,54 +15,54 @@
      show as chips under the row (the code, a link to the course page, and a cross that clears it) */
   .cf-btn.on { opacity: 1; color: var(--accent, #3b6ea5); background: color-mix(in srgb, var(--accent, #3b6ea5) 14%, transparent); }
   .cf-btn { position: relative; }
-  .cf-btn .cf-n { position: absolute; top: -0.1rem; right: -0.1rem; min-width: 0.95rem; height: 0.95rem; padding: 0 0.2rem; border-radius: 999px;
+  .cf-btn .cf-n { position: absolute; top: -0.1rem; right: -0.1rem; min-width: 0.95rem; height: 0.95rem; padding: 0 0.2rem; border-radius: var(--r-pill);
                   background: var(--accent, #3b6ea5); color: var(--bs-body-bg, #fff); font-size: 0.62rem; font-weight: 700; line-height: 0.95rem; text-align: center; }
   .cf-chips { order: 2; flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 4px; }
   .cf-chips:empty { display: none; }
-  .cf-chip { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+  .cf-chip { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 600;
              background: color-mix(in srgb, var(--accent, #3b6ea5) 13%, transparent); color: var(--accent, #3b6ea5); }
   .cf-chip a { min-width: 0; padding: 0.12rem 0.1rem 0.12rem 0.55rem; color: inherit !important; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cf-chip a:hover { text-decoration: underline; }
-  .cf-chip button { flex: none; border: 0; background: none; color: inherit; opacity: 0.65; padding: 0.12rem 0.45rem 0.12rem 0.3rem; line-height: 1; cursor: pointer; font-size: 0.7rem; }
+  .cf-chip button { flex: none; border: 0; background: none; color: inherit; opacity: 0.65; padding: 0.12rem 0.45rem 0.12rem 0.3rem; line-height: 1; cursor: pointer; font-size: var(--fs-xs); }
   .cf-chip button:hover, .cf-chip button:focus-visible { opacity: 1; }
   .cf-pop { position: absolute; left: 0; right: 0; top: 100%; z-index: 6; display: flex; flex-direction: column; max-height: min(70vh, 28rem);
-            background: var(--bs-body-bg, #fff); border: 1px solid var(--rule, #ddd); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
+            background: var(--bs-body-bg, #fff); border: 1px solid var(--rule, #ddd); border-radius: var(--r-lg); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
   .cf-pop[hidden] { display: none; }
   .cf-search { position: relative; flex: none; padding: 0.4rem 0.4rem 0.3rem; }
-  .cf-search i { position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%); opacity: 0.45; font-size: 0.8rem; pointer-events: none; }
-  .cf-search input { width: 100%; padding: 0.3rem 0.6rem 0.3rem 1.7rem; font-size: 0.85rem; border: 1px solid var(--rule, #ddd); border-radius: 999px;
+  .cf-search i { position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%); opacity: 0.45; font-size: var(--fs-sm); pointer-events: none; }
+  .cf-search input { width: 100%; padding: 0.3rem 0.6rem 0.3rem 1.7rem; font-size: var(--fs-md); border: 1px solid var(--rule, #ddd); border-radius: var(--r-pill);
                      background: transparent; color: inherit; outline: none; }
   .cf-search input:focus { border-color: var(--accent, #3b6ea5); }
-  .cf-view { flex: none; display: flex; gap: 2px; margin: 0 0.4rem 0.3rem; padding: 2px; border: 1px solid var(--rule, #ddd); border-radius: 999px; }
+  .cf-view { flex: none; display: flex; gap: 2px; margin: 0 0.4rem 0.3rem; padding: 2px; border: 1px solid var(--rule, #ddd); border-radius: var(--r-pill); }
   .cf-view[hidden] { display: none; }
-  .cf-vbtn { flex: 1 1 0; border: 0; border-radius: 999px; background: none; color: inherit; opacity: 0.55; padding: 0.15rem 0; line-height: 1.2; cursor: pointer; font-size: 0.85rem; }
+  .cf-vbtn { flex: 1 1 0; border: 0; border-radius: var(--r-pill); background: none; color: inherit; opacity: 0.55; padding: 0.15rem 0; line-height: 1.2; cursor: pointer; font-size: var(--fs-md); }
   .cf-vbtn:hover, .cf-vbtn:focus-visible { opacity: 1; outline: none; }
   .cf-vbtn[aria-pressed="true"] { opacity: 1; color: var(--accent, #3b6ea5); background: color-mix(in srgb, var(--accent, #3b6ea5) 14%, transparent); }
   .cf-list { overflow-y: auto; padding: 0 0.3rem 0.4rem; overscroll-behavior: contain; }
   .cf-dot { display: inline-block; flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--fc, var(--accent, #3b6ea5)); }
-  .cf-head { display: flex; align-items: center; gap: 0.4rem; width: 100%; padding: 0.38rem 0.35rem; border: 0; border-radius: 6px; background: none; text-align: left;
-             font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+  .cf-head { display: flex; align-items: center; gap: 0.4rem; width: 100%; padding: 0.38rem 0.35rem; border: 0; border-radius: var(--r-md); background: none; text-align: left;
+             font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
              color: color-mix(in srgb, var(--bs-body-color) 65%, transparent); }
   .cf-head:hover, .cf-head:focus-visible { background: color-mix(in srgb, var(--accent, #3b6ea5) 8%, transparent); outline: none; }
   .cf-head .cf-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cf-head .cf-count { flex: none; font-weight: 600; opacity: 0.55; letter-spacing: 0; }
-  .cf-head i { font-size: 0.75rem; }
+  .cf-head i { font-size: var(--fs-xs); }
   .cf-head .cf-chev { transition: transform 0.12s; opacity: 0.6; }
   .cf-head[aria-expanded="true"] .cf-chev { transform: rotate(90deg); }
-  .cf-sub { padding-left: 1.1rem; font-size: 0.68rem; text-transform: none; letter-spacing: 0.02em; font-weight: 600; }
+  .cf-sub { padding-left: 1.1rem; font-size: var(--fs-xs); text-transform: none; letter-spacing: 0.02em; font-weight: 600; }
   .cf-list .cf-item { padding-left: 1.3rem; }
-  .cf-item { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.28rem 0.4rem; border: 0; border-radius: 6px; background: none; color: inherit;
-             text-align: left; font-size: 0.84rem; line-height: 1.3; cursor: pointer; }
+  .cf-item { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.28rem 0.4rem; border: 0; border-radius: var(--r-md); background: none; color: inherit;
+             text-align: left; font-size: var(--fs-sm); line-height: 1.3; cursor: pointer; }
   .cf-item:hover, .cf-item:focus-visible { background: color-mix(in srgb, var(--accent, #3b6ea5) 10%, transparent); outline: none; }
   .cf-item .cf-tick { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1rem; height: 1rem; border: 1.5px solid color-mix(in srgb, var(--bs-body-color) 40%, transparent);
-                      border-radius: 4px; font-size: 0.8rem; color: transparent; }
+                      border-radius: var(--r-sm); font-size: var(--fs-sm); color: transparent; }
   .cf-item[aria-checked="true"] .cf-tick { background: var(--accent, #3b6ea5); border-color: var(--accent, #3b6ea5); color: var(--bs-body-bg, #fff); }
   .cf-item .cf-code { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cf-item .cf-name { color: color-mix(in srgb, var(--bs-body-color) 55%, transparent); font-size: 0.78rem; }
+  .cf-item .cf-name { color: color-mix(in srgb, var(--bs-body-color) 55%, transparent); font-size: var(--fs-sm); }
   .cf-none { padding: 0.6rem 0.5rem; text-align: center; opacity: 0.5; }
   /* a course page's button: read in this course's order */
-  .cf-read { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.85rem; border: 1px solid var(--accent, #3b6ea5); border-radius: 999px;
-             background: transparent; color: var(--accent, #3b6ea5); font: 600 0.9rem/1.3 "Source Sans 3", system-ui, sans-serif; cursor: pointer; }
+  .cf-read { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.85rem; border: 1px solid var(--accent, #3b6ea5); border-radius: var(--r-pill);
+             background: transparent; color: var(--accent, #3b6ea5); font: 600 var(--fs-md)/1.3 "Source Sans 3", system-ui, sans-serif; cursor: pointer; }
   .cf-read:hover { background: color-mix(in srgb, var(--accent, #3b6ea5) 10%, transparent); }
   .cf-read[aria-pressed="true"] { background: var(--accent, #3b6ea5); color: var(--bs-body-bg, #fff); }
   /* merged view: a colour per selected course (chip and the dots after each note) */
@@ -86,7 +86,7 @@
   /* a folded block: one line in the block's own colour, like a closed theorem box */
   .beyond-summary { --k: var(--notec, #767676);
     display: flex; align-items: baseline; gap: 0.7em; width: 100%; margin: 0.55em 0; padding: 0.45em 0.8em 0.45em 0.9em;
-    text-align: left; font: 0.9rem/1.4 "Source Sans 3", system-ui, sans-serif; color: var(--bs-body-color);
+    text-align: left; font: var(--fs-md)/1.4 "Source Sans 3", system-ui, sans-serif; color: var(--bs-body-color);
     background: color-mix(in srgb, var(--k) 9%, transparent); border: none; border-left: 3px solid var(--k);
     border-radius: 0 3px 3px 0; cursor: pointer; }
   .beyond-summary:hover { background: color-mix(in srgb, var(--k) 15%, transparent); }
@@ -101,12 +101,12 @@
   .beyond-kind[data-kind="cor"], .beyond-kind[data-kind="result"] { --k: var(--thmc, #a5533b); }
   .beyond-kind[data-kind="exm"] { --k: var(--exc, #4e8a5a); }
   .beyond-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .beyond-tag { flex: none; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.07em; text-transform: uppercase;
+  .beyond-tag { flex: none; font-weight: 700; font-size: var(--fs-xs); letter-spacing: 0.07em; text-transform: uppercase;
     color: var(--thmc, #a5533b); }
   .beyond-tag::after { content: "  \25B8"; }
   .beyond-summary.open .beyond-tag::after { content: "  \25BE"; }
   .beyond-summary.open { margin-bottom: 0.2em; }
-  .course-banner { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0 0 0.6rem; padding: 0.1rem 0.7rem; border-radius: 999px; font-size: 0.8rem; line-height: 1.6;
+  .course-banner { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0 0 0.6rem; padding: 0.1rem 0.7rem; border-radius: var(--r-pill); font-size: var(--fs-sm); line-height: 1.6;
                    color: var(--thmc, #a5533b); background: color-mix(in srgb, var(--thmc, #a5533b) 12%, transparent); }
   .scope-open { outline: 1px dashed color-mix(in srgb, var(--thmc, #a5533b) 45%, transparent); outline-offset: 4px; }
 </style>

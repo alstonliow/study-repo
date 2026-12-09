@@ -10,18 +10,18 @@
   .act-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.4rem; margin-bottom: 0.7rem; }
   .act-stats { display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; }
   .act-stat b { display: block; font-size: 1.25rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
-  .act-stat span { font-size: 0.78rem; color: var(--notec, #777); }
-  .act-seg { display: inline-flex; border: 1px solid var(--rule, #ddd); border-radius: 999px; padding: 2px; gap: 2px; }
-  .act-seg button { border: 0; background: none; color: inherit; opacity: 0.7; font-family: inherit; font-weight: 600; font-size: 0.8rem; line-height: 1.5; padding: 0.1rem 0.65rem; border-radius: 999px; cursor: pointer; }
+  .act-stat span { font-size: var(--fs-sm); color: var(--notec, #777); }
+  .act-seg { display: inline-flex; border: 1px solid var(--rule, #ddd); border-radius: var(--r-pill); padding: 2px; gap: 2px; }
+  .act-seg button { border: 0; background: none; color: inherit; opacity: 0.7; font-family: inherit; font-weight: 600; font-size: var(--fs-sm); line-height: 1.5; padding: 0.1rem 0.65rem; border-radius: var(--r-pill); cursor: pointer; }
   .act-seg button:hover { opacity: 1; }
   .act-seg button[aria-pressed="true"] { opacity: 1; background: color-mix(in srgb, var(--pg-mastered) 18%, transparent); color: var(--pg-mastered); }
   .act-seg button:focus-visible, .act-cell:focus-visible { outline: 2px solid var(--accent, #3b6ea5); outline-offset: 1px; }
   .act-scroll { overflow-x: auto; padding: 3px 3px 0.4rem; }
   .act-board { display: inline-block; min-width: max-content; }
-  .act-months { position: relative; height: 1rem; margin-left: 2rem; font-size: 0.72rem; color: var(--notec, #777); }
+  .act-months { position: relative; height: 1rem; margin-left: 2rem; font-size: var(--fs-xs); color: var(--notec, #777); }
   .act-months span { position: absolute; top: 0; }
   .act-body { display: flex; }
-  .act-days { display: grid; grid-template-rows: repeat(7, var(--act-cell)); gap: var(--act-gap); width: 2rem; font-size: 0.72rem; color: var(--notec, #777); }
+  .act-days { display: grid; grid-template-rows: repeat(7, var(--act-cell)); gap: var(--act-gap); width: 2rem; font-size: var(--fs-xs); color: var(--notec, #777); }
   .act-days span { line-height: var(--act-cell); }
   .act-grid { display: grid; grid-template-rows: repeat(7, var(--act-cell)); grid-auto-flow: column; grid-auto-columns: var(--act-cell); gap: var(--act-gap); }
   .act-cell { width: var(--act-cell); height: var(--act-cell); padding: 0; border: 0; border-radius: 2px; cursor: pointer; background: var(--act-empty); }
@@ -31,26 +31,26 @@
   .act-cell[data-l="4"], .act-leg i[data-l="4"] { background: var(--pg-mastered); }
   .act-cell[hidden] { display: block; visibility: hidden; }
   .act-cell[aria-selected="true"] { box-shadow: 0 0 0 1.5px var(--bs-body-bg), 0 0 0 3px var(--bs-body-color); }
-  .act-foot { display: flex; justify-content: flex-end; align-items: center; gap: 0.3rem; margin-top: 0.4rem; font-size: 0.72rem; color: var(--notec, #777); }
+  .act-foot { display: flex; justify-content: flex-end; align-items: center; gap: 0.3rem; margin-top: 0.4rem; font-size: var(--fs-xs); color: var(--notec, #777); }
   .act-leg { display: inline-flex; gap: var(--act-gap); }
   .act-leg i { width: var(--act-cell); height: var(--act-cell); border-radius: 2px; background: var(--act-empty); }
   .act-day { margin-top: 0.5rem; }
-  .act-day h3 { margin: 0 0 0.3rem; font-size: 0.95rem; font-weight: 600; border: 0; padding: 0; }
-  .act-day h4 { margin: 0.7rem 0 0.15rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--notec, #777); border: 0; padding: 0; }
+  .act-day h3 { margin: 0 0 0.3rem; font-size: var(--fs-ui); font-weight: 600; border: 0; padding: 0; }
+  .act-day h4 { margin: 0.7rem 0 0.15rem; font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--notec, #777); border: 0; padding: 0; }
   .act-day ul { list-style: none; margin: 0; padding: 0; }
-  .act-day .act-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.82rem; color: var(--notec, #777); }
-  .act-day li { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.15rem 0; font-size: 0.92rem; }
-  .act-day time { flex: none; width: 2.6rem; color: var(--notec, #777); font-variant-numeric: tabular-nums; font-size: 0.82rem; }
+  .act-day .act-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); color: var(--notec, #777); }
+  .act-day li { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.15rem 0; font-size: var(--fs-ui); }
+  .act-day time { flex: none; width: 2.6rem; color: var(--notec, #777); font-variant-numeric: tabular-nums; font-size: var(--fs-sm); }
   .act-day .pg-dot { align-self: flex-start; margin-top: 0.5em; width: 0.6em; height: 0.6em; }
-  .act-day li > span:last-child { margin-left: auto; flex: none; font-size: 0.78rem; color: var(--notec, #777); }
-  .act-tip { position: fixed; z-index: 50; pointer-events: none; padding: 0.45rem 0.7rem; border-radius: 10px; font-size: 0.8rem; white-space: nowrap;
+  .act-day li > span:last-child { margin-left: auto; flex: none; font-size: var(--fs-sm); color: var(--notec, #777); }
+  .act-tip { position: fixed; z-index: 50; pointer-events: none; padding: 0.45rem 0.7rem; border-radius: var(--r-lg); font-size: var(--fs-sm); white-space: nowrap;
              background: var(--bs-body-bg); color: var(--bs-body-color); border: 1px solid var(--rule, #ddd);
              box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 10px 26px -10px rgb(0 0 0 / 30%); transform: translate(-50%, calc(-100% - 4px)); }
   .act-tip b { display: block; font-weight: 600; }
   .act-tip .act-tn { color: var(--notec, #777); }
   .act-tip .act-tbar { display: flex; height: 4px; border-radius: 2px; overflow: hidden; margin: 0.35rem 0 0.3rem; min-width: 8rem; gap: 1px; }
   .act-tip .act-tbar i { display: block; }
-  .act-tip .act-ts { display: flex; gap: 0.7rem; font-size: 0.76rem; color: var(--notec, #777); }
+  .act-tip .act-ts { display: flex; gap: 0.7rem; font-size: var(--fs-xs); color: var(--notec, #777); }
   .act-tip .act-ts span { display: inline-flex; align-items: center; gap: 0.25rem; text-transform: capitalize; }
   .act-tip .act-ts i { width: 0.5rem; height: 0.5rem; border-radius: 50%; }
 </style>

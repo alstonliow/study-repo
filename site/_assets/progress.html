@@ -28,7 +28,7 @@ window.STUDY_PROGRESS_CONFIG = {
   .pg-dot[data-state="mastered"]  { background: var(--pg-mastered);  border-color: var(--pg-mastered); }
   /* the mark: three steps (learned, reviewing, mastered) filled up to the state, in its colour */
   .pg-mark { display: inline-flex; align-items: center; gap: 0.45em; vertical-align: middle;
-             font: 600 0.68rem/1.6 "Source Sans 3", system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase;
+             font: 600 var(--fs-xs)/1.6 "Source Sans 3", system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase;
              color: var(--pg-new); --pg-c: var(--pg-new); }
   .pg-mark[data-state="learned"]   { color: var(--pg-learned);   --pg-c: var(--pg-learned); }
   .pg-mark[data-state="reviewing"] { color: var(--pg-reviewing); --pg-c: var(--pg-reviewing); }
@@ -53,11 +53,11 @@ window.STUDY_PROGRESS_CONFIG = {
              -webkit-mask: radial-gradient(circle, transparent 36%, #000 39%); mask: radial-gradient(circle, transparent 36%, #000 39%); }
   .pg-ring[hidden] { display: none; }
   .branch-toc .pg-dot { margin-right: 0.45em; }
-  .pg-summary { font: 0.8rem/1.5 "Source Sans 3", system-ui, sans-serif; color: var(--notec, #777); margin: -0.8rem 0 1.4rem; }
+  .pg-summary { font: var(--fs-sm)/1.5 "Source Sans 3", system-ui, sans-serif; color: var(--notec, #777); margin: -0.8rem 0 1.4rem; }
   .pg-bar { display: flex; height: 3px; margin-top: 0.35rem; background: var(--rule, #e2ddd2); border-radius: 2px; overflow: hidden; max-width: 22rem; }
   .pg-bar span { display: block; height: 100%; }
-  .pg-count { display: block; margin-top: 0.1rem; font-family: "Source Sans 3", system-ui, sans-serif; font-size: 0.78rem; color: var(--notec, #777); }
-  .pg-auth { margin: 0.4rem 0 1rem; font: 0.8rem/1.5 "Source Sans 3", system-ui, sans-serif; color: #7A7A7A; }
+  .pg-count { display: block; margin-top: 0.1rem; font-family: "Source Sans 3", system-ui, sans-serif; font-size: var(--fs-sm); color: var(--notec, #777); }
+  .pg-auth { margin: 0.4rem 0 1rem; font: var(--fs-sm)/1.5 "Source Sans 3", system-ui, sans-serif; color: #7A7A7A; }
   .pg-auth button { padding: 0; border: none; background: none; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
 </style>
 <script>
