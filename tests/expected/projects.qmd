@@ -2,8 +2,6 @@
 title: Projects
 ---
 
-[Course projects and personal projects: what was built, how, and which topics it puts to work. Each project's code is in its own repository.]{.summary-intro}
-
 ## Active
 
 - [Demo tool](/projects/demo-tool/index.html) [Course · DEMO100 · active · draft]{.toc-desc}

@@ -161,8 +161,7 @@
     const modeRow = el("div", { class: "ex-row" },
       check("ex-mode", "branch", s.mode === "branch", "By branch", () => { s.mode = "branch"; drawTree(); change(); }, "radio"),
       check("ex-mode", "course", s.mode === "course", "By course chapter (course order)", () => { s.mode = "course"; drawTree(); change(); }, "radio"));
-    const courseRow = el("div", { class: "ex-row" }, el("b", {}, "Course"), courseSel,
-      el("span", { class: "ex-note" }, " for course chapters, course numbering and the course filter"));
+    const courseRow = el("div", { class: "ex-row" }, el("b", {}, "Course"), courseSel);
     const tools = el("div", { class: "ex-actions ex-tools" });
     const tree = el("div", { class: "ex-tree" });
     what.append(modeRow, courseRow, tools, tree);

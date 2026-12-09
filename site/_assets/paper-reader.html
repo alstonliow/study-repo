@@ -72,7 +72,7 @@
   .pr-chips { margin: 0.3rem 0 0.8rem; }
   .pr-chip a { display: inline-block; padding: 0.05rem 0.65rem; border: 1px solid var(--bs-border-color, #ccc); border-radius: var(--r-pill);
     font-size: var(--fs-sm); text-decoration: none; font-family: "Source Sans 3", system-ui, sans-serif; line-height: 1.5; }
-  .pr-chip.pr-intro a { border-color: var(--bs-link-color, #2a6db0); background: rgba(42, 109, 176, 0.08); }
+  .pr-chip.pr-intro a { border-color: var(--bs-link-color, #2a6db0); background: color-mix(in srgb, var(--accent, #2a6db0) 8%, transparent); }
   .pr-chip a:hover { border-color: var(--bs-link-color, #2a6db0); }
   .pr-guide { border-left: 3px solid var(--bs-link-color, #2a6db0); padding: 0.1rem 0 0.1rem 0.8rem; margin: 0 0 1rem;
     color: var(--bs-body-color, inherit); font-size: var(--fs-ui); }
@@ -127,12 +127,12 @@
   .pp-find svg { position: absolute; left: 0.6rem; top: 50%; transform: translateY(-50%); width: 0.95rem; height: 0.95rem; opacity: 0.55; pointer-events: none; }
   .pp-find input { width: 100%; box-sizing: border-box; padding: 0.35rem 0.7rem 0.35rem 2rem; border: 1px solid var(--bs-border-color, #ccc);
     border-radius: var(--r-pill); background: transparent; color: inherit; font: inherit; font-size: var(--fs-md); }
-  .pp-find input:focus { outline: none; border-color: var(--accent, #2a6db0); box-shadow: 0 0 0 2px rgba(42, 109, 176, 0.18); }
+  .pp-find input:focus { outline: none; border-color: var(--accent, #2a6db0); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #2a6db0) 18%, transparent); }
   .pp-chipbar { display: flex; flex-wrap: wrap; gap: 0.3rem; }
   .pp-chipbar button { border: 1px solid var(--bs-border-color, #ccc); background: transparent; color: inherit; border-radius: var(--r-pill);
     padding: 0.2rem 0.8rem; font: inherit; font-size: var(--fs-md); cursor: pointer; }
   .pp-chipbar button:hover { border-color: var(--accent, #2a6db0); }
-  .pp-chipbar button[aria-pressed="true"] { background: var(--accent, #2a6db0); border-color: var(--accent, #2a6db0); color: #fff; }
+  .pp-chipbar button[aria-pressed="true"] { background: var(--accent, #2a6db0); border-color: var(--accent, #2a6db0); color: var(--bs-body-bg, #fff); }
   .pp-chipbar b { font-weight: 500; opacity: 0.65; margin-left: 0.3rem; }
   .pp-linklin { margin-left: auto; display: inline-flex; align-items: center; color: inherit; opacity: 0.7; }
   .pp-linklin:hover { opacity: 1; color: var(--accent, #2a6db0); }
@@ -163,7 +163,7 @@
     color: var(--bs-secondary-color, #6c757d); }
   .pp-tag.pp-note { border-color: var(--accent, #2a6db0); color: var(--accent, #2a6db0); }
   .pp-resume { position: relative; z-index: 1; margin-left: auto; font-size: var(--fs-sm); font-weight: 600; text-decoration: none;
-    color: #fff; background: var(--accent, #2a6db0); border-radius: var(--r-pill); padding: 0.05rem 0.65rem; }
+    color: var(--bs-body-bg, #fff); background: var(--accent, #2a6db0); border-radius: var(--r-pill); padding: 0.05rem 0.65rem; }
   .pp-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(127,127,127,0.18); }
   .pp-prog i { display: block; height: 100%; background: var(--accent, #2a6db0); }
   .pp-card.pp-started { border-left: 3px solid var(--accent, #2a6db0); }
@@ -187,7 +187,7 @@
   .pr-where + .pr-barnav { margin-left: 0; }
   .pr-src { font-size: var(--fs-sm); padding: 0 0 0.4rem 0.4rem; color: var(--pr-muted); text-decoration: none; white-space: nowrap; }
   .pr-src:hover { color: var(--pr-link); }
-  .pr-continue a { background: var(--accent, #2a6db0); color: #fff; border-radius: var(--r-pill); padding: 0.15rem 0.7rem; text-decoration: none; font-weight: 600; }
+  .pr-continue a { background: var(--accent, #2a6db0); color: var(--bs-body-bg, #fff); border-radius: var(--r-pill); padding: 0.15rem 0.7rem; text-decoration: none; font-weight: 600; }
   .pr-barnav a { min-width: 1.6rem; text-align: center; }
   .pr-retry { margin-left: 0.4rem; border: 1px solid var(--pr-rule); background: transparent; color: inherit; border-radius: var(--r-sm);
     padding: 0.1rem 0.6rem; cursor: pointer; font: inherit; font-style: normal; }
@@ -403,7 +403,7 @@
   const barnav = el("span", "pr-barnav");
   // the source of every view (item 4.5): named and linked; the rest in the tooltip
   const src = link("", data.page || data.url, "pr-src"); src.target = "_blank"; src.rel = "noopener";
-  src.title = "Original: " + data.source + " · opens from " + host + ", not stored on this site";
+  src.title = data.source + " (" + host + ")";
   src.setAttribute("aria-label", src.title);
   src.append(el("span", "", data.source + " "), "↗");
   const prog = el("div", "pr-prog");

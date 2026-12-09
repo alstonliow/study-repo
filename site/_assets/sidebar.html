@@ -28,7 +28,7 @@
   .sb-filter i { position: absolute; left: 0.55rem; top: 50%; transform: translateY(-50%); opacity: 0.45; font-size: var(--fs-sm); pointer-events: none; }
   .sb-filter input { width: 100%; padding: 0.3rem 0.5rem 0.3rem 1.7rem; font-size: var(--fs-md); border: 1px solid var(--rule, #ddd);
                      border-radius: var(--r-pill); background: var(--bs-body-bg, #fff); color: inherit; outline: none; }
-  .sb-filter input:focus { border-color: var(--accent, #3b6ea5); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #3b6ea5) 18%, transparent); }
+  .sb-filter input:focus { border-color: var(--accent, #38699d); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #38699d) 18%, transparent); }
   .sb-filter.none input { border-color: #c0504d; box-shadow: 0 0 0 3px rgba(192, 80, 77, 0.15); }
   .sb-filter .sb-clear { position: absolute; right: 0.3rem; top: 50%; transform: translateY(-50%); display: none; border: 0; background: none;
                          color: inherit; opacity: 0.5; padding: 0 0.3rem; line-height: 1; cursor: pointer; }
@@ -42,7 +42,7 @@
   /* the titles that match stand out from the sections around them */
   #quarto-sidebar.sb-filtering li.sidebar-item:not(.sb-match) > .sidebar-item-container .menu-text { opacity: 0.55; }
   #quarto-sidebar.sb-filtering li.sb-match > .sidebar-item-container .menu-text { opacity: 1; }
-  #quarto-sidebar.sb-filtering li.sb-first > .sidebar-item-container > a.sidebar-link { background: color-mix(in srgb, var(--accent, #3b6ea5) 10%, transparent); }
+  #quarto-sidebar.sb-filtering li.sb-first > .sidebar-item-container > a.sidebar-link { background: color-mix(in srgb, var(--accent, #38699d) 10%, transparent); }
   .sb-toggle[aria-expanded="true"] { opacity: 1; background: rgba(127, 127, 127, 0.15); }
   .sb-toggle:disabled { opacity: 0.25; cursor: default; }
   #quarto-sidebar .sb-toggle-row { flex-wrap: wrap; }
@@ -52,9 +52,9 @@
   .sb-seg button { flex: 1 1 0; min-width: 0; border: 0; border-radius: var(--r-pill); padding: 0.12rem 0.3rem; background: none; color: inherit;
                    font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.04em; opacity: 0.6; cursor: pointer; }
   .sb-seg button:hover { opacity: 1; }
-  .sb-seg button[aria-selected="true"] { opacity: 1; background: var(--bs-body-bg, #fff); color: var(--accent, #3b6ea5);
+  .sb-seg button[aria-selected="true"] { opacity: 1; background: var(--bs-body-bg, #fff); color: var(--accent, #38699d);
                                          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); }
-  .sb-seg button:focus-visible { outline: 2px solid var(--accent, #3b6ea5); outline-offset: 1px; }
+  .sb-seg button:focus-visible { outline: 2px solid var(--accent, #38699d); outline-offset: 1px; }
   #quarto-sidebar:not(.sb-filtering) ul.sb-tree > li.sb-field-off { display: none; }
   /* the switch names the field, so the chosen field's own heading goes and its parts stay open */
   #quarto-sidebar.sb-fielded:not(.sb-filtering):not(.cf-on) ul.sb-tree > li > .sidebar-item-container { display: none; }
@@ -67,12 +67,12 @@
   .sb-recent[hidden] { display: none; }
   .sb-recent a { display: block; padding: 0.3rem 0.5rem; border-radius: var(--r-sm); font-size: var(--fs-md); color: var(--bs-body-color);
                  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sb-recent a:hover, .sb-recent a:focus-visible { background: color-mix(in srgb, var(--accent, #3b6ea5) 12%, transparent); color: var(--accent, #3b6ea5); outline: none; }
+  .sb-recent a:hover, .sb-recent a:focus-visible { background: color-mix(in srgb, var(--accent, #38699d) 12%, transparent); color: var(--accent, #38699d); outline: none; }
   /* a course filter active (filter.html): the field switch does not apply */
   #quarto-sidebar.cf-on .sb-seg { display: none; }
   /* drag handle on the right edge; the width is remembered, double-click resets */
   .sb-resize { display: none; position: fixed; z-index: 1031; width: 9px; margin-left: -4px; cursor: col-resize; touch-action: none; }
-  .sb-resize::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px; background: var(--accent, #3b6ea5);
+  .sb-resize::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px; background: var(--accent, #38699d);
                       opacity: 0; transition: opacity 0.12s; }
   .sb-resize:hover::after, .sb-resize:focus-visible::after, html.sb-dragging .sb-resize::after { opacity: 0.55; }
   .sb-resize:focus-visible { outline: none; }

@@ -19,7 +19,7 @@ window.STUDY_PROGRESS_CONFIG = {
 };
 </script>
 <style>
-  :root { --pg-new: #9a9a9a; --pg-learned: #3b6ea5; --pg-reviewing: #b07a1f; --pg-mastered: #4e8a5a; }
+  :root { --pg-new: #9a9a9a; --pg-learned: #38699d; --pg-reviewing: #875d18; --pg-mastered: #3f7049; }
   body.quarto-dark { --pg-new: #7d8188; --pg-learned: #8db1dc; --pg-reviewing: #d9b061; --pg-mastered: #93c49e; }
   .pg-dot { display: inline-block; width: 0.5em; height: 0.5em; border-radius: 50%; vertical-align: 0.1em;
             border: 1.5px solid var(--pg-new); box-sizing: border-box; flex: none; }
@@ -44,7 +44,7 @@ window.STUDY_PROGRESS_CONFIG = {
   .pg-steps:has(.pg-step[data-k="1"]:hover) .pg-step[data-k="1"],
   .pg-steps:has(.pg-step[data-k="2"]:hover) .pg-step:is([data-k="1"], [data-k="2"]),
   .pg-steps:has(.pg-step[data-k="3"]:hover) .pg-step { border-color: var(--pg-c); box-shadow: inset 0 0 0 9px color-mix(in srgb, var(--pg-c) 35%, transparent); }
-  .pg-step:focus-visible { outline: 2px solid var(--accent, #3b6ea5); outline-offset: 2px; }
+  .pg-step:focus-visible { outline: 2px solid var(--accent, #38699d); outline-offset: 2px; }
   .pg-label:empty { display: none; }
   @media (pointer: coarse) { .pg-step { width: 1.6rem; height: 0.7rem; } .pg-steps { gap: 5px; } }
   .pg-note-row { margin: 0.5rem 0 0.2rem; }

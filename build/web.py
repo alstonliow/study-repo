@@ -1258,9 +1258,7 @@ def practice_page() -> str:
     """All online practice problems, grouped by the part and branch of the
     first note each practises, with a difficulty filter (SPEC §17.12.7 item 6)."""
     items = practice_nodes()
-    out = ["---", "title: Practice", "---", "",
-           "[Problems on online judges that practise the notes. Each card opens the problem on its site; "
-           "only the title, number and the site's difficulty (or a course's 0–10 rating) are kept here.]{.summary-intro}", ""]
+    out = ["---", "title: Practice", "---", ""]
     if not items:
         return "\n".join(out + ["*No practice problems yet.*", ""])
     out += [practice_cards(items, filter_bar=True, grid=False), ""]
@@ -1297,9 +1295,7 @@ def practice_page() -> str:
 def projects_page() -> str:
     """The Projects page: public projects by stage (private ones never, SPEC §17.9)."""
     from projects import STAGES
-    out = ["---", "title: Projects", "---", "",
-           "[Course projects and personal projects: what was built, how, and which topics "
-           "it puts to work. Each project's code is in its own repository.]{.summary-intro}", ""]
+    out = ["---", "title: Projects", "---", ""]
     for stage in STAGES:
         rows = project_rows(p for p in REPO.projects.values() if p.stage == stage)
         if rows:
@@ -1617,7 +1613,7 @@ def reading_summary(c, chap, page_path: str, in_scope) -> str:
     title = f"{c.code} Chapter {chap.num} · {chap.title}: Summary"
     lines = ["---", yaml.safe_dump({"title": title}, allow_unicode=True).strip(), "---", "",
              f"[The papers of this chapter with what to know before reading them, what they introduce and "
-             f"cover, and where they sit in the lineage. Use the filters; print for a review sheet.]{{.summary-intro}}", "",
+             f"cover, and where they sit in the lineage.]{{.summary-intro}}", "",
              "```{=html}", '<div class="summary-filters" hidden></div>', "```", ""]
     graph = cx.dep_graph([n.id for n in chap.notes], page_path)
     if graph:
@@ -1698,9 +1694,6 @@ def export_page() -> str:
     writes build/make_pdf.py commands (PDF or LaTeX source) to run locally. The site
     offers no ready-made PDFs (owner decision, 2026-11-30)."""
     return ("---\ntitle: PDF\n---\n\n"
-            "[Choose what to print. **Save as PDF** prints from the browser, at once and in any combination "
-            "(including your progress marks). The **commands** build a typeset PDF, or its LaTeX source, "
-            "with the same choices: run them in a terminal at the repository root.]{.summary-intro}\n\n"
             "[$\\,$]{.d-none}\n\n"                       # loads MathJax for the assembled content
             "```{=html}\n<div class=\"export-builder\"></div>\n<div id=\"export-output\"></div>\n```\n")
 

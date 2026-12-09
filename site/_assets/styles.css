@@ -2,9 +2,9 @@
    definitions blue, theorem-like terracotta, examples green, remarks grey.
    Light values on :root, dark overrides on body.quarto-dark. */
 :root {
-  --defc: #3b6ea5;
-  --thmc: #a5533b;
-  --exc: #4e8a5a;
+  --defc: #38699d;
+  --thmc: #9f5039;
+  --exc: #3f7049;
   --notec: #6b6b6b;   /* AA (4.5:1) on the page, sidebar and problem backgrounds */
   --rule: #e2ddd2;
   --tint: 4%;
@@ -378,11 +378,11 @@ nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec);
 .dep-graph .dep-node.faded { opacity: 0.55; }
 .dep-graph .dep-node.faded rect { stroke-dasharray: 3 2; }
 .dep-graph .dep-node:hover rect { stroke: var(--accent); stroke-width: 2; }
-.dep-graph .dep-node[data-state="learned"] rect { stroke: var(--pg-learned, #3b6ea5); stroke-width: 2; }
-.dep-graph .dep-node[data-state="reviewing"] rect { stroke: var(--pg-reviewing, #b07a1f); stroke-width: 2; }
+.dep-graph .dep-node[data-state="learned"] rect { stroke: var(--pg-learned, #38699d); stroke-width: 2; }
+.dep-graph .dep-node[data-state="reviewing"] rect { stroke: var(--pg-reviewing, #875d18); stroke-width: 2; }
 .dep-graph .dep-node[data-state="mastered"] rect {
-  stroke: var(--pg-mastered, #4e8a5a); stroke-width: 2;
-  fill: color-mix(in srgb, var(--pg-mastered, #4e8a5a) 14%, var(--sidebg)); }
+  stroke: var(--pg-mastered, #3f7049); stroke-width: 2;
+  fill: color-mix(in srgb, var(--pg-mastered, #3f7049) 14%, var(--sidebg)); }
 
 /* ---------- chapter summaries (build/summaries.py) ---------- */
 .chapter-summary-link { display: inline-block; margin: 0.2rem 0 1rem; font-family: "Source Sans 3", system-ui, sans-serif; font-size: var(--fs-md); }
@@ -398,16 +398,16 @@ nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec);
 .st-figure .fig-label strong { color: var(--bs-body-color); font-weight: 600; }
 
 /* ---------- map of topics (build/web.py map_page, _assets/map.html) ---------- */
-:root { --field-0: #2f5d8f; --field-1: #a5533b; --field-2: #5b7f4a; --field-3: #7a5c9a;
-        --trace-up: #b07a1f; --trace-down: #2f7f8f; }
+:root { --field-0: #2f5d8f; --field-1: #9f5039; --field-2: #4f6f41; --field-3: #775a97;
+        --trace-up: #875d18; --trace-down: #296e7c; }
 body.quarto-dark { --field-0: #8fb6e4; --field-1: #d99a84; --field-2: #9cc58a; --field-3: #bba1dc;
                    --trace-up: #d9b061; --trace-down: #7fc6d3; }
 
 /* ---------- online practice problems (SPEC §17.12.7 item 6): cards that open the judge ---------- */
 :root {
-  --lc-easy: #2e8b57;
-  --lc-medium: #b7791f;
-  --lc-hard: #c2412d;
+  --lc-easy: #267247;
+  --lc-medium: #8b5c18;
+  --lc-hard: #b43c2a;
   --lc-card: #ffffff;
 }
 body.quarto-dark {
@@ -486,21 +486,21 @@ body.quarto-dark {
    divisions as their metals, a course's 0-10 rating (POJ) as LeetCode's three.
    Chips show a dot in their colour; cards use it for the side bar and the badge. */
 :root {
-  --lv-cf-le1199: #868e96;
-  --lv-cf-1200-1399: #2f9e44;
-  --lv-cf-1400-1599: #0c8599;
-  --lv-cf-1600-1799: #1c64d4;
+  --lv-cf-le1199: #60686f;
+  --lv-cf-1200-1399: #237532;
+  --lv-cf-1400-1599: #0a7081;
+  --lv-cf-1600-1799: #1b61cd;
   --lv-cf-1800-1999: #4c4fd1;
   --lv-cf-2000-2199: #9234c4;
-  --lv-cf-2200-2399: #e07b00;
-  --lv-cf-2400-2599: #e03131;
+  --lv-cf-2200-2399: #995400;
+  --lv-cf-2400-2599: #c31d1d;
   --lv-cf-2600-2799: #c41e1e;
   --lv-cf-2800-2999: #a01010;
   --lv-cf-3000-plus: #6b0000;
-  --lv-usaco-bronze: #a9672e;
-  --lv-usaco-silver: #7b8794;
-  --lv-usaco-gold: #c29100;
-  --lv-usaco-platinum: #3f8aa6;
+  --lv-usaco-bronze: #915827;
+  --lv-usaco-silver: #5e6874;
+  --lv-usaco-gold: #826100;
+  --lv-usaco-platinum: #326e85;
 }
 body.quarto-dark {
   --lv-cf-le1199: #a6adb5;
