@@ -260,6 +260,11 @@ nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec);
 
 /* ---------- branch pages: numbered contents ---------- */
 .branch-intro { display: block; color: var(--notec); font-size: var(--fs-ui); margin: -0.4rem 0 1.4rem; }
+.part-graph svg { max-width: 100%; height: auto; }
+.part-branch-desc { display: block; color: var(--notec); font-size: var(--fs-ui); margin: -0.3rem 0 0.6rem; }
+.part-branch > h2 a, h2.part-branch a { color: inherit; text-decoration: none; }
+.part-branch > h2 a:hover, h2.part-branch a:hover { color: var(--bs-link-color); }
+.part-all a { font-style: italic; }
 .branch-toc ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
 .branch-toc li {
   display: grid; grid-template-columns: 2.6rem 1fr; column-gap: 0.2rem;

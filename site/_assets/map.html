@@ -4,7 +4,7 @@
      click or tap selects a part and lights everything upstream (amber) and
      downstream (teal); the panel shows its branches, notes and the unstudied
      path to it; a pinned goal keeps its path visible; double-click opens the
-     branch graph of a part; on a phone the canvas is a list of parts.
+     branch graph of a part, whose panel links to the part page (build/web.py part_page); on a phone the canvas is a list of parts.
      Progress follows progress.html (window.StudyProgress). Motion is off
      under prefers-reduced-motion. -->
 <style>
@@ -111,10 +111,11 @@ body:has(#tmap) { overflow: hidden; }
 .td-head .tm-ring { grid-column: 2; grid-row: 1; width: 2.6rem; height: 2.6rem; }
 .td-act { grid-column: 1 / -1; display: flex; gap: 0.3rem; }
 .td-act.inline { margin: 0 0 0.4rem; justify-content: flex-end; }
-.td-act button { width: 2.1rem; height: 2.1rem; border-radius: var(--r-md); border: 1px solid var(--rule); background: none; display: grid; place-items: center; }
+.td-act button, .td-act a { width: 2.1rem; height: 2.1rem; border-radius: var(--r-md); border: 1px solid var(--rule); background: none; display: grid; place-items: center; }
+.td-act a { color: inherit; text-decoration: none; }
 .td-act button:last-child { margin-left: auto; }
 .td-act.inline button:last-child { margin-left: 0; }
-.td-act button:hover { border-color: var(--accent); color: var(--accent); }
+.td-act button:hover, .td-act a:hover { border-color: var(--accent); color: var(--accent); }
 .td-act button.on { border-color: var(--goal); color: var(--goal); background: color-mix(in srgb, var(--goal) 12%, transparent); }
 .tm-ring { width: 1.7rem; height: 1.7rem; flex: none; }
 .tm-ring .rb { fill: none; stroke: var(--rule); stroke-width: 3; }
@@ -727,9 +728,10 @@ body:has(#tmap) { overflow: hidden; }
           ring(ps, ps.done ? Math.round(ps.f * 100) : "", 12, "big") +
           `<div class="td-act"><button type="button" data-act="goal" class="${goal === pid ? "on" : ""}" aria-pressed="${goal === pid}" title="${goal === pid ? "Unpin goal" : "Pin as goal"}">${ICON(goal === pid ? "flag-fill" : "flag")}</button>` +
           `<button type="button" data-act="drill" title="Branch graph">${ICON("diagram-2")}</button>` +
+          `<a href="${esc(p.href)}" title="Part page">${ICON("journal-text")}</a>` +
           `<button type="button" data-act="close" title="Close">${ICON("x-lg")}</button></div></header>`;
       } else {
-        s += `<div class="td-act inline"><button type="button" data-act="goal" class="${goal === pid ? "on" : ""}" aria-pressed="${goal === pid}" title="${goal === pid ? "Unpin goal" : "Pin as goal"}">${ICON(goal === pid ? "flag-fill" : "flag")}</button></div>`;
+        s += `<div class="td-act inline"><a href="${esc(p.href)}" title="Part page">${ICON("journal-text")}</a><button type="button" data-act="goal" class="${goal === pid ? "on" : ""}" aria-pressed="${goal === pid}" title="${goal === pid ? "Unpin goal" : "Pin as goal"}">${ICON(goal === pid ? "flag-fill" : "flag")}</button></div>`;
       }
       if (ups.length || dns.length) {
         s += `<div class="td-links">` +

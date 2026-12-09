@@ -48,7 +48,7 @@ def generate(root: Path, private: bool = False) -> Path:
     return site
 
 
-GENERATED = ["notes", "courses", "library", "library.qmd", "projects", "projects.qmd", "papers", "papers.qmd", "index.qmd",
+GENERATED = ["notes", "parts", "courses", "library", "library.qmd", "projects", "projects.qmd", "papers", "papers.qmd", "index.qmd",
              "_nav.yml", "search", "sidebar.json", "site-data.json", "graph.json", "bundle", "_bundle-head.html", "_bundle-body.html"]
 
 

@@ -33,6 +33,7 @@ from model import (MATH, RAW, REF, ROOT, Coding, Note, Repo, divs_in, fence_for,
 SITE = Path(os.environ.get("STUDY_SITE") or ROOT / "site").resolve()   # tests write elsewhere
 OUT_NOTES = SITE / "notes"
 OUT_COURSES = SITE / "courses"
+OUT_PARTS = SITE / "parts"
 TIKZ = SITE / "tikz"
 
 REPO: Repo
@@ -666,6 +667,62 @@ def branch_page(bid: str, btitle: str, members: list, bnum: int) -> str:
     return "\n".join(lines)
 
 
+def part_slug(title: str) -> str:
+    """The slug of a part, from its title: its page is parts/<slug>.html and its
+    node on the map is p-<slug>."""
+    return "".join(c if c.isalnum() else "-" for c in title.lower())
+
+
+def part_url(title: str) -> str:
+    return f"parts/{part_slug(title)}.html"
+
+
+def part_page(title: str, branches: list[tuple[str, str, list]], branch_num: dict[str, int]) -> str:
+    """Overview of one part: every branch with its numbered contents, then the
+    prerequisite graph of all the part's notes. branches = (id, title, members)."""
+    members = [n for _, _, ms in branches for n in ms]
+    nex = sum(len(n.problem_sources) for n in members)
+    counts = (f"{len(branches)} branch{'es' if len(branches) != 1 else ''} · {len(members)} topics"
+              + (f" · {nex} exercises" if nex else ""))
+    lines = ["---", yaml.safe_dump({"title": title}, allow_unicode=True).strip(), "---", "",
+             f"[{counts}]{{.branch-intro}}", ""]
+    for bid, btitle, ms in branches:
+        desc = REPO.branch_desc.get(bid, "")
+        lines += [f"## {branch_num[bid]} [{btitle}](/notes/{bid}/index.html) {{.part-branch}}", ""]
+        if desc:
+            lines += [f"[{desc}]{{.part-branch-desc}}", ""]
+        lines.append("::: {.branch-toc}")
+        for n in ms:
+            lines.append(f"- [{n.num}]{{.toc-num}} [{n.title}]({page_url(n.id)})")
+        lines += [":::", ""]
+    graph = part_graph([n.id for n in members], part_url(title))
+    if graph:
+        lines += ["## Prerequisites", "",
+                  "[Arrows point from a prerequisite to the topics that need it. "
+                  "Faded boxes are prerequisites from other parts. Colours follow your progress marks.]"
+                  "{.graph-note}", "", graph, ""]
+    return "\n".join(lines)
+
+
+def part_graph(ids: list[str], page: str) -> str:
+    """The prerequisite graph of a whole part: like dep_graph (prerequisites from
+    other parts faded), laid out as the map is (_map_place), so that a layer wider
+    than six notes wraps onto further rows and the drawing fits the page."""
+    outside = list(dict.fromkeys(r for n in ids for r in REPO.requires(n) if r not in ids))
+    nodes = outside + list(ids)
+    edges = [(r, n) for n in ids for r in REPO.requires(n) if r in nodes]
+    if not edges:
+        return ""
+    W, H = graphs.NODE_W, graphs.NODE_H
+    place, width, height = _map_place(nodes, edges, W, H, 24, 44, cap=6, bounded=True)
+    curves = _map_curves(place, edges, W, H)
+    label = {n: REPO.notes[n].display_title for n in nodes}
+    href = {n: rel_href(page, f"notes/{n}.html") for n in nodes}
+    svg = graphs.svg(nodes, edges, label, href, faded=set(outside), placed=(place, curves, width, height))
+    raw = "```{=html}\n<div class=\"dep-graph-wrap part-graph\">\n" + svg + "\n</div>\n```"
+    return f"::: {{.column-screen-inset-right}}\n{raw}\n:::"
+
+
 def rel_href(from_page: str, to_page: str) -> str:
     """Relative link between two site pages (raw HTML is not rewritten by Quarto)."""
     import posixpath
@@ -779,11 +836,12 @@ def page(file: str, nav: str = ""):
 
 
 def _map_place(nodes: list[str], edges: list[tuple[str, str]], w: int, h: int, gx: int, gy: int,
-               cap: int = 99) -> tuple[dict[str, tuple[float, float]], float, float]:
+               cap: int = 99, bounded: bool = False) -> tuple[dict[str, tuple[float, float]], float, float]:
     """Top-to-bottom layered drawing of a DAG for the map: layers from graphs.layout
     (longest path, barycentre ordering), then x positions pulled towards the mean of
     the neighbours while keeping the order and the gap; a layer wider than `cap`
-    nodes wraps onto further rows. Returns {node: (x, y)} and the drawing's size."""
+    nodes wraps onto further rows; `bounded` keeps every row within the width of
+    `cap` nodes. Returns {node: (x, y)} and the drawing's size."""
     pos = graphs.layout(nodes, edges)
     layers: dict[int, list[str]] = {}
     for n in sorted(nodes, key=lambda n: pos[n]):
@@ -813,6 +871,10 @@ def _map_place(nodes: list[str], edges: list[tuple[str, str]], w: int, h: int, g
                 x[n] = (fwd[i] + back[i]) / 2
             for i in range(1, len(row)):                      # the average can still overlap
                 x[row[i]] = max(x[row[i]], x[row[i - 1]] + sep)
+            if bounded:                                       # the i-th node keeps room for the others
+                edge = (cap - 1) / 2 * sep
+                for i, n in enumerate(row):
+                    x[n] = min(max(x[n], -edge + i * sep), edge - (len(row) - 1 - i) * sep)
     lo = min(x.values())
     place = {n: (round(x[n] - lo, 1), float(row_of[n] * (h + gy))) for n in nodes}
     width = max(p[0] for p in place.values()) + w
@@ -852,7 +914,7 @@ def map_page() -> str:
     part_of = {bid: title for title, bs in REPO.parts for bid, _ in bs}
     field_of = {t: f for f, ts in REPO.fields for t in ts}
     fields = REPO.field_order()
-    slug = {t: "p-" + "".join(c if c.isalnum() else "-" for c in t.lower()) for t, _ in REPO.parts}
+    slug = {t: "p-" + part_slug(t) for t, _ in REPO.parts}
     weight: dict[tuple[str, str], int] = {}
     bweight: dict[tuple[str, str], int] = {}
     for n in REPO.topic_order():
@@ -894,7 +956,7 @@ def map_page() -> str:
                              "href": rel_href("map.html", f"notes/{bid}/index.html"),
                              "notes": [[n.id, n.display_title, rel_href("map.html", f"notes/{n.id}.html")] for n in members]}
         field = field_of.get(title, "")
-        parts.append({"id": slug[title], "t": title, "f": fields.index(field) if field in fields else len(fields),
+        parts.append({"id": slug[title], "t": title, "href": rel_href("map.html", part_url(title)), "f": fields.index(field) if field in fields else len(fields),
                       "x": place[slug[title]][0], "y": place[slug[title]][1], "layer": layer[slug[title]],
                       "lines": textwrap.wrap(title, 18, break_long_words=False)[:3],
                       "b": [b for b, _ in bs]})
@@ -1743,14 +1805,14 @@ def home_header(stats: list[tuple[int, str, str]], sections: list[str]) -> list[
             "```", ""]
 
 
-def part_cards(heading: str, parts: list[tuple[str, list]]) -> list[str]:
+def part_cards(heading: str, parts: list[tuple[str, list, str]]) -> list[str]:
     """Home page: one card per part (its title) that opens to its branches;
-    parts are (title, branch rows of (href, title, desc, num, meta, note count))."""
+    parts are (title, branch rows of (href, title, desc, num, meta, note count), part page)."""
     import html
     esc = html.escape
     cards = []
-    for title, rows in parts:
-        branches = "".join(f'<li><a href="{r[0]}" title="{esc(r[2])}"><span class="contents-num">{r[3]}</span>'
+    for title, rows, href in parts:
+        branches = f'<li class="part-all"><a href="{href}">Overview</a></li>' + "".join(f'<li><a href="{r[0]}" title="{esc(r[2])}"><span class="contents-num">{r[3]}</span>'
                            f'{esc(r[1])}</a></li>' for r in rows)
         cards.append(f'<li class="part-card"><details><summary><span class="contents-title">{esc(title)}</span></summary>'
                      f'<ol class="part-branches">{branches}</ol></details></li>')

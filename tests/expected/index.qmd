@@ -16,7 +16,7 @@ toc: false
 
 ```{=html}
 <ul class="contents-list part-list">
-<li class="part-card"><details><summary><span class="contents-title">Testing</span></summary><ol class="part-branches"><li><a href="notes/t/alpha/index.html" title="First test branch"><span class="contents-num">1</span>Alpha</a></li><li><a href="notes/t/beta/index.html" title="Second test branch"><span class="contents-num">2</span>Beta</a></li></ol></details></li>
+<li class="part-card"><details><summary><span class="contents-title">Testing</span></summary><ol class="part-branches"><li class="part-all"><a href="parts/testing.html">Overview</a></li><li><a href="notes/t/alpha/index.html" title="First test branch"><span class="contents-num">1</span>Alpha</a></li><li><a href="notes/t/beta/index.html" title="Second test branch"><span class="contents-num">2</span>Beta</a></li></ol></details></li>
 </ul>
 ```
 :::

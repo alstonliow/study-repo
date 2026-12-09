@@ -1,0 +1,41 @@
+---
+title: Testing
+---
+
+[2 branches · 3 topics · 4 exercises]{.branch-intro}
+
+## 1 [Alpha](/notes/t/alpha/index.html) {.part-branch}
+
+[First test branch]{.part-branch-desc}
+
+::: {.branch-toc}
+- [1.1]{.toc-num} [First note](/notes/t/alpha/first.html)
+- [1.2]{.toc-num} [Second note](/notes/t/alpha/second.html)
+:::
+
+## 2 [Beta](/notes/t/beta/index.html) {.part-branch}
+
+[Second test branch]{.part-branch-desc}
+
+::: {.branch-toc}
+- [2.1]{.toc-num} [Third note](/notes/t/beta/third.html)
+:::
+
+## Prerequisites
+
+[Arrows point from a prerequisite to the topics that need it. Faded boxes are prerequisites from other parts. Colours follow your progress marks.]{.graph-note}
+
+::: {.column-screen-inset-right}
+```{=html}
+<div class="dep-graph-wrap part-graph">
+<svg class="dep-graph" xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 392 160" width="392" height="160" role="img" aria-label="Prerequisite graph">
+<path class="dep-edge" data-a="t/alpha/first" data-b="t/alpha/second" d="M164,46C164,68 86,68 86,90"/>
+<path class="dep-edge" data-a="t/alpha/first" data-b="t/beta/third" d="M204,46C204,68 282,68 282,90"/>
+<g data-href="../notes/t/alpha/first.html" role="link" tabindex="0" style="cursor:pointer" class="dep-node" data-item="t/alpha/first"><title>1.1 First note</title><rect x="98" y="0" width="172" height="46" rx="4"/><text x="108" y="28">1.1 First note</text></g>
+<g data-href="../notes/t/alpha/second.html" role="link" tabindex="0" style="cursor:pointer" class="dep-node" data-item="t/alpha/second"><title>1.2 Second note</title><rect x="0" y="90" width="172" height="46" rx="4"/><text x="10" y="118">1.2 Second note</text></g>
+<g data-href="../notes/t/beta/third.html" role="link" tabindex="0" style="cursor:pointer" class="dep-node" data-item="t/beta/third"><title>2.1 Third note</title><rect x="196" y="90" width="172" height="46" rx="4"/><text x="206" y="118">2.1 Third note</text></g>
+</svg>
+<script>if(!window.__depNav){window.__depNav=1;const go=(e,g)=>{if(!g)return;const u=g.dataset.href;if(e.ctrlKey||e.metaKey||e.shiftKey)window.open(u,'_blank');else location.href=u};document.addEventListener('click',e=>go(e,e.target.closest&&e.target.closest('g[data-href]')));document.addEventListener('keydown',e=>{if(e.key==='Enter')go(e,e.target.closest&&e.target.closest('g[data-href]'))})}</script>
+</div>
+```
+:::

@@ -38,7 +38,7 @@ import tikz
 import web
 import model
 from model import RAW, load
-from web import OUT_COURSES, OUT_NOTES, SITE, TIKZ, branch_page, build_page, contents_block, ctx, part_cards
+from web import OUT_COURSES, OUT_NOTES, OUT_PARTS, SITE, TIKZ, branch_page, build_page, contents_block, ctx, part_cards
 
 
 MATH = re.compile(r"\$([^$]+)\$")
@@ -163,14 +163,19 @@ def main() -> int:
     home: list[str] = []                 # body; the header with totals is added at the end
     part_secs = {}
     part_rows: dict[str, list] = {}      # part -> its branch rows, for the home page
+    if OUT_PARTS.exists():
+        shutil.rmtree(OUT_PARTS)
+    OUT_PARTS.mkdir(parents=True)
     for part, branches in BRANCHES:
         sec = {"section": part, "contents": []}
         rows = []
+        in_part = []                     # (branch id, title, members) for the part page
         for bid, btitle in branches:
             members = REPO.branch_members(bid)
             if not members:
                 continue
             branch_items[bid] = [n.id for n in members]
+            in_part.append((bid, btitle, members))
             index = OUT_NOTES / bid / "index.qmd"
             index.parent.mkdir(parents=True, exist_ok=True)
             index.write_text(branch_page(bid, btitle, members, branch_num[bid]), encoding="utf-8")
@@ -187,10 +192,13 @@ def main() -> int:
                          f"{len(members)} note{'s' if len(members) != 1 else ''}", len(members)))
         if rows:
             part_rows[part] = rows
+            page = web.part_url(part)
+            (SITE / page[:-5]).with_suffix(".qmd").write_text(web.part_page(part, in_part, branch_num), encoding="utf-8")
+            sec["href"] = page[:-5] + ".qmd"
         part_secs[part] = sec
     # home: one card per part, grouped by field; a card opens to its branches
     for f in REPO.field_order() + [""]:
-        cards = [(p, part_rows[p]) for p, _ in BRANCHES if p in part_rows and (REPO.part_field.get(p) or "") == f]
+        cards = [(p, part_rows[p], web.part_url(p)) for p, _ in BRANCHES if p in part_rows and (REPO.part_field.get(p) or "") == f]
         if cards:
             home += part_cards(f or ("Topics" if REPO.field_order() else "Contents"), cards)
     for f, parts in REPO.fields:          # optional field level above the parts (SPEC §2.5)

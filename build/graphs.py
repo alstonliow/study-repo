@@ -51,11 +51,16 @@ def layout(nodes: list[str], edges: list[tuple[str, str]]) -> dict[str, tuple[in
 
 
 def svg(nodes: list[str], edges: list[tuple[str, str]], label: dict[str, str], href: dict[str, str],
-        faded: set[str] | frozenset[str] = frozenset(), css_class: str = "dep-graph", across: bool = False) -> str:
+        faded: set[str] | frozenset[str] = frozenset(), css_class: str = "dep-graph", across: bool = False,
+        placed: tuple[dict[str, tuple[float, float]], dict[tuple[str, str], str], float, float] | None = None) -> str:
     """An SVG drawing of the graph. `faded` nodes (e.g. prerequisites from other
-    branches) are drawn lighter."""
+    branches) are drawn lighter. `placed` = (top-left of each node, path of each
+    edge, width, height) from a layout made elsewhere (web.part_graph); the
+    drawing is then those plus PAD."""
     if not nodes:
         return ""
+    if placed:
+        return _svg_placed(nodes, edges, label, href, faded, css_class, *placed)
     layer_pos = layout(nodes, edges)
     # across=True: layers are columns (left to right); otherwise layers are rows
     pos = layer_pos if across else {n: (r, c) for n, (c, r) in layer_pos.items()}
@@ -90,6 +95,27 @@ def svg(nodes: list[str], edges: list[tuple[str, str]], label: dict[str, str], h
             m = (y1 + y2) / 2
             d = f"M{x1:.0f},{y1:.0f} C{x1:.0f},{m:.0f} {x2:.0f},{m:.0f} {x2:.0f},{y2 - 4:.0f}"
         out.append(f'<path class="{cls}" data-a="{html.escape(a)}" data-b="{html.escape(b)}" d="{d}"/>')
+    out += _svg_nodes(nodes, xy, label, href, faded)
+    out.append("</svg>")
+    out.append(NAV_SCRIPT)
+    return "\n".join(out)
+
+
+def _svg_placed(nodes, edges, label, href, faded, css_class, place, curves, width, height) -> str:
+    w, h = round(width) + 2 * PAD, round(height) + 2 * PAD
+    out = [f'<svg class="{css_class}" xmlns="http://www.w3.org/2000/svg" viewBox="{-PAD} {-PAD} {w} {h}" '
+           f'width="{w}" height="{h}" role="img" aria-label="Prerequisite graph">']
+    for a, b in edges:
+        cls = "dep-edge faded" if a in faded or b in faded else "dep-edge"
+        out.append(f'<path class="{cls}" data-a="{html.escape(a)}" data-b="{html.escape(b)}" d="{curves[(a, b)]}"/>')
+    out += _svg_nodes(nodes, lambda n: (round(place[n][0]), round(place[n][1])), label, href, faded)
+    out.append("</svg>")
+    out.append(NAV_SCRIPT)
+    return "\n".join(out)
+
+
+def _svg_nodes(nodes, xy, label, href, faded) -> list[str]:
+    out = []
     for n in nodes:
         x, y = xy(n)
         lines = textwrap.wrap(label[n], 24)[:2]
@@ -102,9 +128,7 @@ def svg(nodes: list[str], edges: list[tuple[str, str]], label: dict[str, str], h
         out.append(f'<g data-href="{html.escape(href[n])}" role="link" tabindex="0" style="cursor:pointer" class="{cls}" data-item="{html.escape(n)}">'
                    f'<title>{html.escape(label[n])}</title>'
                    f'<rect x="{x}" y="{y}" width="{NODE_W}" height="{NODE_H}" rx="4"/>{texts}</g>')
-    out.append("</svg>")
-    out.append(NAV_SCRIPT)
-    return "\n".join(out)
+    return out
 
 
 # SVG <a> elements make Quarto's nav script fail (their .href is an SVGAnimatedString, not
