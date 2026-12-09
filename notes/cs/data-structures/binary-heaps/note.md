@@ -1,6 +1,6 @@
 ---
 title: "Priority Queues and Binary Heaps"
-sources: [mit6006-8, mit6006r-8]
+sources: [mit6006-8, mit6006r-8, clrs3e-6]
 requires: [cs/data-structures/avl-trees]
 status: draft
 ---
@@ -212,6 +212,8 @@ Inserting $10$ into the max-heap $9,7,8,3,5,6,2,1,0$: append it at index $9$, th
 :::
 
 The binary heap builds in $O(n)$ time (@sec-cs-data-structures-build-heap), and the table compares the priority queues.
+
+Heapifying down from a bad node and raising a key are traced in @exm-heapify-down-trace and @exm-heap-increase-key.
 
 A sequence AVL tree storing the items in any order and augmented with the location of the maximum of each subtree is also a priority queue: `build` in $O(n)$, `find_max` in $O(1)$, `insert` and `delete_max` in $O(\log n)$. The binary heap is simpler and in place. Both structures also work for *multisets* (repeated keys) if the comparisons are taken with $\le$.
 

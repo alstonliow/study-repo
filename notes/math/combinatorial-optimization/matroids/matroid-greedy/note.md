@@ -1,6 +1,6 @@
 ---
 title: "The Greedy Algorithm on a Matroid"
-sources: [mit18433-5]
+sources: [mit18433-5, clrs3e-16]
 requires: [math/combinatorial-optimization/matroids/matroids]
 status: draft
 ---
@@ -47,6 +47,8 @@ For every matroid and every weight function, the set $S_k$ produced by the greed
 :::
 
 As long as $c(s_k)\ge0$, adding $s_k$ does not decrease the weight, so the last set built from the nonnegative elements is a maximum weight independent set. For the graphic matroid, the greedy algorithm is Kruskal's algorithm (@def-kruskal), run with the heaviest edges first.
+
+Scheduling unit-time tasks with penalties is solved by the greedy algorithm in @exm-matroid-greedy-scheduling.
 
 ::: {#rmk-greedy-characterizes-matroids .remark name="Greedy characterises matroids"}
 

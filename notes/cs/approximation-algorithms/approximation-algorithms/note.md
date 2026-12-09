@@ -1,6 +1,6 @@
 ---
 title: "Approximation Algorithms"
-sources: [mit6046-17, mit6046r-9]
+sources: [mit6046-17, mit6046r-9, clrs3e-35]
 requires: [cs/time-complexity/np-complete-reductions]
 aliases: [cs/theory/approximation-algorithms, cs/algorithm-topics/approximation-algorithms]   # old ids (moved)
 status: draft
@@ -60,7 +60,7 @@ The $2$-approximation for vertex cover: the highlighted edges were picked (a mat
 
 :::
 
-Greedily taking a vertex of largest degree sounds better but has ratio $\Theta(\log n)$ on some graphs.
+Greedily taking a vertex of largest degree sounds better but has ratio $\Theta(\log n)$ on some graphs. A run on a seven-vertex graph, where the bound $2$ is reached, is worked in @exm-vertex-cover-2-approx-run.
 
 ## Set cover
 

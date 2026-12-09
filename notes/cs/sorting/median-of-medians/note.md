@@ -1,6 +1,6 @@
 ---
 title: "Selection in Linear Time: Median of Medians"
-sources: [mit6046-2, mit6046r-1]
+sources: [mit6046-2, mit6046r-1, clrs3e-9]
 requires: [cs/sorting/selection, cs/algorithms/divide-and-conquer]
 status: draft
 ---
@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 2 and Recitation 1, in our own wording; proofs written out in steps. Split from cs/algorithms/divide-and-conquer on 2026-11-25 (one algorithm per note, SPEC §8.6). -->
 
 A deterministic divide-and-conquer algorithm for selection (@def-select) in $O(n)$ worst-case time.
+
+Counting the items the pivot discards, for $n=55$ and $n=140$, is worked in @exm-mom-counting-bound.
 
 ::: {#def-median-of-medians .definition name="Median of medians"}
 

@@ -1,6 +1,6 @@
 ---
 title: "All-Pairs Shortest Paths by Repeated Squaring"
-sources: [mit6046-11]
+sources: [mit6046-11, clrs3e-25]
 requires: [cs/graph-algorithms/all-pairs-shortest-paths, cs/graph-algorithms/bellman-ford]
 status: draft
 ---
@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 11, in our own wording; proof written out in steps. Split from cs/graph-algorithms/all-pairs-shortest-paths on 2026-11-25 (one algorithm per note, SPEC §8.6). -->
 
 Let $V=\{1,\dots,n\}$ and let $W$ be the $n\times n$ matrix with $W_{uu}=0$, $W_{uv}=w(u,v)$ for edges and $\infty$ otherwise. Let $D^{(m)}_{uv}$ be the least weight of a walk from $u$ to $v$ with at most $m$ edges, so $D^{(1)}=W$.
+
+Two squarings on a five-vertex graph are worked in @exm-squaring-five-vertices.
 
 ::: {#def-min-plus-product .definition name="Min-plus product"}
 

@@ -1,6 +1,6 @@
 ---
 title: "Depth-First Search and Connected Components"
-sources: [mit6006-10, mit6006r-10]
+sources: [mit6006-10, mit6006r-10, clrs3e-22]
 requires: [cs/graph-algorithms/breadth-first-search]
 status: draft
 ---
@@ -14,6 +14,8 @@ status: draft
 *Depth-first search* (DFS) from $s$: set $P(s)$ empty and call $\mathrm{visit}(s)$, where $\mathrm{visit}(u)$ does the following: for each $v\in\operatorname{Adj}(u)$ that has no parent yet (and is not $s$), set $P(v)=u$ and call $\mathrm{visit}(v)$. When the loop ends, the visit of $u$ *finishes*.
 
 :::
+
+Start and finish times and the kinds of edges are worked in @exm-dfs-six-vertices.
 
 ```{=latex}
 \begin{algorithm}

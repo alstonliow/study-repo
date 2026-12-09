@@ -1,6 +1,6 @@
 ---
 title: "Red-Black Trees"
-sources: [res-clrs-red-black-trees]
+sources: [res-clrs-red-black-trees, clrs3e-13]
 requires: [cs/data-structures/two-three-trees]
 status: draft
 ---
@@ -99,6 +99,8 @@ Merge every black node with its red children (rule 2 says they have no red child
 ## Insertion
 
 Insert the new key as in a binary search tree, at a nil leaf, and colour the new node $z$ red. Rule 3 still holds, since no black node was added. Rule 2 fails if the parent of $z$ is red, and rule 1 fails if $z$ is the root. The fix-up below moves the violation up the tree.
+
+An insertion that uses all three cases is worked in @exm-red-black-insert-three-cases.
 
 ::: {#prp-red-black-insert-fixup .proposition name="Insertion fix-up"}
 

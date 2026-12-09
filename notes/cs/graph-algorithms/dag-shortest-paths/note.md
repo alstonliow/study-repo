@@ -1,6 +1,6 @@
 ---
 title: "Shortest Paths in DAGs: DAG Relaxation"
-sources: [mit6006-11, mit6006r-11]
+sources: [mit6006-11, mit6006r-11, clrs3e-24]
 requires: [cs/graph-algorithms/weighted-shortest-paths, cs/graph-algorithms/topological-sort]
 status: draft
 ---
@@ -12,6 +12,8 @@ status: draft
 *DAG relaxation* from $s$ in a DAG: set $d(s)=0$ and $d(v)=\infty$ for $v\ne s$, then process the vertices $u$ in a topological order (@thm-dfs-topological-sort), relaxing every edge $(u,v)$ out of $u$.
 
 :::
+
+A six-vertex DAG with negative weights is worked in @exm-dag-relaxation-six-vertices.
 
 ```{=latex}
 \begin{algorithm}

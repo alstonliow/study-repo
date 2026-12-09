@@ -1,6 +1,6 @@
 ---
 title: "Linked Lists"
-sources: [mit6006-2, mit6006r-2]
+sources: [mit6006-2, mit6006r-2, clrs3e-10]
 requires: [cs/data-structures/interfaces]
 status: draft
 ---
@@ -51,6 +51,8 @@ Inserting at the front of a linked list: the new node points to the old head and
 :::
 
 Changing a few addresses changes the list, so `insert_first` and `delete_first` take $O(1)$ time: the new node points to the old head and becomes the head. But reaching item $i$ means following $i$ links, so `get_at(i)` and `set_at(i, x)` take $\Theta(i)$ time in the worst case.
+
+A doubly linked list kept in arrays, with insertion and deletion, is worked in @exm-doubly-linked-list-arrays.
 
 ```{=latex}
 \begin{algorithm}

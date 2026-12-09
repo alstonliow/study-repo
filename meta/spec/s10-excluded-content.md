@@ -49,6 +49,17 @@ read or copied. The problems belong to no course: a course whose covered notes
 receive them lists them under `exclude`, except that MIT 6.046 keeps the
 Exercises its problem sets assign. No other textbook problems.
 
+CLRS worked examples and section content are also allowed (owner decision,
+2026-12-09), on the same terms as Sipser's: an example in `example.md` may
+treat the same object as one of the book's worked examples or figures (the same
+input, graph, recurrence or instance), and the book's definitions, theorems,
+lemmas and proofs may be integrated into notes. The text and every worked step
+are written in our own words; the book's prose and pseudocode are never copied.
+`sources` uses the chapter or section key (`clrs3e-<ch>` or `clrs3e-<ch>.<sec>`)
+and a comment names the book's figure, lemma or theorem number. Solution
+manuals stay excluded, and section Exercises beyond those MIT 6.046 assigns stay
+excluded.
+
 Code under a permissive licence (MIT, BSD, Apache) may be copied in excerpts
 into `code.md` (owner decision, 2026-11-18; §5.9), with `origin="external"` or
 `"adapted"` and a `source` key. Only the code is copied, never the lecture

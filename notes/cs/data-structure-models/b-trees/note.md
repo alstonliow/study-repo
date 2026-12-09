@@ -1,6 +1,6 @@
 ---
 title: "B-Trees"
-sources: [mit6046r-2, res-clrs-b-trees]
+sources: [mit6046r-2, res-clrs-b-trees, clrs3e-18]
 requires: [cs/data-structures/two-three-trees]
 aliases: [cs/data-structures/b-trees, cs/advanced-data-structures/b-trees]   # old ids (moved)
 status: draft
@@ -100,7 +100,7 @@ With $B=500$ and $n=10^9$ keys, @thm-b-tree-height gives $h\le3$: four block rea
 
 ## Insertion in one pass
 
-The 2-3 tree insertion (@prp-two-three-insert) goes down to a leaf and then splits overfull nodes on the way back up, which reads some nodes twice. A B-tree can instead split *on the way down*: never step into a full node.
+The 2-3 tree insertion (@prp-two-three-insert) goes down to a leaf and then splits overfull nodes on the way back up, which reads some nodes twice. A B-tree can instead split *on the way down*: never step into a full node. Four insertions into a tree with $B=3$ are traced in @exm-b-tree-insert-four.
 
 ::: {#def-b-tree-split .definition name="Splitting a full child"}
 

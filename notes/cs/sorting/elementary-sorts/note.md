@@ -1,6 +1,6 @@
 ---
 title: "Selection Sort and Insertion Sort"
-sources: [mit6006-3, mit6006r-3]
+sources: [mit6006-3, mit6006r-3, clrs3e-2]
 requires: [cs/sorting/comparison-sorting]
 status: draft
 ---
@@ -189,3 +189,5 @@ Both sorts on $7,3,5,1,4$, one row per step. Selection sort (left) swaps a large
 :::
 
 Selection sort makes only $O(n)$ swaps, which matters if moving an item is expensive. Insertion sort does one swap per *inversion* (pair out of order), so on an almost sorted array, with each item at most $k$ places from its final position, it runs in $O(nk)$ time.
+
+Insertion sort on six numbers, with the count of moves against inversions, is worked in @exm-insertion-sort-six-numbers.

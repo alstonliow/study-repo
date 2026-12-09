@@ -1,6 +1,6 @@
 ---
 title: "Universal and Perfect Hashing"
-sources: [mit6046-8]
+sources: [mit6046-8, clrs3e-11]
 requires: [cs/data-structures/hashing]
 aliases: [cs/data-structures/perfect-hashing]   # old ids (moved)
 status: draft
@@ -158,6 +158,8 @@ With $h_1$ universal into $n$ slots, $E\bigl[\sum_jn_j^2\bigr]<2n$. So $\sum_jn_
 ::: {#thm-perfect-hashing .theorem name="Perfect hashing"}
 
 The two-level scheme stores $n$ keys in $O(n)$ space, answers searches in $O(1)$ worst-case time, and is built in $O(n)$ expected time.
+
+A two-level table for nine keys is worked in @exm-perfect-hashing-nine-keys.
 
 :::
 

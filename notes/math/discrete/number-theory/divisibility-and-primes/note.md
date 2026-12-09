@@ -1,6 +1,6 @@
 ---
 title: "Divisibility and Primes"
-sources: [fit1058-cn-7.1, fit1058-cn-7.2]
+sources: [fit1058-cn-7.1, fit1058-cn-7.2, clrs3e-31]
 requires: [math/discrete/proof/induction]
 status: draft
 ---
@@ -22,6 +22,8 @@ A divisor of $n$ is *proper* if it is neither $1$ nor $n$.
 $2\mathbb{Z}$ is the set of even integers, and $10\mathbb{Z}=\{\dots,-20,-10,0,10,20,\dots\}$.
 
 :::
+
+Factoring $6000$ and counting its divisors, and trial division on $561$, are worked in @exm-factor-6000 and @exm-trial-division-561.
 
 ::: {#rmk-divisibility-and-primes-1 .remark name="Zero is a special case"}
 

@@ -1,6 +1,6 @@
 ---
 title: "Greedy Algorithms: Interval Scheduling"
-sources: [mit6046-1, mit6046r-6]
+sources: [mit6046-1, mit6046r-6, clrs3e-16]
 requires: [cs/algorithm-design/recursive-algorithms]
 aliases: [cs/algorithm-design/greedy-algorithms]   # old ids (moved)
 status: draft
@@ -19,6 +19,8 @@ Requests $1,\dots,n$ each ask for a resource during $[s(i),f(i))$, with $s(i)<f(
 :::
 
 Natural greedy rules fail: choosing the shortest interval first, or the one with the fewest conflicts first, or the earliest start first, each has small counterexamples. The right rule is to finish as early as possible.
+
+The rule is run on an eleven-request instance in @exm-earliest-finish-eleven.
 
 ::: {#def-earliest-finish .definition name="Earliest-finish-time-first"}
 

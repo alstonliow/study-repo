@@ -1,6 +1,6 @@
 ---
 title: "Direct Access Arrays and Hashing"
-sources: [mit6006-4, mit6006r-4]
+sources: [mit6006-4, mit6006r-4, clrs3e-11]
 requires: [math/probability/limit-theorems/hashing-and-load-balancing, math/discrete/number-theory/modular-arithmetic]
 status: draft
 ---
@@ -129,6 +129,8 @@ Store $n$ keys in a hash table of size $m$ with a hash function drawn from a uni
 As items are inserted and deleted, $n$ drifts away from $m$. When $n/m$ leaves a fixed range, build a new table of size $\Theta(n)$ with a freshly drawn hash function and reinsert everything in $O(n)$ expected time. The same argument as for dynamic arrays (@prp-dynamic-array-shrink) shows that the rebuilds cost $O(1)$ amortized per operation, so a hash table supports dictionary operations in *expected amortized* $O(1)$ time. The expectation is over the random choice of hash function only; no assumption about the input keys is needed.
 
 The simple *division method* $h(k)=k\bmod m$ is a heuristic that works when keys are spread evenly; a prime $m$ far from powers of $2$ and $10$ avoids common patterns in keys. Python's `dict` and `set` are hash tables (using *open addressing*, which stores colliding items in other slots of the same array instead of in chains). A hash table gives no help with order operations such as `find_min` or `find_next`, which take $\Theta(n)$ time.
+
+The multiplication method, a member of the universal family and probe counts for open addressing are worked in @exm-multiplication-method, @exm-universal-member and @exm-open-addressing-probes.
 
 | set data structure | `build` | `find` | `insert`, `delete` | `find_min`, `find_max` | `find_prev`, `find_next` |
 |---|---|---|---|---|---|

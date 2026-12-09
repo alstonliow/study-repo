@@ -1,6 +1,6 @@
 ---
 title: "Longest Common Subsequence"
-sources: [mit6006-16, mit6006r-16]
+sources: [mit6006-16, mit6006r-16, clrs3e-15]
 requires: [cs/algorithm-design/subproblem-design]
 status: draft
 ---
@@ -10,6 +10,8 @@ status: draft
 Two sequences give subproblems that are pairs of suffixes, one of each.
 
 A *subsequence* of a string keeps some of its characters in order, not necessarily next to each other.
+
+The strings ABCBDAB and BDCABA, with three different longest common subsequences, are worked in @exm-lcs-abcbdab.
 
 ::: {#exm-lcs .example name="Longest common subsequence"}
 

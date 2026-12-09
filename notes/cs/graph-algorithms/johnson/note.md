@@ -1,6 +1,6 @@
 ---
 title: "Johnson's Algorithm"
-sources: [mit6006-14, mit6006r-14]
+sources: [mit6006-14, mit6006r-14, clrs3e-25]
 requires: [cs/graph-algorithms/all-pairs-shortest-paths, cs/graph-algorithms/bellman-ford, cs/graph-algorithms/dijkstra]
 status: draft
 ---
@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 14 and Recitation 14, in our own wording; proofs written out in steps. Split from cs/graph-algorithms/all-pairs-shortest-paths on 2026-11-25 (one algorithm per note, SPEC §8.6). -->
 
 Johnson's algorithm solves APSP (@def-apsp) with arbitrary weights in the time of $|V|$ runs of Dijkstra, by first making all weights non-negative without changing which paths are shortest.
+
+A five-vertex run is worked in @exm-johnson-five-vertices.
 
 Adding the same constant to every weight does not work: it penalises paths with many edges. What works is a *potential*.
 

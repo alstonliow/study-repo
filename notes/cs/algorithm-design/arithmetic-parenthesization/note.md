@@ -1,6 +1,6 @@
 ---
 title: "Arithmetic Parenthesization"
-sources: [mit6006-17, mit6006r-17]
+sources: [mit6006-17, mit6006r-17, clrs3e-15]
 requires: [cs/algorithm-design/more-dynamic-programs]
 status: draft
 ---
@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 17 and Recitation 17, in our own wording; examples our own (checked by computation); proofs written out in steps. Split from cs/algorithm-design/more-dynamic-programs on 2026-11-25 (one problem per note, SPEC §8.6). -->
 
 Substring subproblems, expanded with two goals: the largest and the smallest value.
+
+The same interval recurrence, for the cheapest order of multiplying six matrices, is worked in @exm-matrix-chain-table.
 
 ::: {#exm-arithmetic-parenthesization .example name="Arithmetic parenthesization"}
 

@@ -1,6 +1,6 @@
 ---
 title: "Order-Statistic Trees"
-sources: [mit6046-9]
+sources: [mit6046-9, clrs3e-14]
 requires: [cs/data-structures/augmented-search-trees]
 status: draft
 ---
@@ -123,3 +123,5 @@ Select and rank in the tree of @fig-augmented-search-trees-1 (small numbers are 
 :::
 
 Storing the rank itself at each node would not work: inserting a new minimum changes the rank of every key. The size is local, which is what augmentation needs.
+
+Select and rank on a tree of twenty keys are worked in @exm-os-tree-twenty-keys.

@@ -1,6 +1,6 @@
 ---
 title: "Dynamic Arrays"
-sources: [mit6006-2, mit6006r-2]
+sources: [mit6006-2, mit6006r-2, clrs3e-17]
 requires: [cs/data-structures/linked-lists-and-dynamic-arrays]
 status: draft
 ---
@@ -30,6 +30,8 @@ A *dynamic array* stores the $n$ items in the first $n$ slots of a static array 
 ```
 
 A single `insert_last` can take $\Theta(n)$ time, but such expensive steps are rare. To capture this we average over a sequence of operations.
+
+Nine insertions into an empty array are tallied in @exm-table-nine-inserts.
 
 ::: {#def-amortized-cost .definition name="Amortized cost"}
 

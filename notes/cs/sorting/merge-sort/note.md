@@ -1,6 +1,6 @@
 ---
 title: "Merge Sort"
-sources: [mit6006-3, mit6006r-3]
+sources: [mit6006-3, mit6006r-3, clrs3e-2]
 requires: [cs/sorting/comparison-sorting, math/discrete/sequences/solving-recurrences]
 status: draft
 ---
@@ -186,3 +186,5 @@ Merge sort of $6,2,7,1,5,3,8,4$. The upper rows split the array in halves down t
 :::
 
 The recurrences of this note can be solved by *substitution* (guess the answer and check it by induction), by a *recursion tree* (add up the work at the nodes level by level), or by the *master theorem* (@thm-master-theorem), which packages the recursion-tree computation for $T(n)=aT(n/b)+f(n)$.
+
+One merge and a full run on eight items, with the comparison count, are worked in @exm-merge-eight-items.

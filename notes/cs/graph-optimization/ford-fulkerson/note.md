@@ -1,6 +1,6 @@
 ---
 title: "The Ford–Fulkerson Method"
-sources: [mit6046-13, mit6046-14, mit6046r-7, cs97si-8, mit6854-3]
+sources: [mit6046-13, mit6046-14, mit6046r-7, cs97si-8, mit6854-3, clrs3e-26]
 requires: [cs/graph-optimization/maximum-flow, cs/graph-algorithms/breadth-first-search]
 status: draft
 ---
@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lectures 13-14 and Recitation 7, in our own wording; example our own (checked by computation); proofs written out in steps. Split from cs/graph-optimization/maximum-flow on 2026-11-25 (one algorithm per note, SPEC §8.6); Edmonds–Karp, which changes one choice, stays here. -->
 
 The Ford–Fulkerson method finds a maximum flow (@def-flow-network) by pushing flow along augmenting paths (@def-residual-network) until none is left; by max-flow min-cut (@thm-max-flow-min-cut) the flow is then maximum.
+
+Runs on a six-vertex network, including cancelling flow, are worked in @exm-ford-fulkerson-six-vertices and @exm-ford-fulkerson-cancellation.
 
 ::: {#def-ford-fulkerson .definition name="Ford–Fulkerson method"}
 

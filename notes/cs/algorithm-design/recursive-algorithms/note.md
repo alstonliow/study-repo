@@ -1,6 +1,6 @@
 ---
 title: "Recursive Algorithms and Dynamic Programming"
-sources: [mit6006-15, mit6006r-15]
+sources: [mit6006-15, mit6006r-15, clrs3e-15]
 requires: [cs/graph-algorithms/dag-shortest-paths, math/discrete/sequences/fibonacci]
 aliases: [cs/dynamic-programming/recursive-algorithms]   # old ids (moved)
 status: draft
@@ -38,6 +38,8 @@ A recursive algorithm is specified by six parts:
 For example, merge sort (@def-merge-sort) has subproblems $S(i,j)$, the sorted version of $A[i..j-1]$; relation $S(i,j)=\mathrm{merge}(S(i,m),S(m,j))$ with $m=\lfloor(i+j)/2\rfloor$; order by increasing $j-i$; base cases $S(i,i+1)=[A[i]]$; original problem $S(0,n)$; time $T(n)=2T(n/2)+O(n)=O(n\log n)$. Its subproblem graph is a tree.
 
 ## Reusing subproblems
+
+The overlap of subproblems in a recursive matrix-chain evaluation is counted in @exm-recursion-tree-overlap.
 
 ::: {#exm-fibonacci-memo .example name="Fibonacci numbers"}
 

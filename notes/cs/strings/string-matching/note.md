@@ -1,6 +1,6 @@
 ---
 title: "String Matching"
-sources: [res-clrs-string-matching]
+sources: [res-clrs-string-matching, clrs3e-32]
 requires: []
 aliases: [cs/algorithms/string-matching, cs/algorithm-topics/string-matching]   # old ids (moved)
 status: draft
@@ -63,6 +63,8 @@ The naive method wastes what it learns: after matching $P_q$ at shift $s$ and fa
 The text $T=abaababaab$ and the pattern $P=aab$. The valid shifts are $2$ and $7$: $P$ occurs at positions $3$ and $8$ (highlighted).
 
 :::
+
+Traces of the naive matcher on two short texts are worked in @exm-naive-matcher-acaabc and @exm-naive-matcher-abaa.
 
 ## The algorithms
 

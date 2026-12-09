@@ -1,6 +1,6 @@
 ---
 title: "Randomized Selection"
-sources: [mit6046-6, mit6046r-4]
+sources: [mit6046-6, mit6046r-4, clrs3e-9]
 requires: [cs/sorting/selection, cs/sorting/quicksort]
 status: draft
 ---
@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 6 and Recitation 4, in our own wording; proofs written out in steps. Split from cs/algorithms/randomized-algorithms on 2026-11-25 (one algorithm per note, SPEC §8.6). -->
 
 A Las Vegas algorithm (@sec-cs-algorithms-randomized-algorithms) for selection (@def-select): partition as in quicksort (@def-quicksort), but recurse into one side only.
+
+A run for the sixth smallest item and the worst case are worked in @exm-rselect-sixth and @exm-rselect-worst-case.
 
 ::: {#def-randomized-select .definition name="Randomized select"}
 

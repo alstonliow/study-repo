@@ -1,6 +1,6 @@
 ---
 title: "Prim's Algorithm"
-sources: [mit6046-12]
+sources: [mit6046-12, clrs3e-23]
 requires: [cs/graph-algorithms/minimum-spanning-trees, cs/graph-algorithms/dijkstra]
 aliases: [cs/graph-optimization/prim]   # old ids (moved)
 status: draft
@@ -9,6 +9,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 12, in our own wording; proofs written out in steps. Split from cs/graph-optimization/minimum-spanning-trees on 2026-11-25 (one algorithm per note, SPEC §8.6). -->
 
 Prim's algorithm builds an MST (@def-minimum-spanning-tree) as one tree grown from a start vertex, adding the lightest edge that leaves it; each choice is justified by the cut property (@thm-cut-property).
+
+A run on a nine-vertex graph is worked in @exm-prim-nine-vertices.
 
 ::: {#def-prim .definition name="Prim's algorithm"}
 

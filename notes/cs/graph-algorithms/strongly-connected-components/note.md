@@ -1,6 +1,6 @@
 ---
 title: "Strongly Connected Components"
-sources: [res-clrs-strongly-connected-components]
+sources: [res-clrs-strongly-connected-components, clrs3e-22]
 requires: [cs/graph-algorithms/topological-sort]
 status: draft
 ---
@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-23 from CLRS (3rd edition), Section 22.5, in our own wording; proofs written out in steps. The example graphs are our own. -->
 
 In an undirected graph, "connected to" is symmetric, and the connected components come out of one Full-DFS (@prp-connected-components-algorithm). In a directed graph, $v$ may be reachable from $u$ but not $u$ from $v$. The right notion of component asks for reachability in both directions, and two depth-first searches are enough to find all the components.
+
+The two searches on an eight-vertex graph are worked in @exm-scc-eight-vertices.
 
 ## Components and the component graph
 

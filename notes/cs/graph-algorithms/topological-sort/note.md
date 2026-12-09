@@ -1,6 +1,6 @@
 ---
 title: "Topological Sort and Cycle Detection"
-sources: [mit6006-10, mit6006r-10, cs97si-6]
+sources: [mit6006-10, mit6006r-10, cs97si-6, clrs3e-22]
 requires: [cs/graph-algorithms/depth-first-search]
 status: draft
 ---
@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 10 and Recitation 10, in our own wording; proofs written out in steps. Split from cs/graph-algorithms/depth-first-search on 2026-11-25 (one algorithm per note, SPEC §8.6). -->
 
 Recall that a DAG is a digraph with no directed cycle (@def-dag), and a *topological order* lists the vertices so that every edge goes forward (@thm-topological-sort). The *finishing order* of Full-DFS is the order in which the visits finish.
+
+A sort of nine garments is worked in @exm-topological-sort-dressing.
 
 ::: {#thm-dfs-topological-sort .theorem name="Topological sort by DFS"}
 

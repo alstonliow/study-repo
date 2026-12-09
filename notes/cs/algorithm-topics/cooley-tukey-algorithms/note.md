@@ -1,6 +1,6 @@
 ---
 title: "Cooley–Tukey FFTs for General Sizes"
-sources: [mit18335-38, mit18335-39]
+sources: [mit18335-38, mit18335-39, clrs3e-30]
 requires: [cs/algorithm-topics/fast-fourier-transform]
 aliases: [cs/algorithm-design/cooley-tukey-algorithms]   # old ids (moved)
 status: draft
@@ -54,6 +54,8 @@ So a DFT of size $N$ is computed by $N_1$ DFTs of size $N_2$ (the inner sums), m
 Cooley–Tukey for $N=6=2\cdot3$: the input is arranged as a $2\times3$ array by $n=2n_2+n_1$, each row is transformed (size $3$), the entries with $n_1=1$ are multiplied by twiddle factors $\omega_6^{k_2}$, each column is transformed (size $2$), and the output is read with $k=3k_1+k_2$, i.e. transposed.
 
 :::
+
+The bit-reversed input order and the butterfly count for $N=8$, and a complete run for $N=4$, are worked in @exm-bit-reversal-butterflies and @exm-cooley-tukey-four.
 
 ::: {#cor-fft-operation-count .corollary name="Cost for highly composite N"}
 

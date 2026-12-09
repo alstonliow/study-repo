@@ -1,6 +1,6 @@
 ---
 title: "Counting Sort"
-sources: [mit6006-5, mit6006r-5]
+sources: [mit6006-5, mit6006r-5, clrs3e-8]
 requires: [cs/sorting/linear-sorting]
 status: draft
 ---
@@ -99,6 +99,8 @@ Counting sort is a stable sort that runs in $\Theta(n+u)$ time.
 :::
 
 A common implementation avoids sequences: count how many items have each key, turn the counts into prefix sums (the first output position of each key), and place the items in input order at those positions. The bounds are the same.
+
+The prefix-sum version is traced on eight keys in @exm-counting-sort-prefix-sums.
 
 ```{=latex}
 \begin{algorithm}

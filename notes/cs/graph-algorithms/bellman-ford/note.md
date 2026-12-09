@@ -1,6 +1,6 @@
 ---
 title: "Bellman–Ford: Shortest Paths with Negative Weights"
-sources: [mit6006-12, mit6006r-12]
+sources: [mit6006-12, mit6006r-12, clrs3e-24]
 requires: [cs/graph-algorithms/dag-shortest-paths]
 status: draft
 ---
@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 12 and Recitation 12, in our own wording; proofs written out in steps. -->
 
 Goal: in a directed graph with arbitrary integer weights, compute $\delta(s,v)$ for every $v$, including $-\infty$ for vertices reached through a negative-weight cycle, in $O(|V|\cdot|E|)$ time.
+
+Passes of relaxations with negative edges are worked in @exm-bellman-ford-passes.
 
 ## Bounded-length shortest paths
 

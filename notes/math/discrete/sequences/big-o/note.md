@@ -1,6 +1,6 @@
 ---
 title: "Big-O notation"
-sources: [fit1058-cn-6.9]
+sources: [fit1058-cn-6.9, clrs3e-3]
 requires: [math/discrete/sequences/basic-sequences]
 status: draft
 ---
@@ -25,6 +25,8 @@ $a_n=O(f(n))$ says that, from some point on, $a_n$ is at most a constant multipl
 Let $t_n = 100n+10n^2+2n+\log n$. For $n\ge10$, each of $100n$, $10n^2$, $2n$, $\log n$ is at most $2^n$, so $t_n \le 4\cdot2^n$ for $n\ge10$. Hence $t_n = O(2^n)$. (In fact $t_n=O(n^2)$, a much better bound.)
 
 :::
+
+Finding the constants of a tight bound, and a function that is not $O(n^2)$, are worked in @exm-theta-constants and @exm-not-big-o.
 
 ::: {#rmk-big-o-2 .remark name="Constant factors don't matter"}
 

@@ -1,6 +1,6 @@
 ---
 title: "Rabin–Karp Algorithm"
-sources: [res-clrs-string-matching]
+sources: [res-clrs-string-matching, clrs3e-32]
 requires: [cs/strings/string-matching, math/discrete/number-theory/modular-arithmetic]
 aliases: [cs/algorithm-topics/rabin-karp]   # old ids (moved)
 status: draft
@@ -84,3 +84,5 @@ which is $O(n+m)$ when $v=O(1)$ and $q\ge m$.
 Rabin–Karp with $d=10$, $q=11$ on the text $83174217$ and the pattern $174$. Each residue is written under the first digit of its window. Two windows hit: $317$ (dashed) is spurious, since $317\equiv9$ but $317\ne174$, and $174$ (highlighted) is valid. The roll from $831$ to $317$ is $10(6-8\cdot1)+7=-13\equiv9\pmod{11}$, with $h=100\bmod11=1$.
 
 :::
+
+A longer decimal run with $q=13$ and one spurious hit is worked in @exm-rabin-karp-31415.

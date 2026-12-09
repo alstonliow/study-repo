@@ -1,6 +1,6 @@
 ---
 title: "Tuple Sort and Radix Sort"
-sources: [mit6006-5, mit6006r-5]
+sources: [mit6006-5, mit6006r-5, clrs3e-8]
 requires: [cs/sorting/counting-sort]
 status: draft
 ---
@@ -41,6 +41,8 @@ Let each key be a tuple $(k_1,\dots,k_c)$, ordered lexicographically ($k_1$ most
 ```
 
 The order matters: sorting from the most significant entry first would let the later passes destroy the earlier order.
+
+Radix sort on seven three-digit numbers and the choice of the digit size are worked in @exm-radix-three-digit and @exm-radix-digit-size.
 
 ::: {#def-radix-sort .definition name="Radix sort"}
 

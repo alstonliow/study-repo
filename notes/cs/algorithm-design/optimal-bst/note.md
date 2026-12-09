@@ -1,6 +1,6 @@
 ---
 title: "Optimal Binary Search Trees"
-sources: [mit6046-10]
+sources: [mit6046-10, clrs3e-15]
 requires: [cs/algorithm-design/interval-subproblems, cs/data-structures/binary-search-trees]
 status: draft
 ---
@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 10, in our own wording; examples our own (checked by computation); proofs written out in steps. Split from cs/algorithm-design/interval-subproblems on 2026-11-25 (one problem per note, SPEC §8.6). -->
 
 Substring subproblems that guess the root, splitting the keys into two intervals.
+
+Five keys with search misses are worked in @exm-optimal-bst-misses.
 
 ::: {#exm-optimal-bst .example name="Optimal binary search tree"}
 

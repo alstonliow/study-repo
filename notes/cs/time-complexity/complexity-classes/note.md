@@ -1,6 +1,6 @@
 ---
 title: "Complexity: P, NP and Reductions"
-sources: [mit6006-19, mit6006r-19]
+sources: [mit6006-19, mit6006r-19, clrs3e-34]
 requires: [cs/computability/computability, cs/algorithms/problems-and-algorithms]
 aliases: [cs/theory/complexity-classes]   # old ids (moved)
 status: draft
@@ -125,7 +125,7 @@ Reductions are also how we usually *solve* problems: unweighted shortest paths r
 
 :::
 
-So all NP-complete problems are equally hard, and showing a problem NP-complete is strong evidence that it has no polynomial algorithm. The first NP-complete problem was *circuit satisfiability* (Cook–Levin); others follow by part 3.
+So all NP-complete problems are equally hard, and showing a problem NP-complete is strong evidence that it has no polynomial algorithm. The first NP-complete problem was *circuit satisfiability* (Cook–Levin); others follow by part 3. A small circuit as a verifier and its reduction to a formula are worked in @exm-circuit-satisfiability and @exm-circuit-sat-to-formula-sat.
 
 ::: {#rmk-complexity-classes-examples .remark name="NP-complete problems"}
 

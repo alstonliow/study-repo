@@ -1,6 +1,6 @@
 ---
 title: "Divide and Conquer"
-sources: [mit6046-2, mit6046r-1]
+sources: [mit6046-2, mit6046r-1, clrs3e-4]
 requires: []
 aliases: [cs/algorithm-design/divide-and-conquer]   # old ids (moved)
 status: draft
@@ -9,6 +9,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 2 and Recitation 1, in our own wording; proofs written out in steps. On 2026-11-25 the algorithms moved to their own notes (one algorithm per note, SPEC §8.6); this note is their overview. -->
 
 *Divide and conquer*: split a problem of size $n$ into $a$ subproblems of size $n/b$, solve them recursively, and combine the answers. The running time satisfies $T(n)=aT(n/b)+(\text{divide and combine time})$, solved by the master theorem (@thm-master-theorem).
+
+The three cases of the master theorem are worked level by level for $a=4$ and $b=2$ in @exm-dc-three-driving-functions.
 
 ## The algorithms
 

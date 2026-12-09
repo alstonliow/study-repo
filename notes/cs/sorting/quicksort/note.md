@@ -1,6 +1,6 @@
 ---
 title: "Quicksort"
-sources: [mit6046-6, mit6046r-4]
+sources: [mit6046-6, mit6046r-4, clrs3e-7]
 requires: [cs/sorting/comparison-sorting, cs/algorithms/randomized-algorithms]
 status: draft
 ---
@@ -60,6 +60,8 @@ One run of randomized quicksort on $6,2,9,4,7,1,8,3,5$; the pivot of each call i
 :::
 
 With a fixed pivot rule (such as the first item), a sorted input gives $T(n)=T(n-1)+\Theta(n)=\Theta(n^2)$. Choosing the median as pivot (@thm-median-of-medians) gives $\Theta(n\log n)$ in the worst case but with large constants. A random pivot is simple and fast in expectation, for every input.
+
+Partitioning by one scan and the expected number of comparisons for four items are worked in @exm-partition-by-scan and @exm-quicksort-expected-four.
 
 ::: {#thm-randomized-quicksort .theorem name="Randomized quicksort"}
 

@@ -1,6 +1,6 @@
 ---
 title: "From recursive definitions to formulas"
-sources: [fit1058-cn-6.6, mit6006r-3]
+sources: [fit1058-cn-6.6, mit6006r-3, clrs3e-4]
 requires: [math/discrete/sequences/basic-sequences, math/discrete/proof/induction]
 status: draft
 ---
@@ -144,6 +144,8 @@ The geometric sum (@sec-math-calculus-single-variable-limits-sums-and-series) be
 For merge sort, $a=2$, $b=2$, $d=1$, so $a=b^d$ and $f(n)=\Theta(n\log n)$.
 
 :::
+
+A recursion tree with shrinking levels and three applications of the master theorem are worked in @exm-recursion-tree-shrinking and @exm-master-theorem-three-cases.
 
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Recitation 3 (mit6006r-3), in our own wording; proof written out in steps. The polynomial case is @thm-master-theorem-special-case-extra. -->
 

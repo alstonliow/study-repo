@@ -1,6 +1,6 @@
 ---
 title: "Minimum Spanning Trees"
-sources: [mit6046-12]
+sources: [mit6046-12, clrs3e-23]
 requires: [math/discrete/graph/forests-and-spanning-trees]
 aliases: [cs/graph-optimization/minimum-spanning-trees]   # old ids (moved)
 status: draft
@@ -9,6 +9,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 12, in our own wording; proofs written out in steps. The definition is @def-minimum-spanning-tree. On 2026-11-25 the algorithms moved to their own notes (one algorithm per note, SPEC §8.6); this note is their overview. -->
 
 Let $G=(V,E)$ be a connected undirected graph with edge weights $w$. A *minimum spanning tree* (MST) is a spanning tree (@def-spanning-tree) of least total weight (@def-minimum-spanning-tree). Both classical algorithms are greedy, and both are justified by one property of cuts.
+
+A cut with its safe edge, and two different MSTs, are worked in @exm-mst-cut-nine-vertices.
 
 ::: {#def-cut-respect .definition name="Cut, crossing edge"}
 

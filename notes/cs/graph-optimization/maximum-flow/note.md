@@ -1,6 +1,6 @@
 ---
 title: "Maximum Flow and Minimum Cut"
-sources: [mit6046-13, mit6046-14, mit6046r-7]
+sources: [mit6046-13, mit6046-14, mit6046r-7, clrs3e-26]
 requires: []
 aliases: [cs/graph-algorithms/maximum-flow]   # old ids (moved)
 status: draft
@@ -21,6 +21,8 @@ A *flow network* is a directed graph $G=(V,E)$ with a *source* $s$, a *sink* $t$
 Its *value* is $|f|=\sum_vf(s,v)$, the net flow out of $s$. The *maximum-flow problem* asks for a flow of largest value.
 
 :::
+
+Checking a flow, two cuts and the residual network are worked in @exm-flow-network-six-vertices.
 
 ::: {#def-st-cut .definition name="$s$-$t$ cut"}
 

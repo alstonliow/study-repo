@@ -1,6 +1,6 @@
 ---
 title: "Systems of Difference Constraints"
-sources: [cs97si-7]
+sources: [cs97si-7, clrs3e-24]
 requires: [cs/graph-algorithms/bellman-ford]
 status: draft
 ---
@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 7, in our own wording; proofs written out in steps. The examples and figure are our own; values checked by computation. -->
 
 Some systems of linear inequalities are shortest-path problems in disguise. Bellman–Ford (@thm-bellman-ford) then either solves them or proves them infeasible.
+
+A system in five unknowns is worked in @exm-difference-constraints-five-variables.
 
 ::: {#def-difference-constraints .definition name="System of difference constraints, constraint graph"}
 

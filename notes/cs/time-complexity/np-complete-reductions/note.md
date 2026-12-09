@@ -1,6 +1,6 @@
 ---
 title: "NP-Completeness Proofs by Reduction"
-sources: [mit6046-16, mit6046r-8]
+sources: [mit6046-16, mit6046r-8, clrs3e-34]
 requires: [cs/time-complexity/complexity-classes]
 aliases: [cs/theory/np-complete-reductions]   # old ids (moved)
 status: draft
@@ -120,5 +120,7 @@ Subset sum (@exm-subset-sum) is NP-complete.
 Given subset sum instance $(A,t)$ with $\sigma=\sum A$, add the two numbers $\sigma+t$ and $2\sigma-t$. The total is $4\sigma$, so each part must sum to $2\sigma$; the two new numbers cannot be on the same side (their sum $3\sigma$ is too large). The side with $2\sigma-t$ needs $t$ more from $A$, so a partition exists iff some subset of $A$ sums to $t$.
 
 :::
+
+Direct reductions from a 3-CNF formula to clique and to subset sum are worked in @exm-3sat-to-clique and @exm-3sat-to-subset-sum.
 
 The numbers in these reductions are exponentially large, which is necessary: subset sum and partition have pseudopolynomial algorithms (@exm-subset-sum), so they are only *weakly* NP-complete. A problem is *strongly* NP-complete if it stays NP-complete when all numbers are bounded by a polynomial in the input size; then no pseudopolynomial algorithm exists unless P = NP. *3-partition* and *4-partition* (split $3n$ or $4n$ numbers into groups of $3$ or $4$ with equal sums) are strongly NP-complete, and reductions from them show that packing rectangles into a rectangle and solving jigsaw puzzles are strongly NP-complete as well.

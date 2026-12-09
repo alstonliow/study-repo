@@ -1,6 +1,6 @@
 ---
 title: "Floyd–Warshall Algorithm"
-sources: [mit6006-17, mit6006r-17]
+sources: [mit6006-17, mit6006r-17, clrs3e-25]
 requires: [cs/algorithm-design/more-dynamic-programs, cs/graph-algorithms/all-pairs-shortest-paths, cs/graph-algorithms/bellman-ford]
 status: draft
 ---
@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 17 and Recitation 17, in our own wording; examples our own (checked by computation); proofs written out in steps. Split from cs/algorithm-design/more-dynamic-programs on 2026-11-25 (one problem per note, SPEC §8.6). -->
 
 Shortest paths in general graphs, single-source (Bellman–Ford) and all-pairs (Floyd–Warshall), as dynamic programs. Bellman–Ford (@sec-cs-graph-algorithms-bellman-ford) and the other all-pairs algorithms (@sec-cs-graph-algorithms-all-pairs-shortest-paths) have their own notes.
+
+A five-vertex graph is worked through in @exm-floyd-warshall-five-vertices.
 
 Shortest paths in a graph with cycles do not form an acyclic family of subproblems: $\delta(s,v)$ may depend on $\delta(s,u)$ and the other way round. *Expanding* the subproblems with the number of edges makes them acyclic.
 

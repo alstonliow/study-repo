@@ -1,6 +1,6 @@
 ---
 title: "Dijkstra's Algorithm"
-sources: [mit6006-13, mit6006r-13, cs221-7]
+sources: [mit6006-13, mit6006r-13, cs221-7, clrs3e-24]
 requires: [cs/graph-algorithms/weighted-shortest-paths, cs/data-structures/binary-heaps]
 status: draft
 ---
@@ -10,6 +10,8 @@ status: draft
 <!-- Merged 2026-11-18 with Stanford CS221 Lecture 7 (uniform cost search; owner decision): def-dijkstra and thm-dijkstra are the shared core of both algorithms (this MIT 6.006 version kept: more concise, uses the relaxation lemmas); the search-problem variant (lazy frontier, early stop, backpointers, optimality of the returned solution) is in @sec-ai-search-uniform-cost-search. -->
 
 When all weights are non-negative, shortest paths can be found much faster than by Bellman–Ford, by growing a "ball" around the source as BFS does.
+
+A five-vertex run is worked in @exm-dijkstra-five-vertices.
 
 Two observations drive the algorithm. First, with non-negative weights, distances never decrease along a shortest path: if $u$ lies on a shortest path from $s$ to $v$, then $\delta(s,u)\le\delta(s,v)$. Second, if we knew the order of the vertices by distance from $s$, every edge of a shortest path would go forward in that order, and one pass of relaxations in that order would compute all distances, as in DAG relaxation. Dijkstra's algorithm discovers this order on the fly.
 

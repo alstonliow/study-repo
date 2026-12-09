@@ -1,6 +1,6 @@
 ---
 title: "The GCD and the Euclidean Algorithm"
-sources: [fit1058-cn-7.5, fit1058-cn-7.6, cs70-6.5]
+sources: [fit1058-cn-7.5, fit1058-cn-7.6, cs70-6.5, clrs3e-31]
 requires: [math/discrete/number-theory/remainders-and-parity]
 status: draft
 ---
@@ -130,6 +130,8 @@ Subtracting $b$ from $a$ until the result drops below $b$ is exactly division wi
 $\gcd(1180,482)$:  $1180=2\cdot482+216$,  $482=2\cdot216+50$,  $216=4\cdot50+16$,  $50=3\cdot16+2$,  $16=8\cdot2+0$. So $\gcd(1180,482)=2$.
 
 :::
+
+Two more runs, on $(30,21)$ and on $(99,78)$ with a step count, are worked in @exm-euclid-30-21 and @exm-euclid-99-78.
 
 ::: {#exm-worst-case-of-the-ea .example name="Worst case of the EA"}
 

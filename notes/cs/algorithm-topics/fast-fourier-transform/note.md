@@ -1,6 +1,6 @@
 ---
 title: "Polynomial Multiplication and the Fast Fourier Transform"
-sources: [mit6046-3]
+sources: [mit6046-3, clrs3e-30]
 requires: [cs/algorithms/divide-and-conquer, math/discrete/polynomials/interpolation]
 aliases: [cs/algorithm-design/fast-fourier-transform]   # old ids (moved)
 status: draft
@@ -115,6 +115,8 @@ This computes the DFT in $O(n\log n)$ time.
 The recursion of the FFT for $n=8$: each polynomial splits into its even- and odd-indexed coefficients. There are $\lg n$ levels, and combining the two halves at each level costs $O(n)$, so the transform takes $O(n\lg n)$ time.
 
 :::
+
+The eighth roots of unity and a size-$4$ transform checked by direct evaluation are worked in @exm-eighth-roots-of-unity and @exm-dft-size-four.
 
 ::: {#prp-inverse-dft .proposition name="Inverse transform"}
 

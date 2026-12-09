@@ -1,6 +1,6 @@
 ---
 title: "The Simplex Method"
-sources: [mit6854-10, mit6854-11]
+sources: [mit6854-10, mit6854-11, clrs3e-29]
 requires: [math/combinatorial-optimization/polyhedra/vertices-of-polyhedra]
 status: draft
 ---
@@ -118,6 +118,8 @@ Minimise $-x_1-x_2$ subject to $x_1+2x_2+x_3=4$, $3x_1+x_2+x_4=6$, $x\ge0$ ($x_3
 The example in the $(x_1,x_2)$ plane (the slacks are the distances to the two dashed lines). The two pivots walk along edges from $(0,0)$ to $(2,0)$ to the optimal vertex $(\tfrac85,\tfrac65)$.
 
 :::
+
+Converting a program with a free variable to this form, and finding a starting basis by an auxiliary program, are worked in @exm-simplex-equality-form and @exm-simplex-auxiliary-program.
 
 ::: {#rmk-simplex-method-1 .remark name="Pivoting rules, cycling and the Hirsch conjecture"}
 

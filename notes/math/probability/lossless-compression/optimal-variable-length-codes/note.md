@@ -1,6 +1,6 @@
 ---
 title: "Optimal Variable-Length Codes and the Kraft Inequality"
-sources: [mit6441-6]
+sources: [mit6441-6, clrs3e-16]
 requires: [math/probability/information-measures/entropy]
 status: draft
 ---
@@ -104,5 +104,7 @@ A code $f\colon\mathcal A\to\{0,1\}^*$ is *uniquely decodable* if its extension 
 4. If $f(i)$ were a prefix of $f(j)$ for $j>i$, then $a_j-a_i<2^{-\ell_i}$. But $a_j-a_i\ge2^{-\ell_i}$, a contradiction. $\square$
 
 :::
+
+A six-letter prefix code, with its Kraft sum and mean length, is worked in @exm-prefix-code-six-letters.
 
 So nothing is lost by restricting to prefix codes. Every prefix code defines a distribution $Q(a)=2^{-\ell_a}$, and every distribution $Q$ gives the prefix code with lengths $\lceil\log_2\frac1{Q(a)}\rceil$, whose mean length under $P$ lies within $1$ bit of $H(P)+D(P\Vert Q)$ (see @prob-mit6441ps-4-q4). The best prefix code is the Huffman code of @thm-huffman-optimal.

@@ -1,6 +1,6 @@
 ---
 title: "Linear Programming"
-sources: [mit6046-15]
+sources: [mit6046-15, clrs3e-29]
 requires: [cs/algorithms/randomized-algorithms, cs/graph-optimization/maximum-flow, math/combinatorial-optimization/polyhedra/lp-duality]
 aliases: [cs/algorithm-design/linear-programming]   # old ids (moved)
 relations:
@@ -68,4 +68,4 @@ If the variables must be *integers*, the problem (integer linear programming) is
 
 :::
 
-Many problems are LPs: shortest paths (maximise $d(t)$ subject to $d(v)\le d(u)+w(u,v)$ and $d(s)=0$), maximum flow, and diet, production and transport planning. Formulating a problem as an LP and calling a solver is often the quickest correct solution.
+Many problems are LPs: shortest paths (maximise $d(t)$ subject to $d(v)\le d(u)+w(u,v)$ and $d(s)=0$), maximum flow, and diet, production and transport planning. Formulating a problem as an LP and calling a solver is often the quickest correct solution. The shortest-path LP is worked in @exm-lp-shortest-path.

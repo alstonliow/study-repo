@@ -1,6 +1,6 @@
 ---
 title: "Subset Sum"
-sources: [mit6006-18, mit6006r-18]
+sources: [mit6006-18, mit6006r-18, clrs3e-35]
 requires: [cs/algorithm-design/pseudopolynomial-time]
 status: draft
 ---
@@ -18,7 +18,7 @@ Given positive integers $a_0,\dots,a_{n-1}$ and a target $T$, is there a subset 
 3. *Order:* decreasing $i$. 4. *Base:* $x(i,0)=$ yes; $x(n,t)=$ no for $t\ge1$.
 5. *Original:* $x(0,T)$. 6. *Time:* $O(nT)$ subproblems with $O(1)$ work: $O(nT)$.
 
-Bottom up computes all $(n+1)(T+1)$ entries; top down computes only those reachable from $x(0,T)$, which can be far fewer.
+Bottom up computes all $(n+1)(T+1)$ entries; top down computes only those reachable from $x(0,T)$, which can be far fewer. Trimming the lists of reachable sums to trade accuracy for time is worked in @exm-subset-sum-trimming.
 
 :::
 

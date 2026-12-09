@@ -1,6 +1,6 @@
 ---
 title: "Weighted Shortest Paths and Relaxation"
-sources: [mit6006-11, mit6006r-11]
+sources: [mit6006-11, mit6006r-11, clrs3e-24]
 requires: [cs/graph-algorithms/breadth-first-search]
 status: draft
 ---
@@ -16,6 +16,8 @@ $$\delta(s,t)=\inf\{w(\pi):\pi\text{ a walk from }s\text{ to }t\},$$
 which is $\infty$ if there is no walk. A *negative-weight cycle* is a closed walk of negative weight. A walk of weight $\delta(s,t)$ is a *shortest path*.
 
 :::
+
+Distances through negative cycles, relaxation and non-unique trees are worked in @exm-negative-cycles-reachability and @exm-relaxation-two-cases.
 
 Weights model road lengths, network latencies or costs. We assume the weight of an edge can be looked up in $O(1)$ time (stored next to the neighbour in the adjacency list, or in a hash table keyed by edges). Lengths in @sec-cs-graph-algorithms-breadth-first-search are the special case of weight $1$ on every edge, and we keep the word *distance* for $\delta$.
 

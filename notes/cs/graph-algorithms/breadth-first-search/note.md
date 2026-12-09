@@ -1,6 +1,6 @@
 ---
 title: "Graph Search: Breadth-First Search"
-sources: [mit6006-9, mit6006r-9]
+sources: [mit6006-9, mit6006r-9, clrs3e-22]
 requires: [math/discrete/graph/directed-graphs, math/discrete/graph/representing-graphs, cs/data-structures/hashing]
 status: draft
 ---
@@ -10,6 +10,8 @@ status: draft
 ## Graphs as data
 
 Graphs model road and computer networks, social networks, and the state spaces of puzzles and games (a vertex per position, an edge per move). We use the definitions of @def-graph and @def-digraph and assume graphs are *simple*: no loops and no repeated edges. Then $|E|=O(|V|^2)$. For a vertex $u$ we write
+
+A run on an eight-vertex graph is worked in @exm-bfs-eight-vertices.
 $$\operatorname{Adj}^+(u)=\{v:(u,v)\in E\},\qquad\operatorname{Adj}^-(u)=\{v:(v,u)\in E\},$$
 the out- and in-neighbours, with $\deg^\pm(u)=|\operatorname{Adj}^\pm(u)|$; without a sign we mean $\operatorname{Adj}^+$ and $\deg^+$. In an undirected graph both are the set of neighbours.
 

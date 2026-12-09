@@ -1,6 +1,6 @@
 ---
 title: "Heap Sort"
-sources: [mit6006-8, mit6006r-8]
+sources: [mit6006-8, mit6006r-8, clrs3e-6]
 requires: [cs/sorting/comparison-sorting, cs/data-structures/build-heap]
 status: draft
 ---
@@ -122,3 +122,5 @@ Heap sort of $2,9,4,7,1$ in place. The bold bar separates the heap prefix from t
 :::
 
 Heap sort is in place and runs in $O(n\log n)$ time; it is not stable. The first phase can also be done by building the heap in linear time (@thm-build-heap).
+
+The extraction phase on a ten-item heap is traced in @exm-heap-sort-extraction.

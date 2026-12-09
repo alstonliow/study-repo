@@ -1,6 +1,6 @@
 ---
 title: "Modular Exponentiation"
-sources: [fit1058-cn-7.13, fit1058-cn-7.14, cs70-7]
+sources: [fit1058-cn-7.13, fit1058-cn-7.14, cs70-7, clrs3e-31]
 requires: [math/discrete/number-theory/euler-totient]
 status: draft
 ---
@@ -32,6 +32,8 @@ Producing $a^2,a^4,\dots,a^{2^{\lfloor\log_2m\rfloor}}$ takes $\lfloor\log_2m\rf
 Compute $3^{36}$. Since $36=100100_2=2^5+2^2$, we have $3^{36}=3^{32}\cdot3^4$. Squaring repeatedly gives $3^2=9$, $3^4=81$, $3^8=6561$, $3^{16}=43046721$, $3^{32}=1853020188851841$, and one final multiplication by $3^4=81$ gives $3^{36}$. That is six multiplications, versus $35$ for the naive method.
 
 :::
+
+A modular run reading the exponent bits from the top, with a Carmichael number as modulus, is worked in @exm-modexp-7-560-561.
 
 ::: {#fig-modular-exponentiation-1}
 

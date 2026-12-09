@@ -1,6 +1,6 @@
 ---
 title: "Linear Programming Duality"
-sources: [mit18433-3, mit6046-15]
+sources: [mit18433-3, mit6046-15, clrs3e-29]
 requires: [math/combinatorial-optimization/polyhedra/farkas-lemma]
 status: draft
 ---
@@ -83,6 +83,8 @@ $$y_i=0\quad\text{or}\quad a_i^{\mathsf T}x=b_i\qquad(\text{or both}).$$
 Maximise $x_1+x_2$ subject to $x_1+2x_2\le4$, $3x_1+x_2\le6$, $-x_1\le0$, $-x_2\le0$. The point $x=(\frac85,\frac65)$ makes the first two rows tight and has value $\frac{14}5$. The dual asks for $y\ge0$ with $y_1+3y_2-y_3=1$ and $2y_1+y_2-y_4=1$; complementary slackness forces $y_3=y_4=0$ (rows $3$ and $4$ are slack), and then $y=(\frac25,\frac15,0,0)$. Its value $4\cdot\frac25+6\cdot\frac15=\frac{14}5$ equals the primal value, which proves both optimal.
 
 :::
+
+The dual of a three-variable program, a weak-duality bound and a certificate are worked in @exm-lp-duality-three-variables.
 
 ::: {#fig-lp-duality-1}
 

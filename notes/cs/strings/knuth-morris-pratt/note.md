@@ -1,6 +1,6 @@
 ---
 title: "Knuth–Morris–Pratt Algorithm"
-sources: [res-clrs-string-matching]
+sources: [res-clrs-string-matching, clrs3e-32]
 requires: [cs/strings/string-matching-automaton, cs/data-structures/amortized-analysis]
 aliases: [cs/algorithm-topics/knuth-morris-pratt]   # old ids (moved)
 status: draft
@@ -110,3 +110,5 @@ The KMP matcher finds all valid shifts in $O(n)$ time, and the prefix function i
 Left: the prefix function of $P=abaabab$. For example $\pi(6)=3$, because $aba$ is both a prefix and a suffix of $abaaba$, and no longer proper prefix is. Right: matching against $T=abaabaabab$, the first $6$ characters match but $T[7]=a\ne P[7]=b$. KMP slides $P$ so that its border $aba$ (highlighted) lies under the last three text characters read, and continues with $q=3$, without moving back in $T$. From there it matches $abab$ and reports the valid shift $3$.
 
 :::
+
+The prefix function of a pattern with a fall-back chain, and a full KMP run, are worked in @exm-prefix-function-ababaca and @exm-kmp-ababaca.

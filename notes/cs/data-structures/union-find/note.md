@@ -1,6 +1,6 @@
 ---
 title: "Union-Find"
-sources: [mit6046r-3]
+sources: [mit6046r-3, clrs3e-21]
 requires: [cs/data-structures/amortized-analysis]
 aliases: [cs/advanced-data-structures/union-find]   # old ids (moved)
 status: draft
@@ -19,6 +19,8 @@ A *union-find* structure maintains a collection of pairwise disjoint sets, each 
 :::
 
 It keeps track of connected components while edges are added, and it is the core of Kruskal's algorithm (@sec-cs-graph-algorithms-minimum-spanning-trees).
+
+Seven edges on ten vertices are processed with a forest in @exm-union-find-components.
 
 ## Linked lists with union by size
 

@@ -1,6 +1,6 @@
 ---
 title: "Strassen's Matrix Multiplication"
-sources: [mit6046-2, mit6046r-1]
+sources: [mit6046-2, mit6046r-1, clrs3e-4]
 requires: [cs/algorithms/divide-and-conquer]
 status: draft
 ---
@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 2 and Recitation 1, in our own wording; proofs written out in steps. Split from cs/algorithms/divide-and-conquer on 2026-11-25 (one algorithm per note, SPEC §8.6). -->
 
 Multiplying two $n\times n$ matrices from the definition takes $\Theta(n^3)$ operations. Splitting each into four $\frac n2\times\frac n2$ blocks and multiplying blocks naively uses $8$ block products, $T(n)=8T(n/2)+O(n^2)=\Theta(n^3)$: no gain.
+
+The operation count of the full recursion, and the size from which it beats the definition, is worked in @exm-strassen-operation-count.
 
 ::: {#thm-strassen .theorem name="Strassen"}
 

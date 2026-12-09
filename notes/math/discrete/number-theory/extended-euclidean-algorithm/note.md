@@ -1,6 +1,6 @@
 ---
 title: "The Extended Euclidean Algorithm"
-sources: [fit1058-cn-7.7, fit1058-cn-7.8]
+sources: [fit1058-cn-7.7, fit1058-cn-7.8, clrs3e-31]
 requires: [math/discrete/number-theory/gcd-and-euclidean-algorithm]
 status: draft
 ---
@@ -117,6 +117,8 @@ $$\begin{array}{rrrl}
 So $\gcd(1180,482)=2=-29\cdot1180+71\cdot482$. Check: $71\cdot482-29\cdot1180=34222-34220=2$.
 
 :::
+
+The same coefficients computed by back-substitution through the recursion, for $(99,78)$, are worked in @exm-eea-recursive-99-78.
 
 ::: {#rmk-extended-euclidean-algorithm-3 .remark name="Error check"}
 

@@ -1,6 +1,6 @@
 ---
 title: "String-Matching Automaton"
-sources: [res-clrs-string-matching]
+sources: [res-clrs-string-matching, clrs3e-32]
 requires: [cs/strings/string-matching]
 aliases: [cs/algorithm-topics/string-matching-automaton]   # old ids (moved)
 status: draft
@@ -85,3 +85,5 @@ Built directly from the definition, $\delta$ costs $O(m^3|\Sigma|)$ time; with t
 The string-matching automaton of $P=abab$ over $\{a,b\}$. Forward edges extend the match. The others fall back to the longest prefix of $P$ that is still a suffix of what was read: for example from state $4$ ($abab$ read), reading $a$ leaves $ababa$, whose longest such suffix is $aba$, state $3$.
 
 :::
+
+The automaton of a longer pattern, run on a text, is worked in @exm-automaton-ababaca.

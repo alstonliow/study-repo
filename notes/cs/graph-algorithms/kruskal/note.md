@@ -1,6 +1,6 @@
 ---
 title: "Kruskal's Algorithm"
-sources: [mit6046-12]
+sources: [mit6046-12, clrs3e-23]
 requires: [cs/graph-algorithms/minimum-spanning-trees, cs/data-structures/union-find]
 aliases: [cs/graph-optimization/kruskal]   # old ids (moved)
 status: draft
@@ -9,6 +9,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 12, in our own wording; proofs written out in steps. This note proves Kruskal's algorithm correct (@thm-cn-thm-70 states it without proof). Split from cs/graph-optimization/minimum-spanning-trees on 2026-11-25 (one algorithm per note, SPEC §8.6). -->
 
 Kruskal's algorithm builds an MST (@def-minimum-spanning-tree) as a forest that grows by the lightest edge joining two of its trees; each choice is justified by the cut property (@thm-cut-property).
+
+A run on a nine-vertex graph is worked in @exm-kruskal-nine-vertices.
 
 ::: {#def-kruskal .definition name="Kruskal's algorithm"}
 

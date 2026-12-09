@@ -1,6 +1,6 @@
 ---
 title: "Amortized Analysis"
-sources: [mit6046-5]
+sources: [mit6046-5, clrs3e-17]
 requires: [cs/data-structures/dynamic-arrays]
 aliases: [cs/algorithms/amortized-analysis, cs/algorithm-design/amortized-analysis]   # old ids (moved)
 status: draft
@@ -145,6 +145,8 @@ Charge each operation an amortized cost $\hat c_i$. When $\hat c_i$ exceeds the 
 :::
 
 For the counter, charge $2$ per increment: $1$ pays for setting a bit to $1$, and $1$ is stored on that bit. When a $1$ is later reset to $0$, its stored credit pays. Every $1$-bit carries one credit, so the credit is never negative, and increments cost $O(1)$ amortized.
+
+A stack with a `multipop` operation is worked with all three methods in @exm-stack-multipop.
 
 For the table, charge $3$ per insertion: $1$ for writing the item and $2$ stored on it. When a full table of size $m$ doubles, the $m/2$ items inserted since the last doubling have stored $m$ credits, enough to copy all $m$ items.
 

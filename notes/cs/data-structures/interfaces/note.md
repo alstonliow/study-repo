@@ -1,6 +1,6 @@
 ---
 title: "Sequence and Set Interfaces"
-sources: [mit6006-1, mit6006-2, mit6006r-2]
+sources: [mit6006-1, mit6006-2, mit6006r-2, clrs3e-10]
 requires: [cs/algorithms/problems-and-algorithms]
 status: draft
 ---
@@ -45,6 +45,8 @@ A set without the order operations is a *dictionary*.
 :::
 
 The key may be the whole item, but usually an item carries more data than its key (a student record keyed by student number).
+
+A stack and a queue stored in arrays are worked in @exm-stack-and-queue-in-arrays.
 
 ::: {#def-static-array .definition name="Static array"}
 

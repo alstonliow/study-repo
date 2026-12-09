@@ -10,6 +10,8 @@
 # are copied verbatim as exercises; no other text of the book. A source key is clrs3e-15-q4
 # (Problem 15-4, resolved to the chapter node) or clrs3e-18.2-q5 (Exercise 18.2-5, resolved
 # to the section node). Solutions are our own; no solution manual is read.
+# Worked examples and section content (owner decision, 2026-12-09, SPEC §10): same objects,
+# own words, no copied prose or pseudocode; sources clrs3e-<ch> or clrs3e-<ch>.<sec>.
 # Titles are our own short titles. Node ids are stable: never renamed when a title or a locator changes.
 id: res-clrs
 kind: textbook
@@ -113,6 +115,7 @@ nodes:
       title: Proof of the master theorem
       at:
         3e: '4.6'
+      covers: [cs/algorithms/divide-and-conquer]
   - id: res-clrs-probabilistic-analysis
     kind: chapter
     title: Probabilistic analysis and randomised algorithms
@@ -292,11 +295,13 @@ nodes:
       title: Implementing pointers and objects
       at:
         3e: '10.3'
+      covers: [cs/data-structures/linked-lists]
     - id: res-clrs-rooted-tree-representation
       kind: section
       title: Representing rooted trees
       at:
         3e: '10.4'
+      covers: [cs/data-structures/binary-trees]
   - id: res-clrs-hash-tables
     kind: chapter
     title: Hash tables
@@ -326,6 +331,7 @@ nodes:
       title: Open addressing
       at:
         3e: '11.4'
+      covers: [cs/data-structures/hashing, cs/hashing/linear-probing]
     - id: res-clrs-perfect-hashing
       kind: section
       title: Perfect hashing
@@ -408,6 +414,7 @@ nodes:
       title: How to augment
       at:
         3e: '14.2'
+      covers: [cs/data-structures/augmented-search-trees]
     - id: res-clrs-interval-trees
       kind: section
       title: Interval trees
@@ -478,11 +485,13 @@ nodes:
       title: Huffman codes
       at:
         3e: '16.3'
+      covers: [math/probability/lossless-compression/optimal-variable-length-codes]
     - id: res-clrs-matroids
       kind: section
       title: Matroids
       at:
         3e: '16.4'
+      covers: [math/combinatorial-optimization/matroids/matroids, math/combinatorial-optimization/matroids/matroid-greedy]
     - id: res-clrs-task-scheduling-matroid
       kind: section
       title: Unit-task scheduling as a matroid
@@ -631,6 +640,7 @@ nodes:
       title: Analysis of union by rank with path compression
       at:
         3e: '21.4'
+      covers: [cs/data-structures/union-find]
 - id: res-clrs-graph-algorithms
   kind: part
   title: Graph algorithms
@@ -720,6 +730,7 @@ nodes:
       title: Difference constraints
       at:
         3e: '24.4'
+      covers: [cs/graph-algorithms/difference-constraints]
     - id: res-clrs-shortest-path-properties
       kind: section
       title: Proofs of shortest-path properties
@@ -801,6 +812,7 @@ nodes:
       title: Standard and slack forms
       at:
         3e: '29.1'
+      covers: [math/combinatorial-optimization/polyhedra/simplex-method]
     - id: res-clrs-lp-formulations
       kind: section
       title: Formulating linear programs
@@ -824,6 +836,7 @@ nodes:
       title: The initial basic feasible solution
       at:
         3e: '29.5'
+      covers: [math/combinatorial-optimization/polyhedra/simplex-method]
   - id: res-clrs-polynomials-and-fft
     kind: chapter
     title: Polynomials and the FFT
@@ -1005,3 +1018,4 @@ nodes:
       title: Subset sum
       at:
         3e: '35.5'
+      covers: [cs/algorithm-design/subset-sum]

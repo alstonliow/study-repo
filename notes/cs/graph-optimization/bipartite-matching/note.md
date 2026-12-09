@@ -1,6 +1,6 @@
 ---
 title: "Maximum Bipartite Matching"
-sources: [mit6046-14, mit6046r-7]
+sources: [mit6046-14, mit6046r-7, clrs3e-26]
 requires: [cs/graph-optimization/ford-fulkerson, math/discrete/graph/bipartite-graphs]
 status: draft
 ---
@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 14 and Recitation 7, in our own wording; example our own (checked by computation); proofs written out in steps. Split from cs/graph-optimization/flow-applications on 2026-11-25 (one algorithm per note, SPEC §8.6). -->
 
 A maximum matching in a bipartite graph is a maximum flow in a network built from it, by integrality (@cor-integral-flow).
+
+An augmenting path on a small bipartite graph is worked in @exm-matching-augmenting.
 
 ::: {#thm-matching-by-flow .theorem name="Maximum bipartite matching"}
 

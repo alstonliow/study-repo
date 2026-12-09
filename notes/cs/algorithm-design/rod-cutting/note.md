@@ -1,6 +1,6 @@
 ---
 title: "Rod Cutting"
-sources: [mit6006-18, mit6006r-18]
+sources: [mit6006-18, mit6006r-18, clrs3e-15]
 requires: [cs/algorithm-design/pseudopolynomial-time]
 status: draft
 ---
@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 18 and Recitation 18, in our own wording; examples our own (checked by computation); proofs written out in steps. Split from cs/algorithm-design/pseudopolynomial-time on 2026-11-25 (one problem per note, SPEC §8.6). -->
 
 Integer subproblems: one for each length up to the given one.
+
+A larger price table, with every best revenue computed, is worked in @exm-rod-cutting-price-table.
 
 ::: {#exm-rod-cutting .example name="Rod cutting"}
 

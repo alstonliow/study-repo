@@ -1,6 +1,6 @@
 ---
 title: "Fibonacci Heaps"
-sources: [res-clrs-fibonacci-heaps]
+sources: [res-clrs-fibonacci-heaps, clrs3e-19]
 requires: [cs/data-structures/binary-heaps, cs/data-structures/amortized-analysis, math/discrete/sequences/fibonacci]
 aliases: [cs/advanced-data-structures/fibonacci-heaps]   # old ids (moved)
 status: draft
@@ -147,6 +147,8 @@ To decrease the key of $x$: if $x$ is a root, or its new key is still at least i
 - if $y$ is marked, it has now lost a second child: cut $y$ too, and continue with its parent.
 
 Finally update the min pointer. To `delete(x)`, decrease its key to $-\infty$ and call `delete_min`.
+
+Two calls, the second with a cascade of three cuts, are traced in @exm-fibonacci-heap-cascading-cuts.
 
 ::: {#prp-fibonacci-heap-decrease-key .proposition name="Cost of decrease-key and delete"}
 

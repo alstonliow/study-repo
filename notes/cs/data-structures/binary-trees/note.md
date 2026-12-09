@@ -1,6 +1,6 @@
 ---
 title: "Binary Trees"
-sources: [mit6006-6, mit6006r-6]
+sources: [mit6006-6, mit6006r-6, clrs3e-12]
 requires: [cs/data-structures/linked-lists-and-dynamic-arrays, math/discrete/graph/trees]
 status: draft
 ---
@@ -76,6 +76,8 @@ The traversal order of a binary tree lists each node after its left subtree and 
 :::
 
 Listing all $n$ nodes in traversal order by this recursion takes $O(n)$ time, as each node is visited once with $O(1)$ work. The traversal order is the "meaning" of the tree: below, it will be the sequence order or the sorted order of keys.
+
+A traversal, two successors and a deletion on one tree are worked in @exm-bst-eleven-keys.
 
 ## Navigation and changes in $O(h)$ time
 

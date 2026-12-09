@@ -1,6 +1,6 @@
 ---
 title: "Decision Trees and Comparison Lower Bounds"
-sources: [mit6006-4, mit6006-5, mit6006r-4]
+sources: [mit6006-4, mit6006-5, mit6006r-4, clrs3e-8]
 requires: [cs/sorting/binary-search, math/discrete/graph/trees]
 aliases: [cs/data-structures/comparison-lower-bounds]   # old ids (moved)
 status: draft
@@ -9,6 +9,8 @@ status: draft
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lectures 4-5 and Recitation 4, in our own wording; proofs written out in steps. -->
 
 Binary search finds a key with $O(\log n)$ comparisons and merge sort sorts with $O(n\log n)$. In a model where items can only be compared, neither can be beaten.
+
+The sorting bound is evaluated for small $n$ and compared with merge sort in @exm-sorting-bound-numbers.
 
 ::: {#def-comparison-model .definition name="Comparison model"}
 

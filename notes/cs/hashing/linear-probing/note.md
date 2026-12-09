@@ -1,6 +1,6 @@
 ---
 title: "Linear Probing"
-sources: [mit6851-10]
+sources: [mit6851-10, clrs3e-11]
 requires: [cs/hashing/independent-hash-families, math/probability/limit-theorems/chernoff-bounds]
 aliases: [cs/data-structures/linear-probing]   # old ids (moved)
 status: draft
@@ -37,5 +37,7 @@ which is doubly exponentially small in $j$.
 ::: {#rmk-linear-probing-1 .remark name="Load factor and independence"}
 
 For a table of $(1+\varepsilon)n$ slots the expected time is $O(1/\varepsilon^2)$ (Knuth's old result). It is $O(1)$ already for $5$-independent families (Pagh, Pagh and Ružić); $O(\log n)$-independence was known earlier; $2$-independent families and some $4$-independent ones need $\Omega(\log n)$; and simple tabulation hashing (@def-simple-tabulation) matches the random-function bound.
+
+The same six keys under linear probing and under double hashing are compared in @exm-linear-vs-double-hashing.
 
 :::

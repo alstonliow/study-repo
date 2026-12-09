@@ -1,6 +1,6 @@
 ---
 title: "van Emde Boas Trees"
-sources: [mit6046-4]
+sources: [mit6046-4, clrs3e-20]
 requires: [cs/data-structures/hashing]
 aliases: [cs/data-structures/van-emde-boas, cs/advanced-data-structures/van-emde-boas]   # old ids (moved)
 status: draft
@@ -107,6 +107,8 @@ A vEB structure $V$ for universe size $u$ stores
 The set $\{1,9,10,15\}$ in a universe of size $u=16$, split into $\sqrt u=4$ clusters of size $4$. The summary records which clusters are non-empty ($0$, $2$ and $3$). A successor query looks in one cluster, or in the summary and then one cluster: each is a structure of size $\sqrt u$.
 
 :::
+
+A seven-element set with two successor queries and an insertion is worked in @exm-veb-seven-keys.
 
 ::: {#prp-veb-successor .proposition name="Successor in $O(\log\log u)$"}
 

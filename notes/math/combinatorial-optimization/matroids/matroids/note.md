@@ -1,6 +1,6 @@
 ---
 title: "Matroids"
-sources: [mit18433-5]
+sources: [mit18433-5, clrs3e-16]
 requires: [math/discrete/graph/forests-and-spanning-trees, math/combinatorial-optimization/matching/augmenting-paths]
 status: draft
 ---
@@ -31,6 +31,8 @@ A family satisfying (I1) alone is an *independence system*. A maximal independen
 :::
 
 A graphic matroid is linear over every field: give the edge $ij$ the column with $1$ in row $i$, $-1$ in row $j$ and $0$ elsewhere (over $\mathbb F_2$, $-1=1$); a set of columns is dependent exactly when the edges contain a cycle. Matroids representable over every field are called *regular*.
+
+The matroid of tasks that can be scheduled on time, with its bases and circuits, is worked in @exm-scheduling-matroid-bases.
 
 ::: {#exm-non-matroids .example name="Two independence systems that are not matroids"}
 
