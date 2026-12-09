@@ -188,11 +188,10 @@ def editable(note: Note) -> bool:
     return note.visibility == "public" and not note.bank and note.dir.startswith("notes/")
 
 
-def render_problems(note: Note, courses_of=None, keep=None, origin: bool = False, table: bool = False) -> str:
+def render_problems(note: Note, courses_of=None, keep=None, table: bool = False) -> str:
     """Exercises of a note (or review folder) with collapsed solutions.
     courses_of(pid) -> course ids (default: the note's scope); keep(pid) -> bool
-    drops problems (used by course summaries); origin=True notes where each
-    exercise comes from (summary pages). Exercises are numbered 1, 2, 3 on the
+    drops problems (used by course summaries). Exercises are numbered 1, 2, 3 on the
     page; synthesis problems are Review 8.1, 8.2 (numbering.py). table=True puts a
     problem table above the cards when there are at least three (note pages)."""
     courses_of = courses_of or (lambda pid: REPO.block_courses(note, pid))
@@ -218,10 +217,9 @@ def render_problems(note: Note, courses_of=None, keep=None, origin: bool = False
         is_review = note in REPO.reviews.values()
         word = NUMBERING.exercise_word(note)
         shown = NUMBERING.exercise(note, pid, on_page=True) if is_review else str(num)
-        where = [f"from {note.display_title}"] if origin and not is_review else []
         if src_label:                 # a hover card shows the cited node (hover-card.html, sources.json)
             src_label = f'[{src_label}]{{.src-key data-src="{src}"}}'
-        side = " · ".join(where + ([src_label] if src_label else []))
+        side = src_label
         coding = note.coding.get(pid)
         if coding:                    # statement, starter, tests (SPEC §6.4); runnable.html adds the editor
             badge += "[Code]{.code-badge}"
@@ -1686,7 +1684,7 @@ def reading_summary(c, chap, page_path: str, in_scope) -> str:
                 if first.get(nid) != p.id:
                     continue
                 n = REPO.notes[nid]
-                probs = cx.render_problems(n, keep=lambda pid, n=n: in_scope(n, pid), origin=True)
+                probs = cx.render_problems(n, keep=lambda pid, n=n: in_scope(n, pid))
                 if probs.strip():
                     ex += [summaries.heading(n, cx), "", cx.transform(probs, summaries.NO_BLOCKS), ""]
             if ex:

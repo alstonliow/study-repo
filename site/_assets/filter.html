@@ -92,13 +92,13 @@
   .beyond-summary:hover { background: color-mix(in srgb, var(--k) 15%, transparent); }
   .beyond-summary[data-kind="def"] { --k: var(--defc, #3b6ea5); }
   .beyond-summary[data-kind="thm"], .beyond-summary[data-kind="prp"], .beyond-summary[data-kind="lem"],
-  .beyond-summary[data-kind="cor"] { --k: var(--thmc, #a5533b); }
+  .beyond-summary[data-kind="cor"], .beyond-summary[data-kind="result"] { --k: var(--thmc, #a5533b); }
   .beyond-summary[data-kind="exm"] { --k: var(--exc, #4e8a5a); }
   .beyond-summary[data-kind="prob"] { --k: var(--probfg, #3d4046); }
   .beyond-kind { --k: var(--notec, #767676); font-weight: 700; color: var(--k); }
   .beyond-kind[data-kind="def"] { --k: var(--defc, #3b6ea5); }
   .beyond-kind[data-kind="thm"], .beyond-kind[data-kind="prp"], .beyond-kind[data-kind="lem"],
-  .beyond-kind[data-kind="cor"] { --k: var(--thmc, #a5533b); }
+  .beyond-kind[data-kind="cor"], .beyond-kind[data-kind="result"] { --k: var(--thmc, #a5533b); }
   .beyond-kind[data-kind="exm"] { --k: var(--exc, #4e8a5a); }
   .beyond-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .beyond-tag { flex: none; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.07em; text-transform: uppercase;
@@ -415,6 +415,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "beyond-summary";
+      btn.setAttribute("aria-expanded", "false");
       const kinds = new Set(items.map(x => x.kind));
       btn.dataset.kind = kinds.size === 1 ? items[0].kind : "";
       const list = document.createElement("span");
@@ -436,9 +437,15 @@
       btn.addEventListener("click", () => {
         const open = !btn.classList.contains("open");
         btn.classList.toggle("open", open);
+        btn.setAttribute("aria-expanded", String(open));
         group.forEach(el => el.classList.toggle("scope-open", open));
       });
       group[0].before(btn);
+      // names keep their TeX ($2$-colouring): typeset them as on the page
+      if (/\$|\\\(/.test(list.textContent) && window.MathJax && MathJax.typesetPromise) {
+        list.childNodes.forEach(n => { if (n.nodeType === 3) n.textContent = n.textContent.replace(/\$([^$]+)\$/g, "\\($1\\)"); });
+        MathJax.typesetPromise([list]).catch(() => {});
+      }
       group.forEach(el => el.classList.add("scope-folded"));
     });
   }

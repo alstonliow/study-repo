@@ -1055,7 +1055,8 @@ class TestNumbering(Repo):
         site = generate(self.root)
         page = (site / "notes/t/alpha/summary.qmd").read_text()
         self.assertIn("[Review 1.1]{.problem-title}", page)
-        self.assertIn("from 1.1 First note", page)
+        self.assertNotIn("from 1.1 First note", page)     # the note heading above says where an exercise is from
+        self.assertIn(".summary-item .definition", page)  # statements take their block's own card style
 
     def test_pdf_titles_and_solution_labels(self):
         r = run("make_pdf.py", self.root, "--markdown-only", "--name", "t")

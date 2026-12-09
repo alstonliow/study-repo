@@ -1,8 +1,9 @@
 ---
 title: 'DEMO100 Chapter 1 · Basics: Summary'
+toc-depth: 3
 ---
 
-[Everything DEMO100 needs from this chapter: definitions, results and exercises in course order, with synthesis problems at the end. Use the filters; print for a review sheet.]{.summary-intro}
+[Everything DEMO100 needs from this chapter: definitions, results and exercises in course order, with synthesis problems at the end.]{.summary-intro}
 
 ```{=html}
 <div class="summary-filters" hidden></div>
@@ -25,23 +26,23 @@ title: 'DEMO100 Chapter 1 · Basics: Summary'
 
 ### [1.1]{.num data-note="t/alpha/first"} First note [→](/notes/t/alpha/first.html){.summary-src title="Open the note"}
 
-::: {.summary-item .k-def data-kind="def" data-item="t/alpha/first"}
-[Definition [1.1.1]{.num data-note="t/alpha/first"}]{.summary-kind} Widget [→](/notes/t/alpha/first.html#def-widget){.summary-src title="1.1 First note"}
+::: {.summary-item .definition data-kind="def" data-item="t/alpha/first"}
+[**Definition [1.1.1]{.num data-note="t/alpha/first"} (Widget)** [→](/notes/t/alpha/first.html#def-widget){.summary-src title="1.1 First note"}]{.theorem-title}
 
 A *widget* is a thing with
 $$ w = 1. $$
 :::
 
-::: {.summary-item .k-thm data-kind="result" data-item="t/alpha/first"}
-[Theorem [1.1.1]{.num data-note="t/alpha/first"}]{.summary-kind} Widget theorem [→](/notes/t/alpha/first.html#thm-widget){.summary-src title="1.1 First note"}
+::: {.summary-item .theorem data-kind="result" data-item="t/alpha/first"}
+[**Theorem [1.1.1]{.num data-note="t/alpha/first"} (Widget theorem)** [→](/notes/t/alpha/first.html#thm-widget){.summary-src title="1.1 First note"}]{.theorem-title}
 
 Every widget is a widget.
 :::
 
 ### [1.2]{.num data-note="t/alpha/second"} Second note [→](/notes/t/alpha/second.html){.summary-src title="Open the note"}
 
-::: {.summary-item .k-thm data-kind="result" data-item="t/alpha/second"}
-[Theorem [1.2.1]{.num data-note="t/alpha/second"}]{.summary-kind} Gadget theorem [→](/notes/t/alpha/second.html#thm-gadget){.summary-src title="1.2 Second note"}
+::: {.summary-item .theorem data-kind="result" data-item="t/alpha/second"}
+[**Theorem [1.2.1]{.num data-note="t/alpha/second"} (Gadget theorem)** [→](/notes/t/alpha/second.html#thm-gadget){.summary-src title="1.2 Second note"}]{.theorem-title}
 
 Gadgets follow from [Definition [1.1.1]{.num data-note="t/alpha/first"}](/notes/t/alpha/first.html#def-widget).
 :::
@@ -52,7 +53,7 @@ Gadgets follow from [Definition [1.1.1]{.num data-note="t/alpha/first"}](/notes/
 
 :::: {.problem-group data-courses="demo" data-item="prob-first-01" data-level="medium" data-kind="written" data-source="res-demo" data-source-label="Demo course notes" data-file="notes/t/alpha/first/solution.md"}
 ::: {#prob-first-01 .problem}
-[Exercise 1]{.problem-title}[from 1.1 First note · [DEMO 1.1 Q1]{.src-key data-src="demo-1.1-q1"}]{.problem-source} [medium]{.level-badge .level-medium}
+[Exercise 1]{.problem-title}[[DEMO 1.1 Q1]{.src-key data-src="demo-1.1-q1"}]{.problem-source} [medium]{.level-badge .level-medium}
 
 Show that a widget is a widget.
 :::
@@ -65,7 +66,7 @@ Show that a widget is a widget.
 
 :::: {.problem-group data-courses="demo" data-item="prob-first-02" data-level="" data-kind="written" data-source="res-demo" data-source-label="Demo course notes" data-file="notes/t/alpha/first/solution.md"}
 ::: {#prob-first-02 .problem}
-[Exercise 2]{.problem-title}[from 1.1 First note · [DEMO 1.1 Q2]{.src-key data-src="demo-1.1-q2"}]{.problem-source}
+[Exercise 2]{.problem-title}[[DEMO 1.1 Q2]{.src-key data-src="demo-1.1-q2"}]{.problem-source}
 
 Statement two.
 :::
@@ -76,7 +77,7 @@ Statement two.
 
 :::: {.problem-group data-courses="demo" data-item="prob-first-code" data-level="" data-kind="code" data-packages="" data-source="res-demo" data-source-label="Demo course notes" data-file="notes/t/alpha/first/solution.md"}
 ::: {#prob-first-code .problem}
-[Exercise 3]{.problem-title}[from 1.1 First note · [DEMO 1.10 Basics exercises]{.src-key data-src="res-demo-basics-exercises"}]{.problem-source}[Code]{.code-badge}
+[Exercise 3]{.problem-title}[[DEMO 1.10 Basics exercises]{.src-key data-src="res-demo-basics-exercises"}]{.problem-source}[Code]{.code-badge}
 
 Write `double(x)` that returns twice `x`.
 
@@ -114,7 +115,7 @@ def double(x):
 
 :::: {.problem-group data-courses="demo" data-item="prob-first-withheld" data-level="" data-kind="written" data-source="res-demo" data-source-label="Demo course notes" data-file="notes/t/alpha/first/solution.md"}
 ::: {#prob-first-withheld .problem}
-[Exercise 4]{.problem-title}[from 1.1 First note · [DEMO 1.1 Q3]{.src-key data-src="demo-1.1-q3"}]{.problem-source}
+[Exercise 4]{.problem-title}[[DEMO 1.1 Q3]{.src-key data-src="demo-1.1-q3"}]{.problem-source}
 
 Statement three, whose source forbids published solutions.
 :::

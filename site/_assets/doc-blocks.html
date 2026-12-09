@@ -154,6 +154,12 @@ main .problem :is(.level-badge, .code-badge) { order: 2; margin-left: 0; }
 main .problem .problem-source { order: 3; margin-left: auto; font-size: 0.85em; color: var(--db-muted); }
 main .problem .pg-mark { order: 4; float: none; margin-left: 0; }
 main .problem:target { border-color: var(--db-muted); }
+/* phones: exercise cards and their (a), (b) lists give the text more room */
+@media (max-width: 575.98px) {
+  main .problem { padding-left: 0.75rem; padding-right: 0.75rem; }
+  main .problem > p:has(> .problem-title) { margin-left: -0.75rem; margin-right: -0.75rem; padding-left: 0.75rem; padding-right: 0.75rem; }
+  main .problem :is(ol, ul) { padding-left: 1.2em; }
+}
 @media (max-width: 575px) { main .problem .pg-mark { margin-left: auto; } }
 
 .sol-none, div.callout.sol-toggle > .callout-header { display: inline-flex !important; align-items: center; gap: 0.4rem; width: auto;

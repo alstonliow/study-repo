@@ -12,6 +12,7 @@
     text-transform: uppercase; color: var(--notec, #777); padding: 0 0.3rem; margin: 0; }
   .export-builder label { cursor: pointer; margin-right: 1rem; white-space: nowrap; }
   .export-builder input { margin-right: 0.3rem; vertical-align: -1px; }
+  @media (max-width: 640px) { .export-builder label { white-space: normal; } }   /* long labels never widen the page */
   .export-builder .ex-row { margin: 0.15rem 0; }
   .export-builder .ex-row > b { display: inline-block; min-width: 7.5rem; font-weight: 600; }
   .export-builder .ex-tree { max-height: 22rem; overflow: auto; padding-right: 0.4rem; }

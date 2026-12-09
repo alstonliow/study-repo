@@ -1,8 +1,9 @@
 ---
 title: 'DEMO100 Chapter 2 · More: Summary'
+toc-depth: 3
 ---
 
-[Everything DEMO100 needs from this chapter: definitions, results and exercises in course order, with synthesis problems at the end. Use the filters; print for a review sheet.]{.summary-intro}
+[Everything DEMO100 needs from this chapter: definitions, results and exercises in course order, with synthesis problems at the end.]{.summary-intro}
 
 ```{=html}
 <div class="summary-filters" hidden></div>
@@ -25,8 +26,8 @@ title: 'DEMO100 Chapter 2 · More: Summary'
 
 ### [2.1]{.num data-note="t/beta/third"} Third note [→](/notes/t/beta/third.html){.summary-src title="Open the note"}
 
-::: {.summary-item .k-def data-kind="def" data-item="t/beta/third"}
-[Definition [2.1.1]{.num data-note="t/beta/third"}]{.summary-kind} Third [→](/notes/t/beta/third.html#def-third){.summary-src title="2.1 Third note"}
+::: {.summary-item .definition data-kind="def" data-item="t/beta/third"}
+[**Definition [2.1.1]{.num data-note="t/beta/third"} (Third)** [→](/notes/t/beta/third.html#def-third){.summary-src title="2.1 Third note"}]{.theorem-title}
 
 Covered by block id. Back to [1.1 First note](/notes/t/alpha/first.html).
 :::

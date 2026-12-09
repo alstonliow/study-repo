@@ -5,7 +5,7 @@
   --defc: #3b6ea5;
   --thmc: #a5533b;
   --exc: #4e8a5a;
-  --notec: #767676;
+  --notec: #6b6b6b;   /* AA (4.5:1) on the page, sidebar and problem backgrounds */
   --rule: #e2ddd2;
   --tint: 4%;
   --probbg: #f1efea;
@@ -27,7 +27,14 @@ body.quarto-dark {
 }
 
 /* ---------- page ---------- */
-main.content p, main.content li { hyphens: auto; }
+@media (min-width: 768px) { main.content p, main.content li { hyphens: auto; } }   /* a narrow column hyphenates too often */
+/* keyboard focus: a visible ring on every control that sets none of its own */
+:where(a, button, summary, [tabindex], input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
 h2 { margin-top: 2.2rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--rule); font-size: 1.45rem; }
 h3 { margin-top: 1.6rem; font-size: 1.15rem; }
 .quarto-title h1.title { font-weight: 600; letter-spacing: -0.01em; }
@@ -368,12 +375,9 @@ nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec);
 
 /* ---------- chapter summaries (build/summaries.py) ---------- */
 .chapter-summary-link { display: inline-block; margin: 0.2rem 0 1rem; font-family: "Source Sans 3", system-ui, sans-serif; font-size: 0.9rem; }
-.summary-item { --k: var(--thmc); margin: 0.7em 0; padding: 0.45em 0.2em 0.45em 0.9em; border-left: 2px solid var(--k);
-  background: color-mix(in srgb, var(--k) var(--tint), transparent); }
-.summary-item.k-def { --k: var(--defc); }
-.summary-item > :last-child { margin-bottom: 0; }
-.summary-kind { font-family: "Source Sans 3", system-ui, sans-serif; font-weight: 700; color: var(--k); }
-.summary-src { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 0.85em; margin-left: 0.3em; text-decoration: none; }
+.summary-item { margin: 0.8rem 0; }   /* the card itself comes from the block's own kind class (doc-blocks.html) */
+.summary-src { margin-left: 0.4em; font-weight: 400; text-decoration: none; color: inherit; opacity: 0.55; }
+.summary-src:hover, .summary-src:focus-visible { opacity: 1; }
 .course-summary-item .menu-text { font-style: italic; }
 
 /* ---------- numbered blocks and figures (numbering.py) ---------- */

@@ -177,8 +177,7 @@ def main() -> int:
             review = [REPO.reviews[bid]] if bid in REPO.reviews else []
             (OUT_NOTES / bid / "summary.qmd").write_text(summaries.page(
                 f"{branch_num[bid]} {btitle}: Summary",
-                f"Definitions, results and exercises of {btitle}, with synthesis problems at the end. "
-                "Use the filters to choose what to see; print this page for a review sheet.",
+                f"Definitions, results and exercises of {btitle}, with synthesis problems at the end.",
                 members, review, ctx(), f"notes/{bid}/summary.html"), encoding="utf-8")
             summary_courses[f"notes/{bid}/summary.html"] = sorted({c for n in members for c in n.courses})
             sec["contents"].append({"section": f"{branch_num[bid]} {btitle}", "href": f"notes/{bid}/index.qmd",
@@ -262,7 +261,7 @@ def main() -> int:
             (OUT_COURSES / c.id / f"chapter-{chap.num}.qmd").write_text(summaries.page(
                 f"{c.code} Chapter {chap.num} · {chap.title}: Summary",
                 f"Everything {c.code} needs from this chapter: definitions, results and exercises in course "
-                "order, with synthesis problems at the end. Use the filters; print for a review sheet.",
+                "order, with synthesis problems at the end.",
                 chap.notes, chap.reviews, ctx(), page, course=c,
                 in_scope=filters.Filter(REPO, course=c, omit_extra=True).in_scope), encoding="utf-8")
             summary_courses[page] = [c.id]

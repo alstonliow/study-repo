@@ -42,18 +42,25 @@ def statements(note, keep=lambda bid: True) -> list:
 
 
 def item(note, d, ctx, courses: list[str] | None) -> str:
-    pre = d.id.split("-", 1)[0]
-    kind = "def" if group(d.id) == "def" else "result"
+    """One statement, styled as the block it comes from on its note page (the
+    kind's class, a title strip), with a small link back to it."""
+    k = of(d.id)
+    assert k is not None                         # statements() keeps only blocks of a known kind
+    kind = "def" if k.group == "def" else "result"
     body = d.body.strip()
     fence = ctx.fence_for(body)
     q = lambda t: t.replace('"', "&quot;")       # attribute values
-    number = ctx.block_number(d.id, note.id)
-    shown = f"`{d.name}`" if pre == "cmd" and d.name else d.name     # commands are set as code
-    head = f"[{word(d.id)}{' ' + number if number else ''}]{{.summary-kind}}" + (f" {shown}" if d.name else "") + \
-        f" [→]({ctx.page_url(note.id)}#{d.id}){{.summary-src title=\"{q(note.display_title)}\"}}"
-    cls = f".summary-item .k-{pre} .scope-block" if courses is not None else f".summary-item .k-{pre}"
+    src = f" [→]({ctx.page_url(note.id)}#{d.id}){{.summary-src title=\"{q(note.display_title)}\"}}"
+    if k.doc:                                    # tool notes: titled by the name, as on the note page
+        shown = f"`{d.name}`" if k.prefix == "cmd" and d.name else (d.name or k.word)
+        head = f"[{shown}{src}]{{.doc-title}}"
+    else:
+        number = ctx.block_number(d.id, note.id)
+        inner = f"{k.word}{' ' + number if number else ''}" + (f" ({d.name})" if d.name else "")
+        head = f"[**{inner}**{src}]{{.theorem-title}}"
+    cls = f".summary-item .{k.cls}" + (" .scope-block" if courses is not None else "")
     attrs = f'data-kind="{kind}" data-item="{note.id}"' + \
-        (f' data-courses="{" ".join(courses)}" data-label="{q(word(d.id) + ": " + d.name)}"' if courses is not None else "")
+        (f' data-courses="{" ".join(courses)}" data-label="{q(k.word + ": " + d.name)}"' if courses is not None else "")
     return f"{fence} {{{cls} {attrs}}}\n{head}\n\n{body}\n{fence}\n"
 
 
@@ -72,7 +79,7 @@ def page(title: str, intro: str, notes: list, reviews: list, ctx, page_path: str
     the end; course: when given (course chapter page), only blocks and problems
     in that course's scope are listed; in_scope(note, bid) decides."""
     keep_block = (lambda n: (lambda bid: in_scope(n, bid))) if course else (lambda n: (lambda bid: True))
-    lines = ["---", yaml.safe_dump({"title": title}, allow_unicode=True).strip(), "---", "",
+    lines = ["---", yaml.safe_dump({"title": title, "toc-depth": 3}, allow_unicode=True).strip(), "---", "",
              f"[{intro}]{{.summary-intro}}", "",
              "```{=html}", '<div class="summary-filters" hidden></div>', "```", ""]
 
@@ -93,7 +100,7 @@ def page(title: str, intro: str, notes: list, reviews: list, ctx, page_path: str
     ex = []
     for n in notes:
         keep = (lambda n: lambda pid: in_scope(n, pid))(n) if course else None
-        probs = ctx.render_problems(n, keep=keep, origin=True)
+        probs = ctx.render_problems(n, keep=keep)
         if probs.strip():
             ex += [heading(n, ctx), "", ctx.transform(probs, NO_BLOCKS), ""]
     if ex:
