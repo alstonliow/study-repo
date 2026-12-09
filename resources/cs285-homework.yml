@@ -1,5 +1,5 @@
 # UC Berkeley CS 285 Deep Reinforcement Learning, Homework (Fall 2023), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
-# Kept locally in raw/ai/UCB_CS285/homework_fall2023. Locator = homework number; a source key is cs285hw-2-q1.
+# Kept locally in raw/ai/rl/UCB_CS285/homework_fall2023. Locator = homework number; a source key is cs285hw-2-q1.
 # Only the written analysis questions become exercises (coding parts are skipped; HW4 is not in raw/). Titles are our own short titles.
 # Problem numbers q<n> follow the order of the analysis questions in each handout. Node ids are stable.
 id: res-cs285-homework

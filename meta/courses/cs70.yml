@@ -4,7 +4,7 @@
 # checking the content against the notes. FIT1058-only examples and exercises
 # are therefore extra here, as the CS70 examples are extra for FIT1058
 # (strict rule for exercises too, confirmed by the owner on 2026-11-17).
-# All CS70 Notes 1-21 (kept locally in raw/math/UCB_CS70) are mapped.
+# All CS70 Notes 1-21 (kept locally in raw/math/discrete/UCB_CS70) are mapped.
 # Sections that cover none of our notes are left out (the exercise sections, whose
 # problems sit in the notes they practise).
 # Points use CS70's own numbering: chapter = CS70 note number, point = section.

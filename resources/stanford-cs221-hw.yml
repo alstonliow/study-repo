@@ -2,7 +2,7 @@
 # (meta/SPEC.md §17.12). DRAFT for owner review. No licence is stated on the handouts.
 # Homework problems may be copied as exercises (owner decision, 2026-11-17; meta/SPEC.md §10);
 # starter code, graders and any official solutions are never copied. Kept locally in
-# raw/ai/STANFORD_CS221/homework. Locator = homework number; a source key is cs221hw-3-q2
+# raw/ai/foundations/STANFORD_CS221/homework. Locator = homework number; a source key is cs221hw-3-q2
 # (HW 3, problem 2; one exercise per handout problem, its lettered parts kept together).
 # Titles are our own short titles. Node ids are stable: never renamed when a title or a locator changes.
 id: res-stanford-cs221-hw

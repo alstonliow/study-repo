@@ -1,6 +1,6 @@
 # Speech and Language Processing, 3rd edition draft (19 August 2026), by Jurafsky and Martin
 # (SLP3), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
-# Kept locally in raw/textbooks/SLP3. Locators are <chapter>.<section>.
+# Kept locally in raw/textbooks/ai/nlp/SLP3. Locators are <chapter>.<section>.
 # Selective (owner decision, 2026-12-02): only the sections used by the notes are listed.
 # Round 2 (2026-12-02) adds chapters 2 and 13 (tokenization, machine translation).
 # Round 3 (2026-12-03) adds chapters 18 and 19 (sequence labeling, constituency parsing).

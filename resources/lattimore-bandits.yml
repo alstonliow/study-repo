@@ -1,5 +1,5 @@
 # Lattimore and Szepesvári, Bandit Algorithms (Cambridge University Press, 2020), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
-# Kept locally in raw/textbooks/LATTIMORE_BANDITS (the author's free PDF). Locators are <chapter>.<section>.
+# Kept locally in raw/textbooks/ai/rl/LATTIMORE_BANDITS (the author's free PDF). Locators are <chapter>.<section>.
 # Selective (owner decision, 2026-12-02): only the stochastic-bandit chapters used by the notes are listed.
 # No exercises are taken (owner decision, 2026-12-02). Titles are our own short titles.
 # Node ids are stable: never renamed when a title or a locator changes.

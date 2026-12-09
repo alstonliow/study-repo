@@ -1,6 +1,6 @@
 # Introduction to Algorithms, 3rd edition (2009), by Cormen, Leiserson, Rivest and Stein
 # (CLRS), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
-# Kept locally in raw/textbooks/CLRS. Locators are <chapter>.<section>; parts use their roman numerals.
+# Kept locally in raw/textbooks/cs/algorithms/CLRS. Locators are <chapter>.<section>; parts use their roman numerals.
 # Selective (owner decision, 2026-11-23): only the chapters chosen for the notes are listed.
 # Left out: chapter 1 (introduction), 27 (multithreaded algorithms), 28 (matrix operations,
 # covered by the linear algebra and numerical notes), 33 (computational geometry) and the

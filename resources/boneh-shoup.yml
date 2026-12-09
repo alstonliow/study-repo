@@ -1,6 +1,6 @@
 # Dan Boneh and Victor Shoup, A Graduate Course in Applied Cryptography, version 0.6 (January 2023;
 # free online draft), as a resource (meta/SPEC.md §17.12). DRAFT for owner review. Kept locally in
-# raw/textbooks/BONEH_SHOUP. Locator = chapter number; a source key is bs-4. Only chapters CS255
+# raw/textbooks/cs/crypto/BONEH_SHOUP. Locator = chapter number; a source key is bs-4. Only chapters CS255
 # (Winter 2025) lists as readings are placed; the book's exercises are never copied (owner rule).
 # Titles are our own short titles. Node ids are stable.
 id: res-boneh-shoup

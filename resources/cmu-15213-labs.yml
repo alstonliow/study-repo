@@ -1,5 +1,5 @@
 # CMU 15-213 Introduction to Computer Systems, Fall 2015, lab assignments (CS:APP3e labs, Carnegie Mellon University),
-# as a resource (meta/SPEC.md §17.12). DRAFT for owner review. Kept locally in raw/cs/CMU_15213/labs (write-ups and handout tars;
+# as a resource (meta/SPEC.md §17.12). DRAFT for owner review. Kept locally in raw/cs/systems/CMU_15213/labs (write-ups and handout tars;
 # datalab-handout.tar is truncated). The handouts are not openly licensed, so no starter code is copied; the C exercises
 # that cite a lab (origin="adapted") are our own. Locator = lab number; a source key is cmu15213lab-5.
 # Titles are our own short titles. Node ids are stable.

@@ -1,5 +1,5 @@
 # Stanford EE364B (Convex Optimization II) lecture notes and slides (S. Boyd and co-authors; copies kept locally in
-# raw/math/STANFORD_EE364B/lectures), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
+# raw/math/optimization/STANFORD_EE364B/lectures), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
 # Resource only (owner decision, 2026-12-03): EE364B is not integrated as a course, there is no meta/courses file
 # and no homework. Selective: only the documents used by the first-order and splitting notes are listed.
 # The nodes have no numbers; a node is one document. Titles are our own short titles.

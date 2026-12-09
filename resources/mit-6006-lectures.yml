@@ -1,6 +1,6 @@
 # MIT 6.006 Introduction to Algorithms, Spring 2020, lecture notes (MIT OpenCourseWare, CC BY-NC-SA),
 # as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
-# Kept locally in raw/cs/MIT_6006/lecture-notes (lec1-lec20). Locator = lecture number; a source key is
+# Kept locally in raw/cs/algorithms/MIT_6006/lecture-notes (lec1-lec20). Locator = lecture number; a source key is
 # mit6006-7 (Lecture 7). Titles are our own short titles. Node ids are stable.
 id: res-mit-6006-lectures
 kind: course-notes

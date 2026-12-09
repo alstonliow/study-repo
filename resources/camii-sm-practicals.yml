@@ -1,5 +1,5 @@
 # Cambridge Part II Statistical Modelling R practicals P1-P8 (Michaelmas 2024, plus P1.R ... P8.R scripts), as a resource (meta/SPEC.md §17.12).
-# DRAFT for owner review. No licence is stated, so the sheets (P1.pdf ... P8.pdf) and scripts are kept only locally in raw/math/CAM_II_STATISTICAL_MODELLING/lecturer-2024;
+# DRAFT for owner review. No licence is stated, so the sheets (P1.pdf ... P8.pdf) and scripts are kept only locally in raw/math/statistics/CAM_II_STATISTICAL_MODELLING/lecturer-2024;
 # nothing is copied. P6Sol.pdf (an official solution, 2019) was not opened. P7 carries a 2021 header.
 # The practicals are R data-analysis sessions on data sets downloaded from the lecturer's web page, not course projects or problems with a stated answer. They are only registered here
 # (SPEC §6.4: coursework is coding exercises, ours; the integrate-course rule for programming homework); no exercises, projects or code excerpts are added until the owner decides how to treat them.

@@ -1,6 +1,6 @@
 # Boyd, Parikh, Chu, Peleato and Eckstein, "Distributed Optimization and Statistical Learning via the Alternating
 # Direction Method of Multipliers" (Foundations and Trends in Machine Learning 3(1), 2011), as a resource
-# (meta/SPEC.md §17.12). DRAFT for owner review. Kept locally in raw/textbooks/BOYD_ADMM. Locators are <chapter>.<section>.
+# (meta/SPEC.md §17.12). DRAFT for owner review. Kept locally in raw/textbooks/math/optimization/BOYD_ADMM. Locators are <chapter>.<section>.
 # Selective (owner decision, 2026-12-03): only the sections used by the ADMM and decomposition notes are listed.
 # No exercises are taken. Titles are our own short titles. Node ids are stable.
 id: res-boyd-admm

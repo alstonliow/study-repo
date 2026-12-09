@@ -1,7 +1,7 @@
 # MIT 6.042J Mathematics for Computer Science, textbook by Lehman, Leighton and Meyer
 # (edition of 2015-05-18, the reading for 6.042J Spring 2015 on MIT OpenCourseWare,
 # CC BY-NC-SA 4.0), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
-# Kept locally in raw/math/MIT_6042J/spring-2015-textbook. Locators are <chapter>.<section>;
+# Kept locally in raw/math/discrete/MIT_6042J/spring-2015-textbook. Locators are <chapter>.<section>;
 # a source key is mcs-14.4 (chapter 14, section 4) and mcs-14.4-q3 for a problem.
 # Titles are our own short titles. Node ids are stable: never renamed when a title or a locator changes.
 id: res-mit-6042j-mcs

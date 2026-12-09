@@ -1,6 +1,6 @@
 # Bubeck, "Convex Optimization: Algorithms and Complexity" (Foundations and Trends in Machine Learning 8(3-4), 2015;
 # arXiv 1405.4980), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
-# Kept locally in raw/textbooks/BUBECK_CONVEX_OPT. Locators are <chapter>.<section>.
+# Kept locally in raw/textbooks/math/optimization/BUBECK_CONVEX_OPT. Locators are <chapter>.<section>.
 # Selective (owner decision, 2026-12-03): only the sections used by the first-order notes are listed.
 # No exercises are taken. Titles are our own short titles. Node ids are stable.
 id: res-bubeck-convex-opt

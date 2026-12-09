@@ -1,7 +1,7 @@
 # Cambridge Part IA Analysis I example sheets 1-4, Lent 2026 (academic year 2025-26, DPMMS), as a resource
 # (meta/SPEC.md §17.12). DRAFT for owner review. From https://www.dpmms.cam.ac.uk/study/IA/AnalysisI/previous.html
 # (26sheet1.pdf ... 26sheet4.pdf); no licence is stated, so the sheets are kept only locally in
-# raw/math/CAM_IA_ANALYSIS_I/example-sheets (sheet1.pdf ... sheet4.pdf). Locator = sheet number; a source key is
+# raw/math/analysis/CAM_IA_ANALYSIS_I/example-sheets (sheet1.pdf ... sheet4.pdf). Locator = sheet number; a source key is
 # cama1s-2-q7 (question numbers as printed). Only the "Problems" sections are added as exercises (statements
 # verbatim, solutions our own); the "Exercises" warm-ups (1a-1e on each sheet) are skipped. Titles are our own.
 id: res-cam-ia-analysis-i-sheets

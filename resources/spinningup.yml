@@ -1,5 +1,5 @@
 # OpenAI Spinning Up in Deep RL documentation (Josh Achiam, 2018; MIT licence), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
-# Kept locally in raw/ai/OPENAI_SPINNINGUP (docs .rst). Locator = the page name under docs/ (algorithms/ddpg -> ddpg).
+# Kept locally in raw/ai/rl/OPENAI_SPINNINGUP (docs .rst). Locator = the page name under docs/ (algorithms/ddpg -> ddpg).
 # Selective (2026-12-08): only the pages used by the CS285 notes are listed. Titles are our own short titles. Node ids are stable.
 id: res-spinningup
 kind: course-notes

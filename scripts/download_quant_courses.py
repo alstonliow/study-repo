@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download public course materials for Berkeley Stat 153 and MIT 18.642.
 
-By default, files are saved under raw/math/BERKELEY_STAT153 and raw/math/MIT_18642.
+By default, files are saved under raw/math/statistics/BERKELEY_STAT153 and raw/math/finance/MIT_18642.
 Videos are skipped; the MIT course ZIP contains the offline course site and
 static resources.
 """

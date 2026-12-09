@@ -249,7 +249,7 @@ set it up is in [`sync/README.md`](../sync/README.md).
 | `tests/` | Tests of the build scripts on a small fixture (`make test`) |
 | `.github/workflows/` | Publishes the website on every push to `main` (pages rendered in parallel shards by `build/site_shards.py`; pushes that touch only the README, guides or licences are skipped) |
 
-Local only, never committed: `raw/` (reference material: course notes and solutions, one folder per course under `raw/math/`, `raw/cs/` or `raw/ai/`, textbooks in `raw/textbooks/`), `out/` (PDFs and LaTeX sources you build), `private/` (the private store).
+Local only, never committed: `raw/` (reference material: course notes and solutions, one folder per course under `raw/<field>/<group>/` (field `math`, `cs` or `ai`; group a subject such as `probability`), textbooks in `raw/textbooks/<field>/<group>/`, papers in `raw/papers/<field>/<group>/`), `out/` (PDFs and LaTeX sources you build), `private/` (the private store).
 
 ## Building
 

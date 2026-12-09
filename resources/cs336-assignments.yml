@@ -1,5 +1,5 @@
 # Stanford CS336 Assignments (Spring 2025), as a resource (meta/SPEC.md §17.12).
-# DRAFT for owner review. Kept locally in raw/ai/STANFORD_CS336. Locator = problem set number;
+# DRAFT for owner review. Kept locally in raw/ai/nlp/STANFORD_CS336. Locator = problem set number;
 # a source key is cs336a-3-q2. Titles are our own short titles.
 # Problem numbers q<n> of assignment 1 follow the order of the 'Problem (...)' headings in the handout (1 unicode1, 2 unicode2, 3 train_bpe, ... 18 transformer_accounting, 22 adamw_accounting).
 # Assignment 5 (Spring 2026 version): q1 prompting_baselines, q2 baseline_calcs, ..., q13 think_about_length_normalization (order of the headings).

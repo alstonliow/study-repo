@@ -105,7 +105,7 @@ parts:
       - id: ai/constituency-parsing
         title: Constituency Parsing
         desc: Constituents and treebanks, syntactic ambiguity, CKY parsing, span-based neural parsing, parser evaluation
-        # TODO (2026-12-03, not yet written): probabilistic context-free grammars (SLP3 3rd ed. draft chapter 19 only points to an appendix that is not in raw/textbooks/SLP3)
+        # TODO (2026-12-03, not yet written): probabilistic context-free grammars (SLP3 3rd ed. draft chapter 19 only points to an appendix that is not in raw/textbooks/ai/nlp/SLP3)
         notes: [constituency-and-treebanks, syntactic-ambiguity, cky-parsing, span-based-parsing]   # topic order on the website
       - id: ai/language-models
         title: Language Models

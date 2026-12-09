@@ -1,5 +1,5 @@
 # UC Berkeley EECS126 Probability and Random Processes, Fall 2021, programming labs (Jupyter notebooks), as a resource
-# (meta/SPEC.md §17.12). DRAFT for owner review. Kept locally in raw/math/UCB_EECS126/labs (skeleton and solution zips).
+# (meta/SPEC.md §17.12). DRAFT for owner review. Kept locally in raw/math/probability/UCB_EECS126/labs (skeleton and solution zips).
 # No licence is stated in the lab files, so starter code is not copied anywhere until the owner checks (SPEC §17.13).
 # Lab 0 (a Jupyter tutorial) is not used. Locator = lab number. No problems or source keys come from here;
 # projects point to these nodes with `assignment`. Titles are our own short titles. Node ids are stable.
