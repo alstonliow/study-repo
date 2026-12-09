@@ -82,7 +82,9 @@ body:has(#tmap) { overflow: hidden; }
 .tn .ttl { font: 600 12px "Source Sans 3", system-ui, sans-serif; fill: var(--bs-body-color); pointer-events: none; }
 .tn.bn .ttl { font-size: 12.5px; }
 .tn .rb { fill: none; stroke: var(--rule); stroke-width: 3; }
-.tn .rf, .tm-ring .rf { fill: none; stroke: var(--pg-mastered, #3f7049); stroke-width: 3; stroke-linecap: round; transform: rotate(-90deg); transition: stroke-dasharray .6s; }
+.tn .rf, .tm-ring .rf { fill: none; stroke: var(--pg-mastered, #3f7049); stroke-width: 3; transform: rotate(-90deg); transition: stroke-dasharray .6s, stroke-dashoffset .6s; }
+.rf[data-k="reviewing"] { stroke: var(--pg-reviewing, #875d18); }
+.rf[data-k="learned"] { stroke: var(--pg-learned, #38699d); }
 .tn .rt { font: 600 9px "Source Sans 3", system-ui, sans-serif; fill: var(--notec); text-anchor: middle; pointer-events: none; }
 .tn.complete .rt { fill: var(--pg-mastered, #3f7049); }
 .tn .flag { display: none; fill: var(--goal); stroke: var(--goal); stroke-width: 1.5; stroke-linejoin: round; }
@@ -314,14 +316,19 @@ body:has(#tmap) { overflow: hidden; }
       return s;
     }
     function pstat(pid) {
-      const s = { total: 0, done: 0 };
-      byP[pid].b.forEach(b => { const x = bstat(b); s.total += x.total; s.done += x.done; });
+      const s = { learned: 0, reviewing: 0, mastered: 0, total: 0, done: 0 };
+      byP[pid].b.forEach(b => { const x = bstat(b); for (const k in s) s[k] += x[k]; });
       s.f = s.total ? s.done / s.total : 0;
       return s;
     }
-    const ring = (f, text, r, cls) =>
+    // ring arcs in the order mastered, reviewing, learned, as in the bars
+    const RK = ["mastered", "reviewing", "learned"];
+    const arcs = s => { let a = 0; return RK.map(k => { const w = s && s.total ? 100 * s[k] / s.total : 0, o = a; a += w; return [k, w.toFixed(1), (-o).toFixed(1)]; }); };
+    const setRing = (el, s) => arcs(s).forEach(([k, w, o]) => {
+      const c = el.querySelector(`.rf[data-k="${k}"]`); if (c) { c.setAttribute("stroke-dasharray", `${w} 100`); c.setAttribute("stroke-dashoffset", o); } });
+    const ring = (s, text, r, cls) =>
       `<svg class="tm-ring ${cls || ""}" viewBox="-14 -14 28 28" aria-hidden="true"><circle class="rb" r="${r}"/>` +
-      `<circle class="rf" r="${r}" pathLength="100" stroke-dasharray="${(f * 100).toFixed(1)} 100"/>` +
+      arcs(s).map(([k, w, o]) => `<circle class="rf" data-k="${k}" r="${r}" pathLength="100" stroke-dasharray="${w} 100" stroke-dashoffset="${o}"/>`).join("") +
       (text != null ? `<text class="rt">${text}</text>` : "") + `</svg>`;
     const bar = s => ["mastered", "reviewing", "learned"].map(k =>
       `<span style="width:${s.total ? 100 * s[k] / s.total : 0}%;background:var(--pg-${k})"></span>`).join("");
@@ -388,7 +395,7 @@ body:has(#tmap) { overflow: hidden; }
       lines.forEach((ln, i) => { const s = sv("tspan", { x: 12, y: y0 + i * lh + 4.5 }, t); s.textContent = ln; });
       const r = sv("g", { class: "ringg", transform: `translate(${w - 24} ${hh / 2})` }, el);
       sv("circle", { class: "rb", r: 11.5 }, r);
-      sv("circle", { class: "rf", r: 11.5, pathLength: 100, "stroke-dasharray": "0 100" }, r);
+      RK.forEach(k => sv("circle", { class: "rf", "data-k": k, r: 11.5, pathLength: 100, "stroke-dasharray": "0 100" }, r));
       sv("text", { class: "rt", y: 3.4 }, r).textContent = n;
       sv("path", { class: "flag", d: "M0,0v-14l10,4-10,4", transform: `translate(${w - 12} 8)` }, el);
       return el;
@@ -717,7 +724,7 @@ body:has(#tmap) { overflow: hidden; }
       let s = "";
       if (header) {
         s += `<header class="td-head" style="--fc:${fcol(p.f)}"><div><span class="td-field">${esc(D.fields[p.f] || "")}</span><h2>${esc(p.t)}</h2></div>` +
-          ring(ps.f, ps.done ? Math.round(ps.f * 100) : "", 12, "big") +
+          ring(ps, ps.done ? Math.round(ps.f * 100) : "", 12, "big") +
           `<div class="td-act"><button type="button" data-act="goal" class="${goal === pid ? "on" : ""}" aria-pressed="${goal === pid}" title="${goal === pid ? "Unpin goal" : "Pin as goal"}">${ICON(goal === pid ? "flag-fill" : "flag")}</button>` +
           `<button type="button" data-act="drill" title="Branch graph">${ICON("diagram-2")}</button>` +
           `<button type="button" data-act="close" title="Close">${ICON("x-lg")}</button></div></header>`;
@@ -748,7 +755,7 @@ body:has(#tmap) { overflow: hidden; }
       } else {
         s += `<ol class="td-path">` + path.map(r => {
           const q = byP[r.p], st = pstat(r.p);
-          return `<li><button type="button" class="pp" data-go="${r.p}" style="--fc:${fcol(q.f)}">${ring(st.f, null, 11, "mini")}<span class="nm">${esc(q.t)}</span><span class="cnt">${r.left}</span></button>` +
+          return `<li><button type="button" class="pp" data-go="${r.p}" style="--fc:${fcol(q.f)}">${ring(st, null, 11, "mini")}<span class="nm">${esc(q.t)}</span><span class="cnt">${r.left}</span></button>` +
             `<ul>` + r.bs.map(x => `<li><a href="${esc(B[x.id].href)}"><span class="nm">${esc(B[x.id].t)}</span><span class="cnt">${x.s.total - x.s.done}</span><span class="tbar">${bar(x.s)}</span></a></li>`).join("") + `</ul></li>`;
         }).join("") + `</ol>`;
       }
@@ -822,7 +829,7 @@ body:has(#tmap) { overflow: hidden; }
           const row = h("div", "tl-part");
           row.dataset.id = p.id; row.style.setProperty("--fc", fcol(p.f));
           const n = p.b.reduce((s, b) => s + B[b].notes.length, 0);
-          row.innerHTML = `<button type="button" class="tl-head" aria-expanded="false">${ring(0, n, 11.5, "mini")}<span class="nm">${esc(p.t)}</span>${ICON("chevron-down")}</button><div class="tl-body"></div>`;
+          row.innerHTML = `<button type="button" class="tl-head" aria-expanded="false">${ring(null, n, 11.5, "mini")}<span class="nm">${esc(p.t)}</span>${ICON("chevron-down")}</button><div class="tl-body"></div>`;
           sec.append(row);
         });
         list.append(sec);
@@ -838,16 +845,16 @@ body:has(#tmap) { overflow: hidden; }
     // ---------------------------------------------------------------- progress
     function progress() {
       parts.forEach(p => {
-        const s = pstat(p.id), el = nodeEl[p.id], rf = el.querySelector(".rf");
-        rf.setAttribute("stroke-dasharray", `${(s.f * 100).toFixed(1)} 100`);
+        const s = pstat(p.id), el = nodeEl[p.id];
+        setRing(el, s);
         el.classList.toggle("started", s.done > 0);
         el.classList.toggle("complete", s.total > 0 && s.done === s.total);
-        const row = list.querySelector(`.tl-part[data-id="${p.id}"] .rf`);
-        if (row) row.setAttribute("stroke-dasharray", `${(s.f * 100).toFixed(1)} 100`);
+        const row = list.querySelector(`.tl-part[data-id="${p.id}"] .tm-ring`);
+        if (row) setRing(row, s);
       });
       if (drill) byP[drill].b.forEach(b => {
         const s = bstat(b), el = drEl[b]; if (!el) return;
-        el.querySelector(".rf").setAttribute("stroke-dasharray", `${(s.total ? s.done / s.total * 100 : 0).toFixed(1)} 100`);
+        setRing(el, s);
         el.classList.toggle("started", s.done > 0);
         el.classList.toggle("complete", s.total > 0 && s.done === s.total);
       });
