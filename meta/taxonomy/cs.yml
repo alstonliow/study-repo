@@ -12,8 +12,11 @@ parts:
         notes:   # topic order on the website
           - problems-and-algorithms
           - divide-and-conquer
+          - maximum-subarray
           - strassen
           - randomized-algorithms
+          - hiring-problem
+          - random-permutations
           - freivalds
       - id: cs/data-structures
         title: Data Structures
@@ -28,6 +31,7 @@ parts:
           - hashing
           - binary-trees
           - binary-search-trees
+          - random-binary-search-trees
           - avl-trees
           - binary-heaps
           - build-heap
@@ -35,6 +39,7 @@ parts:
           - two-three-trees
           - red-black-trees
           - augmented-search-trees
+          - interval-trees
           - order-statistic-trees
           - skip-lists
           - tries
@@ -54,7 +59,9 @@ parts:
           - linear-sorting
           - counting-sort
           - radix-sort
+          - bucket-sort
           - selection
+          - minimum-and-maximum
           - randomized-selection
           - median-of-medians
       - id: cs/graph-algorithms
@@ -201,6 +208,8 @@ parts:
         notes:   # topic order on the website
           - maximum-flow
           - ford-fulkerson
+          - push-relabel
+          - relabel-to-front
           - flow-applications
           - bipartite-matching
           - min-cost-flow
@@ -246,6 +255,7 @@ parts:
         desc: Approximation algorithms, Christofides, LP rounding and primal-dual, facility location, cuts, fixed-parameter algorithms
         notes:   # topic order on the website
           - approximation-algorithms
+          - randomized-max-3-sat
           - christofides
           - lp-rounding-and-primal-dual
           - facility-location

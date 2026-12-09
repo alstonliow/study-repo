@@ -87,8 +87,10 @@ parts:
         notes:   # topic order on the website
           - basic-sequences
           - solving-recurrences
+          - substitution-method
           - fibonacci
           - big-o
+          - standard-functions
       - id: math/discrete/number-theory
         title: Number Theory
         desc: Divisibility, gcd, modular arithmetic, Diffie–Hellman
@@ -98,11 +100,14 @@ parts:
           - remainders-and-parity
           - gcd-and-euclidean-algorithm
           - extended-euclidean-algorithm
+          - modular-linear-equations
           - coprimality
           - modular-arithmetic
           - chinese-remainder-theorem
           - euler-totient
           - modular-exponentiation
+          - miller-rabin
+          - pollard-rho
           - primitive-roots
           - diffie-hellman
           - rsa

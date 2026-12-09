@@ -76,6 +76,7 @@ nodes:
       title: Standard notations and functions
       at:
         3e: '3.2'
+      covers: [math/discrete/sequences/standard-functions]
   - id: res-clrs-divide-and-conquer
     kind: chapter
     title: Divide and conquer
@@ -87,6 +88,7 @@ nodes:
       title: Maximum subarray
       at:
         3e: '4.1'
+      covers: [cs/algorithms/maximum-subarray]
     - id: res-clrs-strassen
       kind: section
       title: Strassen's algorithm
@@ -98,6 +100,7 @@ nodes:
       title: Substitution method
       at:
         3e: '4.3'
+      covers: [math/discrete/sequences/substitution-method]
     - id: res-clrs-recursion-tree-method
       kind: section
       title: Recursion-tree method
@@ -127,6 +130,7 @@ nodes:
       title: The hiring problem
       at:
         3e: '5.1'
+      covers: [cs/algorithms/hiring-problem]
     - id: res-clrs-indicator-random-variables
       kind: section
       title: Indicator random variables
@@ -138,11 +142,13 @@ nodes:
       title: Randomised algorithms and permutations
       at:
         3e: '5.3'
+      covers: [cs/algorithms/random-permutations]
     - id: res-clrs-probabilistic-analysis-examples
       kind: section
       title: Further probabilistic analysis
       at:
         3e: '5.4'
+      covers: [math/probability/random-variables/indicator-variables, math/probability/limit-theorems/hashing-and-load-balancing]
 - id: res-clrs-sorting
   kind: part
   title: Sorting and order statistics
@@ -202,6 +208,7 @@ nodes:
       title: Performance of quicksort
       at:
         3e: '7.2'
+      covers: [cs/sorting/quicksort]
     - id: res-clrs-randomized-quicksort
       kind: section
       title: Randomised quicksort
@@ -243,6 +250,7 @@ nodes:
       title: Bucket sort
       at:
         3e: '8.4'
+      covers: [cs/sorting/bucket-sort]
   - id: res-clrs-order-statistics
     kind: chapter
     title: Medians and order statistics
@@ -254,6 +262,7 @@ nodes:
       title: Minimum and maximum
       at:
         3e: '9.1'
+      covers: [cs/sorting/minimum-and-maximum]
     - id: res-clrs-randomized-selection
       kind: section
       title: Selection in expected linear time
@@ -367,6 +376,7 @@ nodes:
       title: Randomly built binary search trees
       at:
         3e: '12.4'
+      covers: [cs/data-structures/random-binary-search-trees]
   - id: res-clrs-red-black-trees
     kind: chapter
     title: Red-black trees
@@ -420,6 +430,7 @@ nodes:
       title: Interval trees
       at:
         3e: '14.3'
+      covers: [cs/data-structures/interval-trees]
 - id: res-clrs-design-techniques
   kind: part
   title: Advanced design and analysis techniques
@@ -497,6 +508,7 @@ nodes:
       title: Unit-task scheduling as a matroid
       at:
         3e: '16.5'
+      covers: [math/combinatorial-optimization/matroids/matroid-greedy]
   - id: res-clrs-amortized-analysis
     kind: chapter
     title: Amortised analysis
@@ -790,11 +802,13 @@ nodes:
       title: Push-relabel
       at:
         3e: '26.4'
+      covers: [cs/graph-optimization/push-relabel]
     - id: res-clrs-relabel-to-front
       kind: section
       title: Relabel-to-front
       at:
         3e: '26.5'
+      covers: [cs/graph-optimization/relabel-to-front]
 - id: res-clrs-selected-topics
   kind: part
   title: Selected topics
@@ -890,6 +904,7 @@ nodes:
       title: Modular linear equations
       at:
         3e: '31.4'
+      covers: [math/discrete/number-theory/modular-linear-equations]
     - id: res-clrs-chinese-remainder-theorem
       kind: section
       title: Chinese remainder theorem
@@ -913,11 +928,13 @@ nodes:
       title: Primality testing
       at:
         3e: '31.8'
+      covers: [math/discrete/number-theory/miller-rabin]
     - id: res-clrs-integer-factorization
       kind: section
       title: Integer factorisation
       at:
         3e: '31.9'
+      covers: [math/discrete/number-theory/pollard-rho]
   - id: res-clrs-string-matching
     kind: chapter
     title: String matching
@@ -1013,6 +1030,7 @@ nodes:
       title: Randomisation and linear programming
       at:
         3e: '35.4'
+      covers: [cs/approximation-algorithms/randomized-max-3-sat, cs/approximation-algorithms/lp-rounding-and-primal-dual]
     - id: res-clrs-subset-sum-approximation
       kind: section
       title: Subset sum
