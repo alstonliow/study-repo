@@ -1100,9 +1100,9 @@ parts:
           - geometric-distribution
           - negative-binomial-distribution
           - exponential-distribution
-          - gamma-distribution
           - normal-distribution
           - lognormal-distribution
+          - gamma-distribution
           - standard-distributions
           - exponential-family
           - exponential-dispersion-family
