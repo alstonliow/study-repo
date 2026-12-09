@@ -40,7 +40,7 @@ Generated from the notes by `make readme`:
 |  | Advanced Data Structures | 4 | 25 | 17 | 21 |
 |  | Advanced Algorithms | 5 | 46 | 41 | 49 |
 |  | Algorithmic Game Theory | 12 | 38 | 102 | 34 |
-|  | Theory of Computation | 5 | 32 | 53 | 59 |
+|  | Theory of Computation | 5 | 38 | 53 | 61 |
 |  | Cryptography | 4 | 21 | 20 | 2 |
 |  | Quantum Computing | 10 | 74 | 179 | 48 |
 |  | Developer Tools | 6 | 36 | 39 | 36 |
@@ -51,7 +51,7 @@ Generated from the notes by `make readme`:
 |  | Deep Learning | 5 | 38 | 47 | 72 |
 |  | Natural Language Processing and Language Models | 7 | 49 | 21 | 49 |
 |  | Reinforcement Learning and Control | 3 | 26 | 25 | 15 |
-| **Total** | | **238** | **1561** | **2925** | **2021** |
+| **Total** | | **238** | **1567** | **2925** | **2023** |
 
 55 courses are mapped onto the topic tree:
 

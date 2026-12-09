@@ -4,7 +4,7 @@
 # a source key is sipser3e-7-q13 (Problem 7.13). Only the problems that MIT 18.404J
 # (Fall 2020) assigns in its problem sets are copied (owner decision, 2026-11-23, SPEC §10);
 # the book's Selected Solutions are never read or copied. Titles are our own short titles.
-# Sections without `covers` have no note yet (2026-12-09). Chapter 0 is left out.
+# Every section has a note except 10.6 (cryptography, covered by the Cryptography part). Chapter 0 is left out.
 # Node ids are stable: never renamed when a title or a locator changes.
 id: res-sipser-3e
 kind: textbook
@@ -80,6 +80,7 @@ nodes:
     title: Deterministic context-free languages
     at:
       3e-us: '2.4'
+    covers: [cs/automata/deterministic-context-free-languages]
 - id: res-sipser-3e-church-turing-thesis
   kind: chapter
   title: Turing machines and their variants
@@ -169,11 +170,13 @@ nodes:
     title: Turing reducibility
     at:
       3e-us: '6.3'
+    covers: [cs/computability/turing-reducibility]
   - id: res-sipser-3e-information
     kind: section
     title: Descriptive complexity
     at:
       3e-us: '6.4'
+    covers: [cs/computability/kolmogorov-complexity]
 - id: res-sipser-3e-time-complexity
   kind: chapter
   title: P, NP and NP-completeness
@@ -275,6 +278,7 @@ nodes:
     title: Circuit complexity
     at:
       3e-us: '9.3'
+    covers: [cs/advanced-complexity/circuit-complexity]
 - id: res-sipser-3e-advanced-complexity
   kind: chapter
   title: Randomness and interactive proofs
@@ -298,6 +302,7 @@ nodes:
     title: Alternation
     at:
       3e-us: '10.3'
+    covers: [cs/advanced-complexity/alternation]
   - id: res-sipser-3e-interactive-proofs
     kind: section
     title: Interactive proofs
@@ -309,6 +314,7 @@ nodes:
     title: Parallel computation
     at:
       3e-us: '10.5'
+    covers: [cs/advanced-complexity/parallel-computation]
   - id: res-sipser-3e-cryptography
     kind: section
     title: Cryptography

@@ -355,7 +355,7 @@ parts:
     branches:
       - id: cs/automata
         title: Automata and Formal Languages
-        desc: Finite automata, nondeterminism, regular expressions, the pumping lemmas, context-free grammars, pushdown automata
+        desc: Finite automata, nondeterminism, regular expressions, the pumping lemmas, context-free grammars, pushdown automata, deterministic context-free languages
         notes:   # topic order on the website
           - finite-automata
           - nondeterministic-finite-automata
@@ -364,9 +364,10 @@ parts:
           - context-free-grammars
           - pushdown-automata
           - non-context-free-languages
+          - deterministic-context-free-languages
       - id: cs/computability
         title: Computability
-        desc: Turing machines and their variants, decidability, undecidability, reducibility, computation histories, self-reference, the recursion theorem, decidability of logical theories
+        desc: Turing machines and their variants, decidability, undecidability, reducibility, computation histories, self-reference, the recursion theorem, decidability of logical theories, Turing reducibility, Kolmogorov complexity
         notes:   # topic order on the website
           - turing-machines
           - turing-machine-variants
@@ -377,6 +378,8 @@ parts:
           - computability
           - recursion-theorem
           - logical-theories
+          - turing-reducibility
+          - kolmogorov-complexity
       - id: cs/time-complexity
         title: Time Complexity
         desc: Measuring running time, nondeterministic time, P and NP, the Cook–Levin theorem, NP-completeness proofs
@@ -397,14 +400,17 @@ parts:
           - nl-equals-conl
       - id: cs/advanced-complexity
         title: Advanced Complexity
-        desc: Hierarchy theorems, provable intractability and oracles, probabilistic computation, branching programs, interactive proofs
+        desc: Hierarchy theorems, provable intractability and oracles, circuit complexity, probabilistic computation, branching programs, interactive proofs, alternation, parallel computation
         notes:   # topic order on the website
           - hierarchy-theorems
           - intractability-and-oracles
+          - circuit-complexity
           - probabilistic-computation
           - branching-programs
           - interactive-proofs
           - conp-in-ip
+          - alternation
+          - parallel-computation
   - title: Cryptography
     field: Computer Science
     branches:
