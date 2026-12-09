@@ -14,6 +14,51 @@ outline_from: "MIT 6.006 Introduction to Algorithms, Spring 2020, Lectures 1-19 
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # CLRS 3e problems in shared notes (2026-12-09)
+  - prob-clrs3e-2-q1
+  - prob-clrs3e-2-q2
+  - prob-clrs3e-2-q4
+  - prob-clrs3e-6-q1
+  - prob-clrs3e-6-q2
+  - prob-clrs3e-6-q3
+  - prob-clrs3e-8-q1
+  - prob-clrs3e-8-q2
+  - prob-clrs3e-8-q3
+  - prob-clrs3e-8-q4
+  - prob-clrs3e-8-q5
+  - prob-clrs3e-8-q6
+  - prob-clrs3e-8-q7
+  - prob-clrs3e-10-q1
+  - prob-clrs3e-10-q2
+  - prob-clrs3e-10-q3
+  - prob-clrs3e-11-q1
+  - prob-clrs3e-11-q2
+  - prob-clrs3e-11-q3
+  - prob-clrs3e-11-q4
+  - prob-clrs3e-11-3-q5
+  - prob-clrs3e-12-q1
+  - prob-clrs3e-13-q3
+  - prob-clrs3e-15-q1
+  - prob-clrs3e-15-q3
+  - prob-clrs3e-15-q4
+  - prob-clrs3e-15-q8
+  - prob-clrs3e-15-q10
+  - prob-clrs3e-15-q11
+  - prob-clrs3e-15-q12
+  - prob-clrs3e-15-1-q4
+  - prob-clrs3e-15-2-q4
+  - prob-clrs3e-15-4-q5
+  - prob-clrs3e-22-q1
+  - prob-clrs3e-24-q1
+  - prob-clrs3e-24-q3
+  - prob-clrs3e-24-q5
+  - prob-clrs3e-24-q6
+  - prob-clrs3e-24-q2
+  - prob-clrs3e-24-q4
+  - prob-clrs3e-25-q2
+  - prob-clrs3e-25-3-q2
+  - prob-clrs3e-25-3-q5
+  - prob-clrs3e-35-q7
   # Stanford CS 97SI additions (2026-11-26) in shared notes
   - def-kahn
   - thm-kahn

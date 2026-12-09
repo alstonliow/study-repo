@@ -1,0 +1,5 @@
+::: {.problem #prob-clrs3e-22-q4 origin="external" source="clrs3e-22-q4"}
+**Reachability**
+
+Let $G=(V,E)$ be a directed graph in which each vertex $u\in V$ is labeled with a unique integer $L(u)$ from the set $\{1,2,\ldots,|V|\}$. For each vertex $u\in V$, let $R(u)=\{v\in V : u \rightsquigarrow v\}$ be the set of vertices that are reachable from $u$. Define $\min(u)$ to be the vertex in $R(u)$ whose label is minimum, i.e., $\min(u)$ is the vertex $v$ such that $L(v)=\min\{L(w) : w\in R(u)\}$. Give an $O(V+E)$-time algorithm that computes $\min(u)$ for all vertices $u\in V$.
+:::

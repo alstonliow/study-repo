@@ -37,3 +37,27 @@ For example, suppose that 12 and 15 are on the board initially. Your first play 
 
 (c) Describe a strategy that lets you win this game every time.
 :::
+
+::: {.problem #prob-clrs3e-31-q1 origin="external" source="clrs3e-31-q1"}
+**Binary gcd algorithm**
+
+Most computers can perform the operations of subtraction, testing the parity (odd or even) of a binary integer, and halving more quickly than computing remainders. This problem investigates the binary gcd algorithm, which avoids the remainder computations used in Euclid's algorithm.
+
+**a.** Prove that if $a$ and $b$ are both even, then $\gcd(a,b) = 2\cdot\gcd(a/2, b/2)$.
+
+**b.** Prove that if $a$ is odd and $b$ is even, then $\gcd(a,b) = \gcd(a, b/2)$.
+
+**c.** Prove that if $a$ and $b$ are both odd, then $\gcd(a,b) = \gcd((a-b)/2, b)$.
+
+**d.** Design an efficient binary gcd algorithm for input integers $a$ and $b$, where $a \ge b$, that runs in $O(\lg a)$ time. Assume that each subtraction, parity test, and halving takes unit time.
+:::
+
+::: {.problem #prob-clrs3e-31-q2 origin="external" source="clrs3e-31-q2"}
+**Analysis of bit operations in Euclid's algorithm**
+
+**a.** Consider the ordinary "paper and pencil" algorithm for long division: dividing $a$ by $b$, which yields a quotient $q$ and remainder $r$. Show that this method requires $O((1 + \lg q)\lg b)$ bit operations.
+
+**b.** Define $\mu(a,b) = (1 + \lg a)(1 + \lg b)$. Show that the number of bit operations performed by $\textsc{Euclid}$ in reducing the problem of computing $\gcd(a,b)$ to that of computing $\gcd(b, a \bmod b)$ is at most $c(\mu(a,b) - \mu(b, a \bmod b))$ for some sufficiently large constant $c > 0$.
+
+**c.** Show that $\textsc{Euclid}(a,b)$ requires $O(\mu(a,b))$ bit operations in general and $O(\beta^2)$ bit operations when applied to two $\beta$-bit inputs.
+:::

@@ -14,6 +14,65 @@ outline_from: "MIT 6.046J Design and Analysis of Algorithms, Spring 2015, Lectur
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # CLRS 3e problems in shared notes (2026-12-09)
+  - prob-clrs3e-4-q5
+  - prob-clrs3e-4-q6
+  - prob-clrs3e-5-q2
+  - prob-clrs3e-7-q1
+  - prob-clrs3e-7-q2
+  - prob-clrs3e-7-q3
+  - prob-clrs3e-7-q4
+  - prob-clrs3e-7-q5
+  - prob-clrs3e-7-q6
+  - prob-clrs3e-9-q1
+  - prob-clrs3e-9-q2
+  - prob-clrs3e-9-q3
+  - prob-clrs3e-9-q4
+  - prob-clrs3e-14-q1
+  - prob-clrs3e-14-q2
+  - prob-clrs3e-15-q2
+  - prob-clrs3e-15-q9
+  - prob-clrs3e-16-q1
+  - prob-clrs3e-17-q1
+  - prob-clrs3e-17-q2
+  - prob-clrs3e-17-q3
+  - prob-clrs3e-17-q5
+  - prob-clrs3e-20-q1
+  - prob-clrs3e-21-q1
+  - prob-clrs3e-21-q2
+  - prob-clrs3e-21-q3
+  - prob-clrs3e-23-q1
+  - prob-clrs3e-23-q3
+  - prob-clrs3e-23-q4
+  - prob-clrs3e-23-q2
+  - prob-clrs3e-25-q1
+  - prob-clrs3e-25-q2
+  - prob-clrs3e-26-q1
+  - prob-clrs3e-26-q3
+  - prob-clrs3e-26-q2
+  - prob-clrs3e-26-q6
+  - prob-clrs3e-26-q4
+  - prob-clrs3e-26-q5
+  - prob-clrs3e-29-q1
+  - prob-clrs3e-29-q2
+  - prob-clrs3e-29-q3
+  - prob-clrs3e-29-q4
+  - prob-clrs3e-29-q5
+  - prob-clrs3e-30-q1
+  - prob-clrs3e-30-q2
+  - prob-clrs3e-30-q3
+  - prob-clrs3e-30-q4
+  - prob-clrs3e-30-q5
+  - prob-clrs3e-30-q6
+  - prob-clrs3e-34-q1
+  - prob-clrs3e-34-q2
+  - prob-clrs3e-34-q4
+  - prob-clrs3e-35-q1
+  - prob-clrs3e-35-q2
+  - prob-clrs3e-35-q3
+  - prob-clrs3e-35-q4
+  - prob-clrs3e-35-q5
+  - prob-clrs3e-35-q6
   # MIT 6.851 problems in shared notes, part 2 (2026-11-27)
   - prob-mit6851ps-4-q1
   - prob-mit6851ps-4-q2

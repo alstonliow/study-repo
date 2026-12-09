@@ -11,6 +11,8 @@ outline_from: MIT 18.212 Algebraic Combinatorics, Spring 2019 lecture notes (scr
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # CLRS 3e problems in shared notes (2026-12-09)
+  - prob-clrs3e-12-q4
   # MIT 6.042J (MCS) problems in shared notes (2026-11-30)
   - prob-mcs-15-q1
   - prob-mcs-15-q2

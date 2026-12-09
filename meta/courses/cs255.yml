@@ -11,6 +11,8 @@ status: draft  # draft until the owner has reviewed the mapping
 
 # Other courses' problems in the shared number-theory notes (scope_excludes.py, 2026-12-07).
 exclude:
+  # CLRS 3e problems in shared notes (2026-12-09)
+  - prob-clrs3e-31-q4
   - prob-cs70hw-4-q2
   - prob-cs70hw-4-q5
   - prob-cs70hw-4-q6

@@ -10,6 +10,8 @@ outline_from: MIT 6.041 Probabilistic Systems Analysis and Applied Probability, 
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # CLRS 3e problems in shared notes (2026-12-09)
+  - prob-clrs3e-5-q1
 # CMU 36-705 problems (cmu36705hw-*) in notes this course covers (SPEC §13).
   - prob-cmu36705hw-2-q1
   - prob-cmu36705hw-2-q3

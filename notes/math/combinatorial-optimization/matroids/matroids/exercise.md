@@ -34,3 +34,17 @@ Show that $M_k=(E,\mathcal I_k)$ is also a matroid. This is known as a truncated
 A family $\mathcal F$ of sets is said to be laminar if, for any two sets $A,B\in\mathcal F$, we have that either (i) $A\subseteq B$, or (ii) $B\subseteq A$ or (iii) $A\cap B=\emptyset$. Suppose that we have a laminar family $\mathcal F$ of subsets of $E$ and an integer $k(A)$ for every set $A\in\mathcal F$. Show that $(E,\mathcal I)$ defines a matroid (a laminar matroid) where:
 $$\mathcal I=\{X\subseteq E:|X\cap A|\le k(A)\text{ for all }A\in\mathcal F\}.$$
 :::
+
+::: {.problem #prob-clrs3e-16-q3 origin="external" source="clrs3e-16-q3"}
+**Acyclic subgraphs**
+
+**a.** The incidence matrix for an undirected graph $G = (V, E)$ is a $|V| \times |E|$ matrix $M$ such that $M_{ve} = 1$ if edge $e$ is incident on vertex $v$, and $M_{ve} = 0$ otherwise. Argue that a set of columns of $M$ is linearly independent over the field of integers modulo 2 if and only if the corresponding set of edges is acyclic.
+
+**b.** Suppose that we associate a nonnegative weight $w(e)$ with each edge in an undirected graph $G = (V, E)$. Give an efficient algorithm to find an acyclic subset of $E$ of maximum total weight.
+
+**c.** Let $G(V, E)$ be an arbitrary directed graph, and let $(E, \mathcal{I})$ be defined so that $A \in \mathcal{I}$ if and only if $A$ does not contain any directed cycles. Give an example of a directed graph $G$ such that the associated system $(E, \mathcal{I})$ is not a matroid. Specify which defining condition for a matroid fails to hold.
+
+**d.** The incidence matrix for a directed graph $G = (V, E)$ with no self-loops is a $|V| \times |E|$ matrix $M$ such that $M_{ve} = -1$ if edge $e$ leaves vertex $v$, $M_{ve} = 1$ if edge $e$ enters vertex $v$, and $M_{ve} = 0$ otherwise. Argue that if a set of columns of $M$ is linearly independent, then the corresponding set of edges does not contain a directed cycle.
+
+**e.** Exercise 16.4-2 tells us that the set of linearly independent sets of columns of any matrix $M$ forms a matroid. Explain carefully why the results of parts (c) and (e) are not contradictory. How can there fail to be a perfect correspondence between the notion of a set of edges being acyclic and the notion of the associated set of columns of the incidence matrix being linearly independent?
+:::

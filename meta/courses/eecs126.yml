@@ -13,6 +13,9 @@ outline_from: UC Berkeley EECS126 Probability and Random Processes, Fall 2021 su
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # CLRS 3e problems in shared notes (2026-12-09)
+  - prob-clrs3e-5-q1
+  - prob-clrs3e-15-q7
 # CMU 36-705 problems (cmu36705hw-*) in notes this course covers (SPEC §13).
   - prob-cmu36705hw-2-q1
   - prob-cmu36705hw-2-q2

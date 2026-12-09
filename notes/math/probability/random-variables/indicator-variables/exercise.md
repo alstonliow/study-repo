@@ -40,3 +40,19 @@ Suppose that we assign true/false values to the variables $x_1, \ldots, x_9$ ind
 ::: {.problem #prob-mit1805s22-2-q5 origin="external" source="mit1805s22-2-q5"}
 (Seating arrangement and relative height) A total of $n$ people randomly take their seats around a circular table with $n$ chairs. No two people have the same height. What is the expected number of people who are shorter than both of their immediate neighbors?
 :::
+
+::: {.problem #prob-clrs3e-5-q1 origin="external" source="clrs3e-5-q1"}
+**Probabilistic counting**
+
+With a $b$-bit counter, we can ordinarily only count up to $2^b-1$. With R. Morris's *probabilistic counting*, we can count up to a much larger value at the expense of some loss of precision.
+
+We let a counter value of $i$ represent a count of $n_i$ for $i=0,1,\dots,2^b-1$, where the $n_i$ form an increasing sequence of nonnegative values. We assume that the initial value of the counter is $0$, representing a count of $n_0=0$. The INCREMENT operation works on a counter containing the value $i$ in a probabilistic manner. If $i=2^b-1$, then the operation reports an overflow error. Otherwise, the INCREMENT operation increases the counter by $1$ with probability $1/(n_{i+1}-n_i)$, and it leaves the counter unchanged with probability $1-1/(n_{i+1}-n_i)$.
+
+If we select $n_i=i$ for all $i\ge0$, then the counter is an ordinary one. More interesting situations arise if we select, say, $n_i=2^{i-1}$ for $i>0$ or $n_i=F_i$ (the $i$th Fibonacci number---see Section 3.2).
+
+For this problem, assume that $n_{2^b-1}$ is large enough that the probability of an overflow error is negligible.
+
+**a.** Show that the expected value represented by the counter after $n$ INCREMENT operations have been performed is exactly $n$.
+
+**b.** The analysis of the variance of the count represented by the counter depends on the sequence of the $n_i$. Let us consider a simple case: $n_i=100i$ for all $i\ge0$. Estimate the variance in the value represented by the register after $n$ INCREMENT operations have been performed.
+:::

@@ -22,3 +22,13 @@ $$z_i-z_j+y_{ij}\ge0\quad(i,j)\in E,\qquad z_s=0,\ z_t=1,\qquad y_{ij}\ge0\quad(
 
 3. Given any (not necessarily integral!) optimal solution $y^*,z^*$ of the dual linear program and an optimal solution $x^*$ of the primal linear program, show how to construct from $z^*$ a cut separating $s$ from $t$ of value equal to the maximum flow. This shows the max-flow–min-cut theorem.
 :::
+
+::: {.problem #prob-clrs3e-26-1-q2 origin="external" source="clrs3e-26.1-q2"}
+Extend the flow properties and definitions to the multiple-source, multiple-sink problem. Show that any flow in a multiple-source, multiple-sink flow network corresponds to a flow of identical value in the single-source, single-sink network obtained by adding a supersource and a supersink, and vice versa.
+:::
+
+::: {.problem #prob-clrs3e-26-1-q4 origin="external" source="clrs3e-26.1-q4"}
+Let $f$ be a flow in a network, and let $\alpha$ be a real number. The *scalar flow product*, denoted $\alpha f$, is a function from $V\times V$ to $\mathbb{R}$ defined by
+$$(\alpha f)(u,v)=\alpha\cdot f(u,v)\,.$$
+Prove that the flows in a network form a *convex set*. That is, show that if $f_1$ and $f_2$ are flows, then so is $\alpha f_1+(1-\alpha)f_2$ for all $\alpha$ in the range $0\le\alpha\le1$.
+:::

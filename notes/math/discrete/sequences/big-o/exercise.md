@@ -106,3 +106,77 @@ Sort all the functions below in increasing order of asymptotic (big-$O$) growth.
 
 *Note (these notes):* This is Exercise 1-1 of the problem set (an exercise not handed in); it is numbered after the problems here.
 :::
+
+::: {.problem #prob-clrs3e-3-q1 origin="external" source="clrs3e-3-q1"}
+**Asymptotic behavior of polynomials**
+
+Let
+$$p(n)=\sum_{i=0}^{d}a_in^i\,,$$
+where $a_d>0$, be a degree-$d$ polynomial in $n$, and let $k$ be a constant. Use the definitions of the asymptotic notations to prove the following properties.
+
+**a.** If $k\ge d$, then $p(n)=O(n^k)$.
+
+**b.** If $k\le d$, then $p(n)=\Omega(n^k)$.
+
+**c.** If $k=d$, then $p(n)=\Theta(n^k)$.
+
+**d.** If $k>d$, then $p(n)=o(n^k)$.
+
+**e.** If $k<d$, then $p(n)=\omega(n^k)$.
+:::
+
+::: {.problem #prob-clrs3e-3-q2 origin="external" source="clrs3e-3-q2"}
+**Relative asymptotic growths**
+
+Indicate, for each pair of expressions $(A,B)$ in the table below, whether $A$ is $O$, $o$, $\Omega$, $\omega$, or $\Theta$ of $B$. Assume that $k\ge1$, $\epsilon>0$, and $c>1$ are constants. Your answer should be in the form of the table with "yes" or "no" written in each box.
+
+|    | $A$ | $B$ | $O$ | $o$ | $\Omega$ | $\omega$ | $\Theta$ |
+|----|----------|----------|-----|-----|-----|-----|-----|
+| a. | $\lg^kn$ | $n^\epsilon$ |   |   |   |   |   |
+| b. | $n^k$ | $c^n$ |   |   |   |   |   |
+| c. | $\sqrt n$ | $n^{\sin n}$ |   |   |   |   |   |
+| d. | $2^n$ | $2^{n/2}$ |   |   |   |   |   |
+| e. | $n^{\lg c}$ | $c^{\lg n}$ |   |   |   |   |   |
+| f. | $\lg(n!)$ | $\lg(n^n)$ |   |   |   |   |   |
+:::
+
+::: {.problem #prob-clrs3e-3-q4 origin="external" source="clrs3e-3-q4"}
+**Asymptotic notation properties**
+
+Let $f(n)$ and $g(n)$ be asymptotically positive functions. Prove or disprove each of the following conjectures.
+
+**a.** $f(n)=O(g(n))$ implies $g(n)=O(f(n))$.
+
+**b.** $f(n)+g(n)=\Theta(\min(f(n),g(n)))$.
+
+**c.** $f(n)=O(g(n))$ implies $\lg(f(n))=O(\lg(g(n)))$, where $\lg(g(n))\ge1$ and $f(n)\ge1$ for all sufficiently large $n$.
+
+**d.** $f(n)=O(g(n))$ implies $2^{f(n)}=O\left(2^{g(n)}\right)$.
+
+**e.** $f(n)=O((f(n))^2)$.
+
+**f.** $f(n)=O(g(n))$ implies $g(n)=\Omega(f(n))$.
+
+**g.** $f(n)=\Theta(f(n/2))$.
+
+**h.** $f(n)+o(f(n))=\Theta(f(n))$.
+:::
+
+::: {.problem #prob-clrs3e-3-q5 origin="external" source="clrs3e-3-q5"}
+**Variations on $O$ and $\Omega$**
+
+Some authors define $\Omega$ in a slightly different way than we do; let's use $\overset{\infty}{\Omega}$ (read "omega infinity") for this alternative definition. We say that $f(n)=\overset{\infty}{\Omega}(g(n))$ if there exists a positive constant $c$ such that $f(n)\ge cg(n)\ge0$ for infinitely many integers $n$.
+
+**a.** Show that for any two functions $f(n)$ and $g(n)$ that are asymptotically nonnegative, either $f(n)=O(g(n))$ or $f(n)=\overset{\infty}{\Omega}(g(n))$ or both, whereas this is not true if we use $\Omega$ in place of $\overset{\infty}{\Omega}$.
+
+**b.** Describe the potential advantages and disadvantages of using $\overset{\infty}{\Omega}$ instead of $\Omega$ to characterize the running times of programs.
+
+Some authors also define $O$ in a slightly different manner; let's use $O'$ for the alternative definition. We say that $f(n)=O'(g(n))$ if and only if $|f(n)|=O(g(n))$.
+
+**c.** What happens to each direction of the "if and only if" in Theorem 3.1 if we substitute $O'$ for $O$ but still use $\Omega$?
+
+Some authors define $\widetilde O$ (read "soft-oh") to mean $O$ with logarithmic factors ignored:
+$$\widetilde O(g(n))=\{f(n):\text{there exist positive constants }c,k,\text{ and }n_0\text{ such that }0\le f(n)\le cg(n)\lg^k(n)\text{ for all }n\ge n_0\}\,.$$
+
+**d.** Define $\widetilde\Omega$ and $\widetilde\Theta$ in a similar manner. Prove the corresponding analog to Theorem 3.1.
+:::

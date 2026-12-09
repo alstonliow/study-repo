@@ -12,3 +12,7 @@ Speed up to $O(|A|\log|A|)$ by doing only $O(\log|A|)$ work per subproblem, via 
 
 *Note (these notes):* This refers to the longest increasing subsequence DP of @exm-lis, which spends $O(|A|)$ work per subproblem.
 :::
+
+::: {.problem #prob-clrs3e-15-4-q5 origin="external" source="clrs3e-15.4-q5"}
+Give an $O(n^2)$-time algorithm to find the longest monotonically increasing subsequence of a sequence of $n$ numbers.
+:::

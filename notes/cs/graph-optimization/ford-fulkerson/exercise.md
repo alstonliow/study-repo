@@ -60,3 +60,45 @@ In this problem, you will show that the fattest augmenting path algorithm for th
 
 (c) What is the running time of the resulting implementation of the fattest augmenting path algorithm?
 :::
+
+::: {.problem #prob-clrs3e-26-q4 origin="external" source="clrs3e-26-q4"}
+**Updating maximum flow**
+
+Let $G=(V,E)$ be a flow network with source $s$, sink $t$, and integer capacities. Suppose that we are given a maximum flow in $G$.
+
+**a.** Suppose that we increase the capacity of a single edge $(u,v)\in E$ by $1$. Give an $O(V+E)$-time algorithm to update the maximum flow.
+
+**b.** Suppose that we decrease the capacity of a single edge $(u,v)\in E$ by $1$. Give an $O(V+E)$-time algorithm to update the maximum flow.
+:::
+
+::: {.problem #prob-clrs3e-26-q5 origin="external" source="clrs3e-26-q5"}
+**Maximum flow by scaling**
+
+Let $G=(V,E)$ be a flow network with source $s$, sink $t$, and an integer capacity $c(u,v)$ on each edge $(u,v)\in E$. Let $C=\max_{(u,v)\in E}c(u,v)$.
+
+**a.** Argue that a minimum cut of $G$ has capacity at most $C|E|$.
+
+**b.** For a given number $K$, show how to find an augmenting path of capacity at least $K$ in $O(E)$ time, if such a path exists.
+
+We can use the following modification of FORD-FULKERSON-METHOD to compute a maximum flow in $G$:
+
+```text
+MAX-FLOW-BY-SCALING(G, s, t)
+1  C = max_{(u,v) in E} c(u,v)
+2  initialize flow f to 0
+3  K = 2^{floor(lg C)}
+4  while K >= 1
+5      while there exists an augmenting path p of capacity at least K
+6          augment flow f along p
+7      K = K/2
+8  return f
+```
+
+**c.** Argue that MAX-FLOW-BY-SCALING returns a maximum flow.
+
+**d.** Show that the capacity of a minimum cut of the residual network $G_f$ is at most $2K|E|$ each time line 4 is executed.
+
+**e.** Argue that the inner **while** loop of lines 5-6 executes $O(E)$ times for each value of $K$.
+
+**f.** Conclude that MAX-FLOW-BY-SCALING can be implemented so that it runs in $O(E^2\lg C)$ time.
+:::

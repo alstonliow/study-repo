@@ -10,6 +10,12 @@ outline_from: MIT 6.851 Advanced Data Structures, Spring 2012 lecture notes (scr
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # CLRS 3e problems in shared notes (2026-12-09)
+  - prob-clrs3e-13-q1
+  - prob-clrs3e-20-q1
+  - prob-clrs3e-20-3-q1
+  - prob-clrs3e-20-3-q2
+  - prob-clrs3e-20-q2
   # Other courses' problems in shared notes (2026-11-26)
   - prob-mit6046s15-3-q1
   - prob-mit6854ps-3-q3

@@ -147,3 +147,63 @@ Give asymptotic upper and lower bounds for $T(n)$ in each of the following recur
 
 *Note (these notes):* This is Exercise 1-2 of the problem set (an exercise not handed in); it is numbered after the problems here.
 :::
+
+::: {.problem #prob-clrs3e-4-q1 origin="external" source="clrs3e-4-q1"}
+**Recurrence examples**
+
+Give asymptotic upper and lower bounds for $T(n)$ in each of the following recurrences. Assume that $T(n)$ is constant for $n\le2$. Make your bounds as tight as possible, and justify your answers.
+
+**a.** $T(n)=2T(n/2)+n^4$.
+
+**b.** $T(n)=T(7n/10)+n$.
+
+**c.** $T(n)=16T(n/4)+n^2$.
+
+**d.** $T(n)=7T(n/3)+n^2$.
+
+**e.** $T(n)=7T(n/2)+n^2$.
+
+**f.** $T(n)=2T(n/4)+\sqrt n$.
+
+**g.** $T(n)=T(n-2)+n^2$.
+:::
+
+::: {.problem #prob-clrs3e-4-q2 origin="external" source="clrs3e-4-q2"}
+**Parameter-passing costs**
+
+Throughout this book, we assume that parameter passing during procedure calls takes constant time, even if an $N$-element array is being passed. This assumption is valid in most systems because a pointer to the array is passed, not the array itself. This problem examines the implications of three parameter-passing strategies:
+
+1. An array is passed by pointer. Time $=\Theta(1)$.
+2. An array is passed by copying. Time $=\Theta(N)$, where $N$ is the size of the array.
+3. An array is passed by copying only the subrange that might be accessed by the called procedure. Time $=\Theta(q-p+1)$ if the subarray $A[p..q]$ is passed.
+
+**a.** Consider the recursive binary search algorithm for finding a number in a sorted array (see Exercise 2.3-5). Give recurrences for the worst-case running times of binary search when arrays are passed using each of the three methods above, and give good upper bounds on the solutions of the recurrences. Let $N$ be the size of the original problem and $n$ be the size of a subproblem.
+
+**b.** Redo part (a) for the MERGE-SORT algorithm from Section 2.3.1.
+:::
+
+::: {.problem #prob-clrs3e-4-q3 origin="external" source="clrs3e-4-q3"}
+**More recurrence examples**
+
+Give asymptotic upper and lower bounds for $T(n)$ in each of the following recurrences. Assume that $T(n)$ is constant for sufficiently small $n$. Make your bounds as tight as possible, and justify your answers.
+
+**a.** $T(n)=4T(n/3)+n\lg n$.
+
+**b.** $T(n)=3T(n/3)+n/\lg n$.
+
+**c.** $T(n)=4T(n/2)+n^2\sqrt n$.
+
+**d.** $T(n)=3T(n/3-2)+n/2$.
+
+**e.** $T(n)=2T(n/2)+n/\lg n$.
+
+**f.** $T(n)=T(n/2)+T(n/4)+T(n/8)+n$.
+
+**g.** $T(n)=T(n-1)+1/n$.
+
+**h.** $T(n)=T(n-1)+\lg n$.
+
+(i) $T(n)=T(n-2)+1/\lg n$.
+
+(j) $T(n)=\sqrt n\,T(\sqrt n)+n$.
+:::

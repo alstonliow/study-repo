@@ -11,8 +11,9 @@ source_prefix: mit18404j
 outline_from: MIT 18.404J/6.840J Theory of Computation (Michael Sipser), Fall 2020 lectures
 status: draft  # draft until the owner has reviewed the mapping
 
-exclude: []
-
+exclude:
+  # CLRS 3e problems in shared notes (2026-12-09)
+  - prob-clrs3e-34-2-q8
 chapters:
 - num: 1
   title: Finite automata and regular languages

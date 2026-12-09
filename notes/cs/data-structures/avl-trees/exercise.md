@@ -123,3 +123,17 @@ Maintain a sequence of $n$ bits that supports two operations, each in $O(\log n)
 - `flip(i)`: flip the bit at index $i$
 - `count_ones_upto(i)`: return the number of bits in the prefix up to index $i$ that are one
 :::
+
+::: {.problem #prob-clrs3e-13-q3 origin="external" source="clrs3e-13-q3"}
+**AVL trees**
+
+An *AVL tree* is a binary search tree that is *height balanced*: for each node $x$, the heights of the left and right subtrees of $x$ differ by at most $1$. To implement an AVL tree, we maintain an extra attribute in each node: $x.h$ is the height of node $x$. As for any other binary search tree $T$, we assume that $T.root$ points to the root node.
+
+**a.** Prove that an AVL tree with $n$ nodes has height $O(\lg n)$. (*Hint:* Prove that an AVL tree of height $h$ has at least $F_h$ nodes, where $F_h$ is the $h$th Fibonacci number.)
+
+**b.** To insert into an AVL tree, we first place a node into the appropriate place in binary search tree order. Afterward, the tree might no longer be height balanced. Specifically, the heights of the left and right children of some node might differ by $2$. Describe a procedure BALANCE$(x)$, which takes a subtree rooted at $x$ whose left and right children are height balanced and have heights that differ by at most $2$, i.e., $|x.right.h-x.left.h|\le2$, and alters the subtree rooted at $x$ to be height balanced. (*Hint:* Use rotations.)
+
+**c.** Using part (b), describe a recursive procedure AVL-INSERT$(x,z)$ that takes a node $x$ within an AVL tree and a newly created node $z$ (whose key has already been filled in), and adds $z$ to the subtree rooted at $x$, maintaining the property that $x$ is the root of an AVL tree. As in TREE-INSERT from Section 12.3, assume that $z.key$ has already been filled in and that $z.left=\mathrm{NIL}$ and $z.right=\mathrm{NIL}$; also assume that $z.h=0$. Thus, to insert the node $z$ into the AVL tree $T$, we call AVL-INSERT$(T.root,z)$.
+
+**d.** Show that AVL-INSERT, run on an $n$-node AVL tree, takes $O(\lg n)$ time and performs $O(1)$ rotations.
+:::

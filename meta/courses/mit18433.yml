@@ -10,6 +10,13 @@ outline_from: MIT 18.433 Combinatorial Optimization, Spring 2015 lecture notes (
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # CLRS 3e problems in shared notes (2026-12-09)
+  - prob-clrs3e-16-q3
+  - prob-clrs3e-16-q4
+  - prob-clrs3e-26-1-q2
+  - prob-clrs3e-26-1-q4
+  - prob-clrs3e-26-q4
+  - prob-clrs3e-26-q5
   # MIT 6.854J problems and blocks in shared notes (2026-11-26)
   - prob-mit6854ps-1-q3
   - prob-mit6854ps-1-q4

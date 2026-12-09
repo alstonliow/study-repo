@@ -17,3 +17,72 @@ Recursively find (unique) MSTs for both $G_1$ and $G_2$; call them $T_1$ and $T_
 
 (d) [Cycle-Breaking MST] The algorithm operates in phases. In each phase, the algorithm first finds some nonempty subset of the simple cycles in the graph. Then it identifies the heaviest edge on each cycle, and removes all these heavy edges. Phases continue until we have a spanning tree.
 :::
+
+::: {.problem #prob-clrs3e-23-q1 origin="external" source="clrs3e-23-q1"}
+**Second-best minimum spanning tree**
+
+Let $G=(V,E)$ be an undirected, connected graph whose weight function is $w:E\to\mathbb{R}$, and suppose that $|E|\ge|V|$ and all edge weights are distinct.
+
+We define a second-best minimum spanning tree as follows. Let $\mathcal{T}$ be the set of all spanning trees of $G$, and let $T'$ be a minimum spanning tree of $G$. Then a *second-best minimum spanning tree* is a spanning tree $T$ such that $w(T)=\min_{T''\in\mathcal{T}-\{T'\}}\{w(T'')\}$.
+
+**a.** Show that the minimum spanning tree is unique, but that the second-best minimum spanning tree need not be unique.
+
+**b.** Let $T$ be the minimum spanning tree of $G$. Prove that $G$ contains edges $(u,v)\in T$ and $(x,y)\notin T$ such that $T-\{(u,v)\}\cup\{(x,y)\}$ is a second-best minimum spanning tree of $G$.
+
+**c.** Let $T$ be a spanning tree of $G$ and, for any two vertices $u,v\in V$, let $max[u,v]$ denote an edge of maximum weight on the unique simple path between $u$ and $v$ in $T$. Describe an $O(V^2)$-time algorithm that, given $T$, computes $max[u,v]$ for all $u,v\in V$.
+
+**d.** Give an efficient algorithm to compute the second-best minimum spanning tree of $G$.
+:::
+
+::: {.problem #prob-clrs3e-23-q3 origin="external" source="clrs3e-23-q3"}
+**Bottleneck spanning tree**
+
+A *bottleneck spanning tree* $T$ of an undirected graph $G$ is a spanning tree of $G$ whose largest edge weight is minimum over all spanning trees of $G$. We say that the value of the bottleneck spanning tree is the weight of the maximum-weight edge in $T$.
+
+**a.** Argue that a minimum spanning tree is a bottleneck spanning tree.
+
+Part (a) shows that finding a bottleneck spanning tree is no harder than finding a minimum spanning tree. In the remaining parts, we will show how to find a bottleneck spanning tree in linear time.
+
+**b.** Give a linear-time algorithm that given a graph $G$ and an integer $b$, determines whether the value of the bottleneck spanning tree is at most $b$.
+
+**c.** Use your algorithm for part (b) as a subroutine in a linear-time algorithm for the bottleneck-spanning-tree problem. (*Hint:* You may want to use a subroutine that contracts sets of edges, as in the MST-REDUCE procedure described in Problem 23-2.)
+:::
+
+::: {.problem #prob-clrs3e-23-q4 origin="external" source="clrs3e-23-q4"}
+**Alternative minimum-spanning-tree algorithms**
+
+In this problem, we give pseudocode for three different algorithms. Each one takes a connected graph and a weight function as input and returns a set of edges $T$. For each algorithm, either prove that $T$ is a minimum spanning tree or prove that $T$ is not necessarily a minimum spanning tree. Also describe the most efficient implementation of each algorithm, whether or not it computes a minimum spanning tree.
+
+**a.**
+```text
+MAYBE-MST-A(G, w)
+1  sort the edges into nonincreasing order of edge weights w
+2  T = E
+3  for each edge e, taken in nonincreasing order by weight
+4      if T - {e} is a connected graph
+5          T = T - {e}
+6  return T
+```
+
+**b.**
+```text
+MAYBE-MST-B(G, w)
+1  T = ∅
+2  for each edge e, taken in arbitrary order
+3      if T ∪ {e} has no cycles
+4          T = T ∪ {e}
+5  return T
+```
+
+**c.**
+```text
+MAYBE-MST-C(G, w)
+1  T = ∅
+2  for each edge e, taken in arbitrary order
+3      T = T ∪ {e}
+4      if T has a cycle c
+5          let e' be a maximum-weight edge on c
+6          T = T - {e'}
+7  return T
+```
+:::

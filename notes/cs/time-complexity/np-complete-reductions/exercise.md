@@ -82,3 +82,47 @@ Show that $\mathit{MAX\text-CUT}$ is NP-complete. You may assume the result of P
 ::: {.problem #prob-sipser3e-7-q36 origin="external" source="sipser3e-7-q36"}
 Show that the following problem is NP-complete. You are given a set of states $Q=\{q_0,q_1,\dots,q_l\}$ and a collection of pairs $\{(s_1,r_1),\dots,(s_k,r_k)\}$ where the $s_i$ are distinct strings over $\Sigma=\{0,1\}$, and the $r_i$ are (not necessarily distinct) members of $Q$. Determine whether a DFA $M=(Q,\Sigma,\delta,q_0,F)$ exists where $\delta(q_0,s_i)=r_i$ for each $i$. Here, $\delta(q,s)$ is the state that $M$ enters after reading $s$, starting at state $q$. (Note that $F$ is irrelevant here.)
 :::
+
+::: {.problem #prob-clrs3e-34-q1 origin="external" source="clrs3e-34-q1"}
+**Independent set**
+
+An independent set of a graph $G = (V,E)$ is a subset $V' \subseteq V$ of vertices such that each edge in $E$ is incident on at most one vertex in $V'$. The independent-set problem is to find a maximum-size independent set in $G$.
+
+**a.** Formulate a related decision problem for the independent-set problem, and prove that it is NP-complete. (Hint: Reduce from the clique problem.)
+
+**b.** Suppose that you are given a "black-box" subroutine to solve the decision problem you defined in part (a). Give an algorithm to find an independent set of maximum size. The running time of your algorithm should be polynomial in $|V|$ and $|E|$, counting queries to the black box as a single step.
+
+Although the independent-set decision problem is NP-complete, certain special cases are polynomial-time solvable.
+
+**c.** Give an efficient algorithm to solve the independent-set problem when each vertex in $G$ has degree 2. Analyze the running time, and prove that your algorithm works correctly.
+
+**d.** Give an efficient algorithm to solve the independent-set problem when $G$ is bipartite. Analyze the running time, and prove that your algorithm works correctly. (Hint: Use the results of Section 26.3.)
+:::
+
+::: {.problem #prob-clrs3e-34-q2 origin="external" source="clrs3e-34-q2"}
+**Bonnie and Clyde**
+
+Bonnie and Clyde have just robbed a bank. They have a bag of money and want to divide it up. For each of the following scenarios, either give a polynomial-time algorithm, or prove that the problem is NP-complete. The input in each case is a list of the $n$ items in the bag, along with the value of each.
+
+**a.** The bag contains $n$ coins, but only 2 different denominations: some coins are worth $x$ dollars, and some are worth $y$ dollars. Bonnie and Clyde wish to divide the money exactly evenly.
+
+**b.** The bag contains $n$ coins, with an arbitrary number of different denominations, but each denomination is a nonnegative integer power of 2, i.e., the possible denominations are 1 dollar, 2 dollars, 4 dollars, etc. Bonnie and Clyde wish to divide the money exactly evenly.
+
+**c.** The bag contains $n$ checks, which are, in an amazing coincidence, made out to "Bonnie or Clyde." They wish to divide the checks so that they each get the exact same amount of money.
+
+**d.** The bag contains $n$ checks as in part (c), but this time Bonnie and Clyde are willing to accept a split in which the difference is no larger than 100 dollars.
+:::
+
+::: {.problem #prob-clrs3e-34-q4 origin="external" source="clrs3e-34-q4"}
+**Scheduling with profits and deadlines**
+
+Suppose that we have one machine and a set of $n$ tasks $a_1, a_2, \ldots, a_n$, each of which requires time on the machine. Each task $a_j$ requires $t_j$ time units on the machine (its processing time), yields a profit of $p_j$, and has a deadline $d_j$. The machine can process only one task at a time, and task $a_j$ must run without interruption for $t_j$ consecutive time units. If we complete task $a_j$ by its deadline $d_j$, we receive a profit $p_j$, but if we complete it after its deadline, we receive no profit. As an optimization problem, we are given the processing times, profits, and deadlines for a set of $n$ tasks, and we wish to find a schedule that completes all the tasks and returns the greatest amount of profit. The processing times, profits, and deadlines are all nonnegative numbers.
+
+**a.** State this problem as a decision problem.
+
+**b.** Show that the decision problem is NP-complete.
+
+**c.** Give a polynomial-time algorithm for the decision problem, assuming that all processing times are integers from 1 to $n$. (Hint: Use dynamic programming.)
+
+**d.** Give a polynomial-time algorithm for the optimization problem, assuming that all processing times are integers from 1 to $n$.
+:::

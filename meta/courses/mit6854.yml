@@ -11,6 +11,13 @@ outline_from: MIT 6.854J / 18.415J Advanced Algorithms, Fall 2008 lecture notes 
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # CLRS 3e problems in shared notes (2026-12-09)
+  - prob-clrs3e-19-q1
+  - prob-clrs3e-19-q3
+  - prob-clrs3e-26-1-q2
+  - prob-clrs3e-26-1-q4
+  - prob-clrs3e-26-q2
+  - prob-clrs3e-26-q6
   # Other courses' problems in shared notes (2026-11-26)
   - prob-mit18433-3-q10
   - prob-mit18433-3-q2

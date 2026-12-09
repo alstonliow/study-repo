@@ -39,3 +39,19 @@ Prove the first part of Euler's Criterion. (Hint: Use Fermat's theorem.)
 
 (c) Assume that $p \equiv 3 \pmod 4$ and $n \equiv x^2 \pmod p$. Given $n$ and $p$, find one possible value of $x$. (Hint: Write $p$ as $p = 4k + 3$ and use Euler's Criterion. You might have to multiply two sides of an equation by $n$ at one point.)
 :::
+
+::: {.problem #prob-clrs3e-31-q4 origin="external" source="clrs3e-31-q4"}
+**Quadratic residues**
+
+Let $p$ be an odd prime. A number $a \in \mathbb{Z}_p^*$ is a quadratic residue if the equation $x^2 \equiv a \pmod{p}$ has a solution for the unknown $x$.
+
+**a.** Show that there are exactly $(p-1)/2$ quadratic residues, modulo $p$.
+
+**b.** If $p$ is prime, we define the Legendre symbol $\left(\frac{a}{p}\right)$, for $a \in \mathbb{Z}_p^*$, to be $1$ if $a$ is a quadratic residue modulo $p$ and $-1$ otherwise. Prove that if $a \in \mathbb{Z}_p^*$, then
+$$\left(\frac{a}{p}\right) \equiv a^{(p-1)/2} \pmod{p}.$$
+Give an efficient algorithm that determines whether a given number $a$ is a quadratic residue modulo $p$. Analyze the efficiency of your algorithm.
+
+**c.** Prove that if $p$ is a prime of the form $4k + 3$ and $a$ is a quadratic residue in $\mathbb{Z}_p^*$, then $a^{k+1} \bmod p$ is a square root of $a$, modulo $p$. How much time is required to find the square root of a quadratic residue $a$ modulo $p$?
+
+**d.** Describe an efficient randomized algorithm for finding a nonquadratic residue, modulo an arbitrary prime $p$, that is, a member of $\mathbb{Z}_p^*$ that is not a quadratic residue. How many arithmetic operations does your algorithm require on average?
+:::

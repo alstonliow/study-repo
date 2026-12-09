@@ -23,3 +23,13 @@ Farryl Dilbin is a forklift operator at Munder Difflin paper company's central w
 
 (b) Now suppose that $r<n^2$. Describe a worst-case $O(n)$-time algorithm to determine whether $B$ contains a close pair that fulfills order $r$.
 :::
+
+::: {.problem #prob-clrs3e-8-q3 origin="external" source="clrs3e-8-q3"}
+**Sorting variable-length items**
+
+**a.** You are given an array of integers, where different integers may have different numbers of digits, but the total number of digits over *all* the integers in the array is $n$. Show how to sort the array in $O(n)$ time.
+
+**b.** You are given an array of strings, where different strings may have different numbers of characters, but the total number of characters over all the strings is $n$. Show how to sort the strings in $O(n)$ time.
+
+(Note that the desired order here is the standard alphabetical order; for example, $\mathrm a<\mathrm{ab}<\mathrm b$.)
+:::

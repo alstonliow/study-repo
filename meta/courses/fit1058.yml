@@ -12,6 +12,19 @@ outline_from: "FIT1058 Course Notes (16 June 2026), table of contents"
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # CLRS 3e problems in shared notes (2026-12-09)
+  - prob-clrs3e-3-q1
+  - prob-clrs3e-3-q2
+  - prob-clrs3e-3-q4
+  - prob-clrs3e-3-q5
+  - prob-clrs3e-4-q1
+  - prob-clrs3e-4-q2
+  - prob-clrs3e-4-q3
+  - prob-clrs3e-4-q4
+  - prob-clrs3e-31-q1
+  - prob-clrs3e-31-q2
+  - prob-clrs3e-31-q3
+  - prob-clrs3e-31-q4
 # CMU 36-705 problems (cmu36705hw-*) in notes this course covers (SPEC §13).
   - prob-cmu36705hw-2-q5
   # MIT 6.042J (MCS) problems in shared notes (2026-11-30)
