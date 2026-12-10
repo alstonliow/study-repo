@@ -50,8 +50,10 @@ Options
 Output: out/pdf/<name>.pdf (and <name>-solutions.pdf with --solutions separate);
 with --tex, out/pdf/<name>-tex/ (and <name>-solutions-tex/).
 Figures use the shared styles in build/figures.tex; algorithms use the
-`algorithmic` package. References to content that is not printed become plain
-text. Read-only with respect to notes/; never runs git.
+`algorithmic` package. Nothing runs past the margins: code lines wrap and a
+display wider than the line breaks before its relations, at full size
+(build/pdf-fit.tex with the filter build/pdf-fit.lua). References to content
+that is not printed become plain text. Read-only with respect to notes/; never runs git.
 """
 
 from __future__ import annotations
@@ -71,8 +73,13 @@ import transforms
 from model import ROOT, load
 
 OUT = ROOT / "out" / "pdf"
-FIGURES = (Path(__file__).resolve().parent / "figures.tex").read_text(encoding="utf-8")
-HEADER = FIGURES + r"""
+BUILD = Path(__file__).resolve().parent
+FIGURES = (BUILD / "figures.tex").read_text(encoding="utf-8")
+# keeping text inside the margins: LaTeX side (preamble) and the Pandoc filter
+# that marks where displays may break
+FIT = (BUILD / "pdf-fit.tex").read_text(encoding="utf-8")
+FIT_FILTER = BUILD / "pdf-fit.lua"
+HEADER = FIGURES + FIT + r"""
 \usepackage{algorithm}
 \usepackage{algorithmic}
 \providecommand{\INPUT}{\item[\textbf{Input:}]}
@@ -309,6 +316,7 @@ def render(md: str, title: str, name: str, o: Options, subtitle: str = "") -> Pa
         "include-in-header": [{"text": "\\usepackage{study}"} if o.tex else "header.tex", per_doc],
         "fontsize": "11pt", "linkcolor": "black", "urlcolor": "black", "colorlinks": True,
         "keep-tex": bool(o.keep)}},
+        "filters": [str(FIT_FILTER)],
         "crossref": {"chapters": False}}
     qmd = work / f"{name}.qmd"
     qmd.write_text("---\n" + yaml.safe_dump(front, allow_unicode=True, sort_keys=False) + "---\n\n" + md,

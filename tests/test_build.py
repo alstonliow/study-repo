@@ -953,6 +953,41 @@ class TestPdf(Repo):
         self.assertNotIn("@sec-t-alpha-first", md)
 
 
+PANDOC = ([p] if (p := shutil.which("pandoc")) else
+          [q, "pandoc"] if (q := shutil.which("quarto")) else None)
+
+
+@unittest.skipUnless(PANDOC, "needs pandoc or quarto")
+class TestPdfFit(unittest.TestCase):
+    """build/pdf-fit.lua: which displays are marked for \\fitdisplay, and where they are cut."""
+
+    def latex(self, display: str) -> str:
+        assert PANDOC
+        r = subprocess.run([*PANDOC, "-f", "markdown", "-t", "latex", "--lua-filter",
+                            str(BUILD / "pdf-fit.lua")], input=f"$${display}$$\n",
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout.strip()
+
+    def test_cut_before_each_top_level_relation(self) -> None:
+        self.assertEqual(self.latex(r"a=b+c\le d=\frac{e=f}{g}"),
+                         r"\[\fitdisplay{{a}{=b+c}{\le d}{=\frac{e=f}{g}}}\]")
+
+    def test_relations_inside_groups_are_not_cuts(self) -> None:
+        self.assertEqual(self.latex(r"x=\left(a=b\right)=\begin{cases}1=1\end{cases}"),
+                         r"\[\fitdisplay{{x}{=\left(a=b\right)}{=\begin{cases}1=1\end{cases}}}\]")
+
+    def test_left_alone(self) -> None:
+        for display in (r"a=b",                                   # one relation: nothing to gain
+                        r"=a=b",                                  # no left-hand side
+                        r"a=b=c\tag{1}",                          # \tag cannot go in aligned
+                        r"\begin{align}a&=b=c\end{align}",        # top-level environment
+                        r"a=b\\=c",                               # its own line breaks
+                        "a=b % c\n=d"):                           # a comment
+            with self.subTest(display=display):
+                self.assertNotIn("fitdisplay", self.latex(display))
+
+
 class TestSelection(Repo):
     def assemble(self, *args) -> str:
         r = run("make_pdf.py", self.root, "--markdown-only", "--name", "t", *args)

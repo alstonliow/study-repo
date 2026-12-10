@@ -1,0 +1,81 @@
+% Keeping PDF text inside the margins (meta/SPEC.md §15). Read by
+% build/make_pdf.py into the preamble; build/pdf-fit.lua marks the displays.
+%
+% Code: every fancyvrb block (Pandoc's Highlighting and plain verbatim) wraps
+% long lines instead of running past the right margin.
+\usepackage{fvextra}
+\fvset{breaklines, breakanywhere}
+\DefineVerbatimEnvironment{verbatim}{Verbatim}{}
+%
+% Display maths: pdf-fit.lua writes a display that has two or more top-level
+% relations as \fitdisplay{{lhs}{=rhs_1}{=rhs_2}...}, cut before each relation.
+% If the display fits the line it is set unchanged. Otherwise the pieces are
+% set at full size as aligned lines: the left-hand side, then as many
+% "relation right-hand side" pieces on each line as fit, each new line starting
+% under the first relation. A left-hand side wider than \fitlhsmax of the line
+% goes on a line of its own and the pieces follow it indented by \fitindent.
+\ExplSyntaxOn
+\dim_new:N \fitindent
+\dim_set:Nn \fitindent { 2em }
+\tl_new:N \fitlhsmax
+\tl_set:Nn \fitlhsmax { 0.4 }
+
+\seq_new:N \l__fit_pieces_seq
+\tl_new:N \l__fit_lhs_tl
+\tl_new:N \l__fit_line_tl
+\tl_new:N \l__fit_trial_tl
+\tl_new:N \l__fit_body_tl
+\tl_new:N \l__fit_newline_tl
+\dim_new:N \l__fit_room_dim
+\box_new:N \l__fit_box
+
+% width of #1 set in display style, starting as a relation would in aligned
+\cs_new_protected:Npn \__fit_measure:n #1
+  { \hbox_set:Nn \l__fit_box { $ \displaystyle {} #1 $ } }
+
+\NewDocumentCommand \fitdisplay { m }
+  {
+    \seq_clear:N \l__fit_pieces_seq
+    \tl_map_inline:nn {#1} { \seq_put_right:Nn \l__fit_pieces_seq {##1} }
+    \__fit_measure:n { \seq_use:Nn \l__fit_pieces_seq { } }
+    \dim_compare:nNnTF { \box_wd:N \l__fit_box } > { \displaywidth }
+      { \__fit_lines: }
+      { \seq_use:Nn \l__fit_pieces_seq { } }
+  }
+
+\cs_new_protected:Npn \__fit_lines:
+  {
+    \seq_pop_left:NN \l__fit_pieces_seq \l__fit_lhs_tl
+    \__fit_measure:n { \l__fit_lhs_tl }
+    \dim_compare:nNnTF { \box_wd:N \l__fit_box } > { \fitlhsmax \displaywidth }
+      {
+        \dim_set:Nn \l__fit_room_dim { \displaywidth - \fitindent }
+        \tl_set:Nn \l__fit_newline_tl { \\ & \hspace{\fitindent} }
+        \tl_set:Nx \l__fit_body_tl
+          { & \exp_not:V \l__fit_lhs_tl \exp_not:V \l__fit_newline_tl }
+      }
+      {
+        \dim_set:Nn \l__fit_room_dim { \displaywidth - \box_wd:N \l__fit_box }
+        \tl_set:Nn \l__fit_newline_tl { \\ & }
+        \tl_set:Nx \l__fit_body_tl { \exp_not:V \l__fit_lhs_tl & }
+      }
+    \tl_clear:N \l__fit_line_tl
+    \seq_map_inline:Nn \l__fit_pieces_seq
+      {
+        \tl_set_eq:NN \l__fit_trial_tl \l__fit_line_tl
+        \tl_put_right:Nn \l__fit_trial_tl {##1}
+        \__fit_measure:n { \l__fit_trial_tl }
+        \bool_lazy_and:nnTF
+          { ! \tl_if_empty_p:N \l__fit_line_tl }
+          { \dim_compare_p:nNn { \box_wd:N \l__fit_box } > { \l__fit_room_dim } }
+          {
+            \tl_put_right:NV \l__fit_body_tl \l__fit_line_tl
+            \tl_put_right:NV \l__fit_body_tl \l__fit_newline_tl
+            \tl_set:Nn \l__fit_line_tl {##1}
+          }
+          { \tl_set_eq:NN \l__fit_line_tl \l__fit_trial_tl }
+      }
+    \tl_put_right:NV \l__fit_body_tl \l__fit_line_tl
+    \begin{aligned} \l__fit_body_tl \end{aligned}
+  }
+\ExplSyntaxOff
