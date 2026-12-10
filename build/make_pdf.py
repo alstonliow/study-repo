@@ -152,9 +152,9 @@ HEADER = FIGURES + r"""
 """
 # --font: text and maths fonts with Greek letters (σ, π in titles and text)
 FONTS = {
-    "cm": r"""\setmainfont{NewCM10}[Extension=.otf, UprightFont=*-Book, ItalicFont=*-BookItalic,
+    "cm": r"""\setmainfont{NewCM10}[Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic,
   BoldFont=*-Bold, BoldItalicFont=*-BoldItalic]
-\setmathfont{NewCMMath-Book.otf}
+\setmathfont{NewCMMath-Regular.otf}
 """,
     "pagella": r"""\setmainfont{texgyrepagella}[Extension=.otf, UprightFont=*-regular, ItalicFont=*-italic,
   BoldFont=*-bold, BoldItalicFont=*-bolditalic]
