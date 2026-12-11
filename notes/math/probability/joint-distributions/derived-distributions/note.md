@@ -76,6 +76,7 @@ In particular a linear function of a normal random variable is normal. If $X\sim
 
 If $X$ and $Y$ are independent with densities $f_X$ and $f_Y$, then $Z=X+Y$ has the *convolution*
 $$f_Z(z)=\int_{-\infty}^{\infty}f_X(x)\,f_Y(z-x)\,dx.$$
+Here $x$ ranges over all possible values of $X$, while $z-x$ is the corresponding value of $Y$ needed for their sum to equal $z$. The integral adds these contributions, weighted by the two densities; the product appears because $X$ and $Y$ are independent. Thus $f_X*f_Y$ denotes the function of $z$ given by this integral.
 
 :::
 
