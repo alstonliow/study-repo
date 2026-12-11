@@ -71,7 +71,10 @@ and $(1+y)^a=\sum_{k\ge0}\binom{a}{k}y^k$ as formal power series.
 
 2. Since $1\cdot3\cdots(2m-3)=\dfrac{(2m-2)!}{2^{m-1}(m-1)!}$, we get $\binom{1/2}{m}(-4)^m=-\dfrac{2\,(2m-2)!}{m!\,(m-1)!}=-\dfrac2m\binom{2m-2}{m-1}$.
 
-3. So $\sqrt{1-4x}=1-\sum_{m\ge1}\frac2m\binom{2m-2}{m-1}x^m$, and $f(x)=\dfrac{1-\sqrt{1-4x}}{2x}=\sum_{m\ge1}\frac1m\binom{2m-2}{m-1}x^{m-1}$.
+3. So
+   $$\sqrt{1-4x}=1-\sum_{m\ge1}\frac2m\binom{2m-2}{m-1}x^m,$$
+   and
+   $$f(x)=\frac{1-\sqrt{1-4x}}{2x}=\sum_{m\ge1}\frac1m\binom{2m-2}{m-1}x^{m-1}.$$
 
 4. The coefficient of $x^n$ is $\frac1{n+1}\binom{2n}{n}$. $\blacksquare$
 

@@ -109,11 +109,11 @@ Both take $O(\log n)$ time.
 \draw[] (10)--(9);
 \draw[hl, dashed] (10)--(11);
 \draw[] (15)--(14);
-\node[lab, anchor=west] at (9.00,0.00) {select$(5)$: at $8$, $n_L=7>5$, go left;};
-\node[lab, anchor=west] at (9.00,-0.45) {at $4$, $n_L=3<5$: $i=1$, go right;};
-\node[lab, anchor=west] at (9.00,-0.90) {at $6$, $n_L=1=i$: answer $6$.};
-\node[lab, anchor=west] at (9.00,-1.50) {rank$(11)$: $r=0$; up from right child: $+2$};
-\node[lab, anchor=west] at (9.00,-1.95) {(at $10$), then $+0$ (at $13$), $+8$ (at $8$): $r=10$.};
+\node[lab, anchor=west] at (0.00,-3.20) {select$(5)$: at $8$, $n_L=7>5$, go left;};
+\node[lab, anchor=west] at (0.00,-3.65) {at $4$, $n_L=3<5$: $i=1$, go right;};
+\node[lab, anchor=west] at (0.00,-4.10) {at $6$, $n_L=1=i$: answer $6$.};
+\node[lab, anchor=west] at (0.00,-4.70) {rank$(11)$: $r=0$; up from right child: $+2$};
+\node[lab, anchor=west] at (0.00,-5.15) {(at $10$), then $+0$ (at $13$), $+8$ (at $8$): $r=10$.};
 \end{tikzpicture}
 \end{center}
 ```

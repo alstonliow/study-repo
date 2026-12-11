@@ -20,7 +20,8 @@ With residuals $e_i=Y_i-X_i^{\mathsf T}\hat\beta$ and $\hat\Sigma_X=\frac1n\sum_
 
 ::: {.proof}
 
-1. Since $Y=\mathbb X\beta+\boldsymbol\varepsilon$, we have $\sqrt n(\hat\beta-\beta)=\sqrt n(\mathbb X^{\mathsf T}\mathbb X)^{-1}\mathbb X^{\mathsf T}\boldsymbol\varepsilon=\bigl(\tfrac1n\sum_iX_iX_i^{\mathsf T}\bigr)^{-1}\bigl(\tfrac1{\sqrt n}\sum_iX_i\varepsilon_i\bigr)$.
+1. Since $Y=\mathbb X\beta+\boldsymbol\varepsilon$, we have
+   $$\sqrt n(\hat\beta-\beta)=\sqrt n(\mathbb X^{\mathsf T}\mathbb X)^{-1}\mathbb X^{\mathsf T}\boldsymbol\varepsilon=\Bigl(\frac1n\sum_iX_iX_i^{\mathsf T}\Bigr)^{-1}\Bigl(\frac1{\sqrt n}\sum_iX_i\varepsilon_i\Bigr).$$
 
 2. By the weak law of large numbers, $\frac1n\sum_iX_iX_i^{\mathsf T}\to\Sigma_X$ in probability.
 
