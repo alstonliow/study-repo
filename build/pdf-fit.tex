@@ -1,5 +1,6 @@
 % Keeping PDF text inside the margins (meta/SPEC.md §15). Read by
-% build/make_pdf.py into the preamble; build/pdf-fit.lua marks the displays.
+% build/make_pdf.py into the preamble; build/pdf-fit.lua marks displays and
+% tables, this file measures them and lays them out.
 %
 % Code: every fancyvrb block (Pandoc's Highlighting and plain verbatim) wraps
 % long lines instead of running past the right margin.
@@ -77,5 +78,136 @@
       }
     \tl_put_right:NV \l__fit_body_tl \l__fit_line_tl
     \begin{aligned} \l__fit_body_tl \end{aligned}
+  }
+\ExplSyntaxOff
+%
+% Tables: pdf-fit.lua writes \fittable{{col_1}{col_2}...} before a table whose
+% columns are p{\fitwidth{1}}, p{\fitwidth{2}}, ... Each col_k is
+% {{line}...}{{hard}...}{{soft}...}: the column's lines, the pieces that cannot
+% break (formulas, code), and words TeX may hyphenate. A column's natural width is its widest
+% line; its minimum its widest hard piece, or a soft one up to
+% \fithyphenated. The line is shared out as browsers lay out tables: natural
+% widths if they fit; otherwise each column's minimum plus a share of the rest
+% in proportion to what it would still use; if even the minimums do not fit,
+% columns of formulas (natural width within \fitrigid of the minimum) keep
+% their minimum and the others share what is left.
+\ExplSyntaxOn
+\dim_new:N \fithyphenated
+\dim_set:Nn \fithyphenated { 3.5em }
+\tl_new:N \fitrigid
+\tl_set:Nn \fitrigid { 1.25 }
+
+\int_new:N \l__fit_cols_int
+\dim_new:N \l__fit_table_room_dim
+\dim_new:N \l__fit_sum_min_dim
+\dim_new:N \l__fit_sum_nat_dim
+\dim_new:N \l__fit_rigid_min_dim
+\dim_new:N \l__fit_width_dim
+\dim_new:N \l__fit_min_dim
+\dim_new:N \l__fit_nat_dim
+
+\cs_new:Npn \fitwidth #1 { \dim_use:c { g__fit_width_#1_dim } }
+
+\cs_new_protected:Npn \__fit_widest:Nn #1 #2       % #1 := max(#1, width of each item of #2)
+  {
+    \tl_map_inline:nn {#2}
+      {
+        \hbox_set:Nn \l__fit_box {##1}
+        \dim_set:Nn #1 { \dim_max:nn {#1} { \box_wd:N \l__fit_box } }
+      }
+  }
+
+\cs_new_protected:Npn \__fit_column:nnnn #1 #2 #3 #4  % column #1: lines, hard, soft
+  {
+    \dim_zero:N \l__fit_nat_dim
+    \__fit_widest:Nn \l__fit_nat_dim {#2}
+    \dim_zero:N \l__fit_min_dim
+    \__fit_widest:Nn \l__fit_min_dim {#3}
+    \dim_zero:N \l__fit_width_dim
+    \__fit_widest:Nn \l__fit_width_dim {#4}
+    \dim_set:Nn \l__fit_min_dim
+      { \dim_max:nn { \l__fit_min_dim } { \dim_min:nn { \l__fit_width_dim } { \fithyphenated } } }
+    \dim_set:Nn \l__fit_nat_dim { \dim_max:nn { \l__fit_nat_dim } { \l__fit_min_dim } }
+    \dim_gzero_new:c { g__fit_min_#1_dim }
+    \dim_gset_eq:cN { g__fit_min_#1_dim } \l__fit_min_dim
+    \dim_gzero_new:c { g__fit_nat_#1_dim }
+    \dim_gset_eq:cN { g__fit_nat_#1_dim } \l__fit_nat_dim
+  }
+
+\prg_new_conditional:Npnn \__fit_if_rigid:n #1 { TF }
+  {
+    \fp_compare:nNnTF { \dim_use:c { g__fit_nat_#1_dim } }
+        > { \fitrigid * \dim_use:c { g__fit_min_#1_dim } }
+      { \prg_return_false: } { \prg_return_true: }
+  }
+
+\NewDocumentCommand \fittable { m }
+  {
+    \int_zero:N \l__fit_cols_int
+    \tl_map_inline:nn {#1}
+      {
+        \int_incr:N \l__fit_cols_int
+        \exp_args:NV \__fit_column:nnnn \l__fit_cols_int ##1
+      }
+    \dim_set:Nn \l__fit_table_room_dim
+      { \linewidth - 2 \tabcolsep * ( \l__fit_cols_int - 1 ) }
+    \dim_zero:N \l__fit_sum_min_dim
+    \dim_zero:N \l__fit_sum_nat_dim
+    \dim_zero:N \l__fit_rigid_min_dim
+    \int_step_inline:nn { \l__fit_cols_int }
+      {
+        \dim_add:Nn \l__fit_sum_min_dim { \dim_use:c { g__fit_min_##1_dim } }
+        \dim_add:Nn \l__fit_sum_nat_dim { \dim_use:c { g__fit_nat_##1_dim } }
+        \__fit_if_rigid:nTF {##1}
+          { \dim_add:Nn \l__fit_rigid_min_dim { \dim_use:c { g__fit_min_##1_dim } } } { }
+      }
+    \int_step_inline:nn { \l__fit_cols_int } { \__fit_share:n {##1} }
+  }
+
+\cs_new_protected:Npn \__fit_share:n #1
+  {
+    \dim_set:Nn \l__fit_min_dim { \dim_use:c { g__fit_min_#1_dim } }
+    \dim_set:Nn \l__fit_nat_dim { \dim_use:c { g__fit_nat_#1_dim } }
+    \dim_compare:nNnTF { \l__fit_sum_nat_dim } < { \l__fit_table_room_dim }
+      { \dim_set_eq:NN \l__fit_width_dim \l__fit_nat_dim }
+      {
+        \dim_compare:nNnTF { \l__fit_sum_min_dim } < { \l__fit_table_room_dim }
+          {
+            \dim_set:Nn \l__fit_width_dim
+              {
+                \l__fit_min_dim + \fp_to_dim:n
+                  {
+                    ( \l__fit_nat_dim - \l__fit_min_dim )
+                    * ( \l__fit_table_room_dim - \l__fit_sum_min_dim )
+                    / ( \l__fit_sum_nat_dim - \l__fit_sum_min_dim )
+                  }
+              }
+          }
+          {
+            \bool_lazy_and:nnTF
+              { \dim_compare_p:nNn { \l__fit_rigid_min_dim } < { \l__fit_table_room_dim } }
+              { \dim_compare_p:nNn { \l__fit_rigid_min_dim } < { \l__fit_sum_min_dim } }
+              {
+                \__fit_if_rigid:nTF {#1}
+                  { \dim_set_eq:NN \l__fit_width_dim \l__fit_min_dim }
+                  {
+                    \dim_set:Nn \l__fit_width_dim
+                      {
+                        \fp_to_dim:n
+                          {
+                            \l__fit_min_dim * ( \l__fit_table_room_dim - \l__fit_rigid_min_dim )
+                            / ( \l__fit_sum_min_dim - \l__fit_rigid_min_dim )
+                          }
+                      }
+                  }
+              }
+              {
+                \dim_set:Nn \l__fit_width_dim
+                  { \fp_to_dim:n { \l__fit_min_dim * \l__fit_table_room_dim / \l__fit_sum_min_dim } }
+              }
+          }
+      }
+    \dim_gzero_new:c { g__fit_width_#1_dim }
+    \dim_gset_eq:cN { g__fit_width_#1_dim } \l__fit_width_dim
   }
 \ExplSyntaxOff

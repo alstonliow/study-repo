@@ -959,15 +959,26 @@ PANDOC = ([p] if (p := shutil.which("pandoc")) else
 
 @unittest.skipUnless(PANDOC, "needs pandoc or quarto")
 class TestPdfFit(unittest.TestCase):
-    """build/pdf-fit.lua: which displays are marked for \\fitdisplay, and where they are cut."""
+    """build/pdf-fit.lua: displays marked for \\fitdisplay and where they are cut;
+    tables handed to \\fittable with what each column holds."""
 
-    def latex(self, display: str) -> str:
+    def convert(self, markdown: str) -> str:
         assert PANDOC
         r = subprocess.run([*PANDOC, "-f", "markdown", "-t", "latex", "--lua-filter",
-                            str(BUILD / "pdf-fit.lua")], input=f"$${display}$$\n",
+                            str(BUILD / "pdf-fit.lua")], input=markdown,
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.strip()
+
+    def latex(self, display: str) -> str:
+        return self.convert(f"$${display}$$\n")
+
+    def test_table_columns_measured_by_latex(self) -> None:
+        out = self.convert("| a | b |\n|---|---|\n| $x=1$ y | two words |\n")
+        self.assertIn(r"\fittable{{{{a}{\(x=1\) y}}{{\(x=1\)}}{{a}{y}}}"
+                      r"{{{b}{two words}}{}{{b}{two}{words}}}}", out)
+        self.assertEqual(out.count(r"p{\fitwidth{"), 2)          # widths from LaTeX
+        self.assertIn(r"\hspace{0pt}\(x=1\) y", out)               # first word may hyphenate
 
     def test_cut_before_each_top_level_relation(self) -> None:
         self.assertEqual(self.latex(r"a=b+c\le d=\frac{e=f}{g}"),

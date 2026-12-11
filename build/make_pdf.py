@@ -316,7 +316,7 @@ def render(md: str, title: str, name: str, o: Options, subtitle: str = "") -> Pa
         "include-in-header": [{"text": "\\usepackage{study}"} if o.tex else "header.tex", per_doc],
         "fontsize": "11pt", "linkcolor": "black", "urlcolor": "black", "colorlinks": True,
         "keep-tex": bool(o.keep)}},
-        "filters": [str(FIT_FILTER)],
+        "filters": ["quarto", str(FIT_FILTER)],   # after Quarto: cross-references resolved
         "crossref": {"chapters": False}}
     qmd = work / f"{name}.qmd"
     qmd.write_text("---\n" + yaml.safe_dump(front, allow_unicode=True, sort_keys=False) + "---\n\n" + md,
