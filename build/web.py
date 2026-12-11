@@ -391,9 +391,14 @@ def transform(body: str, here) -> str:
             # algorithms are typeset in the browser by pseudocode.js (site/_assets/pseudocode.html)
             src = html.escape(textwrap.dedent(m.group(2)), quote=False)
             return "\n".join(ind + l for l in ["```{=html}", f'<pre class="pseudocode">{src}</pre>', "```"])
-        name = SVGS.get(textwrap.dedent(m.group(2)))
+        code = textwrap.dedent(m.group(2))
+        name = SVGS.get(code)
         inner = f"![](/tikz/{name}){{width={tikz.svg_width(name, TIKZ)}px}}" if name else "*(Figure available in the PDF version.)*"
-        return "\n".join(ind + l for l in ["::: {.tikz-figure}", inner, ":::"])
+        # the LaTeX source, for copy-with-TeX (site/_assets/copy-tex.html)
+        src = html.escape(code, quote=True).replace("\n", "&#10;")
+        return "\n".join(ind + l for l in ["::: {.tikz-figure}", inner, "",
+                                           "```{=html}", f'<span class="tikz-src" hidden data-tex="{src}"></span>', "```",
+                                           ":::"])
     body = add_example_levels(body)
     if getattr(here, "id", None) in REPO.notes:          # numbered titles and captions (numbering.py)
         body = title_blocks(body, lambda d: block_title(d, here), anchor)

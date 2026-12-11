@@ -1,9 +1,10 @@
 <!-- Copy with maths. MathJax replaces each formula by glyph markup, so a plain
      browser copy loses the formulas. On copy, every formula inside the selection
      (a partly selected formula counts whole) is replaced by its TeX source,
-     $...$ inline and $$...$$ display, in both the plain-text and the HTML
-     clipboard data. Without MathJax, or with no formula selected, the browser's
-     own copy runs unchanged. -->
+     $...$ inline and $$...$$ display, and every drawing (a compiled TikZ SVG,
+     build/web.py) by its LaTeX source on lines of its own, in both the
+     plain-text and the HTML clipboard data. With no formula or drawing
+     selected, the browser's own copy runs unchanged. -->
 <style>
   .copy-tex-buffer { position: fixed; left: -99999px; top: 0; white-space: normal; }
 </style>
@@ -19,16 +20,26 @@
     return el ? el.closest("mjx-container") : null;
   }
 
+  // Record the TeX on each formula and drawing so that clones carry it.
+  function markSources() {
+    const doc = window.MathJax && MathJax.startup && MathJax.startup.document;
+    if (doc && doc.math) {
+      for (const item of doc.math) {
+        const root = item.typesetRoot;
+        if (root && root.isConnected && root.setAttribute) root.setAttribute("data-tex", texOf(item));
+      }
+    }
+    document.querySelectorAll(".tikz-figure").forEach(function (fig) {
+      const src = fig.querySelector(".tikz-src");
+      const img = fig.querySelector("img");
+      if (src && img) img.setAttribute("data-tex", src.getAttribute("data-tex"));
+    });
+  }
+
   document.addEventListener("copy", function (event) {
     const sel = window.getSelection();
-    const doc = window.MathJax && MathJax.startup && MathJax.startup.document;
-    if (!sel || sel.isCollapsed || !sel.rangeCount || !doc || !doc.math || !event.clipboardData) return;
-
-    // Record the TeX on each typeset formula so that clones carry it.
-    for (const item of doc.math) {
-      const root = item.typesetRoot;
-      if (root && root.isConnected && root.setAttribute) root.setAttribute("data-tex", texOf(item));
-    }
+    if (!sel || sel.isCollapsed || !sel.rangeCount || !event.clipboardData) return;
+    markSources();
 
     const buffer = document.createElement("div");
     buffer.className = "copy-tex-buffer";
@@ -42,7 +53,8 @@
     }
 
     const maths = buffer.querySelectorAll("mjx-container[data-tex]");
-    if (!maths.length) return;
+    const figs = buffer.querySelectorAll("img[data-tex]");
+    if (!maths.length && !figs.length) return;
     maths.forEach(function (m) {
       const tex = m.getAttribute("data-tex");
       // a display formula gets a line of its own
@@ -50,7 +62,12 @@
       if (node.nodeType === 1) node.textContent = tex;
       m.replaceWith(node);
     });
-    buffer.querySelectorAll("mjx-container, mjx-assistive-mml").forEach(function (m) { m.remove(); });
+    figs.forEach(function (img) {
+      const pre = document.createElement("pre");
+      pre.textContent = img.getAttribute("data-tex");
+      img.replaceWith(pre);
+    });
+    buffer.querySelectorAll("mjx-container, mjx-assistive-mml, .tikz-src").forEach(function (m) { m.remove(); });
 
     document.body.appendChild(buffer);
     const text = buffer.innerText;
