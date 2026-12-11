@@ -39,8 +39,8 @@ $$
 \draw[emph] (0,0) -- (1,1) -- (2,2) -- (3,1) -- (4,0);
 \draw[hl] (4,0) -- (5,1) -- (6,2) -- (7,1) -- (8,2) -- (9,1) -- (10,0);
 \node[dot] at (0,0) {}; \node[dot] at (4,0) {}; \node[dot] at (10,0) {};
-\node[lab,tick] at (2,-0.5) {$A$ ($C_{k-1}$)}; \node[lab,tick] at (7,-0.5) {$B$ ($C_{n-k}$)};
-\node[lab,tick] at (4,-0.9) {first return $(2k,0)$};
+\node[lab,tick] at (2,2.7) {$A$ ($C_{k-1}$)}; \node[lab,tick] at (7,2.7) {$B$ ($C_{n-k}$)};
+\node[lab,tick] at (4,-0.7) {first return $(2k,0)$};
 \end{tikzpicture}
 \end{center}
 ```
