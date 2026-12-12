@@ -9,16 +9,22 @@ import {mkdir, rm, writeFile} from 'node:fs/promises';
 import {serve} from './serve.mjs';
 
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const projects = new URL('../dist/.projects/', import.meta.url);
+const projects = new URL('../dist/scenes/', import.meta.url);
 const built = existsSync(projects) ? readdirSync(projects).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)) : [];
 const ids = process.argv.length > 2 ? process.argv.slice(2) : built;
+// A full export also removes the key frames of scenes that no longer exist.
+if (process.argv.length <= 2)
+  for (const d of existsSync(new URL('../output/', import.meta.url)) ? readdirSync(new URL('../output/', import.meta.url)) : [])
+    if (!built.includes(d)) await rm(new URL(`../output/${d}/`, import.meta.url), {recursive: true, force: true});
 if (!ids.length) {
   console.error('nothing to export: run npm run build first');
   process.exit(1);
 }
 const port = Number(process.env.EXPORT_PORT ?? 5181);
 const server = await serve(port);
-const browser = await puppeteer.launch({executablePath: CHROME, headless: 'new', args: ['--window-size=1400,1000']});
+// On CI runners (Ubuntu 24.04) Chrome's sandbox is not allowed to start; the pages are our own.
+const sandbox = process.env.CI ? ['--no-sandbox'] : [];
+const browser = await puppeteer.launch({executablePath: CHROME, headless: 'new', args: ['--window-size=1400,1000', ...sandbox]});
 let failed = 0;
 try {
   for (const id of ids) {

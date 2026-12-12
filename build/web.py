@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from types import SimpleNamespace
 from typing import Callable
 
+import anim_data
 import graphs
 import papers as papers_mod
 import reader
@@ -26,7 +27,7 @@ import numbering
 import tikz
 import refs
 import relations
-from transforms import (add_example_levels, caption_figures, drop_animations, fix_claims, level_badge, title_blocks,
+from transforms import (add_example_levels, caption_figures, fix_claims, show_animations, level_badge, title_blocks,
                         wrap_plain_ids)
 from model import (MATH, RAW, REF, ROOT, Coding, Note, Repo, divs_in, fence_for, top_level_divs)
 
@@ -399,7 +400,7 @@ def transform(body: str, here) -> str:
         return "\n".join(ind + l for l in ["::: {.tikz-figure}", inner, "",
                                            "```{=html}", f'<span class="tikz-src" hidden data-tex="{src}"></span>', "```",
                                            ":::"])
-    body = add_example_levels(drop_animations(body))
+    body = add_example_levels(show_animations(body, anim_player))
     if getattr(here, "id", None) in REPO.notes:          # numbered titles and captions (numbering.py)
         body = title_blocks(body, lambda d: block_title(d, here), anchor)
         body = caption_figures(body, lambda d: figure_label(d, here), anchor)
@@ -407,6 +408,26 @@ def transform(body: str, here) -> str:
     body = wrap_plain_ids(body)
     body = fix_claims(body)
     return link_refs(body, here)
+
+
+def anim_player(block_id: str) -> list[str] | None:
+    """The player of a built animation (SPEC §18.5): poster and key frames in
+    both themes, the markup anim/src/player/player.ts mounts on. Image paths are
+    relative to site/anim/frames/<id>/; site/_assets/anim.html resolves them and
+    loads the player when it scrolls into view."""
+    figs = anim_data.key_frames(block_id)
+    if not figs:
+        return None
+    esc = lambda s: html.escape(s, quote=True)
+    imgs = lambda cls, f: "".join(f'<img class="{cls}k-{t}" data-src="{t}/{f}" alt="">' for t in ("light", "dark"))
+    keys = "".join(f'<li><button data-frame="{f["frame"]}">{imgs("", f["file"])}<span class="anim-k-t">{esc(f["title"])}</span>'
+                   f'<span class="anim-k-c">{esc(f["caption"])}</span></button></li>' for f in figs)
+    play = '<button class="anim-go" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>'
+    return ["```{=html}",
+            f'<div class="anim" data-anim="{esc(block_id)}" tabindex="0"><div class="anim-stage">'
+            f'<div class="anim-screen">{imgs("anim-poster ", figs[0]["file"])}{play}</div><div class="anim-bar"></div></div>'
+            f'<ol class="anim-keys">{keys}</ol></div>',
+            "```"]
 
 
 def at(eid: str) -> str:

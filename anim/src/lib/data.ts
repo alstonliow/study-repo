@@ -1,3 +1,5 @@
+import {useScene} from '@motion-canvas/core';
+
 /**
  * What a scene gets from its note (meta/SPEC.md §18.3), written by
  * build/anim_data.py to gen/<id>.json. The generated project entry
@@ -20,13 +22,16 @@ export interface AnimData {
   algorithm: {caption: string; title: Part[]; file: string; line: number; source: string; lines: PseudoLine[]};
 }
 
-let current: AnimData | null = null;
+// Keyed by the scene's name, which is its block id: one page may hold several
+// animations, each with its own data.
+const store = new Map<string, AnimData>();
 
 export function provide(data: AnimData) {
-  current = data;
+  store.set(data.id, data);
 }
 
 export function useData(): AnimData {
-  if (!current) throw new Error('no animation data: run `make anim-data` and build through vite.config.ts');
-  return current;
+  const data = store.get(useScene().name);
+  if (!data) throw new Error('no animation data: run `make anim-data` and build through vite.config.ts');
+  return data;
 }

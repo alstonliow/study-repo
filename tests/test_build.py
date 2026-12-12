@@ -335,6 +335,45 @@ class TestAnimations(Repo):
         self.assertNotIn("The run on a small list.", page)
         self.assertIn('<pre class="pseudocode">', page)
 
+    def built(self, fid: str) -> None:
+        """What `make anim` leaves for one scene: its bundle, the player, key frames."""
+        dist, out = self.root / "anim" / "dist", self.root / "anim" / "output" / fid
+        (dist / "scenes").mkdir(parents=True)
+        (dist / "player.js").write_text("export {};\n", encoding="utf-8")
+        (dist / "scenes" / f"{fid}.js").write_text("export {};\n", encoding="utf-8")
+        figs = [{"file": f"0{i}.png", "title": f"Step {i}", "caption": "x < y & done", "frame": 10 * i} for i in (1, 2, 3)]
+        for theme in ("light", "dark"):
+            (out / theme).mkdir(parents=True)
+            for f in figs:
+                (out / theme / f["file"]).write_bytes(b"png")
+        (out / "manifest.json").write_text(json.dumps({"id": fid, "figures": figs}), encoding="utf-8")
+
+    def test_built_animation_is_a_player_with_its_key_frames(self):
+        self.add(self.ALGO + "\n" + self.block())
+        self.scene("fig-first-1")
+        self.built("fig-first-1")
+        site = generate(self.root)
+        page = (site / "notes/t/alpha/first.qmd").read_text(encoding="utf-8")
+        self.assertIn('<div class="anim" data-anim="fig-first-1"', page)
+        self.assertEqual(page.count('<button data-frame="'), 3)
+        self.assertIn("x &lt; y &amp; done", page)
+        self.assertIn("The run on a small list.", page)            # the caption, after the player
+        self.assertLess(page.index('class="anim"'), page.index("The run on a small list."))
+        for f in ("player.js", "scenes/fig-first-1.js", "frames/fig-first-1/manifest.json",
+                  "frames/fig-first-1/dark/03.png"):
+            self.assertTrue((site / "anim" / f).exists(), f)
+
+    def test_show_animations_inserts_or_drops(self):
+        sys.path.insert(0, str(BUILD))
+        import transforms
+        text = "Before.\n\n" + self.block() + "\nAfter."
+        shown = transforms.show_animations(text, lambda bid: ["SHOWN " + bid])
+        self.assertIn("::: {#fig-first-1 .animation}\nSHOWN fig-first-1\n\nThe run on a small list.\n:::", shown)
+        dropped = transforms.show_animations(text, lambda bid: None)
+        self.assertNotIn("animation", dropped)
+        self.assertIn("Before.", dropped)
+        self.assertIn("After.", dropped)
+
     def test_export_has_the_typeset_lines(self):
         self.add(self.ALGO + "\n" + self.block())
         run("anim_data.py", self.root)

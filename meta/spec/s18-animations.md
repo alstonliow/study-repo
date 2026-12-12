@@ -99,29 +99,38 @@ Dijkstra's algorithm from $s$ on the graph of @exm-dijkstra-1.
 
 ### 18.5 Website
 
-0. Until the player exists, the website and the PDF leave `.animation`
-   blocks out (`build/transforms.py`, `drop_animations`).
-1. `build/make_site.py` emits an `.animation` block as a player
-   (`site/_assets/anim.html`): poster (first key frame), play, step and
-   key-frame navigation, scrubber with step ticks, speed, full screen, then
-   the key frames as a strip of captioned thumbnails that also navigate.
-2. The Motion Canvas runtime is one shared file; each scene is a small
-   bundle loaded when the player scrolls into view.
+0. An animation is shown once it is built (`make anim`: its scene bundle
+   and key frames exist); until then the website and the PDF leave the block
+   out (`build/transforms.py`, `show_animations`). Its caption and number are
+   those of any figure.
+1. `build/web.py` emits an `.animation` block as a player: poster (first key
+   frame), play, step and key-frame navigation, scrubber with step ticks,
+   speed, full screen, then the key frames as a strip of captioned
+   thumbnails that also navigate. Both themes' images are in the page; the
+   site theme picks one. The player itself is `anim/src/player/` (shared
+   with the viewer page), its styles `player.css`, bundled into the site's
+   styles; its colours are the `anim` tokens as `--anim-<role>`.
+2. The Motion Canvas runtime (with MathJax, the fonts and `src/lib`) is one
+   shared file; each scene is a small bundle; `build/make_site.py` copies
+   them and the key frames to `site/anim/`. `site/_assets/anim.html` loads
+   the player when it scrolls into view and pauses it off screen.
 3. `prefers-reduced-motion`: no autoplay, the key frames are shown first.
    Print: key frames only. Keys act only while the player has focus.
 
 ### 18.6 PDF
 
 The key frames of the day theme, two per row, labelled (a), (b), ... with
-their captions; the block caption below (§15).
+their titles and captions; the block caption below (§15). `build/book.py`,
+`key_frames_latex`; a block not built is left out (§18.5 item 0).
 
 ### 18.7 Build and checks
 
 1. `make anim` (all scenes or `SCENES=<ids>`): `make anim-data`, install,
    bundle, export the key frames of both themes to `anim/output/<id>/` with a
-   manifest. Outputs are never
-   committed; CI builds them before the site; a local PDF build runs
-   `make anim` for the scenes it needs.
+   manifest. Outputs are never committed. CI builds them before the site
+   pages, kept in a cache by the hash of their sources, so a key frame with
+   overlapping text stops the deploy; a local PDF build needs `make anim`
+   first.
 2. `make check`: every `.animation` block has a scene and every scene a
    block; `algorithm=` resolves; no widget for a figure with an animation.
    Algorithm blocks without an animation are counted, not errors: `make

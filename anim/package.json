@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && esbuild viewer/main.ts --bundle --format=esm --outfile=viewer/main.js",
+    "build": "vite build",
     "serve": "node scripts/serve.mjs",
     "export": "node scripts/export.mjs",
     "test": "node --test tests/*.test.ts",
@@ -20,7 +20,6 @@
     "@motion-canvas/ui": "^3.17.2",
     "@motion-canvas/vite-plugin": "^3.17.2",
     "@types/node": "^24.19.5",
-    "esbuild": "^0.24.2",
     "katex": "^0.19.1",
     "puppeteer-core": "^26.1.0",
     "typescript": "^5.9.3",

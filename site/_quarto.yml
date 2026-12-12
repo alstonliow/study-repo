@@ -13,6 +13,7 @@ project:
     - sources.json
     - bundle/*
     - pdf/*.pdf
+    - anim/**/*
 
 metadata-files:
   - _nav.yml

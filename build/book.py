@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import re
 
+import anim_data
 import filters
 import kinds
 import numbering
@@ -14,6 +15,33 @@ import refs
 import transforms
 from model import OPEN, REF, divs_in, fence_for
 from summaries import statements
+
+TEX_SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
+               "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
+               "∞": r"$\infty$", "→": r"$\to$", "←": r"$\gets$", "π": r"$\pi$", "δ": r"$\delta$",
+               "≤": r"$\le$", "≥": r"$\ge$", "≠": r"$\ne$", "∅": r"$\emptyset$", "–": "--", "—": "---"}
+
+
+def tex_text(s: str) -> str:
+    """Plain text (a key-frame title or caption) as LaTeX."""
+    return "".join(TEX_SPECIAL.get(c, c) for c in s)
+
+
+def key_frames_latex(block_id: str) -> list[str] | None:
+    """The key frames of a built animation in the day theme, two per row,
+    labelled (a), (b), ... with their captions (SPEC §18.6); the block caption
+    follows. None when it is not built (make anim)."""
+    figs = anim_data.key_frames(block_id, player=False)
+    if not figs:
+        return None
+    cells = []
+    for i, f in enumerate(figs):
+        path = (anim_data.OUTPUT / block_id / "light" / f["file"]).as_posix()
+        cells.append(r"\begin{minipage}[t]{0.48\linewidth}\centering"
+                     rf"\includegraphics[width=\linewidth]{{{path}}}\par\vspace{{2pt}}"
+                     rf"{{\footnotesize ({chr(97 + i)}) \textbf{{{tex_text(f['title'])}}}. {tex_text(f['caption'])}\par}}"
+                     r"\end{minipage}" + (r"\hfill" if i % 2 == 0 else r"\par\medskip"))
+    return ["```{=latex}", r"\begin{center}", *cells, r"\par\end{center}", "```"]
 
 TYPES = tuple(g for g, _ in kinds.GROUPS)
 
@@ -314,7 +342,7 @@ class Book:
 
     def finish(self, md: str) -> str:
         """Boxes, numbered titles and captions (numbering.py), and references."""
-        md = transforms.drop_plain_ids(transforms.drop_animations(md))
+        md = transforms.drop_plain_ids(transforms.show_animations(md, key_frames_latex))
         if self.o.style == "color":
             md = boxed(md)
         md = transforms.title_blocks(md, self.block_title, lambda bid: f"[]{{#{bid}}}")

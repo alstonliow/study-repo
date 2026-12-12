@@ -80,6 +80,7 @@ FIGURES = (BUILD / "figures.tex").read_text(encoding="utf-8")
 FIT = (BUILD / "pdf-fit.tex").read_text(encoding="utf-8")
 FIT_FILTER = BUILD / "pdf-fit.lua"
 HEADER = FIGURES + FIT + r"""
+\usepackage{graphicx}
 \usepackage{algorithm}
 \usepackage{algorithmic}
 \providecommand{\INPUT}{\item[\textbf{Input:}]}

@@ -102,6 +102,18 @@
   --code-btn-bg: #e2e5e8;
   --code-btn-fg: #373b40;
   --code-btn-hover: #ffffff;
+  /* anim */
+  --anim-bg: #fcfaf6;
+  --anim-ink: #181b1e;
+  --anim-sub: #5f6469;
+  --anim-faint: #dedad3;
+  --anim-panel: #f2f0eb;
+  --anim-current: #0068a7;
+  --anim-frontier: #9d4616;
+  --anim-final: #437224;
+  --anim-highlight: #0068a7;
+  --anim-reject: #a03f40;
+  --anim-update: #007475;
   /* /tokens:light */
   --tint: 4%;
   /* the design scale: every small UI text size, radius and card shadow comes from here */
@@ -217,6 +229,18 @@ body.quarto-dark {
   --code-btn-bg: #e2e5e8;
   --code-btn-fg: #373b40;
   --code-btn-hover: #ffffff;
+  /* anim */
+  --anim-bg: #0d0e11;
+  --anim-ink: #ecebe8;
+  --anim-sub: #9a9fa5;
+  --anim-faint: #2a2e33;
+  --anim-panel: #16191c;
+  --anim-current: #63b9fe;
+  --anim-frontier: #f59569;
+  --anim-final: #90c273;
+  --anim-highlight: #63b9fe;
+  --anim-reject: #f98e8b;
+  --anim-update: #57c5c5;
   /* /tokens:dark */
   --tint: 7%;
   --sh-1: 0 1px 2px rgb(0 0 0 / 30%);

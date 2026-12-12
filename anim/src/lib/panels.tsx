@@ -12,6 +12,9 @@ import {roll} from './fx';
 /* Array table: one column per item, one row per field (d, π, ...)      */
 /* ------------------------------------------------------------------ */
 
+/** Names (a vertex, a variable) are maths, set in italic like the graph; numbers, ∞ and – stay upright. */
+const face = (text: string) => (/^[A-Za-z][A-Za-z0-9']*$/.test(text) ? FONT.math : FONT.serif);
+
 export class ArrayTable {
   readonly root: Node;
   private readonly cells = new Map<string, Txt>();
@@ -87,12 +90,13 @@ export class ArrayTable {
   }
 
   fillRow(row: string, text: string) {
-    for (const c of this.cols) this.cell(row, c).text(text);
+    for (const c of this.cols) this.cell(row, c).fontFamily(face(text)).text(text);
   }
 
   *set(row: string, col: string, text: string, color?: string, flash = true) {
     const f = this.flashes.get(row + '|' + col)!;
     if (flash) f.fill(alpha(this.T.update, 0.35)).opacity(1);
+    this.cell(row, col).fontFamily(face(text));
     yield* all(roll(this.cell(row, col), text, color), flash ? f.opacity(0, 1.1, easeOutCubic) : undefined);
   }
 

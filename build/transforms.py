@@ -120,14 +120,20 @@ def title_blocks(text: str, title_of, anchor) -> str:
     return "\n".join(lines)
 
 
-def drop_animations(text: str) -> str:
-    """Remove `.animation` blocks (SPEC §18.1). They are shown once their outputs
-    exist: the website player (§18.5) and the PDF key frames (§18.6) are not
-    built yet, so for now an animation appears in neither."""
+def show_animations(text: str, render) -> str:
+    """`.animation` blocks (SPEC §18.1): render(id) gives the lines that show the
+    animation above the block's caption (the website player, §18.5; the PDF key
+    frames, §18.6), or None when it is not built (make anim); such a block is
+    left out."""
     lines = text.split("\n")
     for d in reversed(divs_in(text)):
-        if "animation" in d.classes:
+        if "animation" not in d.classes:
+            continue
+        shown = render(d.id) if d.id else None
+        if shown is None:
             del lines[d.line - 1:d.end]
+        else:
+            lines[d.line:d.line] = [*shown, ""]
     return "\n".join(lines)
 
 

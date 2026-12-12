@@ -26,6 +26,19 @@ from model import ROOT, Animation, Repo, load
 
 GEN = ROOT / "anim" / "gen"
 SCENES = ROOT / "anim" / "scenes"
+DIST = ROOT / "anim" / "dist"            # player.js, scenes/<id>.js, chunks/ (make anim)
+OUTPUT = ROOT / "anim" / "output"        # <id>/{light,dark}/NN.png and manifest.json (make anim)
+PLAYER_CSS = ROOT / "anim" / "src" / "player" / "player.css"
+
+
+def key_frames(block_id: str, player: bool = True) -> list[dict] | None:
+    """The key frames of a built animation (manifest figures: file, title,
+    caption, frame), or None when it is not built: no key frames, or, with
+    `player`, no scene bundle. Pages show an animation only once it is built."""
+    man = OUTPUT / block_id / "manifest.json"
+    if not man.exists() or (player and not (DIST / "scenes" / f"{block_id}.js").exists()):
+        return None
+    return json.loads(man.read_text(encoding="utf-8")).get("figures") or None
 
 
 def animations(repo: Repo) -> list[tuple[str, Animation]]:

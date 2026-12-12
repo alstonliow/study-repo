@@ -1,0 +1,49 @@
+<!-- Algorithm animations (meta/SPEC.md §18.5). build/web.py writes the markup
+     of a built animation: poster and key frames, image paths relative to
+     anim/frames/<id>/. This script resolves them, follows the site theme, and
+     loads the player (anim/player.js, the shared runtime and the scene's small
+     bundle) when the animation scrolls into view. The player's styles are
+     anim/src/player/player.css, bundled into site.css by build/make_site.py. -->
+<style>
+body:not(.quarto-dark) .anim:not([data-theme]) .k-dark, body.quarto-dark .anim:not([data-theme]) .k-light { display: none; }
+main .anim { margin: 1rem 0 .5rem; }
+</style>
+<script>
+(function () {
+  const all = [...document.querySelectorAll('.anim[data-anim]')];
+  if (!all.length) return;
+  const base = document.querySelector('meta[name="quarto:offset"]').content + 'anim/';
+  const theme = () => (document.body.classList.contains('quarto-dark') ? 'dark' : 'light');
+  const players = new Map();          // element -> controller, once mounted
+  for (const el of all) {
+    el.dataset.theme = theme();
+    for (const img of el.querySelectorAll('img[data-src]')) {
+      img.loading = 'lazy';
+      img.src = base + 'frames/' + el.dataset.anim + '/' + img.dataset.src;
+    }
+  }
+  new MutationObserver(() => {
+    for (const el of all) {
+      el.dataset.theme = theme();
+      players.get(el)?.setTheme(theme());
+    }
+  }).observe(document.body, {attributes: true, attributeFilter: ['class']});
+
+  let player = null;                  // the module, loaded once for the page
+  const seen = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      const el = e.target;
+      if (players.has(el)) {
+        players.get(el).setActive(e.isIntersecting);
+      } else if (e.isIntersecting && !el.dataset.loading) {
+        el.dataset.loading = '1';
+        player ??= import(base + 'player.js');
+        player.then(m => m.mount(el, el.dataset.anim, theme()))
+              .then(c => players.set(el, c))
+              .catch(err => console.error('animation ' + el.dataset.anim + ':', err));
+      }
+    }
+  }, {rootMargin: '300px 0px'});
+  all.forEach(el => seen.observe(el));
+})();
+</script>

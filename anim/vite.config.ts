@@ -9,6 +9,7 @@ const ffmpeg = ((ff as any).default ?? ff) as typeof ff;
 // animation block <id>. Its project entry .projects/<id>.ts is written here, so a
 // new scene needs no registration; it loads gen/<id>.json (make anim-data) first.
 // SCENES=<id>,<id> limits the build to some scenes.
+// The player loads a scene by its file name, scenes/<id>.js.
 const only = (process.env.SCENES ?? '').split(',').filter(Boolean);
 const ids = readdirSync('scenes')
   .filter(f => f.endsWith('.tsx'))
@@ -36,6 +37,25 @@ export default defineConfig({
   plugins: [motionCanvas({project: ids.map(id => `./.projects/${id}.ts`)}), ffmpeg()],
   build: {
     assetsInlineLimit: 1e7,
-    rollupOptions: {output: {entryFileNames: '[name].js'}},
+    modulePreload: false,          // player.js loads the runtime itself, only on mount()
+    chunkSizeWarningLimit: 4000,   // the runtime, MathJax and fonts are one file on purpose
+    // dist/player.js (src/player/player.ts), dist/scenes/<id>.js, and the chunks
+    // they share: the runtime is downloaded once per page (meta/SPEC.md §18.5).
+    rollupOptions: {
+      input: {player: 'src/player/player.ts'},
+      output: {
+        entryFileNames: c => (c.name === 'player' ? 'player.js' : `scenes/${c.name.split('/').pop()}.js`),
+        // everything but the scene itself (its .tsx, .algo.ts and data) is the runtime
+        // (tokens, which player.js exports, and vite's import helper are a small
+        // chunk of their own: player.js must not load the runtime before mount()
+        // sets the page's MathJax aside)
+        manualChunks: id =>
+          id.endsWith('/src/lib/tokens.gen.ts') || id.includes('vite/preload-helper') ? 'base'
+          : id.endsWith('/src/player/player.ts') ? undefined
+          : id.includes('/node_modules/') || id.includes('/anim/src/') ? 'runtime' : undefined,
+        chunkFileNames: 'chunks/[name]-[hash].js',
+        assetFileNames: 'assets/[name]-[hash][extname]',
+      },
+    },
   },
 });

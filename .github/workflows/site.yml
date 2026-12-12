@@ -112,6 +112,32 @@ jobs:
           key: tikz-${{ hashFiles('notes/**/*.md') }}
           restore-keys: tikz-
 
+      # Algorithm animations (meta/SPEC.md §18.7): the player, the scene bundles and
+      # the key frames, before the pages, which show an animation only once it is
+      # built. Kept by the hash of everything they are made from; `make anim`
+      # fails on a key frame with overlapping text, so it also checks them.
+      - name: Restore built animations
+        id: anim
+        uses: actions/cache@v4
+        with:
+          path: |
+            anim/dist
+            anim/output
+          key: anim-${{ hashFiles('anim/**', '!anim/node_modules/**', '!anim/dist/**', '!anim/output/**', 'site/_assets/tokens.json', 'notes/**/*.md', 'build/anim_data.py', 'build/algorithmic.py') }}
+
+      - if: steps.anim.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: anim/package-lock.json
+
+      - name: Build animations
+        if: steps.anim.outputs.cache-hit != 'true'
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: make anim
+
       - name: Generate site pages
         run: python3 build/make_site.py
 
