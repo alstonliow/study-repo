@@ -53,7 +53,8 @@ Dijkstra's algorithm from $s$ on the graph of @exm-dijkstra-1.
 1. The scene shows the note's algorithm block, never a copy.
    `build/anim_data.py` (on `build/model.py`) exports, per animation block,
    the algorithmic source, its caption and the note id to
-   `anim/gen/<id>.json`.
+   `anim/gen/<id>.json` (`make anim-data`; files of removed blocks are
+   deleted).
 2. The scene typesets it like the website: pseudocode.js line numbering,
    keywords in bold, maths through MathJax, body serif.
 3. Scenes refer to lines by a text match (`code.line('decrease_key')`), never
@@ -111,8 +112,9 @@ their captions; the block caption below (§15).
    `make anim` for the scenes it needs.
 2. `make check`: every `.animation` block has a scene and every scene a
    block; `algorithm=` resolves; no widget for a figure with an animation.
-   Algorithm blocks without an animation are reported as a count per branch
-   (coverage), not as errors.
+   Algorithm blocks without an animation are counted, not errors: `make
+   check` prints the total, `python3 build/anim_data.py --coverage` the count
+   per branch.
 3. `make anim-check`: type check, the event-stream tests, and a render of
    every key frame in both themes that fails on overlapping text, text
    outside the canvas, a failed pseudocode match, or a key-frame count

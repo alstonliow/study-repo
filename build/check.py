@@ -711,6 +711,21 @@ def check_widgets() -> None:
             errors.append(f"{rel(path)}:{line}: widget for unknown figure {m.group(1)}")
 
 
+@rule("animations", "animation blocks, their scenes and algorithms; coverage")
+def check_animations() -> None:
+    """Every `.animation` block has a scene and every scene a block, its algorithm
+    resolves, no widget doubles it (meta/SPEC.md §18.7 item 2). Algorithms without
+    an animation are counted, not errors."""
+    import anim_data
+    path = ROOT / "site" / "_assets" / "widgets.html"
+    widgets = set(WIDGET_KEY.findall(path.read_text(encoding="utf-8"))) if path.exists() else set()
+    errors.extend(anim_data.problems(REPO, widgets))
+    cov = anim_data.coverage(REPO)
+    done, total = sum(v[0] for v in cov.values()), sum(v[1] for v in cov.values())
+    if total:
+        print(f"animations: {done}/{total} algorithms (per branch: python3 build/anim_data.py --coverage)")
+
+
 @rule("tokens", "files generated from the design tokens are up to date")
 def check_tokens() -> None:
     """The marked regions of the themes, styles.css, figures.tex and the animation

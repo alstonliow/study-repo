@@ -10,6 +10,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import model
+
 FIGURES = (Path(__file__).resolve().parent / "figures.tex").read_text(encoding="utf-8")
 TIKZ_PREAMBLE = ("\\documentclass[varwidth=16cm,border=4pt]{standalone}\n"
                  "\\usepackage[utf8]{inputenc}\n" + FIGURES)
@@ -55,4 +57,4 @@ def svg_width(name: str, tikz_dir: Path) -> int:
 
 def is_algorithm(code: str) -> bool:
     """Raw LaTeX blocks in algorithmic syntax, rendered as HTML instead of SVG."""
-    return "\\begin{algorithmic}" in code
+    return model.is_algorithm(code)

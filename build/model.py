@@ -214,6 +214,51 @@ class Div:
         return cls in self.attrs["classes"]
 
 
+def is_algorithm(code: str) -> bool:
+    """A raw LaTeX block in algorithmic syntax (pseudocode, SPEC §5 item 7)."""
+    return "\\begin{algorithmic}" in code
+
+
+def braced(text: str, start: int) -> str | None:
+    """The contents of the balanced {...} group opening at text[start]."""
+    if start >= len(text) or text[start] != "{":
+        return None
+    depth = 0
+    for i in range(start, len(text)):
+        c = text[i]
+        if c == "\\":
+            continue
+        if c == "{" and (i == 0 or text[i - 1] != "\\"):
+            depth += 1
+        elif c == "}" and text[i - 1] != "\\":
+            depth -= 1
+            if depth == 0:
+                return text[start + 1:i]
+    return None
+
+
+@dataclass
+class Algorithm:
+    """A pseudocode block of a page file: its \\caption and its algorithmic source."""
+    file: str
+    line: int
+    caption: str
+    source: str          # the whole raw LaTeX block, as written
+
+
+@dataclass
+class Animation:
+    """An `.animation` figure (SPEC §18.1) and the algorithm block it shows:
+    the one named by `algorithm="<caption>"`, else the nearest before it in
+    the same file. `algorithm` is None when that does not resolve."""
+    id: str
+    file: str
+    line: int
+    caption: str
+    algorithm: "Algorithm | None"
+    named: str = ""      # the algorithm= attribute, if any
+
+
 @dataclass
 class SourceFile:
     name: str
@@ -318,6 +363,43 @@ class Note:
     @property
     def display_title(self) -> str:
         return f"{self.num} {self.title}" if self.num else self.title
+
+    def algorithms(self) -> list[Algorithm]:
+        """Pseudocode blocks of the page files, in page order (SPEC §18.3)."""
+        out = []
+        for name in PAGE_FILES:
+            f = self.files.get(name)
+            if not f:
+                continue
+            for m in RAW.finditer(f.masked):
+                code = m.group(2)
+                if not is_algorithm(code):
+                    continue
+                k = code.find("\\caption")
+                cap = braced(code, k + len("\\caption")) if k >= 0 else None
+                out.append(Algorithm(name, f.masked.count("\n", 0, m.start()) + 1, (cap or "").strip(), code))
+        return out
+
+    def animations(self) -> list[Animation]:
+        """The `.animation` blocks of the page files with their algorithms (SPEC §18.1)."""
+        algos = self.algorithms()
+        out = []
+        for name in PAGE_FILES:
+            f = self.files.get(name)
+            if not f:
+                continue
+            for d in f.divs:
+                if not d.has("animation"):
+                    continue
+                named = d.attrs.get("algorithm", "")
+                if named:
+                    hits = [a for a in algos if a.caption == named]
+                    algo = hits[0] if len(hits) == 1 else None
+                else:
+                    before = [a for a in algos if a.file == name and a.line < d.line]
+                    algo = before[-1] if before else None
+                out.append(Animation(d.id or "", name, d.line, d.body.strip(), algo, named))
+        return out
 
     def units(self) -> list[tuple[str | None, Div]]:
         """Top-level blocks of the page body (note.md, example.md, code.md) with the

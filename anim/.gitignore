@@ -2,3 +2,4 @@ node_modules/
 dist/
 output/
 viewer/main.js
+gen/

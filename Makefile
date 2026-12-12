@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: check tokens readme test site preview clean-site check-private site-private preview-private private-site-src
+.PHONY: check tokens anim-data readme test site preview clean-site check-private site-private preview-private private-site-src
 
 check:
 	$(PYTHON) build/check.py
@@ -8,6 +8,10 @@ check:
 # Rewrite the files generated from the design tokens (site/_assets/tokens.json, build/tokens.py)
 tokens:
 	$(PYTHON) build/tokens.py
+
+# Export what each animation scene needs from its note to anim/gen/ (build/anim_data.py, SPEC §18.3)
+anim-data:
+	$(PYTHON) build/anim_data.py
 
 # Rewrite the statistics block in README.md (build/readme_stats.py)
 readme:

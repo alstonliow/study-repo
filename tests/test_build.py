@@ -264,6 +264,77 @@ class TestTokens(unittest.TestCase):
         self.assertIn("#123456", (self.tmp / "anim/src/lib/tokens.gen.ts").read_text(encoding="utf-8"))
 
 
+class TestAnimations(Repo):
+    """Animation blocks, scenes and pseudocode export (meta/SPEC.md §18)."""
+    NOTE = "notes/t/alpha/first/note.md"
+    ALGO = ("```{=latex}\n\\begin{algorithm}\n\\caption{Find $x_{\\min}$}\n\\begin{algorithmic}\n"
+            "\\STATE $m\\gets x_1$\n\\RETURN $m$\n\\end{algorithmic}\n\\end{algorithm}\n```\n")
+
+    def add(self, text: str) -> None:
+        p = self.root / self.NOTE
+        p.write_text(p.read_text(encoding="utf-8") + "\n" + text, encoding="utf-8")
+
+    def scene(self, fid: str) -> None:
+        d = self.root / "anim" / "scenes"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{fid}.tsx").write_text("// scene\n", encoding="utf-8")
+
+    def block(self, extra: str = "") -> str:
+        return f"::: {{#fig-first-1 .animation{extra}}}\nThe run on a small list.\n:::\n"
+
+    def test_block_with_scene_is_clean_and_exported(self):
+        self.add(self.ALGO + "\n" + self.block())
+        self.scene("fig-first-1")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("animations: 1/1 algorithms", r.stdout)
+        r = run("anim_data.py", self.root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = json.loads((self.root / "anim/gen/fig-first-1.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["note"], "t/alpha/first")
+        self.assertEqual(data["caption"], "The run on a small list.")
+        self.assertEqual(data["algorithm"]["caption"], "Find $x_{\\min}$")
+        self.assertTrue(data["algorithm"]["source"].startswith("\\begin{algorithm}"))
+
+    def test_stale_export_is_removed(self):
+        (self.root / "anim/gen").mkdir(parents=True)
+        (self.root / "anim/gen/fig-gone-1.json").write_text("{}", encoding="utf-8")
+        run("anim_data.py", self.root)
+        self.assertFalse((self.root / "anim/gen/fig-gone-1.json").exists())
+
+    def test_missing_scene(self):
+        self.add(self.ALGO + "\n" + self.block())
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("has no scene anim/scenes/fig-first-1.tsx", r.stdout)
+
+    def test_scene_without_block(self):
+        self.scene("fig-first-7")
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("anim/scenes/fig-first-7.tsx: scene without an animation block", r.stdout)
+
+    def test_no_algorithm_before(self):
+        self.add(self.block() + "\n" + self.ALGO)
+        self.scene("fig-first-1")
+        r = self.check()
+        self.assertIn("no algorithm block before it", r.stdout)
+
+    def test_named_algorithm(self):
+        self.add(self.block(' algorithm="Find $x_{\\min}$"') + "\n" + self.ALGO)
+        self.scene("fig-first-1")
+        self.assertEqual(self.check().returncode, 0)
+        self.edit(self.NOTE, 'algorithm="Find', 'algorithm="Lose')
+        r = self.check()
+        self.assertIn('no algorithm captioned "Lose $x_{\\min}$"', r.stdout)
+
+    def test_uncovered_algorithm_is_counted_not_an_error(self):
+        self.add(self.ALGO)
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("animations: 0/1 algorithms", r.stdout)
+
+
 class TestCheck(Repo):
     def test_fixture_is_clean(self):
         r = self.check()
