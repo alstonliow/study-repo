@@ -47,7 +47,28 @@ then $\Pr(|\hat p-p|\ge\varepsilon)\le\delta$.
 
 :::
 
-The same argument estimates the mean $\mu$ of any distribution from independent samples: a relative error $\Pr(|\hat\mu-\mu|\ge\varepsilon\mu)\le\delta$ needs $n\ge\frac{\sigma^2}{\mu^2}\cdot\frac1{\varepsilon^2\delta}$, so a very spread-out distribution, such as personal wealth, needs a huge sample.
+The same argument estimates the mean of any distribution from independent samples, now to within a relative error.
+
+::: {#cor-mean-estimation-sample-size .corollary name="How many samples estimate a mean"}
+
+Let $X_1,\dots,X_n$ be independent with the same mean $\mu>0$ and the same variance $\sigma^2$, and let $\hat\mu=\frac1n(X_1+\cdots+X_n)$. For $\varepsilon,\delta>0$, if
+$$n\ge\frac{\sigma^2}{\mu^2}\cdot\frac1{\varepsilon^2\delta},$$
+then $\Pr(|\hat\mu-\mu|\ge\varepsilon\mu)\le\delta$.
+
+:::
+
+::: {.proof}
+
+1. By @prp-sample-mean, $E[\hat\mu]=\mu$ and $\mathrm{Var}(\hat\mu)=\frac{\sigma^2}n$.
+
+2. By @thm-chebyshev-s-inequality with $a=\varepsilon\mu>0$,
+   $$\Pr(|\hat\mu-\mu|\ge\varepsilon\mu)\le\frac{\sigma^2}{n\varepsilon^2\mu^2}.$$
+
+3. The right side is at most $\delta$ exactly when $n\ge\frac{\sigma^2}{\mu^2}\cdot\frac1{\varepsilon^2\delta}$.
+
+:::
+
+The error is relative to $\mu$, so the sample size depends on $\sigma/\mu$: a very spread-out distribution, such as personal wealth, needs a huge sample.
 
 ## The law of large numbers
 
