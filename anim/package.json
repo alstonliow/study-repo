@@ -1,0 +1,25 @@
+{
+  "name": "study-anim",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && esbuild viewer/main.ts --bundle --format=esm --outfile=viewer/main.js",
+    "serve": "node scripts/serve.mjs",
+    "export": "node scripts/export.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@motion-canvas/2d": "^3.17.2",
+    "@motion-canvas/core": "^3.17.2",
+    "@motion-canvas/ffmpeg": "^3.17.2",
+    "@motion-canvas/player": "^3.17.2",
+    "@motion-canvas/ui": "^3.17.2",
+    "@motion-canvas/vite-plugin": "^3.17.2",
+    "esbuild": "^0.24.2",
+    "katex": "^0.19.1",
+    "puppeteer-core": "^26.1.0",
+    "typescript": "^5.9.3",
+    "vite": "^4.5.14"
+  }
+}
