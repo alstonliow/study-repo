@@ -314,7 +314,7 @@ class Book:
 
     def finish(self, md: str) -> str:
         """Boxes, numbered titles and captions (numbering.py), and references."""
-        md = transforms.drop_plain_ids(md)
+        md = transforms.drop_plain_ids(transforms.drop_animations(md))
         if self.o.style == "color":
             md = boxed(md)
         md = transforms.title_blocks(md, self.block_title, lambda bid: f"[]{{#{bid}}}")

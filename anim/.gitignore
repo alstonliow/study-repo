@@ -3,3 +3,5 @@ dist/
 output/
 viewer/main.js
 gen/
+.projects/
+scenes/*.meta

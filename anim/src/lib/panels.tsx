@@ -1,6 +1,5 @@
-import {Code, CodeHighlighter, Line, Node, Rect, Txt, lines} from '@motion-canvas/2d';
+import {Line, Node, Rect, Txt} from '@motion-canvas/2d';
 import {
-  BBox,
   Vector2,
   all,
   easeInOutCubic,
@@ -8,109 +7,6 @@ import {
 } from '@motion-canvas/core';
 import {FONT, Theme, alpha} from './theme';
 import {roll} from './fx';
-
-/* ------------------------------------------------------------------ */
-/* Pseudocode                                                          */
-/* ------------------------------------------------------------------ */
-
-/** Colours pseudocode: keywords, PROCEDURES, ∞/numbers, comments. */
-class PseudoHighlighter implements CodeHighlighter<(string | null)[]> {
-  constructor(private readonly T: Theme) {}
-  initialize() {
-    return true;
-  }
-  prepare(code: string) {
-    const T = this.T;
-    const colors: (string | null)[] = Array.from({length: code.length}, () => T.ink);
-    const paint = (re: RegExp, c: string) => {
-      for (const m of code.matchAll(re)) for (let i = 0; i < m[0].length; i++) colors[m.index! + i] = c;
-    };
-    paint(/\b(for|each|while|if|then|do|return|and|or|not|in|to)\b/g, T.current);
-    paint(/\b[A-Z][A-Z]+(?:-[A-Z]+)*\b/g, T.update);
-    paint(/[∞∅]|\b\d+\b|nil/g, T.frontier);
-    paint(/[←<≠≤≥+]/g, T.sub);
-    paint(/▷.*$/gm, T.sub);
-    return colors;
-  }
-  highlight(index: number, cache: (string | null)[]) {
-    let n = 1;
-    while (index + n < cache.length && cache[index + n] === cache[index]) n++;
-    return {color: cache[index], skipAhead: n};
-  }
-  tokenize(code: string) {
-    return code.match(/[A-Za-z0-9_-]+|\s+|./gu) ?? [];
-  }
-}
-
-export class CodePanel {
-  readonly root: Rect;
-  readonly code: Code;
-  private readonly bar: Rect;
-
-  constructor(
-    private readonly T: Theme,
-    src: string,
-    o: {position: [number, number]; width: number; height: number; fontSize?: number},
-  ) {
-    this.root = (
-      <Rect
-        position={o.position}
-        width={o.width}
-        height={o.height}
-        radius={20}
-        fill={T.panel}
-        stroke={T.name === 'light' ? T.faint : null}
-        lineWidth={2}
-        opacity={0}
-        clip
-      />
-    ) as Rect;
-    this.bar = (
-      <Rect fill={alpha(T.frontier, 0.13)} radius={8} opacity={0} width={o.width - 32} height={10}>
-        <Rect fill={T.frontier} width={6} radius={3} height={() => this.bar.height() - 10} x={() => -this.bar.width() / 2 + 3} />
-      </Rect>
-    ) as Rect;
-    this.code = (
-      <Code
-        code={src}
-        highlighter={new PseudoHighlighter(T)}
-        fontFamily={FONT.mono}
-        fontSize={o.fontSize ?? 27}
-        offset={[-1, -1]}
-        position={[-o.width / 2 + 44, -o.height / 2 + 32]}
-      />
-    ) as Code;
-    this.root.add(this.bar);
-    this.root.add(this.code);
-  }
-
-  private box(from: number, to: number) {
-    const boxes = this.code.getSelectionBBox(lines(from, to));
-    const m = this.code.localToParent();
-    const pts = boxes.flatMap(b => [b.topLeft, b.bottomRight]).map(p => p.transformAsPoint(m));
-    return BBox.fromPoints(...pts);
-  }
-
-  /** Highlight lines [from, to] (0-based): a bar slides there, other lines dim. */
-  *focus(from: number, to = from, dur = 0.35) {
-    const b = this.box(from, to);
-    const first = this.bar.opacity() === 0;
-    if (first) {
-      this.bar.y(b.center.y);
-      this.bar.height(b.height + 12);
-    }
-    yield* all(
-      this.bar.opacity(1, dur),
-      this.bar.y(b.center.y, dur, easeInOutCubic),
-      this.bar.height(b.height + 12, dur, easeInOutCubic),
-      this.code.selection(lines(from, to), dur),
-    );
-  }
-
-  *clear(dur = 0.35) {
-    yield* all(this.bar.opacity(0, dur), this.code.selection(lines(0, Infinity), dur));
-  }
-}
 
 /* ------------------------------------------------------------------ */
 /* Array table: one column per item, one row per field (d, π, ...)      */

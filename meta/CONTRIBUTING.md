@@ -127,7 +127,7 @@ their first source key.
 
 ### Visualising a course
 
-Static figures first (website and PDF), then interactive widgets (website only).
+Static figures first (website and PDF). Algorithms then get an animation (`meta/SPEC.md` §18); no new widgets.
 
 1. **Choose.** In each note pick 1–3 places where seeing the process helps
    most: key steps of an algorithm, how a data structure changes, a DP table.
@@ -139,14 +139,10 @@ Static figures first (website and PDF), then interactive widgets (website only).
    coordinates to two decimals.
 4. **Preview and place.** Compile each figure on its own (the preamble is in
    `build/tikz.py`), fix overlaps, then insert it after the block it illustrates.
-5. **Widgets.** For figures that read better step by step, register a widget in
-   `site/_assets/widgets.html` under the figure's id: a function from the inputs
-   to a list of frames (picture plus one sentence). Reuse the existing drawing
-   helpers (cells, trees, graphs, tables); let the reader enter their own input
-   where it makes sense. Every widget needs its static figure (`meta/SPEC.md` §5).
-6. **Verify.** Run `make check` (it also reports widgets attached to unknown
-   figures), `make test` and `make site`; look at a few PDF pages; in the browser,
-   step every widget to the end and try a bad input and the Example button.
+5. **Animations.** An algorithm whose run reads better in motion gets an
+   animation block and scene (`meta/SPEC.md` §18), not a widget.
+6. **Verify.** Run `make check`, `make test` and `make site`; look at a few PDF
+   pages.
 
 ### A course
 

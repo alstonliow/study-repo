@@ -19,8 +19,10 @@ Dijkstra's algorithm from $s$ on the graph of @exm-dijkstra-1.
 
 1. The id follows the figure rules (`fig-<folder>-<n>`), is numbered with the
    page's figures and is cited with `@`. The body is the caption only.
-2. The scene is `anim/scenes/<id>.tsx`; its name is the block id, so there is
-   no second name to keep in step. One file per block, one block per file.
+2. The scene is `anim/scenes/<id>.tsx`, its algorithm `anim/scenes/<id>.algo.ts`
+   (§18.2); the name is the block id, so there is no second name to keep in
+   step. One scene per block, one block per scene. The project entry of a scene
+   is generated (`anim/vite.config.ts`), so a new scene needs no registration.
 3. The animation shows the algorithm block (`\begin{algorithm}`) nearest
    before it in the same file; `algorithm="<caption>"` names another one of
    the same note. A note with several algorithms has one animation each.
@@ -33,11 +35,14 @@ Dijkstra's algorithm from $s$ on the graph of @exm-dijkstra-1.
 
 ### 18.2 What a scene contains
 
-1. **Input**: the note's own example (§5 item 7), written in the scene file.
-2. **Algorithm**: a TypeScript generator that runs the algorithm and yields
-   typed events (`compare`, `swap`, `relax`, `push`, `fill`, ...). It is the
-   only place the algorithm is implemented; a unit test checks its result
-   against a direct implementation on the example and on random inputs.
+1. **Input**: the note's own example (§5 item 7), in `<id>.algo.ts`.
+2. **Algorithm**: in `<id>.algo.ts`, with no rendering imports so it runs under
+   plain node: a generator that runs the algorithm and yields the typed events
+   of its family (graph: `init`, `queue`, `pick`, `consider`, `improve`,
+   `keep`, `settle`, `finish`), returning the result, plus `reference`, a
+   direct implementation, and `random`, random inputs. It is the only place
+   the algorithm is implemented for the animation; `anim/tests` checks that
+   every run agrees with the reference on the example and 200 random inputs.
 3. **Choreography**: the family renderer (§18.4) turns events into motion by
    default; the scene writes only the moments that need more (a proof idea, a
    comparison worth slowing down).
@@ -54,9 +59,13 @@ Dijkstra's algorithm from $s$ on the graph of @exm-dijkstra-1.
    `build/anim_data.py` (on `build/model.py`) exports, per animation block,
    the algorithmic source, its caption and the note id to
    `anim/gen/<id>.json` (`make anim-data`; files of removed blocks are
-   deleted).
-2. The scene typesets it like the website: pseudocode.js line numbering,
-   keywords in bold, maths through MathJax, body serif.
+   deleted), together with the same pseudocode as lines: number, depth, and
+   parts (keyword, text, maths, procedure name, comment), made by
+   `build/algorithmic.py` with pseudocode.js's words, numbering and
+   indentation. A command it does not know is a `make check` error.
+2. The scene typesets it like the website: line numbers in one column, Input
+   and Output unnumbered, keywords in bold in the definition colour, maths
+   through MathJax, the body serif, scope lines, rules above and below.
 3. Scenes refer to lines by a text match (`code.line('decrease_key')`), never
    by number. A match that fails or is ambiguous stops the build.
 
@@ -90,6 +99,8 @@ Dijkstra's algorithm from $s$ on the graph of @exm-dijkstra-1.
 
 ### 18.5 Website
 
+0. Until the player exists, the website and the PDF leave `.animation`
+   blocks out (`build/transforms.py`, `drop_animations`).
 1. `build/make_site.py` emits an `.animation` block as a player
    (`site/_assets/anim.html`): poster (first key frame), play, step and
    key-frame navigation, scrubber with step ticks, speed, full screen, then
@@ -106,8 +117,9 @@ their captions; the block caption below (§15).
 
 ### 18.7 Build and checks
 
-1. `make anim` (all scenes or `SCENES=<ids>`): install, bundle, export the
-   key frames of both themes to `anim/output/<id>/`. Outputs are never
+1. `make anim` (all scenes or `SCENES=<ids>`): `make anim-data`, install,
+   bundle, export the key frames of both themes to `anim/output/<id>/` with a
+   manifest. Outputs are never
    committed; CI builds them before the site; a local PDF build runs
    `make anim` for the scenes it needs.
 2. `make check`: every `.animation` block has a scene and every scene a

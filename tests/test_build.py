@@ -328,11 +328,71 @@ class TestAnimations(Repo):
         r = self.check()
         self.assertIn('no algorithm captioned "Lose $x_{\\min}$"', r.stdout)
 
+    def test_site_and_pdf_leave_animations_out_until_built(self):
+        self.add(self.ALGO + "\n" + self.block())
+        self.scene("fig-first-1")
+        page = (generate(self.root) / "notes/t/alpha/first.qmd").read_text(encoding="utf-8")
+        self.assertNotIn("The run on a small list.", page)
+        self.assertIn('<pre class="pseudocode">', page)
+
+    def test_export_has_the_typeset_lines(self):
+        self.add(self.ALGO + "\n" + self.block())
+        run("anim_data.py", self.root)
+        data = json.loads((self.root / "anim/gen/fig-first-1.json").read_text(encoding="utf-8"))
+        self.assertEqual([ln["text"] for ln in data["algorithm"]["lines"]], ["$m\\gets x_1$", "return $m$"])
+        self.assertEqual(data["algorithm"]["title"], [["text", "Find "], ["math", "x_{\\min}"]])
+
     def test_uncovered_algorithm_is_counted_not_an_error(self):
         self.add(self.ALGO)
         r = self.check()
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("animations: 0/1 algorithms", r.stdout)
+
+
+class TestAlgorithmic(unittest.TestCase):
+    """Pseudocode as lines, numbered and indented like pseudocode.js (meta/SPEC.md §18.3)."""
+    SRC = ("\\begin{algorithm}\n\\caption{Sum of $A$}\n\\begin{algorithmic}\n\\INPUT array $A[1..n]$\n"
+           "\\STATE $s\\gets0$ \\COMMENT{running total}\n\\FOR{$i=1$ \\TO $n$}\n\\IF{$A[i]>0$ \\AND \\CALL{Ok}{$i$}}\n"
+           "\\STATE $s\\gets s+A[i]$\n\\ELSE\n\\STATE \\textbf{skip}\n\\ENDIF\n\\ENDFOR\n\\RETURN $s$\n"
+           "\\end{algorithmic}\n\\end{algorithm}")
+
+    def setUp(self):
+        sys.path.insert(0, str(BUILD))
+        import algorithmic
+        self.A = algorithmic
+        self.t = algorithmic.typeset(self.SRC)
+
+    def test_numbers_depths_and_words(self):
+        rows = [(ln["n"], ln["depth"], ln["text"]) for ln in self.t["lines"]]
+        self.assertEqual(rows, [
+            (None, 0, "Input: array $A[1..n]$"),
+            (1, 0, "$s\\gets0$  ▷ running total"),
+            (2, 0, "for $i=1$ to $n$ do"),
+            (3, 1, "if $A[i]>0$ and Ok($i$) then"),
+            (4, 2, "$s\\gets s+A[i]$"),
+            (5, 1, "else"),
+            (6, 2, "skip"),
+            (7, 1, "end if"),
+            (8, 0, "end for"),
+            (9, 0, "return $s$"),
+        ])
+
+    def test_part_kinds(self):
+        line3 = self.t["lines"][3]["parts"]
+        self.assertIn(["kw", "if"], line3)
+        self.assertIn(["fn", "Ok"], line3)
+        self.assertIn(["math", "A[i]>0"], line3)
+        self.assertIn(["comment", "  ▷ running total"], self.t["lines"][1]["parts"])
+        self.assertEqual(self.t["caption"], [["text", "Sum of "], ["math", "A"]])
+
+    def test_line_by_text(self):
+        self.assertEqual(self.A.line(self.t["lines"], "A[i]>0"), 3)
+        with self.assertRaises(self.A.Unsupported):
+            self.A.line(self.t["lines"], "s\\gets")      # two lines
+
+    def test_unsupported_command(self):
+        with self.assertRaises(self.A.Unsupported):
+            self.A.typeset(self.SRC.replace("\\textbf{skip}", "\\frobnicate{skip}"))
 
 
 class TestCheck(Repo):

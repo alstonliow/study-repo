@@ -35,9 +35,10 @@ export function useTheme(): Theme {
 
 export const alpha = (c: string, a: number) => new Color(c).alpha(a);
 
-/** Canvas faces registered in fonts.ts (KaTeX's Computer Modern, JetBrains Mono). */
+/** Canvas faces registered in fonts.ts: the site's serif (narration, labels, pseudocode),
+ * Computer Modern (maths letters, symbols the serif lacks), JetBrains Mono. */
 export const FONT = {
-  serif: 'CMU, "Latin Modern Roman", Georgia, serif',
+  serif: 'SourceSerif, CMU, Georgia, serif',
   math: 'CMUI, CMU, Georgia, serif',
   mono: 'Mono, Menlo, monospace',
 };

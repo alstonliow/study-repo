@@ -1,37 +1,56 @@
-// Render the key frames of one algorithm, day and night, to output/<algo>/.
-// Usage: node scripts/export.mjs dijkstra
+// Render the key frames of animations, day and night, to output/<id>/ with a
+// manifest, and check them (meta/SPEC.md §18.7 item 3): 3–9 key frames, no text
+// that overlaps other text or leaves the canvas, no error while the scene runs
+// (a pseudocode match that fails throws). Exits 1 if any scene has a problem.
+// Usage: node scripts/export.mjs [id ...]      (default: every built scene)
 import puppeteer from 'puppeteer-core';
-import {mkdir, writeFile} from 'node:fs/promises';
+import {existsSync, readdirSync} from 'node:fs';
+import {mkdir, rm, writeFile} from 'node:fs/promises';
 import {serve} from './serve.mjs';
 
-const algo = process.argv[2] ?? 'dijkstra';
-const port = 5181;
+const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const projects = new URL('../dist/.projects/', import.meta.url);
+const built = existsSync(projects) ? readdirSync(projects).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)) : [];
+const ids = process.argv.length > 2 ? process.argv.slice(2) : built;
+if (!ids.length) {
+  console.error('nothing to export: run npm run build first');
+  process.exit(1);
+}
+const port = Number(process.env.EXPORT_PORT ?? 5181);
 const server = await serve(port);
-const browser = await puppeteer.launch({
-  executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  headless: 'new',
-  args: ['--window-size=1400,1000'],
-});
+const browser = await puppeteer.launch({executablePath: CHROME, headless: 'new', args: ['--window-size=1400,1000']});
+let failed = 0;
 try {
-  const page = await browser.newPage();
-  page.on('pageerror', e => console.error('page error:', e.message));
-  await page.goto(`http://127.0.0.1:${port}/viewer/index.html?a=${algo}&export=1`);
-  await page.waitForFunction('window.__ready === true', {timeout: 120000});
-  let figures;
-  for (const theme of ['dark', 'light']) {
-    const shots = await page.evaluate(t => window.__export(t), theme);
-    const dir = new URL(`../output/${algo}/${theme}/`, import.meta.url);
-    await mkdir(dir, {recursive: true});
-    figures = [];
-    for (const [i, s] of shots.entries()) {
-      const file = `${String(i + 1).padStart(2, '0')}.png`;
-      await writeFile(new URL(file, dir), Buffer.from(s.png.split(',')[1], 'base64'));
-      figures.push({file, title: s.title, caption: s.caption, frame: s.frame});
+  for (const id of ids) {
+    const problems = [];
+    const page = await browser.newPage();
+    page.on('pageerror', e => problems.push(`error: ${e.message}`));
+    await page.goto(`http://127.0.0.1:${port}/viewer/index.html?id=${id}&export=1`);
+    await page.waitForFunction('window.__ready === true', {timeout: 120000}).catch(() => problems.push('the scene did not load'));
+    const out = new URL(`../output/${id}/`, import.meta.url);
+    await rm(out, {recursive: true, force: true});      // this scene's previous key frames only
+    let figures = [];
+    for (const theme of problems.length ? [] : ['dark', 'light']) {
+      const shots = await page.evaluate(t => window.__export(t), theme);
+      await mkdir(new URL(`${theme}/`, out), {recursive: true});
+      figures = [];
+      for (const [i, s] of shots.entries()) {
+        const file = `${String(i + 1).padStart(2, '0')}.png`;
+        await writeFile(new URL(`${theme}/${file}`, out), Buffer.from(s.png.split(',')[1], 'base64'));
+        figures.push({file, title: s.title, caption: s.caption, frame: s.frame});
+        for (const p of s.problems) problems.push(`${theme} ${file} (${s.title}): ${p}`);
+      }
+      if (shots.length < 3 || shots.length > 9) problems.push(`${theme}: ${shots.length} key frames, need 3 to 9`);
     }
-    console.log(`${theme}: ${shots.length} figures`);
+    if (figures.length) await writeFile(new URL('manifest.json', out), JSON.stringify({id, figures}, null, 2));
+    await page.close();
+    const uniq = [...new Set(problems)];
+    console.log(`${id}: ${figures.length} key frames${uniq.length ? `, ${uniq.length} problem(s)` : ''}`);
+    for (const p of uniq) console.log(`  ${p}`);
+    if (uniq.length) failed++;
   }
-  await writeFile(new URL(`../output/${algo}/manifest.json`, import.meta.url), JSON.stringify({algo, figures}, null, 2));
 } finally {
   await browser.close();
   server.close();
 }
+process.exit(failed ? 1 : 0);

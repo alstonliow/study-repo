@@ -132,6 +132,10 @@ Dijkstra's algorithm from $s$. Each row removes the vertex with the smallest est
 
 :::
 
+::: {#fig-dijkstra-2 .animation}
+Dijkstra's algorithm from $s$ on the graph of @fig-dijkstra-1, one relaxation at a time.
+:::
+
 ::: {#prp-dijkstra-time .proposition name="Running time of Dijkstra"}
 
 With a changeable priority queue on $n$ items whose `build`, `delete_min` and `decrease_key` cost $B_n$, $M_n$ and $D_n$, Dijkstra's algorithm runs in $O\bigl(B_{|V|}+|V|\,M_{|V|}+|E|\,D_{|V|}\bigr)$ time. In particular:

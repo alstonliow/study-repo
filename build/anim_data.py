@@ -2,7 +2,8 @@
 
 For every `.animation` block of the public notes, writes anim/gen/<id>.json with
 what its scene needs from the note: the note id, the block caption, and the
-algorithm block it shows (caption and LaTeX source, never a copy kept by hand).
+algorithm block it shows: its LaTeX source and the same typeset as lines
+(build/algorithmic.py), never a copy kept by hand.
 Files of blocks that no longer exist are removed. anim/gen/ is built, not
 committed.
 
@@ -20,6 +21,7 @@ import textwrap
 from collections import Counter
 from pathlib import Path
 
+import algorithmic
 from model import ROOT, Animation, Repo, load
 
 GEN = ROOT / "anim" / "gen"
@@ -53,6 +55,11 @@ def problems(repo: Repo, widget_ids: set[str]) -> list[str]:
         if a.algorithm is None:
             out.append(f"{where}: animation {a.id}: " + (f'no algorithm captioned "{a.named}" in this note'
                                                          if a.named else "no algorithm block before it in this file"))
+        else:
+            try:
+                algorithmic.typeset(a.algorithm.source)
+            except algorithmic.Unsupported as exc:
+                out.append(f"notes/{nid}/{a.algorithm.file}:{a.algorithm.line}: pseudocode of {a.id}: {exc}")
         if a.id in widget_ids:
             out.append(f"{where}: figure {a.id} has both an animation and a widget; remove the widget")
     for sid in sorted(have - seen):
@@ -79,9 +86,14 @@ def export(repo: Repo) -> list[Path]:
     for nid, a in animations(repo):
         if not a.id or a.algorithm is None:
             continue
+        try:
+            typeset = algorithmic.typeset(a.algorithm.source)
+        except algorithmic.Unsupported:
+            continue
         data = {"id": a.id, "note": nid, "caption": a.caption,
-                "algorithm": {"caption": a.algorithm.caption, "file": a.algorithm.file,
-                              "line": a.algorithm.line, "source": textwrap.dedent(a.algorithm.source).strip()}}
+                "algorithm": {"caption": a.algorithm.caption, "title": typeset["caption"],
+                              "file": a.algorithm.file, "line": a.algorithm.line,
+                              "source": textwrap.dedent(a.algorithm.source).strip(), "lines": typeset["lines"]}}
         p = GEN / f"{a.id}.json"
         text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
         if not p.exists() or p.read_text(encoding="utf-8") != text:

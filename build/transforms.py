@@ -120,6 +120,17 @@ def title_blocks(text: str, title_of, anchor) -> str:
     return "\n".join(lines)
 
 
+def drop_animations(text: str) -> str:
+    """Remove `.animation` blocks (SPEC §18.1). They are shown once their outputs
+    exist: the website player (§18.5) and the PDF key frames (§18.6) are not
+    built yet, so for now an animation appears in neither."""
+    lines = text.split("\n")
+    for d in reversed(divs_in(text)):
+        if "animation" in d.classes:
+            del lines[d.line - 1:d.end]
+    return "\n".join(lines)
+
+
 def caption_figures(text: str, label_of, anchor, cls: str = "st-figure", suffix: str = "",
                     opening: str = "") -> str:
     """Figures (fig- divs): drop Quarto's numbering; put label_of(div) in front of

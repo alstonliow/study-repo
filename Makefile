@@ -1,6 +1,8 @@
 PYTHON ?= python3
 
-.PHONY: check tokens anim-data readme test site preview clean-site check-private site-private preview-private private-site-src
+comma := ,
+
+.PHONY: check tokens anim-data anim anim-check readme test site preview clean-site check-private site-private preview-private private-site-src
 
 check:
 	$(PYTHON) build/check.py
@@ -12,6 +14,15 @@ tokens:
 # Export what each animation scene needs from its note to anim/gen/ (build/anim_data.py, SPEC §18.3)
 anim-data:
 	$(PYTHON) build/anim_data.py
+
+# Build the animations and export their key frames, day and night, to anim/output/<id>/
+# (SPEC §18.7). SCENES=<id>,<id> limits it to some scenes. Outputs are not committed.
+anim: anim-data
+	cd anim && { [ -d node_modules ] || npm ci; } && SCENES=$(SCENES) npm run build && node scripts/export.mjs $(subst $(comma), ,$(SCENES))
+
+# Type check, event-stream tests, and the key-frame render checks of every scene
+anim-check: anim-data
+	cd anim && { [ -d node_modules ] || npm ci; } && SCENES=$(SCENES) npm run check
 
 # Rewrite the statistics block in README.md (build/readme_stats.py)
 readme:

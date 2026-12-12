@@ -87,8 +87,9 @@ kinds (prefix, word, numbering, colour) is `build/kinds.py` (§16.7).
 
    **Animations** (owner decision, 2026-12-13): an algorithm's figure may be
    an animation, a `fig-` block with the class `animation` whose key frames
-   are the static figure; see §18. No new widgets are written; the widgets
-   below are removed as their algorithms get animations.
+   are the static figure; see §18. No new widgets are written. The widgets
+   of algorithms were removed (owner decision, 2026-12-13); the six that
+   remain show calculus and linear-algebra computations.
 
    **Interactive widgets (website only, legacy).** A captioned figure may get an
    interactive step-through version on the website: a widget in

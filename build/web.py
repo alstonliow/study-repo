@@ -26,7 +26,7 @@ import numbering
 import tikz
 import refs
 import relations
-from transforms import (add_example_levels, caption_figures, fix_claims, level_badge, title_blocks,
+from transforms import (add_example_levels, caption_figures, drop_animations, fix_claims, level_badge, title_blocks,
                         wrap_plain_ids)
 from model import (MATH, RAW, REF, ROOT, Coding, Note, Repo, divs_in, fence_for, top_level_divs)
 
@@ -399,7 +399,7 @@ def transform(body: str, here) -> str:
         return "\n".join(ind + l for l in ["::: {.tikz-figure}", inner, "",
                                            "```{=html}", f'<span class="tikz-src" hidden data-tex="{src}"></span>', "```",
                                            ":::"])
-    body = add_example_levels(body)
+    body = add_example_levels(drop_animations(body))
     if getattr(here, "id", None) in REPO.notes:          # numbered titles and captions (numbering.py)
         body = title_blocks(body, lambda d: block_title(d, here), anchor)
         body = caption_figures(body, lambda d: figure_label(d, here), anchor)

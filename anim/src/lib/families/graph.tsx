@@ -1,4 +1,4 @@
-import {Circle, Line, Node, Txt} from '@motion-canvas/2d';
+import {Circle, Curve, Line, Node, QuadBezier, Txt} from '@motion-canvas/2d';
 import {
   Vector2,
   all,
@@ -7,15 +7,18 @@ import {
   sequence,
   tween,
 } from '@motion-canvas/core';
-import {FONT, Theme, alpha} from './theme';
-import {ring} from './fx';
+import {FONT, Theme, alpha} from '../theme';
+import {ring} from '../fx';
 
 export type NodeState = 'idle' | 'frontier' | 'current' | 'final' | 'dim';
 export type EdgeState = 'idle' | 'tree' | 'active' | 'path' | 'reject';
 
+/** An edge: tail, head, weight, and optionally a bend in degrees (TikZ's `bend left`). */
+export type EdgeSpec = [string, string, number] | [string, string, number, number];
+
 export interface GraphSpec {
   nodes: Record<string, [number, number]>;
-  edges: [string, string, number][];
+  edges: EdgeSpec[];
   directed?: boolean;
   radius?: number;
   /** Where each node's value tag sits. Default: above. */
@@ -29,12 +32,15 @@ interface NodeRefs {
   state: NodeState;
 }
 interface EdgeRefs {
-  line: Line;
+  line: Curve;
   w: Txt;
   u: string;
   v: string;
-  a: Vector2;
-  b: Vector2;
+  a: Vector2; // start, on the tail's rim
+  ctrl: Vector2 | null; // control point of a bent edge
+  b: Vector2; // end, before the head's rim
+  mid: Vector2; // point halfway along
+  nrm: Vector2; // unit normal on the weight's side
   state: EdgeState;
 }
 
@@ -54,29 +60,22 @@ export class GraphView {
     this.root.add(this.nodeLayer);
     this.root.add(this.fx);
     const r = this.r;
-    for (const [u, v, w] of spec.edges) {
+    for (const [u, v, w, bend = 0] of spec.edges) {
       const A = new Vector2(spec.nodes[u]);
       const B = new Vector2(spec.nodes[v]);
       const dir = B.sub(A).normalized;
-      const a = A.add(dir.scale(r + 6));
-      const b = B.sub(dir.scale(r + 8));
-      const nrm = new Vector2(-dir.y, dir.x);
-      const line = (
-        <Line
-          points={[a, b]}
-          stroke={T.faint}
-          lineWidth={4}
-          endArrow={spec.directed !== false}
-          arrowSize={18}
-          end={0}
-          opacity={0}
-          lineCap="round"
-        />
-      ) as Line;
+      // TikZ's `bend left`: the control point sits left of the direction of travel
+      const left = new Vector2(dir.y, -dir.x);
+      const ctrl = bend ? A.add(B).scale(0.5).add(left.scale((B.sub(A).magnitude / 2) * Math.tan((bend * Math.PI) / 180))) : null;
+      const a = A.add((ctrl ? ctrl.sub(A).normalized : dir).scale(r + 6));
+      const b = B.sub((ctrl ? B.sub(ctrl).normalized : dir).scale(r + 8));
+      const mid = ctrl ? a.scale(0.25).add(ctrl.scale(0.5)).add(b.scale(0.25)) : a.add(b).scale(0.5);
+      const nrm = bend ? (bend > 0 ? left : left.scale(-1)) : new Vector2(-dir.y, dir.x);
+      const line = this.shape({a, ctrl, b}, {stroke: T.faint, lineWidth: 4, end: 0, opacity: 0});
       const wt = (
         <Txt
           text={String(w)}
-          position={A.add(B).scale(0.5).add(nrm.scale(30))}
+          position={mid.add(nrm.scale(30))}
           fontFamily={FONT.serif}
           fontSize={34}
           fill={T.sub}
@@ -85,7 +84,7 @@ export class GraphView {
       ) as Txt;
       this.edgeLayer.add(line);
       this.edgeLayer.add(wt);
-      this.E.set(u + v, {line, w: wt, u, v, a, b, state: 'idle'});
+      this.E.set(u + v, {line, w: wt, u, v, a, ctrl, b, mid, nrm, state: 'idle'});
     }
     for (const [id, p] of Object.entries(spec.nodes)) {
       const pos = new Vector2(p);
@@ -118,6 +117,14 @@ export class GraphView {
     }
   }
 
+  /** The drawing of an edge: a straight line or a quadratic curve. */
+  private shape(e: {a: Vector2; ctrl: Vector2 | null; b: Vector2}, props: Record<string, unknown>): Curve {
+    const common = {endArrow: this.spec.directed !== false, arrowSize: 18, lineCap: 'round' as const, ...props};
+    return (e.ctrl
+      ? <QuadBezier p0={e.a} p1={e.ctrl} p2={e.b} {...common} />
+      : <Line points={[e.a, e.b]} {...common} />) as Curve;
+  }
+
   ids() {
     return [...this.N.keys()];
   }
@@ -139,8 +146,7 @@ export class GraphView {
   /** Midpoint of an edge, pushed to the weight's side by `off`. */
   edgeMid(u: string, v: string, off = 0) {
     const e = this.edge(u, v);
-    const dir = e.b.sub(e.a).normalized;
-    return e.a.add(e.b).scale(0.5).add(new Vector2(-dir.y, dir.x).scale(off));
+    return e.mid.add(e.nrm.scale(off));
   }
 
   /** Nodes pop in, then edges draw themselves, then weights fade in. */
@@ -221,17 +227,7 @@ export class GraphView {
   /** A bright pulse runs along the edge from tail to head. */
   *travel(u: string, v: string, color = this.T.frontier, dur = 0.7) {
     const e = this.edge(u, v);
-    const sweep = (
-      <Line
-        points={[e.a, e.b]}
-        stroke={color}
-        lineWidth={9}
-        lineCap="round"
-        end={0}
-        shadowColor={color}
-        shadowBlur={this.T.glow}
-      />
-    ) as Line;
+    const sweep = this.shape(e, {stroke: color, lineWidth: 9, end: 0, endArrow: false, shadowColor: color, shadowBlur: this.T.glow});
     const dot = (
       <Circle size={20} fill={color} position={e.a} shadowColor={color} shadowBlur={24} />
     ) as Circle;
@@ -239,7 +235,7 @@ export class GraphView {
     this.fx.add(dot);
     yield* all(
       sweep.end(1, dur, easeInOutCubic),
-      tween(dur, x => dot.position(Vector2.lerp(e.a, e.b, easeInOutCubic(x)))),
+      tween(dur, x => dot.position(sweep.getPointAtPercentage(easeInOutCubic(x)).position)),
     );
     yield* all(sweep.start(1, 0.3), dot.opacity(0, 0.3), dot.scale(2, 0.3));
     sweep.remove();

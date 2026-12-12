@@ -11,15 +11,55 @@ interface Mark {
 }
 
 const q = new URLSearchParams(location.search);
-const ALGO = q.get('a') ?? 'dijkstra';
+const ID = q.get('id') ?? 'fig-dijkstra-2';
 const EXPORT = q.has('export');
 let theme: 'dark' | 'light' =
   (q.get('theme') as any) ?? (localStorage.getItem('anim-theme') as any) ?? 'dark';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
+/**
+ * Text that overlaps other text or leaves the canvas, at the current frame
+ * (meta/SPEC.md §18.7 item 3). Text nodes are Txt (a `text` signal, no
+ * children) and Latex (a `tex` signal); a node counts while it is visible.
+ */
+function layoutProblems(scene: any, size: Vector2): string[] {
+  type Box = {x0: number; y0: number; x1: number; y1: number; what: string};
+  const boxes: Box[] = [];
+  const visible = (n: any) => {
+    let o = 1;
+    for (let p = n; p; p = p.parent?.()) o *= p.opacity?.() ?? 1;
+    return o > 0.05;
+  };
+  const walk = (n: any) => {
+    const isTex = typeof n.tex === 'function';
+    const isTxt = !isTex && typeof n.text === 'function' && !n.children?.().length;
+    if (((isTxt && String(n.text()).trim()) || isTex) && visible(n)) {
+      const s = n.size(), m: DOMMatrix = n.localToWorld();
+      const pts = [[-s.x / 2, -s.y / 2], [s.x / 2, -s.y / 2], [-s.x / 2, s.y / 2], [s.x / 2, s.y / 2]]
+        .map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+      const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+      const what = isTex ? `$${String(n.tex()).replace(/^\{\\color\{[^}]*\}\s*|\}$/g, '')}$` : `"${n.text()}"`;
+      boxes.push({x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys), what});
+    }
+    if (!isTex) for (const c of n.children?.() ?? []) walk(c);
+  };
+  walk(scene.getView());
+  const out: string[] = [];
+  const slack = 4;   // world coordinates are canvas pixels, origin top left
+  for (const b of boxes)
+    if (b.x0 < -slack || b.x1 > size.x + slack || b.y0 < -slack || b.y1 > size.y + slack) out.push(`${b.what} leaves the canvas`);
+  for (let i = 0; i < boxes.length; i++)
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      const ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+      if (ox > slack && oy > slack) out.push(`${a.what} overlaps ${b.what}`);
+    }
+  return out;
+}
+
 async function main() {
-  const project: Project = (await import(`../dist/src/algorithms/${ALGO}.js`)).default;
+  const project: Project = (await import(`../dist/.projects/${ID}.js`)).default;
   await document.fonts.ready;
 
   const base = project.meta.getFullRenderingSettings();
@@ -70,7 +110,8 @@ async function main() {
         const f = Math.min(m.frame + 12, duration);
         await seekAndWait(f);
         await stage.render(player.playback.currentScene, player.playback.previousScene);
-        out.push({title: m.title, caption: m.caption, frame: m.frame, png: canvas.toDataURL('image/png')});
+        out.push({title: m.title, caption: m.caption, frame: m.frame, png: canvas.toDataURL('image/png'),
+                  problems: layoutProblems(player.playback.currentScene as any, settings.size)});
       }
       return out;
     };
@@ -168,13 +209,13 @@ async function main() {
   async function loadFigures() {
     const grid = $('figs');
     try {
-      const man = await (await fetch(`../output/${ALGO}/manifest.json`, {cache: 'no-store'})).json();
+      const man = await (await fetch(`../output/${ID}/manifest.json`, {cache: 'no-store'})).json();
       grid.innerHTML = '';
       man.figures.forEach((fig: any, i: number) => {
         const el = document.createElement('figure');
         el.className = 'fig';
         el.dataset.frame = String(fig.frame);
-        el.innerHTML = `<img src="../output/${ALGO}/${theme}/${fig.file}" alt="">
+        el.innerHTML = `<img src="../output/${ID}/${theme}/${fig.file}" alt="">
           <figcaption><b>${i + 1}</b><span class="t">${fig.title}</span><span class="c">${fig.caption}</span></figcaption>`;
         el.onclick = () => {
           setPlaying(false);
