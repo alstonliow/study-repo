@@ -13,12 +13,6 @@ Determine the expectation, median, mode, variance and standard deviation of
 $W$.
 :::
 
-::: {.problem #prob-probability-2-06 origin="external" source="fit1058-cn-10.12-q6"}
-Find the variance of the sum of the numbers shown on two fair dice. What is
-the probability that this sum is at least two standard deviations away from
-its mean? Compare with what Chebyshev’s Inequality says.
-:::
-
 ::: {.problem #prob-mit6042f10-12-q1 origin="external" source="mit6042f10-12-q1"}
 In this problem, we will (hopefully) be making tons of money! Use your knowledge of probability and statistics to keep from going broke!
 

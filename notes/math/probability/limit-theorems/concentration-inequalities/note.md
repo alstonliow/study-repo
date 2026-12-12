@@ -8,7 +8,7 @@ status: draft
 
 <!-- Source: UC Berkeley CS 70, Fall 2020, Note 17 §§1-2 (cs70-17.1, cs70-17.2), own wording; reviewed 2026-12-07 (remark to prose; sample means and the law of large numbers moved to law-of-large-numbers). Chebyshev's inequality (with its figure) moved here from random-variables/variance on 2026-12-12; proof now via the generalised Markov inequality, as in cs70-17.2. -->
 
-A random variable is rarely exactly its mean, and the mean alone does not say how far off it can be. Markov's inequality bounds the probability of a large value from the mean only, and Chebyshev's (@thm-chebyshev-s-inequality) sharpens it with the variance; the bounds hold for every distribution, so they give guarantees where exact probabilities are out of reach, as in estimating the bias of a coin (@thm-coin-bias-sample-size).
+A random variable is rarely exactly its mean, and the mean alone does not say how far off it can be. Markov's inequality bounds the probability of a large value from the mean only, and Chebyshev's (@thm-chebyshev-s-inequality) sharpens it with the variance; the bounds hold for every distribution, so they give guarantees where exact probabilities are out of reach, as in estimating the bias of a coin (@cor-coin-bias-sample-size).
 
 ## Markov's inequality
 

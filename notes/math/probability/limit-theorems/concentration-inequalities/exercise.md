@@ -63,3 +63,11 @@ Come up with examples of random variables $X_1,\dots,X_n$ in which (1) and (2) a
 ::: {.problem #prob-cmu36705hw-2-q3 origin="external" source="cmu36705hw-2-q3"}
 Construct a random variable $X$ for which Chebyshev's inequality is tight, that is, $P(|X-\mu|>t)=\sigma^2/t^2$.
 :::
+
+<!-- Moved from random-variables/variance with Chebyshev's inequality on 2026-12-12; originally migrated from 1058note exercises. -->
+
+::: {.problem #prob-probability-2-06 origin="external" source="fit1058-cn-10.12-q6"}
+Find the variance of the sum of the numbers shown on two fair dice. What is
+the probability that this sum is at least two standard deviations away from
+its mean? Compare with what Chebyshev’s Inequality says.
+:::

@@ -26,7 +26,7 @@ $$E[\hat\mu]=\mu,\qquad \mathrm{Var}(\hat\mu)=\frac{\sigma^2}n.$$
 
 :::
 
-::: {#thm-coin-bias-sample-size .theorem name="How many tosses estimate a coin's bias"}
+::: {#cor-coin-bias-sample-size .corollary name="How many tosses estimate a coin's bias"}
 
 A coin shows heads with unknown probability $p$. Toss it $n$ times and let $\hat p$ be the fraction of heads. For $0<\varepsilon,\delta<1$, if
 $$n\ge\frac1{4\varepsilon^2\delta},$$

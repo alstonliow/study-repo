@@ -13,22 +13,6 @@
 - **Standard deviation:** $\sqrt{5}/3\approx 0.745$.
 :::
 
-::: {.solution for="prob-probability-2-06"}
-1. For one die $X$: $E(X) = \frac72$ and $E(X^2) = \frac{91}6$, so
-   $\mathrm{Var}(X) = \frac{91}6 - \frac{49}4 = \frac{35}{12}$.
-
-2. The dice are independent, so the sum $S$ has
-   $$\mathrm{Var}(S) = 2\cdot\tfrac{35}{12} = \tfrac{35}6\approx 5.83,$$
-   with standard deviation $\sigma\approx 2.415$ and mean $7$.
-
-3. $|S-7|\ge 2\sigma\approx 4.83$ means $|S-7|\ge5$, so $S\in\{2,12\}$:
-   $$\Pr(|S-7|\ge2\sigma) = \tfrac2{36} = \tfrac1{18}\approx 0.056.$$
-
-4. Chebyshev's Inequality only guarantees
-   $\Pr(|S-7|\ge2\sigma)\le\frac1{2^2} = \frac14$. The bound holds, but it is
-   far from the true value, because it applies to every distribution.
-:::
-
 <!-- Solutions marked status="draft" were written by Claude in our own words, 
      no official solutions were available. Owner to review, then remove status. -->
 

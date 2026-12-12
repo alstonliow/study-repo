@@ -68,3 +68,21 @@ $$X=\begin{cases}\mu-c&\text{with probability }a/2,\\\mu&\text{with probability 
 
 3. *A genuinely $n$-variable version of (2).* Take $X_1,\dots,X_n$ pairwise independent with mean $0$, and suppose $S_n$ takes only the values $0$ and $\pm\lambda$. Then $\mathrm{Var}(S_n)=\sum\mathrm{Var}(X_i)$ (pairwise independence), and $E[S_n^2]=\lambda^2P(|S_n|\ge\lambda)$, so (2) holds with equality. For example, $n=2$ with $X_1,X_2$ independent uniform on $\{\pm\tfrac\lambda2\}$ gives $S_2\in\{0,\pm\lambda\}$. Here $P(|S_2|\ge\lambda)=\frac12$ and $\frac{2(\lambda/2)^2}{\lambda^2}=\frac12$.
 :::
+
+<!-- Moved from random-variables/variance on 2026-12-12; written with the FIT1058 sample solutions as a reference, not copied. -->
+
+::: {.solution for="prob-probability-2-06"}
+1. For one die $X$: $E(X) = \frac72$ and $E(X^2) = \frac{91}6$, so
+   $\mathrm{Var}(X) = \frac{91}6 - \frac{49}4 = \frac{35}{12}$.
+
+2. The dice are independent, so the sum $S$ has
+   $$\mathrm{Var}(S) = 2\cdot\tfrac{35}{12} = \tfrac{35}6\approx 5.83,$$
+   with standard deviation $\sigma\approx 2.415$ and mean $7$.
+
+3. $|S-7|\ge 2\sigma\approx 4.83$ means $|S-7|\ge5$, so $S\in\{2,12\}$:
+   $$\Pr(|S-7|\ge2\sigma) = \tfrac2{36} = \tfrac1{18}\approx 0.056.$$
+
+4. Chebyshev's Inequality only guarantees
+   $\Pr(|S-7|\ge2\sigma)\le\frac1{2^2} = \frac14$. The bound holds, but it is
+   far from the true value, because it applies to every distribution.
+:::
