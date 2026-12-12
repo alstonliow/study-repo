@@ -5,25 +5,7 @@
      is a small table card; a session is a dark code block with a SHELL tag and a
      Copy button that copies only the commands (lines starting with "$ "). -->
 <style>
-:root { --db-blue-bg: #eff6ff; --db-blue-title: #1e40af; --db-blue-text: #1d4ed8; --db-blue-icon: #60a5fa;
-  --db-yel-bg: #fefce8; --db-yel-title: #854d0e; --db-yel-text: #a16207; --db-yel-icon: #facc15;
-  --db-pur-bg: #faf5ff; --db-pur-title: #6b21a8; --db-pur-text: #7e22ce; --db-pur-icon: #c084fc;
-  --db-grn-bg: #f0fdf4; --db-grn-title: #166534; --db-grn-text: #15803d; --db-grn-icon: #4ade80;
-  --db-org-bg: #ffedd5; --db-org-line: #fdba74; --db-org-title: #9a3412;
-  --db-tel-bg: #ccfbf1; --db-tel-line: #5eead4; --db-tel-title: #115e59;
-  --db-def-bg: #dbe8fb; --db-def-line: #93b4e8; --db-def-title: #1e4fa8;
-  --db-ex-bg: #d9efde; --db-ex-line: #8cc79b; --db-ex-title: #1f6b36;
-  --db-card: #ffffff; --db-line: #e5e7eb; --db-head: #f9fafb; --db-muted: #6b7280;
-  --db-code-bg: #1e1e2e; --db-code-fg: #e5e7eb; --db-code-dim: #9ca3af; --db-code-prompt: #4ade80; }
-body.quarto-dark { --db-blue-bg: rgb(29 78 216 / 25%); --db-blue-title: #bfdbfe; --db-blue-text: #dbeafe; --db-blue-icon: #93c5fd;
-  --db-yel-bg: rgb(161 98 7 / 25%); --db-yel-title: #fef08a; --db-yel-text: #fef9c3; --db-yel-icon: #eab308;
-  --db-pur-bg: rgb(126 34 206 / 25%); --db-pur-title: #e9d5ff; --db-pur-text: #f3e8ff; --db-pur-icon: #d8b4fe;
-  --db-grn-bg: rgb(21 128 61 / 25%); --db-grn-title: #bbf7d0; --db-grn-text: #dcfce7; --db-grn-icon: #86efac;
-  --db-org-bg: rgb(194 65 12 / 30%); --db-org-line: rgb(251 146 60 / 45%); --db-org-title: #fed7aa;
-  --db-tel-bg: rgb(15 118 110 / 30%); --db-tel-line: rgb(45 212 191 / 45%); --db-tel-title: #99f6e4;
-  --db-def-bg: rgb(96 140 220 / 24%); --db-def-line: rgb(120 160 235 / 55%); --db-def-title: #9dbcf2;
-  --db-ex-bg: rgb(90 180 120 / 22%); --db-ex-line: rgb(110 190 135 / 55%); --db-ex-title: #9fd6ad;
-  --db-card: #1f2937; --db-line: #374151; --db-head: #111827; --db-muted: #9ca3af; --db-code-bg: #111827; }
+/* colours: site/_assets/tokens.json (groups block, code) */
 
 .concept, .pitfall, .command, .session, div.callout.callout-note {
   font-family: "Source Sans 3", system-ui, sans-serif; font-size: var(--fs-md); line-height: 1.55; }
@@ -62,14 +44,14 @@ body.quarto-dark { --db-blue-bg: rgb(29 78 216 / 25%); --db-blue-title: #bfdbfe;
 .session pre { padding: 0.9rem 1rem; }
 .session pre code { white-space: pre-wrap; color: var(--db-code-fg); font-size: var(--fs-sm); }
 .session .t-p { color: var(--db-code-prompt); user-select: none; }
-.session .t-c { color: #f9fafb; }
+.session .t-c { color: var(--db-code-fg); }
 .session .t-o { color: var(--db-code-dim); }
 .session .code-copy-button { display: none; }
 .session .t-bar { position: absolute; top: 0.5rem; right: 0.5rem; display: flex; gap: 0.35rem; }
 .session .t-bar > * { font: 600 var(--fs-xs)/1 "Source Sans 3", system-ui, sans-serif; padding: 0.25rem 0.45rem; border-radius: var(--r-sm); border: 0; }
-.session .t-copy { background: #e5e7eb; color: #374151; cursor: pointer; }
-.session .t-copy:hover { background: #fff; }
-.session .t-lang { background: #fbbf24; color: #422006; }
+.session .t-copy { background: var(--code-btn-bg); color: var(--code-btn-fg); cursor: pointer; }
+.session .t-copy:hover { background: var(--code-btn-hover); }
+.session .t-lang { background: var(--code-tag-bg); color: var(--code-tag-fg); }
 
 /* collapsible extra: USACO's purple Optional box (Quarto callout) */
 div.callout.callout-note { margin: 1.1rem 0; border: 0 !important; border-radius: var(--r-md); background: var(--db-pur-bg) !important;
@@ -93,16 +75,19 @@ div.callout.callout-note code { color: inherit; background: rgb(127 127 127 / 14
 /* definition (blue), theorem/proposition/lemma (orange), corollary (teal), example (green): a faintly tinted card whose title is a stronger tinted strip */
 main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) {
   margin: 1.1rem 0; padding: 0 0 0.9rem; border: 0; border-radius: var(--r-md); overflow: hidden; box-shadow: none; color: inherit;
-  --k-head: var(--db-org-bg); --k-title: var(--db-org-title); }
+  --k-head: var(--db-org-bg); --k-title: var(--db-org-title); --k-line: var(--db-org-line); }
 main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) { background: color-mix(in srgb, var(--k-head) 40%, transparent); }
 main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) > * { margin-left: 1rem; margin-right: 1rem; }
 main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) > :last-child { margin-bottom: 0; }
 main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) .theorem-title {
   display: block; margin: 0 -1rem 0.7rem; padding: 0.55rem 1rem; background: var(--k-head); color: var(--k-title);
   font: 600 var(--fs-md)/1.4 "Source Sans 3", system-ui, sans-serif; }
-main .corollary { --k-head: var(--db-tel-bg); --k-title: var(--db-tel-title); }
-main .definition { --k-head: var(--db-def-bg); --k-title: var(--db-def-title); }
-main .example { --k-head: var(--db-ex-bg); --k-title: var(--db-ex-title); }
+main .corollary { --k-head: var(--db-tel-bg); --k-title: var(--db-tel-title); --k-line: var(--db-tel-line); }
+main .definition { --k-head: var(--db-def-bg); --k-title: var(--db-def-title); --k-line: var(--db-def-line); }
+main .example { --k-head: var(--db-ex-bg); --k-title: var(--db-ex-title); --k-line: var(--db-ex-line); }
+/* day: the whole card is filled, with a faint edge; night: hollow, the title strip on an outlined card (owner, 2026-12-13) */
+main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-line) 55%, transparent); }
+body.quarto-dark main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) { background: transparent; box-shadow: inset 0 0 0 1px var(--k-line); }
 
 /* code of examples: a dark block with a language tag; Quarto's copy button stays */
 .example div.sourceCode, .example pre, #code div.sourceCode { position: relative; margin: 0.6rem 0; border: 0; border-radius: var(--r-md);
@@ -112,13 +97,13 @@ main .example { --k-head: var(--db-ex-bg); --k-title: var(--db-ex-title); }
 .example pre code, #code pre code { color: var(--db-code-fg); font-size: var(--fs-sm); background: none; }
 .example pre code span, #code pre code span { color: var(--db-code-fg); }
 .example pre code span.co, #code pre code span.co { color: var(--db-code-dim); font-style: italic; }
-.example pre code span.st, #code pre code span.st, .example pre code span.ss, #code pre code span.ss { color: #86efac; }
-.example pre code span.kw, #code pre code span.kw, .example pre code span.cf, #code pre code span.cf, .example pre code span.im, #code pre code span.im { color: #c4b5fd; }
-.example pre code span.dv, #code pre code span.dv, .example pre code span.fl, #code pre code span.fl { color: #fbbf24; }
-.example pre code span.bu, #code pre code span.bu, .example pre code span.fu, #code pre code span.fu { color: #7dd3fc; }
+.example pre code span.st, #code pre code span.st, .example pre code span.ss, #code pre code span.ss { color: var(--code-str); }
+.example pre code span.kw, #code pre code span.kw, .example pre code span.cf, #code pre code span.cf, .example pre code span.im, #code pre code span.im { color: var(--code-kw); }
+.example pre code span.dv, #code pre code span.dv, .example pre code span.fl, #code pre code span.fl { color: var(--code-num); }
+.example pre code span.bu, #code pre code span.bu, .example pre code span.fu, #code pre code span.fu { color: var(--code-fn); }
 .example .code-with-copy .t-bar, #code .code-with-copy .t-bar { right: 2.8rem; }
 .example .t-bar, #code .t-bar { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 1; }
-.example .t-lang, #code .t-lang { font: 600 var(--fs-xs)/1 "Source Sans 3", system-ui, sans-serif; padding: 0.25rem 0.45rem; border-radius: var(--r-sm); background: #fbbf24; color: #422006; }
+.example .t-lang, #code .t-lang { font: 600 var(--fs-xs)/1 "Source Sans 3", system-ui, sans-serif; padding: 0.25rem 0.45rem; border-radius: var(--r-sm); background: var(--code-tag-bg); color: var(--code-tag-fg); }
 @media print { .session .t-bar { display: none; } }
 /* ---- exercises: a problem table (USACO Guide's Problems tables), neutral cards with a title strip, a Solution toggle ---- */
 .problem-table { margin: 0.8rem 0 1.6rem; overflow-x: auto; }

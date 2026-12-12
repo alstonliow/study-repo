@@ -47,21 +47,21 @@
   .wg-table td.done { background: color-mix(in srgb, var(--defc) 18%, transparent); }
   .wg-table td.dim { color: var(--notec); }
   .wg svg { display: block; overflow: visible; }
-  .wg svg .n circle { fill: color-mix(in srgb, var(--defc) 10%, var(--bs-body-bg, #fff)); stroke: currentColor; stroke-width: 1.2; }
-  .wg svg .n.hl circle { fill: color-mix(in srgb, var(--thmc) 35%, var(--bs-body-bg, #fff)); stroke: var(--thmc); stroke-width: 2; }
-  .wg svg .n.done circle { fill: color-mix(in srgb, var(--defc) 32%, var(--bs-body-bg, #fff)); stroke: var(--defc); }
+  .wg svg .n circle { fill: color-mix(in srgb, var(--defc) 10%, var(--bs-body-bg)); stroke: currentColor; stroke-width: 1.2; }
+  .wg svg .n.hl circle { fill: color-mix(in srgb, var(--thmc) 35%, var(--bs-body-bg)); stroke: var(--thmc); stroke-width: 2; }
+  .wg svg .n.done circle { fill: color-mix(in srgb, var(--defc) 32%, var(--bs-body-bg)); stroke: var(--defc); }
   .wg svg .n.dim { opacity: 0.4; }
   .wg svg text { fill: currentColor; font: 14px "Source Sans 3", system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
   .wg svg text.small { font-size: 11px; fill: var(--notec); }
-  .wg svg text.wlab { font-size: 11.5px; paint-order: stroke; stroke: var(--bs-body-bg, #fff); stroke-width: 4px; }
+  .wg svg text.wlab { font-size: 11.5px; paint-order: stroke; stroke: var(--bs-body-bg); stroke-width: 4px; }
   .wg svg line, .wg svg path.e { stroke: currentColor; stroke-width: 1.1; fill: none; opacity: 0.55; }
   .wg svg .e.hl { stroke: var(--thmc); stroke-width: 2.6; opacity: 1; }
   .wg svg .e.done { stroke: var(--defc); stroke-width: 2.2; opacity: 0.9; }
   .wg svg .e.dim { opacity: 0.18; }
   .wg svg marker path { fill: currentColor; }
-  .wg svg rect.wg-bar { fill: color-mix(in srgb, var(--notec) 12%, var(--bs-body-bg, #fff)); stroke: currentColor; stroke-width: 1; }
-  .wg svg rect.wg-bar.hl { fill: color-mix(in srgb, var(--thmc) 35%, var(--bs-body-bg, #fff)); stroke: var(--thmc); }
-  .wg svg rect.wg-bar.done { fill: color-mix(in srgb, var(--defc) 32%, var(--bs-body-bg, #fff)); stroke: var(--defc); }
+  .wg svg rect.wg-bar { fill: color-mix(in srgb, var(--notec) 12%, var(--bs-body-bg)); stroke: currentColor; stroke-width: 1; }
+  .wg svg rect.wg-bar.hl { fill: color-mix(in srgb, var(--thmc) 35%, var(--bs-body-bg)); stroke: var(--thmc); }
+  .wg svg rect.wg-bar.done { fill: color-mix(in srgb, var(--defc) 32%, var(--bs-body-bg)); stroke: var(--defc); }
   .wg svg rect.wg-bar.dim { opacity: 0.3; }
   .wg svg line { opacity: 0.55; }
   @media print { .wg { display: none; } }

@@ -252,7 +252,7 @@ class TestTokens(unittest.TestCase):
         self.assertEqual(self.tokens("--check").returncode, 0)
         before = (self.tmp / "site/_assets/styles.css").read_text(encoding="utf-8")
         src = self.tmp / "site/_assets/tokens.json"
-        src.write_text(src.read_text(encoding="utf-8").replace('"#38699d"', '"#123456"'), encoding="utf-8")
+        src.write_text(src.read_text(encoding="utf-8").replace('"defc":   "blue.fg"', '"defc":   "#123456"'), encoding="utf-8")
         stale = self.tokens("--check")
         self.assertEqual(stale.returncode, 1)
         self.assertIn("styles.css", stale.stdout)

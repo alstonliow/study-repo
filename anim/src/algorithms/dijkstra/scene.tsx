@@ -57,7 +57,7 @@ export default makeScene2D(function* (view) {
       offset={[-1, 0]}
       fontFamily={FONT.serif}
       fontSize={52}
-      fill={T.fg}
+      fill={T.ink}
       opacity={0}
     />
   ) as Txt;
@@ -85,8 +85,8 @@ export default makeScene2D(function* (view) {
   yield* all(code.focus(0, 1), cap.say('Every estimate starts at ∞; only the source is known: d[s] = 0.'));
   table.fillRow('π', '–');
   yield* all(g.showTags('∞'), ...V.map(v => table.set('d', v, '∞', undefined, false)));
-  yield* all(g.setNode(SRC, 'frontier'), roll(g.tag(SRC), '0', T.yellow), ring(fx, g.pos(SRC), g.r, T.yellow));
-  yield* all(table.set('d', SRC, '0', T.yellow), queue.update(V.map(v => [v, dist[v]])));
+  yield* all(g.setNode(SRC, 'frontier'), roll(g.tag(SRC), '0', T.frontier), ring(fx, g.pos(SRC), g.r, T.frontier));
+  yield* all(table.set('d', SRC, '0', T.frontier), queue.update(V.map(v => [v, dist[v]])));
   mark('Initialize', {key: true, caption: 'd[s] = 0, every other d = ∞; all vertices in Q.'});
   yield* waitFor(1.2);
 
@@ -101,10 +101,10 @@ export default makeScene2D(function* (view) {
     const from = queue.chipAt(u)!;
     done.add(u);
     yield* all(
-      fly(fx, `${u}`, from, g.pos(u), {font: FONT.math, size: 34, color: T.blue, toSize: 44}, 0.7),
+      fly(fx, `${u}`, from, g.pos(u), {font: FONT.math, size: 34, color: T.current, toSize: 44}, 0.7),
       queue.update(V.filter(v => !done.has(v)).map(v => [v, dist[v]])),
     );
-    yield* all(g.setNode(u, 'current'), g.pulse(u, T.blue), g.focus(u));
+    yield* all(g.setNode(u, 'current'), g.pulse(u, T.current), g.focus(u));
     yield* cap.say(`d[${u}] = ${dist[u]} is now final: any other route to ${u} is at least as long.`);
     yield* waitFor(0.4);
 
@@ -126,7 +126,7 @@ export default makeScene2D(function* (view) {
           position={mid}
           fontFamily={FONT.serif}
           fontSize={36}
-          fill={T.yellow}
+          fill={T.frontier}
           opacity={0}
           shadowColor={T.bg}
           shadowBlur={12}
@@ -142,24 +142,24 @@ export default makeScene2D(function* (view) {
         prev[v] = u;
         updates.push([v, old, nd]);
         mark(`Update d[${v}]`);
-        yield* all(code.focus(6, 7), sum.fill(T.teal, 0.3));
+        yield* all(code.focus(6, 7), sum.fill(T.update, 0.3));
         yield* all(
-          fly(fx, String(nd), mid, g.tag(v).position(), {font: FONT.serif, size: 36, color: T.teal, toSize: 38}, 0.7),
+          fly(fx, String(nd), mid, g.tag(v).position(), {font: FONT.serif, size: 36, color: T.update, toSize: 38}, 0.7),
           sum.opacity(0, 0.5),
           oldParent ? g.setEdge(oldParent, v, 'idle') : undefined,
         );
         g.tag(v).text(String(nd));
         yield* all(
           g.setNode(v, 'frontier'),
-          ring(fx, g.pos(v), g.r, T.teal),
+          ring(fx, g.pos(v), g.r, T.update),
           g.setEdge(u, v, 'tree'),
-          table.set('d', v, String(nd), T.fg),
-          table.set('π', v, u, T.fg),
+          table.set('d', v, String(nd), T.ink),
+          table.set('π', v, u, T.ink),
           queue.update(V.filter(x => !done.has(x)).map(x => [x, dist[x]])),
           cap.say(`Shorter: d[${v}] ← ${nd}, π[${v}] ← ${u}, and ${v} moves up in Q.`),
         );
       } else {
-        yield* all(sum.fill(T.red, 0.25), g.setEdge(u, v, 'reject', 0.25));
+        yield* all(sum.fill(T.reject, 0.25), g.setEdge(u, v, 'reject', 0.25));
         yield* shake(sum);
         yield* all(sum.opacity(0, 0.4), g.setEdge(u, v, before === 'active' ? 'idle' : before), cap.say(`Not shorter: d[${v}] stays ${fmt(old)}.`));
       }
@@ -168,7 +168,7 @@ export default makeScene2D(function* (view) {
     }
 
     // u is finished: recap the edges that improved something this round
-    yield* all(g.setNode(u, 'final'), table.color('d', u, T.green), g.unfocus(), code.clear());
+    yield* all(g.setNode(u, 'final'), table.color('d', u, T.final), g.unfocus(), code.clear());
     const recap = updates.map(([v]) => g.setEdge(u, v, 'active', 0.3));
     const said = updates.length
       ? `${u} done.  ` + updates.map(([v, o, n]) => `d[${v}]: ${fmt(o)} → ${n}`).join(',  ')
@@ -188,12 +188,12 @@ export default makeScene2D(function* (view) {
   for (let i = 1; i < path.length; i++) keep.add(path[i - 1] + path[i]);
   yield* g.only(keep);
   for (let i = 1; i < path.length; i++) {
-    yield* g.travel(path[i - 1], path[i], T.blue, 0.45);
+    yield* g.travel(path[i - 1], path[i], T.current, 0.45);
     yield* g.setEdge(path[i - 1], path[i], 'path', 0.2);
   }
   const ws = path.slice(1).map((v, i) => Number(g.edge(path[i], v).w.text()));
   const said = `Shortest ${SRC} → ${DST}:  ${path.join(' → ')},   ${ws.join(' + ')} = ${dist[DST]}`;
-  yield* all(cap.say(said), ring(fx, g.pos(DST), g.r, T.blue));
+  yield* all(cap.say(said), ring(fx, g.pos(DST), g.r, T.current));
   mark('Done', {key: true, caption: said});
   yield* waitFor(2.5);
 });

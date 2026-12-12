@@ -98,7 +98,7 @@ export class GraphView {
           lineWidth={4}
           scale={0}
         >
-          <Txt text={id} fontFamily={FONT.math} fontSize={44} fill={T.fg} y={-2} />
+          <Txt text={id} fontFamily={FONT.math} fontSize={44} fill={T.ink} y={-2} />
         </Circle>
       ) as Circle;
       const below = spec.tagBelow?.includes(id);
@@ -170,7 +170,7 @@ export class GraphView {
 
   tagColor(s: NodeState) {
     const T = this.T;
-    return {idle: T.sub, dim: T.sub, frontier: T.yellow, current: T.blue, final: T.green}[s];
+    return {idle: T.sub, dim: T.sub, frontier: T.frontier, current: T.current, final: T.final}[s];
   }
 
   *setNode(id: string, s: NodeState, dur = 0.4) {
@@ -180,9 +180,9 @@ export class GraphView {
     const style = {
       idle: {stroke: T.sub, fill: T.bg, lw: 4, glow: 0},
       dim: {stroke: T.faint, fill: T.bg, lw: 4, glow: 0},
-      frontier: {stroke: T.yellow, fill: alpha(T.yellow, 0.16), lw: 5, glow: 0},
-      current: {stroke: T.blue, fill: alpha(T.blue, 0.28), lw: 6, glow: T.glow},
-      final: {stroke: T.green, fill: alpha(T.green, 0.2), lw: 5, glow: 0},
+      frontier: {stroke: T.frontier, fill: alpha(T.frontier, 0.16), lw: 5, glow: 0},
+      current: {stroke: T.current, fill: alpha(T.current, 0.28), lw: 6, glow: T.glow},
+      final: {stroke: T.final, fill: alpha(T.final, 0.2), lw: 5, glow: 0},
     }[s];
     yield* all(
       n.c.stroke(style.stroke, dur),
@@ -200,10 +200,10 @@ export class GraphView {
     e.state = s;
     const style = {
       idle: {c: T.faint, lw: 4, glow: 0, w: T.sub},
-      tree: {c: T.fg, lw: 6, glow: 0, w: T.sub},
-      active: {c: T.yellow, lw: 7, glow: T.glow * 0.8, w: T.yellow},
-      path: {c: T.blue, lw: 9, glow: T.glow, w: T.blue},
-      reject: {c: T.red, lw: 6, glow: 0, w: T.red},
+      tree: {c: T.ink, lw: 6, glow: 0, w: T.sub},
+      active: {c: T.frontier, lw: 7, glow: T.glow * 0.8, w: T.frontier},
+      path: {c: T.current, lw: 9, glow: T.glow, w: T.current},
+      reject: {c: T.reject, lw: 6, glow: 0, w: T.reject},
     }[s];
     yield* all(
       e.line.stroke(style.c, dur),
@@ -219,7 +219,7 @@ export class GraphView {
   }
 
   /** A bright pulse runs along the edge from tail to head. */
-  *travel(u: string, v: string, color = this.T.yellow, dur = 0.7) {
+  *travel(u: string, v: string, color = this.T.frontier, dur = 0.7) {
     const e = this.edge(u, v);
     const sweep = (
       <Line

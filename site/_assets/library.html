@@ -74,7 +74,7 @@
   .lib-search input { padding-right: 1.8rem; }
   .lib-clear { position: absolute; right: 0.3rem; top: 50%; transform: translateY(-50%); display: none; border: 0; background: none; color: inherit; opacity: 0.5; padding: 0 0.35rem; line-height: 1; cursor: pointer; }
   .lib-search.on .lib-clear { display: block; }
-  .lib-search.none input { border-color: #c0504d; box-shadow: 0 0 0 3px rgba(192, 80, 77, 0.15); }
+  .lib-search.none input { border-color: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 15%, transparent); }
   .lib-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
   .lib-chip { --c: var(--accent); display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.28rem 0.7rem; border: 1px solid var(--rule); border-radius: var(--r-pill); background: transparent;
               color: inherit; font: 600 var(--fs-sm)/1.2 "Source Sans 3", system-ui, sans-serif; cursor: pointer; }

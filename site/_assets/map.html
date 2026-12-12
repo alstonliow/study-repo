@@ -9,8 +9,6 @@
      under prefers-reduced-motion. -->
 <style>
 /* ---------- map of topics (build/web.py map_page; the script below) ---------- */
-:root { --goal: #8a4fb0; }
-body.quarto-dark { --goal: #c9a3e8; }
 body:has(#tmap) #title-block-header, body:has(#tmap) footer.footer, body:has(#tmap) #quarto-margin-sidebar { display: none; }
 body:has(#tmap) { overflow: hidden; }
 .tmap { font-family: "Source Sans 3", system-ui, sans-serif; position: fixed; top: var(--tm-top, 63px); left: var(--tm-left, 0px); right: 0; bottom: 0;
@@ -82,11 +80,11 @@ body:has(#tmap) { overflow: hidden; }
 .tn .ttl { font: 600 12px "Source Sans 3", system-ui, sans-serif; fill: var(--bs-body-color); pointer-events: none; }
 .tn.bn .ttl { font-size: 12.5px; }
 .tn .rb { fill: none; stroke: var(--rule); stroke-width: 3; }
-.tn .rf, .tm-ring .rf { fill: none; stroke: var(--pg-mastered, #3f7049); stroke-width: 3; transform: rotate(-90deg); transition: stroke-dasharray .6s, stroke-dashoffset .6s; }
-.rf[data-k="reviewing"] { stroke: var(--pg-reviewing, #875d18); }
-.rf[data-k="learned"] { stroke: var(--pg-learned, #38699d); }
+.tn .rf, .tm-ring .rf { fill: none; stroke: var(--pg-mastered); stroke-width: 3; transform: rotate(-90deg); transition: stroke-dasharray .6s, stroke-dashoffset .6s; }
+.rf[data-k="reviewing"] { stroke: var(--pg-reviewing); }
+.rf[data-k="learned"] { stroke: var(--pg-learned); }
 .tn .rt { font: 600 9px "Source Sans 3", system-ui, sans-serif; fill: var(--notec); text-anchor: middle; pointer-events: none; }
-.tn.complete .rt { fill: var(--pg-mastered, #3f7049); }
+.tn.complete .rt { fill: var(--pg-mastered); }
 .tn .flag { display: none; fill: var(--goal); stroke: var(--goal); stroke-width: 1.5; stroke-linejoin: round; }
 .tn.isgoal .flag { display: block; }
 .tmap.lit .tn.dim { opacity: 0.3; }
@@ -167,7 +165,7 @@ body:has(#tmap) { overflow: hidden; }
 .td-path ul a:hover { color: var(--accent); }
 .td-path ul a .nm { flex: 1; }
 .td-path ul a .tbar { flex-basis: 100%; }
-.td-done { display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 0.4rem; color: var(--pg-mastered, #3f7049); font-weight: 600; }
+.td-done { display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 0.4rem; color: var(--pg-mastered); font-weight: 600; }
 .td-done .bi { font-size: 1.3rem; }
 
 /* phone: a list instead of the canvas */

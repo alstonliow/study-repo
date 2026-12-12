@@ -19,9 +19,7 @@ window.STUDY_PROGRESS_CONFIG = {
 };
 </script>
 <style>
-  :root { --pg-new: #9a9a9a; --pg-learned: #38699d; --pg-reviewing: #875d18; --pg-mastered: #3f7049; }
-  body.quarto-dark { --pg-new: #7d8188; --pg-learned: #8db1dc; --pg-reviewing: #d9b061; --pg-mastered: #93c49e; }
-  .pg-dot { display: inline-block; width: 0.5em; height: 0.5em; border-radius: 50%; vertical-align: 0.1em;
+      .pg-dot { display: inline-block; width: 0.5em; height: 0.5em; border-radius: 50%; vertical-align: 0.1em;
             border: 1.5px solid var(--pg-new); box-sizing: border-box; flex: none; }
   .pg-dot[data-state="learned"]   { background: var(--pg-learned);   border-color: var(--pg-learned); }
   .pg-dot[data-state="reviewing"] { background: var(--pg-reviewing); border-color: var(--pg-reviewing); }
@@ -44,20 +42,20 @@ window.STUDY_PROGRESS_CONFIG = {
   .pg-steps:has(.pg-step[data-k="1"]:hover) .pg-step[data-k="1"],
   .pg-steps:has(.pg-step[data-k="2"]:hover) .pg-step:is([data-k="1"], [data-k="2"]),
   .pg-steps:has(.pg-step[data-k="3"]:hover) .pg-step { border-color: var(--pg-c); box-shadow: inset 0 0 0 9px color-mix(in srgb, var(--pg-c) 35%, transparent); }
-  .pg-step:focus-visible { outline: 2px solid var(--accent, #38699d); outline-offset: 2px; }
+  .pg-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .pg-label:empty { display: none; }
   @media (pointer: coarse) { .pg-step { width: 1.6rem; height: 0.7rem; } .pg-steps { gap: 5px; } }
   .pg-note-row { margin: 0.5rem 0 0.2rem; }
   #quarto-sidebar .pg-dot { margin-right: 0.45em; width: 0.45em; height: 0.45em; }
   .pg-ring { flex: none; width: 0.8em; height: 0.8em; margin-left: 0.35em; border-radius: 50%;
-             -webkit-mask: radial-gradient(circle, transparent 36%, #000 39%); mask: radial-gradient(circle, transparent 36%, #000 39%); }
+             -webkit-mask: radial-gradient(circle, transparent 36%, #000 39%); mask: radial-gradient(circle, transparent 36%, #000 39%); }   /* tokens:allow mask, not a colour */
   .pg-ring[hidden] { display: none; }
   .branch-toc .pg-dot { margin-right: 0.45em; }
-  .pg-summary { font: var(--fs-sm)/1.5 "Source Sans 3", system-ui, sans-serif; color: var(--notec, #777); margin: -0.8rem 0 1.4rem; }
-  .pg-bar { display: flex; height: 3px; margin-top: 0.35rem; background: var(--rule, #e2ddd2); border-radius: 2px; overflow: hidden; max-width: 22rem; }
+  .pg-summary { font: var(--fs-sm)/1.5 "Source Sans 3", system-ui, sans-serif; color: var(--notec); margin: -0.8rem 0 1.4rem; }
+  .pg-bar { display: flex; height: 3px; margin-top: 0.35rem; background: var(--rule); border-radius: 2px; overflow: hidden; max-width: 22rem; }
   .pg-bar span { display: block; height: 100%; }
-  .pg-count { display: block; margin-top: 0.1rem; font-family: "Source Sans 3", system-ui, sans-serif; font-size: var(--fs-sm); color: var(--notec, #777); }
-  .pg-auth { margin: 0.4rem 0 1rem; font: var(--fs-sm)/1.5 "Source Sans 3", system-ui, sans-serif; color: #7A7A7A; }
+  .pg-count { display: block; margin-top: 0.1rem; font-family: "Source Sans 3", system-ui, sans-serif; font-size: var(--fs-sm); color: var(--notec); }
+  .pg-auth { margin: 0.4rem 0 1rem; font: var(--fs-sm)/1.5 "Source Sans 3", system-ui, sans-serif; color: var(--notec); }
   .pg-auth button { padding: 0; border: none; background: none; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
 </style>
 <script>
@@ -277,7 +275,7 @@ window.STUDY_PROGRESS_CONFIG = {
       r.hidden = !n || c.new === n;
       if (r.hidden) return;
       const a = 100 * c.mastered / n, b = a + 100 * c.reviewing / n, l = b + 100 * c.learned / n;
-      r.style.background = `conic-gradient(var(--pg-mastered) 0 ${a}%, var(--pg-reviewing) ${a}% ${b}%, var(--pg-learned) ${b}% ${l}%, var(--rule, #ddd) ${l}% 100%)`;
+      r.style.background = `conic-gradient(var(--pg-mastered) 0 ${a}%, var(--pg-reviewing) ${a}% ${b}%, var(--pg-learned) ${b}% ${l}%, var(--rule) ${l}% 100%)`;
       r.title = `${n - c.new}/${n} studied`;
     });
     summaries.forEach(({ el, bid }) => {

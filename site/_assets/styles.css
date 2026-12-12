@@ -3,16 +3,105 @@
    Light values on :root, dark overrides on body.quarto-dark. */
 :root {
   /* tokens:light */
-  --defc: #38699d;
-  --thmc: #9f5039;
-  --exc: #3f7049;
-  --notec: #6b6b6b;   /* AA (4.5:1) on the page, sidebar and problem backgrounds */
-  --rule: #e2ddd2;
-  --probbg: #f1efea;
-  --probfg: #3d4046;
-  --accent: #2f5d8f;
-  --sidebg: #f4f1ea;
-  --danger: #b8423a;
+  /* role */
+  --defc: #0068a7;
+  --thmc: #9d4616;
+  --exc: #437224;
+  --violet: #734f99;
+  --notec: #5f6469;
+  --rule: #dedad3;
+  --probbg: #f2f0eb;
+  --probfg: #2f3338;
+  --accent: #0068a7;
+  --sidebg: #f6f3ee;
+  --danger: #a03f40;
+  /* progress */
+  --pg-new: #5f6469;
+  --pg-learned: #0068a7;
+  --pg-reviewing: #865900;
+  --pg-mastered: #437224;
+  /* categorical */
+  --cm-0: #0068a7;
+  --cm-1: #9d4616;
+  --cm-2: #437224;
+  --cm-3: #734f99;
+  --cm-4: #865900;
+  --cm-5: #007475;
+  --field-0: #0068a7;
+  --field-1: #9d4616;
+  --field-2: #437224;
+  --field-3: #734f99;
+  --trace-up: #865900;
+  --trace-down: #007475;
+  --goal: #734f99;
+  /* practice */
+  --lc-easy: #437224;
+  --lc-medium: #865900;
+  --lc-hard: #a03f40;
+  --lc-card: #ffffff;
+  /* rank */
+  --lv-cf-le1199: #60686f;
+  --lv-cf-1200-1399: #237532;
+  --lv-cf-1400-1599: #0a7081;
+  --lv-cf-1600-1799: #1b61cd;
+  --lv-cf-1800-1999: #4c4fd1;
+  --lv-cf-2000-2199: #9234c4;
+  --lv-cf-2200-2399: #995400;
+  --lv-cf-2400-2599: #c31d1d;
+  --lv-cf-2600-2799: #c41e1e;
+  --lv-cf-2800-2999: #a01010;
+  --lv-cf-3000-plus: #6b0000;
+  --lv-usaco-bronze: #915827;
+  --lv-usaco-silver: #5e6874;
+  --lv-usaco-gold: #826100;
+  --lv-usaco-platinum: #326e85;
+  /* block */
+  --db-def-bg: #deefff;
+  --db-def-line: #97c3e9;
+  --db-def-title: #004b88;
+  --db-org-bg: #fee7dd;
+  --db-org-line: #e6b098;
+  --db-org-title: #7d2800;
+  --db-ex-bg: #e5f1e0;
+  --db-ex-line: #acc89d;
+  --db-ex-title: #285500;
+  --db-tel-bg: #ddf2f1;
+  --db-tel-line: #94c9c9;
+  --db-tel-title: #005758;
+  --db-blue-bg: #deefff;
+  --db-blue-title: #004b88;
+  --db-blue-text: #004b88;
+  --db-blue-icon: #60ace9;
+  --db-yel-bg: #f6ebda;
+  --db-yel-title: #683d00;
+  --db-yel-text: #683d00;
+  --db-yel-icon: #c89d50;
+  --db-pur-bg: #f1e9fc;
+  --db-pur-title: #57337a;
+  --db-pur-text: #57337a;
+  --db-pur-icon: #b493db;
+  --db-grn-bg: #e5f1e0;
+  --db-grn-title: #285500;
+  --db-grn-text: #285500;
+  --db-grn-icon: #87b46e;
+  --db-card: #ffffff;
+  --db-line: #dedad3;
+  --db-head: #f8f7f4;
+  --db-muted: #5f6469;
+  /* code */
+  --db-code-bg: #171b20;
+  --db-code-fg: #e2e5e8;
+  --db-code-dim: #94999e;
+  --db-code-prompt: #90c273;
+  --code-str: #90c273;
+  --code-kw: #c39dee;
+  --code-num: #d9a850;
+  --code-fn: #63b9fe;
+  --code-tag-bg: #d9a850;
+  --code-tag-fg: #3d2a02;
+  --code-btn-bg: #e2e5e8;
+  --code-btn-fg: #373b40;
+  --code-btn-hover: #ffffff;
   /* /tokens:light */
   --tint: 4%;
   /* the design scale: every small UI text size, radius and card shadow comes from here */
@@ -24,21 +113,110 @@
   --r-md: 8px;         /* every card and panel */
   --r-lg: 10px;        /* large panels (home hero) */
   --r-pill: 999px;     /* pills and chips */
-  --sh-1: 0 1px 2px rgb(30 30 20 / 5%);                                        /* a card at rest */
-  --sh-2: 0 1px 2px rgb(30 30 20 / 5%), 0 6px 18px -8px rgb(30 30 20 / 18%);   /* a card pointed at */
+  --sh-1: 0 1px 2px rgb(0 0 0 / 5%);                                        /* a card at rest */
+  --sh-2: 0 1px 2px rgb(0 0 0 / 5%), 0 6px 18px -8px rgb(0 0 0 / 18%);   /* a card pointed at */
 }
 body.quarto-dark {
   /* tokens:dark */
-  --defc: #8db1dc;
-  --thmc: #d99a84;
-  --exc: #93c49e;
-  --notec: #9a9ea5;
-  --rule: #34373d;
-  --probbg: #24272c;
-  --probfg: #c9ccd1;
-  --accent: #8fb6e4;
-  --sidebg: #202328;
-  --danger: #ef8a80;
+  /* role */
+  --defc: #63b9fe;
+  --thmc: #f59569;
+  --exc: #90c273;
+  --violet: #c39dee;
+  --notec: #9a9fa5;
+  --rule: #2a2e33;
+  --probbg: #16191c;
+  --probfg: #cbced2;
+  --accent: #63b9fe;
+  --sidebg: #121417;
+  --danger: #f98e8b;
+  /* progress */
+  --pg-new: #9a9fa5;
+  --pg-learned: #63b9fe;
+  --pg-reviewing: #d9a850;
+  --pg-mastered: #90c273;
+  /* categorical */
+  --cm-0: #63b9fe;
+  --cm-1: #f59569;
+  --cm-2: #90c273;
+  --cm-3: #c39dee;
+  --cm-4: #d9a850;
+  --cm-5: #57c5c5;
+  --field-0: #63b9fe;
+  --field-1: #f59569;
+  --field-2: #90c273;
+  --field-3: #c39dee;
+  --trace-up: #d9a850;
+  --trace-down: #57c5c5;
+  --goal: #c39dee;
+  /* practice */
+  --lc-easy: #90c273;
+  --lc-medium: #d9a850;
+  --lc-hard: #f98e8b;
+  --lc-card: #14161a;
+  /* rank */
+  --lv-cf-le1199: #a6adb5;
+  --lv-cf-1200-1399: #51cf66;
+  --lv-cf-1400-1599: #3bc9db;
+  --lv-cf-1600-1799: #5c9dff;
+  --lv-cf-1800-1999: #8f91ff;
+  --lv-cf-2000-2199: #c77dff;
+  --lv-cf-2200-2399: #ffa94d;
+  --lv-cf-2400-2599: #ff6b6b;
+  --lv-cf-2600-2799: #ff4f4f;
+  --lv-cf-2800-2999: #ff3838;
+  --lv-cf-3000-plus: #ff1f5a;
+  --lv-usaco-bronze: #d9995e;
+  --lv-usaco-silver: #b8c2ce;
+  --lv-usaco-gold: #f2c94c;
+  --lv-usaco-platinum: #8cd0e8;
+  /* block */
+  --db-def-bg: #142839;
+  --db-def-line: #2b628d;
+  --db-def-title: #a6d7ff;
+  --db-org-bg: #372015;
+  --db-org-line: #874b2f;
+  --db-org-title: #fdc2a7;
+  --db-ex-bg: #1e2b17;
+  --db-ex-line: #486836;
+  --db-ex-title: #bddcad;
+  --db-tel-bg: #112b2b;
+  --db-tel-line: #216a6a;
+  --db-tel-title: #a3dedd;
+  --db-blue-bg: #142839;
+  --db-blue-title: #a6d7ff;
+  --db-blue-text: #a6d7ff;
+  --db-blue-icon: #64a5db;
+  --db-yel-bg: #30240f;
+  --db-yel-title: #eacc9c;
+  --db-yel-text: #eacc9c;
+  --db-yel-icon: #be9856;
+  --db-pur-bg: #2b2236;
+  --db-pur-title: #dcc6f8;
+  --db-pur-text: #dcc6f8;
+  --db-pur-icon: #ac8fcf;
+  --db-grn-bg: #1e2b17;
+  --db-grn-title: #bddcad;
+  --db-grn-text: #bddcad;
+  --db-grn-icon: #84ac6f;
+  --db-card: #16191c;
+  --db-line: #2a2e33;
+  --db-head: #08090c;
+  --db-muted: #9a9fa5;
+  /* code */
+  --db-code-bg: #060709;
+  --db-code-fg: #e2e5e8;
+  --db-code-dim: #94999e;
+  --db-code-prompt: #90c273;
+  --code-str: #90c273;
+  --code-kw: #c39dee;
+  --code-num: #d9a850;
+  --code-fn: #63b9fe;
+  --code-tag-bg: #d9a850;
+  --code-tag-fg: #3d2a02;
+  --code-btn-bg: #e2e5e8;
+  --code-btn-fg: #373b40;
+  --code-btn-hover: #ffffff;
   /* /tokens:dark */
   --tint: 7%;
   --sh-1: 0 1px 2px rgb(0 0 0 / 30%);
@@ -124,7 +302,7 @@ body.quarto-dark .tikz-figure img { filter: invert(0.88) hue-rotate(180deg); }
 /* numbered figures (::: {#fig-...}): centred caption under the drawing */
 .quarto-figure .tikz-figure { margin: 0.4em 0 0; }
 .quarto-figure .tikz-figure p { margin: 0; }
-.quarto-float-caption.quarto-float-fig { text-align: center; font-size: var(--fs-md); color: var(--bs-secondary-color, #6c757d); margin: 0.4rem auto 0; max-width: 34rem; line-height: 1.45; }
+.quarto-float-caption.quarto-float-fig { text-align: center; font-size: var(--fs-md); color: var(--bs-secondary-color); margin: 0.4rem auto 0; max-width: 34rem; line-height: 1.45; }
 
 /* ---------- home page ---------- */
 /* hero: tinted panel with the title, lead and totals */
@@ -389,11 +567,11 @@ nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec);
 .dep-graph .dep-node.faded { opacity: 0.55; }
 .dep-graph .dep-node.faded rect { stroke-dasharray: 3 2; }
 .dep-graph .dep-node:hover rect { stroke: var(--accent); stroke-width: 2; }
-.dep-graph .dep-node[data-state="learned"] rect { stroke: var(--pg-learned, #38699d); stroke-width: 2; }
-.dep-graph .dep-node[data-state="reviewing"] rect { stroke: var(--pg-reviewing, #875d18); stroke-width: 2; }
+.dep-graph .dep-node[data-state="learned"] rect { stroke: var(--pg-learned); stroke-width: 2; }
+.dep-graph .dep-node[data-state="reviewing"] rect { stroke: var(--pg-reviewing); stroke-width: 2; }
 .dep-graph .dep-node[data-state="mastered"] rect {
-  stroke: var(--pg-mastered, #3f7049); stroke-width: 2;
-  fill: color-mix(in srgb, var(--pg-mastered, #3f7049) 14%, var(--sidebg)); }
+  stroke: var(--pg-mastered); stroke-width: 2;
+  fill: color-mix(in srgb, var(--pg-mastered) 14%, var(--sidebg)); }
 
 /* ---------- chapter summaries (build/summaries.py) ---------- */
 .chapter-summary-link { display: inline-block; margin: 0.2rem 0 1rem; font-family: "Source Sans 3", system-ui, sans-serif; font-size: var(--fs-md); }
@@ -409,24 +587,10 @@ nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec);
 .st-figure .fig-label strong { color: var(--bs-body-color); font-weight: 600; }
 
 /* ---------- map of topics (build/web.py map_page, _assets/map.html) ---------- */
-:root { --field-0: #2f5d8f; --field-1: #9f5039; --field-2: #4f6f41; --field-3: #775a97;
-        --trace-up: #875d18; --trace-down: #296e7c; }
-body.quarto-dark { --field-0: #8fb6e4; --field-1: #d99a84; --field-2: #9cc58a; --field-3: #bba1dc;
-                   --trace-up: #d9b061; --trace-down: #7fc6d3; }
+/* colours: site/_assets/tokens.json */
 
 /* ---------- online practice problems (SPEC §17.12.7 item 6): cards that open the judge ---------- */
-:root {
-  --lc-easy: #267247;
-  --lc-medium: #8b5c18;
-  --lc-hard: #b43c2a;
-  --lc-card: #ffffff;
-}
-body.quarto-dark {
-  --lc-easy: #5cc98b;
-  --lc-medium: #e3b25a;
-  --lc-hard: #f08470;
-  --lc-card: #1d2024;
-}
+/* colours: site/_assets/tokens.json */
 .lc-head, .lc-filter, .lc-card { font-family: "Source Sans 3", system-ui, -apple-system, sans-serif; }
 .lc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; margin: 0.4rem 0 0.75rem;
   font-size: var(--fs-sm); color: var(--notec); }
@@ -496,40 +660,7 @@ body.quarto-dark {
    (grey, green, cyan, blue, indigo, violet, orange, then darker reds), USACO
    divisions as their metals, a course's 0-10 rating (POJ) as LeetCode's three.
    Chips show a dot in their colour; cards use it for the side bar and the badge. */
-:root {
-  --lv-cf-le1199: #60686f;
-  --lv-cf-1200-1399: #237532;
-  --lv-cf-1400-1599: #0a7081;
-  --lv-cf-1600-1799: #1b61cd;
-  --lv-cf-1800-1999: #4c4fd1;
-  --lv-cf-2000-2199: #9234c4;
-  --lv-cf-2200-2399: #995400;
-  --lv-cf-2400-2599: #c31d1d;
-  --lv-cf-2600-2799: #c41e1e;
-  --lv-cf-2800-2999: #a01010;
-  --lv-cf-3000-plus: #6b0000;
-  --lv-usaco-bronze: #915827;
-  --lv-usaco-silver: #5e6874;
-  --lv-usaco-gold: #826100;
-  --lv-usaco-platinum: #326e85;
-}
-body.quarto-dark {
-  --lv-cf-le1199: #a6adb5;
-  --lv-cf-1200-1399: #51cf66;
-  --lv-cf-1400-1599: #3bc9db;
-  --lv-cf-1600-1799: #5c9dff;
-  --lv-cf-1800-1999: #8f91ff;
-  --lv-cf-2000-2199: #c77dff;
-  --lv-cf-2200-2399: #ffa94d;
-  --lv-cf-2400-2599: #ff6b6b;
-  --lv-cf-2600-2799: #ff4f4f;
-  --lv-cf-2800-2999: #ff3838;
-  --lv-cf-3000-plus: #ff1f5a;
-  --lv-usaco-bronze: #d9995e;
-  --lv-usaco-silver: #b8c2ce;
-  --lv-usaco-gold: #f2c94c;
-  --lv-usaco-platinum: #8cd0e8;
-}
+/* colours: site/_assets/tokens.json */
 .lc-chip[data-g="cf"][data-v="le1199"], .lc-card[data-f~="cf:le1199"] { --c: var(--lv-cf-le1199); }
 .lc-chip[data-g="cf"][data-v="1200-1399"], .lc-card[data-f~="cf:1200-1399"] { --c: var(--lv-cf-1200-1399); }
 .lc-chip[data-g="cf"][data-v="1400-1599"], .lc-card[data-f~="cf:1400-1599"] { --c: var(--lv-cf-1400-1599); }

@@ -722,6 +722,39 @@ def check_tokens() -> None:
         errors.append(f"{path}: out of date with site/_assets/tokens.json; run make tokens")
 
 
+HEX_LITERAL = re.compile(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![\w-])")
+RGB_LITERAL = re.compile(r"\brgba?\(\s*\d")
+# a grey with transparency (shadows, hover washes) reads the same in both themes
+NEUTRAL = re.compile(r"\brgba?\(\s*(\d+)[\s,]+\1[\s,]+\1\s*[,/][^)]*\)")
+
+
+@rule("colours", "site assets take colours from the tokens, not hex or rgb literals")
+def check_colours() -> None:
+    """Every colour of the site comes from site/_assets/tokens.json (meta/SPEC.md §18.4).
+    Outside the generated regions a hex or rgb() literal is an error, unless its line
+    says `tokens:allow <reason>` (print styles, masks). Greys with transparency
+    (rgb(127 127 127 / 15%), shadows) are allowed."""
+    import tokens
+    if not tokens.SRC.exists():
+        return
+    assets = ROOT / "site" / "_assets"
+    for path in sorted([*assets.glob("*.html"), *assets.glob("*.css"), *assets.glob("*.scss")]):
+        inside = False
+        for n, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
+            mark = line.strip()
+            if re.fullmatch(r"/\* tokens:[\w-]+ \*/", mark):
+                inside = True
+                continue
+            if re.fullmatch(r"/\* /tokens:[\w-]+ \*/", mark):
+                inside = False
+                continue
+            if inside or "tokens:allow" in line:
+                continue
+            code = NEUTRAL.sub("", line)
+            if HEX_LITERAL.search(code) or RGB_LITERAL.search(code):
+                errors.append(f"{path.relative_to(ROOT)}:{n}: colour literal; add a token to site/_assets/tokens.json")
+
+
 WIDGET_KEY = re.compile(r'^\s*"(fig-[\w-]+)":\s*\{', re.M)
 
 

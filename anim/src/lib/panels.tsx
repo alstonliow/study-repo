@@ -21,13 +21,13 @@ class PseudoHighlighter implements CodeHighlighter<(string | null)[]> {
   }
   prepare(code: string) {
     const T = this.T;
-    const colors: (string | null)[] = Array.from({length: code.length}, () => T.fg);
+    const colors: (string | null)[] = Array.from({length: code.length}, () => T.ink);
     const paint = (re: RegExp, c: string) => {
       for (const m of code.matchAll(re)) for (let i = 0; i < m[0].length; i++) colors[m.index! + i] = c;
     };
-    paint(/\b(for|each|while|if|then|do|return|and|or|not|in|to)\b/g, T.blue);
-    paint(/\b[A-Z][A-Z]+(?:-[A-Z]+)*\b/g, T.teal);
-    paint(/[∞∅]|\b\d+\b|nil/g, T.yellow);
+    paint(/\b(for|each|while|if|then|do|return|and|or|not|in|to)\b/g, T.current);
+    paint(/\b[A-Z][A-Z]+(?:-[A-Z]+)*\b/g, T.update);
+    paint(/[∞∅]|\b\d+\b|nil/g, T.frontier);
     paint(/[←<≠≤≥+]/g, T.sub);
     paint(/▷.*$/gm, T.sub);
     return colors;
@@ -66,8 +66,8 @@ export class CodePanel {
       />
     ) as Rect;
     this.bar = (
-      <Rect fill={alpha(T.yellow, 0.13)} radius={8} opacity={0} width={o.width - 32} height={10}>
-        <Rect fill={T.yellow} width={6} radius={3} height={() => this.bar.height() - 10} x={() => -this.bar.width() / 2 + 3} />
+      <Rect fill={alpha(T.frontier, 0.13)} radius={8} opacity={0} width={o.width - 32} height={10}>
+        <Rect fill={T.frontier} width={6} radius={3} height={() => this.bar.height() - 10} x={() => -this.bar.width() / 2 + 3} />
       </Rect>
     ) as Rect;
     this.code = (
@@ -169,9 +169,9 @@ export class ArrayTable {
       );
       cols.forEach((c, i) => {
         const x = x0 + hw + cw * (i + 0.5);
-        const f = (<Rect position={[x, y]} width={cw - 8} height={ch - 10} radius={8} fill={T.teal} opacity={0} />) as Rect;
+        const f = (<Rect position={[x, y]} width={cw - 8} height={ch - 10} radius={8} fill={T.update} opacity={0} />) as Rect;
         const t = (
-          <Txt text="" position={[x, y]} fontFamily={FONT.serif} fontSize={36} fill={T.fg} />
+          <Txt text="" position={[x, y]} fontFamily={FONT.serif} fontSize={36} fill={T.ink} />
         ) as Txt;
         this.root.add(f);
         this.root.add(t);
@@ -196,7 +196,7 @@ export class ArrayTable {
 
   *set(row: string, col: string, text: string, color?: string, flash = true) {
     const f = this.flashes.get(row + '|' + col)!;
-    if (flash) f.fill(alpha(this.T.teal, 0.35)).opacity(1);
+    if (flash) f.fill(alpha(this.T.update, 0.35)).opacity(1);
     yield* all(roll(this.cell(row, col), text, color), flash ? f.opacity(0, 1.1, easeOutCubic) : undefined);
   }
 
@@ -245,8 +245,8 @@ export class QueueView {
   private style(k: number, first: boolean) {
     const T = this.T;
     if (k === Infinity) return {stroke: T.faint, fill: alpha(T.faint, 0.0), ink: T.sub};
-    if (first) return {stroke: T.blue, fill: alpha(T.blue, 0.16), ink: T.fg};
-    return {stroke: T.yellow, fill: alpha(T.yellow, 0.12), ink: T.fg};
+    if (first) return {stroke: T.current, fill: alpha(T.current, 0.16), ink: T.ink};
+    return {stroke: T.frontier, fill: alpha(T.frontier, 0.12), ink: T.ink};
   }
 
   /** Show exactly these (id, key) pairs, sorted by key; chips slide to their slots. */
@@ -283,7 +283,7 @@ export class QueueView {
             lineWidth={3}
             opacity={0}
           >
-            <Txt text={id} x={-20} fontFamily={FONT.math} fontSize={34} fill={this.T.fg} />
+            <Txt text={id} x={-20} fontFamily={FONT.math} fontSize={34} fill={this.T.ink} />
             {key}
           </Rect>
         ) as Rect;
@@ -326,7 +326,7 @@ export class Caption {
         text={text}
         fontFamily={FONT.serif}
         fontSize={this.o.size ?? 38}
-        fill={this.T.fg}
+        fill={this.T.ink}
         opacity={0}
         textAlign="center"
       />
