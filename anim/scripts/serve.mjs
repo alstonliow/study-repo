@@ -21,10 +21,20 @@ export function serve(port = Number(process.env.PORT ?? 5180)) {
       res.writeHead(404).end('not found');
     }
   });
-  return new Promise(r => server.listen(port, '127.0.0.1', () => r(server)));
+  return new Promise((r, j) => {
+    server.once('error', e =>
+      j(e.code === 'EADDRINUSE' ? new Error(`port ${port} is in use; try PORT=${port + 2} npm run serve`) : e),
+    );
+    server.listen(port, '127.0.0.1', () => r(server));
+  });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  await serve();
+  try {
+    await serve();
+  } catch (e) {
+    console.error(e.message);
+    process.exit(1);
+  }
   console.log(`http://127.0.0.1:${process.env.PORT ?? 5180}/viewer/index.html`);
 }
