@@ -68,7 +68,9 @@ then $\Pr(|\hat\mu-\mu|\ge\varepsilon\mu)\le\delta$.
 
 :::
 
-The error is relative to $\mu$, so the sample size depends on $\sigma/\mu$: a very spread-out distribution, such as personal wealth, needs a huge sample.
+The error is measured relative to $\mu$, since an error of $5$ is large for a mean of $100$ and negligible for a mean of $10000$. The bound then splits as
+$$n\ge\Bigl(\frac\sigma\mu\Bigr)^2\cdot\frac1{\varepsilon^2\delta},$$
+the squared *coefficient of variation* $\sigma/\mu$ (the spread of the distribution relative to its mean) times a factor set by the accuracy required. A very spread-out distribution, such as personal wealth, where a few extreme values dominate the mean, needs a huge sample (@exm-spread-and-sample-size). Chebyshev's inequality gives a sufficient sample size, not the least one; Chernoff bounds (@thm-chernoff-bound) and the central limit theorem (@thm-central-limit-theorem) give much smaller ones.
 
 ## The law of large numbers
 
