@@ -92,6 +92,24 @@ $$\Pr\big(|X-E[X]|\ge a\big) \le \frac{\mathrm{Var}(X)}{a^2}.$$
 
 :::
 
+Measuring the distance from the mean in standard deviations removes the variance from the bound.
+
+::: {#prp-chebyshev-standard-deviations .proposition name="Chebyshev's inequality in standard deviations"}
+
+If $\sigma=\sqrt{\mathrm{Var}(X)}>0$, then for every $k>0$,
+$$\Pr\big(|X-E[X]|\ge k\sigma\big)\le\frac1{k^2}.$$
+
+:::
+
+::: {.proof}
+
+Apply @thm-chebyshev-s-inequality with $a=k\sigma$:
+$$\Pr\big(|X-E[X]|\ge k\sigma\big)\le\frac{\sigma^2}{k^2\sigma^2}=\frac1{k^2}.$$
+
+:::
+
+So at most $\frac14$ of the probability lies $2$ or more standard deviations from the mean, and at most $\frac19$ lies $3$ or more; for $k\le1$ the bound is at least $1$ and says nothing. These are upper bounds, not the actual probabilities, and they hold for every distribution with finite variance, not only the normal.
+
 ::: {#fig-expectation-and-variance-4}
 
 ```{=latex}
@@ -112,7 +130,5 @@ $$\Pr\big(|X-E[X]|\ge a\big) \le \frac{\mathrm{Var}(X)}{a^2}.$$
 Chebyshev's inequality bounds the shaded mass beyond $k$ standard deviations from the mean by $1/k^2$, whatever the shape of the distribution
 
 :::
-
-With $a=c\sigma_X$: at most $1/c^2$ of the probability lies $c$ or more standard deviations from the mean.
 
 Markov needs only the mean but applies only to non-negative variables; Chebyshev uses the variance as well and usually gives a much better bound.

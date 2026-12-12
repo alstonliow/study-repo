@@ -789,7 +789,7 @@ chapters:
         covers: [math/probability/random-variables/expectation-and-variance]
       - id: "10.6"
         title: "Variance"
-        covers: [math/probability/random-variables/variance, thm-chebyshev-s-inequality, prob-probability-2-06]
+        covers: [math/probability/random-variables/variance, thm-chebyshev-s-inequality, prp-chebyshev-standard-deviations, prob-probability-2-06]
       - id: "10.7"
         title: "Uniform distribution"
         covers: [math/probability/distributions/uniform-distribution]
