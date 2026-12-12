@@ -50,7 +50,7 @@ The rules of @prp-limits-of-sums-products fail for convergence in distribution. 
 Each of the following is equivalent to $X_n\to X$ in distribution (stated without proof).
 
 1. $E[h(X_n)]\to E[h(X)]$ for every bounded continuous function $h$; it is even enough to check this for bounded uniformly continuous $h$.
-2. The characteristic functions converge: $E[e^{itX_n}]\to E[e^{itX}]$ for every $t\in\mathbb{R}$ (Lévy's continuity theorem).
+2. The characteristic functions converge: $E[e^{itX_n}]\to E[e^{itX}]$ for every $t\in\mathbb{R}$ (Lévy's continuity theorem, @thm-levy-continuity).
 
 Both carry over to random vectors in $\mathbb{R}^d$, with $t\in\mathbb{R}^d$ and $e^{i\,t^{\mathsf T}X_n}$; the definition by CDFs does too, with $\Pr(X_n\le x)$ read componentwise.
 
