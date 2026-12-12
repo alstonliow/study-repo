@@ -1,0 +1,128 @@
+## 18. Algorithm animations
+
+Status: draft for owner review (2026-12-13). Owner decisions of 2026-12-13:
+every algorithm and every data-structure operation gets an animation; one
+scene gives both the animation and its static key frames; day and night;
+Motion Canvas; 3Blue1Brown-like motion inside the site's own typography;
+pseudocode comes only from the note; animations replace widgets (§5 item 7);
+outputs are built, not committed.
+
+### 18.1 The block
+
+An animation is a captioned figure (§5 item 7) with the class `animation`:
+
+````markdown
+::: {#fig-dijkstra-2 .animation}
+Dijkstra's algorithm from $s$ on the graph of @exm-dijkstra-1.
+:::
+````
+
+1. The id follows the figure rules (`fig-<folder>-<n>`), is numbered with the
+   page's figures and is cited with `@`. The body is the caption only.
+2. The scene is `anim/scenes/<id>.tsx`; its name is the block id, so there is
+   no second name to keep in step. One file per block, one block per file.
+3. The animation shows the algorithm block (`\begin{algorithm}`) nearest
+   before it in the same file; `algorithm="<caption>"` names another one of
+   the same note. A note with several algorithms has one animation each.
+4. An animation counts as the algorithm's static figure (§5 item 7, "every
+   algorithm has pseudocode and a figure"): its key frames are that figure.
+   A TikZ figure that tells the same story becomes redundant; it is removed
+   only with the owner's approval, references pointed to the animation's id.
+5. No new widgets. A widget whose algorithm gets an animation is removed in
+   the same change.
+
+### 18.2 What a scene contains
+
+1. **Input**: the note's own example (§5 item 7), written in the scene file.
+2. **Algorithm**: a TypeScript generator that runs the algorithm and yields
+   typed events (`compare`, `swap`, `relax`, `push`, `fill`, ...). It is the
+   only place the algorithm is implemented; a unit test checks its result
+   against a direct implementation on the example and on random inputs.
+3. **Choreography**: the family renderer (§18.4) turns events into motion by
+   default; the scene writes only the moments that need more (a proof idea, a
+   comparison worth slowing down).
+4. **Marks**: `step(title)` at every event the reader may want to stop at,
+   `key(title, caption)` at 3–9 moments that together tell the whole run.
+   Key frames are the static figure; their captions are short, factual,
+   own words ("b done; d[a] 4 → 3").
+5. Length: 30–150 s at 1×. Text on the canvas is a one-line narration, the
+   pseudocode, and labels; explanations stay in the note.
+
+### 18.3 Pseudocode
+
+1. The scene shows the note's algorithm block, never a copy.
+   `build/anim_data.py` (on `build/model.py`) exports, per animation block,
+   the algorithmic source, its caption and the note id to
+   `anim/gen/<id>.json`.
+2. The scene typesets it like the website: pseudocode.js line numbering,
+   keywords in bold, maths through MathJax, body serif.
+3. Scenes refer to lines by a text match (`code.line('decrease_key')`), never
+   by number. A match that fails or is ambiguous stops the build.
+
+### 18.4 Look and families
+
+1. **Tokens.** Colours and fonts have one source,
+   `site/_assets/tokens.json`, with a light and a dark value per role. It
+   generates the site's CSS variables, the TikZ colour definitions
+   (`build/figures.tex`) and the animation themes, so figures, animations
+   and pages stay in step. Roles are the figure roles of §5 item 7
+   (`primary`, `accent`, `secondary`, `muted`, `ink`, tints) plus states:
+   current = `primary`, frontier/candidate = `accent`, final = `secondary`,
+   idle = `muted`, rejected = `danger`.
+2. **Type.** Narration and labels in the body serif (Source Serif 4), maths in
+   MathJax's Computer Modern, UI in the sans (Source Sans 3).
+3. **Day and night** follow the site's theme switch. Day: the canvas is the
+   page background, no frame, no glow, so the animation reads as a figure.
+   Night: the site's dark background, with glow on lit objects.
+4. **Motion.** Objects move instead of only changing colour: values fly to
+   where they are stored, old values drop away, focus dims what is not
+   involved, a pulse runs along an edge being used. Eased timings from one
+   table in the library; no linear tweens.
+5. **Families.** Shared components and default choreography, in
+   `anim/src/lib/families/`: `array` (cells, bars, pointers, swaps),
+   `graph` (vertices, weighted edges, frontier, tree), `tree` (BST, heap,
+   trie, union-find, segment tree), `table` (DP grids with dependencies),
+   `string` (text, pattern, shifts), `geometry` (points, sweep, hull),
+   `hash` (buckets, probes), `recursion` (call tree). A scene uses one family
+   and the shared panels (pseudocode, variables, queue, narration). A new
+   family needs the owner's approval, after a pilot scene.
+
+### 18.5 Website
+
+1. `build/make_site.py` emits an `.animation` block as a player
+   (`site/_assets/anim.html`): poster (first key frame), play, step and
+   key-frame navigation, scrubber with step ticks, speed, full screen, then
+   the key frames as a strip of captioned thumbnails that also navigate.
+2. The Motion Canvas runtime is one shared file; each scene is a small
+   bundle loaded when the player scrolls into view.
+3. `prefers-reduced-motion`: no autoplay, the key frames are shown first.
+   Print: key frames only. Keys act only while the player has focus.
+
+### 18.6 PDF
+
+The key frames of the day theme, two per row, labelled (a), (b), ... with
+their captions; the block caption below (§15).
+
+### 18.7 Build and checks
+
+1. `make anim` (all scenes or `SCENES=<ids>`): install, bundle, export the
+   key frames of both themes to `anim/output/<id>/`. Outputs are never
+   committed; CI builds them before the site; a local PDF build runs
+   `make anim` for the scenes it needs.
+2. `make check`: every `.animation` block has a scene and every scene a
+   block; `algorithm=` resolves; no widget for a figure with an animation.
+   Algorithm blocks without an animation are reported as a count per branch
+   (coverage), not as errors.
+3. `make anim-check`: type check, the event-stream tests, and a render of
+   every key frame in both themes that fails on overlapping text, text
+   outside the canvas, a failed pseudocode match, or a key-frame count
+   outside 3–9.
+
+### 18.8 Workflow
+
+The library and families are built and reviewed first (pilot scenes:
+Dijkstra, merge sort, binary heap, LCS). After that each animation is a
+routine task done with the `/animate` skill: read the note, pick the family,
+write input, events and marks, run `make anim-check`, look at the key
+frames, add the block. Routine animations run on cheaper models, in
+parallel by family.

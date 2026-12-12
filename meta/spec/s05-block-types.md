@@ -85,7 +85,12 @@ kinds (prefix, word, numbering, colour) is `build/kinds.py` (§16.7).
 
    The website shows figures at 1.3 times their natural size.
 
-   **Interactive widgets (website only).** A captioned figure may get an
+   **Animations** (owner decision, 2026-12-13): an algorithm's figure may be
+   an animation, a `fig-` block with the class `animation` whose key frames
+   are the static figure; see §18. No new widgets are written; the widgets
+   below are removed as their algorithms get animations.
+
+   **Interactive widgets (website only, legacy).** A captioned figure may get an
    interactive step-through version on the website: a widget in
    `site/_assets/widgets.html`, registered under the figure's id, appears right
    below the caption. It replays the figure's example frame by frame (previous,
