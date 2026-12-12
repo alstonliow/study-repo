@@ -1,6 +1,8 @@
 # Course integration pipeline — proposal (2026-12-13, DRAFT for owner review)
 
-Status: proposal only. Nothing below is implemented; no SPEC section, YAML field or
+Status: PARKED (owner, 2026-12-13: no new courses for now; the current phase is improving content). Revisit when course integration resumes; §5 (course report) and P1 (consolidate and test the scripts) are useful for content work too.
+
+Proposal only. Nothing below is implemented; no SPEC section, YAML field or
 script has changed. Decisions the owner must take are collected in §7.
 
 ## 1. Why
