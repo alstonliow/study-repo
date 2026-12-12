@@ -6,7 +6,7 @@ aliases: [math/probability/concentration-inequalities, math/probability/discrete
 status: draft
 ---
 
-<!-- Source: UC Berkeley CS 70, Fall 2020, Note 17 §§1-2 (cs70-17.1, cs70-17.2), own wording; reviewed 2026-12-07 (remark to prose; sample means and the law of large numbers moved to law-of-large-numbers). Chebyshev's inequality itself is in expectation-and-variance. -->
+<!-- Source: UC Berkeley CS 70, Fall 2020, Note 17 §§1-2 (cs70-17.1, cs70-17.2), own wording; reviewed 2026-12-07 (remark to prose; sample means and the law of large numbers moved to law-of-large-numbers). Chebyshev's inequality (with its figure) moved here from random-variables/variance on 2026-12-12; proof now via the generalised Markov inequality, as in cs70-17.2. -->
 
 A random variable is rarely exactly its mean, and the mean alone does not say how far off it can be. Markov's inequality bounds the probability of a large value from the mean only, and Chebyshev's (@thm-chebyshev-s-inequality) sharpens it with the variance; the bounds hold for every distribution, so they give guarantees where exact probabilities are out of reach, as in estimating the bias of a coin (@thm-coin-bias-sample-size).
 
@@ -73,4 +73,46 @@ $$\Pr(|Y|\ge c)\le\frac{E\bigl[|Y|^r\bigr]}{c^r}.$$
 
 :::
 
-With $Y=X-E[X]$ and $r=2$, the generalised inequality is Chebyshev's inequality (@thm-chebyshev-s-inequality), since $E[(X-E[X])^2]=\mathrm{Var}(X)$. Markov needs only the mean but applies only to non-negative variables; Chebyshev uses the variance as well and usually gives a much better bound.
+## Chebyshev's inequality
+
+With $Y=X-E[X]$ and $r=2$, the generalised inequality bounds deviations from the mean by the variance.
+
+::: {#thm-chebyshev-s-inequality .theorem name="Chebyshev's inequality"}
+
+For any $a>0$,
+$$\Pr\big(|X-E[X]|\ge a\big) \le \frac{\mathrm{Var}(X)}{a^2}.$$
+
+:::
+
+::: {.proof}
+
+1. Apply @thm-generalised-markov to $Y=X-E[X]$ with $r=2$ and $c=a$: $\Pr(|X-E[X]|\ge a)\le E[(X-E[X])^2]/a^2$.
+
+2. By definition $E[(X-E[X])^2]=\mathrm{Var}(X)$.
+
+:::
+
+::: {#fig-expectation-and-variance-4}
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+\draw[->] (0,0) -- (7.4,0) node[lab, right] {$x$};
+\draw[emph, domain=0:7, samples=80, smooth, variable=\x] plot ({\x}, {4.6*exp(-((\x-3.5)^2)/(2*1^2))/(1*sqrt(2*pi))});
+\fill[shade, domain=0:1.5, variable=\x] (0,0) -- plot ({\x}, {4.6*exp(-((\x-3.5)^2)/(2*1^2))/(1*sqrt(2*pi))}) -- (1.5,0) -- cycle;
+\fill[shade, domain=5.5:7, variable=\x] (5.5,0) -- plot ({\x}, {4.6*exp(-((\x-3.5)^2)/(2*1^2))/(1*sqrt(2*pi))}) -- (7,0) -- cycle;
+\draw (1.5,0) -- (1.5,-0.08) node[tick, below] {$\mu-k\sigma$};
+\draw (3.5,0) -- (3.5,-0.08) node[tick, below] {$\mu$};
+\draw (5.5,0) -- (5.5,-0.08) node[tick, below] {$\mu+k\sigma$};
+\draw[<->] (1.5,2.0) -- node[lab, above] {within $k\sigma$} (5.5,2.0);
+\end{tikzpicture}
+\end{center}
+```
+
+Chebyshev's inequality bounds the shaded mass beyond $k$ standard deviations from the mean by $1/k^2$, whatever the shape of the distribution
+
+:::
+
+With $a=c\sigma_X$: at most $1/c^2$ of the probability lies $c$ or more standard deviations from the mean.
+
+Markov needs only the mean but applies only to non-negative variables; Chebyshev uses the variance as well and usually gives a much better bound.
