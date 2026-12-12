@@ -77,4 +77,4 @@ If $X\sim\operatorname{Poisson}(\lambda)$ and $Y\sim\operatorname{Poisson}(\mu)$
 
 :::
 
-The MGF of a heavy-tailed variable (Cauchy, for example) is infinite for every $s\neq0$, but its characteristic function always exists. Lévy's continuity theorem, $\varphi_{X_n}(t)\to\varphi_X(t)$ for all $t$ if and only if $X_n\to X$ in distribution (@def-convergence-in-distribution), is the standard route to the central limit theorem (@thm-central-limit-theorem).
+The MGF of a heavy-tailed variable (Cauchy, for example) is infinite for every $s\neq0$, but its characteristic function always exists. Lévy's continuity theorem (@thm-levy-continuity), $\varphi_{X_n}(t)\to\varphi_X(t)$ for all $t$ if and only if $X_n\to X$ in distribution (@def-convergence-in-distribution), is the standard route to the central limit theorem (@thm-central-limit-theorem).
