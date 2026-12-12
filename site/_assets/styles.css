@@ -2,16 +2,19 @@
    definitions blue, theorem-like terracotta, examples green, remarks grey.
    Light values on :root, dark overrides on body.quarto-dark. */
 :root {
+  /* tokens:light */
   --defc: #38699d;
   --thmc: #9f5039;
   --exc: #3f7049;
   --notec: #6b6b6b;   /* AA (4.5:1) on the page, sidebar and problem backgrounds */
   --rule: #e2ddd2;
-  --tint: 4%;
   --probbg: #f1efea;
   --probfg: #3d4046;
   --accent: #2f5d8f;
   --sidebg: #f4f1ea;
+  --danger: #b8423a;
+  /* /tokens:light */
+  --tint: 4%;
   /* the design scale: every small UI text size, radius and card shadow comes from here */
   --fs-xs: 0.72rem;    /* small capitals: table heads, legends, tags */
   --fs-sm: 0.8rem;     /* metadata, contents, buttons */
@@ -25,16 +28,19 @@
   --sh-2: 0 1px 2px rgb(30 30 20 / 5%), 0 6px 18px -8px rgb(30 30 20 / 18%);   /* a card pointed at */
 }
 body.quarto-dark {
+  /* tokens:dark */
   --defc: #8db1dc;
   --thmc: #d99a84;
   --exc: #93c49e;
   --notec: #9a9ea5;
   --rule: #34373d;
-  --tint: 7%;
   --probbg: #24272c;
   --probfg: #c9ccd1;
   --accent: #8fb6e4;
   --sidebg: #202328;
+  --danger: #ef8a80;
+  /* /tokens:dark */
+  --tint: 7%;
   --sh-1: 0 1px 2px rgb(0 0 0 / 30%);
   --sh-2: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 20px -8px rgb(0 0 0 / 60%);
 }

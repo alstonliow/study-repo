@@ -711,6 +711,17 @@ def check_widgets() -> None:
             errors.append(f"{rel(path)}:{line}: widget for unknown figure {m.group(1)}")
 
 
+@rule("tokens", "files generated from the design tokens are up to date")
+def check_tokens() -> None:
+    """The marked regions of the themes, styles.css, figures.tex and the animation
+    theme match site/_assets/tokens.json (meta/SPEC.md §18.4)."""
+    import tokens
+    if not tokens.SRC.exists():          # a repository without tokens (the test fixture)
+        return
+    for path in tokens.stale():
+        errors.append(f"{path}: out of date with site/_assets/tokens.json; run make tokens")
+
+
 WIDGET_KEY = re.compile(r'^\s*"(fig-[\w-]+)":\s*\{', re.M)
 
 

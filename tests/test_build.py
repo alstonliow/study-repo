@@ -226,6 +226,44 @@ class TestCoding(Repo):
         self.assertIn("return 2 * x", md[md.index("# Solutions"):])
 
 
+class TestTokens(unittest.TestCase):
+    """build/tokens.py rewrites only the marked regions, and --check sees stale files."""
+
+    FILES = ["site/_assets/tokens.json", "site/_assets/theme-light.scss", "site/_assets/theme-dark.scss",
+             "site/_assets/styles.css", "build/figures.tex"]
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="study-tokens-"))
+        for rel in self.FILES:
+            (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(HERE.parent / rel, self.tmp / rel)
+        (self.tmp / "anim/src/lib").mkdir(parents=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def tokens(self, *args: str) -> subprocess.CompletedProcess:
+        env = {**os.environ, "STUDY_ROOT": str(self.tmp)}
+        return subprocess.run([PY, str(BUILD / "tokens.py"), *args],
+                              env=env, capture_output=True, text=True)
+
+    def test_regions_follow_the_tokens(self):
+        self.assertEqual(self.tokens().returncode, 0)
+        self.assertEqual(self.tokens("--check").returncode, 0)
+        before = (self.tmp / "site/_assets/styles.css").read_text(encoding="utf-8")
+        src = self.tmp / "site/_assets/tokens.json"
+        src.write_text(src.read_text(encoding="utf-8").replace('"#38699d"', '"#123456"'), encoding="utf-8")
+        stale = self.tokens("--check")
+        self.assertEqual(stale.returncode, 1)
+        self.assertIn("styles.css", stale.stdout)
+        self.tokens()
+        after = (self.tmp / "site/_assets/styles.css").read_text(encoding="utf-8")
+        self.assertIn("--defc: #123456;", after)
+        outside = lambda text: re.sub(r"/\* tokens:(\w+) \*/.*?/\* /tokens:\1 \*/", "", text, flags=re.S)
+        self.assertEqual(outside(before), outside(after))
+        self.assertIn("#123456", (self.tmp / "anim/src/lib/tokens.gen.ts").read_text(encoding="utf-8"))
+
+
 class TestCheck(Repo):
     def test_fixture_is_clean(self):
         r = self.check()

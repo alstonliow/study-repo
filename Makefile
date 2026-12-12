@@ -1,9 +1,13 @@
 PYTHON ?= python3
 
-.PHONY: check readme test site preview clean-site check-private site-private preview-private private-site-src
+.PHONY: check tokens readme test site preview clean-site check-private site-private preview-private private-site-src
 
 check:
 	$(PYTHON) build/check.py
+
+# Rewrite the files generated from the design tokens (site/_assets/tokens.json, build/tokens.py)
+tokens:
+	$(PYTHON) build/tokens.py
 
 # Rewrite the statistics block in README.md (build/readme_stats.py)
 readme:
