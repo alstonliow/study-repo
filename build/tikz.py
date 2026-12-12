@@ -27,12 +27,18 @@ def compile_svg(code: str, tikz_dir: Path) -> str | None:
     with tempfile.TemporaryDirectory() as tmp:
         tex = Path(tmp) / "fig.tex"
         tex.write_text(src, encoding="utf-8")
-        r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "fig.tex"],
-                           cwd=tmp, capture_output=True, text=True)
         pdf = Path(tmp) / "fig.pdf"
-        if r.returncode != 0 or not pdf.exists():
-            err = [l for l in r.stdout.splitlines() if l.startswith("!")][:2]
-            print(f"  tikz compile failed ({key}): {' '.join(err)}", file=sys.stderr)
+        # CI saw rare failures with no TeX error, a different drawing each run: retry once
+        for _ in range(2):
+            r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "fig.tex"],
+                               cwd=tmp, capture_output=True, text=True, errors="replace")
+            if r.returncode == 0 and pdf.exists():
+                break
+        else:
+            out_lines = [l for l in (r.stdout + r.stderr).splitlines() if l.strip()]
+            err = [l for l in out_lines if l.startswith("!")][:2] or out_lines[-3:]
+            print(f"  tikz compile failed ({key}, exit {r.returncode}): {' | '.join(err)}",
+                  file=sys.stderr)
             return None
         r = subprocess.run(["pdftocairo", "-svg", str(pdf), str(out)], capture_output=True, text=True)
         if r.returncode != 0:
