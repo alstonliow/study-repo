@@ -1,0 +1,387 @@
+<!-- Quick Look for figures. A click on a drawing (a compiled TikZ SVG,
+     build/web.py raw_sub) or an animation key frame (anim_player) selects it;
+     Space or a double click opens it large over the page, Space or Esc closes,
+     ←/→ step through the page's figures. Wheel, pinch and drag zoom and pan;
+     a double click toggles fit / actual size. The bar copies the LaTeX source,
+     downloads the image and copies a link to the figure. Touch: a tap selects,
+     a second tap opens, a swipe steps. The image follows the site theme. -->
+<style>
+.tikz-figure[tabindex] { outline: none; }
+.tikz-figure.ql-sel img, .anim-keys button.ql-sel img { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+.anim-screen.ql-sel { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ql-hide { visibility: hidden; }
+.ql { position: fixed; inset: 0; z-index: 3000; outline: none; touch-action: none; overscroll-behavior: contain; }
+.ql[hidden] { display: none; }
+.ql-bg { position: absolute; inset: 0; background: color-mix(in srgb, var(--bs-body-bg) 90%, transparent);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); opacity: 0; transition: opacity .24s ease; }
+.ql-stage { position: absolute; inset: 0; }
+.ql.zoomed .ql-stage { cursor: grab; }
+.ql.dragging .ql-stage { cursor: grabbing; }
+.ql-img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; }
+.ql-img.ql-tw { transition: transform .28s cubic-bezier(.2, .8, .2, 1), width .28s cubic-bezier(.2, .8, .2, 1), height .28s cubic-bezier(.2, .8, .2, 1); }
+.ql-img.ql-fade { transition: opacity .14s ease; }
+.ql-bar, .ql-cap, .ql-nav { opacity: 0; transition: opacity .2s ease; }
+.ql.on .ql-bg, .ql.on .ql-bar, .ql.on .ql-cap { opacity: 1; }
+.ql-bar { position: absolute; top: 14px; right: 16px; display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+  background: color-mix(in srgb, var(--bs-body-bg) 75%, transparent); box-shadow: 0 0 0 1px var(--rule); }
+.ql-bar > *, .ql-nav { all: unset; box-sizing: border-box; display: grid; place-items: center; cursor: pointer; color: var(--notec); }
+.ql-bar > * { width: 34px; height: 34px; border-radius: 50%; }
+.ql-bar > [hidden] { display: none; }
+.ql-bar > :hover, .ql-bar > :focus-visible, .ql-nav:hover, .ql-nav:focus-visible { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.ql-bar > :focus-visible, .ql-nav:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ql-bar > .ok { color: var(--exc); }
+.ql svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ql-nav { position: absolute; top: calc(50% - 32px); width: 40px; height: 64px; border-radius: 10px; }
+.ql-nav svg { width: 22px; height: 22px; }
+.ql-prev { left: 10px; } .ql-next { right: 10px; }
+.ql.on.multi .ql-nav { opacity: .4; }
+.ql.on.multi .ql-nav:hover, .ql.on.multi .ql-nav:focus-visible { opacity: 1; }
+.ql:not(.multi) .ql-nav { visibility: hidden; }
+@media (hover: none) { .ql-nav { display: none; } }
+.ql-cap { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: min(72ch, calc(100vw - 32px));
+  max-height: 5.8em; overflow: auto; padding: 5px 14px; border-radius: 10px; font-size: .8rem; line-height: 1.4; text-align: center;
+  color: var(--notec); background: color-mix(in srgb, var(--bs-body-bg) 75%, transparent); }
+.ql-cap:hover { max-height: 40vh; }
+.ql-cap:empty { display: none; }
+.ql-cap strong, .ql-cap .ql-k { color: var(--bs-body-color); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .ql-bg, .ql-bar, .ql-cap, .ql-nav, .ql-img.ql-tw, .ql-img.ql-fade { transition: none; } }
+</style>
+<script>
+(function () {
+  const main = document.querySelector('main');
+  if (!main || !main.querySelector('.tikz-figure img, .anim-keys img')) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const isDark = () => document.body.classList.contains('quarto-dark');
+  const ROOTS = '.tikz-figure, .anim-keys li > button, .anim-screen';
+  const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const I = {
+    tex: 'M8 4C6 4 5 5 5 7v2c0 1.6-.8 3-2 3 1.2 0 2 1.4 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.6.8 3 2 3-1.2 0-2 1.4-2 3v2c0 2-1 3-3 3',
+    save: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+    link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+    close: 'M6 6l12 12M18 6L6 18',
+    ok: 'M5 12.5l4.5 4.5L19 7',
+    prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7'
+  };
+
+  // ---- the page's figures ----
+  const usable = el => el.querySelector('img') && el.getClientRects().length;
+  const list = () => [...main.querySelectorAll('.tikz-figure, .anim-keys li > button')].filter(usable);
+  // a root's item in list(): a poster stands for its animation's first key frame
+  const itemOf = root => root.matches('.anim-screen') ? root.closest('.anim').querySelector('.anim-keys li > button') : root;
+  function imgOf(el) {
+    const imgs = [...el.querySelectorAll(el.matches('.anim-screen') ? '.anim-poster' : 'img')];
+    const want = el.matches('.tikz-figure') ? (isDark() ? 'tikz-night' : 'tikz-day') : (isDark() ? 'k-dark' : 'k-light');
+    return imgs.find(i => i.classList.contains(want)) || imgs[0];
+  }
+  function info(el) {
+    const fig = el.closest('.st-figure');
+    const anchor = fig && fig.querySelector(':scope > p > .anchor[id]');
+    const capP = fig ? fig.querySelector(':scope > p:has(> .fig-label)') : null;
+    const cap = document.createElement('div');
+    if (el.matches('.anim-keys button')) {
+      const lab = capP && capP.querySelector('.fig-label strong');
+      if (lab) cap.append(lab.cloneNode(true), ' ');
+      const t = el.querySelector('.anim-k-t'), c = el.querySelector('.anim-k-c');
+      if (t && t.textContent) { const k = document.createElement('span'); k.className = 'ql-k'; k.textContent = t.textContent; cap.append(k); }
+      if (c && c.textContent) cap.append(' ' + c.textContent);
+    } else {
+      const src = capP || (el.closest('figure') && el.closest('figure').querySelector('figcaption'));
+      if (src) src.childNodes.forEach(n => cap.append(n.cloneNode(true)));
+    }
+    cap.querySelectorAll('a').forEach(a => a.replaceWith(...a.childNodes));
+    const tex = el.querySelector('.tikz-src');
+    return { id: anchor ? anchor.id : '', tex: tex ? tex.getAttribute('data-tex') : '', cap };
+  }
+
+  // ---- selection ----
+  let sel = null, pointer = 'mouse';
+  function select(el) {
+    if (sel === el) return;
+    if (sel) sel.classList.remove('ql-sel');
+    sel = el;
+    if (sel) sel.classList.add('ql-sel');
+  }
+  main.querySelectorAll('.tikz-figure').forEach(f => {
+    if (!f.querySelector('img')) return;
+    f.tabIndex = 0;
+    f.setAttribute('role', 'img');
+    f.setAttribute('aria-label', 'Figure');
+    f.addEventListener('focus', () => select(f));
+  });
+  function rootAt(target) {
+    const r = target.closest && target.closest(ROOTS);
+    if (!r || !main.contains(r)) return null;
+    if (r.matches('.tikz-figure')) return target.matches('img') ? r : null;
+    if (r.matches('.anim-screen')) return target.matches('.anim-poster') && !r.closest('.anim-on') ? r : null;
+    return r;
+  }
+  document.addEventListener('pointerdown', e => { pointer = e.pointerType || 'mouse'; }, true);
+  document.addEventListener('click', e => {
+    if (open || ov.contains(e.target)) return;
+    const r = rootAt(e.target);
+    if (r && r === sel && pointer !== 'mouse') return show(r);
+    select(r);
+  });
+  document.addEventListener('dblclick', e => {
+    if (open) return;
+    const r = rootAt(e.target);
+    if (r) { select(r); show(r); }
+  });
+
+  // ---- the overlay ----
+  const ov = document.createElement('div');
+  ov.className = 'ql';
+  ov.hidden = true;
+  ov.tabIndex = -1;
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('aria-label', 'Figure');
+  ov.innerHTML = `<div class="ql-bg"></div><div class="ql-stage"><img class="ql-img" alt="" draggable="false"></div>
+    <button class="ql-nav ql-prev" aria-label="Previous figure">${icon(I.prev)}</button>
+    <button class="ql-nav ql-next" aria-label="Next figure">${icon(I.next)}</button>
+    <div class="ql-bar"><button data-do="tex" aria-label="Copy LaTeX source">${icon(I.tex)}</button><a data-do="save" aria-label="Download image" download>${icon(I.save)}</a><button data-do="link" aria-label="Copy link to figure">${icon(I.link)}</button><button data-do="close" aria-label="Close">${icon(I.close)}</button></div>
+    <div class="ql-cap"></div>`;
+  document.body.appendChild(ov);
+  const img = ov.querySelector('.ql-img'), stage = ov.querySelector('.ql-stage'), cap = ov.querySelector('.ql-cap');
+  const btn = n => ov.querySelector(`[data-do="${n}"]`);
+
+  let open = false, items = [], idx = 0, cur = null, thumb = null, from = null, returnTo = null;
+  let W = 1, H = 1, s = 1, x = 0, y = 0, fitS = 1, svg = false;
+  const M = { top: 64, bottom: 64, side: 64 };
+
+  function fit() {
+    const aw = innerWidth - 2 * M.side, ah = innerHeight - M.top - M.bottom;
+    const f = Math.min(aw / W, ah / H);
+    return Math.max(0.05, Math.min(f, svg ? 6 : 1));
+  }
+  function render() {
+    img.style.width = W * s + 'px';
+    img.style.height = H * s + 'px';
+    img.style.transform = `translate(${x}px, ${y}px)`;
+    ov.classList.toggle('zoomed', s > fitS * 1.01);
+  }
+  function clamp() {
+    const w = W * s, h = H * s;
+    x = w <= innerWidth - 2 * M.side ? (innerWidth - w) / 2 : Math.min(0, Math.max(innerWidth - w, x));
+    const ah = innerHeight - M.top - M.bottom;
+    y = h <= ah ? M.top + (ah - h) / 2 : Math.min(0, Math.max(innerHeight - h, y));
+  }
+  function toFit() { fitS = fit(); s = fitS; clamp(); }
+  function tween(on) { img.classList.toggle('ql-tw', on && !reduce.matches); }
+  function zoomAt(ns, cx, cy) {
+    ns = Math.max(fitS * 0.5, Math.min(Math.max(fitS, 1) * 8, ns));
+    x = cx - (cx - x) * ns / s; y = cy - (cy - y) * ns / s; s = ns;
+    if (s >= fitS) clamp();
+    render();
+  }
+  function settle() { if (s < fitS) { tween(true); toFit(); render(); } }
+
+  function load(el) {
+    cur = el;
+    const pic = imgOf(el);
+    W = +pic.getAttribute('width') || pic.naturalWidth || 800;
+    H = +pic.getAttribute('height') || pic.naturalHeight || 600;
+    const src = pic.currentSrc || pic.src;
+    svg = /\.svg(\?|$)/i.test(src);
+    img.src = src;
+    const d = info(el);
+    cap.replaceChildren(...d.cap.childNodes);
+    btn('tex').hidden = !d.tex;
+    btn('tex').dataset.tex = d.tex;
+    btn('link').hidden = !d.id;
+    btn('link').dataset.id = d.id;
+    const save = btn('save');
+    save.href = src;
+    save.download = (d.id || 'figure') + (svg ? '.svg' : '.png');
+  }
+  function hideThumb(el) {
+    if (thumb) thumb.classList.remove('ql-hide');
+    thumb = el ? imgOf(el) : null;
+    if (thumb) thumb.classList.add('ql-hide');
+  }
+  function rectOf(el) {
+    const r = imgOf(el).getBoundingClientRect();
+    return r.width ? r : el.getBoundingClientRect();
+  }
+
+  let scrollPad = '';
+  function show(root) {
+    items = list();
+    const item = itemOf(root);
+    idx = Math.max(0, items.indexOf(item));
+    if (!items.length) return;
+    from = root;
+    returnTo = document.activeElement;
+    const gap = innerWidth - document.documentElement.clientWidth;
+    scrollPad = document.body.style.paddingRight;
+    document.documentElement.style.overflow = 'hidden';
+    if (gap > 0) document.body.style.paddingRight = gap + 'px';
+    load(items[idx]);
+    W = +imgOf(root).getAttribute('width') || W;
+    H = +imgOf(root).getAttribute('height') || H;
+    ov.classList.toggle('multi', items.length > 1);
+    ov.hidden = false;
+    open = true;
+    const r = rectOf(root);
+    toFit();
+    const end = [s, x, y];
+    if (!reduce.matches && r.width) { s = r.width / W; x = r.left; y = r.top; }
+    tween(false); render();
+    hideThumb(root);
+    void img.offsetWidth;
+    requestAnimationFrame(() => {
+      ov.classList.add('on');
+      tween(true); [s, x, y] = end; render();
+    });
+    ov.focus({ preventScroll: true });
+  }
+  function close() {
+    if (!open) return;
+    open = false;
+    const el = cur === itemOf(from) ? from : cur;
+    select(el);
+    document.documentElement.style.overflow = '';
+    document.body.style.paddingRight = scrollPad;
+    let r = rectOf(el);
+    if (r.bottom < 0 || r.top > innerHeight) { el.scrollIntoView({ block: 'center' }); r = rectOf(el); }
+    hideThumb(el);
+    ov.classList.remove('on');
+    const done = () => {
+      if (open) return;
+      ov.hidden = true; tween(false); hideThumb(null);
+      const back = returnTo && returnTo.isConnected && returnTo !== document.body ? returnTo : (el.tabIndex >= 0 ? el : el.closest('[tabindex]'));
+      if (back) back.focus({ preventScroll: true });
+    };
+    if (reduce.matches || !r.width) return done();
+    tween(true); s = r.width / W; x = r.left; y = r.top; render();
+    setTimeout(done, 290);
+  }
+  function step(d) {
+    if (items.length < 2) return;
+    idx = (idx + d + items.length) % items.length;
+    img.classList.add('ql-fade'); tween(false);
+    img.style.opacity = '0';
+    const el = items[idx];
+    hideThumb(el);
+    setTimeout(() => {
+      load(el); toFit(); render();
+      const reveal = () => { img.style.opacity = ''; };
+      img.decode ? img.decode().then(reveal, reveal) : reveal();
+    }, reduce.matches ? 0 : 120);
+  }
+
+  // follow the site theme while open
+  new MutationObserver(() => { if (open && cur) { const [a, b, c] = [s, x, y]; load(cur); [s, x, y] = [a, b, c]; render(); } })
+    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('resize', () => { if (!open) return; const was = s <= fitS * 1.01; fitS = fit(); if (was) toFit(); else clamp(); tween(false); render(); });
+
+  // ---- actions ----
+  function flash(b) {
+    const old = b.innerHTML;
+    b.classList.add('ok'); b.innerHTML = icon(I.ok);
+    setTimeout(() => { b.classList.remove('ok'); b.innerHTML = old; }, 1200);
+  }
+  const copy = (b, text) => navigator.clipboard && navigator.clipboard.writeText(text).then(() => flash(b), () => {});
+  btn('tex').onclick = e => copy(e.currentTarget, e.currentTarget.dataset.tex);
+  btn('link').onclick = e => copy(e.currentTarget, location.href.split('#')[0] + '#' + e.currentTarget.dataset.id);
+  btn('close').onclick = close;
+  ov.querySelector('.ql-prev').onclick = () => step(-1);
+  ov.querySelector('.ql-next').onclick = () => step(1);
+
+  // ---- keys ----
+  let eatSpaceUp = false;
+  const typing = a => a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  addEventListener('keydown', e => {
+    if (open) {
+      e.stopPropagation();
+      const k = e.key;
+      if (k === 'Escape' || (k === ' ' && !(document.activeElement && ov.contains(document.activeElement) && document.activeElement.matches('button, a')))) { e.preventDefault(); eatSpaceUp = k === ' '; close(); }
+      else if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); step(k === 'ArrowLeft' ? -1 : 1); }
+      else if (k === '+' || k === '=' || k === '-') { e.preventDefault(); tween(true); zoomAt(s * (k === '-' ? 1 / 1.4 : 1.4), innerWidth / 2, innerHeight / 2); settle(); }
+      else if (k === '0') { e.preventDefault(); tween(true); toFit(); render(); }
+      else if (k === 'Tab') {
+        const f = [...ov.querySelectorAll('button, a')].filter(b => !b.hidden && b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden');
+        if (!f.length) return e.preventDefault();
+        const i = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[((i < 0 ? (e.shiftKey ? f.length : -1) : i) + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+      return;
+    }
+    if (!sel || !sel.isConnected || e.metaKey || e.ctrlKey || e.altKey) return;
+    const a = document.activeElement;
+    if (typing(a)) return;
+    if (e.key === ' ' && (!a || a === document.body || a === sel || sel.contains(a) || a.contains(sel))) {
+      e.preventDefault(); e.stopPropagation(); eatSpaceUp = true; show(sel);
+    } else if (e.key === 'Escape') select(null);
+  }, true);
+  addEventListener('keyup', e => { if (e.key === ' ' && eatSpaceUp) { eatSpaceUp = false; e.preventDefault(); e.stopPropagation(); } }, true);
+
+  // ---- wheel, pinch, drag, swipe ----
+  let wheelEnd = 0;
+  ov.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (!open) return;
+    const unit = e.deltaMode === 1 ? 16 : 1;
+    tween(false);
+    zoomAt(s * Math.exp(-e.deltaY * unit * (e.ctrlKey ? 0.01 : 0.0025)), e.clientX, e.clientY);
+    clearTimeout(wheelEnd); wheelEnd = setTimeout(settle, 180);
+  }, { passive: false });
+  let gs = 1;   // Safari trackpad pinch
+  ov.addEventListener('gesturestart', e => { e.preventDefault(); gs = 1; });
+  ov.addEventListener('gesturechange', e => { e.preventDefault(); tween(false); zoomAt(s * e.scale / gs, e.clientX, e.clientY); gs = e.scale; });
+  ov.addEventListener('gestureend', e => { e.preventDefault(); settle(); });
+
+  const pts = new Map();
+  let g = null;   // the gesture: start positions and state
+  const mid = () => { const p = [...pts.values()]; return { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2, d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1 }; };
+  stage.addEventListener('pointerdown', e => {
+    if (!open || e.button) return;
+    stage.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    tween(false);
+    g = pts.size === 2 ? { pinch: mid(), moved: true }
+      : { x0: e.clientX, y0: e.clientY, px: x, py: y, onImg: e.target === img, moved: g ? g.moved : false };
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!g || !pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2 && g.pinch) {
+      const m = mid();
+      x += m.x - g.pinch.x; y += m.y - g.pinch.y;
+      zoomAt(s * m.d / g.pinch.d, m.x, m.y);
+      g.pinch = m;
+      return;
+    }
+    if (pts.size !== 1 || g.pinch) return;
+    const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+    if (!g.moved && Math.hypot(dx, dy) < 4) return;
+    g.moved = true;
+    ov.classList.add('dragging');
+    if (s > fitS * 1.01) { x = g.px + dx; y = g.py + dy; clamp(); }
+    else { x = g.px + dx * 0.6; }   // a swipe at fit: the image follows, then steps
+    render();
+  });
+  function up(e) {
+    if (!pts.delete(e.pointerId) || !g) return;
+    ov.classList.remove('dragging');
+    if (pts.size) { g = { x0: 0, y0: 0, px: x, py: y, moved: true, pinch: null }; const p = [...pts.values()][0]; g.x0 = p.x; g.y0 = p.y; return; }
+    const was = g; g = null;
+    if (was.pinch !== undefined && was.pinch) return settle();
+    if (!was.moved) { if (!was.onImg) close(); return; }
+    if (s <= fitS * 1.01) {
+      const dx = e.clientX - was.x0;
+      if (Math.abs(dx) > 60 && items.length > 1) return step(dx < 0 ? 1 : -1);
+      tween(true); toFit(); render();
+    } else settle();
+  }
+  stage.addEventListener('pointerup', up);
+  stage.addEventListener('pointercancel', up);
+  stage.addEventListener('dblclick', e => {
+    if (!open) return;
+    tween(true);
+    if (s > fitS * 1.01) { toFit(); render(); }
+    else zoomAt(svg || fitS * 1.05 >= 1 ? fitS * 2.5 : 1, e.clientX, e.clientY);
+  });
+})();
+</script>
