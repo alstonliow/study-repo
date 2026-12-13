@@ -79,7 +79,7 @@ def sidebar_tree(items: list) -> list:
 # files (site/bundle/), not inlined into every page: pages are smaller, and a
 # change to a script does not mean rendering the pages again.
 BUNDLE = ["site-data", "sidebar", "toc", "search", "filter", "progress", "activity", "summary", "export-builder", "pseudocode",
-          "widgets", "runnable", "copy-tex", "doc-blocks", "review", "map", "note-graph", "hover-card", "practice", "paper-reader", "library", "anim"]
+          "widgets", "runnable", "copy-tex", "doc-blocks", "review", "map", "note-graph", "hover-card", "practice", "paper-reader", "library", "anim", "quicklook"]
 BLOCK = re.compile(r"<!--.*?-->|<(script|style)\b([^>]*)>(.*?)</\1>", re.S)
 OFFSET = "document.querySelector('meta[name=\"quarto:offset\"]').content"
 
@@ -140,17 +140,8 @@ def copy_animations() -> None:
             shutil.copytree(man.parent, out / "frames" / man.parent.name)
 
 
-def main() -> int:
-    bundle_assets()
-    copy_animations()
-    REPO = web.setup(load())
-    notes = REPO.notes
-    owner = REPO.owner
-    BRANCHES = REPO.parts
-    for n in notes.values():
-        n.courses = REPO.note_courses(n)
-
-    # compile drawings
+def compile_drawings(notes: dict) -> dict[str, str | None]:
+    """Compile every drawing of NOTES into site/tikz, then delete the files no page uses."""
     TIKZ.mkdir(parents=True, exist_ok=True)
     codes = sorted({textwrap.dedent(m.group(2)) for n in notes.values()
                     for t in (n.body, n.examples, n.code, n.exercises, n.solutions) for m in RAW.finditer(t)
@@ -161,6 +152,24 @@ def main() -> int:
     failed = sum(1 for v in svgs.values() if v is None)
     pruned = tikz.prune(TIKZ, {v for v in svgs.values() if v})
     print(f"drawings: {len(codes)} ({failed} failed, {pruned} unused files removed)")
+    return svgs
+
+
+def main(argv: list[str]) -> int:
+    """With --drawings, only compile the drawings (CI builds them in a job of its own)."""
+    if "--drawings" not in argv:
+        bundle_assets()
+        copy_animations()
+    REPO = web.setup(load())
+    notes = REPO.notes
+    if "--drawings" in argv:
+        compile_drawings(notes)
+        return 0
+    owner = REPO.owner
+    BRANCHES = REPO.parts
+    for n in notes.values():
+        n.courses = REPO.note_courses(n)
+    svgs = compile_drawings(notes)
 
     branch_num = REPO.number_notes()
 
@@ -422,4 +431,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

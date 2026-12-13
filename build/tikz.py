@@ -11,6 +11,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -42,6 +43,9 @@ def compile_svg(code: str, tikz_dir: Path) -> str | None:
     if out.exists():
         write_dark(out)
         return out.name
+    if not shutil.which("pdflatex"):   # CI's page job has no TeX: the drawings job made them
+        print(f"  tikz compile skipped ({key}): no pdflatex", file=sys.stderr)
+        return None
     with tempfile.TemporaryDirectory() as tmp:
         tex = Path(tmp) / "fig.tex"
         tex.write_text(src, encoding="utf-8")

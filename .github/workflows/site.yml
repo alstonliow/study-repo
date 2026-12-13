@@ -11,8 +11,10 @@ name: Publish site
 # - Full: otherwise `render` renders site/ in SHARDS parallel jobs
 #   (build/site_shards.py) and `publish` merges their output; it also becomes the
 #   cache for the next run.
-# - `check` (make test, make check) runs beside them; `publish` waits for it,
-#   so a failing check still blocks the deploy.
+# - `check` (make test, make check; no TeX needed), `drawings` (TikZ -> SVG, the
+#   only job with TeX) and `anim` (animations, the only job with Node and Chrome)
+#   run at the same time. `prepare` needs the last two and starts from their
+#   artifacts; `deploy` waits for `check`, so a failing check still blocks it.
 # - The sidebar is built in the browser from sidebar.json (site/_assets/sidebar.html):
 #   a full sidebar in every page made rendering about 4x slower.
 # - Pushes that change only the files under paths-ignore (README, guides,
@@ -61,25 +63,15 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pyyaml mypy types-PyYAML numpy
 
-      # The apt packages are cached: a plain apt-get install sometimes took over 30
-      # minutes when the Ubuntu mirror was slow. Change "version" to refresh the cache.
-      - name: Install TeX (for TikZ -> SVG) and pdftocairo
-        uses: awalsh128/cache-apt-pkgs-action@v1
-        with:
-          packages: >-
-            texlive-latex-base texlive-latex-recommended texlive-latex-extra
-            texlive-pictures texlive-science texlive-fonts-recommended
-            texlive-xetex fonts-lmodern lmodern poppler-utils
-          execute_install_scripts: true
-          version: "1"
-
       - name: Test build scripts
         run: make test
 
       - name: Check notes
         run: make check
 
-  prepare:
+  # TikZ -> SVG: the only job that needs TeX. It compiles the drawings of the notes
+  # (make_site.py --drawings), deletes the files no note uses, and hands site/tikz on.
+  drawings:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -89,9 +81,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install Python dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install pyyaml mypy types-PyYAML numpy
+        run: python -m pip install pyyaml numpy
 
       # The apt packages are cached: a plain apt-get install sometimes took over 30
       # minutes when the Ubuntu mirror was slow. Change "version" to refresh the cache.
@@ -117,7 +107,8 @@ jobs:
 
       # File names are content hashes (build/tikz.py, with TOOLCHAIN): a changed
       # drawing gets a new file. The prefix names the toolchain; bump it with
-      # TOOLCHAIN so drawings from an old setup are not restored.
+      # TOOLCHAIN so drawings from an old setup are not restored. Files no note
+      # uses are deleted after compiling, so what is saved is only what is in use.
       - name: Restore compiled drawings
         uses: actions/cache@v4
         with:
@@ -125,10 +116,31 @@ jobs:
           key: tikz-v2-${{ hashFiles('notes/**/*.md', 'build/tikz.py', 'build/figures.tex', 'site/_assets/tokens.json') }}
           restore-keys: tikz-v2-
 
-      # Algorithm animations (meta/SPEC.md §18.7): the player, the scene bundles and
-      # the key frames, before the pages, which show an animation only once it is
-      # built. Kept by the hash of everything they are made from; `make anim`
-      # fails on a key frame with overlapping text, so it also checks them.
+      - name: Compile drawings
+        run: python3 build/make_site.py --drawings
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-tikz
+          path: site/tikz/
+          retention-days: 1
+
+  # Algorithm animations (meta/SPEC.md §18.7): the player, the scene bundles and the
+  # key frames, which the pages show only once built. Kept by the hash of everything
+  # they are made from; `make anim` fails on a key frame with overlapping text, so
+  # it also checks them. The only job with Node and Chrome.
+  anim:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: python -m pip install pyyaml numpy
+
       - name: Restore built animations
         id: anim
         uses: actions/cache@v4
@@ -151,8 +163,77 @@ jobs:
           CHROME: /usr/bin/google-chrome
         run: make anim
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anim-built
+          path: |
+            anim/dist
+            anim/output
+          retention-days: 1
+
+  # Visual regression (build/visual_check.py): a few drawings and key frames against
+  # the reference images in tests/visual/ref. It fails the run when one differs a
+  # lot, but `deploy` does not wait for it. After an intended change of look:
+  # python3 build/visual_check.py --update, and commit the images.
+  visual:
+    needs: [drawings, anim]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: python -m pip install pyyaml numpy pillow
+
+      - run: sudo apt-get install -y --no-install-recommends librsvg2-bin
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-tikz
+          path: site/tikz/
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: anim-built
+          path: anim/
+
+      - run: python3 build/visual_check.py
+
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diff
+          path: out/visual/
+          retention-days: 7
+
+  prepare:
+    needs: [drawings, anim]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: python -m pip install pyyaml numpy
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-tikz
+          path: site/tikz/
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: anim-built
+          path: anim/
+
+      # The drawings are all there; this job has no TeX, so a missing one is an error.
       - name: Generate site pages
-        run: python3 build/make_site.py
+        run: python3 build/make_site.py | tee pages.log && ! grep -q "tikz compile skipped" pages.log
 
       - uses: ./.github/actions/setup-quarto   # cached .deb; see the action for why
         with:
