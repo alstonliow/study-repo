@@ -5,7 +5,7 @@
   exercise.md, each followed by its solution (collapsed).
 - Cross-page @-references become links; same-page ones stay Quarto xrefs.
 - Raw LaTeX drawings (```{=latex} blocks) are compiled to SVG and cached in
-  site/tikz/ (keyed by content hash).
+  site/tikz/ (keyed by content hash); files no page uses are then deleted.
 - Course scope comes from meta/courses/*.yml through the model (SPEC §13):
   blocks outside a course's scope are wrapped so the course filter can fold them.
 - Writes site/notes/**, site/courses/**, site/index.qmd, site/_nav.yml,
@@ -159,7 +159,8 @@ def main() -> int:
         svgs = dict(zip(codes, pool.map(partial(tikz.compile_svg, tikz_dir=TIKZ), codes)))
     web.SVGS.update(svgs)
     failed = sum(1 for v in svgs.values() if v is None)
-    print(f"drawings: {len(codes)} ({failed} failed)")
+    pruned = tikz.prune(TIKZ, {v for v in svgs.values() if v})
+    print(f"drawings: {len(codes)} ({failed} failed, {pruned} unused files removed)")
 
     branch_num = REPO.number_notes()
 

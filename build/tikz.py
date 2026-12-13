@@ -124,6 +124,23 @@ def dark_svg(text: str) -> str:
     return re.sub(r"<svg\b", f'<svg fill="{_palette()[2]}"', text, count=1)
 
 
+def prune(tikz_dir: Path, used: set[str]) -> int:
+    """Delete the drawings no page uses: every hash-named SVG, day or night, that is
+    not in USED (day names) or the night file of one. The folder is a cache that
+    only grows otherwise, and CI restores, uploads and hands every shard all of it.
+    Returns how many files went."""
+    keep = used | {dark_name(n) for n in used}
+    gone = 0
+    for f in tikz_dir.glob("*.svg"):
+        if f.name not in keep and _HASHED.fullmatch(f.name):
+            f.unlink(missing_ok=True)
+            gone += 1
+    return gone
+
+
+_HASHED = re.compile(r"[0-9a-f]{16}(-[0-9a-f]{6})?\.svg")
+
+
 def write_dark(day: Path) -> None:
     night = day.with_name(dark_name(day.name))
     if not night.exists():
