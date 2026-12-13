@@ -41,6 +41,16 @@ def key_frames(block_id: str, player: bool = True) -> list[dict] | None:
     return json.loads(man.read_text(encoding="utf-8")).get("figures") or None
 
 
+def frame_size(block_id: str, file: str) -> tuple[int, int] | None:
+    """Width and height in px of a built key frame, read from its PNG header, for
+    the page's <img> attributes (so the page keeps their space before they load);
+    None if the file is not a PNG."""
+    head = (OUTPUT / block_id / "light" / file).read_bytes()[:24]
+    if not head.startswith(b"\x89PNG\r\n\x1a\n") or len(head) < 24:
+        return None
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
 def animations(repo: Repo) -> list[tuple[str, Animation]]:
     """(note id, animation) for every animation block of the public notes."""
     return [(n.id, a) for n in repo.notes.values() for a in n.animations()]

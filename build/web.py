@@ -426,7 +426,10 @@ def anim_player(block_id: str) -> list[str] | None:
     if not figs:
         return None
     esc = lambda s: html.escape(s, quote=True)
-    imgs = lambda cls, f: "".join(f'<img class="{cls}k-{t}" data-src="{t}/{f}" alt="">' for t in ("light", "dark"))
+    wh = anim_data.frame_size(block_id, figs[0]["file"])
+    size = f' width="{wh[0]}" height="{wh[1]}"' if wh else ""
+    imgs = lambda cls, f: "".join(f'<img class="{cls}k-{t}" data-src="{t}/{f}"{size} alt="">'
+                                  for t in ("light", "dark"))
     keys = "".join(f'<li><button data-frame="{f["frame"]}">{imgs("", f["file"])}<span class="anim-k-t">{esc(f["title"])}</span>'
                    f'<span class="anim-k-c">{esc(f["caption"])}</span></button></li>' for f in figs)
     play = '<button class="anim-go" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>'
