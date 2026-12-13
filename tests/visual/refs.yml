@@ -1,0 +1,11 @@
+# Reference images for build/visual_check.py (python3 build/visual_check.py --update).
+# drawing: the nth raw drawing (from 0) of a note's note.md, day SVG rasterised at 480 px.
+# frame: a key frame of an animation, anim/output/<anim>/<palette>/<file>, scaled to 480 px.
+drawings:
+  - {note: cs/automata/finite-automata, n: 0}
+  - {note: ai/bayesian-networks/bayesian-networks, n: 0}
+  - {note: cs/data-structures/dynamic-arrays, n: 0}
+  - {note: cs/integer-data-structures/van-emde-boas, n: 1}
+frames:
+  - {anim: fig-dijkstra-2, palette: light, file: "03.png"}
+  - {anim: fig-dijkstra-2, palette: dark, file: "05.png"}

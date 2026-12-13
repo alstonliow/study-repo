@@ -2,10 +2,14 @@ PYTHON ?= python3
 
 comma := ,
 
-.PHONY: check tokens anim-data anim anim-check readme test site preview clean-site check-private site-private preview-private private-site-src
+.PHONY: check visual tokens anim-data anim anim-check readme test site preview clean-site check-private site-private preview-private private-site-src
 
 check:
 	$(PYTHON) build/check.py
+
+# Compare a few drawings and key frames with tests/visual/ref (--update after an intended change)
+visual:
+	$(PYTHON) build/visual_check.py
 
 # Rewrite the files generated from the design tokens (site/_assets/tokens.json, build/tokens.py)
 tokens:
