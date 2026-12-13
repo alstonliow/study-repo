@@ -7,12 +7,14 @@
 <style>
 body:not(.quarto-dark) .anim:not([data-theme]) .k-dark, body.quarto-dark .anim:not([data-theme]) .k-light { display: none; }
 main .anim { margin: 1rem 0 .5rem; }
+.anim.anim-failed .anim-go { display: none; }
 </style>
 <script>
 (function () {
   const all = [...document.querySelectorAll('.anim[data-anim]')];
   if (!all.length) return;
-  const base = document.querySelector('meta[name="quarto:offset"]').content + 'anim/';
+  // absolute: import() in this file resolves a relative path against bundle/anim.js, not the page
+  const base = new URL(document.querySelector('meta[name="quarto:offset"]').content + 'anim/', document.baseURI).href;
   const theme = () => (document.body.classList.contains('quarto-dark') ? 'dark' : 'light');
   const players = new Map();          // element -> controller, once mounted
   for (const el of all) {
@@ -40,7 +42,7 @@ main .anim { margin: 1rem 0 .5rem; }
         player ??= import(base + 'player.js');
         player.then(m => m.mount(el, el.dataset.anim, theme()))
               .then(c => players.set(el, c))
-              .catch(err => console.error('animation ' + el.dataset.anim + ':', err));
+              .catch(err => { el.classList.add('anim-failed'); console.error('animation ' + el.dataset.anim + ':', err); });
       }
     }
   }, {rootMargin: '300px 0px'});
