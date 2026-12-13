@@ -61,7 +61,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pyyaml mypy types-PyYAML numpy
+          python -m pip install pyyaml mypy types-PyYAML numpy pillow
 
       - name: Test build scripts
         run: make test
@@ -91,9 +91,9 @@ jobs:
           packages: >-
             texlive-latex-base texlive-latex-recommended texlive-latex-extra
             texlive-pictures texlive-science texlive-fonts-recommended
-            texlive-xetex fonts-lmodern lmodern poppler-utils
+            texlive-xetex fonts-lmodern lmodern cm-super poppler-utils
           execute_install_scripts: true
-          version: "1"
+          version: "2"
 
       # The cached packages are unpacked without dpkg's triggers, so the font maps
       # that give pdflatex vector (Type 1) fonts were missing and every drawing had
