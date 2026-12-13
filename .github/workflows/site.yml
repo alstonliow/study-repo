@@ -105,12 +105,25 @@ jobs:
           execute_install_scripts: true
           version: "1"
 
+      # The cached packages are unpacked without dpkg's triggers, so the font maps
+      # that give pdflatex vector (Type 1) fonts were missing and every drawing had
+      # bitmap glyphs (2026-12-13). Build them; build/tikz.py stops on bitmap fonts.
+      - name: Build TeX font maps
+        run: |
+          sudo mktexlsr > /dev/null
+          if command -v update-updmap > /dev/null; then sudo update-updmap --quiet; fi
+          sudo updmap-sys > /dev/null
+          kpsewhich pdftex.map
+
+      # File names are content hashes (build/tikz.py, with TOOLCHAIN): a changed
+      # drawing gets a new file. The prefix names the toolchain; bump it with
+      # TOOLCHAIN so drawings from an old setup are not restored.
       - name: Restore compiled drawings
         uses: actions/cache@v4
         with:
           path: site/tikz
-          key: tikz-${{ hashFiles('notes/**/*.md') }}
-          restore-keys: tikz-
+          key: tikz-v2-${{ hashFiles('notes/**/*.md', 'build/tikz.py', 'build/figures.tex', 'site/_assets/tokens.json') }}
+          restore-keys: tikz-v2-
 
       # Algorithm animations (meta/SPEC.md §18.7): the player, the scene bundles and
       # the key frames, before the pages, which show an animation only once it is

@@ -31,8 +31,7 @@
     }
     document.querySelectorAll(".tikz-figure").forEach(function (fig) {
       const src = fig.querySelector(".tikz-src");
-      const img = fig.querySelector("img");
-      if (src && img) img.setAttribute("data-tex", src.getAttribute("data-tex"));
+      if (src) fig.querySelectorAll("img").forEach(function (img) { img.setAttribute("data-tex", src.getAttribute("data-tex")); });
     });
   }
 

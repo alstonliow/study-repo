@@ -394,7 +394,13 @@ def transform(body: str, here) -> str:
             return "\n".join(ind + l for l in ["```{=html}", f'<pre class="pseudocode">{src}</pre>', "```"])
         code = textwrap.dedent(m.group(2))
         name = SVGS.get(code)
-        inner = f"![](/tikz/{name}){{width={tikz.svg_width(name, TIKZ)}px}}" if name else "*(Figure available in the PDF version.)*"
+        if name:   # day and night SVGs; styles.css shows the one for the theme
+            w, h = tikz.svg_size(name, TIKZ)
+            size = f'width={w}px height={h}px loading="lazy"'
+            inner = (f'![](/tikz/{name}){{.tikz-day {size}}}'
+                     f'![](/tikz/{tikz.dark_name(name)}){{.tikz-night {size}}}')
+        else:
+            inner = "*(Figure available in the PDF version.)*"
         # the LaTeX source, for copy-with-TeX (site/_assets/copy-tex.html)
         src = html.escape(code, quote=True).replace("\n", "&#10;")
         return "\n".join(ind + l for l in ["::: {.tikz-figure}", inner, "",

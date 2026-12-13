@@ -322,7 +322,8 @@ mjx-container[jax][display="true"] { display: block; max-width: 100%; overflow-x
 /* ---------- figures ---------- */
 .tikz-figure { text-align: center; margin: 1.2em 0; }
 .tikz-figure img { max-width: 100%; height: auto; }
-body.quarto-dark .tikz-figure img { filter: invert(0.88) hue-rotate(180deg); }
+.tikz-figure img.tikz-night, body.quarto-dark .tikz-figure img.tikz-day { display: none; }
+body.quarto-dark .tikz-figure img.tikz-night { display: inline; }
 /* numbered figures (::: {#fig-...}): centred caption under the drawing */
 .quarto-figure .tikz-figure { margin: 0.4em 0 0; }
 .quarto-figure .tikz-figure p { margin: 0; }
