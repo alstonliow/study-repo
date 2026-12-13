@@ -138,9 +138,11 @@ def show_animations(text: str, render) -> str:
 
 
 def caption_figures(text: str, label_of, anchor, cls: str = "st-figure", suffix: str = "",
-                    opening: str = "") -> str:
+                    opening: str = "", top: bool = False) -> str:
     """Figures (fig- divs): drop Quarto's numbering; put label_of(div) in front of
-    the caption (the div's last paragraph) and keep the id with anchor(id)."""
+    the caption (the div's last paragraph) and keep the id with anchor(id), in
+    front of the caption, or at the top of the figure when `top` (so a link to
+    it shows the drawing, not only its caption)."""
     lines = text.split("\n")
     for d in reversed(divs_in(text)):
         if not d.id or not d.id.startswith("fig-"):
@@ -151,12 +153,13 @@ def caption_figures(text: str, label_of, anchor, cls: str = "st-figure", suffix:
         attrs = re.sub(r"(?:^|\s)#" + re.escape(d.id) + r"(?=\s|$)", "", m.group(2), count=1).strip()
         lines[i] = f"{m.group(1)} {{.{cls}{' ' + attrs if attrs else ''}}}" + opening
         last = next((x for x in range(j - 1, i, -1) if lines[x].strip()), None)
-        if last is None or lines[last].strip().startswith(("```", ":::")):
+        if top or last is None or lines[last].strip().startswith(("```", ":::")):
             lines[i] += "\n" + anchor(d.id)
+        if last is None or lines[last].strip().startswith(("```", ":::")):
             continue
         first = last
         while first - 1 > i and lines[first - 1].strip() and not lines[first - 1].strip().startswith(("```", ":::")):
             first -= 1
-        lines[first] = anchor(d.id) + label_of(d) + lines[first]
+        lines[first] = ("" if top else anchor(d.id)) + label_of(d) + lines[first]
         lines[last] += suffix
     return "\n".join(lines)

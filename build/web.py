@@ -134,8 +134,9 @@ def block_title(d, holder) -> str:
 
 
 def figure_label(d, holder) -> str:
+    """'Figure 4.22.1:' in front of a caption, a link to the figure itself."""
     n = NUMBERING.block(d.id)
-    return f"[**Figure {num(n, holder.id)}:**]{{.fig-label}} " if n else ""
+    return f"[**Figure {num(n, holder.id)}:**](#{d.id}){{.fig-label}} " if n else ""
 
 
 def link_for(ref: str, here) -> str:
@@ -409,7 +410,7 @@ def transform(body: str, here) -> str:
     body = add_example_levels(show_animations(body, anim_player))
     if getattr(here, "id", None) in REPO.notes:          # numbered titles and captions (numbering.py)
         body = title_blocks(body, lambda d: block_title(d, here), anchor)
-        body = caption_figures(body, lambda d: figure_label(d, here), anchor)
+        body = caption_figures(body, lambda d: figure_label(d, here), anchor, top=True)
     body = RAW.sub(raw_sub, body)
     body = wrap_plain_ids(body)
     body = fix_claims(body)

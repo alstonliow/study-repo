@@ -610,6 +610,13 @@ nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec);
 .st-figure { margin: 1.4em 0; }
 .st-figure p:has(> .fig-label) { text-align: center; color: var(--notec); font-size: 0.9em; margin-top: 0.4em; }
 .st-figure .fig-label strong { color: var(--bs-body-color); font-weight: 600; }
+/* the label links to the figure; the anchor sits at the figure's top, in a paragraph of its own */
+.st-figure a.fig-label { color: inherit; text-decoration: none; }
+.st-figure a.fig-label:hover strong { color: var(--defc); }
+.st-figure > p:has(> .anchor:only-child) { margin: 0; height: 0; }
+.st-figure:has(> p > .anchor:target) { animation: fig-target 1.6s ease-out; border-radius: 6px; }
+@keyframes fig-target { from { background: color-mix(in srgb, var(--defc) 14%, transparent); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .st-figure:has(> p > .anchor:target) { animation: none; } }
 
 /* ---------- map of topics (build/web.py map_page, _assets/map.html) ---------- */
 /* colours: site/_assets/tokens.json */
