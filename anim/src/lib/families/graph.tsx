@@ -8,10 +8,12 @@ import {
   tween,
 } from '@motion-canvas/core';
 import {FONT, Theme, alpha} from '../theme';
-import {ring} from '../fx';
+import {fly, ring, roll} from '../fx';
+import {FS} from '../theme';
 
 export type NodeState = 'idle' | 'frontier' | 'current' | 'final' | 'dim';
-export type EdgeState = 'idle' | 'tree' | 'active' | 'path' | 'reject';
+/** Edge states; `back`, `forward`, `cross` are DFS edge classes, `chosen` and `dropped` an MST's verdicts. */
+export type EdgeState = 'idle' | 'tree' | 'active' | 'path' | 'reject' | 'back' | 'forward' | 'cross' | 'chosen' | 'dropped';
 
 /** An edge: tail, head, weight, and optionally a bend in degrees (TikZ's `bend left`). */
 export type EdgeSpec = [string, string, number] | [string, string, number, number];
@@ -21,6 +23,8 @@ export interface GraphSpec {
   edges: EdgeSpec[];
   directed?: boolean;
   radius?: number;
+  /** Draw the weights (default true). */
+  weights?: boolean;
   /** Where each node's value tag sits. Default: above. */
   tagBelow?: string[];
 }
@@ -74,7 +78,7 @@ export class GraphView {
       const line = this.shape({a, ctrl, b}, {stroke: T.faint, lineWidth: 4, end: 0, opacity: 0});
       const wt = (
         <Txt
-          text={String(w)}
+          text={spec.weights === false ? '' : String(w)}
           position={mid.add(nrm.scale(30))}
           fontFamily={FONT.serif}
           fontSize={34}
@@ -137,8 +141,11 @@ export class GraphView {
   pos(id: string) {
     return this.N.get(id)!.c.position();
   }
+  /** The edge u→v; in an undirected graph also the edge given as v–u. */
   edge(u: string, v: string) {
-    return this.E.get(u + v)!;
+    const e = this.E.get(u + v) ?? (this.spec.directed === false ? this.E.get(v + u) : undefined);
+    if (!e) throw new Error(`no edge ${u}${v}`);
+    return e;
   }
   out(u: string) {
     return [...this.E.values()].filter(e => e.u === u);
@@ -203,15 +210,26 @@ export class GraphView {
   *setEdge(u: string, v: string, s: EdgeState, dur = 0.4) {
     const T = this.T;
     const e = this.edge(u, v);
+    const was = e.state;
     e.state = s;
-    const style = {
-      idle: {c: T.faint, lw: 4, glow: 0, w: T.sub},
-      tree: {c: T.ink, lw: 6, glow: 0, w: T.sub},
-      active: {c: T.frontier, lw: 7, glow: T.glow * 0.8, w: T.frontier},
-      path: {c: T.current, lw: 9, glow: T.glow, w: T.current},
-      reject: {c: T.reject, lw: 6, glow: 0, w: T.reject},
-    }[s];
+    const styles: Record<EdgeState, {c: string; lw: number; glow: number; w: string; dash: number[]; o: number}> = {
+      idle: {c: T.faint, lw: 4, glow: 0, w: T.sub, dash: [], o: 1},
+      tree: {c: T.ink, lw: 6, glow: 0, w: T.sub, dash: [], o: 1},
+      active: {c: T.frontier, lw: 7, glow: T.glow * 0.8, w: T.frontier, dash: [], o: 1},
+      path: {c: T.current, lw: 9, glow: T.glow, w: T.current, dash: [], o: 1},
+      reject: {c: T.reject, lw: 6, glow: 0, w: T.reject, dash: [], o: 1},
+      back: {c: T.reject, lw: 5, glow: 0, w: T.sub, dash: [14, 10], o: 1},
+      forward: {c: T.current, lw: 5, glow: 0, w: T.sub, dash: [14, 10], o: 1},
+      cross: {c: T.sub, lw: 4, glow: 0, w: T.sub, dash: [4, 10], o: 1},
+      chosen: {c: T.final, lw: 9, glow: T.glow * 0.6, w: T.final, dash: [], o: 1},
+      dropped: {c: T.faint, lw: 3, glow: 0, w: T.sub, dash: [8, 10], o: 0.5},
+    };
+    const style = styles[s];
+    e.line.lineDash(style.dash);
+    // opacity is the focus's, except for a dropped edge (and one leaving that state)
+    const fade = s === 'dropped' || was === 'dropped';
     yield* all(
+      fade ? e.line.opacity(style.o, dur) : undefined,
       e.line.stroke(style.c, dur),
       e.line.lineWidth(style.lw, dur),
       e.line.shadowColor(style.c, dur),
@@ -240,6 +258,16 @@ export class GraphView {
     yield* all(sweep.start(1, 0.3), dot.opacity(0, 0.3), dot.scale(2, 0.3));
     sweep.remove();
     dot.remove();
+  }
+
+  /** Show a node's tag: a DFS time pair `d/f`, a BFS layer, any short label. */
+  *label(id: string, text: string, color?: string) {
+    const t = this.tag(id);
+    if (t.opacity() === 0 || !t.text()) {
+      t.text(text);
+      if (color) t.fill(color);
+      yield* t.opacity(1, 0.35);
+    } else yield* roll(t, text, color);
   }
 
   *pulse(id: string, color: string) {
@@ -281,5 +309,45 @@ export class GraphView {
       ...[...this.E.values()].flatMap(e => [e.line.opacity(1, dur), e.w.opacity(1, dur)]),
       ...[...this.N.values()].flatMap(n => [n.c.opacity(1, dur), n.tag.opacity(1, dur)]),
     );
+  }
+}
+
+/**
+ * A topological order strip: vertices fly from the graph into a row of slots,
+ * at the back (Kahn's algorithm) or the front (DFS finishing order); the
+ * others slide to make room.
+ */
+export class OrderStrip {
+  readonly root = (<Node />) as Node;
+  private readonly chips: {id: string; n: Node}[] = [];
+
+  constructor(private readonly T: Theme, private readonly o: {position: [number, number]; pitch?: number; label?: string}) {
+    this.root.position(o.position);
+    if (o.label)
+      this.root.add(<Txt text={o.label} x={-30} offset={[1, 0]} fontFamily={FONT.serif} fontSize={FS.label} fill={T.sub} />);
+  }
+
+  private slot(k: number) {
+    return new Vector2(20 + (this.o.pitch ?? 84) * (k + 0.5), 0);
+  }
+
+  /** v flies from `from` (canvas coordinates) into the strip. */
+  *put(v: string, from: Vector2, at: 'front' | 'back' = 'back') {
+    const n = (
+      <Node opacity={0}>
+        <Circle size={64} stroke={this.T.final} lineWidth={4} fill={alpha(this.T.final, 0.16)} />
+        <Txt text={v} fontFamily={FONT.math} fontSize={FS.label} fill={this.T.ink} />
+      </Node>
+    ) as Node;
+    this.root.add(n);
+    const k = at === 'front' ? 0 : this.chips.length;
+    this.chips.splice(k, 0, {id: v, n});
+    const here = this.root.position();
+    yield* all(
+      fly(this.root, v, from.sub(here), this.slot(k), {font: FONT.math, size: FS.big, color: this.T.final, toSize: FS.label}),
+      ...this.chips.filter(c => c.n !== n).map(c => c.n.position(this.slot(this.chips.indexOf(c)), 0.5, easeInOutCubic)),
+    );
+    n.position(this.slot(k));
+    yield* n.opacity(1, 0.2);
   }
 }

@@ -20,8 +20,11 @@ header button { background: transparent; color: inherit; border: 1px solid var(-
 <script type="module">
 // Development page for one scene (?id=<id>), and the page scripts/export.mjs
 // drives (?export=1). The markup is the website's (src/player/player.ts).
-import {mount, TOKENS} from '../dist/player.js';
+// ?dist=dist-gallery&out=output-gallery shows the gallery (npm run gallery).
 const q = new URLSearchParams(location.search);
+const safe = (v, d) => (/^[\w-]+$/.test(v ?? '') ? v : d);
+const DIST = safe(q.get('dist'), 'dist'), OUT = safe(q.get('out'), 'output');
+const {mount, TOKENS} = await import(`../${DIST}/player.js`);
 const id = q.get('id') ?? 'fig-dijkstra-2';
 let theme = q.get('theme') ?? localStorage.getItem('anim-theme') ?? 'dark';
 const paint = t => {
@@ -29,8 +32,8 @@ const paint = t => {
   for (const [k, v] of Object.entries(c)) s.setProperty(`--anim-${k}`, v);
 };
 const esc = s => s.replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[ch]);
-const man = await fetch(`../output/${id}/manifest.json`, {cache: 'no-store'}).then(r => (r.ok ? r.json() : {figures: []})).catch(() => ({figures: []}));
-const img = (cls, file) => ['light', 'dark'].map(t => `<img class="${cls} k-${t}" src="../output/${id}/${t}/${file}" alt="">`).join('');
+const man = await fetch(`../${OUT}/${id}/manifest.json`, {cache: 'no-store'}).then(r => (r.ok ? r.json() : {figures: []})).catch(() => ({figures: []}));
+const img = (cls, file) => ['light', 'dark'].map(t => `<img class="${cls} k-${t}" src="../${OUT}/${id}/${t}/${file}" alt="">`).join('');
 document.getElementById('id').textContent = id;
 document.getElementById('slot').innerHTML = `
   <div class="anim" data-anim="${id}" data-theme="${theme}" tabindex="0">

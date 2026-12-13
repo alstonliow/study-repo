@@ -1,0 +1,17 @@
+\begin{algorithm}
+\caption{Gallery}
+\begin{algorithmic}
+\INPUT An array $A[0..n-1]$
+\OUTPUT $A$ in non-decreasing order
+\FOR{$j=1$ to $n-1$}
+    \STATE $\mathit{key}\gets A[j]$
+    \STATE $i\gets j-1$
+    \WHILE{$i\ge0$ and $A[i]>\mathit{key}$}
+        \STATE $A[i+1]\gets A[i]$
+        \STATE $i\gets i-1$
+    \ENDWHILE
+    \STATE $A[i+1]\gets\mathit{key}$
+\ENDFOR
+\RETURN $A$
+\end{algorithmic}
+\end{algorithm}

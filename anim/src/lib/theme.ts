@@ -35,10 +35,24 @@ export function useTheme(): Theme {
 
 export const alpha = (c: string, a: number) => new Color(c).alpha(a);
 
-/** Canvas faces registered in fonts.ts: the site's serif (narration, labels, pseudocode),
- * Computer Modern (maths letters, symbols the serif lacks), JetBrains Mono. */
+/** Canvas faces, all bundled and registered in fonts.ts: the site's serif (narration,
+ * labels, pseudocode), Computer Modern upright (CMU: symbols the serif lacks, ∞ − → ≤)
+ * and italic (CMUI: maths letters, Greek), JetBrains Mono. No system face is named,
+ * so key frames are the same on every machine; `serif` is only the last resort for a
+ * glyph none of them has. Pseudocode maths is MathJax paths (maths.tsx). */
 export const FONT = {
-  serif: 'SourceSerif, CMU, Georgia, serif',
-  math: 'CMUI, CMU, Georgia, serif',
-  mono: 'Mono, Menlo, monospace',
+  serif: 'SourceSerif, CMU, CMUI, serif',
+  math: 'CMUI, CMU, SourceSerif, serif',
+  mono: 'Mono, CMU, monospace',
+};
+
+/** Font sizes in px at 1080p. Nothing on the canvas is below FS.min (src/player/layout.ts
+ * checks every key frame), so text stays readable on a phone. */
+export const FS = {
+  min: 28, // the floor: indices, field labels, line numbers
+  small: 30, // secondary labels
+  label: 34, // names, weights, keys
+  body: 36, // values, table cells
+  big: 44, // node names
+  title: 50,
 };

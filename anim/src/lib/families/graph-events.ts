@@ -17,7 +17,15 @@ export type GraphEvent =
   | {t: 'improve'; u: string; v: string; value: number; old: number} // the test passed: v gets value, parent u
   | {t: 'keep'; u: string; v: string; value: number} // the test failed
   | {t: 'settle'; u: string} // u is final
-  | {t: 'finish'; value: Record<string, number>; parent: Record<string, string | null>};
+  | {t: 'finish'; value: Record<string, number>; parent: Record<string, string | null>}
+  // searches: DFS discovery (gray) with its time, or a BFS vertex reached, with its layer, from `from`
+  | {t: 'discover'; u: string; from?: string; time?: number; layer?: number}
+  | {t: 'close'; u: string; time?: number} // DFS: u finished (black)
+  | {t: 'classify'; u: string; v: string; kind: 'tree' | 'back' | 'forward' | 'cross'} // DFS edge classes
+  // spanning trees: the edge taken, or turned down because it closes a cycle
+  | {t: 'accept'; u: string; v: string}
+  | {t: 'reject'; u: string; v: string}
+  | {t: 'order'; u: string; at: 'front' | 'back'}; // u joins the topological order
 
 /** Out-neighbours in input order. */
 export function outEdges(g: WeightedGraph, u: string): [string, number][] {

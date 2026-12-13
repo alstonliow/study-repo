@@ -7,7 +7,7 @@ import {DUR} from '../motion.ts';
 import {ArrayTable, Caption, QueueView} from '../panels';
 import type {Pseudocode} from '../pseudo';
 import {FONT, Theme} from '../theme';
-import {GraphView} from './graph';
+import {GraphView, OrderStrip} from './graph';
 import type {GraphEvent} from './graph-events.ts';
 
 /**
@@ -38,13 +38,14 @@ export interface GraphStage {
   T: Theme;
   g: GraphView;
   code: Pseudocode;
-  table: ArrayTable; // rows 'd' and 'π', one column per vertex
+  table?: ArrayTable; // rows 'd' and 'π', one column per vertex
   queue?: QueueView;
+  strip?: OrderStrip; // the topological order
   cap: Caption;
 }
 
 export function* playGraph(S: GraphStage, events: GraphEvent[], beats: GraphBeats) {
-  const {T, g, code, table, queue, cap} = S;
+  const {T, g, code, table, queue, cap, strip} = S;
   const fx = g.fx;
   const ctx: GraphCtx = {value: {}, parent: {}, improved: []};
   const {value, parent} = ctx;
@@ -72,12 +73,12 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: GraphBeat
         for (const v of g.ids()) parent[v] = null;
         mark('Set up');
         yield* all(focus('init'), say(e));
-        table.fillRow('π', '–');
-        yield* all(g.showTags('∞'), ...g.ids().map(v => table.set('d', v, fmt(e.value[v]), undefined, false)));
+        table?.fillRow('π', '–');
+        yield* all(g.showTags('∞'), ...g.ids().map(v => table?.set('d', v, fmt(e.value[v]), undefined, false)));
         const known = g.ids().filter(v => e.value[v] !== Infinity);
         yield* all(
           ...known.map(v => all(g.setNode(v, 'frontier'), roll(g.tag(v), fmt(e.value[v]), T.frontier), ring(fx, g.pos(v), g.r, T.frontier))),
-          ...known.map(v => table.set('d', v, fmt(e.value[v]), T.frontier)),
+          ...known.map(v => table?.set('d', v, fmt(e.value[v]), T.frontier)),
         );
         if (key(e, 'Initialize')) yield* waitFor(DUR.key);
         break;
@@ -125,8 +126,8 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: GraphBeat
           g.setNode(e.v, 'frontier'),
           ring(fx, g.pos(e.v), g.r, T.update),
           g.setEdge(e.u, e.v, 'tree'),
-          table.set('d', e.v, fmt(e.value), T.ink),
-          table.set('π', e.v, e.u, T.ink),
+          table?.set('d', e.v, fmt(e.value), T.ink),
+          table?.set('π', e.v, e.u, T.ink),
           say(e),
         );
         sum!.remove();
@@ -144,11 +145,63 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: GraphBeat
         break;
       }
       case 'settle': {
-        yield* all(g.setNode(e.u, 'final'), table.color('d', e.u, T.final), g.unfocus(), code.clear(), say(e));
+        yield* all(g.setNode(e.u, 'final'), table?.color('d', e.u, T.final), g.unfocus(), code.clear(), say(e));
         yield* all(...ctx.improved.map(([v]) => g.setEdge(e.u, v, 'active', DUR.quick)));
         if (key(e, `${e.u} settled`)) yield* waitFor(DUR.key);
         else yield* waitFor(DUR.move);
         yield* all(...ctx.improved.map(([v]) => g.setEdge(e.u, v, parent[v] === e.u ? 'tree' : 'idle', DUR.quick)));
+        break;
+      }
+      case 'discover': {
+        mark(`Discover ${e.u}`);
+        yield* all(focus('discover'), say(e));
+        if (e.from) yield* all(g.setEdge(e.from, e.u, 'active', DUR.quick), g.travel(e.from, e.u));
+        const tag = e.time !== undefined ? `${e.time}/` : e.layer !== undefined ? String(e.layer) : null;
+        yield* all(
+          g.setNode(e.u, 'frontier'),
+          ring(fx, g.pos(e.u), g.r, T.frontier),
+          e.from ? g.setEdge(e.from, e.u, 'tree') : undefined,
+          tag !== null ? g.label(e.u, tag, T.frontier) : undefined,
+        );
+        if (key(e, `${e.u} discovered`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'close': {
+        mark(`Finish ${e.u}`);
+        yield* all(focus('close'), say(e));
+        const d = g.tag(e.u).text();
+        yield* all(g.setNode(e.u, 'final'), e.time !== undefined ? g.label(e.u, `${d}${e.time}`, T.final) : undefined);
+        if (key(e, `${e.u} finished`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'classify': {
+        mark(`Edge ${e.u}${e.v}`);
+        yield* all(focus('classify'), say(e));
+        yield* g.travel(e.u, e.v, T.sub, DUR.move);
+        yield* g.setEdge(e.u, e.v, e.kind);
+        if (key(e, `${e.u}${e.v}: ${e.kind}`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'accept':
+      case 'reject': {
+        const ok = e.t === 'accept';
+        mark(`${ok ? 'Take' : 'Skip'} ${e.u}${e.v}`);
+        yield* all(focus(e.t), say(e), g.setEdge(e.u, e.v, 'active', DUR.quick));
+        yield* waitFor(DUR.quick);
+        if (ok) yield* all(g.setEdge(e.u, e.v, 'chosen'), g.setNode(e.u, 'final'), g.setNode(e.v, 'final'));
+        else {
+          yield* g.setEdge(e.u, e.v, 'reject', DUR.quick);
+          yield* shake(g.edge(e.u, e.v).w);
+          yield* g.setEdge(e.u, e.v, 'dropped');
+        }
+        if (key(e, ok ? 'Edge taken' : 'Edge skipped')) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'order': {
+        mark(`Order ${e.u}`);
+        yield* all(focus('order'), say(e));
+        if (strip) yield* strip.put(e.u, g.pos(e.u), e.at);
+        if (key(e, `${e.u} placed`)) yield* waitFor(DUR.key);
         break;
       }
       case 'finish': {

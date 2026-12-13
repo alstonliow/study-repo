@@ -52,6 +52,10 @@ const svg = (d: string, cls = '') => `<svg viewBox="0 0 24 24"${cls ? ` class="$
 /** `base` is the folder of player.js, which holds scenes/<id>.js. */
 export async function mount(root: HTMLElement, id: string, theme: Theme, base: string): Promise<Controller> {
   const project: Project = (await import(/* @vite-ignore */ new URL(`scenes/${id}.js`, base).href)).default;
+  // an error inside the scene (a failed pseudocode match, say) goes to the console, where export.mjs sees it
+  project.logger.onLogged.subscribe(p => {
+    if (p.level === 'error') console.error(`${id}: ${p.message}${p.stack ? `\n${p.stack}` : ''}`);
+  });
   await document.fonts.ready;
 
   const rendering = project.meta.getFullRenderingSettings();

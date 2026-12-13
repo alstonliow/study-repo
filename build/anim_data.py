@@ -8,7 +8,8 @@ Files of blocks that no longer exist are removed. anim/gen/ is built, not
 committed.
 
     python3 build/anim_data.py              # write anim/gen/
-    python3 build/anim_data.py --coverage   # algorithms with an animation, per branch
+    python3 build/anim_data.py --coverage   # algorithms with an animation or exempt, per branch
+    python3 build/anim_data.py --gallery    # anim/gallery/gallery.json for the gallery scene
 
 Everything is read through build/model.py; build/check.py uses `problems` and
 `coverage` from here for its `animations` rule.
@@ -21,6 +22,8 @@ import textwrap
 from collections import Counter
 from pathlib import Path
 
+import yaml
+
 import algorithmic
 from model import ROOT, Animation, Repo, load
 
@@ -29,6 +32,8 @@ SCENES = ROOT / "anim" / "scenes"
 DIST = ROOT / "anim" / "dist"            # player.js, scenes/<id>.js, chunks/ (make anim)
 OUTPUT = ROOT / "anim" / "output"        # <id>/{light,dark}/NN.png and manifest.json (make anim)
 PLAYER_CSS = ROOT / "anim" / "src" / "player" / "player.css"
+EXEMPT = ROOT / "anim" / "exempt.yml"     # algorithm blocks without an animation, with reasons
+GALLERY = ROOT / "anim" / "gallery"       # the gallery scene (no note): gallery.tex -> gallery.json
 
 
 def key_frames(block_id: str, player: bool = True) -> list[dict] | None:
@@ -63,7 +68,7 @@ def scenes() -> set[str]:
 
 def problems(repo: Repo, widget_ids: set[str]) -> list[str]:
     """Errors of SPEC §18.7 item 2: every block has a scene and every scene a block,
-    the algorithm resolves, no widget for an animated figure."""
+    the algorithm resolves, no widget for an animated figure, anim/exempt.yml resolves."""
     out = []
     have = scenes()
     seen: set[str] = set()
@@ -87,19 +92,58 @@ def problems(repo: Repo, widget_ids: set[str]) -> list[str]:
             out.append(f"{where}: figure {a.id} has both an animation and a widget; remove the widget")
     for sid in sorted(have - seen):
         out.append(f"anim/scenes/{sid}.tsx: scene without an animation block")
+    return out + exempt_problems(repo)
+
+
+def exempt() -> list[dict]:
+    """Entries of anim/exempt.yml: {note, algorithm, reason} (SPEC §18.7 item 2)."""
+    if not EXEMPT.exists():
+        return []
+    return yaml.safe_load(EXEMPT.read_text(encoding="utf-8")) or []
+
+
+def exempt_problems(repo: Repo) -> list[str]:
+    """An exempt entry names one algorithm block (note id and caption), has a
+    reason, is listed once, and that block has no animation."""
+    out = []
+    shown = {(nid, a.algorithm.caption) for nid, a in animations(repo) if a.algorithm}
+    seen: set[tuple[str, str]] = set()
+    for k, e in enumerate(exempt(), 1):
+        where = f"anim/exempt.yml: entry {k}"
+        if not isinstance(e, dict) or set(e) != {"note", "algorithm", "reason"}:
+            out.append(f"{where}: needs exactly note, algorithm and reason")
+            continue
+        key = (str(e["note"]), str(e["algorithm"]))
+        n = repo.notes.get(key[0])
+        if n is None:
+            out.append(f"{where}: no note {key[0]}")
+        elif sum(al.caption == key[1] for al in n.algorithms()) != 1:
+            out.append(f'{where}: no single algorithm captioned "{key[1]}" in {key[0]}')
+        if not str(e["reason"] or "").strip():
+            out.append(f"{where}: the reason is empty")
+        if key in seen:
+            out.append(f'{where}: "{key[1]}" in {key[0]} is listed twice')
+        if key in shown:
+            out.append(f'{where}: "{key[1]}" in {key[0]} has an animation; remove it from the list')
+        seen.add(key)
     return out
 
 
-def coverage(repo: Repo) -> dict[str, tuple[int, int]]:
-    """Branch -> (algorithms with an animation, algorithms)."""
+def coverage(repo: Repo) -> dict[str, tuple[int, int, int]]:
+    """Branch -> (algorithms with an animation, algorithms exempt, algorithms)."""
     shown = {(nid, a.algorithm.file, a.algorithm.line) for nid, a in animations(repo) if a.algorithm}
+    skip = {(str(e.get("note")), str(e.get("algorithm"))) for e in exempt() if isinstance(e, dict)}
     total: Counter[str] = Counter()
     done: Counter[str] = Counter()
+    free: Counter[str] = Counter()
     for n in repo.notes.values():
         for al in n.algorithms():
             total[n.branch] += 1
-            done[n.branch] += (n.id, al.file, al.line) in shown
-    return {b: (done[b], total[b]) for b in sorted(total)}
+            if (n.id, al.file, al.line) in shown:
+                done[n.branch] += 1
+            elif (n.id, al.caption) in skip:
+                free[n.branch] += 1
+    return {b: (done[b], free[b], total[b]) for b in sorted(total)}
 
 
 def export(repo: Repo) -> list[Path]:
@@ -128,14 +172,31 @@ def export(repo: Repo) -> list[Path]:
     return written
 
 
+def gallery() -> Path:
+    """anim/gallery/gallery.json: the gallery scene's data, in the shape of a
+    block's, from the demonstration pseudocode gallery.tex (no note)."""
+    src = (GALLERY / "gallery.tex").read_text(encoding="utf-8").strip()
+    typeset = algorithmic.typeset(src)
+    data = {"id": "gallery", "note": "", "caption": "Every view and motion of the animation library.",
+            "algorithm": {"caption": "Gallery", "title": typeset["caption"], "file": "anim/gallery/gallery.tex", "line": 1,
+                          "source": src, "lines": typeset["lines"]}}
+    p = GALLERY / "gallery.json"
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return p
+
+
 def main() -> None:
+    if "--gallery" in sys.argv:
+        print(f"{gallery().relative_to(ROOT)}")
+        return
     repo = load()
     if "--coverage" in sys.argv:
         cov = coverage(repo)
-        for b, (d, t) in cov.items():
-            print(f"{d:4}/{t:<4} {b}")
-        d, t = sum(v[0] for v in cov.values()), sum(v[1] for v in cov.values())
-        print(f"{d:4}/{t:<4} algorithms with an animation")
+        print("done exempt / total")
+        for b, (d, x, t) in cov.items():
+            print(f"{d:4} {x:6} / {t:<5} {b}")
+        d, x, t = (sum(v[i] for v in cov.values()) for i in range(3))
+        print(f"{d:4} {x:6} / {t:<5} algorithms with an animation or exempt")
         return
     out = export(repo)
     print(f"anim/gen: {len(out)} animation(s)")

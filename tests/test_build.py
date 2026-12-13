@@ -387,6 +387,40 @@ class TestAnimations(Repo):
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("animations: 0/1 algorithms", r.stdout)
 
+    def exempt(self, text: str) -> None:
+        (self.root / "anim").mkdir(exist_ok=True)
+        (self.root / "anim" / "exempt.yml").write_text(text, encoding="utf-8")
+
+    ENTRY = "- note: t/alpha/first\n  algorithm: Find $x_{\\min}$\n  reason: too small to animate.\n"
+
+    def test_exempt_algorithm_counts_as_covered(self):
+        self.add(self.ALGO)
+        self.exempt(self.ENTRY)
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("animations: 1/1 algorithms (1 exempt)", r.stdout)
+        r = run("anim_data.py", self.root, "--coverage")
+        self.assertIn("   0      1 / 1     t/alpha", r.stdout)
+
+    def test_exempt_entry_must_resolve(self):
+        self.add(self.ALGO)
+        self.exempt(self.ENTRY.replace("Find", "Lose") + "- note: t/none\n  algorithm: X\n  reason: r\n"
+                    + "- note: t/alpha/first\n  algorithm: Find $x_{\\min}$\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn('entry 1: no single algorithm captioned "Lose $x_{\\min}$" in t/alpha/first', r.stdout)
+        self.assertIn("entry 2: no note t/none", r.stdout)
+        self.assertIn("entry 3: needs exactly note, algorithm and reason", r.stdout)
+
+    def test_exempt_entry_listed_twice_or_animated(self):
+        self.add(self.ALGO + "\n" + self.block())
+        self.scene("fig-first-1")
+        self.exempt(self.ENTRY + self.ENTRY.replace("too small", "again"))
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("entry 1: \"Find $x_{\\min}$\" in t/alpha/first has an animation", r.stdout)
+        self.assertIn("entry 2: \"Find $x_{\\min}$\" in t/alpha/first is listed twice", r.stdout)
+
 
 class TestAlgorithmic(unittest.TestCase):
     """Pseudocode as lines, numbered and indented like pseudocode.js (meta/SPEC.md §18.3)."""

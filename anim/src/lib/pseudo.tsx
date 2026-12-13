@@ -1,10 +1,11 @@
-import {Latex, Layout, Line, Node, Rect, Txt} from '@motion-canvas/2d';
+import {Layout, Line, Node, Rect, Txt} from '@motion-canvas/2d';
 import {all} from '@motion-canvas/core';
 import type {Part, PseudoLine} from './data.ts';
 import {useData} from './data.ts';
 import {line} from './lines.ts';
+import {Maths} from './maths';
 import {DUR, EASE} from './motion.ts';
-import {FONT, Theme, alpha} from './theme';
+import {FONT, FS, Theme, alpha} from './theme';
 
 /**
  * The note's algorithm block, typeset as on the website (pseudocode.js with the
@@ -68,7 +69,7 @@ export class Pseudocode {
       if (!io) {
         this.root.add(
           <Txt text={String(ln.n)} x={numW - fs * 0.6} y={y} offset={[1, 0]} fontFamily={FONT.serif}
-               fontSize={fs * 0.72} fill={alpha(T.sub, 0.85)} />,
+               fontSize={Math.max(FS.min, fs * 0.72)} fill={alpha(T.sub, 0.85)} />,
         );
       }
       // scope lines: one short rule per nesting level, joined line to line
@@ -92,7 +93,7 @@ export class Pseudocode {
     const r = (<Layout layout direction="row" alignItems="center" offset={[-1, 0]} />) as Layout;
     for (const [kind, text] of parts) {
       if (kind === 'math') {
-        r.add(<Latex tex={`{\\color{${T.ink}} ${text}}`} fontSize={fs * 1.02} />);
+        r.add(<Maths tex={`{\\color{${T.ink}} ${text}}`} fontSize={fs * 1.02} />);
         continue;
       }
       const t = kind === 'fn' ? text.toUpperCase() : text;
@@ -101,7 +102,7 @@ export class Pseudocode {
           text={t}
           textWrap="pre"
           fontFamily={FONT.serif}
-          fontSize={kind === 'fn' ? fs * 0.8 : fs}
+          fontSize={kind === 'fn' ? Math.max(FS.min, fs * 0.8) : fs}
           fontWeight={kind === 'kw' || kind === 'bold' ? 600 : 400}
           letterSpacing={kind === 'fn' ? fs * 0.04 : 0}
           fill={kind === 'kw' && code ? T.current : kind === 'comment' ? T.sub : T.ink}

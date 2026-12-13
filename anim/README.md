@@ -17,7 +17,14 @@ src/player/                  the player (website and viewer): player.ts entry, m
                              player.css, layout.ts (the key-frame text check)
 src/lib/theme.ts             colours by role from tokens.gen.ts (make tokens); fonts
 src/lib/pseudo.tsx           the note's pseudocode typeset like the website; focus by text
-src/lib/families/graph*.ts*  graph family: view, event vocabulary, default choreography
+src/lib/layouts.ts           the standard layouts A, B, C by name; fit() into a stage box
+src/lib/widgets.tsx          VarsPanel, Pointers (named arrows), CompareBadge
+src/lib/beats.ts             a scene's lines, narration, key frames per event type
+src/lib/ops.ts               operation scripts: 'insert 5, delete 3' (data structures)
+src/lib/diagram.tsx          keyed nodes and links with sync(): the tree and pointer views
+src/lib/families/<f>.tsx     a family's view; <f>-events.ts its events (plain TS);
+                             <f>-play.tsx its default choreography. Families:
+                             graph, array, tree, table, pointer, timeline
 src/lib/panels.tsx           ArrayTable, QueueView, Caption
 src/lib/fx.tsx               roll, fly, ring, shake
 src/lib/motion.ts            the one table of durations and easings
@@ -25,6 +32,10 @@ src/lib/marks.ts             mark(title, {key, caption}): steps and key frames
 src/lib/algo.ts, lines.ts    algorithm contract; line matching (plain TS, tested under node)
 tests/                       node --test: every algorithm against its reference; line matching
 viewer/index.html            development page for one scene, with the website's markup
+                             (?dist=dist-gallery&out=output-gallery for the gallery)
+gallery/                     the gallery: every view and motion, no note (gallery.tsx,
+                             demo.ts, gallery.tex; gallery.json is built)
+exempt.yml                   algorithm blocks that get no animation, with reasons
 scripts/export.mjs           key frames of both themes to output/<id>/, with the render checks
 
 dist/                        player.js, scenes/<id>.js, chunks/runtime-*.js (npm run build)
@@ -36,7 +47,11 @@ From the repository root:
 ```
 make anim                    # all scenes; SCENES=fig-dijkstra-2 for some
 make anim-check              # tsc, tests, build, and the key-frame checks
+make anim-gallery            # the gallery to dist-gallery/ and output-gallery/gallery/
 ```
+
+Text on the canvas is at least 28 px (`FS` in theme.ts); the key-frame check
+fails on anything smaller.
 
 In `anim/`: `npm run dev` (Motion Canvas editor), `npm test`, `npm run serve`
 then http://127.0.0.1:5180/viewer/index.html?id=fig-dijkstra-2.
@@ -49,5 +64,6 @@ The website shows an animation once it is built: `make anim`, then
 
 A new animation: add the block to the note after its algorithm, run
 `make anim-data`, write `scenes/<id>.algo.ts` (events of the family) and
-`scenes/<id>.tsx` (start from a scene of the same family), run
+`scenes/<id>.tsx` (pick a layout, start from a scene of the same family or
+the gallery page of that family), run
 `make anim-check SCENES=<id>` and look at the key frames.

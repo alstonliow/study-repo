@@ -96,6 +96,52 @@ Dijkstra's algorithm from $s$ on the graph of @exm-dijkstra-1.
    `hash` (buckets, probes), `recursion` (call tree). A scene uses one family
    and the shared panels (pseudocode, variables, queue, narration). A new
    family needs the owner's approval, after a pilot scene.
+6. **Base layer** (round 0, 2026-12-13), in `anim/src/lib/`, shared by every
+   family:
+   - three standard layouts, picked by name (`layouts.ts`): A, stage left and
+     pseudocode right; B, a wide stage on top and pseudocode lower right (arrays);
+     C, two linked stages left and pseudocode right (a heap as tree and array).
+     `fit` maps a figure's coordinates into a stage box, so scenes place no
+     panel by hand;
+   - the variables panel (`i = 3`, values roll), named pointers that glide and
+     stack on a shared target, the comparison badge (`a < b`, then true or
+     false), in `widgets.tsx`;
+   - beats (`beats.ts`): every family's choreography takes the scene's lines,
+     narration and key-frame captions per event type;
+   - operation scripts (`ops.ts`): a data-structure scene's input is a list of
+     operations as the note writes them (`insert 5, delete 3`);
+   - `diagram.tsx`: keyed nodes and links whose `sync` moves to a new
+     structure (stay and glide, pop in, fade out; links follow their ends),
+     shared by the tree and pointer families.
+
+   Families, each a view, an event vocabulary (`<family>-events.ts`, plain TS)
+   and a default choreography (`<family>-play.tsx`):
+   - `array`: compare, probe against a key, swap, write, shift, lift and drop,
+     range, split and merge, buckets and gather; cells or bars;
+   - `tree`: tidy layout (in-order rank for binary trees, so a rotation moves
+     nodes only vertically), node fields, paths, insert, delete, rotation,
+     recolouring (red and black), key swaps, multi-key node split; linked to an
+     array view in layout C;
+   - `table`: 1D and 2D tables and matrices; a cell computed from the cells
+     it uses, fill order, traceback;
+   - `pointer`: linked lists, hash chains, skip-list levels, union–find
+     forests with path compression (shape builders in `pointer-events.ts`);
+   - `timeline`: interval bars on an axis, re-sorting, taking and skipping, a
+     sweep line;
+   - `graph`, extended: DFS colours and discovery/finish times, BFS layers,
+     edge classes (tree, back, forward, cross), spanning-tree edges taken or
+     skipped, a topological order strip.
+
+   These cover what §18.4 item 5 lists for `hash` (pointer, array buckets)
+   and part of `tree` (heaps, union–find); `string`, `geometry` and
+   `recursion` come with their pilots.
+7. **Gallery.** `anim/gallery/` is a scene tied to no note, outside the
+   block checks, that shows every view and motion page by page, from the
+   demonstration pseudocode `gallery.tex`. `make anim-gallery` builds it into
+   `anim/dist-gallery/` and its key frames, both themes, into
+   `anim/output-gallery/gallery/`, never to the website. Its look is reviewed
+   before scenes are made in numbers; each later round (graph, array, tree,
+   table, pointer, timeline scenes) starts with a pilot the owner approves.
 
 ### 18.5 Website
 
@@ -135,11 +181,16 @@ their titles and captions; the block caption below (§15). `build/book.py`,
    block; `algorithm=` resolves; no widget for a figure with an animation.
    Algorithm blocks without an animation are counted, not errors: `make
    check` prints the total, `python3 build/anim_data.py --coverage` the count
-   per branch.
+   per branch. `anim/exempt.yml` lists the algorithm blocks that get no
+   animation, each by note id and caption (as `anim_data` names blocks), with
+   its reason (owner decision, 2026-12-13); coverage counts them as covered.
+   An entry that does not resolve to one block, lacks a reason, is listed
+   twice, or names a block that has an animation is an error.
 3. `make anim-check`: type check, the event-stream tests, and a render of
    every key frame in both themes that fails on overlapping text, text
-   outside the canvas, a failed pseudocode match, or a key-frame count
-   outside 3–9.
+   outside the canvas, text smaller than 28 px on the 1080p canvas (readable
+   on a phone; `FS.min` in `theme.ts`), an error the scene logs (a failed
+   pseudocode match), or a key-frame count outside 3–9.
 
 ### 18.8 Workflow
 

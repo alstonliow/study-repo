@@ -8,7 +8,8 @@
     "serve": "node scripts/serve.mjs",
     "export": "node scripts/export.mjs",
     "test": "node --test tests/*.test.ts",
-    "check": "tsc --noEmit -p . && npm test && npm run build && node scripts/export.mjs"
+    "check": "tsc --noEmit -p . && npm test && npm run build && node scripts/export.mjs",
+    "gallery": "GALLERY=1 vite build && ANIM_DIST=dist-gallery ANIM_OUT=output-gallery KEYS_MAX=40 node scripts/export.mjs gallery"
   },
   "devDependencies": {
     "@fontsource/jetbrains-mono": "^5.3.1",

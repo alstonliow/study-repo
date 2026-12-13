@@ -714,16 +714,17 @@ def check_widgets() -> None:
 @rule("animations", "animation blocks, their scenes and algorithms; coverage")
 def check_animations() -> None:
     """Every `.animation` block has a scene and every scene a block, its algorithm
-    resolves, no widget doubles it (meta/SPEC.md §18.7 item 2). Algorithms without
-    an animation are counted, not errors."""
+    resolves, no widget doubles it, anim/exempt.yml resolves (meta/SPEC.md §18.7
+    item 2). Algorithms without an animation are counted, not errors."""
     import anim_data
     path = ROOT / "site" / "_assets" / "widgets.html"
     widgets = set(WIDGET_KEY.findall(path.read_text(encoding="utf-8"))) if path.exists() else set()
     errors.extend(anim_data.problems(REPO, widgets))
     cov = anim_data.coverage(REPO)
-    done, total = sum(v[0] for v in cov.values()), sum(v[1] for v in cov.values())
+    done, free, total = (sum(v[i] for v in cov.values()) for i in range(3))
     if total:
-        print(f"animations: {done}/{total} algorithms (per branch: python3 build/anim_data.py --coverage)")
+        print(f"animations: {done + free}/{total} algorithms" + (f" ({free} exempt)" if free else "")
+              + " (per branch: python3 build/anim_data.py --coverage)")
 
 
 @rule("tokens", "files generated from the design tokens are up to date")

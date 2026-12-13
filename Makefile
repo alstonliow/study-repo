@@ -2,7 +2,7 @@ PYTHON ?= python3
 
 comma := ,
 
-.PHONY: check visual tokens anim-data anim anim-check readme test site preview clean-site check-private site-private preview-private private-site-src
+.PHONY: check visual tokens anim-data anim anim-check anim-gallery readme test site preview clean-site check-private site-private preview-private private-site-src
 
 check:
 	$(PYTHON) build/check.py
@@ -23,6 +23,12 @@ anim-data:
 # (SPEC §18.7). SCENES=<id>,<id> limits it to some scenes. Outputs are not committed.
 anim: anim-data
 	cd anim && { [ -d node_modules ] || npm ci; } && SCENES=$(SCENES) npm run build && node scripts/export.mjs $(subst $(comma), ,$(SCENES))
+
+# The gallery scene (anim/gallery/, no note): every view and motion of the library, key
+# frames of both themes to anim/output-gallery/gallery/ for review (SPEC §18.4 item 7)
+anim-gallery:
+	$(PYTHON) build/anim_data.py --gallery
+	cd anim && { [ -d node_modules ] || npm ci; } && npm run gallery
 
 # Type check, event-stream tests, and the key-frame render checks of every scene
 anim-check: anim-data

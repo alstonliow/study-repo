@@ -1,0 +1,37 @@
+# Algorithm blocks that get no animation (meta/SPEC.md §18.7 item 2), each with
+# its reason. A block is named as build/anim_data.py names it: the note id and
+# the algorithm's \caption, exactly. Coverage counts these as covered; an entry
+# that no longer resolves, or whose block has an animation, is a `make check`
+# error. Owner decision of 2026-12-13.
+
+- note: cs/graph-algorithms/weighted-shortest-paths
+  algorithm: Relax$(u,v)$
+  reason: one comparison and one assignment; every shortest-path animation shows it as its relax step.
+
+- note: cs/graph-algorithms/weighted-shortest-paths
+  algorithm: Parents from distances
+  reason: a single pass that reads off π from final distances; the shortest-path scenes end on the same tree.
+
+- note: cs/algorithms/problems-and-algorithms
+  algorithm: Birthday matching
+  reason: an introductory example of what an algorithm is, not an algorithm the notes go on to study.
+
+- note: cs/graph-algorithms/bellman-ford
+  algorithm: Bellman–Ford by graph duplication
+  reason: a proof device (a layered copy of the graph); the Bellman–Ford animation shows the algorithm that is run.
+
+- note: cs/graph-algorithms/johnson
+  algorithm: Johnson's algorithm
+  reason: a composition of Bellman–Ford and n runs of Dijkstra, both animated on their own; its reweighting is a formula, not a process.
+
+- note: cs/algorithm-design/floyd-warshall
+  algorithm: Bellman–Ford as a dynamic program
+  reason: the same relaxations as Bellman–Ford, reread as a recurrence; the note's table says it better than motion.
+
+- note: cs/algorithm-design/recursive-algorithms
+  algorithm: Shortest paths in a DAG, bottom up
+  reason: the same run as DAG relaxation, which is animated in its own note.
+
+- note: cs/graph-algorithms/depth-first-search
+  algorithm: Connected components
+  reason: a loop of DFS calls; the DFS animation shows the search, and the components are its trees.
