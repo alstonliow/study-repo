@@ -257,6 +257,8 @@ class Animation:
     caption: str
     algorithm: "Algorithm | None"
     named: str = ""      # the algorithm= attribute, if any
+    also: "Algorithm | None" = None  # a second block shown under it (also="<part of its caption>"), same file
+    also_named: str = ""
 
 
 @dataclass
@@ -398,7 +400,10 @@ class Note:
                 else:
                     before = [a for a in algos if a.file == name and a.line < d.line]
                     algo = before[-1] if before else None
-                out.append(Animation(d.id or "", name, d.line, d.body.strip(), algo, named))
+                also_named = d.attrs.get("also", "")
+                more = [a for a in algos if a.file == name and also_named in a.caption and a is not algo] if also_named else []
+                out.append(Animation(d.id or "", name, d.line, d.body.strip(), algo, named,
+                                     more[0] if len(more) == 1 else None, also_named))
         return out
 
     def units(self) -> list[tuple[str | None, Div]]:

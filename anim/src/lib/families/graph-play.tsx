@@ -8,6 +8,8 @@ import {DUR} from '../motion.ts';
 import {ArrayTable, Caption, QueueView} from '../panels';
 import type {Pseudocode} from '../pseudo';
 import {FONT, Theme} from '../theme';
+import type {CallStackView} from './callstack';
+import {EdgeLegend} from './edge-legend';
 import {GraphView, OrderStrip} from './graph';
 import type {GraphEvent} from './graph-events.ts';
 
@@ -47,7 +49,7 @@ export const SAY: PerEvent<GraphEvent, GraphCtx, string> = {
   emit: e => `${e.u} has no unused edge: pop it and append it to C.`,
   cycle: e => `Back edge: the cycle ${[...e.path, e.path[0]].join(' → ')}.`,
   round: e => (e.changed ? `Pass ${e.i} is over: ${e.changed} estimate${e.changed > 1 ? 's' : ''} improved.` : `Pass ${e.i} is over: nothing improved.`),
-  finish: () => 'Done: the tree edges hold the answer.',
+  finish: () => 'Done.',
 };
 
 export interface GraphStage {
@@ -71,6 +73,12 @@ export interface GraphStage {
   mst?: boolean;
   /** Extra motion for an accepted or rejected edge (Kruskal's edge table). */
   verdict?: (e: Extract<GraphEvent, {t: 'accept' | 'reject'}>) => ThreadGenerator | undefined;
+  /** DFS: the call stack of `visit` (a frame per discover, popped at the close), the edge-type legend, which times show. */
+  calls?: CallStackView;
+  legend?: EdgeLegend;
+  times?: 'df' | 'f' | 'none';
+  /** DFS: the tree edges keep their style to the end (no recolouring, no dimming of the others). */
+  keepTree?: boolean;
   /** The text on the edge while it is tested (default: `d(u) + w = via`, for weighted searches). */
   sum?: (e: Extract<GraphEvent, {t: 'consider'}>, value: Record<string, number>) => string;
 }
@@ -198,12 +206,15 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         // a scene may name other lines for a vertex found along an edge ('discover:from') than for a run's root
         yield* all(focus(e.from ? ('discover:from' as GraphEvent['t']) : 'discover'), say(e));
         if (e.from) yield* all(g.setEdge(e.from, e.u, 'active', DUR.quick), g.travel(e.from, e.u));
-        const tag = e.time !== undefined ? `${e.time}/` : e.layer !== undefined ? String(e.layer) : null;
+        const showD = e.time !== undefined && S.times !== 'none' && S.times !== 'f';
         yield* all(
           g.setNode(e.u, 'frontier'),
           ring(fx, g.pos(e.u), g.r, T.frontier),
           e.from ? g.setEdge(e.from, e.u, 'tree') : undefined,
-          tag !== null ? g.label(e.u, tag, T.frontier) : undefined,
+          e.from ? S.legend?.light('tree') : undefined,
+          showD ? g.badge(e.u, 'd', String(e.time), T.frontier) : undefined,
+          e.layer !== undefined ? g.label(e.u, String(e.layer), T.frontier) : undefined,
+          S.calls?.push('visit', [e.u]),
         );
         if (key(e, `${e.u} discovered`)) yield* waitFor(DUR.key);
         break;
@@ -211,8 +222,8 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
       case 'close': {
         step(e, `Finish ${e.u}`);
         yield* all(focus('close'), say(e));
-        const d = g.tag(e.u).text();
-        yield* all(g.setNode(e.u, 'final'), e.time !== undefined ? g.label(e.u, `${d}${e.time}`, T.final) : undefined);
+        const showF = e.time !== undefined && S.times !== 'none';
+        yield* all(g.setNode(e.u, 'final'), showF ? g.badge(e.u, 'f', String(e.time), T.final) : undefined, S.calls?.pop());
         if (key(e, `${e.u} finished`)) yield* waitFor(DUR.key);
         break;
       }
@@ -220,7 +231,7 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         step(e, `Edge ${e.u}${e.v}`);
         yield* all(focus('classify'), say(e));
         yield* g.travel(e.u, e.v, T.sub, DUR.move);
-        yield* g.setEdge(e.u, e.v, e.kind);
+        yield* all(g.setEdge(e.u, e.v, e.kind), S.legend && e.kind !== 'tree' ? S.legend.light(e.kind) : undefined);
         if (key(e, `${e.u}${e.v}: ${e.kind}`)) yield* waitFor(DUR.key);
         break;
       }
@@ -291,6 +302,11 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
       }
       case 'finish': {
         yield* all(focus('finish'), say(e));
+        if (S.keepTree) {
+          key(e, 'Done');
+          yield* waitFor(DUR.end);
+          break;
+        }
         const keep = new Set<string>(g.ids());
         const tree = e.tree ?? Object.entries(e.parent).flatMap(([v, p]) => (p ? [[p, v] as [string, string]] : []));
         for (const [p, v] of tree) {

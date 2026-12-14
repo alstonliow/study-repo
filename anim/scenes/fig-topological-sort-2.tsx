@@ -9,6 +9,7 @@ export default makeScene2D(function* (view) {
     algorithm, example,
     points: {u: [0, 1.5], v: [2, 1.5], w: [4, 1.5], x: [0, 0], y: [2, 0], z: [4, 0]},
     below: ['x', 'y', 'z'],
+    calls: true, times: 'f',
     intro: 'Keep the vertices being visited; an edge back to one of them closes a cycle.',
     beats: {
       ...dfsBeats({
@@ -16,7 +17,7 @@ export default makeScene2D(function* (view) {
         'discover:x': 'u, v, y, x are all being visited: x is the deepest.',
         'classify:xv': 'x → v leads to v, which is being visited.',
         'cycle:': 'The parent pointers from x back to v, then the edge x → v: the cycle v → y → x → v.',
-      }),
+      }, undefined, 'f'),
       lines: {
         discover: 'add $u$ to $A$',
         'discover:from': 'visit}(v)',

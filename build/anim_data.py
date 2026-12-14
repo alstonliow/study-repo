@@ -90,6 +90,8 @@ def problems(repo: Repo, widget_ids: set[str]) -> list[str]:
                 algorithmic.typeset(a.algorithm.source)
             except algorithmic.Unsupported as exc:
                 out.append(f"notes/{nid}/{a.algorithm.file}:{a.algorithm.line}: pseudocode of {a.id}: {exc}")
+        if a.also_named and a.also is None:
+            out.append(f'{where}: animation {a.id}: no single other algorithm in this file with "{a.also_named}" in its caption')
         if a.id in widget_ids:
             out.append(f"{where}: figure {a.id} has both an animation and a widget; remove the widget")
     for sid in sorted(have - seen):
@@ -212,10 +214,23 @@ def export(repo: Repo) -> list[Path]:
             typeset = algorithmic.typeset(a.algorithm.source)
         except algorithmic.Unsupported:
             continue
+        lines, source = typeset["lines"], textwrap.dedent(a.algorithm.source).strip()
+        if a.also_named:
+            if a.also is None:
+                continue
+            # a second block under the first: its caption as a heading line, its own numbering
+            try:
+                more = algorithmic.typeset(a.also.source)
+            except algorithmic.Unsupported:
+                continue
+            head = {"n": None, "depth": 0, "parts": [["bold" if k == "text" else k, t] for k, t in more["caption"]],
+                    "text": "".join(t if k == "text" else f"${t}$" for k, t in more["caption"])}
+            lines = lines + [head] + more["lines"]
+            source += "\n\n" + textwrap.dedent(a.also.source).strip()
         data = {"id": a.id, "note": nid, "caption": a.caption,
                 "algorithm": {"caption": a.algorithm.caption, "title": typeset["caption"],
                               "file": a.algorithm.file, "line": a.algorithm.line,
-                              "source": textwrap.dedent(a.algorithm.source).strip(), "lines": typeset["lines"]}}
+                              "source": source, "lines": lines}}
         p = GEN / f"{a.id}.json"
         text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
         if not p.exists() or p.read_text(encoding="utf-8") != text:

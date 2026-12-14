@@ -1,5 +1,5 @@
 import {spot} from '../glow';
-import {Circle, Curve, Line, Node, QuadBezier, Txt} from '@motion-canvas/2d';
+import {Circle, Curve, Line, Node, QuadBezier, Rect, Txt} from '@motion-canvas/2d';
 import {
   Vector2,
   all,
@@ -34,6 +34,8 @@ export interface GraphSpec {
   tagBelow?: string[];
   /** Size tier (layouts.ts TIERS), from fitTier(); default 1. */
   scale?: number;
+  /** DFS time badges: `df` shows d and f side by side, `f` only f (default `df`). */
+  times?: 'df' | 'f';
 }
 
 interface NodeRefs {
@@ -79,8 +81,9 @@ export class GraphView {
       const A = new Vector2(spec.nodes[u]);
       const B = new Vector2(spec.nodes[v]);
       if (u === v) {
-        // a loop: a small arc to the right of the vertex
-        const a = A.add(new Vector2(r * 0.82, -r * 0.57)), b = A.add(new Vector2(r * 0.82 + 8, r * 0.57)), ctrl = A.add(new Vector2(r * 3.4, 0));
+        // a loop: a large teardrop outside the vertex, to its right
+        const up = new Vector2(Math.cos(0.84), -Math.sin(0.84)), down = new Vector2(Math.cos(0.84), Math.sin(0.84));
+        const a = A.add(up.scale(r + 6)), b = A.add(down.scale(r + 8)), ctrl = A.add(new Vector2(r * 4.4, 0));
         const mid = a.scale(0.25).add(ctrl.scale(0.5)).add(b.scale(0.25));
         const line = this.shape({a, ctrl, b}, {stroke: T.faint, lineWidth: 4, end: 0, opacity: 0});
         const wt = (<Txt text="" position={mid} fontSize={34 * k} fill={T.sub} opacity={0} />) as Txt;
@@ -267,6 +270,36 @@ export class GraphView {
     yield* all(sweep.start(1, 0.3), dot.opacity(0, 0.3), dot.scale(2, 0.3));
     sweep.remove();
     dot.remove();
+  }
+
+  private readonly badges = new Map<string, {n: Node; text: string}>();
+
+  /** The text of a node's time badge (`d` or `f`), if it is shown. */
+  badgeText(id: string, kind: 'd' | 'f') {
+    return this.badges.get(id + kind)?.text;
+  }
+
+  /**
+   * A DFS time badge on a vertex: a small pill `d 3` (discovery time) or `f 8` (finishing time) that pops in at the
+   * moment it happens, above the vertex (below for `tagBelow`). With `times: 'df'` d is on the left and f on the right;
+   * with `'f'` the f badge sits to the right of the centre line (a component label may use the centre).
+   */
+  *badge(id: string, kind: 'd' | 'f', text: string, color: string, dur: number = DUR.move) {
+    const n = this.N.get(id)!;
+    const k = this.k, fs = 32 * k, w = Math.round(fs * 0.58 * 4 + 14 * k), h = Math.round(fs * 1.5);
+    const both = this.spec.times !== 'f';
+    const off = both ? (w / 2 + 3) * (kind === 'd' ? -1 : 1) : 30 * k + w / 2;
+    const below = this.spec.tagBelow?.includes(id);
+    const p = n.c.position().add(new Vector2(off, below ? this.r + 6 * k + h / 2 : -(this.r + 6 * k + h / 2)));
+    const b = (
+      <Node position={p} scale={dur ? 0.5 : 1} opacity={dur ? 0 : 1}>
+        <Rect width={w} height={h} radius={h / 2} fill={this.T.bg} stroke={color} lineWidth={3} />
+        <Txt text={`${kind} ${text}`} fontFamily={FONT.serif} fontSize={fs} fill={color} />
+      </Node>
+    ) as Node;
+    this.nodeLayer.add(b);
+    this.badges.set(id + kind, {n: b, text});
+    if (dur) yield* all(b.opacity(1, dur), b.scale(1, dur, easeOutBack));
   }
 
   /** Show a node's tag: a DFS time pair `d/f`, a BFS layer, any short label. */

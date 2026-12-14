@@ -77,7 +77,7 @@ To explore every vertex, not only those reachable from one source, use *Full-DFS
 \end{algorithm}
 ```
 
-::: {#fig-depth-first-search-4 .animation}
+::: {#fig-depth-first-search-4 .animation also="visit"}
 Full-DFS on the digraph of @exm-dfs-six-vertices: a run from $u$, then a run from $w$.
 :::
 

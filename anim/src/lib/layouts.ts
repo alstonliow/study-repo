@@ -76,6 +76,8 @@ export interface LayoutOptions {
   vars?: boolean;
   /** B: the stage's height (default 296). C: the first stage's share (default 0.6). */
   split?: number;
+  /** A: a column of this width at the right of the stage (`stage2`, e.g. a call stack); the aux band keeps the full width. */
+  side?: number;
 }
 
 /** The regions of layout `name`; see the module comment. */
@@ -90,6 +92,10 @@ export function layout(name: StageLayout['name'], o: LayoutOptions = {}): StageL
   if (name === 'A') {
     if (o.aux === false) return {...base, stage: area};
     const [stage, aux] = cut(area.h - (o.aux ?? 152) - SPACE.s);
+    if (o.side) {
+      const w = snap(o.side);
+      return {...base, stage: {...stage, w: stage.w - w - SPACE.s}, stage2: {...stage, x: stage.x + stage.w - w, w}, aux};
+    }
     return {...base, stage, aux};
   }
   if (name === 'B') {

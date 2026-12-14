@@ -6,7 +6,7 @@ import algorithm, {example} from './fig-topological-sort-1.algo.ts';
 
 export default makeScene2D(function* (view) {
   yield* dfsScene(view, {
-    algorithm, example, order: true,
+    algorithm, example, order: true, times: 'f',
     points: {a: [0, 0.8], b: [1.5, 0.8], c: [3, 0.8], d: [0, -0.8], e: [1.5, -0.8], f: [3, -0.8]},
     below: ['d', 'e', 'f'],
     intro: 'Run DFS; each vertex, as it finishes, goes to the front of the order.',
@@ -16,7 +16,7 @@ export default makeScene2D(function* (view) {
         'order:e': 'e finishes after f: it is placed in front of f.',
         'order:b': 'b finishes after c and e: the order so far is b, e, c, f.',
         'order:a': 'a finishes last: the finishing order reversed is a topological order.',
-      }, 'Every edge goes from left to right in the order.'),
+      }, 'The result: the order a, d, b, e, c, f. Every edge goes from left to right, so it is a topological order.', 'f'),
       lines: {
         discover: 'run Full-DFS',
         'discover:from': 'run Full-DFS',
