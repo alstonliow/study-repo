@@ -17,6 +17,35 @@ An *array sequence* stores the $n$ items in a static array (@def-static-array) o
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{Array sequence insert\_at and delete\_at}
+\begin{algorithmic}
+\INPUT Array $A$ of length $n$ holding $x_0,\dots,x_{n-1}$; an index $i$
+\STATE \textbf{insert\_at}$(i,x)$:
+\STATE $B\gets$ new array of length $n+1$
+\FOR{$j=0$ to $i-1$}
+    \STATE $B[j]\gets A[j]$
+\ENDFOR
+\STATE $B[i]\gets x$
+\FOR{$j=i$ to $n-1$}
+    \STATE $B[j+1]\gets A[j]$
+\ENDFOR
+\STATE free $A$; $A\gets B$; $n\gets n+1$
+\STATE \textbf{delete\_at}$(i)$:
+\STATE $x\gets A[i]$; $B\gets$ new array of length $n-1$
+\FOR{$j=0$ to $i-1$}
+    \STATE $B[j]\gets A[j]$
+\ENDFOR
+\FOR{$j=i+1$ to $n-1$}
+    \STATE $B[j-1]\gets A[j]$
+\ENDFOR
+\STATE free $A$; $A\gets B$; $n\gets n-1$
+\RETURN $x$
+\end{algorithmic}
+\end{algorithm}
+```
+
 ## Linked lists and dynamic arrays
 
 Linked lists (@sec-cs-data-structures-linked-lists) make the operations at the front fast; dynamic arrays (@sec-cs-data-structures-dynamic-arrays) keep the fast reads of an array and make the operations at the end fast.

@@ -50,7 +50,7 @@ export class Frame {
 
   constructor(readonly T: Theme, readonly L: StageLayout, o: FrameOptions = {}) {
     setSpeed(o.speed ?? 1);
-    this.title = (<Txt text={o.title ?? useData().algorithm.caption.replace(/\\mathrm\{([^}]*)\}/g, '$1').replace(/\$/g, '')} position={L.title} offset={[-1, 0]}
+    this.title = (<Txt text={o.title ?? useData().algorithm.caption.replace(/\\mathrm\{([^}]*)\}/g, '$1').replace(/\$/g, '').replace(/\\_/g, '_')} position={L.title} offset={[-1, 0]}
                        fontFamily={FONT.serif} fontSize={FS.title} fill={T.ink} opacity={0} />) as Txt;
     this.cap = new Caption(T, {position: centre(L.caption), width: L.caption.w});
     this.root.add([this.stage, this.title, this.cap.root]);

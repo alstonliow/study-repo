@@ -15,7 +15,101 @@ A *stack* supports `push` (insert at the top), `pop` (remove the top) and `top`:
 
 :::
 
-All three can be stored in a dynamic array used as a circular buffer, with indices $\mathit{head}$ and $\mathit{tail}$ taken modulo the capacity, or in a doubly linked list. Either way each operation takes $O(1)$ time (amortized for the array, because of resizing).
+All three can be stored in a dynamic array used as a circular buffer, with the slot $\mathit{head}$ of the first item and the number $n$ of items, indices taken modulo the capacity, or in a doubly linked list. Either way each operation takes $O(1)$ time (amortized for the array, because of resizing).
+
+```{=latex}
+\begin{algorithm}
+\caption{Stack push and pop}
+\begin{algorithmic}
+\INPUT Array $S$ of length $m$ holding $n$ items, the top item being $S[n-1]$ (when $n=m$, a push first grows $S$ as in a dynamic array)
+\STATE \textbf{push}$(x)$:
+\STATE $S[n]\gets x$; $n\gets n+1$
+\STATE \textbf{pop}$()$:
+\IF{$n=0$}
+    \RETURN none \COMMENT{the stack is empty}
+\ENDIF
+\STATE $n\gets n-1$
+\RETURN $S[n]$
+\end{algorithmic}
+\end{algorithm}
+```
+
+```{=latex}
+\begin{algorithm}
+\caption{Queue enqueue and dequeue on a circular buffer}
+\begin{algorithmic}
+\INPUT Array $Q$ of length $m$ used as a circular buffer: $\mathit{head}$ is the slot of the first item and $n$ the number of items, so the next free slot is $(\mathit{head}+n)\bmod m$
+\STATE \textbf{enqueue}$(x)$:
+\IF{$n=m$}
+    \RETURN error \COMMENT{the buffer is full}
+\ENDIF
+\STATE $Q[(\mathit{head}+n)\bmod m]\gets x$; $n\gets n+1$
+\STATE \textbf{dequeue}$()$:
+\IF{$n=0$}
+    \RETURN none \COMMENT{the queue is empty}
+\ENDIF
+\STATE $x\gets Q[\mathit{head}]$; $\mathit{head}\gets(\mathit{head}+1)\bmod m$; $n\gets n-1$
+\RETURN $x$
+\end{algorithmic}
+\end{algorithm}
+```
+
+```{=latex}
+\begin{algorithm}
+\caption{Deque on a circular buffer}
+\begin{algorithmic}
+\INPUT Array $D$ of length $m$ used as a circular buffer: $\mathit{head}$ is the slot of the first item and $n$ the number of items, so the last item is in slot $(\mathit{head}+n-1)\bmod m$
+\STATE \textbf{push\_front}$(x)$:
+\IF{$n=m$}
+    \RETURN error \COMMENT{the buffer is full}
+\ENDIF
+\STATE $\mathit{head}\gets(\mathit{head}-1)\bmod m$; $D[\mathit{head}]\gets x$; $n\gets n+1$
+\STATE \textbf{push\_back}$(x)$:
+\IF{$n=m$}
+    \RETURN error
+\ENDIF
+\STATE $D[(\mathit{head}+n)\bmod m]\gets x$; $n\gets n+1$
+\STATE \textbf{pop\_front}$()$:
+\IF{$n=0$}
+    \RETURN none
+\ENDIF
+\STATE $x\gets D[\mathit{head}]$; $\mathit{head}\gets(\mathit{head}+1)\bmod m$; $n\gets n-1$
+\RETURN $x$
+\STATE \textbf{pop\_back}$()$:
+\IF{$n=0$}
+    \RETURN none
+\ENDIF
+\STATE $n\gets n-1$
+\RETURN $D[(\mathit{head}+n)\bmod m]$
+\end{algorithmic}
+\end{algorithm}
+```
+
+```{=latex}
+\begin{algorithm}
+\caption{Queue on a singly linked list}
+\begin{algorithmic}
+\INPUT Singly linked list with pointers $\mathrm{head}$ and $\mathrm{tail}$ (both none when empty)
+\STATE \textbf{enqueue}$(x)$:
+\STATE $N\gets$ new node; $N.\mathrm{item}\gets x$; $N.\mathrm{next}\gets$ none
+\IF{$\mathrm{tail}$ is none}
+    \STATE $\mathrm{head}\gets N$
+\ELSE
+    \STATE $\mathrm{tail}.\mathrm{next}\gets N$
+\ENDIF
+\STATE $\mathrm{tail}\gets N$
+\STATE \textbf{dequeue}$()$:
+\IF{$\mathrm{head}$ is none}
+    \RETURN none \COMMENT{the queue is empty}
+\ENDIF
+\STATE $x\gets\mathrm{head}.\mathrm{item}$; $\mathrm{head}\gets\mathrm{head}.\mathrm{next}$
+\IF{$\mathrm{head}$ is none}
+    \STATE $\mathrm{tail}\gets$ none
+\ENDIF
+\RETURN $x$
+\end{algorithmic}
+\end{algorithm}
+```
 
 A stack is the natural memory for nested structure. To check that a string of brackets is balanced, push each opening bracket and, at each closing bracket, pop and check that the two match; the string is balanced exactly when no check fails and the stack ends empty. The same idea decodes nested repetitions such as $3[a2[c]]$: on `[` push the current string and count, on `]` pop them and append the repeated inner string.
 
@@ -28,6 +122,24 @@ A *monotonic stack* over an array $A[1..n]$ is a stack of indices, processed lef
 :::
 
 When $j$ is popped by $i$, the index $i$ is the *next greater-or-equal element* of $j$: the first $i>j$ with $A[i]\ge A[j]$. Indices still on the stack at the end have none.
+
+```{=latex}
+\begin{algorithm}
+\caption{Next greater-or-equal element with a monotonic stack}
+\begin{algorithmic}
+\INPUT Array $A[1..n]$
+\OUTPUT $\mathit{next}[j]$, the first $i>j$ with $A[i]\ge A[j]$, or none
+\STATE $S\gets$ empty stack
+\FOR{$i=1$ to $n$}
+    \WHILE{$S$ is not empty and $A[\mathrm{top}(S)]\le A[i]$}
+        \STATE $j\gets$ pop from $S$; $\mathit{next}[j]\gets i$
+    \ENDWHILE
+    \STATE push $i$ onto $S$
+\ENDFOR
+\STATE $\mathit{next}[j]\gets$ none for every index $j$ still in $S$
+\end{algorithmic}
+\end{algorithm}
+```
 
 ::: {#thm-monotonic-stack .theorem name="Next greater elements in linear time"}
 
@@ -82,6 +194,29 @@ For bars of heights $h[1..n]$, the largest rectangle that uses bar $j$ at full h
 A *monotonic queue* for windows of width $k$ over $A[1..n]$ is a deque of indices whose values decrease from front to back. To add $i$: pop indices from the back while their value is $\le A[i]$, push $i$ at the back, and pop the front if it is $\le i-k$. The front is then the index of the maximum of $A[i-k+1..i]$.
 
 :::
+
+```{=latex}
+\begin{algorithm}
+\caption{Sliding window maximum with a monotonic queue}
+\begin{algorithmic}
+\INPUT Array $A[1..n]$, window width $k$
+\OUTPUT The maximum of $A[i-k+1..i]$ for each $i\ge k$
+\STATE $Q\gets$ empty deque of indices
+\FOR{$i=1$ to $n$}
+    \WHILE{$Q$ is not empty and $A[\mathrm{back}(Q)]\le A[i]$}
+        \STATE pop from the back of $Q$
+    \ENDWHILE
+    \STATE push $i$ at the back of $Q$
+    \IF{$\mathrm{front}(Q)\le i-k$}
+        \STATE pop from the front of $Q$
+    \ENDIF
+    \IF{$i\ge k$}
+        \STATE output $A[\mathrm{front}(Q)]$
+    \ENDIF
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+```
 
 ::: {#prp-monotonic-queue .proposition name="Sliding window maximum"}
 

@@ -1,6 +1,7 @@
 import {type ThreadGenerator, all, waitFor} from '@motion-canvas/core';
 import {beatsOf, type Beats, type PerEvent} from '../beats';
 import {DUR} from '../motion.ts';
+import {opText} from '../ops.ts';
 import type {Caption} from '../panels';
 import type {Pseudocode} from '../pseudo';
 import type {VarsPanel} from '../widgets';
@@ -30,6 +31,8 @@ export const SAY: PerEvent<MemEvent, MemoryCtx, string> = {
   point: (e, c) => (e.to === null ? `${c.view.addr(e.at)} holds 0x0: it points nowhere.` : `${c.view.addr(e.at)} holds the address ${c.view.addr(e.to)}: a pointer.`),
   read: (e, c) => `Read ${c.view.addr(e.at)}.`,
   var: e => `${e.name} = ${e.value}.`,
+  op: e => `${opText(e.op)}.`,
+  test: e => `${e.text}: ${e.yes ? 'yes' : 'no'}.`,
   done: () => 'Done.',
 };
 
@@ -39,7 +42,7 @@ export function* playMemory(S: MemoryStage, events: MemEvent[], beats: Beats<Mem
   const B = beatsOf(beats, S.code, S.cap, ctx, SAY);
   let lit: number[] = []; // words lit by the last event, back to idle at the next
   for (const e of events) {
-    const title = {alloc: 'Allocate', free: 'Free', write: 'Write', point: 'Point', read: 'Read', var: 'Set', done: 'Done'}[e.t];
+    const title = {alloc: 'Allocate', free: 'Free', write: 'Write', point: 'Point', read: 'Read', var: 'Set', op: 'Operation', test: 'Test', done: 'Done'}[e.t];
     B.step(e, title);
     const back = lit.length ? v.setWord(lit, 'idle') : undefined;
     lit = [];
@@ -75,6 +78,10 @@ export function* playMemory(S: MemoryStage, events: MemEvent[], beats: Beats<Mem
         break;
       case 'var':
         if (S.vars) yield* S.vars.set(e.name, e.value);
+        break;
+      case 'op':
+        break;
+      case 'test':
         break;
       case 'done':
         if (back) yield* back;

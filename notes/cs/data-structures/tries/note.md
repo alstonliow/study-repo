@@ -21,6 +21,33 @@ The operations walk down from the root, one character at a time:
 - `search(w)`: follow the characters of $w$; return false if a child is missing, otherwise return the `end` flag of the last node.
 - `startsWith(p)`: as `search`, but return true whenever the walk succeeds, since every node is a prefix of some stored string.
 
+```{=latex}
+\begin{algorithm}
+\caption{Trie insert and search}
+\begin{algorithmic}
+\INPUT Trie with root $r$; each node $v$ has a flag $v.\mathrm{end}$ and children $v.\mathrm{child}[c]$ for $c\in\Sigma$ (none if missing); a string $w=w_1\cdots w_L$
+\STATE \textbf{insert}$(w)$:
+\STATE $v\gets r$
+\FOR{$i=1$ to $L$}
+    \IF{$v.\mathrm{child}[w_i]$ is none}
+        \STATE $v.\mathrm{child}[w_i]\gets$ new node
+    \ENDIF
+    \STATE $v\gets v.\mathrm{child}[w_i]$
+\ENDFOR
+\STATE $v.\mathrm{end}\gets$ true
+\STATE \textbf{search}$(w)$:
+\STATE $v\gets r$
+\FOR{$i=1$ to $L$}
+    \IF{$v.\mathrm{child}[w_i]$ is none}
+        \RETURN false
+    \ENDIF
+    \STATE $v\gets v.\mathrm{child}[w_i]$
+\ENDFOR
+\RETURN $v.\mathrm{end}$
+\end{algorithmic}
+\end{algorithm}
+```
+
 ::: {#fig-tries-1}
 
 ```{=latex}

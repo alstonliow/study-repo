@@ -5,6 +5,8 @@
  * the view prints them as byte addresses (`base + 8i`, in hex). Plain TS (no
  * rendering imports).
  */
+import type {Op} from '../ops.ts';
+
 export type Key = number | string;
 
 export type MemEvent =
@@ -14,6 +16,8 @@ export type MemEvent =
   | {t: 'point'; at: number; to: number | null} // word `at` holds the address of word `to` (null: 0x0)
   | {t: 'read'; at: number} // a word is read: it lights up
   | {t: 'var'; name: string; value: Key} // a variable in the dock (an address, a size)
+  | {t: 'op'; op: Op} // an operation of the script begins (the dock's op)
+  | {t: 'test'; text: string; yes: boolean} // a condition is tested (no motion: its line lights, the caption says what was found)
   | {t: 'done'};
 
 /** The byte address of word i, in hex as C prints it: 0x108. */

@@ -10,6 +10,47 @@ status: draft
 
 In *linear probing* a key $x$ is stored in the first free slot among $h(x),h(x)+1,h(x)+2,\dots$ (modulo $m$). It looks bad because runs of full slots grow ("the rich get richer"), yet it is fast in practice because successive probes hit the same cache line.
 
+```{=latex}
+\begin{algorithm}
+\caption{Linear probing with deleted marks}
+\begin{algorithmic}
+\INPUT Array $T$ of $m$ slots, each empty, marked deleted, or holding an item; hash function $h$
+\STATE \textbf{find}$(k)$:
+\FOR{$i=0$ to $m-1$}
+    \STATE $j\gets(h(k)+i)\bmod m$
+    \IF{$T[j]$ is empty}
+        \RETURN none
+    \ENDIF
+    \IF{$T[j]$ holds key $k$}
+        \RETURN $T[j]$
+    \ENDIF
+\ENDFOR
+\RETURN none
+\STATE \textbf{insert}$(x)$:
+\STATE $f\gets$ none \COMMENT{the first free or deleted slot passed}
+\FOR{$i=0$ to $m-1$}
+    \STATE $j\gets(h(x.\mathrm{key})+i)\bmod m$
+    \IF{$T[j]$ holds key $x.\mathrm{key}$}
+        \STATE $T[j]\gets x$; \RETURN
+    \ENDIF
+    \IF{$f$ is none and $T[j]$ holds no item}
+        \STATE $f\gets j$
+    \ENDIF
+    \IF{$T[j]$ is empty}
+        \STATE leave the loop
+    \ENDIF
+\ENDFOR
+\IF{$f$ is none}
+    \STATE report that the table is full
+\ELSE
+    \STATE $T[f]\gets x$
+\ENDIF
+\STATE \textbf{delete}$(k)$:
+\STATE find the slot $j$ holding key $k$ as in find; mark $T[j]$ deleted
+\end{algorithmic}
+\end{algorithm}
+```
+
 ::: {#thm-linear-probing .theorem name="Linear probing with a random hash function"}
 
 Let $h$ be a totally random hash function and let $n$ keys be stored in a table of $m=3n$ slots. Then a search, insert or delete takes $O(1)$ expected time.

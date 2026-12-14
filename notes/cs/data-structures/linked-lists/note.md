@@ -66,3 +66,25 @@ A doubly linked list kept in arrays, with insertion and deletion, is worked in @
 \end{algorithmic}
 \end{algorithm}
 ```
+
+A *sentinel* is a dummy node $\mathit{nil}$ that stands between the last and the first node of a circular doubly linked list. It removes the special cases at the ends: every real node has a predecessor and a successor, so insertion and deletion are the same few pointer changes whatever the position.
+
+```{=latex}
+\begin{algorithm}
+\caption{Doubly linked list with a sentinel}
+\begin{algorithmic}
+\INPUT Circular doubly linked list with a sentinel node $\mathit{nil}$: $\mathit{nil}.\mathrm{next}$ is the first node, $\mathit{nil}.\mathrm{prev}$ the last, and both equal $\mathit{nil}$ when the list is empty
+\STATE \textbf{search}$(k)$:
+\STATE $p\gets\mathit{nil}.\mathrm{next}$
+\WHILE{$p\ne\mathit{nil}$ and $p.\mathrm{key}\ne k$}
+    \STATE $p\gets p.\mathrm{next}$
+\ENDWHILE
+\RETURN $p$ \COMMENT{$\mathit{nil}$ if $k$ is absent}
+\STATE \textbf{insert}$(p)$ at the front:
+\STATE $p.\mathrm{next}\gets\mathit{nil}.\mathrm{next}$; $p.\mathrm{prev}\gets\mathit{nil}$
+\STATE $\mathit{nil}.\mathrm{next}.\mathrm{prev}\gets p$; $\mathit{nil}.\mathrm{next}\gets p$
+\STATE \textbf{delete}$(p)$:
+\STATE $p.\mathrm{prev}.\mathrm{next}\gets p.\mathrm{next}$; $p.\mathrm{next}.\mathrm{prev}\gets p.\mathrm{prev}$
+\end{algorithmic}
+\end{algorithm}
+```
