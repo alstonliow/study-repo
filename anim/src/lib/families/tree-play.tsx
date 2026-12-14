@@ -30,6 +30,7 @@ export interface TreeStage {
   badge?: CompareBadge;
   array?: ArrayView;
   slotOf?: (id: string) => number;
+  after?: (e: TreeEvent) => ThreadGenerator | undefined; // a scene's own motion once an event's own is done (a trie's stored-word strip)
 }
 
 const keyOf = (c: TreeCtx, id: string) => c.tree?.nodes[id]?.keys.join(', ') ?? id;
@@ -171,6 +172,7 @@ export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEv
         yield* waitFor(DUR.end);
         break;
     }
+    if (S.after) yield* S.after(e) ?? [];
     yield* waitFor(B.key(e, title) ? DUR.key : DUR.quick);
   }
 }

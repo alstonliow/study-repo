@@ -60,8 +60,22 @@ export class TreeView extends Diagram {
     yield* this.appear(this.spec(s));
   }
 
-  /** Move to the shape after an insertion, deletion, rotation or split. */
+  /**
+   * Move to the shape after an insertion, deletion, rotation or split. In a trie a new node is born
+   * at its parent and slides out to its place, the link and its letter drawing as it goes.
+   */
   *show(s: TreeShape, dur?: number) {
-    yield* this.sync(this.spec(s), dur);
+    const spec = this.spec(s);
+    const fresh = spec.nodes.filter(n => !this.has(n.id));
+    if (!fresh.length || !Object.values(s.nodes).some(n => n.edge !== undefined) || !this.ids().length) {
+      yield* this.sync(spec, dur);
+      return;
+    }
+    const at = new Map(spec.nodes.map(n => [n.id, n.at] as [string, [number, number]]));
+    const born = new Set(fresh.map(n => n.id));
+    const parent = new Map(spec.links.map(l => [l.to, l.from]));
+    const home = (id: string): [number, number] => (born.has(id) && parent.has(id) ? home(parent.get(id)!) : at.get(id)!);
+    yield* this.sync({...spec, nodes: spec.nodes.map(n => (born.has(n.id) ? {...n, at: home(n.id)} : n))}, dur);
+    yield* this.sync(spec, dur);
   }
 }

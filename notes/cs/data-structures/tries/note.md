@@ -48,6 +48,10 @@ The operations walk down from the root, one character at a time:
 \end{algorithm}
 ```
 
+::: {#fig-tries-2 .animation}
+Insert $a$, $an$, $and$, $ant$ and $be$ into an empty trie, then search for $an$, $b$ and $bat$.
+:::
+
 ::: {#fig-tries-1}
 
 ```{=latex}

@@ -51,6 +51,10 @@ In *linear probing* a key $x$ is stored in the first free slot among $h(x),h(x)+
 \end{algorithm}
 ```
 
+::: {#fig-linear-probing-1 .animation}
+The six keys of @exm-linear-vs-double-hashing in a table of 13 slots, then a find, a delete that leaves a deleted mark, and an insert that reuses it.
+:::
+
 ::: {#thm-linear-probing .theorem name="Linear probing with a random hash function"}
 
 Let $h$ be a totally random hash function and let $n$ keys be stored in a table of $m=3n$ slots. Then a search, insert or delete takes $O(1)$ expected time.

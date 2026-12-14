@@ -9,7 +9,7 @@ import type {Caption} from '../panels';
 import type {Pseudocode} from '../pseudo';
 import {look} from '../states.ts';
 import {FS, type Theme} from '../theme';
-import {face, type Pointers} from '../widgets';
+import {face, type Pointers, type VarsPanel} from '../widgets';
 import type {ArrayView, CellState} from './array';
 import {TOMB, type HashEvent} from './hash-events.ts';
 
@@ -28,7 +28,8 @@ export interface HashStage {
   T: Theme;
   table: ArrayView;
   layer: Node; // where the chip floats (a node on the stage, canvas coordinates)
-  ptr?: Pointers; // `h(k)` under the home slot
+  ptr?: Pointers; // `h(k)` under the home slot; `f` under the first slot an insertion may use (if the scene declares it)
+  vars?: VarsPanel; // i and j of the probe loop; f of an insertion (if the scene declares them)
   code?: Pseudocode;
   cap?: Caption;
 }
@@ -52,6 +53,8 @@ export function* playHash(S: HashStage, events: HashEvent[], beats: Beats<HashEv
   const ctx: HashCtx = {op: '', m: a.length};
   const B = beatsOf(beats, S.code, S.cap, ctx, SAY);
   const tombs = new Set<number>(a.values().flatMap((v, i) => (v === TOMB ? [i] : [])));
+  let kind = '', f: number | null = null; // the operation in progress; the first slot without an item that an insertion passed
+  const hasF = S.vars !== undefined && S.ptr !== undefined;
   const rest = (i: number): CellState => (tombs.has(i) ? 'reject' : a.value(i) === null ? 'dim' : 'idle');
   // the chip: the key in hand, a cell in state current, floating over the table
   const L = look(T, 'current');
@@ -71,7 +74,10 @@ export function* playHash(S: HashStage, events: HashEvent[], beats: Beats<HashEv
     yield* all(B.focus(e), B.say(e));
     switch (e.t) {
       case 'op': {
-        yield* all(unlight(), chip.opacity(0, DUR.quick), S.ptr?.hide('h(k)'));
+        kind = e.op.op;
+        f = null;
+        yield* all(unlight(), chip.opacity(0, DUR.quick), S.ptr?.hide('h(k)'), hasF ? S.ptr!.hide('f') : undefined,
+                   hasF ? (kind === 'insert' ? S.vars!.set('f', 'none') : S.vars!.hide('f')) : undefined);
         lit = null;
         const k = String(e.op.args[0]);
         txt.text(k).fontFamily(face(k));
@@ -79,13 +85,16 @@ export function* playHash(S: HashStage, events: HashEvent[], beats: Beats<HashEv
       }
       case 'hash':
         chip.position(over(e.home).addY(-40));
-        yield* all(chip.opacity(1, DUR.move), chip.position(over(e.home), DUR.move), S.ptr?.to('h(k)', a.below(e.home), `s${e.home}`));
+        yield* all(chip.opacity(1, DUR.move), chip.position(over(e.home), DUR.move), S.ptr?.to('h(k)', a.below(e.home).addX(hasF ? -14 : 0), `h${e.home}`));
         break;
       case 'probe': {
         yield* unlight();
         if (e.i > 0) yield* arc(chip.position(), over(e.slot), p => chip.position(p), DUR.move, 36);
         const s: CellState = {empty: 'current', tomb: 'reject', other: 'frontier', match: 'final'}[e.seen] as CellState;
-        yield* a.setCell(e.slot, s);
+        const first = kind === 'insert' && f === null && (e.seen === 'empty' || e.seen === 'tomb');
+        if (first) f = e.slot;
+        yield* all(a.setCell(e.slot, s), S.vars?.set('i', e.i), S.vars?.set('j', e.slot),
+                   first && hasF ? all(S.vars!.set('f', e.slot), S.ptr!.to('f', a.below(e.slot).addX(30), `f${e.slot}`)) : undefined);
         if (e.seen === 'other') yield* shake(chip, 6, DUR.quick);
         lit = e.slot;
         break;
@@ -113,7 +122,7 @@ export function* playHash(S: HashStage, events: HashEvent[], beats: Beats<HashEv
         yield* shake(chip);
         break;
       case 'done':
-        yield* all(unlight(), chip.opacity(0, DUR.quick), S.ptr?.hide('h(k)'));
+        yield* all(unlight(), chip.opacity(0, DUR.quick), S.ptr?.hide('h(k)'), hasF ? S.ptr!.hide('f') : undefined);
         yield* waitFor(DUR.end);
         break;
     }
