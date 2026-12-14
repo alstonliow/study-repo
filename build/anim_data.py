@@ -33,6 +33,8 @@ DIST = ROOT / "anim" / "dist"            # player.js, scenes/<id>.js, chunks/ (m
 OUTPUT = ROOT / "anim" / "output"        # <id>/{light,dark}/NN.png and manifest.json (make anim)
 PLAYER_CSS = ROOT / "anim" / "src" / "player" / "player.css"
 EXEMPT = ROOT / "anim" / "exempt.yml"     # algorithm blocks without an animation, with reasons
+COMPARE = ROOT / "anim" / "compare.yml"   # compare-mode pairs of the player (SPEC §18.5)
+SYNC = ("step", "key", "time")
 GALLERY = ROOT / "anim" / "gallery"       # the gallery scene (no note): gallery.tex -> gallery.json
 
 
@@ -92,7 +94,60 @@ def problems(repo: Repo, widget_ids: set[str]) -> list[str]:
             out.append(f"{where}: figure {a.id} has both an animation and a widget; remove the widget")
     for sid in sorted(have - seen):
         out.append(f"anim/scenes/{sid}.tsx: scene without an animation block")
-    return out + exempt_problems(repo)
+    return out + exempt_problems(repo) + compare_problems(repo)
+
+
+def compare_pairs() -> list[dict]:
+    """The pairs of anim/compare.yml (left, right, by, demo)."""
+    if not COMPARE.exists():
+        return []
+    return (yaml.safe_load(COMPARE.read_text(encoding="utf-8")) or {}).get("pairs") or []
+
+
+def compare_problems(repo: Repo) -> list[str]:
+    """anim/compare.yml: both sides are animation blocks (`gallery` only in a demo
+    pair), `by` is step, key or time, and no pair is listed twice."""
+    ids = {a.id for _, a in animations(repo)}
+    out, seen = [], set()
+    for k, p in enumerate(compare_pairs(), 1):
+        at = f"anim/compare.yml: pair {k}"
+        if not isinstance(p, dict):
+            out.append(f"{at}: not a mapping")
+            continue
+        for side in ("left", "right"):
+            v = p.get(side)
+            if v == "gallery" and not p.get("demo"):
+                out.append(f"{at}: {side} is the gallery, which is only for a demo pair (demo: true)")
+            elif v != "gallery" and v not in ids:
+                out.append(f"{at}: {side} {v!r} is not an animation block")
+        if p.get("left") == p.get("right"):
+            out.append(f"{at}: a scene compared with itself")
+        if p.get("by", "step") not in SYNC:
+            out.append(f"{at}: by must be one of {', '.join(SYNC)}")
+        key = frozenset((p.get("left"), p.get("right")))
+        if key in seen:
+            out.append(f"{at}: listed twice")
+        seen.add(key)
+    return out
+
+
+def partner(block_id: str) -> tuple[str, str] | None:
+    """The website's compare partner of a block and the sync (`by`), from the
+    first non-demo pair naming it whose partner is built; None otherwise."""
+    for p in compare_pairs():
+        if p.get("demo"):
+            continue
+        for a, b in (("left", "right"), ("right", "left")):
+            if p.get(a) == block_id and key_frames(p.get(b, "")):
+                return p[b], p.get("by", "step")
+    return None
+
+
+def split(block_id: str) -> float | None:
+    """Where the web player crops the canvas (manifest `split`, from src/lib/layouts.ts)."""
+    man = OUTPUT / block_id / "manifest.json"
+    v = json.loads(man.read_text(encoding="utf-8")).get("split") if man.exists() else None
+    return float(v) if isinstance(v, (int, float)) and 0 < v <= 1 else None
 
 
 def exempt() -> list[dict]:

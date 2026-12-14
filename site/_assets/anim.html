@@ -1,8 +1,10 @@
 <!-- Algorithm animations (meta/SPEC.md §18.5). build/web.py writes the markup
      of a built animation: poster and key frames, image paths relative to
-     anim/frames/<id>/. This script resolves them, follows the site theme, and
-     loads the player (anim/player.js, the shared runtime and the scene's small
-     bundle) when the animation scrolls into view. The player's styles are
+     anim/frames/<id>/. This script resolves them, follows the site theme,
+     fetches the runtime while the page is idle once a player is within two
+     screens, mounts the player (anim/player.js, the shared runtime and the
+     scene's small bundle) when it is near the viewport, pauses it off screen,
+     and opens deep links #<block-id>@<step>. The player's styles are
      anim/src/player/player.css, bundled into site.css by build/make_site.py. -->
 <style>
 body:not(.quarto-dark) .anim:not([data-theme]) .k-dark, body.quarto-dark .anim:not([data-theme]) .k-light { display: none; }
@@ -17,6 +19,7 @@ main .anim { margin: 1rem 0 .5rem; }
   const base = new URL(document.querySelector('meta[name="quarto:offset"]').content + 'anim/', document.baseURI).href;
   const theme = () => (document.body.classList.contains('quarto-dark') ? 'dark' : 'light');
   const players = new Map();          // element -> controller, once mounted
+  const mounting = new Map();         // element -> promise of its controller
   for (const el of all) {
     el.dataset.theme = theme();
     for (const img of el.querySelectorAll('img[data-src]')) {
@@ -32,20 +35,49 @@ main .anim { margin: 1rem 0 .5rem; }
   }).observe(document.body, {attributes: true, attributeFilter: ['class']});
 
   let player = null;                  // the module, loaded once for the page
+  const module = () => (player ??= import(base + 'player.js'));
+  const mount = el => {
+    if (!mounting.has(el)) {
+      el.dataset.loading = '1';
+      mounting.set(el, module()
+        .then(m => m.mount(el, el.dataset.anim, theme(), {link: true}))
+        .then(c => (players.set(el, c), c))
+        .catch(err => { el.classList.add('anim-failed'); console.error('animation ' + el.dataset.anim + ':', err); }));
+    }
+    return mounting.get(el);
+  };
   const seen = new IntersectionObserver(entries => {
     for (const e of entries) {
-      const el = e.target;
-      if (players.has(el)) {
-        players.get(el).setActive(e.isIntersecting);
-      } else if (e.isIntersecting && !el.dataset.loading) {
-        el.dataset.loading = '1';
-        player ??= import(base + 'player.js');
-        player.then(m => m.mount(el, el.dataset.anim, theme()))
-              .then(c => players.set(el, c))
-              .catch(err => { el.classList.add('anim-failed'); console.error('animation ' + el.dataset.anim + ':', err); });
-      }
+      if (players.has(e.target)) players.get(e.target).setActive(e.isIntersecting);
+      else if (e.isIntersecting) mount(e.target);
     }
   }, {rootMargin: '300px 0px'});
   all.forEach(el => seen.observe(el));
+
+  // idle preload: the runtime (~0.9 MB gzip) is fetched and compiled before the reader gets there
+  const idle = window.requestIdleCallback || (cb => setTimeout(cb, 200));
+  const near = new IntersectionObserver(entries => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    near.disconnect();
+    idle(() => module().then(m => m.preload()).catch(() => {}), {timeout: 3000});
+  }, {rootMargin: '200% 0px'});
+  all.forEach(el => near.observe(el));
+
+  // deep links: #<block-id>@<step> scrolls to the player and shows that step
+  function follow() {
+    const m = /^#([A-Za-z][\w-]*)@(\d{1,4})$/.exec(decodeURIComponent(location.hash));
+    const el = m && all.find(a => a.dataset.anim === m[1]);
+    if (!el) return;
+    el.scrollIntoView({block: 'center'});
+    mount(el).then(c => {
+      if (!c) return;
+      c.setActive(true);
+      c.goStep(Number(m[2]) - 1);
+      el.focus({preventScroll: true});
+    });
+  }
+  window.addEventListener('hashchange', follow);
+  if (document.readyState === 'complete') follow();
+  else window.addEventListener('load', follow);
 })();
 </script>

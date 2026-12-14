@@ -433,9 +433,16 @@ def anim_player(block_id: str) -> list[str] | None:
     keys = "".join(f'<li><button data-frame="{f["frame"]}">{imgs("", f["file"])}<span class="anim-k-t">{esc(f["title"])}</span>'
                    f'<span class="anim-k-c">{esc(f["caption"])}</span></button></li>' for f in figs)
     play = '<button class="anim-go" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>'
+    # the canvas is cropped left of its pseudocode column, shown as HTML beside it (.anim-code)
+    sp = anim_data.split(block_id)
+    attrs = f' class="anim anim-cropped" style="--split:{sp};--ar:{round(1920 * sp)} / 1080"' if sp else ' class="anim"'
+    pair = anim_data.partner(block_id)
+    if pair:
+        attrs += f' data-compare="{esc(pair[0])}" data-compare-by="{esc(pair[1])}"'
     return ["```{=html}",
-            f'<div class="anim" data-anim="{esc(block_id)}" tabindex="0"><div class="anim-stage">'
-            f'<div class="anim-screen">{imgs("anim-poster ", figs[0]["file"])}{play}</div><div class="anim-bar"></div></div>'
+            f'<div{attrs} data-anim="{esc(block_id)}" tabindex="0"><div class="anim-stage"><div class="anim-view">'
+            f'<div class="anim-screen">{imgs("anim-poster ", figs[0]["file"])}{play}</div><div class="anim-code"></div></div>'
+            f'<div class="anim-bar"></div></div>'
             f'<ol class="anim-keys">{keys}</ol></div>',
             "```"]
 
