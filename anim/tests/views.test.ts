@@ -47,6 +47,17 @@ test('sequences: stack LIFO, queue FIFO, deque both ends; a circular buffer wrap
   assert.throws(() => collect(seqScript('queue', 'enqueue 1, enqueue 2', {cap: 1})), /full/);
 });
 
+test('a deque on a circular buffer: head moves back on push_front, pop_back leaves it', () => {
+  const ev = collect(seqScript('deque', 'push_back 5, push_back 8, push_front 3, pop_back, pop_front', {cap: 6, tests: true})).events;
+  const moves = ev.flatMap(e => (e.t === 'push' || e.t === 'pop' ? [[e.t, e.end, e.slot, e.head, e.tail, e.n]] : []));
+  assert.deepEqual(moves, [['push', 'back', 0, 0, 1, 1], ['push', 'back', 1, 0, 2, 2], ['push', 'front', 5, 5, 2, 3],
+                           ['pop', 'back', 1, 5, 1, 2], ['pop', 'front', 5, 0, 1, 1]]);
+  assert.equal(ev.filter(e => e.t === 'test').length, 5);
+  assert.throws(() => collect(seqScript('deque', 'push_front 1, push_front 2', {cap: 1})), /full/);
+  const st = collect(seqScript('stack', 'push 17, push 3, pop', {cap: 8, start: [15, 6, 2, 9]})).events;
+  assert.deepEqual(st.flatMap(e => (e.t === 'push' || e.t === 'pop' ? [[e.slot, e.n]] : [])), [[4, 5], [5, 6], [5, 5]]);
+});
+
 test('open addressing: linear probing, tombstones walked past and reused', () => {
   const {events, result} = collect(openAddressing(7, 'insert 10, insert 17, insert 24, delete 17, find 24, insert 31'));
   assert.deepEqual(result, [null, null, null, 10, 31, 24, null]);

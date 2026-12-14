@@ -34,6 +34,10 @@ All three can be stored in a dynamic array used as a circular buffer, with the s
 \end{algorithm}
 ```
 
+::: {#fig-stacks-and-queues-3 .animation}
+Push 17 and 3 on the stack [15, 6, 2, 9], then pop: the last item in is the first out.
+:::
+
 ```{=latex}
 \begin{algorithm}
 \caption{Queue enqueue and dequeue on a circular buffer}
@@ -53,6 +57,10 @@ All three can be stored in a dynamic array used as a circular buffer, with the s
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-stacks-and-queues-4 .animation}
+A queue in a buffer of 12 slots: the free slot moves on after each enqueue, and the head wraps from the last slot to slot 0.
+:::
 
 ```{=latex}
 \begin{algorithm}
@@ -85,6 +93,10 @@ All three can be stored in a dynamic array used as a circular buffer, with the s
 \end{algorithm}
 ```
 
+::: {#fig-stacks-and-queues-5 .animation}
+A deque in a buffer of 6 slots: push_front moves the head back past slot 0 to slot 5, and each end takes items in and out.
+:::
+
 ```{=latex}
 \begin{algorithm}
 \caption{Queue on a singly linked list}
@@ -110,6 +122,10 @@ All three can be stored in a dynamic array used as a circular buffer, with the s
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-stacks-and-queues-6 .animation}
+A linked queue: enqueue links a node after the tail, dequeue unlinks the head, and the last dequeue returns the tail to none.
+:::
 
 A stack is the natural memory for nested structure. To check that a string of brackets is balanced, push each opening bracket and, at each closing bracket, pop and check that the two match; the string is balanced exactly when no check fails and the stack ends empty. The same idea decodes nested repetitions such as $3[a2[c]]$: on `[` push the current string and count, on `]` pop them and append the repeated inner string.
 
@@ -140,6 +156,10 @@ When $j$ is popped by $i$, the index $i$ is the *next greater-or-equal element* 
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-stacks-and-queues-7 .animation}
+The monotonic stack on 73 74 75 71 69 72 76 73: each pop j by i fixes next[j] = i.
+:::
 
 ::: {#thm-monotonic-stack .theorem name="Next greater elements in linear time"}
 
@@ -217,6 +237,10 @@ A *monotonic queue* for windows of width $k$ over $A[1..n]$ is a deque of indice
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-stacks-and-queues-8 .animation}
+A window of width 3 slides over the array; the deque keeps the indices of possible maxima, and its front is the answer.
+:::
 
 ::: {#prp-monotonic-queue .proposition name="Sliding window maximum"}
 
