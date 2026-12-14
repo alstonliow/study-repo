@@ -8,7 +8,7 @@
  *
  *   state     role       border            fill          cue besides colour
  *   idle      sub        3                 none
- *   dim       faint      3                 none          faded ink: not in the current operation
+ *   dim       faint      3, dashed         none          faded ink: not in the current operation
  *   frontier  frontier   4                 light tint    waiting candidates
  *   current   current    5                 strong tint   being processed (glow at night)
  *   update    update     5                 light tint    a value just changed
@@ -66,7 +66,7 @@ export function look(T: Roles, s: State): Look {
     ({stroke, fill: a ? tint(stroke, a) : tint(T.bg, 1), bar: tint(stroke, Math.max(0.32, a * 2)), ink: T.ink, width, dash: [], glow: 0, ...extra});
   switch (s) {
     case 'idle': return L(T.sub, 0, WIDTH.thin, {bar: tint(T.sub, 0.22)});
-    case 'dim': return L(T.faint, 0, WIDTH.thin, {ink: T.sub, bar: tint(T.faint, 0.4)});
+    case 'dim': return L(T.faint, 0, WIDTH.thin, {ink: T.sub, bar: tint(T.faint, 0.4), dash: DASH}); // dashed: told from idle by shape, not only by tint
     case 'frontier': return L(T.frontier, 0.16, WIDTH.mid);
     case 'current': return L(T.current, 0.3, WIDTH.strong, {glow: 1});
     case 'update': return L(T.update, 0.18, WIDTH.strong);

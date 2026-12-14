@@ -3,7 +3,7 @@ import {spot} from './glow';
 import {Circle, Line, Node, Rect, Txt} from '@motion-canvas/2d';
 import {type ThreadGenerator, Vector2, all, easeInOutCubic, sequence, tween} from '@motion-canvas/core';
 import {fly, ring, roll} from './fx';
-import {DUR, EASE} from './motion.ts';
+import {DUR, EASE, arc} from './motion.ts';
 import {SPACE, UNIT} from './layouts.ts';
 import {DIM, linkLook, look, type LinkState} from './states.ts';
 import {FONT, FS, Theme} from './theme';
@@ -260,8 +260,11 @@ export class Diagram {
     this.L.clear();
   }
 
-  /** Move to a new structure (see the class comment). */
-  *sync(spec: DSpec, dur = DUR.travel) {
+  /**
+   * Move to a new structure (see the class comment). `orbit`: two nodes that swing round the middle of their old places (a
+   * rotation's pair), instead of gliding straight; `start`: where a new node comes from before it glides to its place.
+   */
+  *sync(spec: DSpec, dur = DUR.travel, o: {orbit?: [string, string]; start?: Map<string, Vector2>} = {}) {
     const anims: ThreadGenerator[] = [];
     const want = new Map(spec.nodes.map(s => [s.id, s]));
     const wantL = new Map(spec.links.map(l => [linkKey(l), l]));
@@ -286,15 +289,29 @@ export class Diagram {
       }
     }
     const born: NodeRefs[] = [];
+    const slide: ThreadGenerator[] = [];
     for (const s of spec.nodes) {
       const n = this.N.get(s.id);
       if (!n) {
-        const m = this.makeNode(s);
+        const from = o.start?.get(s.id);
+        const m = this.makeNode(from ? {...s, at: [from.x, from.y]} : s);
         this.N.set(s.id, m);
         born.push(m);
+        if (from) slide.push(m.g.position(s.at, dur, EASE.move));
         continue;
       }
-      anims.push(n.g.position(s.at, dur, EASE.move));
+      if (o.orbit?.includes(s.id)) {
+        // a quarter turn about the middle of the pair's old places: the swing of a rotation
+        const [a, b] = o.orbit.map(i => this.N.get(i)!.g.position());
+        const c = a.add(b).scale(0.5), p0 = n.g.position().sub(c), p1 = new Vector2(s.at).sub(c);
+        const a0 = Math.atan2(p0.y, p0.x);
+        let da = Math.atan2(p1.y, p1.x) - a0;
+        da -= Math.round(da / (2 * Math.PI)) * 2 * Math.PI;
+        anims.push(tween(dur, v => {
+          const e = EASE.move(v), r = p0.magnitude + (p1.magnitude - p0.magnitude) * e;
+          n.g.position(c.add(new Vector2(Math.cos(a0 + da * e) * r, Math.sin(a0 + da * e) * r)));
+        }));
+      } else anims.push(n.g.position(s.at, dur, EASE.move));
       if (!!s.dot !== !!n.spec.dot) anims.push(n.dot.scale(s.dot ? 1 : 0, DUR.move, EASE.pop));
       if (n.spec.keys.length !== s.keys.length || this.isBox(n.spec) !== this.isBox(s)) anims.push(this.rebuild(s.id, s, dur));
       else anims.push(all(...s.keys.map((k, i) => (n.keys[i].text() === String(k) ? undefined : roll(n.keys[i], String(k), undefined, dur)))));
@@ -316,6 +333,7 @@ export class Diagram {
     });
     yield* all(
       ...born.map(n => n.g.scale(1, DUR.move, EASE.pop)),
+      ...slide,
       ...newLinks.map(l => this.draw(l)),
       ...spec.nodes.filter(s => s.state && s.state !== this.N.get(s.id)!.base).map(s => this.setNode(s.id, s.state!, DUR.move, true)),
     );
@@ -401,6 +419,67 @@ export class Diagram {
       yield* all(roll(f, text, this.T.ink, DUR.move), pill.stroke(this.T.update, DUR.quick));
       yield* pill.stroke(this.T.sub, DUR.move);
     }
+  }
+
+  private readonly names = new Map<string, {pill: Rect; on: string}>();
+  private chip: Rect | null = null;
+
+  /**
+   * A name (z, p, g, u) on a node's left, level with its centre; it rides with the node. Giving it a new node moves it
+   * there; null takes it away.
+   */
+  *name(label: string, id: string | null) {
+    const old = this.names.get(label);
+    if (old && old.on === id) return;
+    if (old) {
+      this.names.delete(label);
+      yield* old.pill.opacity(0, DUR.quick);
+      old.pill.remove();
+    }
+    if (!id || !this.N.has(id)) return;
+    const n = this.N.get(id)!, h = this.half(id);
+    const stack = [...this.names.values()].filter(x => x.on === id).length;
+    const t = (<Txt text={label} fontFamily={FONT.serif} fontStyle="italic" fontSize={FS.label} fill={this.T.update} />) as Txt;
+    const pill = (<Rect layout padding={[0, 12]} radius={20} fill={this.T.bg} stroke={this.T.update} lineWidth={3} x={-h.x - SPACE.xs}
+                        y={stack * 52} offset={[1, 0]} opacity={0}>{t}</Rect>) as Rect;
+    n.g.add(pill);
+    this.names.set(label, {pill, on: id});
+    yield* pill.opacity(1, DUR.quick);
+  }
+
+  /** Take every name away. */
+  *unname() {
+    yield* all(...[...this.names.keys()].map(k => this.name(k, null)));
+  }
+
+  /** The key being inserted or searched for, a chip beside a node (its right, where no link runs); it moves along an arc to the next node. */
+  *carry(text: string | null, id?: string) {
+    if (text === null) {
+      const c = this.chip;
+      this.chip = null;
+      if (c) {
+        yield* c.opacity(0, DUR.quick);
+        c.remove();
+      }
+      return;
+    }
+    const beside = (i: string) => this.pos(i).addX(this.half(i).x + SPACE.xs + 40);
+    if (!this.chip) {
+      const t = (<Txt text={text} fontFamily={face(text)} fontSize={FS.label} fill={this.T.ink} />) as Txt;
+      const c = (<Rect layout padding={[2, 14]} radius={20} fill={this.T.bg} stroke={this.T.frontier} lineWidth={4} offset={[-1, 0]}
+                       position={beside(id!)} opacity={0}>{t}</Rect>) as Rect;
+      this.fx.add(c);
+      this.chip = c;
+      yield* c.opacity(1, DUR.quick);
+      return;
+    }
+    const c = this.chip, from = c.position(), to = beside(id!);
+    yield* arc(from, to, p => c.position(p), DUR.travel, -Math.min(60, from.sub(to).magnitude * 0.2));
+  }
+
+  /** Where the carried key is, canvas coordinates (a new node comes out of it). */
+  chipAt() {
+    return this.chip ? this.chip.position().addX(this.chip.width() / 2) : null;
   }
 
   /** Two nodes' keys trade places along arcs (a heap's sift). */

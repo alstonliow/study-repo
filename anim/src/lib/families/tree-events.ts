@@ -34,6 +34,7 @@ export type TreeEvent =
   | {t: 'gather'; tree: TreeShape} // layout C: the linked array's cells fly up and become this tree (a heap read as a tree)
   | {t: 'retire'; id: string; tree: TreeShape} // layout C: a node leaves the tree and its key flies to its linked array slot, which stays as a sorted item (heap sort's extracted maximum)
   | {t: 'scatter'} // and back: the tree's keys fly down into their slots
+  | {t: 'name'; names: Record<string, string | null>} // the names the algorithm gives nodes (z, p, g, u): a tag on each node; null takes it away
   | {t: 'done'};
 
 /** Depth of every node. */

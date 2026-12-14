@@ -1,3 +1,4 @@
+import type {Vector2} from '@motion-canvas/core';
 import {Diagram, type DLink, type DNode, type DSpec} from '../diagram';
 import {type Box, SPACE, UNIT, centre, snap} from '../layouts.ts';
 import type {Theme} from '../theme';
@@ -11,7 +12,7 @@ import {tidy, type TreeShape} from './tree-events.ts';
  */
 export class TreeView extends Diagram {
   constructor(T: Theme, private readonly box: Box, o: {radius?: number; keyW?: number; levelH?: number; slotW?: number} = {}) {
-    super(T, o);
+    super(T, {...o, radius: o.radius ?? 48, keyW: o.keyW ?? 76}); // larger than the diagram default: a tree is read at a glance
     this.levelH = o.levelH ?? UNIT.level * 1.25;
     this.slotW = o.slotW ?? 2 * UNIT.cell;
   }
@@ -62,12 +63,24 @@ export class TreeView extends Diagram {
 
   /**
    * Move to the shape after an insertion, deletion, rotation or split. In a trie a new node is born
-   * at its parent and slides out to its place, the link and its letter drawing as it goes.
+   * at its parent and slides out to its place, the link and its letter drawing as it goes; with `from`
+   * (the carried key) any new node slides out of that point; a link that turns round (a rotation) makes
+   * its two nodes swing about each other.
    */
-  *show(s: TreeShape, dur?: number) {
+  *show(s: TreeShape, dur?: number, o: {from?: Vector2} = {}) {
     const spec = this.spec(s);
     const fresh = spec.nodes.filter(n => !this.has(n.id));
-    if (!fresh.length || !Object.values(s.nodes).some(n => n.edge !== undefined) || !this.ids().length) {
+    const turned = spec.links.find(l => this.L.has(`${l.to}>${l.from}`) && !this.L.has(`${l.from}>${l.to}`));
+    const orbit: [string, string] | undefined = turned ? [turned.from, turned.to] : undefined;
+    if (!fresh.length || !this.ids().length) {
+      yield* this.sync(spec, dur, {orbit});
+      return;
+    }
+    if (o.from) {
+      yield* this.sync(spec, dur, {start: new Map(fresh.map(n => [n.id, o.from!] as [string, Vector2]))});
+      return;
+    }
+    if (!Object.values(s.nodes).some(n => n.edge !== undefined)) {
       yield* this.sync(spec, dur);
       return;
     }

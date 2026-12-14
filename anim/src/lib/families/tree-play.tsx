@@ -29,6 +29,7 @@ export interface TreeStage {
   vars?: VarsPanel;
   badge?: CompareBadge;
   array?: ArrayView;
+  carry?: boolean; // the key of an insert or find is a chip that travels the visited nodes
   slotOf?: (id: string) => number;
   after?: (e: TreeEvent) => ThreadGenerator | undefined; // a scene's own motion once an event's own is done (a trie's stored-word strip)
 }
@@ -49,6 +50,7 @@ export const SAY: PerEvent<TreeEvent, TreeCtx, string> = {
   recolor: (e, c) => `${keyOf(c, e.id)} turns ${e.color}.`,
   field: (e, c) => `${e.name} of ${keyOf(c, e.id)} becomes ${e.value}.`,
   found: (e, c) => (e.id ? `Found ${keyOf(c, e.id)}.` : 'Not found.'),
+  name: () => 'Name the nodes.',
   done: () => 'Done.',
 };
 
@@ -58,13 +60,14 @@ export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEv
   const B = beatsOf(beats, S.code, S.cap, ctx, SAY);
   const linked = (id: string) => (array && slotOf ? slotOf(id) : null);
   let at: string | null = null; // the node the walk stands at
+  let carried = ''; // the key of the operation, carried along the walk
 
   let shown = false; // a comparison badge is up
   for (const e of events) {
     const title = {
       op: () => (e.t === 'op' ? opText(e.op) : ''), build: () => 'Start', visit: () => 'Visit', compare: () => 'Compare',
       shape: () => (e.t === 'shape' ? e.how[0].toUpperCase() + e.how.slice(1) : ''), swap: () => 'Swap', recolor: () => 'Recolour',
-      field: () => 'Update', found: () => 'Found', done: () => 'Done', gather: () => 'Read as a tree', retire: () => 'Retire', scatter: () => 'Back to the array',
+      field: () => 'Update', name: () => 'Name', found: () => 'Found', done: () => 'Done', gather: () => 'Read as a tree', retire: () => 'Retire', scatter: () => 'Back to the array',
     }[e.t]();
     if (e.t === 'op') ctx.op = opText(e.op);
     B.step(e, title);
@@ -76,6 +79,8 @@ export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEv
         if (S.vars) yield* S.vars.set('op', ctx.op);
         if (at) yield* v.setNode(at, v.state(at) === 'current' ? 'idle' : v.state(at));
         at = null;
+        carried = String(e.op.args[0] ?? '');
+        if (S.carry && ctx.tree?.root && carried) yield* v.carry(carried, ctx.tree.root);
         break;
       case 'build':
         ctx.tree = e.tree;
@@ -84,9 +89,10 @@ export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEv
       case 'visit': {
         const prev = at;
         at = e.id;
-        if (prev && v.link(prev, e.id)) yield* v.travel(prev, e.id, v.T.current);
+        if (prev && v.link(prev, e.id) && !S.carry) yield* v.travel(prev, e.id, v.T.current);
         const s = linked(e.id);
         yield* all(
+          S.carry ? v.carry(carried, e.id) : undefined,
           prev ? v.setNode(prev, 'idle') : undefined,
           v.setNode(e.id, 'current'),
           ring(v.fx, v.pos(e.id), v.r, v.T.current),
@@ -139,7 +145,10 @@ export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEv
           if (at && !v.has(at)) at = null;
           break;
         }
-        if (e.up && v.has(e.up.from)) {
+        if (S.carry && e.how === 'insert' && v.chipAt()) {
+          const from = v.chipAt()!;
+          yield* all(v.show(e.tree, undefined, {from}), v.carry(null));
+        } else if (e.up && v.has(e.up.from)) {
           const from = v.keyPos(e.up.from, Math.max(0, v.keys(e.up.from).map(String).indexOf(String(e.up.key))));
           const ghost = String(e.up.key);
           yield* all(v.show(e.tree), fly(v.fx, ghost, from, from.addY(-60), {font: face(ghost), size: FS.body, color: v.T.update}, DUR.move));
@@ -161,6 +170,9 @@ export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEv
       case 'recolor':
         yield* all(v.setNode(e.id, e.color), ring(v.fx, v.pos(e.id), v.r, v.T.update));
         break;
+      case 'name':
+        yield* all(...Object.entries(e.names).map(([k, id]) => v.name(k, id)));
+        break;
       case 'field':
         yield* v.field(e.id, e.name, e.value);
         break;
@@ -168,6 +180,7 @@ export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEv
         if (e.id) yield* all(v.setNode(e.id, 'final'), ring(v.fx, v.pos(e.id), v.r, v.T.final));
         break;
       case 'done':
+        yield* v.unname();
         if (at) yield* v.setNode(at, 'idle');
         yield* waitFor(DUR.end);
         break;

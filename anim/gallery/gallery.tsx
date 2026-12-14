@@ -594,7 +594,7 @@ export default makeScene2D(function* (view) {
   /* 27. A Fibonacci heap's root list */
   {
     const F = yield* open('Fibonacci heap: the root list', 'A', {aux: false});
-    const fib = new PointerView(T, F.L.stage, {radius: 36, room: {above: 152}});
+    const fib = new PointerView(T, F.L.stage, {radius: 44, room: {above: 120}});
     F.put('stage', fib.root);
     const N = (id: string, kids: FibTree[] = [], marked = false): FibTree => ({id, key: Number(id), kids, marked});
     const h33 = N('33'), h36 = N('36'), h27 = N('27'), h22 = N('22', [], true), h37 = N('37');

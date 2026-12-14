@@ -150,6 +150,10 @@ When the loop ends, colour the root black. The result is a red-black tree. The l
 \end{algorithm}
 ```
 
+::: {#fig-red-black-trees-2 .animation}
+Insert $4$ into the red-black tree of @exm-red-black-insert-three-cases: the new red node, then the fix-up by one recolouring, a left rotation and a right rotation.
+:::
+
 ## Deletion
 
 Delete as in a binary search tree: if the node holding the key has two internal children, swap its item with its successor's item (and keep its colour), so that the node actually removed, $y$, has at most one internal child $x$, which takes its place ($x$ may be a nil leaf). If $y$ was red, all rules still hold. If $y$ was black, every path through $x$ has lost a black node; we say $x$ carries an *extra black*. If $x$ is red, colouring it black finishes. Otherwise $x$ is "doubly black", and the fix-up pushes the extra black up or uses it up.
