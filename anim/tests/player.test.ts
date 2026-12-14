@@ -102,6 +102,7 @@ test('player chrome contrast in both themes', () => {
     const ui: [string, string, string][] = [
       ['focus ring', T.current, T.bg], ['key-frame tick', T.current, T.bg], ['scrubber thumb', T.ink, T.bg],
       ['lit-line bar', T.current, lit],
+      ['centre play disc icon', T.bg, blend(T.ink, T.bg, 0.66)], ['centre disc on the stage', blend(T.ink, T.bg, 0.66), T.bg],
       ...(['current', 'frontier', 'final', 'update', 'reject'] as const).map(r => [`minimap ${r} (now)`, T[r], T.bg] as [string, string, string]),
     ];
     for (const [what, fg, bg] of ui) assert.ok(contrast(fg, bg) >= 3, `${name}: ${what} ${contrast(fg, bg).toFixed(2)}:1`);

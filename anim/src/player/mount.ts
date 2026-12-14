@@ -49,6 +49,8 @@ export interface Controller {
   goStep(k: number): void;
   /** Number of navigable steps. */
   steps(): number;
+  /** Start playing (the poster's play button before the player was mounted). */
+  play(): void;
   /** Milliseconds from mount() to the first frame on screen. */
   firstFrameMs(): number;
   /** Where the web player crops the canvas: the fraction of its width left of the pseudocode column. */
@@ -75,6 +77,7 @@ const ICON = {
   scrolly: 's:M3.5 4.5h9v7h-9zM15.5 5.5h5M15.5 9.5h5M3.5 15.5h17M3.5 19.5h11',
   compare: 's:M3.5 5.5h7v13h-7zM13.5 5.5h7v13h-7zM12 3v18',
   pip: 's:M3.5 5.5h17v13h-17zM12.5 11.5h6v5h-6z',
+  replay: 'M12 5V1.5L7 6l5 4.5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z',
 };
 const svg = (name: keyof typeof ICON, cls = '') => {
   const d = ICON[name], stroke = d.startsWith('s:');
@@ -111,6 +114,17 @@ export async function mount(root: HTMLElement, id: string, theme: Theme, base: s
   canvas.className = 'anim-canvas';
   canvas.setAttribute('aria-hidden', 'true');
   screen.prepend(canvas);
+  // the centre button (the poster's, when the page wrote one): play, then replay at the end
+  let go = root.querySelector<HTMLButtonElement>('.anim-go');
+  if (!go) {
+    go = document.createElement('button');
+    go.className = 'anim-go';
+    screen.append(go);
+  }
+  go.type = 'button';
+  go.setAttribute('aria-label', 'Play');
+  go.innerHTML = `${svg('play', 'g-play')}${svg('replay', 'g-replay')}`;
+  go.onclick = () => (root.focus({preventScroll: true}), touch(), setPlaying(true));
   let codeBox = q('.anim-code');
   if (!codeBox) {
     // markup of an older page: add the view and the code panel
@@ -199,26 +213,39 @@ export async function mount(root: HTMLElement, id: string, theme: Theme, base: s
   const started = () => root.classList.add('anim-on'); // hides the poster
   const seek = (f: number) => {
     started();
+    done = false;
     want = Math.max(0, Math.min(frames(), Math.round(f)));
     E.seek(want);
   };
+  // the centre button: play before the start, replay at the end, nothing in between
+  let done = false; // the reduced-motion slideshow has shown its last key frame
   const syncPlay = () => {
     const on = E.playing() || !!slideshow;
     playBtn.classList.toggle('on', on);
     playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
     root.classList.toggle('anim-playing', on);
+    const end = !on && root.classList.contains('anim-on') && (done || E.frame() >= frames() - 1);
+    root.classList.toggle('anim-ended', end);
+    go.setAttribute('aria-label', end ? 'Replay' : 'Play');
   };
   const setPlaying = (p: boolean) => {
-    started();
+    if (p) started(); // pausing (a mode switch, say) leaves an unstarted player on its poster
     clearInterval(slideshow);
     slideshow = 0;
     if (p && reduced()) {
-      // reduced motion: jump from key frame to key frame instead of playing
+      // reduced motion: jump from key frame to key frame instead of playing (from the start again once over)
       const keys = steps.map((s, k) => (s.key ? k : -1)).filter(k => k >= 0);
+      let cur = done ? -1 : E.frame();
+      if (keys.every(k => settle(steps, k, frames()) <= cur + 1)) cur = -1;
       const hop = () => {
-        const k = keys.find(k => settle(steps, k, frames()) > E.frame() + 1);
-        if (k === undefined) return setPlaying(false);
-        seek(settle(steps, k, frames()));
+        const k = keys.find(k => settle(steps, k, frames()) > cur + 1);
+        if (k === undefined) {
+          setPlaying(false);
+          done = true;
+          return syncPlay();
+        }
+        cur = settle(steps, k, frames());
+        seek(cur);
       };
       hop();
       slideshow = window.setInterval(hop, 3000 / speed);
@@ -352,9 +379,21 @@ export async function mount(root: HTMLElement, id: string, theme: Theme, base: s
     speed = Number((e.target as HTMLSelectElement).value);
     E.setSpeed(speed);
   };
-  canvas.onclick = act.play;
-  const go = root.querySelector<HTMLButtonElement>('.anim-go');
-  if (go) go.onclick = () => (root.focus({preventScroll: true}), touch(), setPlaying(true));
+  // a click anywhere on a screen toggles play, as in a video player, with a brief mark in the centre
+  const flash = document.createElement('div');
+  flash.className = 'anim-flash';
+  flash.setAttribute('aria-hidden', 'true');
+  screen.append(flash);
+  stage.addEventListener('click', e => {
+    const t = e.target as HTMLElement;
+    if (!t.closest('.anim-screen') || t.closest('.anim-go')) return;
+    act.play();
+    const on = E.playing() || !!slideshow;
+    flash.innerHTML = on ? svg('play') : svg('pause');
+    flash.classList.remove('on');
+    void flash.offsetWidth;
+    flash.classList.add('on');
+  });
   for (const b of keyButtons)
     b.onclick = () => {
       setPlaying(false);
@@ -363,6 +402,7 @@ export async function mount(root: HTMLElement, id: string, theme: Theme, base: s
       stage.scrollIntoView({behavior: reduced() ? 'auto' : 'smooth', block: 'nearest'});
     };
   const onKey = (e: KeyboardEvent): void => {
+    if (e.key === 'Enter' && e.target === root) return void (e.preventDefault(), act.play());
     const t = e.target as HTMLElement;
     if (t.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
     if (t.closest('.anim-code') && (e.key === ' ' || e.key === 'Enter')) return; // a pseudocode line is a button
@@ -452,6 +492,7 @@ export async function mount(root: HTMLElement, id: string, theme: Theme, base: s
     goStep: k => (touch(), goStep(k)),
     steps: () => steps.length,
     firstFrameMs: () => firstFrame,
+    play: () => (touch(), setPlaying(true)),
     split: () => E.split,
     async frame(f, t) {
       if (theme !== t) setTheme(t);

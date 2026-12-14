@@ -40,20 +40,44 @@
 .anim-cropped .anim-screen > :is(canvas, .anim-poster) { width: calc(100% / var(--split)); right: auto; }
 .anim-canvas { display: block; cursor: pointer; }
 .anim-poster { object-fit: cover; object-position: left center; display: block; }
-.anim.anim-on .anim-poster, .anim.anim-on .anim-go { display: none; }
+.anim.anim-on .anim-poster { display: none; }
 .anim[data-theme="dark"] .k-light, .anim[data-theme="light"] .k-dark { display: none !important; }
 .anim-wait::after { content: ""; position: absolute; inset: 0; margin: auto; width: 40px; height: 40px; border-radius: 50%;
   border: 3px solid var(--anim-faint); border-top-color: var(--anim-current); animation: anim-spin .9s linear infinite; }
 @keyframes anim-spin { to { transform: rotate(1turn); } }
 
-.anim-go { inset: auto; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%;
-  border: 0; cursor: pointer; display: grid; place-items: center; color: var(--anim-bg); background: var(--anim-ink);
-  box-shadow: 0 0 0 0 var(--glow); transition: transform .35s var(--ease), box-shadow .6s var(--ease); }
-.anim-go:hover, .anim-go:focus-visible { transform: scale(1.06); box-shadow: 0 0 0 14px var(--tint); }
-.anim-go svg { width: 30px; height: 30px; fill: currentColor; margin-left: 4px; }
+/* The centre button: a translucent disc over the poster or the canvas. Play before
+   the start, replay at the end; hidden while playing and while paused part way
+   (a click on the screen then shows a brief mark instead, .anim-flash). */
+.anim-go { inset: auto; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; padding: 0; border-radius: 50%;
+  border: 0; cursor: pointer; display: grid; place-items: center; z-index: 3;
+  color: var(--anim-bg); background: color-mix(in oklch, var(--anim-ink) 66%, transparent);
+  -webkit-backdrop-filter: blur(6px) saturate(1.3); backdrop-filter: blur(6px) saturate(1.3);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--anim-bg) 30%, transparent), 0 14px 40px -14px var(--glow);
+  transition: opacity .35s var(--ease), transform .45s var(--ease), background-color .3s, box-shadow .5s var(--ease), visibility 0s; }
+.anim-go:hover, .anim-go:focus-visible { transform: scale(1.07); background: color-mix(in oklch, var(--anim-ink) 82%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--anim-bg) 30%, transparent), 0 0 0 14px var(--tint), 0 18px 48px -14px var(--glow); }
+.anim-go:focus-visible { outline: 2px solid var(--anim-current); outline-offset: 4px; }
+.anim-go svg { width: 34px; height: 34px; fill: currentColor; }
+.anim-go .g-play { margin-left: 5px; }
+.anim-go .g-replay, .anim-ended .anim-go .g-play { display: none; }
+.anim-ended .anim-go .g-replay { display: block; }
+.anim.anim-on:not(.anim-ended) .anim-go, .anim.anim-playing .anim-go, .anim-scrolly .anim-go, .anim.anim-failed .anim-go {
+  opacity: 0; transform: scale(.82); visibility: hidden; pointer-events: none;
+  transition: opacity .3s var(--ease), transform .3s var(--ease), visibility 0s .3s; }
 .anim:not(.anim-ready) .anim-go { cursor: progress; }
 .anim:not(.anim-ready) .anim-go::after { content: ""; position: absolute; inset: -6px; border-radius: 50%;
   border: 2px solid transparent; border-top-color: var(--anim-current); animation: anim-spin 1.1s linear infinite; }
+.anim-flash { inset: auto; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; z-index: 2;
+  display: grid; place-items: center; pointer-events: none; opacity: 0; color: var(--anim-bg);
+  background: color-mix(in oklch, var(--anim-ink) 55%, transparent); }
+.anim-flash svg { width: 28px; height: 28px; fill: currentColor; }
+.anim-flash.on { animation: anim-flash .6s var(--ease); }
+@keyframes anim-flash { from { opacity: .9; transform: scale(.85); } to { opacity: 0; transform: scale(1.3); } }
+@container stage (width < 30rem) {
+  .anim-go { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+  .anim-go svg { width: 26px; height: 26px; }
+}
 
 /* ------------------------------------------------------------- pseudocode */
 .anim-code { position: relative; display: none; padding: 14px 18px 14px 10px; font-size: .9rem; line-height: 1.55;

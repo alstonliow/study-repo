@@ -9,7 +9,6 @@
 <style>
 body:not(.quarto-dark) .anim:not([data-theme]) .k-dark, body.quarto-dark .anim:not([data-theme]) .k-light { display: none; }
 main .anim { margin: 1rem 0 .5rem; }
-.anim.anim-failed .anim-go { display: none; }
 </style>
 <script>
 (function () {
@@ -54,7 +53,15 @@ main .anim { margin: 1rem 0 .5rem; }
   }, {rootMargin: '300px 0px'});
   all.forEach(el => seen.observe(el));
 
-  // idle preload: the runtime (~0.9 MB gzip) is fetched and compiled before the reader gets there
+  // the poster's play button (and a click on the poster) before the player is mounted:
+  // mount it now and play; once mounted, the player handles its own clicks
+  for (const el of all)
+    el.querySelector('.anim-screen')?.addEventListener('click', () => {
+      if (players.has(el)) return;
+      mount(el).then(c => c && (el.focus({preventScroll: true}), c.play()));
+    });
+
+  // idle preload: the runtime (~0.7 MB gzip) is fetched and compiled before the reader gets there
   const idle = window.requestIdleCallback || (cb => setTimeout(cb, 200));
   const near = new IntersectionObserver(entries => {
     if (!entries.some(e => e.isIntersecting)) return;

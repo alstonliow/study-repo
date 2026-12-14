@@ -44,7 +44,7 @@ document.getElementById('slot').innerHTML = `
   <div class="anim${man.split ? ' anim-cropped' : ''}" data-anim="${id}" data-theme="${theme}" tabindex="0"${partner ? ` data-compare="${partner}" data-compare-by="${by}"` : ''}${man.split ? ` style="--split:${man.split};--ar:${Math.round(1920 * man.split)} / 1080"` : ''}>
     <div class="anim-stage">
       <div class="anim-view">
-        <div class="anim-screen">${man.figures[0] ? img('anim-poster', man.figures[0].file) : ''}</div>
+        <div class="anim-screen">${man.figures[0] ? img('anim-poster', man.figures[0].file) : ''}<button class="anim-go" aria-label="Play"></button></div>
         <div class="anim-code"></div>
       </div>
       <div class="anim-bar"></div>

@@ -7,7 +7,7 @@
 import {codePanel} from './code.ts';
 import type {Engine, Theme} from './engine.ts';
 import type {ModeContext} from './scrolly.ts';
-import {anchors, stepAt, type SyncBy, warp} from './steps.ts';
+import {anchors, KEY_DELAY, stepAt, type SyncBy, warp} from './steps.ts';
 
 export async function compare(
   c: ModeContext & {transition(change: () => void): Promise<void>; onTheme(cb: (t: Theme) => void): void; theme: Theme},
@@ -38,7 +38,9 @@ export async function compare(
   B.onFrame(f => code.light(B.steps[stepAt(B.steps, f)]?.lines ?? []));
   A.onFrame(f => alive && B.seek(warp(f, an)));
   c.onTheme(t => alive && B.setTheme(t));
-  B.seek(warp(A.frame(), an));
+  // before the first is started (its poster shows its first key frame), the second shows its own
+  const firstKey = B.steps.find(s => s.key);
+  B.seek(root.classList.contains('anim-on') || !firstKey ? warp(A.frame(), an) : Math.min(firstKey.frame + KEY_DELAY, B.frames));
   return () => {
     alive = false;
     B.setActive(false);
