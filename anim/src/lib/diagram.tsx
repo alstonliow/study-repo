@@ -1,8 +1,12 @@
+import {regroup} from './fx';
+import {spot} from './glow';
 import {Circle, Line, Node, Rect, Txt} from '@motion-canvas/2d';
 import {type ThreadGenerator, Vector2, all, easeInOutCubic, sequence, tween} from '@motion-canvas/core';
 import {fly, ring, roll} from './fx';
 import {DUR, EASE} from './motion.ts';
-import {FONT, FS, Theme, alpha} from './theme';
+import {SPACE, UNIT} from './layouts.ts';
+import {DIM, linkLook, look, type LinkState} from './states.ts';
+import {FONT, FS, Theme} from './theme';
 import {face} from './widgets';
 
 /**
@@ -14,15 +18,17 @@ import {face} from './widgets';
  * call with the structure after it.
  */
 export type Key = string | number;
-export type DState = 'idle' | 'frontier' | 'current' | 'final' | 'dim' | 'red' | 'black';
-export type LState = 'idle' | 'active' | 'path' | 'tree' | 'reject';
+export type DState = 'idle' | 'frontier' | 'current' | 'update' | 'final' | 'path' | 'reject' | 'dim' | 'red' | 'black';
+export type LState = LinkState;
 
 export interface DNode {
   id: string;
   at: [number, number];
   keys: Key[]; // one label, or several (a B-tree node, a list cell)
-  shape?: 'circle' | 'box'; // default: circle for one key, box for more
+  shape?: 'circle' | 'box' | 'slot'; // default: circle for one key, box for more; slot: a cell of a contiguous array (a hash table's buckets)
+  label?: string; // a slot's index, left of it
   state?: DState;
+  dot?: boolean; // a small mark on the rim, top right (a Fibonacci heap's marked node)
 }
 export interface DLink {
   from: string;
@@ -30,6 +36,9 @@ export interface DLink {
   arrow?: boolean; // default true
   port?: number; // leave a multi-key node at the gap before key `port` (a B-tree child)
   dashed?: boolean;
+  offset?: number; // px to the left of the direction of travel: two links between one pair (a doubly linked list's next and prev)
+  bend?: number; // px: the link leaves and enters at right angles and runs this far to the left of the straight line (a circular list's way back)
+  label?: string; // a letter on the link, beside its middle (a trie's edges)
 }
 export interface DSpec {
   nodes: DNode[];
@@ -43,11 +52,13 @@ interface NodeRefs {
   dividers: Line[];
   fields: Map<string, Txt>;
   spec: DNode;
+  dot: Circle;
   state: DState;
   base: DState; // idle, or a node's own colour (red, black) that highlights return to
 }
 interface LinkRefs {
   line: Line;
+  label?: Txt;
   spec: DLink;
   state: LState;
 }
@@ -67,9 +78,9 @@ export class Diagram {
   readonly kh: number;
 
   constructor(readonly T: Theme, o: {radius?: number; keyW?: number; keyH?: number; fontSize?: number} = {}) {
-    this.r = o.radius ?? 36;
-    this.kw = o.keyW ?? 64;
-    this.kh = o.keyH ?? 60;
+    this.r = o.radius ?? UNIT.node;
+    this.kw = o.keyW ?? UNIT.keyW;
+    this.kh = o.keyH ?? UNIT.keyW;
     this.fs = o.fontSize ?? FS.body;
     this.root.add(this.linkLayer);
     this.root.add(this.nodeLayer);
@@ -86,6 +97,11 @@ export class Diagram {
   pos(id: string) {
     return this.N.get(id)!.g.position();
   }
+  /** The point on a node's left rim, level with its centre. */
+  west(id: string) {
+    return this.pos(id).addX(-this.half(id).x - 4);
+  }
+
   /** Centre of key k of a node, in canvas coordinates. */
   keyPos(id: string, k = 0) {
     const n = this.N.get(id)!;
@@ -95,11 +111,15 @@ export class Diagram {
     return this.N.get(id)!.spec.keys;
   }
   private isBox(s: DNode) {
-    return s.shape ? s.shape === 'box' : s.keys.length !== 1;
+    return s.shape ? s.shape !== 'circle' : s.keys.length !== 1;
+  }
+  private isSlot(s: DNode) {
+    return s.shape === 'slot';
   }
   /** Half width and height of a node. */
   half(id: string) {
     const s = this.N.get(id)!.spec;
+    if (this.isSlot(s)) return new Vector2(UNIT.cell / 2, UNIT.cell / 2);
     return this.isBox(s) ? new Vector2((Math.max(1, s.keys.length) * this.kw) / 2, this.kh / 2) : new Vector2(this.r, this.r);
   }
 
@@ -108,6 +128,7 @@ export class Diagram {
     const n = this.N.get(id)!;
     const c = n.g.position(), h = this.half(id);
     if (port !== undefined && this.isBox(n.spec)) return c.add(new Vector2(-h.x + port * this.kw, h.y));
+    if (this.isSlot(n.spec)) return c; // a bucket's pointer starts at its dot
     const d = toward.sub(c);
     if (d.magnitude < 1e-6) return c;
     const u = d.normalized;
@@ -117,40 +138,88 @@ export class Diagram {
   }
 
   private makeNode(s: DNode): NodeRefs {
-    const T = this.T, box = this.isBox(s);
-    const w = Math.max(1, s.keys.length) * this.kw;
+    const T = this.T, box = this.isBox(s), slot = this.isSlot(s);
+    const L = look(T, 'idle');
+    const w = slot ? UNIT.cell : Math.max(1, s.keys.length) * this.kw;
     const body = box
-      ? ((<Rect width={w} height={this.kh} radius={10} fill={T.bg} stroke={T.sub} lineWidth={4} />) as Rect)
-      : ((<Circle size={2 * this.r} fill={T.bg} stroke={T.sub} lineWidth={4} />) as Circle);
-    const keys = s.keys.map((k, i) => (
-      <Txt text={String(k)} x={box ? -w / 2 + this.kw * (i + 0.5) : 0} y={-1} fontFamily={face(String(k))} fontSize={this.fs} fill={T.ink} />
-    ) as Txt);
-    const dividers = box
-      ? s.keys.slice(1).map((_, i) => (
-          <Line points={[[-w / 2 + this.kw * (i + 1), -this.kh / 2 + 6], [-w / 2 + this.kw * (i + 1), this.kh / 2 - 6]]} stroke={T.faint} lineWidth={2} />
-        ) as Line)
-      : [];
-    const g = (<Node position={s.at} scale={0}>{body}{...dividers}{...keys}</Node>) as Node;
+      ? ((<Rect width={w} height={slot ? UNIT.cell : this.kh} radius={slot ? 0 : 10} fill={L.fill} stroke={L.stroke} lineWidth={L.width} />) as Rect)
+      : ((<Circle size={2 * this.r} fill={L.fill} stroke={L.stroke} lineWidth={L.width} />) as Circle);
+    const g = (<Node position={s.at} scale={0} />) as Node;
+    g.add(body);
+    // a multi-key node: one compartment per key, separated by full-height rules in the border's colour
+    const dividers: Line[] = [];
+    if (box && !slot)
+      for (let i = 1; i < s.keys.length; i++) {
+        const x = -w / 2 + this.kw * i;
+        const d = (<Line points={[[x, -this.kh / 2], [x, this.kh / 2]]} stroke={L.stroke} lineWidth={2.5} />) as Line;
+        dividers.push(d);
+        g.add(d);
+      }
+    const keys: Txt[] = [];
+    if (slot) {
+      // a bucket: a dot when a chain hangs from it, ∅ when it is empty
+      const empty = !s.keys.length || s.keys[0] === '∅';
+      g.add(empty
+        ? <Txt text="∅" fontFamily={FONT.serif} fontSize={FS.body} fill={T.sub} />
+        : <Circle size={14} fill={T.ink} />);
+      if (s.label !== undefined)
+        g.add(<Txt text={s.label} x={-w / 2 - SPACE.s} offset={[1, 0]} fontFamily={face(s.label)} fontSize={FS.min} fill={T.sub} />);
+    } else
+      s.keys.forEach((k, i) => {
+        const t = (<Txt text={String(k)} x={box ? -w / 2 + this.kw * (i + 0.5) : 0} y={-1} fontFamily={face(String(k))} fontSize={this.fs}
+                        fill={L.ink} />) as Txt;
+        keys.push(t);
+        g.add(t);
+      });
+    const h = slot ? UNIT.cell / 2 : box ? this.kh / 2 : this.r * 0.72;
+    const dot = (<Circle size={18} fill={T.ink} x={box ? w / 2 : h} y={-h} scale={s.dot ? 1 : 0} />) as Circle;
+    g.add(dot);
     this.nodeLayer.add(g);
-    return {g, body, keys, dividers, fields: new Map(), spec: {...s}, state: 'idle', base: 'idle'};
+    return {g, body, keys, dividers, dot, fields: new Map(), spec: {...s}, state: 'idle', base: 'idle'};
   }
 
   private makeLink(l: DLink): LinkRefs {
     const T = this.T;
     const refs = {spec: l, state: 'idle'} as LinkRefs;
     // the ends follow both nodes, and the spec of the moment (a port can change in a sync)
-    const ends = () => {
+    const ends = (): Vector2[] => {
       const s = refs.spec, a = this.N.get(s.from)!, b = this.N.get(s.to)!;
-      const pa = this.rim(s.from, b.g.position(), s.port);
-      const pb = this.rim(s.to, s.port !== undefined ? pa : a.g.position());
-      return [pa, pb];
+      const ca = a.g.position(), cb = b.g.position();
+      const d = cb.sub(ca), n = d.magnitude > 1e-6 ? new Vector2(d.y, -d.x).normalized : new Vector2(0, -1); // left of travel (y down)
+      if (s.bend) {
+        // out at right angles, along, and back in: a U-shaped way round
+        const pa = this.rim(s.from, ca.add(n.scale(s.bend)));
+        const pb = this.rim(s.to, cb.add(n.scale(s.bend)));
+        const k = n.scale(s.bend - n.dot(pa.sub(ca)));
+        return [pa, pa.add(k), pb.add(n.scale(s.bend - n.dot(pb.sub(cb)))), pb];
+      }
+      const o = n.scale(s.offset ?? 0);
+      const pa = this.rim(s.from, cb.add(o), s.port);
+      const pb = this.rim(s.to, s.port !== undefined ? pa : ca.add(o));
+      return s.offset ? [pa.add(o), pb.add(o)] : [pa, pb];
     };
     refs.line = (
       <Line points={ends} stroke={T.sub} lineWidth={3.5} endArrow={l.arrow !== false} arrowSize={14} lineCap="round" end={0}
-            lineDash={l.dashed ? [10, 10] : []} />
+            radius={l.bend ? 28 : 0} lineDash={l.dashed ? [10, 10] : []} />
     ) as Line;
     this.linkLayer.add(refs.line);
+    if (l.label !== undefined) {
+      // beside the middle, on the side away from the parent's other children: left of travel for a link going left, else right
+      const at = () => {
+        const [p, q] = ends();
+        const d = q.sub(p), n = new Vector2(-d.y, d.x).normalized.scale(d.x < 0 ? -1 : 1);
+        return Vector2.lerp(p, q, 0.5).add(n.scale(-30));
+      };
+      refs.label = (<Txt text={l.label} position={at} fontFamily={face(l.label)} fontSize={FS.label} fill={T.ink} opacity={0} />) as Txt;
+      this.linkLayer.add(refs.label);
+    }
     return refs;
+  }
+
+  /** A link draws from its start; its letter fades in after it. */
+  private *draw(l: LinkRefs) {
+    yield* l.line.end(1, DUR.move, easeInOutCubic);
+    if (l.label) yield* l.label.opacity(1, DUR.quick);
   }
 
   /** Draw a structure from nothing: nodes pop in, then links draw. */
@@ -158,8 +227,37 @@ export class Diagram {
     for (const s of spec.nodes) this.N.set(s.id, this.makeNode(s));
     for (const l of spec.links) this.L.set(linkKey(l), this.makeLink(l));
     yield* sequence(0.05, ...[...this.N.values()].map(n => n.g.scale(1, DUR.move, EASE.pop)));
-    yield* all(...[...this.L.values()].map(l => l.line.end(1, DUR.move, easeInOutCubic)));
-    yield* all(...spec.nodes.filter(s => s.state).map(s => this.setNode(s.id, s.state!, 0)));
+    yield* all(...[...this.L.values()].map(l => this.draw(l)));
+    yield* all(...spec.nodes.filter(s => s.state).map(s => this.setNode(s.id, s.state!, 0, true)));
+  }
+
+  /**
+   * A structure morph in: the nodes start at given canvas points (the cells
+   * of an array, say) and travel along arcs to their places, one after
+   * another; then the links draw.
+   */
+  *gather(spec: DSpec, start: (id: string) => Vector2, dur: number = DUR.travel) {
+    for (const s of spec.nodes) {
+      const n = this.makeNode(s);
+      n.g.position(start(s.id)).scale(1);
+      this.N.set(s.id, n);
+    }
+    for (const l of spec.links) this.L.set(linkKey(l), this.makeLink(l));
+    yield* regroup(spec.nodes.map(s => this.N.get(s.id)!.g), spec.nodes.map(s => new Vector2(s.at)), dur);
+    yield* all(...[...this.L.values()].map(l => this.draw(l)));
+    yield* all(...spec.nodes.filter(s => s.state).map(s => this.setNode(s.id, s.state!, 0, true)));
+  }
+
+  /** A structure morph out: the links retract, the nodes travel to given points and go. */
+  *scatter(to: (id: string) => Vector2, dur: number = DUR.travel) {
+    yield* all(...[...this.L.values()].map(l => all(l.line.end(0, DUR.move, easeInOutCubic), l.label?.opacity(0, DUR.quick))));
+    const ids = this.ids();
+    yield* regroup(ids.map(id => this.N.get(id)!.g), ids.map(to), dur);
+    yield* all(...ids.map(id => this.N.get(id)!.g.opacity(0, DUR.quick)));
+    for (const id of ids) this.N.get(id)!.g.remove();
+    for (const l of this.L.values()) (l.line.remove(), l.label?.remove());
+    this.N.clear();
+    this.L.clear();
   }
 
   /** Move to a new structure (see the class comment). */
@@ -172,8 +270,9 @@ export class Diagram {
       if (!wantL.has(k) || !want.has(l.spec.from) || !want.has(l.spec.to)) {
         this.L.delete(k);
         anims.push((function* () {
-          yield* l.line.opacity(0, dur * 0.5);
+          yield* all(l.line.opacity(0, dur * 0.5), l.label?.opacity(0, dur * 0.5));
           l.line.remove();
+          l.label?.remove();
         })());
       }
     }
@@ -196,6 +295,7 @@ export class Diagram {
         continue;
       }
       anims.push(n.g.position(s.at, dur, EASE.move));
+      if (!!s.dot !== !!n.spec.dot) anims.push(n.dot.scale(s.dot ? 1 : 0, DUR.move, EASE.pop));
       if (n.spec.keys.length !== s.keys.length || this.isBox(n.spec) !== this.isBox(s)) anims.push(this.rebuild(s.id, s, dur));
       else anims.push(all(...s.keys.map((k, i) => (n.keys[i].text() === String(k) ? undefined : roll(n.keys[i], String(k), undefined, dur)))));
       n.spec = {...s};
@@ -203,7 +303,11 @@ export class Diagram {
     yield* all(...anims);
     for (const l of spec.links) {
       const m = this.L.get(linkKey(l));
-      if (m) m.spec = l;
+      if (!m) continue;
+      // a link that stays may change its kind (a root-list link becoming a child link): arrow, dash, corners
+      m.spec = l;
+      m.line.endArrow(l.arrow !== false).radius(l.bend ? 28 : 0);
+      if (m.state === 'idle') m.line.lineDash(l.dashed ? [10, 10] : []);
     }
     const newLinks = spec.links.filter(l => !this.L.has(linkKey(l))).map(l => {
       const m = this.makeLink(l);
@@ -212,8 +316,8 @@ export class Diagram {
     });
     yield* all(
       ...born.map(n => n.g.scale(1, DUR.move, EASE.pop)),
-      ...newLinks.map(l => l.line.end(1, DUR.move, easeInOutCubic)),
-      ...spec.nodes.filter(s => s.state && s.state !== this.N.get(s.id)!.state).map(s => this.setNode(s.id, s.state!)),
+      ...newLinks.map(l => this.draw(l)),
+      ...spec.nodes.filter(s => s.state && s.state !== this.N.get(s.id)!.base).map(s => this.setNode(s.id, s.state!, DUR.move, true)),
     );
   }
 
@@ -224,39 +328,36 @@ export class Diagram {
     m.g.scale(1).opacity(0);
     m.fields = old.fields;
     m.base = old.base;
-    for (const f of old.fields.values()) m.g.add(f);
+    for (const f of old.fields.values()) m.g.add(f.parent()!);
     this.N.set(id, m);
     yield* all(old.g.opacity(0, dur * 0.6), m.g.opacity(1, dur), m.g.position(s.at, dur, EASE.move), old.g.position(s.at, dur, EASE.move));
     old.g.remove();
     yield* this.setNode(id, old.state, 0);
   }
 
+  /** A node's look: the state table (states.ts); `idle` is the node's own colour (red, black) when it has one. */
   style(s: DState) {
-    const T = this.T, dark = T.name === 'dark';
-    return {
-      idle: {stroke: T.sub, fill: T.bg, ink: T.ink, lw: 4, glow: 0},
-      dim: {stroke: T.faint, fill: T.bg, ink: T.sub, lw: 4, glow: 0},
-      frontier: {stroke: T.frontier, fill: alpha(T.frontier, 0.16), ink: T.ink, lw: 5, glow: 0},
-      current: {stroke: T.current, fill: alpha(T.current, 0.28), ink: T.ink, lw: 6, glow: T.glow},
-      final: {stroke: T.final, fill: alpha(T.final, 0.2), ink: T.ink, lw: 5, glow: 0},
-      red: {stroke: T.reject, fill: T.reject, ink: T.bg, lw: 4, glow: 0},
-      black: {stroke: T.sub, fill: dark ? T.faint : T.ink, ink: dark ? T.ink : T.bg, lw: 4, glow: 0},
-    }[s];
+    return look(this.T, s);
   }
 
-  /** Set a node's state; red and black are its own colour, which `idle` returns to. */
-  *setNode(id: string, s: DState, dur: number = DUR.move) {
+  /**
+   * Set a node's state; red and black are its own colour, which `idle`
+   * returns to, and so is a state the structure gives the node (`own`: a
+   * trie's word end, a list's sentinel).
+   */
+  *setNode(id: string, s: DState, dur: number = DUR.move, own = false) {
     const n = this.N.get(id)!;
-    if (s === 'red' || s === 'black') n.base = s;
+    if (s === 'red' || s === 'black' || own) n.base = s;
     n.state = s;
-    const st = this.style(s === 'idle' ? n.base : s);
+    const L = this.style(s === 'idle' ? n.base : s);
+    n.body.lineDash(L.dash);
     yield* all(
-      n.body.stroke(st.stroke, dur),
-      n.body.fill(st.fill, dur),
-      n.body.lineWidth(st.lw, dur),
-      n.body.shadowColor(st.stroke, dur),
-      n.body.shadowBlur(st.glow, dur),
-      ...n.keys.map(k => k.fill(st.ink, dur)),
+      n.body.stroke(L.stroke, dur),
+      n.body.fill(L.fill, dur),
+      n.body.lineWidth(L.width, dur),
+      spot(n.g, L.glow, L.stroke, this.T, dur),
+      ...n.dividers.map(d => d.stroke(L.stroke, dur)),
+      ...n.keys.map(k => k.fill(L.ink, dur)),
     );
   }
   state(id: string) {
@@ -271,31 +372,35 @@ export class Diagram {
     const l = this.link(from, to);
     if (!l) return;
     l.state = s;
-    const T = this.T;
-    const st = {
-      idle: {c: T.sub, lw: 3.5, glow: 0},
-      active: {c: T.frontier, lw: 6, glow: T.glow * 0.8},
-      path: {c: T.current, lw: 7, glow: T.glow},
-      tree: {c: T.ink, lw: 5, glow: 0},
-      reject: {c: T.reject, lw: 5, glow: 0},
-    }[s];
-    yield* all(l.line.stroke(st.c, dur), l.line.lineWidth(st.lw, dur), l.line.shadowColor(st.c, dur), l.line.shadowBlur(st.glow, dur));
+    const K = linkLook(this.T, s === 'idle' ? 'tree' : s);
+    const w = s === 'idle' ? 3.5 : K.width * 0.75, c = s === 'idle' ? this.T.sub : K.stroke;
+    l.line.lineDash(l.spec.dashed && s === 'idle' ? [10, 10] : K.dash);
+    yield* all(l.line.stroke(c, dur), l.line.lineWidth(w, dur));
   }
 
-  /** A small labelled value beside a node (height, size, rank): `h 2`. */
-  *field(id: string, name: string, value: Key, side: 'right' | 'left' | 'below' = 'right') {
+  /**
+   * A stored field of a node (height, size, rank) as a small badge on the
+   * node's right, level with its centre, where links never run: `h 3`.
+   * Several fields stack downwards. A new value rolls in and flashes.
+   */
+  *field(id: string, name: string, value: Key) {
     const n = this.N.get(id)!, h = this.half(id);
     const text = `${name} ${value}`;
     let f = n.fields.get(name);
     if (!f) {
       const k = n.fields.size;
-      const at = side === 'below' ? [0, h.y + 26 + k * 34] : [(side === 'right' ? 1 : -1) * (h.x + 12), -10 + k * 34];
-      f = (<Txt text={text} position={at as [number, number]} offset={[side === 'right' ? -1 : side === 'left' ? 1 : 0, 0]}
-                fontFamily={FONT.serif} fontSize={FS.min} fill={this.T.sub} opacity={0} />) as Txt;
-      n.g.add(f);
-      n.fields.set(name, f);
-      yield* f.opacity(1, DUR.quick);
-    } else yield* roll(f, text, this.T.update, DUR.move);
+      const t = (<Txt text={text} fontFamily={FONT.serif} fontSize={FS.min} fill={this.T.ink} />) as Txt;
+      const pill = (<Rect layout padding={[2, 12]} radius={20} fill={this.T.bg} stroke={this.T.sub} lineWidth={2}
+                          x={h.x + SPACE.xs} y={k * 44} offset={[-1, 0]} opacity={0}>{t}</Rect>) as Rect;
+      n.g.add(pill);
+      n.fields.set(name, t);
+      yield* pill.opacity(1, DUR.quick);
+      yield* ring(this.fx, this.pos(id).add(new Vector2(h.x + SPACE.xs + pill.width() / 2, k * 44)), 26, this.T.update, DUR.move);
+    } else {
+      const pill = f.parent() as Rect;
+      yield* all(roll(f, text, this.T.ink, DUR.move), pill.stroke(this.T.update, DUR.quick));
+      yield* pill.stroke(this.T.sub, DUR.move);
+    }
   }
 
   /** Two nodes' keys trade places along arcs (a heap's sift). */
@@ -335,7 +440,10 @@ export class Diagram {
   }
 
   *fade(keep: Set<string>, dur: number = DUR.move) {
-    yield* all(...[...this.N].map(([k, n]) => n.g.opacity(keep.has(k) ? 1 : 0.3, dur)),
-      ...[...this.L].map(([k, l]) => l.line.opacity(keep.has(k) || (keep.has(l.spec.from) && keep.has(l.spec.to)) ? 1 : 0.2, dur)));
+    yield* all(...[...this.N].map(([k, n]) => n.g.opacity(keep.has(k) ? 1 : DIM, dur)),
+      ...[...this.L].map(([k, l]) => l.line.opacity(keep.has(k) || (keep.has(l.spec.from) && keep.has(l.spec.to)) ? 1 : DIM, dur)));
+  }
+  *unfade(dur: number = DUR.move) {
+    yield* all(...[...this.N.values()].map(n => n.g.opacity(1, dur)), ...[...this.L.values()].map(l => l.line.opacity(1, dur)));
   }
 }

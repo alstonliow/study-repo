@@ -12,6 +12,8 @@ export interface TreeNode {
   keys: Key[]; // one key, or several in a B-tree node
   children: (string | null)[]; // a binary tree keeps null for a missing left child
   color?: 'red' | 'black';
+  edge?: string; // a letter on the link from its parent (a trie)
+  end?: boolean; // a word ends here (a trie): drawn final
 }
 export interface TreeShape {
   root: string | null;
@@ -29,6 +31,8 @@ export type TreeEvent =
   | {t: 'recolor'; id: string; color: 'red' | 'black'}
   | {t: 'field'; id: string; name: string; value: Key} // a stored field changes (height, size, sum)
   | {t: 'found'; id: string | null}
+  | {t: 'gather'; tree: TreeShape} // layout C: the linked array's cells fly up and become this tree (a heap read as a tree)
+  | {t: 'scatter'} // and back: the tree's keys fly down into their slots
   | {t: 'done'};
 
 /** Depth of every node. */
@@ -46,14 +50,15 @@ export function depths(s: TreeShape): Record<string, number> {
 /**
  * Tidy layout in units: y is the depth; x is the in-order rank for a binary
  * tree (every node has at most two children, the first being the left one),
- * so a rotation moves nodes only up and down; otherwise leaves sit side by
+ * so a rotation moves nodes only up and down; otherwise (or with `binary:
+ * false`: a forest, a trie, where children have no left or right) leaves sit side by
  * side, as wide as their keys, and a parent is centred over its children.
  */
-export function tidy(s: TreeShape): Record<string, [number, number]> {
+export function tidy(s: TreeShape, o: {binary?: boolean} = {}): Record<string, [number, number]> {
   const out: Record<string, [number, number]> = {};
   if (!s.root) return out;
   const d = depths(s);
-  const binary = Object.values(s.nodes).every(n => n.children.length <= 2 && n.keys.length === 1);
+  const binary = o.binary ?? Object.values(s.nodes).every(n => n.children.length <= 2 && n.keys.length === 1);
   if (binary) {
     let x = 0;
     const walk = (id: string | null) => {
@@ -82,4 +87,53 @@ export function tidy(s: TreeShape): Record<string, [number, number]> {
   };
   place(s.root);
   return out;
+}
+
+/**
+ * A trie of words: one node per prefix (ids are the prefixes, the root is
+ * '^'), the letter on the link from the parent, a node where a word ends
+ * marked `end`. Children in alphabetical order.
+ */
+export function trieShape(words: string[]): TreeShape {
+  const nodes: Record<string, TreeNode> = {'^': {keys: [''], children: []}};
+  for (const w of words)
+    for (let i = 1; i <= w.length; i++) {
+      const id = w.slice(0, i), up = i > 1 ? w.slice(0, i - 1) : '^';
+      if (!nodes[id]) {
+        nodes[id] = {keys: [''], children: [], edge: w[i - 1]};
+        nodes[up].children.push(id);
+        nodes[up].children.sort();
+      }
+      if (i === w.length) nodes[id].end = true;
+    }
+  return {root: '^', nodes};
+}
+
+/**
+ * The events of a script (`insert w`, `find w`) on the trie of `words`: the
+ * walk visits a node per letter; an insertion adds the missing nodes at once
+ * (one shape) and marks the word's end. Returns the words at the end.
+ */
+export function* trieScript(words: string[], script: Op[]): Generator<TreeEvent, string[], void> {
+  const W = [...words];
+  yield {t: 'build', tree: trieShape(W)};
+  for (const op of script) {
+    const w = String(op.args[0]);
+    yield {t: 'op', op};
+    const have = trieShape(W).nodes;
+    yield {t: 'visit', id: '^'};
+    let i = 1;
+    for (; i <= w.length && have[w.slice(0, i)]; i++) yield {t: 'visit', id: w.slice(0, i)};
+    const ends = !!have[w]?.end;
+    if (op.op === 'find') yield {t: 'found', id: ends ? w : null};
+    else if (op.op === 'insert') {
+      if (!ends) {
+        W.push(w);
+        yield {t: 'shape', tree: trieShape(W), how: 'insert', at: w};
+      }
+      yield {t: 'found', id: w};
+    } else throw new Error(`trie: unknown operation ${op.op}`);
+  }
+  yield {t: 'done'};
+  return W;
 }

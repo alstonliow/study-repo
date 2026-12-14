@@ -1,6 +1,7 @@
 import {type ThreadGenerator, all, waitFor} from '@motion-canvas/core';
-import {beatsOf, type Beats} from '../beats';
+import {beatsOf, type Beats, type PerEvent} from '../beats';
 import {fly, ring} from '../fx';
+import {SPACE} from '../layouts.ts';
 import {DUR} from '../motion.ts';
 import {opText} from '../ops.ts';
 import type {Caption} from '../panels';
@@ -31,22 +32,43 @@ export interface TreeStage {
   slotOf?: (id: string) => number;
 }
 
+const keyOf = (c: TreeCtx, id: string) => c.tree?.nodes[id]?.keys.join(', ') ?? id;
+
+/** Default narration of the tree family, from the events (scenes override it per event). */
+export const SAY: PerEvent<TreeEvent, TreeCtx, string> = {
+  op: (_, c) => `${c.op}.`,
+  visit: (e, c) => `At ${keyOf(c, e.id)}.`,
+  compare: e => `${e.key} ${e.result} ${e.with}: ${e.result === '=' ? 'found' : `go ${e.result === '<' ? 'left' : 'right'}`}.`,
+  gather: () => 'The array, read as a tree: slot i has its children in slots 2i + 1 and 2i + 2.',
+  scatter: () => 'Back into the array: each key flies to its slot.',
+  shape: (e, c) => ({insert: 'The new node is linked in.', delete: 'The node is taken out.', rotate: `Rotate at ${e.at ? keyOf(c, e.at) : 'the node'}.`,
+                     split: `The node splits${e.up ? `: ${e.up.key} moves up` : ''}.`, merge: 'Two nodes merge.', replace: 'The tree changes.'})[e.how],
+  swap: (e, c) => `${keyOf(c, e.a)} and ${keyOf(c, e.b)} trade places.`,
+  recolor: (e, c) => `${keyOf(c, e.id)} turns ${e.color}.`,
+  field: (e, c) => `${e.name} of ${keyOf(c, e.id)} becomes ${e.value}.`,
+  found: (e, c) => (e.id ? `Found ${keyOf(c, e.id)}.` : 'Not found.'),
+  done: () => 'Done.',
+};
+
 export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEvent, TreeCtx>): ThreadGenerator {
   const {tree: v, array, slotOf, badge} = S;
   const ctx: TreeCtx = {tree: null, op: ''};
-  const B = beatsOf(beats, S.code, S.cap, ctx);
+  const B = beatsOf(beats, S.code, S.cap, ctx, SAY);
   const linked = (id: string) => (array && slotOf ? slotOf(id) : null);
   let at: string | null = null; // the node the walk stands at
 
+  let shown = false; // a comparison badge is up
   for (const e of events) {
     const title = {
       op: () => (e.t === 'op' ? opText(e.op) : ''), build: () => 'Start', visit: () => 'Visit', compare: () => 'Compare',
       shape: () => (e.t === 'shape' ? e.how[0].toUpperCase() + e.how.slice(1) : ''), swap: () => 'Swap', recolor: () => 'Recolour',
-      field: () => 'Update', found: () => 'Found', done: () => 'Done',
+      field: () => 'Update', found: () => 'Found', done: () => 'Done', gather: () => 'Read as a tree', scatter: () => 'Back to the array',
     }[e.t]();
     if (e.t === 'op') ctx.op = opText(e.op);
     B.step(e, title);
-    yield* all(B.focus(e), B.say(e));
+    const up = shown;
+    shown = false;
+    yield* all(B.focus(e), B.say(e), up && badge ? badge.hide() : undefined);
     switch (e.t) {
       case 'op':
         if (S.vars) yield* S.vars.set('op', ctx.op);
@@ -72,14 +94,39 @@ export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEv
         break;
       }
       case 'compare': {
-        const p = v.pos(e.id);
-        yield* all(badge?.ask([p.x + v.r + 110, p.y - 20], e.key, e.result, e.with));
-        yield* waitFor(DUR.move);
-        yield* all(badge?.hide());
+        // the search key against the node's key, left of the node, a lead to its rim; it stays up until the next event
+        const rim = v.west(e.id);
+        if (badge) yield* badge.ask(rim, null, e.key, e.result, e.with, {at: rim.addX(-SPACE.l), align: -1});
+        shown = true;
+        break;
+      }
+      case 'gather': {
+        // the array's cells fly up into the tree (structure morph); the array dims while the tree is the view
+        if (!array || !slotOf) throw new Error('gather needs the linked array (layout C)');
+        ctx.tree = e.tree;
+        const ids = Object.keys(e.tree.nodes);
+        yield* all(array.setCell(ids.map(slotOf), 'dim'), v.gather(v.spec(e.tree), id => array.at(slotOf(id))));
+        yield* array.setCell(ids.map(slotOf), 'idle');
+        break;
+      }
+      case 'scatter': {
+        if (!array || !slotOf) throw new Error('scatter needs the linked array (layout C)');
+        if (at) yield* v.setNode(at, 'idle');
+        at = null;
+        yield* v.scatter(id => array.at(slotOf(id)));
+        ctx.tree = null;
         break;
       }
       case 'shape': {
         ctx.tree = e.tree;
+        // a linked array follows: a new node's key lands in its slot, a removed node's slot empties
+        if (array && slotOf && e.at && (e.how === 'insert' || e.how === 'delete')) {
+          const k = e.tree.nodes[e.at]?.keys[0];
+          if (e.how === 'insert' && k !== undefined) yield* all(v.show(e.tree), array.write(slotOf(e.at), k));
+          else if (e.how === 'delete' && v.has(e.at)) yield* all(v.show(e.tree), array.vacate(slotOf(e.at)));
+          if (at && !v.has(at)) at = null;
+          break;
+        }
         if (e.up && v.has(e.up.from)) {
           const from = v.keyPos(e.up.from, Math.max(0, v.keys(e.up.from).map(String).indexOf(String(e.up.key))));
           const ghost = String(e.up.key);

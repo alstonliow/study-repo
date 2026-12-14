@@ -1,5 +1,5 @@
 import {Diagram, type DLink, type DNode, type DSpec} from '../diagram';
-import type {Box} from '../layouts.ts';
+import {type Box, SPACE, UNIT, centre, snap} from '../layouts.ts';
 import type {Theme} from '../theme';
 import {tidy, type TreeShape} from './tree-events.ts';
 
@@ -12,24 +12,32 @@ import {tidy, type TreeShape} from './tree-events.ts';
 export class TreeView extends Diagram {
   constructor(T: Theme, private readonly box: Box, o: {radius?: number; keyW?: number; levelH?: number; slotW?: number} = {}) {
     super(T, o);
-    this.levelH = o.levelH ?? 130;
-    this.slotW = o.slotW ?? 110;
+    this.levelH = o.levelH ?? UNIT.level * 1.25;
+    this.slotW = o.slotW ?? 2 * UNIT.cell;
   }
-  private readonly levelH: number;
-  private readonly slotW: number;
 
-  /** Canvas positions for a shape: centred in the box, shrunk to fit if needed. */
+  private readonly levelH: number; // the most a level may take
+  private readonly slotW: number; // the most an in-order slot (or a key's width) may take
+
+  /**
+   * Canvas positions for a shape: the tidy layout spread to fill the box, up
+   * to `slotW` per slot and `levelH` per level, centred; nodes keep their size.
+   */
   place(s: TreeShape): Record<string, [number, number]> {
-    const u = tidy(s);
+    const u = tidy(s, Object.values(s.nodes).some(n => n.edge !== undefined) ? {binary: false} : {});
     const xs = Object.values(u).map(p => p[0]), ys = Object.values(u).map(p => p[1]);
     if (!xs.length) return {};
     const [x0, x1, y1] = [Math.min(...xs), Math.max(...xs), Math.max(...ys)];
-    const pad = this.r + 10;
-    const sx = Math.min(this.slotW, x1 > x0 ? (this.box.w - 2 * pad) / (x1 - x0) : this.slotW);
-    const sy = Math.min(this.levelH, y1 > 0 ? (this.box.h - 2 * pad) / y1 : this.levelH);
-    const cx = this.box.x + this.box.w / 2, top = this.box.y + pad;
+    const multi = Object.values(s.nodes).some(n => n.keys.length > 1);
+    const halfW = multi ? (Math.max(...Object.values(s.nodes).map(n => n.keys.length)) * this.kw) / 2 : this.r;
+    const padX = halfW + SPACE.l, padY = this.r + SPACE.l;
+    // a multi-key tree is laid out in key widths: a unit is one key, spread a little at most
+    const sx = Math.min(multi ? this.kw * 1.5 : this.slotW, x1 > x0 ? (this.box.w - 2 * padX) / (x1 - x0) : Infinity);
+    const sy = Math.min(this.levelH, y1 > 0 ? (this.box.h - 2 * padY) / y1 : Infinity);
+    if (sx < (multi ? this.kw : 1.25 * this.r) || sy < 2 * this.r + SPACE.s) throw new Error('tree: the shape does not fit its region');
+    const [cx, cy] = centre(this.box);
     const out: Record<string, [number, number]> = {};
-    for (const [id, [x, y]] of Object.entries(u)) out[id] = [cx + (x - (x0 + x1) / 2) * sx, top + y * sy];
+    for (const [id, [x, y]] of Object.entries(u)) out[id] = [snap(cx + (x - (x0 + x1) / 2) * sx), snap(cy + (y - y1 / 2) * (Number.isFinite(sy) ? sy : 0))];
     return out;
   }
 
@@ -37,13 +45,13 @@ export class TreeView extends Diagram {
     const at = this.place(s);
     const nodes: DNode[] = Object.keys(at).map(id => ({
       id, at: at[id], keys: s.nodes[id].keys,
-      state: s.nodes[id].color,
+      state: s.nodes[id].color ?? (s.nodes[id].end ? 'final' : undefined),
     }));
     const multi = Object.values(s.nodes).some(n => n.keys.length > 1);
     const links: DLink[] = [];
     for (const id of Object.keys(at))
       s.nodes[id].children.forEach((c, k) => {
-        if (c) links.push({from: id, to: c, arrow: false, port: multi ? k : undefined});
+        if (c) links.push({from: id, to: c, arrow: false, port: multi ? k : undefined, label: s.nodes[c]?.edge});
       });
     return {nodes, links};
   }

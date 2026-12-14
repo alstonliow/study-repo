@@ -52,6 +52,30 @@ Dijkstra's algorithm from $s$ on the graph of @exm-dijkstra-1.
    own words ("b done; d[a] 4 → 3").
 5. Length: 30–150 s at 1×. Text on the canvas is a one-line narration, the
    pseudocode, and labels; explanations stay in the note.
+6. **Contract v2** (phase 0b, 2026-12-14; `src/lib/contract.ts`), for the
+   synced HTML pseudocode and the scrollytelling mode of phase 0c. Every mark
+   records the event it belongs to (`mark(title, {of: event})`; a family's
+   step and its key frame share one event), the pseudocode lines lit at that
+   moment and the narration under the canvas; the pseudocode and the caption
+   report what they show, so scenes write nothing for it. The export writes,
+   next to `manifest.json`:
+   - `events.json`: per event, its type, the frame its step starts at, the
+     frame the next starts at, its key frame if any, and the lit lines
+     (indices into the block's `algorithm.lines`, with their printed numbers);
+     an event a family folds into its neighbour (Dijkstra's queue update after
+     init) belongs to that neighbour;
+   - `steps.json`: every step with its frame, title, narration, key-frame
+     caption, lines and event.
+
+   `contractProblems` checks them at export, and `tests/contract.test.ts`
+   checks every exported scene (Dijkstra and the gallery): frames in order and
+   in the scene, key frames with captions and inside their event, lines that
+   exist; a scene with a note lights its pseudocode from the first event on
+   (a later unlit event is a deliberate clear, as Dijkstra's settle). An
+   algorithm file may declare `input` (`src/lib/input.ts`): a schema, a
+   validator that answers in sentences and an auto-layout hook, reserved for
+   "run on your own input"; no UI yet; the test checks the example and random
+   inputs against it. No quiz or predict-next-step hooks.
 
 ### 18.3 Pseudocode
 
@@ -88,21 +112,41 @@ Dijkstra's algorithm from $s$ on the graph of @exm-dijkstra-1.
    where they are stored, old values drop away, focus dims what is not
    involved, a pulse runs along an edge being used. Eased timings from one
    table in the library; no linear tweens.
+   The motion tokens (`motion` in tokens.json, `motion.ts`) give durations,
+   easings, the stagger between the items of a group and the slow pace: an
+   event of a type that can end in a key frame (or that the scene's `slow`
+   names) moves at 1.5× the time. Values travel on arcs (`arc`), pops
+   overshoot and settle (`spring`). At night the one focused element (state
+   `current`) gets a soft WebGL glow (`glow.tsx`), nothing else glows. The
+   variables dock can keep a replaced value beside the new one, struck
+   through (`history`). A formula changes by a TeX glyph morph (`morphTex`);
+   a structure turns into another by moving its nodes (`regroup`; `gather`
+   and `scatter` build a tree from an array's cells and send it back). The
+   frame's camera (`zoom`, `pan`, `home`) moves the stage regions only; while
+   it is away from home the region checks are skipped.
 5. **Families.** Shared components and default choreography, in
    `anim/src/lib/families/`: `array` (cells, bars, pointers, swaps),
    `graph` (vertices, weighted edges, frontier, tree), `tree` (BST, heap,
    trie, union-find, segment tree), `table` (DP grids with dependencies),
    `string` (text, pattern, shifts), `geometry` (points, sweep, hull),
-   `hash` (buckets, probes), `recursion` (call tree). A scene uses one family
+   `hash` (buckets, probes), `recursion` (call tree), and since phase 0b
+   (approved 2026-12-13) `memory`, `callstack` and `seq` (item 6). A scene uses one family
    and the shared panels (pseudocode, variables, queue, narration). A new
    family needs the owner's approval, after a pilot scene.
 6. **Base layer** (round 0, 2026-12-13), in `anim/src/lib/`, shared by every
    family:
-   - three standard layouts, picked by name (`layouts.ts`): A, stage left and
-     pseudocode right; B, a wide stage on top and pseudocode lower right (arrays);
-     C, two linked stages left and pseudocode right (a heap as tree and array).
+   - one frame (`frame.tsx`, phase 0b, 2026-12-14): the pseudocode is a
+     fixed full-height column on the right; the title, the variables dock and
+     the caption dock sit at fixed places on the left; the layouts A, B and C
+     (`layouts.ts`) divide only the rest of the left side: A, one stage and an
+     optional auxiliary strip; B, a stage on top and a wide auxiliary region
+     below (arrays with buckets or a table); C, two linked stages (a heap as
+     tree and array). Every box is on an 8 px grid with one spacing scale
+     (`SPACE`); sizes come in canonical units (`UNIT`: cell, node, level, key)
+     scaled by one of three tiers (1.5, 1.25, 1), the largest that fits, and a
+     figure that does not fit at tier 1 is an error, never shrunk further.
      `fit` maps a figure's coordinates into a stage box, so scenes place no
-     panel by hand;
+     panel by hand; a region the scene leaves empty goes to the stage;
    - the variables panel (`i = 3`, values roll), named pointers that glide and
      stack on a shared target, the comparison badge (`a < b`, then true or
      false), in `widgets.tsx`;
@@ -131,6 +175,46 @@ Dijkstra's algorithm from $s$ on the graph of @exm-dijkstra-1.
    - `graph`, extended: DFS colours and discovery/finish times, BFS layers,
      edge classes (tree, back, forward, cross), spanning-tree edges taken or
      skipped, a topological order strip.
+
+   Data-structure views (phase 0b part 3, 2026-12-14), each with events, a
+   default choreography and `SAY`, colours only from the state table and
+   `watchEmpty` on whatever can be empty:
+   - `memory`: words in rows with their byte addresses (hex); `alloc` outlines
+     a named block, `free` dashes it and blanks its words; a pointer is a word
+     that prints an address, with an arrow that swings when re-pointed; copies
+     fly, so a dynamic array's resize-and-copy (`pushBack`) is n flights; an
+     array's consecutive words beside list nodes scattered in memory;
+   - `callstack`: frames stacked on a floor, fn(args) and locals; a call drops
+     a frame with a spring, a return lifts it and flies its value into the
+     caller's local; for recursion, merge sort, depth-first search;
+   - lists (`listShape` options): singly, doubly (next over prev, a tail),
+     circular (the way back runs round the row), with a sentinel `nil`;
+     diagram links take `offset`, `bend` and a `label`;
+   - `seq`: a stack (a column, `top`), a queue and a deque (a row, `front` and
+     `back` markers); a queue in a circular buffer (`RingView`: slots on a
+     circle, head and tail moving round, wrapping is one more step), linked to
+     an array view of the same slots;
+   - heaps: `heapScript` (insert, extract-min as visits, comparisons and
+     swaps); tree events `gather` and `scatter` read the linked array as the
+     tree and send it back; a removed node's slot empties (`vacate`); the
+     Fibonacci root list (`fibShape`): a circular doubly linked list of trees
+     drawn from the `min` box, marked nodes with a dot;
+   - `hash`, open addressing: linear probing, the key as a chip hopping along
+     its probe sequence over the array view, `h(k)` under the home slot,
+     tombstones (†, dashed) walked past and reused; chaining stays in `pointer`;
+   - tries (`trieShape`, `trieScript`): the tree view, one node per prefix,
+     letters on the links, word ends drawn final.
+
+   One state table (`states.ts`) gives every family its look: a node, cell,
+   bar or chip in state idle, dim, frontier, current, update, final, path,
+   reject, red or black, and a link in state idle, active, path, tree,
+   chosen, reject, dropped, back, forward or cross. Red–black red is its own
+   token (`rbred`), not the reject colour. States never rely on colour
+   alone: final and path have a thick border, reject a dashed one. Focus
+   dims what is not involved to one opacity (`DIM`). The comparison badge
+   points at its two operands and answers with a drawn ✓ or ✗. Each family
+   has default narration per event (`SAY` in `<family>-play.tsx`), which a
+   scene overrides only where it says more.
 
    These cover what §18.4 item 5 lists for `hash` (pointer, array buckets)
    and part of `tree` (heaps, union–find); `string`, `geometry` and
@@ -189,8 +273,18 @@ their titles and captions; the block caption below (§15). `build/book.py`,
 3. `make anim-check`: type check, the event-stream tests, and a render of
    every key frame in both themes that fails on overlapping text, text
    outside the canvas, text smaller than 28 px on the 1080p canvas (readable
-   on a phone; `FS.min` in `theme.ts`), an error the scene logs (a failed
-   pseudocode match), or a key-frame count outside 3–9.
+   on a phone; `FS.min` in `theme.ts`), text with contrast below 4.5
+   against what is drawn under it, content outside its layout region, a
+   region filled less than half, an empty stage, a ghost (an index, tray or
+   strip label drawn with nothing to label), an error the scene logs (a
+   failed pseudocode match), or a key-frame count outside 3–9. The unit
+   tests check the state table: text contrast at least 4.5 on every fill
+   in both themes, and states that differ only in colour stay apart under
+   simulated deuteranopia. `make anim-gallery` runs the same render checks
+   on the gallery; a few gallery key frames are in the visual regression
+   (`tests/visual/refs.yml`). `node anim/scripts/video.mjs <id> [theme]`
+   writes an mp4 and `build/anim_sheet.py` the day/night and deuteranopia
+   contact sheets for review.
 
 ### 18.8 Workflow
 

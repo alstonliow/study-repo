@@ -1,178 +1,215 @@
-import {Node, Rect, Txt} from '@motion-canvas/2d';
-import {Vector2, all, easeInOutCubic, sequence, tween} from '@motion-canvas/core';
+import {spot} from '../glow';
+import {Line, Node, Rect, Txt} from '@motion-canvas/2d';
+import {type ThreadGenerator, Vector2, all, easeInOutCubic, sequence, tween} from '@motion-canvas/core';
 import {fly, ring} from '../fx';
-import type {Box} from '../layouts.ts';
+import {type Box, SPACE, UNIT, centre, tier} from '../layouts.ts';
 import {DUR, EASE} from '../motion.ts';
-import {FONT, FS, Theme, alpha} from '../theme';
+import {DIM, look, tint, type State} from '../states.ts';
+import {FONT, FS, Theme} from '../theme';
+import {watchEmpty} from '../checks.ts';
 import {face} from '../widgets';
 import type {Key} from './array-events.ts';
 
 /**
- * The array view (meta/SPEC.md §18.4 item 5): a row of cells (or bars) in a
- * stage box, with indices. Cells are objects: a swap moves them, a split
- * lowers a range one level and opens a gap, a merge brings them back in the
- * merged order, buckets take cells out and give them back. Values that are
- * copied (write, shift, lift and drop) fly.
+ * The array view (meta/SPEC.md §18.4 item 5): a row of cells (or bars) with
+ * indices, drawn at canonical size (UNIT.cell) times the largest size tier
+ * that fits its region, centred in it. Cells are objects: a swap moves them;
+ * a split copies a range one recursion level down, aligned under the
+ * original slots, with a bracket under each half; a merge sends the values
+ * back up in merged order; bucket trays take cells and give them back. A
+ * value that is copied (write, shift, lift and drop) flies.
+ *
+ * Coordinates: everything inside is local (tier 1, origin at the row's
+ * centre); the public points (`at`, `top`, `below`, `held`) are canvas
+ * coordinates, for pointers, the badge and other views.
  */
-export type CellState = 'idle' | 'frontier' | 'current' | 'final' | 'dim' | 'reject';
+export type CellState = Extract<State, 'idle' | 'frontier' | 'current' | 'update' | 'final' | 'path' | 'dim' | 'reject'>;
 
 interface Cell {
   g: Node;
   box: Rect;
   txt: Txt;
   value: Key | null;
+  state: CellState;
 }
 
 export interface ArrayOptions {
-  cellW?: number;
-  cellH?: number;
-  gap?: number; // between cells
-  cutGap?: number; // extra space a split opens
-  levelH?: number; // a split lowers its range by this much
   bars?: boolean; // values as bar heights (numbers only)
   indices?: boolean | number; // show indices, from 0 (default) or the number given
-  top?: number; // y of the row's centre; default: near the top of the box
+  levels?: number; // recursion levels a split may open below the row (merge sort)
+  buckets?: string[]; // labels of bucket trays under the row (radix, counting, bucket sort)
+  bucketDepth?: number; // cells a tray holds (default 3)
+  lift?: boolean; // a value is held above the row (insertion sort's key): more room above
+  room?: {above?: number; below?: number}; // px kept free above the cells and under the indices (default: a badge above, pointers below)
+  maxTier?: number;
 }
+
+const PITCH = UNIT.cell + SPACE.xs; // one slot: a cell and the gap after it
+const BAR_H = 4 * UNIT.cell; // the tallest bar
+const IDX = 56; // an index's centre under the cell's centre
 
 export class ArrayView {
   readonly root = (<Node />) as Node;
   readonly fx = (<Node />) as Node;
   private readonly cellLayer = (<Node />) as Node;
   private readonly back = (<Node />) as Node;
-  private cells: (Cell | null)[] = [];
-  private depth: number[] = [];
-  private readonly cuts = new Set<number>();
+  /** cells by recursion level: rows[0] is the array itself. */
+  private rows: (Cell | null)[][] = [];
+  private brackets = new Map<string, Line>();
   private readonly idx: Txt[] = [];
   private held: Txt | null = null;
-  private bucketAt: Vector2[] = [];
-  private bucketIn: Cell[][] = [];
+  private trays: {at: Vector2; cells: Cell[]; empty: Txt}[] = [];
   private band: Rect | null = null;
-  readonly cw: number;
-  readonly ch: number;
-  private readonly pitch: number;
-  private readonly o: Required<Omit<ArrayOptions, 'indices' | 'top'>> & {indices: number | false; top: number};
+  readonly k: number; // the size tier
+  readonly cw = UNIT.cell;
+  readonly ch = UNIT.cell;
+  private readonly n: number;
+  private readonly o: ArrayOptions & {indices: number | false};
   private readonly maxV: number;
 
-  constructor(private readonly T: Theme, values: Key[], private readonly box: Box, opts: ArrayOptions = {}) {
-    const n = values.length;
-    this.cw = opts.cellW ?? 88;
-    this.ch = opts.cellH ?? 72;
-    const gap = opts.gap ?? 12;
-    this.pitch = this.cw + gap;
-    this.o = {
-      cellW: this.cw, cellH: this.ch, gap, cutGap: opts.cutGap ?? 36, levelH: opts.levelH ?? 112, bars: !!opts.bars,
-      indices: opts.indices === false ? false : typeof opts.indices === 'number' ? opts.indices : 0,
-      top: opts.top ?? (opts.bars ? box.y + box.h - 70 : box.y + 130),
-    };
+  constructor(private readonly T: Theme, values: Key[], readonly box: Box, opts: ArrayOptions = {}) {
+    this.n = values.length;
+    this.o = {...opts, indices: opts.indices === false ? false : typeof opts.indices === 'number' ? opts.indices : 0};
     this.maxV = Math.max(1, ...values.map(v => Math.abs(Number(v)) || 0));
-    this.root.add(this.back);
-    this.root.add(this.cellLayer);
-    this.root.add(this.fx);
-    this.depth = values.map(() => 0);
-    values.forEach((v, i) => {
+    // the content's extent at tier 1, around the row's centre
+    const above = (opts.bars ? BAR_H + 48 - this.ch / 2 : this.ch / 2 + (opts.lift ? 72 : 0)) + (opts.room?.above ?? 112);
+    const trayH = opts.buckets ? (opts.bucketDepth ?? 3) * (this.ch + SPACE.xs) + 72 : 0;
+    const below = this.ch / 2 + (this.o.indices !== false ? 48 : 0) + (opts.room?.below ?? 104) + (opts.levels ?? 0) * UNIT.level + trayH;
+    const w = Math.max(this.n * PITCH, (opts.buckets?.length ?? 0) * (this.cw + 3 * SPACE.s));
+    this.k = tier(box, w, above + below, `an array of ${this.n}`, opts.maxTier);
+    const [cx, cy] = centre(box);
+    this.root.position([cx, cy + this.k * (above - below) / 2]).scale(this.k);
+    this.root.add([this.back, this.cellLayer, this.fx]);
+    this.rows = [values.map((v, i) => {
       const c = this.makeCell(v);
       c.g.position(this.slot(i));
-      this.cells.push(c);
-      if (this.o.indices !== false) {
-        const t = (<Txt text={String(i + this.o.indices)} position={this.slot(i).addY(this.ch / 2 + 26)} fontFamily={FONT.serif}
+      return c;
+    })];
+    if (this.o.indices !== false)
+      values.forEach((_, i) => {
+        const t = (<Txt text={String(i + (this.o.indices as number))} position={this.slot(i).addY(IDX)} fontFamily={FONT.serif}
                        fontSize={FS.min} fill={T.sub} opacity={0} />) as Txt;
+        watchEmpty(t, `index ${i}`, () => !this.rows[0][i]);
         this.idx.push(t);
         this.back.add(t);
-      }
-    });
-    if (n * this.pitch > box.w) throw new Error(`array of ${n} cells is wider than its box`);
+      });
+    if (opts.buckets) this.makeTrays(opts.buckets, below - trayH);
   }
 
   get length() {
-    return this.cells.length;
+    return this.n;
+  }
+  /** The first index shown (0 or 1), for narration. */
+  get base() {
+    return this.o.indices === false ? 0 : this.o.indices;
+  }
+  /** The cell that holds slot i now: the deepest copy (merge sort), else the row's. */
+  private cur(i: number): Cell {
+    for (let d = this.rows.length - 1; d >= 0; d--) {
+      const c = this.rows[d]?.[i];
+      if (c) return c;
+    }
+    throw new Error(`array slot ${i} is empty (in a bucket)`);
   }
   values() {
-    return this.cells.map(c => c?.value ?? null);
+    return [...Array(this.n).keys()].map(i => {
+      try {
+        return this.cur(i).value;
+      } catch {
+        return null;
+      }
+    });
   }
   value(i: number) {
-    return this.cell(i).value;
+    return this.cur(i).value;
+  }
+  stateOf(i: number): CellState {
+    return this.cur(i).state;
+  }
+
+  /* ---------------------------------------------------------- geometry */
+
+  /** Local centre of slot i at recursion level d. */
+  private slot(i: number, d = 0) {
+    return new Vector2((i - (this.n - 1) / 2) * PITCH, d * UNIT.level);
+  }
+  private toCanvas(p: Vector2) {
+    return this.root.position().add(p.scale(this.k));
+  }
+  private toLocal(p: Vector2) {
+    return p.sub(this.root.position()).scale(1 / this.k);
+  }
+  private depthOf(c: Cell) {
+    return Math.round(c.g.position().y / UNIT.level);
+  }
+  /** Canvas centre of slot i (its current cell). */
+  at(i: number) {
+    return this.toCanvas(this.cur(i).g.position());
+  }
+  /** Canvas point on top of slot i's cell (a bar's top), where a lead or a pointer above aims. */
+  top(i: number) {
+    const c = this.cur(i);
+    const p = c.g.position();
+    return this.toCanvas(this.o.bars ? p.addY(this.ch / 2 - this.barH(c.value) - 48) : p.addY(-this.ch / 2 - 4));
+  }
+  /** Canvas point under slot i (under its index), where a pointer below aims. */
+  below(i: number) {
+    return this.toCanvas(this.slot(i).addY(this.o.indices !== false ? IDX + 22 : this.ch / 2 + 6));
+  }
+  /** Canvas point under the held value, where a lead aims. */
+  heldAt() {
+    if (!this.held) throw new Error('nothing held');
+    return this.toCanvas(this.held.position().addY(-FS.body * 0.6));
   }
 
   private barH(v: Key | null) {
-    return 30 + ((Math.abs(Number(v)) || 0) / this.maxV) * (this.box.h - 190);
+    return 24 + ((Math.abs(Number(v)) || 0) / this.maxV) * (BAR_H - 24);
   }
 
-  private makeCell(v: Key | null): Cell {
-    const T = this.T, text = v === null ? '' : String(v);
+  /* ---------------------------------------------------------- cells */
+
+  private makeCell(v: Key | null, s: CellState = 'idle'): Cell {
+    const text = v === null ? '' : String(v);
+    const L = look(this.T, s);
     const box = this.o.bars
-      ? ((<Rect width={this.cw - 10} height={this.barH(v)} offset={[0, 1]} y={this.ch / 2} radius={[8, 8, 2, 2]} fill={alpha(T.sub, 0.25)} stroke={T.sub} lineWidth={3} />) as Rect)
-      : ((<Rect width={this.cw} height={this.ch} radius={10} fill={T.bg} stroke={T.sub} lineWidth={3} />) as Rect);
-    const txt = (<Txt text={text} fontFamily={face(text)} fontSize={FS.body} fill={T.ink} y={this.o.bars ? this.ch / 2 - this.barH(v) - 26 : 0} />) as Txt;
+      ? ((<Rect width={this.cw - SPACE.xs} height={this.barH(v)} offset={[0, 1]} y={this.ch / 2} radius={[8, 8, 2, 2]}
+                fill={L.bar} stroke={L.stroke} lineWidth={L.width} lineDash={L.dash} />) as Rect)
+      : ((<Rect width={this.cw} height={this.ch} radius={10} fill={L.fill} stroke={L.stroke} lineWidth={L.width} lineDash={L.dash} />) as Rect);
+    const txt = (<Txt text={text} fontFamily={face(text)} fontSize={FS.body} fill={L.ink}
+                      y={this.o.bars ? this.ch / 2 - this.barH(v) - 26 : 0} />) as Txt;
     const g = (<Node opacity={0}>{box}{txt}</Node>) as Node;
     this.cellLayer.add(g);
-    return {g, box, txt, value: v};
+    return {g, box, txt, value: v, state: s};
   }
 
-  private cell(i: number): Cell {
-    const c = this.cells[i];
-    if (!c) throw new Error(`array slot ${i} is empty (in a bucket)`);
-    return c;
-  }
-
-  /** Centre of slot i at its depth (or at `d`), with the gaps of the splits left of it. */
-  slot(i: number, d = this.depth[i] ?? 0) {
-    const n = this.depth.length;
-    const cuts = [...this.cuts].filter(c => c < i).length;
-    const total = n * this.pitch + this.cuts.size * this.o.cutGap;
-    const x0 = this.box.x + (this.box.w - total) / 2 + this.pitch / 2;
-    return new Vector2(x0 + i * this.pitch + cuts * this.o.cutGap, this.o.top + d * this.o.levelH);
-  }
-  /** Where a pointer below slot i aims (under the index), and one above. */
-  below(i: number) {
-    return this.slot(i).addY(this.ch / 2 + (this.o.indices === false ? 6 : 46));
-  }
-  above(i: number) {
-    return this.slot(i).addY(this.o.bars ? this.ch / 2 - this.barH(this.cells[i]?.value ?? 0) - 52 : -this.ch / 2 - 6);
+  private *paint(c: Cell, s: CellState, dur: number = DUR.quick) {
+    const L = look(this.T, s);
+    c.state = s;
+    c.box.lineDash(L.dash);
+    yield* all(c.box.stroke(L.stroke, dur), c.box.fill(this.o.bars ? L.bar : L.fill, dur), c.box.lineWidth(L.width, dur),
+               spot(c.g, L.glow, L.stroke, this.T, dur), c.txt.fill(this.o.bars ? this.T.ink : L.ink, dur));
   }
 
   *appear() {
-    yield* sequence(0.04, ...this.cells.map(c => c!.g.opacity(1, DUR.move)), ...this.idx.map(t => t.opacity(1, DUR.move)));
-  }
-
-  /** Glide every cell and index to its slot (after a split, a merge, a gather). */
-  private *relayout(dur: number = DUR.move) {
-    yield* all(
-      ...this.cells.map((c, i) => c?.g.position(this.slot(i), dur, EASE.move)),
-      ...this.idx.map((t, i) => t.position(this.slot(i, 0).addY(this.ch / 2 + 26), dur, EASE.move)),
-    );
-  }
-
-  style(s: CellState) {
-    const T = this.T;
-    return {
-      idle: {stroke: T.sub, fill: this.o.bars ? alpha(T.sub, 0.25) : T.bg, glow: 0},
-      dim: {stroke: T.faint, fill: this.o.bars ? alpha(T.faint, 0.5) : T.bg, glow: 0},
-      frontier: {stroke: T.frontier, fill: alpha(T.frontier, this.o.bars ? 0.45 : 0.16), glow: 0},
-      current: {stroke: T.current, fill: alpha(T.current, this.o.bars ? 0.5 : 0.24), glow: T.glow},
-      final: {stroke: T.final, fill: alpha(T.final, this.o.bars ? 0.45 : 0.2), glow: 0},
-      reject: {stroke: T.reject, fill: alpha(T.reject, 0.2), glow: 0},
-    }[s];
+    yield* sequence(DUR.stagger, ...this.rows[0].map(c => c!.g.opacity(1, DUR.move)), ...this.idx.map(t => t.opacity(1, DUR.move)),
+                    ...this.trays.map(t => t.empty.parent()!.opacity(1, DUR.move)));
   }
 
   *setCell(i: number | number[], s: CellState, dur: number = DUR.quick) {
-    const st = this.style(s);
-    yield* all(...[i].flat().map(k => {
-      const c = this.cell(k);
-      return all(c.box.stroke(st.stroke, dur), c.box.fill(st.fill, dur), c.box.shadowColor(st.stroke, dur), c.box.shadowBlur(st.glow, dur),
-                 c.txt.fill(s === 'dim' ? this.T.sub : this.T.ink, dur));
-    }));
+    yield* all(...[i].flat().map(k => this.paint(this.cur(k), s, dur)));
   }
 
-  /** The two cells being compared light up; then green or red for the outcome. */
+  /** The two cells being compared light up; a test that fails turns them to reject (dashed). */
   *compare(i: number, j: number, ok?: boolean) {
     yield* this.setCell([i, j], 'frontier');
-    if (ok !== undefined) yield* this.setCell([i, j], ok ? 'final' : 'reject');
+    if (ok === false) yield* this.setCell([i, j], 'reject');
   }
 
   /** Cells i and j trade places along two arcs, one over and one under. */
   *swap(i: number, j: number, dur: number = DUR.travel) {
     if (i === j) return;
-    const a = this.cell(i), b = this.cell(j);
+    const row = this.rows[0];
+    const a = row[i]!, b = row[j]!;
     const pa = this.slot(i), pb = this.slot(j);
     const lift = Math.min(120, Math.abs(pb.x - pa.x) * 0.35) + 30;
     yield* tween(dur, x => {
@@ -180,32 +217,48 @@ export class ArrayView {
       a.g.position(Vector2.lerp(pa, pb, e).addY(-s));
       b.g.position(Vector2.lerp(pb, pa, e).addY(this.o.bars ? -s * 0.4 : s));
     });
-    [this.cells[i], this.cells[j]] = [b, a];
+    [row[i], row[j]] = [b, a];
   }
 
-  private *setText(c: Cell, v: Key | null, color?: string) {
+  private *setText(c: Cell, v: Key | null) {
     const text = v === null ? '' : String(v);
     c.value = v;
     c.txt.text(text).fontFamily(face(text)).opacity(1);
-    if (color) c.txt.fill(color);
     if (this.o.bars) yield* all(c.box.height(this.barH(v), DUR.move, EASE.move), c.txt.y(this.ch / 2 - this.barH(v) - 26, DUR.move, EASE.move));
   }
 
-  /** A new value lands in cell i, flying from `from` (a point or another slot) when given. */
+  /**
+   * Cell i gives up its value (a heap's last slot after an extraction, a
+   * queue's slot after a dequeue): the value fades and the cell goes `dim`,
+   * an unused slot; `to` sends the value flying there first.
+   */
+  *vacate(i: number, to?: Vector2) {
+    const c = this.cur(i);
+    const text = c.value === null ? '' : String(c.value);
+    if (to && text) {
+      c.txt.opacity(0);
+      yield* all(fly(this.fx, text, c.g.position().add(c.txt.position()), this.toLocal(to), {font: face(text), size: FS.body, color: this.T.ink}, DUR.travel),
+                 this.paint(c, 'dim', DUR.move));
+    } else yield* all(c.txt.opacity(0, DUR.move), this.paint(c, 'dim', DUR.move));
+    c.value = null;
+    c.txt.text('');
+  }
+
+  /** A new value lands in cell i, flying from `from` (a slot, or a canvas point) when given. */
   *write(i: number, v: Key, from?: number | Vector2, color = this.T.update) {
-    const c = this.cell(i);
+    const c = this.cur(i);
     const to = c.g.position().add(c.txt.position());
     if (from !== undefined) {
-      const p = typeof from === 'number' ? this.cell(from).g.position().add(this.cell(from).txt.position()) : from;
+      const p = typeof from === 'number' ? this.cur(from).g.position().add(this.cur(from).txt.position()) : this.toLocal(from);
       yield* fly(this.fx, String(v), p, to, {font: face(String(v)), size: FS.body, color}, DUR.travel);
     }
-    yield* all(this.setText(c, v, this.T.ink), ring(this.fx, c.g.position(), this.cw / 2, color, DUR.travel));
+    yield* all(this.setText(c, v), ring(this.fx, c.g.position(), this.cw / 2, color, DUR.travel));
   }
 
   /** The value of `from` moves into `to`; `from` is left empty (an insertion sort's shift). */
   *shift(from: number, to: number) {
-    const v = this.cell(from).value!;
-    const c = this.cell(from);
+    const c = this.cur(from);
+    const v = c.value!;
     c.txt.opacity(0);
     yield* this.write(to, v, from, this.T.ink);
     c.value = null;
@@ -214,13 +267,13 @@ export class ArrayView {
 
   /** Lift cell i's value above the row (a key held aside); the cell is left empty. */
   *lift(i: number, color = this.T.current) {
-    const c = this.cell(i);
+    const c = this.cur(i);
     const p = c.g.position().add(c.txt.position());
     const v = String(c.value);
     this.held = (<Txt text={v} position={p} fontFamily={face(v)} fontSize={FS.body} fill={color} shadowColor={color} shadowBlur={this.T.glow} />) as Txt;
     this.fx.add(this.held);
     c.txt.opacity(0);
-    yield* this.held.position(p.addY(-this.ch - 20), DUR.travel, EASE.move);
+    yield* this.held.position(p.addY(-this.ch - SPACE.s), DUR.travel, EASE.move);
     c.value = null;
     c.txt.text('');
   }
@@ -229,89 +282,147 @@ export class ArrayView {
   *drop(i: number) {
     const h = this.held;
     if (!h) throw new Error('drop() without lift()');
-    const c = this.cell(i);
+    const c = this.cur(i);
     const to = c.g.position();
     yield* h.position(new Vector2(to.x, h.position().y), DUR.travel, EASE.move);
     yield* h.position(to, DUR.move, EASE.move);
     h.remove();
     this.held = null;
-    yield* this.setText(c, h.text(), this.T.ink);
+    yield* this.setText(c, h.text());
   }
 
-  /** Mark slots lo..hi as the range in play (a band behind them, others dim); lo > hi clears it. */
+  /** Mark slots lo..hi as the range in play (a band behind them, the others dimmed); lo > hi clears it. */
   *range(lo: number, hi: number, color = this.T.frontier) {
     const old = this.band;
     this.band = null;
-    const out = [];
+    const out: ThreadGenerator[] = [];
     if (old) out.push((function* () {
       yield* old.opacity(0, DUR.quick);
       old.remove();
     })());
     if (lo <= hi) {
       const a = this.slot(lo), b = this.slot(hi);
-      this.band = (<Rect position={[(a.x + b.x) / 2, a.y]} width={b.x - a.x + this.cw + 24} height={this.ch + 24} radius={16}
-                         fill={alpha(color, 0.1)} stroke={alpha(color, 0.6)} lineWidth={2} opacity={0} />) as Rect;
+      this.band = (<Rect position={[(a.x + b.x) / 2, a.y]} width={b.x - a.x + this.cw + SPACE.m} height={this.ch + SPACE.m} radius={16}
+                         fill={tint(color, 0.08)} stroke={tint(color, 0.6)} lineWidth={2} opacity={0} />) as Rect;
       this.back.add(this.band);
       out.push(this.band.opacity(1, DUR.move));
     }
-    out.push(...this.cells.map((c, k) => c?.g.opacity(lo > hi || (k >= lo && k <= hi) ? 1 : 0.4, DUR.move)));
+    out.push(...this.rows[0].map((c, k) => c?.g.opacity(lo > hi || (k >= lo && k <= hi) ? 1 : DIM, DUR.move)));
     yield* all(...out);
   }
 
-  /** Split lo..hi after mid: the range drops a level and a gap opens between the halves. */
-  *split(lo: number, mid: number, hi: number) {
-    for (let k = lo; k <= hi; k++) this.depth[k]++;
-    this.cuts.add(mid);
-    yield* this.relayout(DUR.travel);
+  /* ---------------------------------------------------------- recursion levels */
+
+  /** A bracket under slots lo..hi of level d. */
+  private bracket(lo: number, hi: number, d: number) {
+    const a = this.slot(lo, d), b = this.slot(hi, d);
+    const y = a.y + this.ch / 2 + SPACE.xs, x0 = a.x - this.cw / 2 + 4, x1 = b.x + this.cw / 2 - 4;
+    const l = (<Line points={[[x0, y], [x0, y + 12], [x1, y + 12], [x1, y]]} stroke={this.T.sub} lineWidth={3} lineJoin="round"
+                     end={0} />) as Line;
+    this.back.add(l);
+    this.brackets.set(`${d}:${lo}`, l);
+    return l.end(1, DUR.move, EASE.move);
+  }
+  private *unbracket(lo: number, d: number) {
+    const l = this.brackets.get(`${d}:${lo}`);
+    if (!l) return;
+    this.brackets.delete(`${d}:${lo}`);
+    yield* l.opacity(0, DUR.quick);
+    l.remove();
   }
 
   /**
-   * Merge lo..mid and mid+1..hi back up a level: `order[k]` is the slot whose
-   * cell comes k-th; cells rise one by one into their places.
+   * Split lo..hi after mid: copies of the range drop one level, each to the
+   * slot under its original, the halves bracketed; the range above dims
+   * (it waits for the merge).
+   */
+  *split(lo: number, mid: number, hi: number) {
+    if (!this.o.levels) throw new Error('split(): give the view `levels`');
+    const d = this.depthOf(this.cur(lo)) + 1;
+    if (d > this.o.levels) throw new Error(`split(): level ${d} is more than the view's ${this.o.levels}`);
+    const row = (this.rows[d] ??= Array(this.n).fill(null));
+    const born: Cell[] = [];
+    for (let i = lo; i <= hi; i++) {
+      const p = this.cur(i);
+      const c = this.makeCell(p.value);
+      c.g.position(p.g.position()).opacity(1);
+      row[i] = c;
+      born.push(c);
+    }
+    const parents = born.map((_, k) => this.rows[d - 1][lo + k]!);
+    yield* all(...parents.map(p => this.paint(p, 'dim', DUR.move)),
+               ...born.map((c, k) => c.g.position(this.slot(lo + k, d), DUR.travel, EASE.move)));
+    yield* all(this.bracket(lo, mid, d), this.bracket(mid + 1, hi, d));
+  }
+
+  /**
+   * Merge lo..mid and mid+1..hi into the level above: `order[k]` is the slot
+   * whose value comes k-th; each value rises into its place in turn, then
+   * the level below fades and its brackets go.
    */
   *merge(lo: number, mid: number, hi: number, order: number[]) {
-    const moved = order.map(s => this.cells[s]!);
-    for (let k = lo; k <= hi; k++) this.depth[k]--;
-    this.cuts.delete(mid);
-    moved.forEach((c, k) => (this.cells[lo + k] = c));
-    for (const [k, c] of moved.entries())
-      yield* all(c.g.position(this.slot(lo + k), DUR.move, EASE.move), this.setCellObj(c, 'final'));
-    yield* this.relayout();
-    yield* all(...moved.map(c => this.setCellObj(c, 'idle')));
+    const d = this.depthOf(this.cur(lo));
+    if (d === 0) throw new Error('merge(): nothing was split here');
+    const kids = this.rows[d], up = this.rows[d - 1];
+    for (const [k, s] of order.entries()) {
+      const from = kids[s]!, to = up[lo + k]!;
+      const v = from.value!;
+      yield* all(this.paint(from, 'current', DUR.quick),
+                 fly(this.fx, String(v), from.g.position(), to.g.position(), {font: face(String(v)), size: FS.body, color: this.T.update}, DUR.move));
+      yield* all(this.setText(to, v), this.paint(to, 'final', DUR.quick), this.paint(from, 'dim', DUR.quick));
+    }
+    const gone = kids.slice(lo, hi + 1);
+    yield* all(...gone.map(c => c!.g.opacity(0, DUR.move)), this.unbracket(lo, d), this.unbracket(mid + 1, d));
+    for (let i = lo; i <= hi; i++) {
+      kids[i]!.g.remove();
+      kids[i] = null;
+    }
+    yield* all(...up.slice(lo, hi + 1).map(c => this.paint(c!, 'idle', DUR.move)));
   }
 
-  private *setCellObj(c: Cell, s: CellState) {
-    const st = this.style(s);
-    yield* all(c.box.stroke(st.stroke, DUR.quick), c.box.fill(st.fill, DUR.quick));
-  }
+  /* ---------------------------------------------------------- buckets */
 
-  /** Buckets: labelled places under the row (radix, counting, bucket sort). */
-  buckets(labels: string[], y = this.box.y + this.box.h - 60) {
-    const w = Math.min(this.cw + 40, this.box.w / labels.length);
-    const x0 = this.box.x + (this.box.w - w * labels.length) / 2 + w / 2;
-    this.bucketAt = labels.map((_, b) => new Vector2(x0 + b * w, y));
-    this.bucketIn = labels.map((): Cell[] => []);
+  private makeTrays(labels: string[], top: number) {
+    const w = this.cw + 2 * SPACE.s, pitch = w + SPACE.s;
+    const depth = this.o.bucketDepth ?? 3, h = depth * (this.ch + SPACE.xs) + SPACE.xs;
     labels.forEach((l, b) => {
-      this.back.add(<Txt text={l} position={this.bucketAt[b].addY(this.ch / 2 + 22)} fontFamily={face(l)} fontSize={FS.min} fill={this.T.sub} />);
-      this.back.add(<Rect position={this.bucketAt[b].addY(this.ch / 2 + 2)} width={w - 16} height={3} fill={this.T.faint} />);
+      const x = (b - (labels.length - 1) / 2) * pitch, y0 = top + SPACE.m;
+      const empty = (<Txt text="∅" position={[x, y0 + h - this.ch / 2 - SPACE.xs]} fontFamily={FONT.serif} fontSize={FS.body} fill={this.T.sub} />) as Txt;
+      const g = (
+        <Node opacity={0}>
+          <Line points={[[x - w / 2, y0], [x - w / 2, y0 + h], [x + w / 2, y0 + h], [x + w / 2, y0]]} stroke={this.T.sub} lineWidth={3}
+                lineJoin="round" />
+          <Txt text={l} position={[x, y0 + h + 28]} fontFamily={face(l)} fontSize={FS.min} fill={this.T.sub} />
+          {empty}
+        </Node>
+      ) as Node;
+      this.back.add(g);
+      const tray = this.trays.length;
+      watchEmpty(empty, `the ∅ of bucket ${l}`, () => this.trays[tray].cells.length > 0);
+      watchEmpty(g, `bucket ${l}`, () => !this.trays[tray].cells.length && empty.opacity() < 0.5);
+      this.trays.push({at: new Vector2(x, y0 + h - SPACE.xs - this.ch / 2), cells: [], empty});
     });
   }
 
-  /** Cell i drops into bucket b, on top of what is there. */
+  /** Cell i drops into tray b, on top of what is there; its slot's index fades. */
   *toBucket(i: number, b: number) {
-    const c = this.cell(i);
-    this.cells[i] = null;
-    const at = this.bucketAt[b].addY(-this.bucketIn[b].length * (this.ch + 6));
-    this.bucketIn[b].push(c);
-    yield* c.g.position(at, DUR.travel, EASE.move);
+    const c = this.rows[0][i];
+    if (!c) throw new Error(`array slot ${i} is already in a bucket`);
+    this.rows[0][i] = null;
+    const t = this.trays[b];
+    const at = t.at.addY(-t.cells.length * (this.ch + SPACE.xs));
+    t.cells.push(c);
+    yield* all(c.g.position(at, DUR.travel, EASE.move), t.empty.opacity(0, DUR.quick), this.idx[i]?.opacity(0, DUR.move));
   }
 
-  /** Buckets empty back into the row, bucket by bucket, bottom first. */
+  /** Trays empty back into the row in tray order, bottom first; empty trays show ∅ again. */
   *gather() {
-    const all_ = this.bucketIn.flat();
-    this.bucketIn = this.bucketIn.map((): Cell[] => []);
-    this.cells = all_;
-    this.depth = all_.map(() => 0);
-    yield* sequence(0.08, ...all_.map((c, i) => c.g.position(this.slot(i), DUR.travel, EASE.move)));
+    const cells = this.trays.flatMap(t => t.cells);
+    for (const t of this.trays) t.cells = [];
+    this.rows[0] = cells;
+    yield* all(
+      sequence(DUR.stagger * 1.5, ...cells.map((c, i) => all(c.g.position(this.slot(i), DUR.travel, EASE.move), this.idx[i]?.opacity(1, DUR.move)))),
+      ...this.trays.map(t => t.empty.opacity(1, DUR.move)),
+    );
   }
 }

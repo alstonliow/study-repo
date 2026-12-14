@@ -1,6 +1,7 @@
 # Reference images for build/visual_check.py (python3 build/visual_check.py --update).
 # drawing: the nth raw drawing (from 0) of a note's note.md, day SVG rasterised at 480 px.
-# frame: a key frame of an animation, anim/output/<anim>/<palette>/<file>, scaled to 480 px.
+# frame: a key frame of an animation, anim/<out>/<anim>/<palette>/<file> (out: output, or output-gallery
+# for the gallery, make anim-gallery), scaled to 480 px.
 drawings:
   - {note: cs/automata/finite-automata, n: 0}
   - {note: ai/bayesian-networks/bayesian-networks, n: 0}
@@ -9,3 +10,24 @@ drawings:
 frames:
   - {anim: fig-dijkstra-2, palette: light, file: "03.png"}
   - {anim: fig-dijkstra-2, palette: dark, file: "05.png"}
+  # the gallery: one page per family and layout, both themes
+  - {anim: gallery, out: output-gallery, palette: light, file: "07.png"}
+  - {anim: gallery, out: output-gallery, palette: light, file: "09.png"}
+  - {anim: gallery, out: output-gallery, palette: dark, file: "11.png"}
+  - {anim: gallery, out: output-gallery, palette: light, file: "13.png"}
+  - {anim: gallery, out: output-gallery, palette: dark, file: "16.png"}
+  - {anim: gallery, out: output-gallery, palette: light, file: "21.png"}
+  - {anim: gallery, out: output-gallery, palette: dark, file: "23.png"}
+  - {anim: gallery, out: output-gallery, palette: light, file: "26.png"}
+  # phase 0b part 3 views (pages 18–29): memory, call stack, list variants, stack, circular buffer, heap op, Fibonacci root list, open addressing, trie
+  - {anim: gallery, out: output-gallery, palette: light, file: "33.png"}
+  - {anim: gallery, out: output-gallery, palette: dark, file: "36.png"}
+  - {anim: gallery, out: output-gallery, palette: dark, file: "37.png"}
+  - {anim: gallery, out: output-gallery, palette: light, file: "39.png"}
+  - {anim: gallery, out: output-gallery, palette: light, file: "43.png"}
+  - {anim: gallery, out: output-gallery, palette: light, file: "44.png"}
+  - {anim: gallery, out: output-gallery, palette: dark, file: "47.png"}
+  - {anim: gallery, out: output-gallery, palette: light, file: "49.png"}
+  - {anim: gallery, out: output-gallery, palette: dark, file: "51.png"}
+  - {anim: gallery, out: output-gallery, palette: light, file: "53.png"}
+  - {anim: gallery, out: output-gallery, palette: dark, file: "55.png"}
