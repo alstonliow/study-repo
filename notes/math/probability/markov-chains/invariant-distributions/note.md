@@ -49,7 +49,27 @@ $\pi_n=\pi_0$ for all $n\ge0$ if and only if $\pi_0$ is invariant.
 
 :::
 
-The $K$ balance equations are linearly dependent (their sum is $\sum_j\pi(j)=\sum_i\pi(i)$, which always holds), so they never determine $\pi$ by themselves. Add the condition $\sum_i\pi(i)=1$. A practical method: set one component to $1$, drop one balance equation, solve the rest, and rescale so the components sum to $1$ (@exm-web-chain-invariant).
+::: {#prp-computing-invariant-distributions .proposition name="Computing invariant distributions"}
+
+The $K$ balance equations are linearly dependent. Hence, an invariant distribution must also satisfy the normalization condition
+$$\sum_{i=1}^{K}\pi(i)=1.$$
+
+:::
+
+::: {.proof}
+
+Summing the balance equations over all $j$,
+$$
+\begin{aligned}
+\sum_{j=1}^{K}\pi(j)
+&=\sum_{j=1}^{K}\sum_{i=1}^{K}\pi(i)P(i,j)\\
+&=\sum_{i=1}^{K}\pi(i)\underbrace{\sum_{j=1}^{K}P(i,j)}_{=1}\\
+&=\sum_{i=1}^{K}\pi(i).
+\end{aligned}
+$$
+Thus, one equation is redundant. In practice, set one component to $1$, drop one equation, solve the remaining equations, and normalize the resulting vector.
+
+:::
 
 For the two-state chain of @prp-two-state-chain, the invariant distribution is $\bigl(\frac12,\frac12\bigr)$ unless $a=0$ (@exm-two-state-invariant).
 
