@@ -3,7 +3,7 @@ import {Line, Node, Rect, Txt} from '@motion-canvas/2d';
 import {type ThreadGenerator, Vector2, all, easeInOutCubic, sequence, tween} from '@motion-canvas/core';
 import {fly, ring} from '../fx';
 import {type Box, SPACE, UNIT, centre, tier} from '../layouts.ts';
-import {DUR, EASE} from '../motion.ts';
+import {DUR, EASE, arc} from '../motion.ts';
 import {DIM, look, tint, type State} from '../states.ts';
 import {FONT, FS, Theme} from '../theme';
 import {watchEmpty} from '../checks.ts';
@@ -31,6 +31,7 @@ interface Cell {
   txt: Txt;
   value: Key | null;
   state: CellState;
+  lift: number; // px the cell stands above its slot (a pivot): kept by swaps, ends when the cell becomes final
 }
 
 export interface ArrayOptions {
@@ -41,6 +42,7 @@ export interface ArrayOptions {
   bucketDepth?: number; // cells a tray holds (default 3)
   lift?: boolean; // a value is held above the row (insertion sort's key): more room above
   room?: {above?: number; below?: number}; // px kept free above the cells and under the indices (default: a badge above, pointers below)
+  narrow?: boolean; // narrower bucket trays (ten digit buckets in one row)
   maxTier?: number;
 }
 
@@ -75,7 +77,7 @@ export class ArrayView {
     const above = (opts.bars ? BAR_H + 48 - this.ch / 2 : this.ch / 2 + (opts.lift ? 72 : 0)) + (opts.room?.above ?? 112);
     const trayH = opts.buckets ? (opts.bucketDepth ?? 3) * (this.ch + SPACE.xs) + 72 : 0;
     const below = this.ch / 2 + (this.o.indices !== false ? 48 : 0) + (opts.room?.below ?? 104) + (opts.levels ?? 0) * UNIT.level + trayH;
-    const w = Math.max(this.n * PITCH, (opts.buckets?.length ?? 0) * (this.cw + 3 * SPACE.s));
+    const w = Math.max(this.n * PITCH, (opts.buckets?.length ?? 0) * (this.cw + (opts.narrow ? 2 : 3) * SPACE.s));
     this.k = tier(box, w, above + below, `an array of ${this.n}`, opts.maxTier);
     const [cx, cy] = centre(box);
     this.root.position([cx, cy + this.k * (above - below) / 2]).scale(this.k);
@@ -179,14 +181,16 @@ export class ArrayView {
                       y={this.o.bars ? this.ch / 2 - this.barH(v) - 26 : 0} />) as Txt;
     const g = (<Node opacity={0}>{box}{txt}</Node>) as Node;
     this.cellLayer.add(g);
-    return {g, box, txt, value: v, state: s};
+    return {g, box, txt, value: v, state: s, lift: 0};
   }
 
   private *paint(c: Cell, s: CellState, dur: number = DUR.quick) {
     const L = look(this.T, s);
     c.state = s;
     c.box.lineDash(L.dash);
-    yield* all(c.box.stroke(L.stroke, dur), c.box.fill(this.o.bars ? L.bar : L.fill, dur), c.box.lineWidth(L.width, dur),
+    const down = s === 'final' && c.lift ? c.g.y(c.g.y() + c.lift, DUR.move, EASE.move) : undefined; // the pivot drops into its place
+    if (down) c.lift = 0;
+    yield* all(down,c.box.stroke(L.stroke, dur), c.box.fill(this.o.bars ? L.bar : L.fill, dur), c.box.lineWidth(L.width, dur),
                spot(c.g, L.glow, L.stroke, this.T, dur), c.txt.fill(this.o.bars ? this.T.ink : L.ink, dur));
   }
 
@@ -199,24 +203,46 @@ export class ArrayView {
     yield* all(...[i].flat().map(k => this.paint(this.cur(k), s, dur)));
   }
 
-  /** The two cells being compared light up; a test that fails turns them to reject (dashed). */
-  *compare(i: number, j: number, ok?: boolean) {
-    yield* this.setCell([i, j], 'frontier');
-    if (ok === false) yield* this.setCell([i, j], 'reject');
+  /** Cell i stands up above its slot (a pivot chosen, kept lifted by swaps until it becomes final). */
+  *raise(i: number, px = 40) {
+    const c = this.cur(i);
+    if (c.lift) return;
+    c.lift = px;
+    yield* c.g.y(c.g.y() - px, DUR.move, EASE.pop);
   }
 
-  /** Cells i and j trade places along two arcs, one over and one under. */
+  /** Cell i moves `dy` px (negative: up) from where it stands: a probe's lift and settle. */
+  *nudge(i: number, dy: number) {
+    const c = this.cur(i);
+    yield* c.g.y(c.g.y() + dy, DUR.quick, EASE.pop);
+  }
+
+  /**
+   * A comparison: without `ok` both cells light up and lift a little; with `ok` the answer settles
+   * them (a failed test turns them to reject, dashed) and both come back down.
+   */
+  *compare(i: number, j: number, ok?: boolean) {
+    const cs = [this.cur(i), this.cur(j)];
+    const up = 16;
+    if (ok === undefined) yield* all(this.setCell([i, j], 'frontier'), ...cs.map(c => c.g.y(c.g.y() - up, DUR.quick, EASE.pop)));
+    else yield* all(ok === false ? this.setCell([i, j], 'reject') : undefined, ...cs.map(c => c.g.y(c.g.y() + up, DUR.move, EASE.pop)));
+  }
+
+  /** Cells i and j trade places along two arcs, one over and one under, and land with a small spring. */
   *swap(i: number, j: number, dur: number = DUR.travel) {
     if (i === j) return;
     const row = this.rows[0];
     const a = row[i]!, b = row[j]!;
-    const pa = this.slot(i), pb = this.slot(j);
-    const lift = Math.min(120, Math.abs(pb.x - pa.x) * 0.35) + 30;
+    const pa = a.g.position(), pb = b.g.position();
+    const ta = this.slot(j).addY(-a.lift), tb = this.slot(i).addY(-b.lift);
+    const lift = Math.min(120, Math.abs(ta.x - pa.x) * 0.35) + 30;
     yield* tween(dur, x => {
       const e = easeInOutCubic(x), s = Math.sin(Math.PI * e) * lift;
-      a.g.position(Vector2.lerp(pa, pb, e).addY(-s));
-      b.g.position(Vector2.lerp(pb, pa, e).addY(this.o.bars ? -s * 0.4 : s));
+      a.g.position(Vector2.lerp(pa, ta, e).addY(-s));
+      b.g.position(Vector2.lerp(pb, tb, e).addY(this.o.bars ? -s * 0.4 : s));
     });
+    yield* all(a.g.y(ta.y + 6, 0.07), b.g.y(tb.y + 6, 0.07));
+    yield* all(a.g.y(ta.y, 0.12, EASE.pop), b.g.y(tb.y, 0.12, EASE.pop));
     [row[i], row[j]] = [b, a];
   }
 
@@ -351,26 +377,29 @@ export class ArrayView {
     }
     const parents = born.map((_, k) => this.rows[d - 1][lo + k]!);
     yield* all(...parents.map(p => this.paint(p, 'dim', DUR.move)),
-               ...born.map((c, k) => c.g.position(this.slot(lo + k, d), DUR.travel, EASE.move)));
+               sequence(DUR.stagger, ...born.map((c, k) => c.g.position(this.slot(lo + k, d), DUR.travel, EASE.move))));
     yield* all(this.bracket(lo, mid, d), this.bracket(mid + 1, hi, d));
   }
 
   /**
-   * Merge lo..mid and mid+1..hi into the level above: `order[k]` is the slot
-   * whose value comes k-th; each value rises into its place in turn, then
-   * the level below fades and its brackets go.
+   * One step of a merge: the value of slot `from` (a level down) rises into
+   * slot `to` of the level above, which is that value's place now.
    */
-  *merge(lo: number, mid: number, hi: number, order: number[]) {
+  *take(from: number, to: number) {
+    const d = this.depthOf(this.cur(from));
+    if (d === 0) throw new Error('take(): nothing was split here');
+    const src = this.rows[d][from]!, dst = this.rows[d - 1][to]!;
+    const v = src.value!;
+    yield* all(this.paint(src, 'current', DUR.quick),
+               fly(this.fx, String(v), src.g.position(), dst.g.position(), {font: face(String(v)), size: FS.body, color: this.T.update}, DUR.move));
+    yield* all(this.setText(dst, v), this.paint(dst, 'final', DUR.quick), this.paint(src, 'dim', DUR.quick));
+  }
+
+  /** The merge of lo..mid and mid+1..hi is complete: the level below fades, its brackets go, the merged values settle. */
+  *merged(lo: number, mid: number, hi: number) {
     const d = this.depthOf(this.cur(lo));
-    if (d === 0) throw new Error('merge(): nothing was split here');
+    if (d === 0) throw new Error('merged(): nothing was split here');
     const kids = this.rows[d], up = this.rows[d - 1];
-    for (const [k, s] of order.entries()) {
-      const from = kids[s]!, to = up[lo + k]!;
-      const v = from.value!;
-      yield* all(this.paint(from, 'current', DUR.quick),
-                 fly(this.fx, String(v), from.g.position(), to.g.position(), {font: face(String(v)), size: FS.body, color: this.T.update}, DUR.move));
-      yield* all(this.setText(to, v), this.paint(to, 'final', DUR.quick), this.paint(from, 'dim', DUR.quick));
-    }
     const gone = kids.slice(lo, hi + 1);
     yield* all(...gone.map(c => c!.g.opacity(0, DUR.move)), this.unbracket(lo, d), this.unbracket(mid + 1, d));
     for (let i = lo; i <= hi; i++) {
@@ -380,10 +409,20 @@ export class ArrayView {
     yield* all(...up.slice(lo, hi + 1).map(c => this.paint(c!, 'idle', DUR.move)));
   }
 
+  /**
+   * Merge lo..mid and mid+1..hi into the level above: `order[k]` is the slot
+   * whose value comes k-th; each value rises into its place in turn, then
+   * the level below fades and its brackets go.
+   */
+  *merge(lo: number, mid: number, hi: number, order: number[]) {
+    for (const [k, s] of order.entries()) yield* this.take(s, lo + k);
+    yield* this.merged(lo, mid, hi);
+  }
+
   /* ---------------------------------------------------------- buckets */
 
   private makeTrays(labels: string[], top: number) {
-    const w = this.cw + 2 * SPACE.s, pitch = w + SPACE.s;
+    const w = this.cw + (this.o.narrow ? SPACE.s : 2 * SPACE.s), pitch = w + (this.o.narrow ? SPACE.s : SPACE.s);
     const depth = this.o.bucketDepth ?? 3, h = depth * (this.ch + SPACE.xs) + SPACE.xs;
     labels.forEach((l, b) => {
       const x = (b - (labels.length - 1) / 2) * pitch, y0 = top + SPACE.m;
@@ -412,7 +451,7 @@ export class ArrayView {
     const t = this.trays[b];
     const at = t.at.addY(-t.cells.length * (this.ch + SPACE.xs));
     t.cells.push(c);
-    yield* all(c.g.position(at, DUR.travel, EASE.move), t.empty.opacity(0, DUR.quick), this.idx[i]?.opacity(0, DUR.move));
+    yield* all(arc(c.g.position(), at, p => c.g.position(p), DUR.travel), t.empty.opacity(0, DUR.quick), this.idx[i]?.opacity(0, DUR.move));
   }
 
   /** Trays empty back into the row in tray order, bottom first; empty trays show ∅ again. */
@@ -421,7 +460,7 @@ export class ArrayView {
     for (const t of this.trays) t.cells = [];
     this.rows[0] = cells;
     yield* all(
-      sequence(DUR.stagger * 1.5, ...cells.map((c, i) => all(c.g.position(this.slot(i), DUR.travel, EASE.move), this.idx[i]?.opacity(1, DUR.move)))),
+      sequence(DUR.stagger * 2.5, ...cells.map((c, i) => all(arc(c.g.position(), this.slot(i), p => c.g.position(p), DUR.travel), this.idx[i]?.opacity(1, DUR.move)))),
       ...this.trays.map(t => t.empty.opacity(1, DUR.move)),
     );
   }

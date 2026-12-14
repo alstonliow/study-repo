@@ -13,9 +13,11 @@ type Ev = {t: string};
 type Of<E extends Ev, K extends E['t']> = Extract<E, {t: K}>;
 export type PerEvent<E extends Ev, C, V> = {[K in E['t']]?: (e: Of<E, K>, ctx: C) => V};
 
+type Lines = string | [string, string];
+
 export interface Beats<E extends Ev, C> {
   /** Pseudocode lines each event runs: one text, or the first and last line. */
-  lines?: {[K in E['t']]?: string | [string, string]};
+  lines?: {[K in E['t']]?: Lines | ((e: Of<E, K>) => Lines)};
   /** Narration under the canvas. */
   say?: PerEvent<E, C, string>;
   /** Key frames: a caption, written after the event's motion; null for none. */
@@ -47,7 +49,8 @@ export function beatsOf<E extends Ev, C>(b: Beats<E, C>, code: Pseudocode | unde
       return s !== undefined && cap ? cap.say(s) : undefined;
     },
     focus(e: E) {
-      const l = b.lines?.[e.t as E['t']];
+      const spec = b.lines?.[e.t as E['t']] as Lines | ((e: E) => Lines) | undefined;
+      const l = typeof spec === 'function' ? spec(e) : spec;
       if (l === undefined || !code) return undefined;
       return typeof l === 'string' ? code.focus(l) : code.focus(l[0], l[1]);
     },

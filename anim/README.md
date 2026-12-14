@@ -40,6 +40,8 @@ src/lib/families/<f>.tsx     a family's view; <f>-events.ts its events (plain TS
                              heap-events.ts (heap scripts, tree↔array gather and
                              scatter), trieShape and trieScript in tree-events.ts,
                              list variants and fibShape in pointer-events.ts
+src/lib/scenes/<x>.tsx        shared scene bodies: a family of scenes calls one function with its
+                             pseudocode lines and narration (bfs.tsx, dfs.tsx, msort.tsx); scenes/<id>.tsx stays 5 lines
 src/lib/panels.tsx           ArrayTable, QueueView, Caption
 src/lib/fx.tsx               roll, fly, ring, shake, strike (value history), morphTex, regroup
 src/lib/motion.ts            durations and easings from the tokens; slow pace; arc, spring, stagger

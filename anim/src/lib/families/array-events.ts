@@ -14,9 +14,17 @@ export type ArrayEvent =
   | {t: 'shift'; from: number; to: number} // a[to] ← a[from], leaving a hole
   | {t: 'lift'; i: number} // the value of a[i] held aside (insertion sort's key)
   | {t: 'drop'; i: number} // the held value written to a[i]
-  | {t: 'range'; lo: number; hi: number} // the subarray in play; lo > hi clears
+  | {t: 'range'; lo: number; hi: number; tag?: string} // the subarray in play; lo > hi clears; `tag` tells a scene which role it has
   | {t: 'split'; lo: number; mid: number; hi: number}
   | {t: 'merge'; lo: number; mid: number; hi: number; order: number[]} // order[k]: the slot that comes k-th
+  | {t: 'take'; from: number; to: number; side?: 'L' | 'R'; tie?: boolean; rest?: boolean} // the value of slot `from` (a level down) rises into slot `to`: one step of a merge; `rest`: the other side is empty, no comparison
+  | {t: 'copy'; lo: number; mid: number; hi: number} // the sorted halves are the lists L and R of a merge (no motion: a narration step)
+  | {t: 'merged'; lo: number; mid: number; hi: number; values?: Key[]} // a merge is complete: the level below goes
+  | {t: 'call'; fn: string; args: Key[]; locals?: [string, Key][]} // a recursive call: a frame on the call stack (the scene gives the stage a `stack`)
+  | {t: 'local'; name: string; value: Key} // a local of the top frame
+  | {t: 'return'; value?: Key}
+  | {t: 'mark'; i: number[]; state: 'idle' | 'frontier' | 'current' | 'update' | 'final' | 'path' | 'dim' | 'reject'} // cells take a state (no step)
+  | {t: 'pick'; i: number; name?: string; lift?: boolean} // a slot is chosen (a pivot, a random index): its cell lights and the pointer `name` goes there
   | {t: 'bucket'; i: number; b: number}
   | {t: 'gather'}
   | {t: 'pointer'; name: string; i: number | null} // null hides it

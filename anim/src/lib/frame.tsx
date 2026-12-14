@@ -3,7 +3,7 @@ import {Node, Txt, type View2D} from '@motion-canvas/2d';
 import {type ThreadGenerator, Vector2, all} from '@motion-canvas/core';
 import {useData} from './data.ts';
 import {type Box, type LayoutOptions, type StageLayout, centre, layout} from './layouts.ts';
-import {DUR, EASE} from './motion.ts';
+import {DUR, EASE, setSpeed} from './motion.ts';
 import {Caption} from './panels';
 import {Pseudocode} from './pseudo';
 import {FONT, FS, type Theme} from './theme';
@@ -33,6 +33,8 @@ export interface FrameOptions extends LayoutOptions {
   title?: string; // default: the algorithm's caption
   code?: boolean; // show the pseudocode (default true)
   vars?: boolean; // the variables dock (default false); its names come with `F.vars.declare`
+  speed?: number; // the pace of routine motion (default 1; array scenes use 0.6); pauses on key frames are not scaled
+  codeSize?: number; // the pseudocode's font size (default 30; the minimum for a long algorithm)
   history?: boolean; // the variables dock keeps the replaced value, struck through
 }
 
@@ -47,13 +49,14 @@ export class Frame {
   private readonly placed: Partial<Record<Place, Node[]>> = {};
 
   constructor(readonly T: Theme, readonly L: StageLayout, o: FrameOptions = {}) {
+    setSpeed(o.speed ?? 1);
     this.title = (<Txt text={o.title ?? useData().algorithm.caption.replace(/\\mathrm\{([^}]*)\}/g, '$1').replace(/\$/g, '')} position={L.title} offset={[-1, 0]}
                        fontFamily={FONT.serif} fontSize={FS.title} fill={T.ink} opacity={0} />) as Txt;
     this.cap = new Caption(T, {position: centre(L.caption), width: L.caption.w});
     this.root.add([this.stage, this.title, this.cap.root]);
     if (o.code !== false) {
       const n = useData().algorithm.lines.length + 2; // the lines, the caption and the rules
-      const fontSize = n <= 16 ? 30 : FS.min;
+      const fontSize = o.codeSize ?? (n <= 16 ? 30 : FS.min);
       const lineHeight = Math.max(40, Math.min(56, Math.floor(L.code.h / n / 8) * 8));
       this.code = new Pseudocode(T, {position: [L.code.x, L.code.y], width: L.code.w, fontSize, lineHeight, height: L.code.h});
       this.root.add(this.code.root);

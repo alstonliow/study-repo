@@ -38,6 +38,10 @@ A divide-and-conquer sort (@def-sorting-problem) in $\Theta(n\log n)$ time.
 \end{algorithm}
 ```
 
+::: {#fig-merge-sort-1 .animation}
+Merge sort on the array of @exm-merge-eight-items: the halves split down to single items, and each merge takes the smaller head one comparison at a time.
+:::
+
 ::: {#thm-merge-sort .theorem name="Merge sort" related="exm-merge-sort-extra"}
 
 Merge sort is a stable sort that runs in $\Theta(n\log n)$ time and uses $\Theta(n)$ extra space.

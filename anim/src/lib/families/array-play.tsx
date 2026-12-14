@@ -4,6 +4,7 @@ import {DUR} from '../motion.ts';
 import type {Caption} from '../panels';
 import type {Pseudocode} from '../pseudo';
 import type {CompareBadge, Pointers, VarsPanel} from '../widgets';
+import type {CallStackView} from './callstack';
 import type {ArrayView, CellState} from './array';
 import type {ArrayEvent, Key} from './array-events.ts';
 
@@ -25,6 +26,7 @@ export interface ArrayStage {
   ptr?: Pointers;
   vars?: VarsPanel;
   badge?: CompareBadge;
+  stack?: CallStackView; // the call stack of a recursive algorithm: call, local and return events drive it
 }
 
 const yes = (ok: boolean) => (ok ? 'yes' : 'no');
@@ -41,6 +43,13 @@ export const SAY: PerEvent<ArrayEvent, ArrayCtx, string> = {
   range: (e, c) => (e.lo > e.hi ? 'The whole array again.' : `Work on A[${e.lo + c.base}..${e.hi + c.base}].`),
   split: (e, c) => `Split A[${e.lo + c.base}..${e.hi + c.base}] after A[${e.mid + c.base}].`,
   merge: (e, c) => `Merge A[${e.lo + c.base}..${e.mid + c.base}] with A[${e.mid + 1 + c.base}..${e.hi + c.base}].`,
+  take: (e, c) => `A[${e.to + c.base}] ← ${c.values[e.from]}, the ${e.side === 'R' ? 'right' : 'left'} head.`,
+  copy: (e, c) => `L = [${c.values.slice(e.lo, e.mid + 1).join(', ')}] and R = [${c.values.slice(e.mid + 1, e.hi + 1).join(', ')}] are sorted: merge them.`,
+  merged: (e, c) => `A[${e.lo + c.base}..${e.hi + c.base}] is merged.`,
+  call: e => `Call ${e.fn}(${e.args.join(', ')}).`,
+  local: e => `${e.name} = ${e.value}.`,
+  return: () => 'Return to the caller.',
+  pick: (e, c) => `${c.values[e.i]} at A[${e.i + c.base}] is chosen.`,
   bucket: (e, c) => `${c.values[e.i]} goes into bucket ${e.b}.`,
   gather: () => 'The buckets empty back into the array, in order.',
   final: (e, c) => `${e.i.map(i => `A[${i + c.base}]`).join(', ')} ${e.i.length > 1 ? 'are' : 'is'} in place for good.`,
@@ -77,16 +86,17 @@ export function* playArray(S: ArrayStage, events: ArrayEvent[], beats: Beats<Arr
       case 'probe':
         yield* step(e, `Probe ${e.i}`, function* (): ThreadGenerator {
           const before: [number, CellState][] = [[e.i, a.stateOf(e.i)]];
-          yield* all(a.setCell(e.i, 'frontier'), badge?.ask(a.top(e.i), ctx.held !== null ? a.heldAt() : null, a.value(e.i) ?? '', e.op, e.key));
-          yield* all(a.setCell(e.i, e.result ? 'frontier' : 'reject'), badge?.answer(e.result));
+          yield* all(a.setCell(e.i, 'frontier'), a.nudge(e.i, -16), badge?.ask(a.top(e.i), ctx.held !== null ? a.heldAt() : null, a.value(e.i) ?? '', e.op, e.key));
+          yield* all(a.setCell(e.i, e.result ? 'frontier' : 'reject'), a.nudge(e.i, 16), badge?.answer(e.result));
           shown = before;
         });
         break;
       case 'swap':
         yield* step(e, `Swap ${e.i}, ${e.j}`, function* (): ThreadGenerator {
+          const was: [CellState, CellState] = [a.stateOf(e.i), a.stateOf(e.j)];
           yield* a.setCell([e.i, e.j], 'current');
           yield* a.swap(e.i, e.j);
-          yield* a.setCell([e.i, e.j], 'idle');
+          yield* all(a.setCell(e.i, was[1]), a.setCell(e.j, was[0]));
         });
         break;
       case 'write':
@@ -111,6 +121,30 @@ export function* playArray(S: ArrayStage, events: ArrayEvent[], beats: Beats<Arr
         break;
       case 'merge':
         yield* step(e, `Merge ${e.lo}..${e.hi}`, () => a.merge(e.lo, e.mid, e.hi, e.order));
+        break;
+      case 'take':
+        yield* step(e, `Take ${e.from}→${e.to}`, () => a.take(e.from, e.to));
+        break;
+      case 'copy':
+        yield* step(e, `L, R of ${e.lo}..${e.hi}`, () => undefined);
+        break;
+      case 'merged':
+        yield* step(e, `Merged ${e.lo}..${e.hi}`, () => a.merged(e.lo, e.mid, e.hi));
+        break;
+      case 'call':
+        yield* step(e, `${e.fn}(${e.args.join(', ')})`, () => S.stack?.push(e.fn, e.args, e.locals));
+        break;
+      case 'local':
+        yield* step(e, `${e.name} = ${e.value}`, () => S.stack?.local(e.name, e.value));
+        break;
+      case 'return':
+        yield* step(e, 'Return', () => S.stack?.pop(e.value));
+        break;
+      case 'mark':
+        yield* a.setCell(e.i, e.state);
+        break;
+      case 'pick':
+        yield* step(e, `Pick ${e.i}`, () => all(a.setCell(e.i, 'current'), e.lift ? a.raise(e.i) : undefined, e.name && ptr ? ptr.to(e.name, a.below(e.i), `slot${e.i}`) : undefined));
         break;
       case 'bucket':
         yield* step(e, `Bucket ${e.b}`, () => a.toBucket(e.i, e.b));
