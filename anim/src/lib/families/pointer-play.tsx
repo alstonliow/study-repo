@@ -1,6 +1,7 @@
 import {type ThreadGenerator, all, waitFor} from '@motion-canvas/core';
-import {beatsOf, type Beats} from '../beats';
+import {beatsOf, type Beats, type PerEvent} from '../beats';
 import {ring} from '../fx';
+import {SPACE} from '../layouts.ts';
 import {DUR} from '../motion.ts';
 import {opText} from '../ops.ts';
 import type {Caption} from '../panels';
@@ -22,19 +23,36 @@ export interface PointerStage {
   badge?: CompareBadge;
 }
 
+const keyOf = (c: PointerCtx, id: string) => c.shape?.nodes[id]?.keys.join(', ') ?? id;
+
+/** Default narration of the pointer family, from the events (scenes override it per event). */
+export const SAY: PerEvent<PointerEvent, PointerCtx, string> = {
+  op: (_, c) => `${c.op}.`,
+  visit: (e, c) => `Start at ${keyOf(c, e.id)}.`,
+  follow: (e, c) => `Follow the link from ${keyOf(c, e.from)} to ${keyOf(c, e.to)}.`,
+  compare: e => `${e.key} ${e.result} ${e.with}.`,
+  shape: e => ({insert: 'The new node is linked in.', delete: 'The node is unlinked.', link: 'A link changes.',
+                union: 'One root now points at the other.', compress: 'Path compression: every node on the path points at the root.'})[e.how],
+  found: (e, c) => (e.id ? `Found ${keyOf(c, e.id)}.` : 'Not found.'),
+  done: () => 'Done.',
+};
+
 export function* playPointer(S: PointerStage, events: PointerEvent[], beats: Beats<PointerEvent, PointerCtx>): ThreadGenerator {
   const {view: v, badge} = S;
   const ctx: PointerCtx = {shape: null, op: ''};
-  const B = beatsOf(beats, S.code, S.cap, ctx);
+  const B = beatsOf(beats, S.code, S.cap, ctx, SAY);
   let at: string | null = null;
   const leave = () => (at && v.has(at) ? v.setNode(at, 'idle') : undefined);
 
+  let shown = false; // a comparison badge is up
   for (const e of events) {
     if (e.t === 'op') ctx.op = opText(e.op);
     const title = e.t === 'op' ? ctx.op : e.t === 'shape' ? e.how[0].toUpperCase() + e.how.slice(1)
       : {build: 'Start', visit: 'Visit', follow: 'Follow', compare: 'Compare', found: 'Found', done: 'Done'}[e.t];
     B.step(e, title);
-    yield* all(B.focus(e), B.say(e));
+    const up = shown;
+    shown = false;
+    yield* all(B.focus(e), B.say(e), up && badge ? badge.hide() : undefined);
     switch (e.t) {
       case 'op':
         if (S.vars) yield* S.vars.set('op', ctx.op);
@@ -56,10 +74,10 @@ export function* playPointer(S: PointerStage, events: PointerEvent[], beats: Bea
         at = e.to;
         break;
       case 'compare': {
-        const p = v.pos(e.id);
-        yield* all(badge?.ask([p.x, p.y - 90], e.key, e.result, e.with));
-        yield* waitFor(DUR.move);
-        yield* all(badge?.hide());
+        // the search key against the node's key, left of the node, a lead to its rim; it stays up until the next event
+        const rim = v.west(e.id);
+        if (badge) yield* badge.ask(rim, null, e.key, e.result, e.with, {at: rim.addX(-SPACE.l), align: -1});
+        shown = true;
         break;
       }
       case 'shape':

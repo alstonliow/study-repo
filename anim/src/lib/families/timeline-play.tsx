@@ -1,5 +1,5 @@
 import {type ThreadGenerator, all, waitFor} from '@motion-canvas/core';
-import {beatsOf, type Beats} from '../beats';
+import {beatsOf, type Beats, type PerEvent} from '../beats';
 import {DUR} from '../motion.ts';
 import type {Caption} from '../panels';
 import type {Pseudocode} from '../pseudo';
@@ -18,10 +18,20 @@ export interface TimelineStage {
   vars?: VarsPanel;
 }
 
+/** Default narration of the timeline family, from the events (scenes override it per event). */
+export const SAY: PerEvent<TimelineEvent, TimelineCtx, string> = {
+  sort: () => 'The intervals in their new order.',
+  consider: e => `Next: ${e.id}.`,
+  accept: e => `Take ${e.id}.`,
+  reject: e => `Skip ${e.id}${e.by ? `: it overlaps ${e.by}` : ''}.`,
+  sweep: e => `The sweep line moves to ${e.at}.`,
+  done: () => 'Done.',
+};
+
 export function* playTimeline(S: TimelineStage, events: TimelineEvent[], beats: Beats<TimelineEvent, TimelineCtx>): ThreadGenerator {
   const {line: tl, vars} = S;
   const ctx: TimelineCtx = {taken: []};
-  const B = beatsOf(beats, S.code, S.cap, ctx);
+  const B = beatsOf(beats, S.code, S.cap, ctx, SAY);
   for (const e of events) {
     if (e.t === 'var') {
       if (vars) yield* vars.set(e.name, e.value);

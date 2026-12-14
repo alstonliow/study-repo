@@ -50,8 +50,8 @@ def drawing_png(repo: model.Repo, note: str, n: int) -> bytes:
     return r.stdout
 
 
-def frame_png(anim: str, palette: str, file: str) -> bytes:
-    src = ROOT / "anim" / "output" / anim / palette / file
+def frame_png(anim: str, palette: str, file: str, out: str = "output") -> bytes:
+    src = ROOT / "anim" / out / anim / palette / file
     if not src.exists():
         raise SystemExit(f"error: key frame {src.relative_to(ROOT)} is not built")
     im = Image.open(src).convert("RGB")
@@ -68,7 +68,7 @@ def wanted() -> dict[str, bytes]:
     for d in spec["drawings"]:
         out[f"drawing-{d['note'].replace('/', '_')}-{d['n']}.png"] = drawing_png(repo, d["note"], d["n"])
     for f in spec["frames"]:
-        out[f"frame-{f['anim']}-{f['palette']}-{f['file']}"] = frame_png(f["anim"], f["palette"], f["file"])
+        out[f"frame-{f['anim']}-{f['palette']}-{f['file']}"] = frame_png(f["anim"], f["palette"], f["file"], f.get("out", "output"))
     return out
 
 

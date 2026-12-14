@@ -1,62 +1,97 @@
 /**
- * The three standard layouts of a 1920×1080 scene (meta/SPEC.md §18.4 item 6).
- * A scene picks one by name and places its views in the named regions, so no
- * scene hand-places panels. Coordinates are the canvas's: origin at the
- * centre, y down. Boxes are given by their top-left corner and size.
+ * The layout skeleton of a 1920×1080 scene (meta/SPEC.md §18.4 item 6).
+ * Coordinates are the canvas's: origin at the centre, y down; every edge is on
+ * the 8 px grid. The pseudocode is always the full-height column on the right;
+ * the title, the stage and two docks share the left column:
  *
- *   A  stage left, pseudocode right                 (graphs: Dijkstra)
- *   B  wide stage on top, pseudocode lower right    (arrays)
- *   C  two linked stages left, pseudocode right     (a heap as tree + array)
+ *   ┌ title ───────────────────┐ ┌ pseudocode ──┐
+ *   │ stage                    │ │              │
+ *   │ (A, B, C divide it)      │ │              │
+ *   ├ vars dock ───────────────┤ │              │
+ *   └ caption dock ────────────┘ └──────────────┘
  *
+ *   A  one stage, an optional aux band under it   (graphs: Dijkstra with its table)
+ *   B  a short wide stage over a tall aux band    (arrays with buckets, levels, a table)
+ *   C  two linked stages                          (a heap as tree and array)
+ *
+ * A region a scene does not use is given to the stage, so no region is left
+ * empty. Views size themselves in the canonical units below, times one of
+ * three size tiers (`tier`), so a cell or a node has one of three sizes in
+ * every scene; spacing spreads to fill the region.
  * Plain TS (no rendering imports): tested under node.
  */
 export interface Box {
-  x: number;
-  y: number;
+  x: number; // left
+  y: number; // top
   w: number;
   h: number;
 }
+
+/** The 8 px grid and the spacing scale. */
+export const GRID = 8;
+export const SPACE = {xs: 8, s: 16, m: 24, l: 40, xl: 64} as const;
+
+/**
+ * Canonical sizes at tier 1: a cell's side, a node's radius, a tree level's
+ * height, a key's width in a multi-key node, a table row, the gap between cells.
+ */
+export const UNIT = {cell: 72, node: 40, level: 112, keyW: 64, row: 56, gap: 16} as const;
+
+/** The size tiers a view may take, largest first. Text never shrinks below tier 1. */
+export const TIERS = [1.5, 1.25, 1] as const;
+
+export const snap = (v: number) => Math.round(v / GRID) * GRID;
+
+/** The canvas and its frame. */
+export const CANVAS = {w: 1920, h: 1080} as const;
+const LEFT = {x: -920, w: 1080};
+const CODE: Box = {x: 200, y: -472, w: 720, h: 944};
+const TITLE: [number, number] = [-920, -472];
+const TOP = -424; // the stage's top edge, under the title
+const CAPTION: Box = {...LEFT, y: 368, h: 104};
+const VARS: Box = {...LEFT, y: 296, h: 56};
 
 export interface StageLayout {
   name: 'A' | 'B' | 'C';
   title: [number, number]; // left end of the title line
   stage: Box; // the main view
-  stage2?: Box; // C only: the second, linked view
-  code: Box; // pseudocode: top-left corner and width; height is what it needs
-  panel: Box; // variables, queue, table: under the stage (A, C) or left of the code (B)
-  caption: [number, number]; // centre of the narration line
+  stage2?: Box; // C: the second, linked view
+  aux?: Box; // A, B: a table, a queue, an order strip, buckets, levels
+  code: Box; // the pseudocode column
+  vars?: Box; // the variables dock
+  caption: Box; // the narration dock: centred, at most two lines
 }
 
-export const LAYOUTS: Record<StageLayout['name'], StageLayout> = {
-  A: {
-    name: 'A',
-    title: [-900, -470],
-    stage: {x: -900, y: -420, w: 940, h: 620},
-    code: {x: 80, y: -440, w: 820, h: 860},
-    panel: {x: -900, y: 215, w: 940, h: 215},
-    caption: [0, 480],
-  },
-  B: {
-    name: 'B',
-    title: [-900, -470],
-    stage: {x: -900, y: -420, w: 1800, h: 400},
-    code: {x: 300, y: -10, w: 600, h: 440},
-    panel: {x: -900, y: 0, w: 1150, h: 420},
-    caption: [0, 480],
-  },
-  C: {
-    name: 'C',
-    title: [-900, -470],
-    stage: {x: -900, y: -420, w: 940, h: 450},
-    stage2: {x: -900, y: 60, w: 940, h: 180},
-    code: {x: 80, y: -440, w: 820, h: 860},
-    panel: {x: -900, y: 270, w: 940, h: 160},
-    caption: [0, 480],
-  },
-};
+export interface LayoutOptions {
+  /** Height of the aux band (A default 152, B: what is left under the stage); false: none. */
+  aux?: number | false;
+  /** Leave room for the variables dock (default false: the stage takes it). */
+  vars?: boolean;
+  /** B: the stage's height (default 296). C: the first stage's share (default 0.6). */
+  split?: number;
+}
 
-export function layout(name: StageLayout['name']): StageLayout {
-  return LAYOUTS[name];
+/** The regions of layout `name`; see the module comment. */
+export function layout(name: StageLayout['name'], o: LayoutOptions = {}): StageLayout {
+  const bottom = (o.vars ? VARS.y : CAPTION.y) - SPACE.s; // last y the stage area may use
+  const area = {...LEFT, y: TOP, h: bottom - TOP};
+  const base = {name, title: TITLE, code: CODE, caption: CAPTION, ...(o.vars ? {vars: VARS} : {})};
+  const cut = (h: number): [Box, Box] => {
+    const top = {...area, h: snap(h)};
+    return [top, {...area, y: top.y + top.h + SPACE.s, h: area.h - top.h - SPACE.s}];
+  };
+  if (name === 'A') {
+    if (o.aux === false) return {...base, stage: area};
+    const [stage, aux] = cut(area.h - (o.aux ?? 152) - SPACE.s);
+    return {...base, stage, aux};
+  }
+  if (name === 'B') {
+    if (o.aux === false) return {...base, stage: area};
+    const [stage, aux] = cut(o.split ?? 296);
+    return {...base, stage, aux};
+  }
+  const [stage, stage2] = cut((area.h - SPACE.s) * (o.split ?? 0.6));
+  return {...base, stage, stage2};
 }
 
 export const centre = (b: Box): [number, number] => [b.x + b.w / 2, b.y + b.h / 2];
@@ -64,26 +99,61 @@ export const centre = (b: Box): [number, number] => [b.x + b.w / 2, b.y + b.h / 
 /** A box shrunk by `p` on every side. */
 export const inset = (b: Box, p: number): Box => ({x: b.x + p, y: b.y + p, w: b.w - 2 * p, h: b.h - 2 * p});
 
+/** The k-th of n equal horizontal bands of a box (from the top), with `gap` between them. */
+export function band(b: Box, k: number, n: number, gap: number = SPACE.s): Box {
+  const h = (b.h - (n - 1) * gap) / n;
+  return {x: b.x, y: snap(b.y + k * (h + gap)), w: b.w, h: snap(h)};
+}
+
+/** Boxes stacked from the top of `b`, of the heights given (0: what is left), with `gap` between them. */
+export function stack(b: Box, heights: number[], gap: number = SPACE.s): Box[] {
+  const fixed = heights.reduce((s, h) => s + h, 0) + gap * (heights.length - 1);
+  let y = b.y;
+  return heights.map(h => {
+    const box = {x: b.x, y, w: b.w, h: h || b.h - fixed};
+    y += box.h + gap;
+    return box;
+  });
+}
+
+/** The k-th of n equal vertical columns of a box (from the left), with `gap` between them. */
+export function column(b: Box, k: number, n: number, gap: number = SPACE.s): Box {
+  const w = (b.w - (n - 1) * gap) / n;
+  return {x: snap(b.x + k * (w + gap)), y: b.y, w: snap(w), h: b.h};
+}
+
+/**
+ * The size tier for content `w` × `h` px at tier 1 in `box`: the largest of
+ * TIERS at which it fits (at most `max`). Content that does not fit at tier 1
+ * is an error: the scene needs another layout or less content.
+ */
+export function tier(box: Box, w: number, h: number, what = 'content', max: number = TIERS[0]): number {
+  for (const k of TIERS) if (k <= max && w * k <= box.w + 0.5 && h * k <= box.h + 0.5) return k;
+  throw new Error(`${what} (${Math.round(w)}×${Math.round(h)} px) does not fit its region (${box.w}×${box.h})`);
+}
+
 /**
  * Map points in any units (a figure's TikZ coordinates, y up) into a box,
  * keeping their proportions, centred, with `pad` px kept free on each side.
- * `yUp` (default true) flips y, as TikZ and maths draw it.
+ * `yUp` (default true) flips y, as TikZ and maths draw it. `maxScale` caps
+ * the spread (px per unit), so a small graph is not blown up. Points land on
+ * the 8 px grid.
  */
 export function fit(
   box: Box,
   pts: Record<string, [number, number]>,
   o: {pad?: number; yUp?: boolean; maxScale?: number} = {},
 ): Record<string, [number, number]> {
-  const pad = o.pad ?? 60, flip = o.yUp ?? true ? -1 : 1;
+  const pad = o.pad ?? 64, flip = o.yUp ?? true ? -1 : 1;
   const xs = Object.values(pts).map(p => p[0]), ys = Object.values(pts).map(p => p[1] * flip);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const sx = x1 > x0 ? (box.w - 2 * pad) / (x1 - x0) : Infinity;
   const sy = y1 > y0 ? (box.h - 2 * pad) / (y1 - y0) : Infinity;
   let s = Math.min(sx, sy, o.maxScale ?? Infinity);
-  if (!isFinite(s)) s = 1;
+  if (!Number.isFinite(s)) s = 1;
   const [cx, cy] = centre(box);
   const out: Record<string, [number, number]> = {};
   for (const [k, [x, y]] of Object.entries(pts))
-    out[k] = [cx + (x - (x0 + x1) / 2) * s, cy + (y * flip - (y0 + y1) / 2) * s];
+    out[k] = [snap(cx + (x - (x0 + x1) / 2) * s), snap(cy + (y * flip - (y0 + y1) / 2) * s)];
   return out;
 }

@@ -1,4 +1,5 @@
-import {Circle, Node, Txt} from '@motion-canvas/2d';
+import {Circle, Latex, Line, Node, Txt} from '@motion-canvas/2d';
+import {DUR, EASE, arc, stagger} from './motion';
 import {
   Color,
   Vector2,
@@ -66,13 +67,9 @@ export function* fly(
     />
   ) as Txt;
   layer.add(t);
-  const lift = Math.min(140, from.sub(to).magnitude * 0.25);
   yield* all(
-    tween(dur, v => {
-      const e = easeInOutCubic(v);
-      t.position(Vector2.lerp(from, to, e).addY(-Math.sin(Math.PI * e) * lift));
-    }),
-    t.fontSize(style.toSize ?? style.size, dur, easeInOutCubic),
+    arc(from, to, p => t.position(p), dur),
+    t.fontSize(style.toSize ?? style.size, dur, EASE.move),
   );
   t.remove();
 }
@@ -96,4 +93,51 @@ export function* shake(n: Node, amp = 10, dur = 0.4) {
 
 export function* hold(s: number) {
   yield* waitFor(s);
+}
+
+/**
+ * Value history: a copy of `t`'s current text stays where it was, is struck
+ * through, then slides `dx` to the side and dims, so the reader still sees the
+ * value it replaced. Returns the struck copy (remove it with `forget`).
+ */
+export function* strike(layer: Node, t: Txt, color: string | Color, dx: number, dur: number = DUR.move) {
+  const w = t.width();
+  const at = t.absolutePosition();
+  const old = (
+    <Node position={layer.worldToLocal().transformPoint(at)}>
+      <Txt text={t.text()} offset={t.offset()} fontFamily={t.fontFamily()} fontSize={t.fontSize()} fill={t.fill()} />
+    </Node>
+  ) as Node;
+  const x0 = -w * (t.offset().x + 1) / 2;
+  const line = (<Line points={[[x0 - 4, 0], [x0 + w + 4, 0]]} stroke={color} lineWidth={4} end={0} />) as Line;
+  old.add(line);
+  layer.add(old);
+  yield* line.end(1, dur, EASE.out);
+  yield* all(old.x(old.x() + dx, dur, EASE.move), old.opacity(0.55, dur));
+  return old;
+}
+
+/** Fade out and drop a struck copy. */
+export function* forget(n: Node | undefined, dur: number = DUR.quick) {
+  if (!n) return;
+  yield* n.opacity(0, dur);
+  n.remove();
+}
+
+/**
+ * A TeX glyph morph: the formula turns into the next one, glyph groups that
+ * both contain (written `{{...}}`) move to their new places, the rest fade
+ * (Motion Canvas `Latex.tex` transition).
+ */
+export function* morphTex(l: Latex, next: string | string[], dur: number = DUR.travel) {
+  yield* l.tex(next, dur);
+}
+
+/**
+ * A structure morph: each node goes from where it is to its place in another
+ * structure along an arc (an array becoming a heap tree, subarrays going back
+ * into place), one after another. `to[i]` is in the node's parent coordinates.
+ */
+export function* regroup(nodes: Node[], to: Vector2[], dur: number = DUR.travel, lift?: number) {
+  yield* stagger(...nodes.map((n, i) => arc(n.position(), to[i], p => n.position(p), dur, lift)));
 }

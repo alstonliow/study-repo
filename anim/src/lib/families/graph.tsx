@@ -1,3 +1,4 @@
+import {spot} from '../glow';
 import {Circle, Curve, Line, Node, QuadBezier, Txt} from '@motion-canvas/2d';
 import {
   Vector2,
@@ -7,13 +8,17 @@ import {
   sequence,
   tween,
 } from '@motion-canvas/core';
-import {FONT, Theme, alpha} from '../theme';
+import {type Box, SPACE, UNIT} from '../layouts.ts';
+import {DUR, EASE} from '../motion.ts';
+import {DIM, linkLook, look, tint, type LinkState} from '../states.ts';
+import {watchEmpty} from '../checks.ts';
+import {FONT, Theme} from '../theme';
 import {fly, ring, roll} from '../fx';
 import {FS} from '../theme';
 
-export type NodeState = 'idle' | 'frontier' | 'current' | 'final' | 'dim';
+export type NodeState = 'idle' | 'frontier' | 'current' | 'update' | 'final' | 'path' | 'reject' | 'dim';
 /** Edge states; `back`, `forward`, `cross` are DFS edge classes, `chosen` and `dropped` an MST's verdicts. */
-export type EdgeState = 'idle' | 'tree' | 'active' | 'path' | 'reject' | 'back' | 'forward' | 'cross' | 'chosen' | 'dropped';
+export type EdgeState = LinkState;
 
 /** An edge: tail, head, weight, and optionally a bend in degrees (TikZ's `bend left`). */
 export type EdgeSpec = [string, string, number] | [string, string, number, number];
@@ -59,7 +64,7 @@ export class GraphView {
   readonly r: number;
 
   constructor(private readonly T: Theme, readonly spec: GraphSpec) {
-    this.r = spec.radius ?? 44;
+    this.r = spec.radius ?? UNIT.node;
     this.root.add(this.edgeLayer);
     this.root.add(this.nodeLayer);
     this.root.add(this.fx);
@@ -183,58 +188,38 @@ export class GraphView {
 
   tagColor(s: NodeState) {
     const T = this.T;
-    return {idle: T.sub, dim: T.sub, frontier: T.frontier, current: T.current, final: T.final}[s];
+    return {idle: T.sub, dim: T.sub, frontier: T.frontier, current: T.current, update: T.update, final: T.final, path: T.current,
+            reject: T.reject}[s];
   }
 
-  *setNode(id: string, s: NodeState, dur = 0.4) {
-    const T = this.T;
+  *setNode(id: string, s: NodeState, dur: number = DUR.move) {
     const n = this.N.get(id)!;
     n.state = s;
-    const style = {
-      idle: {stroke: T.sub, fill: T.bg, lw: 4, glow: 0},
-      dim: {stroke: T.faint, fill: T.bg, lw: 4, glow: 0},
-      frontier: {stroke: T.frontier, fill: alpha(T.frontier, 0.16), lw: 5, glow: 0},
-      current: {stroke: T.current, fill: alpha(T.current, 0.28), lw: 6, glow: T.glow},
-      final: {stroke: T.final, fill: alpha(T.final, 0.2), lw: 5, glow: 0},
-    }[s];
+    const L = look(this.T, s);
+    n.c.lineDash(L.dash);
     yield* all(
-      n.c.stroke(style.stroke, dur),
-      n.c.fill(style.fill, dur),
-      n.c.lineWidth(style.lw, dur),
-      n.c.shadowColor(style.stroke, dur),
-      n.c.shadowBlur(style.glow, dur),
+      n.c.stroke(L.stroke, dur),
+      n.c.fill(L.fill, dur),
+      n.c.lineWidth(L.width + 1, dur),
+      spot(n.c, L.glow, L.stroke, this.T, dur),
       n.tag.fill(this.tagColor(s), dur),
     );
   }
 
-  *setEdge(u: string, v: string, s: EdgeState, dur = 0.4) {
-    const T = this.T;
+  *setEdge(u: string, v: string, s: EdgeState, dur: number = DUR.move) {
     const e = this.edge(u, v);
     const was = e.state;
     e.state = s;
-    const styles: Record<EdgeState, {c: string; lw: number; glow: number; w: string; dash: number[]; o: number}> = {
-      idle: {c: T.faint, lw: 4, glow: 0, w: T.sub, dash: [], o: 1},
-      tree: {c: T.ink, lw: 6, glow: 0, w: T.sub, dash: [], o: 1},
-      active: {c: T.frontier, lw: 7, glow: T.glow * 0.8, w: T.frontier, dash: [], o: 1},
-      path: {c: T.current, lw: 9, glow: T.glow, w: T.current, dash: [], o: 1},
-      reject: {c: T.reject, lw: 6, glow: 0, w: T.reject, dash: [], o: 1},
-      back: {c: T.reject, lw: 5, glow: 0, w: T.sub, dash: [14, 10], o: 1},
-      forward: {c: T.current, lw: 5, glow: 0, w: T.sub, dash: [14, 10], o: 1},
-      cross: {c: T.sub, lw: 4, glow: 0, w: T.sub, dash: [4, 10], o: 1},
-      chosen: {c: T.final, lw: 9, glow: T.glow * 0.6, w: T.final, dash: [], o: 1},
-      dropped: {c: T.faint, lw: 3, glow: 0, w: T.sub, dash: [8, 10], o: 0.5},
-    };
-    const style = styles[s];
-    e.line.lineDash(style.dash);
+    const K = linkLook(this.T, s);
+    e.line.lineDash(K.dash);
     // opacity is the focus's, except for a dropped edge (and one leaving that state)
     const fade = s === 'dropped' || was === 'dropped';
     yield* all(
-      fade ? e.line.opacity(style.o, dur) : undefined,
-      e.line.stroke(style.c, dur),
-      e.line.lineWidth(style.lw, dur),
-      e.line.shadowColor(style.c, dur),
-      e.line.shadowBlur(style.glow, dur),
-      e.w.fill(style.w, dur),
+      fade ? e.line.opacity(K.opacity, dur) : undefined,
+      e.line.stroke(K.stroke, dur),
+      e.line.lineWidth(K.width, dur),
+      e.line.shadowColor(K.stroke, dur),
+      e.w.fill(K.label, dur),
     );
   }
 
@@ -280,11 +265,11 @@ export class GraphView {
     const keepN = new Set([u, ...this.out(u).map(e => e.v)]);
     yield* all(
       ...[...this.E.entries()].flatMap(([k, e]) => {
-        const o = keepE.has(k) ? 1 : 0.22;
-        return [e.line.opacity(o, dur), e.w.opacity(o, dur)];
+        const o = keepE.has(k) ? 1 : DIM;
+        return [e.line.opacity(e.state === 'dropped' ? Math.min(o, 0.5) : o, dur), e.w.opacity(o, dur)];
       }),
       ...[...this.N.entries()].flatMap(([k, n]) => {
-        const o = keepN.has(k) ? 1 : 0.35;
+        const o = keepN.has(k) ? 1 : DIM;
         return [n.c.opacity(o, dur), n.tag.opacity(o, dur)];
       }),
     );
@@ -294,11 +279,11 @@ export class GraphView {
   *only(keep: Set<string>, dur = 0.5) {
     yield* all(
       ...[...this.E.entries()].flatMap(([k, e]) => {
-        const o = keep.has(k) ? 1 : 0.15;
-        return [e.line.opacity(o, dur), e.w.opacity(o, dur)];
+        const o = keep.has(k) ? 1 : DIM;
+        return [e.line.opacity(e.state === 'dropped' ? Math.min(o, 0.5) : o, dur), e.w.opacity(o, dur)];
       }),
       ...[...this.N.entries()].flatMap(([k, n]) => {
-        const o = keep.has(k) ? 1 : 0.3;
+        const o = keep.has(k) ? 1 : DIM;
         return [n.c.opacity(o, dur), n.tag.opacity(o, dur)];
       }),
     );
@@ -306,36 +291,49 @@ export class GraphView {
 
   *unfocus(dur = 0.4) {
     yield* all(
-      ...[...this.E.values()].flatMap(e => [e.line.opacity(1, dur), e.w.opacity(1, dur)]),
+      ...[...this.E.values()].flatMap(e => [e.line.opacity(e.state === 'dropped' ? 0.5 : 1, dur), e.w.opacity(1, dur)]),
       ...[...this.N.values()].flatMap(n => [n.c.opacity(1, dur), n.tag.opacity(1, dur)]),
     );
   }
 }
 
 /**
- * A topological order strip: vertices fly from the graph into a row of slots,
- * at the back (Kahn's algorithm) or the front (DFS finishing order); the
- * others slide to make room.
+ * A topological order strip, in a region of the layout (aux): vertices fly
+ * from the graph into a row of chips, at the back (Kahn's algorithm) or the
+ * front (DFS finishing order); the others slide to make room. An empty
+ * strip shows ∅.
  */
 export class OrderStrip {
   readonly root = (<Node />) as Node;
   private readonly chips: {id: string; n: Node}[] = [];
+  private readonly label?: Txt;
+  private readonly empty: Txt;
+  private readonly x0: number;
 
-  constructor(private readonly T: Theme, private readonly o: {position: [number, number]; pitch?: number; label?: string}) {
-    this.root.position(o.position);
-    if (o.label)
-      this.root.add(<Txt text={o.label} x={-30} offset={[1, 0]} fontFamily={FONT.serif} fontSize={FS.label} fill={T.sub} />);
+  constructor(private readonly T: Theme, private readonly o: {box: Box; label?: string; pitch?: number}) {
+    const {box} = o;
+    this.root.position([box.x, box.y + box.h / 2]);
+    if (o.label) {
+      this.label = (<Txt text={o.label} offset={[-1, 0]} fontFamily={FONT.serif} fontSize={FS.label} fill={T.sub} />) as Txt;
+      this.root.add(this.label);
+    }
+    this.x0 = o.label ? o.label.length * FS.label * 0.5 + SPACE.l : 0;
+    // an empty strip says so
+    this.empty = (<Txt text="∅" x={this.x0} offset={[-1, 0]} fontFamily={FONT.serif} fontSize={FS.label} fill={T.sub} />) as Txt;
+    this.root.add(this.empty);
+    watchEmpty(this.root, 'the order strip', () => !this.chips.length && this.empty.opacity() < 0.5);
   }
 
   private slot(k: number) {
-    return new Vector2(20 + (this.o.pitch ?? 84) * (k + 0.5), 0);
+    return new Vector2(this.x0 + (this.o.pitch ?? UNIT.cell + SPACE.s) * (k + 0.5), 0);
   }
 
   /** v flies from `from` (canvas coordinates) into the strip. */
   *put(v: string, from: Vector2, at: 'front' | 'back' = 'back') {
+    const L = look(this.T, 'final');
     const n = (
       <Node opacity={0}>
-        <Circle size={64} stroke={this.T.final} lineWidth={4} fill={alpha(this.T.final, 0.16)} />
+        <Circle size={UNIT.cell - SPACE.xs} stroke={L.stroke} lineWidth={L.width - 3} fill={L.fill} />
         <Txt text={v} fontFamily={FONT.math} fontSize={FS.label} fill={this.T.ink} />
       </Node>
     ) as Node;
@@ -344,10 +342,11 @@ export class OrderStrip {
     this.chips.splice(k, 0, {id: v, n});
     const here = this.root.position();
     yield* all(
+      this.empty.opacity(0, DUR.quick),
       fly(this.root, v, from.sub(here), this.slot(k), {font: FONT.math, size: FS.big, color: this.T.final, toSize: FS.label}),
-      ...this.chips.filter(c => c.n !== n).map(c => c.n.position(this.slot(this.chips.indexOf(c)), 0.5, easeInOutCubic)),
+      ...this.chips.filter(c => c.n !== n).map(c => c.n.position(this.slot(this.chips.indexOf(c)), DUR.move, EASE.move)),
     );
     n.position(this.slot(k));
-    yield* n.opacity(1, 0.2);
+    yield* n.opacity(1, DUR.quick);
   }
 }

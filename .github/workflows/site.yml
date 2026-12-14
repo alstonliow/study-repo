@@ -148,7 +148,8 @@ jobs:
           path: |
             anim/dist
             anim/output
-          key: anim-${{ hashFiles('anim/**', '!anim/node_modules/**', '!anim/dist/**', '!anim/output/**', 'site/_assets/tokens.json', 'notes/**/*.md', 'build/anim_data.py', 'build/algorithmic.py') }}
+            anim/output-gallery
+          key: anim-${{ hashFiles('anim/**', '!anim/node_modules/**', '!anim/dist/**', '!anim/output/**', '!anim/dist-gallery/**', '!anim/output-gallery/**', 'site/_assets/tokens.json', 'notes/**/*.md', 'build/anim_data.py', 'build/algorithmic.py') }}
 
       - if: steps.anim.outputs.cache-hit != 'true'
         uses: actions/setup-node@v4
@@ -163,12 +164,20 @@ jobs:
           CHROME: /usr/bin/google-chrome
         run: make anim
 
+      # the gallery's key frames are in the visual regression too (SPEC §18.4 item 7)
+      - name: Build the gallery
+        if: steps.anim.outputs.cache-hit != 'true'
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: make anim-gallery
+
       - uses: actions/upload-artifact@v4
         with:
           name: anim-built
           path: |
             anim/dist
             anim/output
+            anim/output-gallery
           retention-days: 1
 
   # Visual regression (build/visual_check.py): a few drawings and key frames against

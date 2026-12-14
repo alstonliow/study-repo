@@ -1,9 +1,11 @@
+import {spot} from '../glow';
 import {Line, Node, Rect, Txt} from '@motion-canvas/2d';
 import {all, easeInOutCubic, sequence} from '@motion-canvas/core';
 import {shake} from '../fx';
-import type {Box} from '../layouts.ts';
+import {type Box, UNIT} from '../layouts.ts';
 import {DUR, EASE} from '../motion.ts';
-import {FONT, FS, Theme, alpha} from '../theme';
+import {look} from '../states.ts';
+import {FONT, FS, Theme} from '../theme';
 import {face} from '../widgets';
 import type {Interval} from './timeline-events.ts';
 
@@ -13,7 +15,7 @@ import type {Interval} from './timeline-events.ts';
  * (they glide to their new rows), taken, rejected, and a sweep line moves
  * along the axis.
  */
-export type BarState = 'idle' | 'current' | 'final' | 'reject';
+export type BarState = 'idle' | 'frontier' | 'current' | 'final' | 'reject';
 
 interface BarRefs {
   g: Node;
@@ -31,8 +33,8 @@ export class TimelineView {
   private readonly rowH: number;
 
   constructor(readonly T: Theme, private readonly box: Box, private readonly o: {t0: number; t1: number; step?: number; rowH?: number; rows?: number}) {
-    this.rowH = o.rowH ?? Math.min(60, (box.h - 80) / (o.rows ?? 6));
-    const y = box.y + box.h - 40;
+    this.rowH = o.rowH ?? Math.min(UNIT.cell, (box.h - 80) / (o.rows ?? 6));
+    const y = box.y + box.h - 56;
     this.axis.add(<Line points={[[this.x(o.t0) - 20, y], [this.x(o.t1) + 30, y]]} stroke={T.sub} lineWidth={3} endArrow arrowSize={14} />);
     for (let t = o.t0; t <= o.t1; t += o.step ?? 1) {
       this.axis.add(<Line points={[[this.x(t), y - 8], [this.x(t), y + 8]]} stroke={T.sub} lineWidth={2} />);
@@ -48,7 +50,7 @@ export class TimelineView {
     return this.box.x + 40 + ((t - this.o.t0) / (this.o.t1 - this.o.t0)) * (this.box.w - 110);
   }
   private rowY(k: number) {
-    return this.box.y + this.box.h - 40 - (k + 1) * this.rowH;
+    return this.box.y + this.box.h - 56 - (k + 1) * this.rowH;
   }
 
   /** The axis, then the bars, one per row in order. */
@@ -58,7 +60,8 @@ export class TimelineView {
     for (const [k, iv] of bars.entries()) {
       const w = this.x(iv.end) - this.x(iv.start);
       const label = iv.label ?? iv.id;
-      const rect = (<Rect width={w} height={this.rowH - 14} radius={8} fill={alpha(T.sub, 0.18)} stroke={T.sub} lineWidth={3} />) as Rect;
+      const L = look(T, 'idle');
+      const rect = (<Rect width={w} height={this.rowH - 14} radius={8} fill={L.bar} stroke={L.stroke} lineWidth={L.width} />) as Rect;
       const txt = (<Txt text={label} fontFamily={face(label)} fontSize={FS.small} fill={T.ink} />) as Txt;
       const g = (<Node position={[(this.x(iv.start) + this.x(iv.end)) / 2, this.rowY(k)]} scale={[0, 1]}>{rect}{txt}</Node>) as Node;
       this.root.add(g);
@@ -75,15 +78,10 @@ export class TimelineView {
   }
 
   *set(id: string, s: BarState, dur: number = DUR.move) {
-    const T = this.T, b = this.B.get(id)!;
-    const st = {
-      idle: {c: T.sub, f: alpha(T.sub, 0.18), o: 1},
-      current: {c: T.current, f: alpha(T.current, 0.3), o: 1},
-      final: {c: T.final, f: alpha(T.final, 0.35), o: 1},
-      reject: {c: T.reject, f: alpha(T.reject, 0.12), o: 0.45},
-    }[s];
-    yield* all(b.rect.stroke(st.c, dur), b.rect.fill(st.f, dur), b.g.opacity(st.o, dur), b.rect.shadowColor(st.c, dur),
-               b.rect.shadowBlur(s === 'current' ? T.glow : 0, dur));
+    const b = this.B.get(id)!, L = look(this.T, s);
+    b.rect.lineDash(L.dash);
+    yield* all(b.rect.stroke(L.stroke, dur), b.rect.fill(L.bar, dur), b.rect.lineWidth(L.width, dur), b.g.opacity(s === 'reject' ? 0.6 : 1, dur),
+               spot(b.rect, L.glow, L.stroke, this.T, dur));
   }
 
   *reject(id: string, by?: string) {

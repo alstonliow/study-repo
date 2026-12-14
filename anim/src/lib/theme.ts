@@ -1,5 +1,6 @@
 import {Color, useScene} from '@motion-canvas/core';
 import './fonts';
+import type {Roles} from './states.ts';
 import {TOKENS, type Mode} from './tokens.gen';
 
 /**
@@ -7,7 +8,7 @@ import {TOKENS, type Mode} from './tokens.gen';
  * so day and night stay in step. Values come from site/_assets/tokens.json
  * (run `make tokens` after editing it).
  */
-export interface Theme {
+export interface Theme extends Roles {
   name: Mode;
   bg: string;
   ink: string; // main ink
@@ -19,6 +20,7 @@ export interface Theme {
   final: string; // settled results
   update: string; // a value just changed
   reject: string; // a test that failed
+  rbred: string; // a red-black tree's red nodes
   highlight: string;
   glow: number; // shadow blur of lit objects (night only)
 }

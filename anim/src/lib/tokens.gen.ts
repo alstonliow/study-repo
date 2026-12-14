@@ -11,7 +11,8 @@ export const TOKENS = {
     "final": "#437224",
     "highlight": "#0068a7",
     "reject": "#a03f40",
-    "update": "#007475"
+    "update": "#007475",
+    "rbred": "#a33460"
   },
   "dark": {
     "bg": "#0d0e11",
@@ -24,13 +25,34 @@ export const TOKENS = {
     "final": "#90c273",
     "highlight": "#63b9fe",
     "reject": "#f98e8b",
-    "update": "#57c5c5"
+    "update": "#57c5c5",
+    "rbred": "#fc85ad"
   },
   "font": {
     "serif": "\"Source Serif 4\", \"Iowan Old Style\", Georgia, serif",
     "sans": "\"Source Sans 3\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
     "math": "CMU, \"Latin Modern Math\", serif",
     "mono": "\"JetBrains Mono\", Menlo, monospace"
+  }
+} as const;
+export const MOTION = {
+  "quick": 0.25,
+  "move": 0.4,
+  "travel": 0.7,
+  "read": 1.1,
+  "key": 1.2,
+  "end": 2.5,
+  "stagger": 0.06,
+  "slow": 1.5,
+  "glow": {
+    "light": 0,
+    "dark": 0.55
+  },
+  "ease": {
+    "move": "easeInOutCubic",
+    "out": "easeOutCubic",
+    "pop": "easeOutBack",
+    "arc": "easeInOutSine"
   }
 } as const;
 export type Mode = 'light' | 'dark';

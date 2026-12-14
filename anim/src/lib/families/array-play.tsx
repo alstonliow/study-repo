@@ -1,10 +1,10 @@
 import {type ThreadGenerator, all, waitFor} from '@motion-canvas/core';
-import {beatsOf, type Beats} from '../beats';
+import {beatsOf, type Beats, type PerEvent} from '../beats';
 import {DUR} from '../motion.ts';
 import type {Caption} from '../panels';
 import type {Pseudocode} from '../pseudo';
 import type {CompareBadge, Pointers, VarsPanel} from '../widgets';
-import type {ArrayView} from './array';
+import type {ArrayView, CellState} from './array';
 import type {ArrayEvent, Key} from './array-events.ts';
 
 /**
@@ -13,6 +13,7 @@ import type {ArrayEvent, Key} from './array-events.ts';
  * frames. Pointers and variables are optional panels.
  */
 export interface ArrayCtx {
+  base: number; // the first index as the note writes it (0 or 1)
   values: (Key | null)[];
   vars: Record<string, Key>;
   held: Key | null;
@@ -26,42 +27,59 @@ export interface ArrayStage {
   badge?: CompareBadge;
 }
 
+const yes = (ok: boolean) => (ok ? 'yes' : 'no');
+
+/** Default narration of the array family, from the events (scenes override it per event). */
+export const SAY: PerEvent<ArrayEvent, ArrayCtx, string> = {
+  compare: (e, c) => `Is A[${e.i + c.base}] ${e.op} A[${e.j + c.base}]? ${c.values[e.i]} ${e.op} ${c.values[e.j]}: ${yes(e.result)}.`,
+  probe: (e, c) => `Is A[${e.i + c.base}] ${e.op} ${e.key}? ${c.values[e.i]} ${e.op} ${e.key}: ${yes(e.result)}.`,
+  swap: (e, c) => `Swap A[${e.i + c.base}] and A[${e.j + c.base}].`,
+  write: (e, c) => `A[${e.i + c.base}] ← ${e.value}.`,
+  shift: (e, c) => `A[${e.from + c.base}] moves one place, to A[${e.to + c.base}].`,
+  lift: (e, c) => `Hold ${c.values[e.i]} aside: A[${e.i + c.base}] is free.`,
+  drop: (e, c) => `The held ${c.held} goes into A[${e.i + c.base}].`,
+  range: (e, c) => (e.lo > e.hi ? 'The whole array again.' : `Work on A[${e.lo + c.base}..${e.hi + c.base}].`),
+  split: (e, c) => `Split A[${e.lo + c.base}..${e.hi + c.base}] after A[${e.mid + c.base}].`,
+  merge: (e, c) => `Merge A[${e.lo + c.base}..${e.mid + c.base}] with A[${e.mid + 1 + c.base}..${e.hi + c.base}].`,
+  bucket: (e, c) => `${c.values[e.i]} goes into bucket ${e.b}.`,
+  gather: () => 'The buckets empty back into the array, in order.',
+  final: (e, c) => `${e.i.map(i => `A[${i + c.base}]`).join(', ')} ${e.i.length > 1 ? 'are' : 'is'} in place for good.`,
+  done: () => 'Done: every value is in place.',
+};
+
 export function* playArray(S: ArrayStage, events: ArrayEvent[], beats: Beats<ArrayEvent, ArrayCtx>): ThreadGenerator {
   const {a, ptr, vars, badge} = S;
-  const ctx: ArrayCtx = {values: a.values(), vars: {}, held: null};
-  const B = beatsOf(beats, S.code, S.cap, ctx);
+  const ctx: ArrayCtx = {base: a.base, values: a.values(), vars: {}, held: null};
+  const B = beatsOf(beats, S.code, S.cap, ctx, SAY);
   const step = function* (e: ArrayEvent, title: string, body: () => ThreadGenerator | undefined | void): ThreadGenerator {
     B.step(e, title);
     // a comparison stays up (cells lit, badge shown) until the next event, so a key frame can show it
     const up = shown;
     shown = null;
-    yield* all(B.focus(e), B.say(e), up ? a.setCell(up, 'idle') : undefined,
+    yield* all(B.focus(e), B.say(e), ...(up ?? []).map(([i, s]) => a.setCell(i, s)),
                up && badge && !(e.t === 'compare' || e.t === 'probe') ? badge.hide() : undefined);
     const g = body();
     if (g) yield* g;
     ctx.values = a.values();
     yield* waitFor(B.key(e, title) ? DUR.key : DUR.quick);
   };
-  let shown: number[] | null = null;
-  const badgeAt = (i: number, j?: number) => {
-    const p = a.above(i), q = j === undefined ? p : a.above(j);
-    return [(p.x + q.x) / 2, Math.min(p.y, q.y) - 50] as [number, number];
-  };
-
+  let shown: [number, CellState][] | null = null; // compared cells and the states they return to
   for (const e of events) {
     switch (e.t) {
       case 'compare':
         yield* step(e, `Compare ${e.i}, ${e.j}`, function* (): ThreadGenerator {
-          yield* all(a.compare(e.i, e.j), badge?.ask(badgeAt(e.i, e.j), a.value(e.i) ?? '', e.op, a.value(e.j) ?? ''));
+          const before: [number, CellState][] = [[e.i, a.stateOf(e.i)], [e.j, a.stateOf(e.j)]];
+          yield* all(a.compare(e.i, e.j), badge?.ask(a.top(e.i), a.top(e.j), a.value(e.i) ?? '', e.op, a.value(e.j) ?? ''));
           yield* all(a.compare(e.i, e.j, e.result), badge?.answer(e.result));
-          shown = [e.i, e.j];
+          shown = before;
         });
         break;
       case 'probe':
         yield* step(e, `Probe ${e.i}`, function* (): ThreadGenerator {
-          yield* all(a.setCell(e.i, 'frontier'), badge?.ask(badgeAt(e.i), a.value(e.i) ?? '', e.op, e.key));
-          yield* all(a.setCell(e.i, e.result ? 'final' : 'reject'), badge?.answer(e.result));
-          shown = [e.i];
+          const before: [number, CellState][] = [[e.i, a.stateOf(e.i)]];
+          yield* all(a.setCell(e.i, 'frontier'), badge?.ask(a.top(e.i), ctx.held !== null ? a.heldAt() : null, a.value(e.i) ?? '', e.op, e.key));
+          yield* all(a.setCell(e.i, e.result ? 'frontier' : 'reject'), badge?.answer(e.result));
+          shown = before;
         });
         break;
       case 'swap':

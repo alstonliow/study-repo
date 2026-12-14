@@ -114,6 +114,7 @@
   --anim-highlight: #0068a7;
   --anim-reject: #a03f40;
   --anim-update: #007475;
+  --anim-rbred: #a33460;
   /* /tokens:light */
   --tint: 4%;
   /* the design scale: every small UI text size, radius and card shadow comes from here */
@@ -241,6 +242,7 @@ body.quarto-dark {
   --anim-highlight: #63b9fe;
   --anim-reject: #f98e8b;
   --anim-update: #57c5c5;
+  --anim-rbred: #fc85ad;
   /* /tokens:dark */
   --tint: 7%;
   --sh-1: 0 1px 2px rgb(0 0 0 / 30%);

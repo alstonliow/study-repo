@@ -155,9 +155,27 @@ def tex_colors(t: Tokens) -> list[str]:
 def anim_ts(t: Tokens) -> str:
     themes = {m: {name: color(t, v, m) for name, v in entries(t["anim"])} for m in MODES}
     fonts = {k: font_stack(v) for k, v in t["font"].items()}
+    motion = dict(entries(t.get("motion", {})))
     return (f"// {GENERATED}\n"
             f"export const TOKENS = {json.dumps({**themes, 'font': fonts}, indent=2)} as const;\n"
+            f"export const MOTION = {json.dumps(motion, indent=2)} as const;\n"
             "export type Mode = 'light' | 'dark';\n")
+
+
+# Animation roles drawn as text on the canvas background (labels, values, tags).
+ANIM_TEXT = ("ink", "sub", "current", "frontier", "final", "update", "reject", "highlight", "rbred")
+
+
+def anim_contrast(t: Tokens, least: float = 4.5) -> list[str]:
+    """Animation text roles below `least`:1 against the animation background, per mode."""
+    out = []
+    names = dict(entries(t.get("anim", {})))
+    for m in MODES:
+        bg = color(t, names["bg"], m)
+        for r in ANIM_TEXT:
+            if r in names and (c := contrast(color(t, names[r], m), bg)) < least:
+                out.append(f"anim.{r} ({m}) is {c:.2f}:1 on bg, needs {least}:1")
+    return out
 
 
 # ---------------------------------------------------------------- targets

@@ -736,6 +736,7 @@ def check_tokens() -> None:
         return
     for path in tokens.stale():
         errors.append(f"{path}: out of date with site/_assets/tokens.json; run make tokens")
+    errors.extend(f"site/_assets/tokens.json: {p}" for p in tokens.anim_contrast(tokens.load()))
 
 
 HEX_LITERAL = re.compile(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![\w-])")

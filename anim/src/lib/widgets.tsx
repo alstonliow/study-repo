@@ -1,8 +1,11 @@
 import {Line, Node, Rect, Txt} from '@motion-canvas/2d';
 import {Vector2, all, easeOutCubic} from '@motion-canvas/core';
-import {roll, shake} from './fx';
+import {forget, roll, shake, strike} from './fx';
 import {DUR, EASE} from './motion.ts';
-import {FONT, FS, Theme, alpha} from './theme';
+import type {Box} from './layouts.ts';
+import {watchEmpty} from './checks.ts';
+import {DASH, WIDTH, tint} from './states.ts';
+import {FONT, FS, Theme} from './theme';
 
 /**
  * Panels every family shares (meta/SPEC.md §18.4 item 6): the variables
@@ -14,57 +17,87 @@ import {FONT, FS, Theme, alpha} from './theme';
 export const face = (text: string) => (/^[A-Za-z][A-Za-z0-9']*$/.test(text) ? FONT.math : FONT.serif);
 
 /* ------------------------------------------------------------------ */
-/* Variables: i = 3   key = 7, values roll when they change            */
+/* Variables: i = 3   key = 7, in the layout's dock; values roll        */
 /* ------------------------------------------------------------------ */
 
 interface Var {
   box: Node;
   value: Txt;
   flash: Rect;
+  old?: Node; // the value it replaced, struck through (history)
 }
 
+/**
+ * The variables dock: a row of `name = value`, left to right in the order
+ * the variables are first set (or `declare`d). A variable is shown only once
+ * it has a value, so the dock is never a row of empty names.
+ */
 export class VarsPanel {
   readonly root: Node;
   private readonly V = new Map<string, Var>();
+  private readonly slot: number;
+  private readonly history: boolean;
 
-  /** `position`: left end of the row. Variables appear in the order given; `slot` px each. */
-  constructor(private readonly T: Theme, names: string[], private readonly o: {position: [number, number]; slot?: number; size?: number}) {
-    this.root = (<Node position={o.position} />) as Node;
-    const fs = o.size ?? FS.body, slot = o.slot ?? 200;
-    names.forEach((n, k) => {
-      const value = (<Txt text="" x={fs * 0.55 * n.length + 50} offset={[-1, 0]} fontFamily={FONT.serif} fontSize={fs} fill={T.ink} />) as Txt;
-      const flash = (<Rect x={fs * 0.55 * n.length + 50 + 30} width={90} height={fs + 14} radius={8} fill={alpha(T.update, 0.3)} opacity={0} />) as Rect;
-      const box = (
-        <Node x={k * slot} opacity={0}>
-          {flash}
-          <Txt text={n} offset={[-1, 0]} fontFamily={FONT.math} fontSize={fs} fill={T.sub} />
-          <Txt text="=" x={fs * 0.55 * n.length + 12} offset={[-1, 0]} fontFamily={FONT.serif} fontSize={fs} fill={T.sub} />
-          {value}
-        </Node>
-      ) as Node;
-      this.root.add(box);
-      this.V.set(n, {box, value, flash});
-    });
+  /** `history`: the replaced value stays beside the new one, struck through. */
+  constructor(private readonly T: Theme, private readonly box: Box, o: {slot?: number; history?: boolean} = {}) {
+    this.root = (<Node position={[box.x, box.y + box.h / 2]} />) as Node;
+    this.slot = o.slot ?? (o.history ? 288 : 216);
+    this.history = !!o.history;
+  }
+
+  /** Fix the order of variables before any is set. */
+  declare(...names: string[]) {
+    for (const n of names) this.make(n);
+    return this;
+  }
+
+  private make(n: string): Var {
+    const have = this.V.get(n);
+    if (have) return have;
+    const T = this.T, fs = FS.body, k = this.V.size;
+    if ((k + 1) * this.slot > this.box.w) throw new Error(`variables dock: no room for ${n}`);
+    const nameW = fs * 0.55 * n.length;
+    const value = (<Txt text="" x={nameW + 50} offset={[-1, 0]} fontFamily={FONT.serif} fontSize={fs} fill={T.ink} />) as Txt;
+    const flash = (<Rect x={() => nameW + 42 + value.width() / 2} width={() => value.width() + 20} height={fs + 14} radius={8}
+                         fill={tint(T.update, 0.3)} opacity={0} />) as Rect;
+    const box = (
+      <Node x={k * this.slot} opacity={0}>
+        {flash}
+        <Txt text={n} offset={[-1, 0]} fontFamily={face(n)} fontSize={fs} fill={T.sub} />
+        <Txt text="=" x={nameW + 12} offset={[-1, 0]} fontFamily={FONT.serif} fontSize={fs} fill={T.sub} />
+        {value}
+      </Node>
+    ) as Node;
+    this.root.add(box);
+    watchEmpty(box, `the variable ${n}`, () => !value.text());
+    const v = {box, value, flash};
+    this.V.set(n, v);
+    return v;
   }
 
   /** Set a variable: it appears the first time, then its value rolls and flashes. */
   *set(name: string, value: string | number, color?: string) {
-    const v = this.V.get(name);
-    if (!v) throw new Error(`no variable ${name}`);
+    const v = this.make(name);
     const text = String(value).replace(/^-/, '−');
     v.value.fontFamily(face(text));
     if (v.box.opacity() < 1) {
       v.value.text(text);
-      if (color) v.value.fill(color);
+      v.value.fill(color ?? this.T.ink);
       yield* v.box.opacity(1, DUR.quick);
       return;
+    }
+    if (this.history && v.value.text() !== text) {
+      const dx = Math.max(v.value.width(), FS.body * 0.55 * text.length) + 24;
+      yield* forget(v.old);
+      v.old = yield* strike(v.box, v.value, this.T.sub, dx);
     }
     v.flash.opacity(1);
     yield* all(roll(v.value, text, color ?? this.T.ink, DUR.move), v.flash.opacity(0, DUR.read, easeOutCubic));
   }
 
   *hide(name: string) {
-    yield* this.V.get(name)!.box.opacity(0, DUR.quick);
+    const v = this.V.get(name);
+    if (v) yield* v.box.opacity(0, DUR.quick);
   }
 }
 
@@ -146,45 +179,95 @@ export class Pointers {
 }
 
 /* ------------------------------------------------------------------ */
-/* Comparison badge: a < b, then shown true or false                    */
+/* Comparison badge: drawn from its two operands, then ✓ or ✗           */
 /* ------------------------------------------------------------------ */
 
+/**
+ * A comparison `lhs op rhs` in a pill, joined by two thin leads to the
+ * operands it compares (points on their edges). The answer turns the pill
+ * and its leads green with a drawn ✓ (thick border), or red with a ✗
+ * (dashed border) and a shake: the verdict reads without colour too.
+ */
 export class CompareBadge {
   readonly root: Node;
   private readonly pill: Rect;
   private readonly text: Txt;
-  private readonly verdictTxt: Txt;
+  private readonly glyph: Rect;
+  private readonly mark: Line[] = [];
+  private readonly leads: Line[];
+  private ends: [Vector2, Vector2 | null] = [Vector2.zero, null];
 
   constructor(private readonly T: Theme) {
+    const c = T.frontier;
     this.text = (<Txt text="" fontFamily={FONT.serif} fontSize={FS.body} fill={T.ink} />) as Txt;
-    this.pill = (<Rect layout padding={[8, 22]} radius={30} stroke={T.frontier} lineWidth={3} fill={alpha(T.frontier, 0.12)}>{this.text}</Rect>) as Rect;
-    this.verdictTxt = (<Txt text="" fontFamily={FONT.serif} fontSize={FS.small} fill={T.sub} offset={[1, 0]} x={() => -this.pill.width() / 2 - 14} />) as Txt;
-    this.root = (<Node opacity={0}>{this.pill}{this.verdictTxt}</Node>) as Node;
+    this.glyph = (<Rect width={0} height={32} opacity={0} clip />) as Rect;
+    this.pill = (<Rect layout alignItems="center" gap={0} padding={[8, 24]} radius={32} stroke={c} lineWidth={WIDTH.mid}
+                       fill={tint(c, 0.12)}>{this.text}{this.glyph}</Rect>) as Rect;
+    this.leads = [0, 1].map(k => (
+      <Line points={() => this.lead(k)} stroke={c} lineWidth={2.5} lineDash={[2, 7]} lineCap="round" endArrow={false} />
+    ) as Line);
+    this.root = (<Node opacity={0}>{...this.leads}{this.pill}</Node>) as Node;
   }
 
-  /** Show `lhs op rhs` centred at `at`. */
-  *ask(at: [number, number] | Vector2, lhs: string | number, op: string, rhs: string | number) {
-    const T = this.T;
+  /** A lead from the pill's lower edge to operand k (in the badge's coordinates). */
+  private lead(k: number): Vector2[] {
+    const e = this.ends[k];
+    if (!e) return [Vector2.zero, Vector2.zero];
+    const to = e.sub(this.root.position());
+    const w = this.pill.width() / 2, h = this.pill.height() / 2;
+    // beside the pill: from its side; otherwise from its lower (or upper) edge
+    if (Math.abs(to.y) < h + 8) return [new Vector2(Math.sign(to.x) * w, 0), to];
+    return [new Vector2(Math.max(-(w - 28), Math.min(w - 28, to.x * 0.5)), to.y > 0 ? h : -h), to];
+  }
+
+  /**
+   * Show `lhs op rhs` with leads to the operands `a` and `b` (b may be null:
+   * a single operand, the other a constant). The pill sits `lift` px above
+   * the higher operand, between them, unless `at` is given.
+   */
+  *ask(a: Vector2, b: Vector2 | null, lhs: string | number, op: string, rhs: string | number,
+       o: {at?: Vector2; lift?: number; align?: -1 | 0 | 1} = {}) {
+    const T = this.T, c = T.frontier;
     this.text.text(`${lhs} ${op} ${rhs}`.replace(/-(\d)/g, '−$1'));
-    this.verdictTxt.text('');
-    this.pill.stroke(T.frontier).fill(alpha(T.frontier, 0.12));
+    this.glyph.width(0).opacity(0);
+    for (const m of this.mark) m.remove();
+    this.mark.length = 0;
+    this.pill.stroke(c).fill(tint(c, 0.12)).lineDash([]).lineWidth(WIDTH.mid);
+    for (const l of this.leads) l.stroke(c);
+    this.ends = [a, b];
+    let at = o.at ?? new Vector2(b ? (a.x + b.x) / 2 : a.x, Math.min(a.y, b?.y ?? a.y) - (o.lift ?? 72));
+    if (o.align) at = at.addX((o.align * this.pill.width()) / 2); // -1: the pill ends at `at`, 1: it starts there
+    this.leads[1].opacity(b ? 1 : 0);
     if (this.root.opacity() === 0) {
       this.root.position(at);
-      this.root.scale(0.7);
-      yield* all(this.root.opacity(1, DUR.quick), this.root.scale(1, DUR.move, EASE.pop));
+      this.pill.scale(0.7);
+      yield* all(this.root.opacity(1, DUR.quick), this.pill.scale(1, DUR.move, EASE.pop));
     } else yield* this.root.position(at, DUR.move, EASE.move);
   }
 
-  /** The answer: green and "true", or red, "false" and a shake. */
+  /** The answer: ✓ and green, or ✗, red, a dashed border and a shake. */
   *answer(ok: boolean) {
     const c = ok ? this.T.final : this.T.reject;
-    this.verdictTxt.text(ok ? 'true' : 'false');
-    this.verdictTxt.fill(c);
-    yield* all(this.pill.stroke(c, DUR.quick), this.pill.fill(alpha(c, 0.14), DUR.quick), this.verdictTxt.opacity(0).opacity(1, DUR.quick));
+    const pts: [number, number][][] = ok ? [[[4, 17], [12, 25], [28, 7]]] : [[[6, 6], [26, 26]], [[26, 6], [6, 26]]];
+    for (const p of pts) {
+      const m = (<Line layout={false} points={p.map(([x, y]) => [x - 16 + 6, y - 16])} stroke={c} lineWidth={5} lineCap="round"
+                       lineJoin="round" end={0} />) as Line;
+      this.glyph.add(m);
+      this.mark.push(m);
+    }
+    yield* all(this.pill.stroke(c, DUR.quick), this.pill.fill(tint(c, 0.14), DUR.quick),
+               this.pill.lineWidth(ok ? WIDTH.thick - 2 : WIDTH.mid, DUR.quick), ...this.leads.map(l => l.stroke(c, DUR.quick)),
+               this.glyph.width(44, DUR.quick), this.glyph.opacity(1, DUR.quick));
+    if (!ok) this.pill.lineDash(DASH);
+    yield* all(...this.mark.map((m, i) => m.end(1, DUR.move, EASE.out)));
     if (!ok) yield* shake(this.pill);
   }
 
   *hide() {
     yield* this.root.opacity(0, DUR.quick);
+  }
+
+  get shown() {
+    return this.root.opacity() > 0;
   }
 }

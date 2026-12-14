@@ -32,7 +32,7 @@ import data from '../${gen}/${id}.json';
 import scene from '../${dir}/${id}?scene';
 
 provide(data as any);
-export default makeProject({name: '${id}', scenes: [scene], variables: {theme: 'dark'}});
+export default makeProject({name: '${id}', scenes: [scene], variables: {theme: 'dark'}, experimentalFeatures: true});
 `;
   const p = `.projects/${id}.ts`;
   if (!existsSync(p) || readFileSync(p, 'utf8') !== src) writeFileSync(p, src);

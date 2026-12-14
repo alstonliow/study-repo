@@ -1,11 +1,11 @@
 import {type ThreadGenerator, all, waitFor} from '@motion-canvas/core';
-import {beatsOf, type Beats} from '../beats';
+import {beatsOf, type Beats, type PerEvent} from '../beats';
 import {DUR} from '../motion.ts';
 import type {Caption} from '../panels';
 import type {Pseudocode} from '../pseudo';
 import type {VarsPanel} from '../widgets';
 import type {TableView} from './table';
-import type {Key, TableEvent} from './table-events.ts';
+import type {Cell, Key, TableEvent} from './table-events.ts';
 
 /** Default choreography of the table family (meta/SPEC.md §18.2 item 3). */
 export interface TableCtx {
@@ -18,10 +18,22 @@ export interface TableStage {
   vars?: VarsPanel;
 }
 
+const at = (c: Cell) => `(${c[0]}, ${c[1]})`;
+
+/** Default narration of the table family, from the events (scenes override it per event). */
+export const SAY: PerEvent<TableEvent, TableCtx, string> = {
+  base: e => `Base case${e.cells.length > 1 ? 's' : ''}: ${e.value}.`,
+  cell: e => `Cell ${at(e.at)} = ${e.value}${e.expr ? `, ${e.expr}` : ''}, from ${e.from.map(at).join(' and ') || 'nothing'}.`,
+  order: () => 'The fill order: every cell after the cells it uses.',
+  trace: () => 'Read the answer back from the last cell.',
+  done: () => 'Done.',
+};
+
 export function* playTable(S: TableStage, events: TableEvent[], beats: Beats<TableEvent, TableCtx>): ThreadGenerator {
   const {table: tb, vars} = S;
   const ctx: TableCtx = {vars: {}};
-  const B = beatsOf(beats, S.code, S.cap, ctx);
+  const B = beatsOf(beats, S.code, S.cap, ctx, SAY);
+  let used: Cell[] = [];
   for (const e of events) {
     if (e.t === 'var') {
       ctx.vars[e.name] = e.value;
@@ -30,13 +42,17 @@ export function* playTable(S: TableStage, events: TableEvent[], beats: Beats<Tab
     }
     const title = ({base: 'Base cases', cell: 'Cell', order: 'Fill order', trace: 'Traceback', done: 'Done'} as const)[e.t];
     B.step(e, title);
-    yield* all(B.focus(e), B.say(e));
+    // the last cell's arrows and the cells it used stay up until another kind of event
+    const tidy = e.t !== 'cell' && used.length ? all(tb.clear(), tb.setCell(used, 'idle')) : undefined;
+    if (e.t !== 'cell') used = [];
+    yield* all(B.focus(e), B.say(e), tidy);
     switch (e.t) {
       case 'base':
         yield* all(...e.cells.map(c => tb.set(c, e.value, tb.T.ink)));
         break;
       case 'cell':
-        yield* tb.compute(e.at, e.value, e.from, e.expr);
+        yield* tb.compute(e.at, e.value, e.from, e.expr, used);
+        used = e.from;
         break;
       case 'order':
         yield* tb.order(e.cells);
