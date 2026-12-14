@@ -41,6 +41,11 @@ To search for $x$, start at the sentinel of the top list. Move right while the n
 \end{algorithm}
 ```
 
+::: {#fig-skip-lists-2 .animation}
+Searching for $8$ in the skip list of @fig-skip-lists-1: right while the next key is at most $8$, otherwise down.
+:::
+
+
 ::: {#fig-skip-lists-1}
 
 ```{=latex}
@@ -86,6 +91,11 @@ Inserting $x$ is a search followed by splicing $x$ into $L_0$ and, after each he
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-skip-lists-3 .animation}
+Inserting $7$ with the coins heads, heads, tails: the node enters $L_0$, $L_1$ and $L_2$, each after the node $p_i$ the search remembered.
+:::
+
 
 ::: {#lem-skip-list-levels .lemma name="Few levels"}
 

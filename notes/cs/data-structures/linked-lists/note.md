@@ -67,6 +67,11 @@ A doubly linked list kept in arrays, with insertion and deletion, is worked in @
 \end{algorithm}
 ```
 
+::: {#fig-linked-lists-1 .animation}
+The list $9,4,7$: `insert_first(2)` links a new node in front, then `delete_first` unlinks it again.
+:::
+
+
 A *sentinel* is a dummy node $\mathit{nil}$ that stands between the last and the first node of a circular doubly linked list. It removes the special cases at the ends: every real node has a predecessor and a successor, so insertion and deletion are the same few pointer changes whatever the position.
 
 ```{=latex}
@@ -88,3 +93,8 @@ A *sentinel* is a dummy node $\mathit{nil}$ that stands between the last and the
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-linked-lists-2 .animation}
+The list $9,16,4,1$ of @exm-doubly-linked-list-arrays with a sentinel: search $16$, insert $25$ at the front, delete the node $4$.
+:::
+

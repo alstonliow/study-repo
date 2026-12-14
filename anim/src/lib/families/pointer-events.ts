@@ -14,8 +14,10 @@ export interface PtrNode {
   at: [number, number]; // grid units: column, row
   shape?: 'circle' | 'box' | 'slot';
   label?: string; // a slot's index
-  state?: 'dim' | 'final'; // a sentinel is dim: it holds no key
+  state?: 'dim' | 'final' | 'current' | 'frontier' | 'update' | 'idle'; // a sentinel is dim: it holds no key; 'idle' puts a node back
   dot?: boolean; // a Fibonacci heap's marked node
+  tag?: string; // a small text under the node (a union-find list element's head)
+  tagUp?: string; // a small text over the node (a set's size, a root's rank, a skip list's p_i)
 }
 export interface PtrLink {
   from: string;
@@ -37,9 +39,51 @@ export type PointerEvent =
   | {t: 'visit'; id: string} // the walk stands at id
   | {t: 'follow'; from: string; to: string} // along a link
   | {t: 'compare'; id: string; key: Key; with: Key; result: '<' | '=' | '>'}
-  | {t: 'shape'; shape: PtrShape; how: 'insert' | 'delete' | 'link' | 'union' | 'compress'; at?: string}
+  | {t: 'shape'; shape: PtrShape; how: 'insert' | 'delete' | 'link' | 'union' | 'compress' | 'make' | 'swing' | 'tag' | 'move'; at?: string; ring?: string[]; fly?: Key}
   | {t: 'found'; id: string | null}
+  | {t: 'var'; name: string; value: Key} // the variables dock
+  | {t: 'coin'; heads: boolean} // a coin flip (skip list insertion)
+  | {t: 'test'; id: string; yes: boolean; text: string} // a test at a node: ring and narration, no motion of the structure
   | {t: 'done'};
+
+/** The shape `next` with every node it shares with `prev` where it was: links and tags change, nothing moves. */
+export function stay(next: PtrShape, prev: PtrShape): PtrShape {
+  const nodes: Record<string, PtrNode> = {};
+  for (const [id, n] of Object.entries(next.nodes)) nodes[id] = prev.nodes[id] ? {...n, at: prev.nodes[id].at} : n;
+  return {nodes, links: next.links};
+}
+
+/** The shape with one node's fields changed. */
+export function withNode(s: PtrShape, id: string, patch: Partial<PtrNode>): PtrShape {
+  return {nodes: {...s.nodes, [id]: {...s.nodes[id], ...patch}}, links: s.links};
+}
+
+/**
+ * Sets as linked lists (union by size): each set a row of boxes joined by next links, sets packed into rows
+ * left to right, `gap` cells apart, at most `cap` cells to a row. Under each box its head, over a head its size.
+ */
+export function setsShape(sets: string[][], o: {cap?: number; gap?: number} = {}): PtrShape {
+  const cap = o.cap ?? 6.4, gap = o.gap ?? 0.7;
+  const nodes: Record<string, PtrNode> = {}, links: PtrLink[] = [];
+  let x = 0, row = 0;
+  for (const set of sets) {
+    if (x > 0 && x + gap + set.length - 1 > cap - 1) (x = 0), row++;
+    else if (x > 0) x += gap;
+    set.forEach((e, i) => {
+      nodes[e] = {keys: [e], at: [x + i, row], shape: 'box', tag: `head ${set[0]}`, ...(i === 0 ? {tagUp: `size ${set.length}`} : {})};
+      if (i) links.push({from: set[i - 1], to: e});
+    });
+    x += set.length;
+  }
+  return {nodes, links};
+}
+
+/** A union–find forest with a rank over each root that has one (rank 0 shows nothing). */
+export function rankedForest(parent: Record<string, string>, rank: Record<string, number>): PtrShape {
+  const s = forestShape(parent);
+  for (const v of Object.keys(parent)) if (parent[v] === v && rank[v] > 0) s.nodes[v] = {...s.nodes[v], tagUp: `rank ${rank[v]}`};
+  return s;
+}
 
 /**
  * A linked list: ids in order. Variants (meta/SPEC.md §18.4 item 6):
@@ -166,4 +210,37 @@ export function forestShape(parent: Record<string, string>): PtrShape {
   const nodes: Record<string, PtrNode> = {};
   for (const v of ids) nodes[v] = {keys: [v], at: [at[v][0], at[v][1] - 1], shape: 'circle'};
   return {nodes, links: ids.filter(v => parent[v] !== v).map(v => ({from: v, to: parent[v]}))};
+}
+
+/**
+ * The walk of a skip list search for x (towers: key and height, keys ascending), as events: start at the top
+ * sentinel; while the next key is at most x move right, else down. `leave` may add an event just before the walk
+ * goes down from (or ends at) a node. Returns the id of the node of L_0 where it stops.
+ */
+export function* skipWalk(towers: [Key, number][], x: number, leave?: (id: string, level: number) => PointerEvent | undefined): Generator<PointerEvent, string, void> {
+  const head: Key = '−∞';
+  const order: [Key, number][] = [[head, Math.max(1, ...towers.map(t => t[1]))], ...towers];
+  let cur = 0, lv = order[0][1] - 1;
+  const id = (i: number, l: number) => `${order[i][0]}@${l}`;
+  yield {t: 'visit', id: id(0, lv)};
+  for (;;) {
+    for (;;) {
+      const j = order.findIndex((t, i) => i > cur && t[1] > lv);
+      if (j < 0) {
+        yield {t: 'test', id: id(cur, lv), yes: false, text: `Nothing follows in this list.`};
+        break;
+      }
+      const yes = (order[j][0] as number) <= x;
+      yield {t: 'test', id: id(j, lv), yes, text: `${order[j][0]} ${yes ? '≤' : '>'} ${x}: ${yes ? 'move right.' : 'too large.'}`};
+      if (!yes) break;
+      yield {t: 'follow', from: id(cur, lv), to: id(j, lv)};
+      cur = j;
+    }
+    const here = id(cur, lv);
+    const ev = leave?.(here, lv);
+    if (ev) yield ev;
+    if (lv === 0) return here;
+    yield {t: 'follow', from: here, to: id(cur, lv - 1)};
+    lv--;
+  }
 }

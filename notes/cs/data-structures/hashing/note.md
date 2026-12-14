@@ -43,6 +43,11 @@ A *hash function* is a function $h:\{0,\dots,u-1\}\to\{0,\dots,m-1\}$, usually w
 \end{algorithm}
 ```
 
+::: {#fig-hashing-2 .animation}
+A table of $m=5$ slots with $h(k)=k\bmod5$: six inserts, then `find` $4$ and `delete` $7$.
+:::
+
+
 ::: {#fig-hashing-1}
 
 ```{=latex}

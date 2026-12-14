@@ -46,6 +46,11 @@ Store each set as a linked list in which every element points to the head (the r
 \end{algorithm}
 ```
 
+::: {#fig-union-find-2 .animation}
+Eight elements and five unions: the smaller list is appended to the larger one and its nodes take the new head.
+:::
+
+
 ::: {#prp-union-by-size-lists .proposition name="Smaller into larger"}
 
 With linked lists and union by size, any sequence of $m$ operations including $n$ `make_set`s takes $O(m+n\log n)$ time.
@@ -101,6 +106,11 @@ Store each set as a rooted tree whose root is the representative; each element p
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-union-find-3 .animation}
+The seven edges of @exm-union-find-components, then `find(d)`: path compression points $d$ straight at the root.
+:::
+
 
 ::: {#fig-union-find-1}
 
