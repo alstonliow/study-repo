@@ -546,7 +546,9 @@ export default makeScene2D(function* (view) {
   }
 
   /* 25. A queue in a circular buffer, as a ring and as an array */
-  {
+  // Temporarily omit this page from the gallery: the ring does not fit the
+  // current side-by-side layout. Restore this block after the layout is fixed.
+  if (false) {
     const F = yield* open('Queue: a circular buffer', 'A', {aux: false});
     const [lb, rb] = split(F.L.stage, 592, 8);
     const cap = 6, start = [2, 7, 5], head = 3;
