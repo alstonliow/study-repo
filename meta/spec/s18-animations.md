@@ -234,18 +234,104 @@ Dijkstra's algorithm from $s$ on the graph of @exm-dijkstra-1.
    out (`build/transforms.py`, `show_animations`). Its caption and number are
    those of any figure.
 1. `build/web.py` emits an `.animation` block as a player: poster (first key
-   frame), play, step and key-frame navigation, scrubber with step ticks,
-   speed, full screen, then the key frames as a strip of captioned
-   thumbnails that also navigate. Both themes' images are in the page; the
-   site theme picks one. The player itself is `anim/src/player/` (shared
-   with the viewer page), its styles `player.css`, bundled into the site's
-   styles; its colours are the `anim` tokens as `--anim-<role>`.
-2. The Motion Canvas runtime (with MathJax, the fonts and `src/lib`) is one
-   shared file; each scene is a small bundle; `build/make_site.py` copies
-   them and the key frames to `site/anim/`. `site/_assets/anim.html` loads
-   the player when it scrolls into view and pauses it off screen.
-3. `prefers-reduced-motion`: no autoplay, the key frames are shown first.
-   Print: key frames only. Keys act only while the player has focus.
+   frame), a code slot, the control bar, then the key frames as a strip of
+   captioned thumbnails that also navigate. Both themes' images are in the
+   page; the site theme picks one. The player itself is `anim/src/player/`
+   (shared with the viewer page; player 2.0, phase 0c, 2026-12-14), its
+   styles `player.css`, bundled into the site's styles; its colours are the
+   `anim` tokens as `--anim-<role>`, tints mixed from them in OKLCH, no colour
+   literal (a test checks). Files: `player.ts` (entry: `mount`, `preload`,
+   `engine`), `engine.ts` (one scene: the Motion Canvas player and stage, and
+   the contract computed in the browser with `contractDocs`, the function the
+   export writes `events.json` and `steps.json` with), `mount.ts` (chrome,
+   keys, deep links), `code.ts`, `scrolly.ts`, `compare.ts`, `pip.ts`,
+   `tip.ts`, `thumbs.ts`, and `steps.ts` (plain arithmetic, tested).
+2. **Pseudocode beside the canvas.** The note's pseudocode is set as HTML
+   in `.anim-code` from the scene's data (`anim/gen/<id>.json`, bundled with
+   the scene), its maths as SVG from the runtime's own MathJax (the page's
+   MathJax is never touched). Decision: the web player **crops** the canvas
+   left of its pseudocode column (`CODE_SPLIT` in `src/lib/layouts.ts`, one
+   grid unit before the column; the export writes it to the manifest as
+   `split`, and `web.py` sets the crop from it, so the poster is cropped
+   before the runtime loads). Hiding the column inside the scene would change
+   the layout the key-frame checks pass; cropping keeps every frame identical
+   to the key frames, which with the PDF keep the whole canvas. The lines lit
+   at the current step are lit in HTML too, under one marker that glides from
+   line to line; a click on a line (or Enter, with ↑/↓ moving between lines)
+   seeks to the next event that runs it and plays that event. Lines no event
+   lights are not links.
+3. **Stepping.** Steps are the contract's steps; a step is shown *settled*
+   (its key frame, else the frame before the next step). Forward by one
+   plays that step's motion and stops where it settles; back, key-frame jumps
+   and deep links jump. The scrubber is free.
+4. **Event minimap.** Above the scrubber, one segment per event of
+   `events.json`, coloured by its kind (`eventRole`: look, wait, change,
+   fail, finish, set up; other kinds grey); the current event is full
+   colour. Hovering shows a peek: a live thumbnail of that event settled,
+   drawn by a second engine of the scene at a fifth of the size (the nearest
+   key-frame PNG stands in until it is ready), with the event's kind and step.
+5. **Modes**, switched by icon buttons in the bar (no hint text, owner rule;
+   tooltips give the name and key):
+   - *scrollytelling*: the steps (title, narration, key-frame caption) become
+     beats that scroll past a sticky stage; the beat crossing the reading
+     line below the stage is the current one, moving on by one plays its
+     step, a jump shows it settled. An alternative view, never the default;
+   - *compare*: a second scene beside the first, configured in
+     `anim/compare.yml` (`left`, `right`, `by`: step, key or time; `demo`:
+     viewer only). The second follows the first through a piecewise-linear
+     time warp between matching steps (`warp`), so step i plays against step
+     i at each scene's own pace. On the website both players of a non-demo
+     pair get the switch. The demo pairs Dijkstra with the gallery (its own
+     build and runtime) on the viewer page: `?id=fig-dijkstra-2&compare=gallery&by=key`.
+     `make check` checks the file;
+   - *picture in picture*: Document Picture-in-Picture (Chrome) moves the
+     whole stage into the floating window and back; Safari streams the
+     canvas into a video in picture-in-picture; Firefox has neither and gets
+     no button. The player keeps running off screen while in it;
+   - *full screen*: the stage, canvas and pseudocode side by side.
+   Mode switches run as view transitions where the browser has them.
+6. **Deep links.** `#<block-id>@<step>` (step from 1) scrolls to the
+   player, mounts it at once and shows that step settled; once the reader has
+   used the player, the address follows the step through
+   `history.replaceState` (at most four times a second). `hashchange` is
+   followed too.
+7. **Layout.** The player is a container (`container-type: inline-size`):
+   from 34rem of stage the canvas and the pseudocode sit side by side, below
+   that the pseudocode goes under the canvas (scrolling within 14.5em), and
+   under 34rem of player the key-frame and speed controls and step titles go.
+   Tooltips and the peek use CSS anchor positioning (a script places them
+   where it is missing).
+8. **Accessibility.** Keys while the player has focus: Space or K play and
+   pause, ←/→ step, Shift+←/→ key frame, `,`/`.` one frame, Home/End,
+   1–9 key frame n, F full screen, S scrollytelling, C compare, P
+   picture in picture, Esc leaves a mode. A polite live region reads each
+   step's title and narration once the reader has used the player; the
+   scrubber's value text names the step. Visible focus rings
+   (`--anim-current`, 2 px). `prefers-reduced-motion`: no autoplay, no
+   transitions, the key frames first; play becomes a slideshow of key frames
+   (one every 3 s at 1×) and every step jumps to where it settles.
+   `tests/player.test.ts` checks the chrome's contrast in both themes (text
+   4.5:1, controls 3:1).
+9. **Loading.** The Motion Canvas runtime (with MathJax, `src/lib` and the
+   player's chrome) is one shared file, about 0.71 MB gzip (budget 1 MB);
+   the eight fonts are files of their own (`dist/assets/`, 0.17 MB, fetched
+   in parallel) rather than base64 inside it; each scene is a small bundle;
+   `build/make_site.py` copies them and the key frames to `site/anim/`.
+   `site/_assets/anim.html` fetches the runtime while the page is idle once a
+   player is within two screens, mounts the player within 300 px of the
+   viewport, and pauses it off screen. Measured 2026-12-14 (local server,
+   Chrome): mount to first frame about 0.2 s, scrolling to a ready player
+   0.25 s after the idle preload, 0.34 s without.
+10. **Worker rendering, not adopted** (spike 2026-12-14). The scene bundle
+   loads in a module Worker and OffscreenCanvas works there, in Chrome and
+   WebKit alike, but Motion Canvas needs the DOM to run a scene:
+   `document.fonts`, `Stage` and `getContext` create canvases with
+   `document.createElement`, and every `Layout` node lays out through a
+   hidden `<div>` that `View2D` attaches to the page. A Worker would need a
+   DOM shim with real flexbox; the main thread renders.
+11. Print: key frames only. Keys act only while the player has focus.
+   Checked in Chrome and WebKit (Safari's engine), desktop and a 390 px
+   phone viewport; Firefox untested here.
 
 ### 18.6 PDF
 
@@ -285,6 +371,11 @@ their titles and captions; the block caption below (§15). `build/book.py`,
    (`tests/visual/refs.yml`). `node anim/scripts/video.mjs <id> [theme]`
    writes an mp4 and `build/anim_sheet.py` the day/night and deuteranopia
    contact sheets for review.
+4. The player (§18.5): `tests/player.test.ts` checks its arithmetic (steps,
+   settling, line seeks, deep links, the compare warp, event roles), the
+   contrast of its chrome and that `player.css` has no colour literal; `make
+   check` checks `anim/compare.yml` (both sides are animation blocks, the
+   gallery only in a demo pair, `by` is step, key or time, no pair twice).
 
 ### 18.8 Workflow
 
