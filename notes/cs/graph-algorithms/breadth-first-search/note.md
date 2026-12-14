@@ -149,3 +149,7 @@ BFS is usually written with one queue instead of separate levels: start with $s$
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-breadth-first-search-2 .animation}
+Breadth-first search from $s$ with a queue on the graph of @fig-breadth-first-search-1, one vertex at a time.
+:::

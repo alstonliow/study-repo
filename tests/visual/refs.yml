@@ -10,6 +10,8 @@ drawings:
 frames:
   - {anim: fig-dijkstra-2, palette: light, file: "03.png"}
   - {anim: fig-dijkstra-2, palette: dark, file: "05.png"}
+  - {anim: fig-breadth-first-search-2, palette: light, file: "03.png"}
+  - {anim: fig-breadth-first-search-2, palette: dark, file: "05.png"}
   # the gallery: one page per family and layout, both themes
   - {anim: gallery, out: output-gallery, palette: light, file: "07.png"}
   - {anim: gallery, out: output-gallery, palette: light, file: "09.png"}

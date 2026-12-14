@@ -140,6 +140,39 @@ export function tier(box: Box, w: number, h: number, what = 'content', max: numb
 }
 
 /**
+ * The size tier of a diagram of nodes at `pts` (scene coordinates): the largest
+ * of TIERS at which two neighbours, each of radius UNIT.node times the tier,
+ * still leave `gap` px between them (room for an edge, its weight and a tag).
+ * Graphs and trees take it so that a sparse drawing on a large stage is not left
+ * small (the nit of phase 0b). Never below 1.
+ */
+export function spreadTier(pts: Record<string, [number, number]>, gap: number = 2 * SPACE.l + SPACE.m, max: number = TIERS[0]): number {
+  const p = Object.values(pts);
+  let d = Infinity;
+  for (let i = 0; i < p.length; i++)
+    for (let j = i + 1; j < p.length; j++) d = Math.min(d, Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1]));
+  for (const k of TIERS) if (k <= max && 2 * UNIT.node * k + gap <= d) return k;
+  return 1;
+}
+
+/**
+ * `fit` for a diagram of nodes (graph, tree): the largest tier whose padding
+ * (a node's radius plus the room for its tag) and node spacing both hold.
+ * Returns the points and the tier, which the view takes as its `scale`.
+ */
+export function fitTier(
+  box: Box,
+  pts: Record<string, [number, number]>,
+  o: {yUp?: boolean; maxScale?: number} = {},
+): {at: Record<string, [number, number]>; scale: number} {
+  for (const k of TIERS) {
+    const at = fit(box, pts, {...o, pad: snap((UNIT.node + 62) * k)});
+    if (spreadTier(at, undefined, k) >= k) return {at, scale: k};
+  }
+  return {at: fit(box, pts, {...o, pad: UNIT.node + 62}), scale: 1};
+}
+
+/**
  * Map points in any units (a figure's TikZ coordinates, y up) into a box,
  * keeping their proportions, centred, with `pad` px kept free on each side.
  * `yUp` (default true) flips y, as TikZ and maths draw it. `maxScale` caps

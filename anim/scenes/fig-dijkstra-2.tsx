@@ -4,7 +4,7 @@ import {collect, fmt} from '../src/lib/algo.ts';
 import {useFrame} from '../src/lib/frame';
 import {GraphView} from '../src/lib/families/graph';
 import {playGraph} from '../src/lib/families/graph-play';
-import {fit, stack} from '../src/lib/layouts.ts';
+import {fitTier, stack} from '../src/lib/layouts.ts';
 import {resetMarks} from '../src/lib/marks';
 import {ArrayTable, QueueView} from '../src/lib/panels';
 import {useTheme} from '../src/lib/theme';
@@ -18,8 +18,8 @@ export default makeScene2D(function* (view) {
   const [tb, qb] = stack(F.L.aux!, [168, 0]);
 
   // the figure's coordinates (TikZ units), spread over the stage
-  const at = fit(F.L.stage, {s: [0, 0], a: [1.6, 0.8], b: [3.2, 0.8], c: [1.6, -0.8], d: [3.2, -0.8]}, {pad: 104});
-  const g = new GraphView(T, {nodes: at, tagBelow: ['c', 'd'],
+  const {at, scale} = fitTier(F.L.stage, {s: [0, 0], a: [1.6, 0.8], b: [3.2, 0.8], c: [1.6, -0.8], d: [3.2, -0.8]});
+  const g = new GraphView(T, {nodes: at, scale, tagBelow: ['c', 'd'],
     edges: example.edges.map(([u, v, w]) => (u + v === 'bd' || u + v === 'db' ? [u, v, w, 25] : [u, v, w]))});
   const table = new ArrayTable(T, example.nodes, ['d', 'π'], {box: tb});
   const queue = new QueueView(T, {box: qb});

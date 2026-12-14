@@ -32,6 +32,8 @@ export interface GraphSpec {
   weights?: boolean;
   /** Where each node's value tag sits. Default: above. */
   tagBelow?: string[];
+  /** Size tier (layouts.ts TIERS), from fitTier(); default 1. */
+  scale?: number;
 }
 
 interface NodeRefs {
@@ -62,9 +64,13 @@ export class GraphView {
   private readonly N = new Map<string, NodeRefs>();
   private readonly E = new Map<string, EdgeRefs>();
   readonly r: number;
+  /** The size tier: radius, text and arrows are multiplied by it. */
+  readonly k: number;
 
   constructor(private readonly T: Theme, readonly spec: GraphSpec) {
-    this.r = spec.radius ?? UNIT.node;
+    this.k = spec.scale ?? 1;
+    this.r = spec.radius ?? UNIT.node * this.k;
+    const k = this.k;
     this.root.add(this.edgeLayer);
     this.root.add(this.nodeLayer);
     this.root.add(this.fx);
@@ -84,9 +90,9 @@ export class GraphView {
       const wt = (
         <Txt
           text={spec.weights === false ? '' : String(w)}
-          position={mid.add(nrm.scale(30))}
+          position={mid.add(nrm.scale(30 * k))}
           fontFamily={FONT.serif}
-          fontSize={34}
+          fontSize={34 * k}
           fill={T.sub}
           opacity={0}
         />
@@ -106,16 +112,16 @@ export class GraphView {
           lineWidth={4}
           scale={0}
         >
-          <Txt text={id} fontFamily={FONT.math} fontSize={44} fill={T.ink} y={-2} />
+          <Txt text={id} fontFamily={FONT.math} fontSize={44 * k} fill={T.ink} y={-2} />
         </Circle>
       ) as Circle;
       const below = spec.tagBelow?.includes(id);
       const tag = (
         <Txt
           text=""
-          position={pos.addY(below ? r + 40 : -(r + 38))}
+          position={pos.addY(below ? r + 40 * k : -(r + 38 * k))}
           fontFamily={FONT.serif}
-          fontSize={38}
+          fontSize={38 * k}
           fill={T.sub}
           opacity={0}
         />
@@ -128,7 +134,7 @@ export class GraphView {
 
   /** The drawing of an edge: a straight line or a quadratic curve. */
   private shape(e: {a: Vector2; ctrl: Vector2 | null; b: Vector2}, props: Record<string, unknown>): Curve {
-    const common = {endArrow: this.spec.directed !== false, arrowSize: 18, lineCap: 'round' as const, ...props};
+    const common = {endArrow: this.spec.directed !== false, arrowSize: 18 * this.k, lineCap: 'round' as const, ...props};
     return (e.ctrl
       ? <QuadBezier p0={e.a} p1={e.ctrl} p2={e.b} {...common} />
       : <Line points={[e.a, e.b]} {...common} />) as Curve;
@@ -154,6 +160,12 @@ export class GraphView {
   }
   out(u: string) {
     return [...this.E.values()].filter(e => e.u === u);
+  }
+  /** Edges at u as [key, other end]: out-edges, and in an undirected graph all of them. */
+  adj(u: string): [string, string][] {
+    const und = this.spec.directed === false;
+    return [...this.E.entries()].flatMap(([key, e]): [string, string][] =>
+      e.u === u ? [[key, e.v]] : und && e.v === u ? [[key, e.u]] : []);
   }
   /** Midpoint of an edge, pushed to the weight's side by `off`. */
   edgeMid(u: string, v: string, off = 0) {
@@ -229,7 +241,8 @@ export class GraphView {
 
   /** A bright pulse runs along the edge from tail to head. */
   *travel(u: string, v: string, color = this.T.frontier, dur = 0.7) {
-    const e = this.edge(u, v);
+    const e0 = this.edge(u, v);
+    const e = e0.u === u ? e0 : {...e0, a: e0.b, b: e0.a}; // an undirected edge walked from its head
     const sweep = this.shape(e, {stroke: color, lineWidth: 9, end: 0, endArrow: false, shadowColor: color, shadowBlur: this.T.glow});
     const dot = (
       <Circle size={20} fill={color} position={e.a} shadowColor={color} shadowBlur={24} />
@@ -261,8 +274,8 @@ export class GraphView {
 
   /** Dim everything except u, its out-edges and their heads. */
   *focus(u: string, dur = 0.4) {
-    const keepE = new Set(this.out(u).map(e => e.u + e.v));
-    const keepN = new Set([u, ...this.out(u).map(e => e.v)]);
+    const keepE = new Set(this.adj(u).map(a => a[0]));
+    const keepN = new Set([u, ...this.adj(u).map(a => a[1])]);
     yield* all(
       ...[...this.E.entries()].flatMap(([k, e]) => {
         const o = keepE.has(k) ? 1 : DIM;

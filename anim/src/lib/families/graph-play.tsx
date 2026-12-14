@@ -52,6 +52,8 @@ export interface GraphStage {
   queue?: QueueView;
   strip?: OrderStrip; // the topological order
   cap?: Caption;
+  /** The text on the edge while it is tested (default: `d(u) + w = via`, for weighted searches). */
+  sum?: (e: Extract<GraphEvent, {t: 'consider'}>, value: Record<string, number>) => string;
 }
 
 export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<GraphEvent, GraphCtx> = {}) {
@@ -63,11 +65,18 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
   let sum: Txt | null = null;
   const say = (e: GraphEvent) => B.say(e);
   const focus = (t: GraphEvent['t']) => B.focus({t} as GraphEvent);
+  // a step before the event's motion (slow when the scene says so); a key frame after it, or the step if it had none
+  const stepped = new Set<object>();
+  const step = (e: GraphEvent, title: string) => {
+    stepped.add(e);
+    B.step(e, title);
+  };
   const key = (e: GraphEvent, title: string) => {
     const k = B.key(e, title);
-    if (!k) mark(title, {of: e});
+    if (!k && !stepped.has(e)) mark(title, {of: e});
     return k;
   };
+  const k = g.k; // the size tier of the drawing
   // a queue update right after init belongs to it (the key frame of init shows Q full)
   const queued = new Set<number>();
   for (const [i, e] of events.entries()) {
@@ -76,7 +85,7 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
       case 'init': {
         Object.assign(value, e.value);
         for (const v of g.ids()) parent[v] = null;
-        mark('Set up', {of: e});
+        step(e, 'Set up');
         yield* all(focus('init'), say(e));
         table?.fillRow('π', '–');
         yield* all(g.showTags('∞'), ...g.ids().map(v => table?.set('d', v, fmt(e.value[v]), undefined, false)));
@@ -96,21 +105,21 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         break;
       case 'pick': {
         ctx.improved = [];
-        mark(`Pick ${e.u}`, {of: e});
+        step(e, `Pick ${e.u}`);
         yield* all(focus('pick'), say(e));
         const chip = queue?.chipAt(e.u);
-        if (chip) yield* fly(fx, e.u, chip, g.pos(e.u), {font: FONT.math, size: 34, color: T.current, toSize: 44}, DUR.travel);
+        if (chip) yield* fly(fx, e.u, chip, g.pos(e.u), {font: FONT.math, size: 34 * k, color: T.current, toSize: 44 * k}, DUR.travel);
         yield* all(g.setNode(e.u, 'current'), g.pulse(e.u, T.current), g.focus(e.u));
         yield* waitFor(DUR.move);
         break;
       }
       case 'consider': {
-        mark(`Relax ${e.u}→${e.v}`, {of: e});
+        step(e, `Relax ${e.u}→${e.v}`);
         yield* all(focus('consider'), g.setEdge(e.u, e.v, 'active'), say(e));
         yield* g.travel(e.u, e.v);
         sum = (
-          <Txt text={`${fmt(value[e.u])} + ${e.w} = ${fmt(e.via)}`} position={g.edgeMid(e.u, e.v, 66)}
-               fontFamily={FONT.serif} fontSize={36} fill={T.frontier} opacity={0} shadowColor={T.bg} shadowBlur={12} />
+          <Txt text={S.sum ? S.sum(e, value) : `${fmt(value[e.u])} + ${e.w} = ${fmt(e.via)}`} position={g.edgeMid(e.u, e.v, 66 * k)}
+               fontFamily={FONT.serif} fontSize={36 * k} fill={T.frontier} opacity={0} shadowColor={T.bg} shadowBlur={12} />
         ) as Txt;
         fx.add(sum);
         yield* sum.opacity(1, DUR.quick);
@@ -122,10 +131,10 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         parent[e.v] = e.u;
         value[e.v] = e.value;
         ctx.improved.push([e.v, e.old, e.value]);
-        mark(`Update ${e.v}`, {of: e});
+        step(e, `Update ${e.v}`);
         yield* all(focus('improve'), sum?.fill(T.update, DUR.quick));
         yield* all(
-          fly(fx, fmt(e.value), sum!.position(), g.tag(e.v).position(), {font: FONT.serif, size: 36, color: T.update, toSize: 38}, DUR.travel),
+          fly(fx, fmt(e.value), sum!.position(), g.tag(e.v).position(), {font: FONT.serif, size: 36 * k, color: T.update, toSize: 38 * k}, DUR.travel),
           sum!.opacity(0, DUR.move),
           old ? g.setEdge(old, e.v, 'idle') : undefined,
         );
@@ -143,7 +152,7 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         break;
       }
       case 'keep': {
-        mark(`Keep ${e.v}`, {of: e});
+        step(e, `Keep ${e.v}`);
         const back = parent[e.v] === e.u ? 'tree' : 'idle';
         yield* all(sum?.fill(T.reject, DUR.quick), g.setEdge(e.u, e.v, 'reject', DUR.quick), say(e));
         if (sum) yield* shake(sum);
@@ -153,6 +162,7 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         break;
       }
       case 'settle': {
+        step(e, `${e.u} settled`);
         yield* all(g.setNode(e.u, 'final'), table?.color('d', e.u, T.final), g.unfocus(), S.code?.clear(), say(e));
         yield* all(...ctx.improved.map(([v]) => g.setEdge(e.u, v, 'active', DUR.quick)));
         if (key(e, `${e.u} settled`)) yield* waitFor(DUR.key);
@@ -161,7 +171,7 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         break;
       }
       case 'discover': {
-        mark(`Discover ${e.u}`, {of: e});
+        step(e, `Discover ${e.u}`);
         yield* all(focus('discover'), say(e));
         if (e.from) yield* all(g.setEdge(e.from, e.u, 'active', DUR.quick), g.travel(e.from, e.u));
         const tag = e.time !== undefined ? `${e.time}/` : e.layer !== undefined ? String(e.layer) : null;
@@ -175,7 +185,7 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         break;
       }
       case 'close': {
-        mark(`Finish ${e.u}`, {of: e});
+        step(e, `Finish ${e.u}`);
         yield* all(focus('close'), say(e));
         const d = g.tag(e.u).text();
         yield* all(g.setNode(e.u, 'final'), e.time !== undefined ? g.label(e.u, `${d}${e.time}`, T.final) : undefined);
@@ -183,7 +193,7 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         break;
       }
       case 'classify': {
-        mark(`Edge ${e.u}${e.v}`, {of: e});
+        step(e, `Edge ${e.u}${e.v}`);
         yield* all(focus('classify'), say(e));
         yield* g.travel(e.u, e.v, T.sub, DUR.move);
         yield* g.setEdge(e.u, e.v, e.kind);
@@ -193,7 +203,7 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
       case 'accept':
       case 'reject': {
         const ok = e.t === 'accept';
-        mark(`${ok ? 'Take' : 'Skip'} ${e.u}${e.v}`, {of: e});
+        step(e, `${ok ? 'Take' : 'Skip'} ${e.u}${e.v}`);
         yield* all(focus(e.t), say(e), g.setEdge(e.u, e.v, 'active', DUR.quick));
         yield* waitFor(DUR.quick);
         if (ok) yield* all(g.setEdge(e.u, e.v, 'chosen'), g.setNode(e.u, 'final'), g.setNode(e.v, 'final'));
@@ -206,7 +216,7 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         break;
       }
       case 'order': {
-        mark(`Order ${e.u}`, {of: e});
+        step(e, `Order ${e.u}`);
         yield* all(focus('order'), say(e));
         if (strip) yield* strip.put(e.u, g.pos(e.u), e.at);
         if (key(e, `${e.u} placed`)) yield* waitFor(DUR.key);
