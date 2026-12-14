@@ -1,3 +1,4 @@
+import {noteSay} from './marks';
 import {Line, Node, Rect, Txt} from '@motion-canvas/2d';
 import {
   Vector2,
@@ -5,7 +6,10 @@ import {
   easeInOutCubic,
   easeOutCubic,
 } from '@motion-canvas/core';
-import {FONT, Theme, alpha} from './theme';
+import {type Box, SPACE, UNIT, centre} from './layouts.ts';
+import {watchEmpty} from './checks.ts';
+import {look, tint} from './states.ts';
+import {FONT, FS, Theme} from './theme';
 import {roll} from './fx';
 
 /* ------------------------------------------------------------------ */
@@ -24,14 +28,15 @@ export class ArrayTable {
     private readonly T: Theme,
     readonly cols: string[],
     readonly rows: string[],
-    private readonly o: {position: [number, number]; cellW?: number; cellH?: number; headW?: number},
+    private readonly o: {box: Box; cellW?: number; cellH?: number; headW?: number},
   ) {
-    const cw = o.cellW ?? 100,
-      ch = o.cellH ?? 64,
-      hw = o.headW ?? 72;
+    const cw = o.cellW ?? UNIT.cell + SPACE.s,
+      ch = o.cellH ?? UNIT.row,
+      hw = o.headW ?? UNIT.cell;
     const W = hw + cw * cols.length;
     const H = ch * (rows.length + 1);
-    this.root = (<Node position={o.position} opacity={0} />) as Node;
+    this.root = (<Node position={centre(o.box)} opacity={0} />) as Node;
+    if (W > o.box.w || H > o.box.h) throw new Error(`table ${W}×${H} does not fit its region`);
     const x0 = -W / 2,
       y0 = -H / 2;
     // grid: horizontal rules under the header and between rows
@@ -56,7 +61,7 @@ export class ArrayTable {
           text={c}
           position={[x0 + hw + cw * (i + 0.5), y0 + ch / 2]}
           fontFamily={FONT.math}
-          fontSize={36}
+          fontSize={FS.body}
           fill={T.sub}
         />,
       );
@@ -64,13 +69,13 @@ export class ArrayTable {
     rows.forEach((r, j) => {
       const y = y0 + ch * (j + 1.5);
       this.root.add(
-        <Txt text={r} position={[x0 + hw / 2, y]} fontFamily={FONT.math} fontSize={36} fill={T.sub} />,
+        <Txt text={r} position={[x0 + hw / 2, y]} fontFamily={FONT.math} fontSize={FS.body} fill={T.sub} />,
       );
       cols.forEach((c, i) => {
         const x = x0 + hw + cw * (i + 0.5);
-        const f = (<Rect position={[x, y]} width={cw - 8} height={ch - 10} radius={8} fill={T.update} opacity={0} />) as Rect;
+        const f = (<Rect position={[x, y]} width={cw - 8} height={ch - 10} radius={8} fill={tint(T.update, 0.35)} opacity={0} />) as Rect;
         const t = (
-          <Txt text="" position={[x, y]} fontFamily={FONT.serif} fontSize={36} fill={T.ink} />
+          <Txt text="" position={[x, y]} fontFamily={FONT.serif} fontSize={FS.body} fill={T.ink} />
         ) as Txt;
         this.root.add(f);
         this.root.add(t);
@@ -95,7 +100,7 @@ export class ArrayTable {
 
   *set(row: string, col: string, text: string, color?: string, flash = true) {
     const f = this.flashes.get(row + '|' + col)!;
-    if (flash) f.fill(alpha(this.T.update, 0.35)).opacity(1);
+    if (flash) f.opacity(1);
     this.cell(row, col).fontFamily(face(text));
     yield* all(roll(this.cell(row, col), text, color), flash ? f.opacity(0, 1.1, easeOutCubic) : undefined);
   }
@@ -122,19 +127,21 @@ export class QueueView {
 
   constructor(
     private readonly T: Theme,
-    private readonly o: {position: [number, number]; label?: string; gap?: number; chipW?: number; fmt?: (k: number) => string},
+    private readonly o: {box: Box; label?: string; gap?: number; chipW?: number; fmt?: (k: number) => string},
   ) {
     this.fmt = o.fmt ?? (k => (k === Infinity ? '∞' : String(k)));
-    this.root = (<Node position={o.position} opacity={0} />) as Node;
+    this.root = (<Node position={[o.box.x + 2 * SPACE.l, o.box.y + o.box.h / 2]} opacity={0} />) as Node;
     this.root.add(
-      <Txt text={o.label ?? 'Q'} x={-20} offset={[1, 0]} fontFamily={FONT.math} fontSize={40} fill={T.sub} />,
+      <Txt text={o.label ?? 'Q'} x={-20} offset={[1, 0]} fontFamily={FONT.math} fontSize={FS.big} fill={T.sub} />,
     );
-    this.empty = (<Txt text="= ∅" x={10} offset={[-1, 0]} fontFamily={FONT.serif} fontSize={40} fill={T.sub} opacity={0} />) as Txt;
+    // an empty queue says so
+    watchEmpty(this.root, 'the queue', () => !this.chips.size && this.empty.opacity() < 0.5);
+    this.empty = (<Txt text="= ∅" x={10} offset={[-1, 0]} fontFamily={FONT.serif} fontSize={FS.big} fill={T.sub} />) as Txt;
     this.root.add(this.empty);
   }
 
   private slot(i: number) {
-    return new Vector2(18 + (this.o.chipW ?? 96) / 2 + i * ((this.o.chipW ?? 96) + (this.o.gap ?? 14)), 0);
+    return new Vector2(18 + (this.o.chipW ?? 112) / 2 + i * ((this.o.chipW ?? 112) + (this.o.gap ?? SPACE.s)), 0);
   }
 
   chipAt(id: string) {
@@ -142,11 +149,10 @@ export class QueueView {
     return c ? c.box.position().add(this.root.position()) : null;
   }
 
+  /** The first chip is the next to come out (current); keys of ∞ are idle; the rest wait (frontier). */
   private style(k: number, first: boolean) {
-    const T = this.T;
-    if (k === Infinity) return {stroke: T.faint, fill: alpha(T.faint, 0.0), ink: T.sub};
-    if (first) return {stroke: T.current, fill: alpha(T.current, 0.16), ink: T.ink};
-    return {stroke: T.frontier, fill: alpha(T.frontier, 0.12), ink: T.ink};
+    const L = look(this.T, k === Infinity ? 'idle' : first ? 'current' : 'frontier');
+    return {stroke: L.stroke, fill: L.fill, ink: L.ink};
   }
 
   /** Show exactly these (id, key) pairs, sorted by key; chips slide to their slots. */
@@ -175,7 +181,7 @@ export class QueueView {
         const box = (
           <Rect
             position={this.slot(i).addY(30)}
-            width={this.o.chipW ?? 96}
+            width={this.o.chipW ?? 112}
             height={56}
             radius={28}
             stroke={st.stroke}
@@ -225,10 +231,12 @@ export class Caption {
       <Txt
         text={text}
         fontFamily={FONT.serif}
-        fontSize={this.o.size ?? 38}
+        fontSize={this.o.size ?? FS.body}
         fill={this.T.ink}
         opacity={0}
         textAlign="center"
+        textWrap={this.o.width ? true : false}
+        width={this.o.width ?? null}
       />
     ) as Txt;
     this.root.add(t);
@@ -236,6 +244,7 @@ export class Caption {
   }
 
   *say(text: string, dur = 0.35) {
+    noteSay(text);
     const old = this.cur;
     const next = this.make(text);
     next.y(14);

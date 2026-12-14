@@ -15,6 +15,7 @@
 // makes the key-frame buttons seek. Styles: player.css (colours from variables
 // the page sets). Keys act only while the player has focus.
 import {Player, Project, Stage, Vector2} from '@motion-canvas/core';
+import type {StepMark} from '../lib/contract.ts';
 import {marksOf} from '../lib/marks.ts';
 import {layoutProblems} from './layout.ts';
 
@@ -29,6 +30,12 @@ export interface Controller {
   setActive(on: boolean): void;
   /** Key frames of a theme as PNG data URLs, with layout problems (scripts/export.mjs). */
   keyFrames(t: Theme): Promise<{title: string; caption: string; frame: number; png: string; problems: string[]}[]>;
+  /** The scene's length in frames (60 per second). */
+  duration(): number;
+  /** Frame f as a JPEG data URL (scripts/video.mjs). */
+  frame(f: number, t: Theme): Promise<string>;
+  /** Every mark with its frame, unfiltered (scene contract v2, src/lib/contract.ts; scripts/export.mjs). */
+  marks(): StepMark[];
 }
 
 interface Step {
@@ -201,6 +208,14 @@ export async function mount(root: HTMLElement, id: string, theme: Theme, base: s
   return {
     setTheme,
     setActive: on => (on ? player.activate() : (setPlaying(false), player.deactivate())),
+    duration: () => duration,
+    marks: () => marksOf(id).map(({time, ...m}) => ({...m, frame: Math.round(time * fps)})),
+    async frame(f, t) {
+      if (theme !== t) setTheme(t);
+      await seekAndWait(player, f);
+      await stage.render(player.playback.currentScene, player.playback.previousScene);
+      return canvas.toDataURL('image/jpeg', 0.92);
+    },
     async keyFrames(t) {
       setTheme(t);
       const out = [];

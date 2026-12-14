@@ -8,7 +8,9 @@
 import puppeteer from 'puppeteer-core';
 import {existsSync, readdirSync} from 'node:fs';
 import {mkdir, rm, writeFile} from 'node:fs/promises';
+import {readFileSync} from 'node:fs';
 import {serve} from './serve.mjs';
+import {contractDocs, contractProblems} from '../src/lib/contract.ts';
 
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const DIST = process.env.ANIM_DIST ?? 'dist', OUT = process.env.ANIM_OUT ?? 'output';
@@ -54,7 +56,19 @@ try {
       }
       if (shots.length < 3 || shots.length > KEYS_MAX) problems.push(`${theme}: ${shots.length} key frames, need 3 to ${KEYS_MAX}`);
     }
-    if (figures.length) await writeFile(new URL('manifest.json', out), JSON.stringify({id, figures}, null, 2));
+    if (figures.length) {
+      await writeFile(new URL('manifest.json', out), JSON.stringify({id, figures}, null, 2));
+      // scene contract v2 (src/lib/contract.ts): the event → line + frame map and the steps, checked
+      const {marks, frames} = await page.evaluate(() => window.__contract());
+      // the scene's data: gen/<id>.json (a note's block), gallery/<id>.json (the gallery)
+      const data = [`../gen/${id}.json`, `../gallery/${id}.json`].map(f => new URL(f, import.meta.url)).find(existsSync);
+      const gen = JSON.parse(readFileSync(data, 'utf8'));
+      const code = gen.algorithm.lines;
+      const docs = contractDocs(id, marks, frames, 60, code);
+      await writeFile(new URL('events.json', out), JSON.stringify(docs.events));
+      await writeFile(new URL('steps.json', out), JSON.stringify(docs.steps));
+      for (const p of contractProblems(docs.events, docs.steps, code.length, {strict: !!gen.note})) problems.push(`contract: ${p}`);
+    }
     await page.close();
     const uniq = [...new Set(problems)];
     console.log(`${id}: ${figures.length} key frames${uniq.length ? `, ${uniq.length} problem(s)` : ''}`);

@@ -48,6 +48,9 @@ const root = document.querySelector('.anim');
 const ctl = await mount(root, id, theme);
 if (q.has('export')) {
   window.__export = t => ctl.keyFrames(t);
+  window.__duration = () => ctl.duration();
+  window.__frame = (f, t) => ctl.frame(f, t);
+  window.__contract = () => ({marks: ctl.marks(), frames: ctl.duration()});
   window.__ready = true;
 } else {
   root.focus();

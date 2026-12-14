@@ -1,5 +1,6 @@
 // Dijkstra's algorithm (notes/cs/graph-algorithms/dijkstra): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
+import {ringLayout} from '../src/lib/input.ts';
 import {outEdges, type GraphEvent, type WeightedGraph} from '../src/lib/families/graph-events.ts';
 
 type Result = {dist: Record<string, number>; order: string[]};
@@ -79,5 +80,15 @@ export default defineAlgorithm<WeightedGraph, GraphEvent, Result>({
     const edges: [string, string, number][] = [];
     for (const u of nodes) for (const v of nodes) if (u !== v && rand() < 0.35) edges.push([u, v, Math.floor(rand() * 10)]);
     return {nodes, edges, source: nodes[0]};
+  },
+
+  // a reader's own graph (reserved: src/lib/input.ts); weights must not be negative for Dijkstra
+  input: {
+    schema: {kind: 'graph', directed: true, weights: {min: 0, max: 99, int: true}, maxNodes: 8, source: true},
+    check: g => {
+      const seen = new Set<string>();
+      return g.edges.flatMap(([u, v]) => (seen.has(u + '>' + v) ? [`the edge ${u} → ${v} is given twice`] : (seen.add(u + '>' + v), [])));
+    },
+    layout: ringLayout,
   },
 });

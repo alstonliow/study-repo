@@ -1,3 +1,4 @@
+import {noteLines} from './marks';
 import {Layout, Line, Node, Rect, Txt} from '@motion-canvas/2d';
 import {all} from '@motion-canvas/core';
 import type {Part, PseudoLine} from './data.ts';
@@ -69,7 +70,7 @@ export class Pseudocode {
       if (!io) {
         this.root.add(
           <Txt text={String(ln.n)} x={numW - fs * 0.6} y={y} offset={[1, 0]} fontFamily={FONT.serif}
-               fontSize={Math.max(FS.min, fs * 0.72)} fill={alpha(T.sub, 0.85)} />,
+               fontSize={Math.max(FS.min, fs * 0.72)} fill={T.sub} />,
         );
       }
       // scope lines: one short rule per nesting level, joined line to line
@@ -128,6 +129,7 @@ export class Pseudocode {
       this.bar.height(h);
     }
     this.focused = [i, j];
+    noteLines(Array.from({length: j - i + 1}, (_, k) => i + k));
     yield* all(
       this.bar.opacity(1, dur),
       this.bar.y(y, dur, EASE.move),
@@ -138,6 +140,7 @@ export class Pseudocode {
 
   *clear(dur = DUR.move) {
     this.focused = null;
+    noteLines([]);
     yield* all(this.bar.opacity(0, dur), ...this.rows.map(r => r.opacity(1, dur)));
   }
 }

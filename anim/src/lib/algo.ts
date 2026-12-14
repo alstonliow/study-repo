@@ -5,6 +5,8 @@
  * its result against `reference` on the example and on random inputs.
  * Files: scenes/<id>.algo.ts, no rendering imports (it runs under plain node).
  */
+import type {InputSpec} from './input.ts';
+
 export interface Algorithm<I, E, R> {
   example: I;
   run(input: I): Generator<E, R, void>;
@@ -12,6 +14,8 @@ export interface Algorithm<I, E, R> {
   random?(rand: () => number): I;
   /** Whether a run's result agrees with the reference; default: deep equality. */
   agree?(got: R, want: R): boolean;
+  /** The input a reader may give: schema, validator, auto-layout hook (src/lib/input.ts; reserved, no UI yet). */
+  input?: InputSpec<I>;
 }
 
 export function defineAlgorithm<I, E, R>(a: Algorithm<I, E, R>): Algorithm<I, E, R> {
