@@ -28,6 +28,10 @@ Number the candidates $1,\dots,n$ in order of arrival, and let candidate $0$ be 
 \end{algorithm}
 ```
 
+::: {#fig-hiring-problem-1 .animation}
+Hire-assistant on the third order of @exm-hiring-counts: a candidate is hired when better than all before.
+:::
+
 ## The cost
 
 Let interviewing cost $c_i$ and hiring cost $c_h$ with $c_h\gg c_i$, and let $X$ be the number of hires. Then the total cost is $c_in+c_hX$. The first term is the same for every order of arrival, so only $X$ matters.

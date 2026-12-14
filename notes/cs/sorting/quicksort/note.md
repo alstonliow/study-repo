@@ -29,6 +29,10 @@ status: draft
 \end{algorithm}
 ```
 
+::: {#fig-quicksort-1 .animation}
+Randomized quicksort on the array of @fig-randomized-algorithms-1, partitioned in place, with its call stack.
+:::
+
 ::: {#fig-randomized-algorithms-1}
 
 ```{=latex}

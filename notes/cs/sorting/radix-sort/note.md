@@ -40,6 +40,10 @@ Let each key be a tuple $(k_1,\dots,k_c)$, ordered lexicographically ($k_1$ most
 \end{algorithm}
 ```
 
+::: {#fig-radix-sort-1 .animation}
+Tuple sort of the keys of @fig-linear-sorting-2: a stable sort by the last digit, then by the first.
+:::
+
 The order matters: sorting from the most significant entry first would let the later passes destroy the earlier order.
 
 Radix sort on seven three-digit numbers and the choice of the digit size are worked in @exm-radix-three-digit and @exm-radix-digit-size.
@@ -67,6 +71,10 @@ Radix sort on seven three-digit numbers and the choice of the digit size are wor
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-radix-sort-2 .animation}
+Radix sort of @exm-radix-three-digit: a stable bucket sort on each decimal digit, last to first.
+:::
 
 ::: {#thm-radix-sort .theorem name="Radix sort"}
 

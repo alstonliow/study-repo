@@ -61,6 +61,10 @@ $$\sum_{k=i}^{mid}A_k+\sum_{k=mid+1}^{j}A_k.$$
 \end{algorithm}
 ```
 
+::: {#fig-maximum-subarray-1 .animation}
+Maximum subarray by divide and conquer on the first 8 price changes of @exm-maximum-subarray-prices, with its call stack.
+:::
+
 ::: {#thm-maximum-subarray .theorem name="Maximum subarray in $\Theta(n\log n)$"}
 
 The algorithm returns a maximum subarray of $A[1..n]$ and runs in time $\Theta(n\lg n)$.

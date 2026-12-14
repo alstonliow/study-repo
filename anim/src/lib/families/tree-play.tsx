@@ -40,6 +40,7 @@ export const SAY: PerEvent<TreeEvent, TreeCtx, string> = {
   visit: (e, c) => `At ${keyOf(c, e.id)}.`,
   compare: e => `${e.key} ${e.result} ${e.with}: ${e.result === '=' ? 'found' : `go ${e.result === '<' ? 'left' : 'right'}`}.`,
   gather: () => 'The array, read as a tree: slot i has its children in slots 2i + 1 and 2i + 2.',
+  retire: (e, c) => `${keyOf(c, e.id)} leaves the heap and flies to its place in the sorted tail.`,
   scatter: () => 'Back into the array: each key flies to its slot.',
   shape: (e, c) => ({insert: 'The new node is linked in.', delete: 'The node is taken out.', rotate: `Rotate at ${e.at ? keyOf(c, e.at) : 'the node'}.`,
                      split: `The node splits${e.up ? `: ${e.up.key} moves up` : ''}.`, merge: 'Two nodes merge.', replace: 'The tree changes.'})[e.how],
@@ -62,7 +63,7 @@ export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEv
     const title = {
       op: () => (e.t === 'op' ? opText(e.op) : ''), build: () => 'Start', visit: () => 'Visit', compare: () => 'Compare',
       shape: () => (e.t === 'shape' ? e.how[0].toUpperCase() + e.how.slice(1) : ''), swap: () => 'Swap', recolor: () => 'Recolour',
-      field: () => 'Update', found: () => 'Found', done: () => 'Done', gather: () => 'Read as a tree', scatter: () => 'Back to the array',
+      field: () => 'Update', found: () => 'Found', done: () => 'Done', gather: () => 'Read as a tree', retire: () => 'Retire', scatter: () => 'Back to the array',
     }[e.t]();
     if (e.t === 'op') ctx.op = opText(e.op);
     B.step(e, title);
@@ -107,6 +108,16 @@ export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEv
         const ids = Object.keys(e.tree.nodes);
         yield* all(array.setCell(ids.map(slotOf), 'dim'), v.gather(v.spec(e.tree), id => array.at(slotOf(id))));
         yield* array.setCell(ids.map(slotOf), 'idle');
+        break;
+      }
+      case 'retire': {
+        if (!array || !slotOf) throw new Error('retire needs the linked array (layout C)');
+        const s = slotOf(e.id), text = String(v.keys(e.id)[0]);
+        const from = v.pos(e.id);
+        ctx.tree = e.tree;
+        if (at === e.id) at = null;
+        yield* all(fly(v.fx, text, from, array.at(s), {font: face(text), size: FS.body, color: v.T.final}, DUR.travel),
+                   v.show(e.tree), array.setCell(s, 'final'));
         break;
       }
       case 'scatter': {

@@ -34,6 +34,10 @@ Direct access array sort (@def-direct-access-sort) needs distinct keys. To allow
 \end{algorithm}
 ```
 
+::: {#fig-counting-sort-1 .animation}
+Counting sort of the keys of @fig-linear-sorting-1: items join the chain of their key, then the chains are read in order.
+:::
+
 ::: {#fig-linear-sorting-1}
 
 ```{=latex}
@@ -123,4 +127,8 @@ The prefix-sum version is traced on eight keys in @exm-counting-sort-prefix-sums
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-counting-sort-2 .animation}
+Counting sort with prefix sums on @exm-counting-sort-prefix-sums: counts, first output slots, then the placements.
+:::
 

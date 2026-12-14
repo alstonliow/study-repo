@@ -44,6 +44,10 @@ Counting the items the pivot discards, for $n=55$ and $n=140$, is worked in @exm
 \end{algorithm}
 ```
 
+::: {#fig-median-of-medians-1 .animation}
+The top level of select on 15 numbers in three groups of five: the pivot is the median of the group medians.
+:::
+
 ::: {#fig-divide-and-conquer-2}
 
 ```{=latex}

@@ -32,6 +32,7 @@ export type TreeEvent =
   | {t: 'field'; id: string; name: string; value: Key} // a stored field changes (height, size, sum)
   | {t: 'found'; id: string | null}
   | {t: 'gather'; tree: TreeShape} // layout C: the linked array's cells fly up and become this tree (a heap read as a tree)
+  | {t: 'retire'; id: string; tree: TreeShape} // layout C: a node leaves the tree and its key flies to its linked array slot, which stays as a sorted item (heap sort's extracted maximum)
   | {t: 'scatter'} // and back: the tree's keys fly down into their slots
   | {t: 'done'};
 

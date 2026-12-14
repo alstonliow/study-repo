@@ -35,6 +35,10 @@ A run for the sixth smallest item and the worst case are worked in @exm-rselect-
 \end{algorithm}
 ```
 
+::: {#fig-randomized-selection-1 .animation}
+rselect on @exm-rselect-sixth: the sixth smallest item, with the pivots of the example.
+:::
+
 ::: {#fig-randomized-algorithms-3}
 
 ```{=latex}

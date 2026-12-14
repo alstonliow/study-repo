@@ -32,6 +32,10 @@ Priority queue sort with a binary heap (@def-max-heap) kept inside the array bei
 \end{algorithm}
 ```
 
+::: {#fig-heap-sort-1 .animation}
+Heap sort of the array of @fig-binary-heaps-5: a max-heap grows in the prefix, then the maximum moves to the end and the heap is repaired.
+:::
+
 ::: {#fig-binary-heaps-5}
 
 ```{=latex}

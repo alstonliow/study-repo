@@ -29,6 +29,10 @@ Two simple sorts that solve the sorting problem (@def-sorting-problem) in quadra
 \end{algorithm}
 ```
 
+::: {#fig-elementary-sorts-1 .animation}
+Selection sort on the array of @fig-comparison-sorting-2: the largest item of the unsorted prefix is found and swapped to its end.
+:::
+
 ::: {#def-insertion-sort .definition name="Insertion sort"}
 
 *Insertion sort* of $A[0..i]$: if $i>0$, insertion sort $A[0..i-1]$, then *insert* $A[i]$: while it is smaller than its left neighbour, swap it with that neighbour.
@@ -50,6 +54,10 @@ Two simple sorts that solve the sorting problem (@def-sorting-problem) in quadra
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-elementary-sorts-2 .animation}
+Insertion sort on the array of @exm-insertion-sort-six-numbers, one comparison and one swap at a time.
+:::
 
 ::: {#thm-selection-insertion-sort .theorem name="Selection and insertion sort"}
 

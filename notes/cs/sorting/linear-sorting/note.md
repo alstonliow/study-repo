@@ -37,6 +37,10 @@ If the keys are *distinct* integers in $\{0,\dots,u-1\}$: insert every item into
 \end{algorithm}
 ```
 
+::: {#fig-linear-sorting-4 .animation}
+Direct access array sort of the keys of @fig-linear-sorting-3: each item goes to the slot of its key.
+:::
+
 ::: {#fig-linear-sorting-3}
 
 ```{=latex}

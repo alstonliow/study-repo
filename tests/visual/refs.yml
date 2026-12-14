@@ -12,6 +12,24 @@ frames:
   - {anim: fig-dijkstra-2, palette: dark, file: "05.png"}
   - {anim: fig-breadth-first-search-2, palette: light, file: "03.png"}
   - {anim: fig-breadth-first-search-2, palette: dark, file: "05.png"}
+  - {anim: fig-merge-sort-1, palette: light, file: "03.png"}
+  - {anim: fig-merge-sort-1, palette: dark, file: "05.png"}
+  - {anim: fig-quicksort-1, palette: light, file: "02.png"}
+  - {anim: fig-quicksort-1, palette: dark, file: "03.png"}
+  - {anim: fig-heap-sort-1, palette: light, file: "02.png"}
+  - {anim: fig-heap-sort-1, palette: dark, file: "03.png"}
+  - {anim: fig-radix-sort-2, palette: light, file: "02.png"}
+  - {anim: fig-radix-sort-2, palette: dark, file: "03.png"}
+  - {anim: fig-counting-sort-2, palette: light, file: "02.png"}
+  - {anim: fig-counting-sort-2, palette: dark, file: "03.png"}
+  - {anim: fig-maximum-subarray-1, palette: light, file: "02.png"}
+  - {anim: fig-maximum-subarray-1, palette: dark, file: "03.png"}
+  - {anim: fig-median-of-medians-1, palette: light, file: "02.png"}
+  - {anim: fig-median-of-medians-1, palette: dark, file: "03.png"}
+  - {anim: fig-binary-search-1, palette: light, file: "02.png"}
+  - {anim: fig-binary-search-1, palette: dark, file: "03.png"}
+  - {anim: fig-elementary-sorts-2, palette: light, file: "02.png"}
+  - {anim: fig-elementary-sorts-2, palette: dark, file: "03.png"}
   - {anim: fig-prim-2, palette: light, file: "03.png"}
   - {anim: fig-prim-2, palette: dark, file: "04.png"}
   - {anim: fig-kruskal-2, palette: light, file: "03.png"}

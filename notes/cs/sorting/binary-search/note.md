@@ -45,6 +45,10 @@ Let $A[0],\dots,A[n-1]$ be sorted increasingly. To find key $k$, compare $k$ wit
 \end{algorithm}
 ```
 
+::: {#fig-binary-search-1 .animation}
+Binary search for $11$ in the sorted array of @fig-comparison-sorting-1: the range halves with each probe.
+:::
+
 ::: {#fig-comparison-sorting-1}
 
 ```{=latex}

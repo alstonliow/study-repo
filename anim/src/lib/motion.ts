@@ -16,15 +16,20 @@ import {MOTION} from './tokens.gen.ts';
  * by itself. Pauses (read, key, end) are not scaled.
  */
 let pace = 1;
+let speed = 1;
+/** A scene's own speed factor on routine motion (its frame sets it; 1 unless a scene is faster). */
+export function setSpeed(s: number) {
+  speed = s;
+}
 /** The pace of the motion that follows: 1, or MOTION.slow before a key frame. */
 export function setPace(slow: boolean) {
   pace = slow ? MOTION.slow : 1;
 }
 export const DUR: Readonly<Record<'quick' | 'move' | 'travel' | 'read' | 'key' | 'end' | 'stagger', number>> = {
-  get quick() { return MOTION.quick * pace; }, // a colour or opacity change
-  get move() { return MOTION.move * pace; }, // a state change, a focus
-  get travel() { return MOTION.travel * pace; }, // a value flying, a pulse along an edge
-  get stagger() { return MOTION.stagger * pace; }, // between the items of a group
+  get quick() { return MOTION.quick * pace * speed; }, // a colour or opacity change
+  get move() { return MOTION.move * pace * speed; }, // a state change, a focus
+  get travel() { return MOTION.travel * pace * speed; }, // a value flying, a pulse along an edge
+  get stagger() { return MOTION.stagger * pace * speed; }, // between the items of a group
   read: MOTION.read, // a pause to read a caption
   key: MOTION.key, // a pause on a key frame
   end: MOTION.end, // the last frame

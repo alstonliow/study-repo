@@ -35,6 +35,10 @@ Give each element a random priority and sort the elements by priority. To make t
 \end{algorithm}
 ```
 
+::: {#fig-random-permutations-1 .animation}
+Permute-by-sorting on six items with random priorities: the items are sorted by priority.
+:::
+
 The cost is dominated by the sort, $\Theta(n\lg n)$ for a comparison sort.
 
 ::: {#thm-permute-by-sorting .theorem name="Permuting by sorting is uniform"}
@@ -77,6 +81,10 @@ A better procedure needs no sort and no extra array. At step $i$, choose the ele
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-random-permutations-2 .animation}
+Randomize-in-place on six items: position $i$ swaps with a random later position, one position at a time.
+:::
 
 The running time is $O(n)$. To show correctness we count the possible prefixes. A *$k$-permutation* of the $n$ elements is a sequence of $k$ distinct elements; there are $n!/(n-k)!$ of them.
 
