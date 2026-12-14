@@ -35,6 +35,10 @@ Keep a stack of vertices, starting with $s$, and mark edges as used. While the s
 \end{algorithm}
 ```
 
+::: {#fig-eulerian-circuits-2 .animation}
+Hierholzer's algorithm on the graph of @exm-eulerian-circuits-1: the stack $S$ and the output $C$.
+:::
+
 ::: {#thm-hierholzer .theorem name="Hierholzer's algorithm"}
 
 If $G$ is connected and every vertex has even degree, Hierholzer's algorithm returns an Euler tour starting and ending at $s$. With a pointer into each adjacency list that skips used edges, it runs in $O(|V|+|E|)$ time.

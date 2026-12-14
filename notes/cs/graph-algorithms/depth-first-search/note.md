@@ -34,6 +34,10 @@ Start and finish times and the kinds of edges are worked in @exm-dfs-six-vertice
 \end{algorithm}
 ```
 
+::: {#fig-depth-first-search-3 .animation}
+One visit from $u$ on the digraph of @exm-dfs-six-vertices, edge by edge.
+:::
+
 DFS follows a walk as far as it can, then backs up to the most recent vertex with an unexplored edge. Unlike BFS its parent tree need not consist of shortest paths, but it reaches the same vertices.
 
 ::: {#thm-dfs .theorem name="Depth-first search"}
@@ -72,6 +76,10 @@ To explore every vertex, not only those reachable from one source, use *Full-DFS
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-depth-first-search-4 .animation}
+Full-DFS on the digraph of @exm-dfs-six-vertices: a run from $u$, then a run from $w$.
+:::
 
 ::: {#prp-connected-components-algorithm .proposition name="Connected components in linear time"}
 

@@ -69,6 +69,10 @@ For a source $s$, a *parent* function $P$ assigns to each vertex $v\ne s$ reacha
 \end{algorithm}
 ```
 
+::: {#fig-breadth-first-search-3 .animation}
+Breadth-first search by levels from $s$ on the graph of @fig-breadth-first-search-1, one vertex at a time.
+:::
+
 ::: {#thm-bfs .theorem name="Breadth-first search"}
 
 BFS computes $d(v)=\delta(s,v)$ for every vertex $v$ and a parent function $P$ as in @def-shortest-path-tree. It runs in $O(|V|+|E|)$ time.

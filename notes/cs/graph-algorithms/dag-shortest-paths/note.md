@@ -32,6 +32,10 @@ A six-vertex DAG with negative weights is worked in @exm-dag-relaxation-six-vert
 \end{algorithm}
 ```
 
+::: {#fig-dag-shortest-paths-1 .animation}
+DAG relaxation from $s$ on the DAG of @fig-weighted-shortest-paths-1, one vertex at a time.
+:::
+
 ::: {#thm-dag-relaxation .theorem name="DAG relaxation"}
 
 In a weighted DAG, DAG relaxation computes $d(v)=\delta(s,v)$ for every vertex $v$, in $O(|V|+|E|)$ time.

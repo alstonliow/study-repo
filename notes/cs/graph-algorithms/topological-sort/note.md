@@ -39,6 +39,10 @@ We show that for every edge $(u,v)$, the visit of $v$ finishes before the visit 
 \end{algorithm}
 ```
 
+::: {#fig-topological-sort-1 .animation}
+Topological sort by DFS on the DAG of @fig-depth-first-search-1: each vertex goes to the front of the order as it finishes.
+:::
+
 ::: {#fig-depth-first-search-1}
 
 ```{=latex}
@@ -120,6 +124,10 @@ A digraph has a directed cycle if and only if, in the reverse finishing order of
 \end{algorithm}
 ```
 
+::: {#fig-topological-sort-2 .animation}
+Cycle detection on the digraph of @exm-dfs-six-vertices: the first edge back to a vertex being visited closes a cycle.
+:::
+
 ## Topological sort by removing sources
 
 <!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 6 (the faster topological sort), in our own wording; proof written out in steps. The example and figure are our own. -->
@@ -150,6 +158,10 @@ Compute the in-degree $\deg^-(v)$ of every vertex and put the vertices of in-deg
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-topological-sort-3 .animation}
+Kahn's algorithm on the DAG of @fig-depth-first-search-1, one removed vertex at a time.
+:::
 
 ::: {#thm-kahn .theorem name="Kahn's algorithm"}
 

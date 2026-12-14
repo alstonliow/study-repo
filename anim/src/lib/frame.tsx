@@ -47,7 +47,7 @@ export class Frame {
   private readonly placed: Partial<Record<Place, Node[]>> = {};
 
   constructor(readonly T: Theme, readonly L: StageLayout, o: FrameOptions = {}) {
-    this.title = (<Txt text={o.title ?? useData().algorithm.caption} position={L.title} offset={[-1, 0]}
+    this.title = (<Txt text={o.title ?? useData().algorithm.caption.replace(/\\mathrm\{([^}]*)\}/g, '$1').replace(/\$/g, '')} position={L.title} offset={[-1, 0]}
                        fontFamily={FONT.serif} fontSize={FS.title} fill={T.ink} opacity={0} />) as Txt;
     this.cap = new Caption(T, {position: centre(L.caption), width: L.caption.w});
     this.root.add([this.stage, this.title, this.cap.root]);
@@ -55,7 +55,7 @@ export class Frame {
       const n = useData().algorithm.lines.length + 2; // the lines, the caption and the rules
       const fontSize = n <= 16 ? 30 : FS.min;
       const lineHeight = Math.max(40, Math.min(56, Math.floor(L.code.h / n / 8) * 8));
-      this.code = new Pseudocode(T, {position: [L.code.x, L.code.y], width: L.code.w, fontSize, lineHeight});
+      this.code = new Pseudocode(T, {position: [L.code.x, L.code.y], width: L.code.w, fontSize, lineHeight, height: L.code.h});
       this.root.add(this.code.root);
     }
     noteLines([]); // a new frame's pseudocode starts with nothing lit

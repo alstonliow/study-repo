@@ -20,6 +20,8 @@ export interface PseudoOptions {
   width: number;
   fontSize?: number;
   lineHeight?: number;
+  /** The column's height: long lines wrap, and rows tighten (down to 40 px) until the block fits. */
+  height?: number;
   indent?: number;
   number?: number; // the algorithm's number on the page, shown in the caption
 }
@@ -32,25 +34,39 @@ export class Pseudocode {
   private readonly lh: number;
   private readonly top: number; // y of the first code line's top
   private focused: [number, number] | null = null;
+  private span: [number, number][] = []; // per line: its first visual row and how many rows it has
 
   constructor(private readonly T: Theme, o: PseudoOptions) {
     const data = useData();
     this.lines = data.algorithm.lines;
     const fs = o.fontSize ?? 30;
-    const lh = (this.lh = o.lineHeight ?? Math.round(fs * 1.6));
+    let lh = o.lineHeight ?? Math.round(fs * 1.6);
     const indent = o.indent ?? Math.round(fs * 1.25);
     const numW = Math.round(fs * 1.6); // line-number column
     const W = o.width;
     this.root = (<Node position={o.position} opacity={0} />) as Node;
+    // long lines wrap at part boundaries; the rows tighten until the block fits its column
+    const wrapped = this.lines.map(ln => this.wrap(ln.parts, fs, W - 16 - (ln.n === null ? 0 : numW + ln.depth * indent)));
+    const total = wrapped.reduce((a, w) => a + w.length, 0);
+    if (o.height) while (lh > 40 && (total + 2) * lh + lh * 0.55 > o.height) lh -= 8;
+    this.lh = lh;
+    this.span = [];
+    let acc = 0;
+    for (const w of wrapped) (this.span.push([acc, w.length]), (acc += w.length));
 
     // caption between two rules
     const capH = Math.round(lh * 1.1);
+    // (the caption wraps too; its extra rows are not counted in the fit below, the code column has room)
     this.root.add(<Line points={[[0, 0], [W, 0]]} stroke={T.ink} lineWidth={2.5} />);
-    const cap = this.row([['bold', `Algorithm ${o.number ?? 1}`], ['text', ' '], ...data.algorithm.title], fs, false);
-    cap.position([0, capH / 2]);
-    this.root.add(cap);
-    this.root.add(<Line points={[[0, capH], [W, capH]]} stroke={T.ink} lineWidth={1.5} />);
-    this.top = capH + Math.round(lh * 0.25);
+    const capRows = this.wrap([['bold', `Algorithm ${o.number ?? 1} `], ...data.algorithm.title], fs, W - 16);
+    capRows.forEach((parts, k) => {
+      const cap = this.row(parts, fs, false);
+      cap.position([k ? indent : 0, capH / 2 + k * lh]);
+      this.root.add(cap);
+    });
+    const capBottom = capH + (capRows.length - 1) * lh;
+    this.root.add(<Line points={[[0, capBottom], [W, capBottom]]} stroke={T.ink} lineWidth={1.5} />);
+    this.top = capBottom + Math.round(lh * 0.25);
 
     this.bar = (
       <Rect fill={alpha(T.highlight, 0.12)} radius={6} opacity={0} x={W / 2} width={W + 16} height={lh}>
@@ -60,13 +76,18 @@ export class Pseudocode {
     this.root.add(this.bar);
 
     this.lines.forEach((ln, i) => {
-      const y = this.top + i * lh + lh / 2;
+      const [first, count] = this.span[i];
+      const y = this.top + first * lh + lh / 2;
       const io = ln.n === null;
       const x = io ? 0 : numW + ln.depth * indent;
-      const r = this.row(ln.parts, fs, true);
-      r.position([x, y]);
-      this.rows.push(r);
-      this.root.add(r);
+      const group = (<Node />) as Node;
+      wrapped[i].forEach((parts, k) => {
+        const r = this.row(parts, fs, true);
+        r.position([x + (k ? indent : 0), y + k * lh]);
+        group.add(r);
+      });
+      this.rows.push(group);
+      this.root.add(group);
       if (!io) {
         this.root.add(
           <Txt text={String(ln.n)} x={numW - fs * 0.6} y={y} offset={[1, 0]} fontFamily={FONT.serif}
@@ -76,16 +97,48 @@ export class Pseudocode {
       // scope lines: one short rule per nesting level, joined line to line
       for (let d = 1; d <= ln.depth; d++) {
         const sx = numW + (d - 1) * indent + indent * 0.3;
-        this.root.add(<Line points={[[sx, y - lh / 2], [sx, y + lh / 2]]} stroke={alpha(T.sub, 0.45)} lineWidth={1.5} />);
+        this.root.add(<Line points={[[sx, y - lh / 2], [sx, y + (count - 0.5) * lh]]} stroke={alpha(T.sub, 0.45)} lineWidth={1.5} />);
       }
     });
-    const bottom = this.top + this.lines.length * lh + Math.round(lh * 0.3);
+    const bottom = this.top + total * lh + Math.round(lh * 0.3);
     this.root.add(<Line points={[[0, bottom], [W, bottom]]} stroke={T.ink} lineWidth={2.5} />);
   }
 
   /** Height of the whole block. */
   get height() {
-    return this.top + this.lines.length * this.lh + Math.round(this.lh * 0.3);
+    const [f, c] = this.span[this.span.length - 1] ?? [0, 0];
+    return this.top + (f + c) * this.lh + Math.round(this.lh * 0.3);
+  }
+
+  /**
+   * One line split into visual rows of at most `room` px: breaks fall between
+   * words and between parts (a formula never breaks). Widths are measured for
+   * text and estimated for maths.
+   */
+  private wrap(parts: Part[], fs: number, room: number): Part[][] {
+    const ctx = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+    const width = (kind: string, text: string) => {
+      if (kind === 'math') return text.replace(/\\[a-zA-Z]+/g, 'm').replace(/[{}\s]/g, '').length * fs * 0.62 + fs * 0.2;
+      const size = kind === 'fn' ? Math.max(FS.min, fs * 0.8) : fs;
+      if (ctx) {
+        ctx.font = `${kind === 'kw' || kind === 'bold' ? 600 : 400} ${size}px ${FONT.serif}`;
+        return ctx.measureText(kind === 'fn' ? text.toUpperCase() : text).width;
+      }
+      return text.length * size * 0.5;
+    };
+    const rows: Part[][] = [[]];
+    let used = 0;
+    const put = (kind: Part[0], text: string) => {
+      const w = width(kind, text);
+      if (used + w > room && rows[rows.length - 1].length) (rows.push([]), (used = 0));
+      rows[rows.length - 1].push([kind, text]);
+      used += w;
+    };
+    for (const [kind, text] of parts) {
+      if (kind === 'math') put(kind, text);
+      else for (const word of text.match(/\S+\s*|\s+/g) ?? []) put(kind, word);
+    }
+    return rows.map(r => r.filter((p, k) => !(k === 0 && p[0] !== 'math' && !p[1].trim() && r.length > 1)));
   }
 
   /** One line of parts, left-aligned at its position. */
@@ -122,8 +175,9 @@ export class Pseudocode {
   *focus(from: string, to = from, dur = DUR.move) {
     const a = this.at(from), b = this.at(to);
     const [i, j] = a <= b ? [a, b] : [b, a];
-    const y = this.top + ((i + j + 1) / 2) * this.lh;
-    const h = (j - i + 1) * this.lh;
+    const r0 = this.span[i][0], r1 = this.span[j][0] + this.span[j][1];
+    const y = this.top + ((r0 + r1) / 2) * this.lh;
+    const h = (r1 - r0) * this.lh;
     if (!this.focused) {
       this.bar.y(y);
       this.bar.height(h);

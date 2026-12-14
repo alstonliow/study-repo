@@ -12,6 +12,22 @@ frames:
   - {anim: fig-dijkstra-2, palette: dark, file: "05.png"}
   - {anim: fig-breadth-first-search-2, palette: light, file: "03.png"}
   - {anim: fig-breadth-first-search-2, palette: dark, file: "05.png"}
+  - {anim: fig-prim-2, palette: light, file: "03.png"}
+  - {anim: fig-prim-2, palette: dark, file: "04.png"}
+  - {anim: fig-kruskal-2, palette: light, file: "03.png"}
+  - {anim: fig-kruskal-2, palette: dark, file: "05.png"}
+  - {anim: fig-bellman-ford-2, palette: light, file: "03.png"}
+  - {anim: fig-bellman-ford-2, palette: dark, file: "05.png"}
+  - {anim: fig-dag-shortest-paths-1, palette: light, file: "03.png"}
+  - {anim: fig-dag-shortest-paths-1, palette: dark, file: "05.png"}
+  - {anim: fig-depth-first-search-4, palette: light, file: "04.png"}
+  - {anim: fig-depth-first-search-4, palette: dark, file: "06.png"}
+  - {anim: fig-topological-sort-3, palette: light, file: "03.png"}
+  - {anim: fig-topological-sort-3, palette: dark, file: "05.png"}
+  - {anim: fig-strongly-connected-components-2, palette: light, file: "03.png"}
+  - {anim: fig-strongly-connected-components-2, palette: dark, file: "05.png"}
+  - {anim: fig-eulerian-circuits-2, palette: light, file: "02.png"}
+  - {anim: fig-eulerian-circuits-2, palette: dark, file: "03.png"}
   # the gallery: one page per family and layout, both themes
   - {anim: gallery, out: output-gallery, palette: light, file: "07.png"}
   - {anim: gallery, out: output-gallery, palette: light, file: "09.png"}

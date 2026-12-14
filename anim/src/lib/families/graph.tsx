@@ -20,8 +20,8 @@ export type NodeState = 'idle' | 'frontier' | 'current' | 'update' | 'final' | '
 /** Edge states; `back`, `forward`, `cross` are DFS edge classes, `chosen` and `dropped` an MST's verdicts. */
 export type EdgeState = LinkState;
 
-/** An edge: tail, head, weight, and optionally a bend in degrees (TikZ's `bend left`). */
-export type EdgeSpec = [string, string, number] | [string, string, number, number];
+/** An edge: tail, head, weight, optionally a bend in degrees (TikZ's `bend left`) and where its weight sits (0–1 along the edge, default 0.5). */
+export type EdgeSpec = [string, string, number] | [string, string, number, number] | [string, string, number, number, number];
 
 export interface GraphSpec {
   nodes: Record<string, [number, number]>;
@@ -75,16 +75,27 @@ export class GraphView {
     this.root.add(this.nodeLayer);
     this.root.add(this.fx);
     const r = this.r;
-    for (const [u, v, w, bend = 0] of spec.edges) {
+    for (const [u, v, w, bend = 0, pos = 0.5] of spec.edges) {
       const A = new Vector2(spec.nodes[u]);
       const B = new Vector2(spec.nodes[v]);
+      if (u === v) {
+        // a loop: a small arc to the right of the vertex
+        const a = A.add(new Vector2(r * 0.82, -r * 0.57)), b = A.add(new Vector2(r * 0.82 + 8, r * 0.57)), ctrl = A.add(new Vector2(r * 3.4, 0));
+        const mid = a.scale(0.25).add(ctrl.scale(0.5)).add(b.scale(0.25));
+        const line = this.shape({a, ctrl, b}, {stroke: T.faint, lineWidth: 4, end: 0, opacity: 0});
+        const wt = (<Txt text="" position={mid} fontSize={34 * k} fill={T.sub} opacity={0} />) as Txt;
+        this.edgeLayer.add(line);
+        this.edgeLayer.add(wt);
+        this.E.set(u + v, {line, w: wt, u, v, a, ctrl, b, mid, nrm: new Vector2(1, 0), state: 'idle'});
+        continue;
+      }
       const dir = B.sub(A).normalized;
       // TikZ's `bend left`: the control point sits left of the direction of travel
       const left = new Vector2(dir.y, -dir.x);
       const ctrl = bend ? A.add(B).scale(0.5).add(left.scale((B.sub(A).magnitude / 2) * Math.tan((bend * Math.PI) / 180))) : null;
       const a = A.add((ctrl ? ctrl.sub(A).normalized : dir).scale(r + 6));
       const b = B.sub((ctrl ? B.sub(ctrl).normalized : dir).scale(r + 8));
-      const mid = ctrl ? a.scale(0.25).add(ctrl.scale(0.5)).add(b.scale(0.25)) : a.add(b).scale(0.5);
+      const mid = ctrl ? a.scale((1 - pos) ** 2).add(ctrl.scale(2 * (1 - pos) * pos)).add(b.scale(pos * pos)) : a.add(b.sub(a).scale(pos));
       const nrm = bend ? (bend > 0 ? left : left.scale(-1)) : new Vector2(-dir.y, dir.x);
       const line = this.shape({a, ctrl, b}, {stroke: T.faint, lineWidth: 4, end: 0, opacity: 0});
       const wt = (
@@ -361,5 +372,19 @@ export class OrderStrip {
     );
     n.position(this.slot(k));
     yield* n.opacity(1, DUR.quick);
+  }
+
+  /** The chip at an end leaves (it fades upward, the others close ranks); a stack pops from the back. */
+  *take(at: 'front' | 'back' = 'back') {
+    const c = at === 'front' ? this.chips.shift() : this.chips.pop();
+    if (!c) throw new Error('take from an empty strip');
+    yield* all(
+      c.n.opacity(0, DUR.move),
+      c.n.position(c.n.position().addY(-UNIT.cell), DUR.move),
+      ...this.chips.map((x, k) => x.n.position(this.slot(k), DUR.move, EASE.move)),
+    );
+    c.n.remove();
+    if (!this.chips.length) yield* this.empty.opacity(1, DUR.quick);
+    return c.id;
   }
 }

@@ -198,3 +198,7 @@ Only two levels of $G'$ are needed at a time, so $O(|V|)$ space suffices. The tr
 \end{algorithm}
 ```
 
+::: {#fig-bellman-ford-2 .animation}
+Bellman–Ford on the digraph of @exm-bellman-ford-passes, one pass over all edges at a time.
+:::
+

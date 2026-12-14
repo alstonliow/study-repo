@@ -1,5 +1,5 @@
 import {Txt} from '@motion-canvas/2d';
-import {all, waitFor} from '@motion-canvas/core';
+import {all, waitFor, type ThreadGenerator} from '@motion-canvas/core';
 import {fmt} from '../algo.ts';
 import {fly, ring, roll, shake} from '../fx';
 import {beatsOf, type Beats, type PerEvent} from '../beats';
@@ -41,6 +41,12 @@ export const SAY: PerEvent<GraphEvent, GraphCtx, string> = {
   accept: e => `Take ${e.u}–${e.v}: it joins two trees.`,
   reject: e => `Skip ${e.u}–${e.v}: it would close a cycle.`,
   order: e => `${e.u} goes to the ${e.at} of the order.`,
+  transpose: () => 'Every edge is reversed.',
+  component: e => `Component ${e.index}: ${e.nodes.join(', ')}.`,
+  walk: e => `Use the edge ${e.u}–${e.v}: push ${e.v}.`,
+  emit: e => `${e.u} has no unused edge: pop it and append it to C.`,
+  cycle: e => `Back edge: the cycle ${[...e.path, e.path[0]].join(' → ')}.`,
+  round: e => (e.changed ? `Pass ${e.i} is over: ${e.changed} estimate${e.changed > 1 ? 's' : ''} improved.` : `Pass ${e.i} is over: nothing improved.`),
   finish: () => 'Done: the tree edges hold the answer.',
 };
 
@@ -48,16 +54,30 @@ export interface GraphStage {
   T: Theme;
   g: GraphView;
   code?: Pseudocode;
-  table?: ArrayTable; // rows 'd' and 'π', one column per vertex
+  table?: ArrayTable; // rows 'd' and 'π' (or `rows`), one column per vertex
+  /** Names of the table's value row and parent row (default 'd', 'π'; null: no parent row). */
+  rows?: [string, string | null];
+  /** Which vertices light up as frontier at the start (default: every finite value). */
+  lit?: (v: string, value: number) => boolean;
+  /** The look of a vertex whose value just improved (default frontier). */
+  after?: (v: string, value: number) => 'frontier' | 'idle';
+  /** The tag every vertex shows before its value is known (default ∞). */
+  tag0?: string;
   queue?: QueueView;
-  strip?: OrderStrip; // the topological order
+  strip?: OrderStrip; // the topological order, a circuit
+  stack?: OrderStrip; // Euler tour: the stack of the walk
   cap?: Caption;
+  /** Spanning trees: an edge is `chosen` when its head leaves the queue (Prim); default `tree` edges stay tentative. */
+  mst?: boolean;
+  /** Extra motion for an accepted or rejected edge (Kruskal's edge table). */
+  verdict?: (e: Extract<GraphEvent, {t: 'accept' | 'reject'}>) => ThreadGenerator | undefined;
   /** The text on the edge while it is tested (default: `d(u) + w = via`, for weighted searches). */
   sum?: (e: Extract<GraphEvent, {t: 'consider'}>, value: Record<string, number>) => string;
 }
 
 export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<GraphEvent, GraphCtx> = {}) {
   const {T, g, table, queue, strip} = S;
+  const [VAL, PAR] = S.rows ?? ['d', 'π'];
   const fx = g.fx;
   const ctx: GraphCtx = {value: {}, parent: {}, improved: []};
   const {value, parent} = ctx;
@@ -87,14 +107,16 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         for (const v of g.ids()) parent[v] = null;
         step(e, 'Set up');
         yield* all(focus('init'), say(e));
-        table?.fillRow('π', '–');
-        yield* all(g.showTags('∞'), ...g.ids().map(v => table?.set('d', v, fmt(e.value[v]), undefined, false)));
+        if (PAR) table?.fillRow(PAR, '–');
+        yield* all(g.showTags(S.tag0 ?? '∞'), ...g.ids().map(v => table?.set(VAL, v, fmt(e.value[v]), undefined, false)));
         const known = g.ids().filter(v => e.value[v] !== Infinity);
         const next = events[i + 1];
         if (next?.t === 'queue') queued.add(i + 1);
         yield* all(
-          ...known.map(v => all(g.setNode(v, 'frontier'), roll(g.tag(v), fmt(e.value[v]), T.frontier), ring(fx, g.pos(v), g.r, T.frontier))),
-          ...known.map(v => table?.set('d', v, fmt(e.value[v]), T.frontier)),
+          ...known.map(v => (S.lit?.(v, e.value[v]) ?? true)
+            ? all(g.setNode(v, 'frontier'), roll(g.tag(v), fmt(e.value[v]), T.frontier), ring(fx, g.pos(v), g.r, T.frontier))
+            : roll(g.tag(v), fmt(e.value[v]), T.sub)),
+          ...known.map(v => table?.set(VAL, v, fmt(e.value[v]), (S.lit?.(v, e.value[v]) ?? true) ? T.frontier : undefined)),
           next?.t === 'queue' && queue ? queue.update(next.entries) : undefined,
         );
         if (key(e, 'Initialize')) yield* waitFor(DUR.key);
@@ -140,11 +162,11 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         );
         g.tag(e.v).text(fmt(e.value));
         yield* all(
-          g.setNode(e.v, 'frontier'),
+          g.setNode(e.v, S.after?.(e.v, e.value) ?? 'frontier'),
           ring(fx, g.pos(e.v), g.r, T.update),
           g.setEdge(e.u, e.v, 'tree'),
-          table?.set('d', e.v, fmt(e.value), T.ink),
-          table?.set('π', e.v, e.u, T.ink),
+          table?.set(VAL, e.v, fmt(e.value), T.ink),
+          PAR ? table?.set(PAR, e.v, e.u, T.ink) : undefined,
           say(e),
         );
         sum!.remove();
@@ -163,16 +185,18 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
       }
       case 'settle': {
         step(e, `${e.u} settled`);
-        yield* all(g.setNode(e.u, 'final'), table?.color('d', e.u, T.final), g.unfocus(), S.code?.clear(), say(e));
+        yield* all(g.setNode(e.u, 'final'), table?.color(VAL, e.u, T.final), g.unfocus(), S.code?.clear(), say(e));
         yield* all(...ctx.improved.map(([v]) => g.setEdge(e.u, v, 'active', DUR.quick)));
         if (key(e, `${e.u} settled`)) yield* waitFor(DUR.key);
         else yield* waitFor(DUR.move);
         yield* all(...ctx.improved.map(([v]) => g.setEdge(e.u, v, parent[v] === e.u ? 'tree' : 'idle', DUR.quick)));
+        if (S.mst && parent[e.u]) yield* g.setEdge(parent[e.u]!, e.u, 'chosen', DUR.quick);
         break;
       }
       case 'discover': {
         step(e, `Discover ${e.u}`);
-        yield* all(focus('discover'), say(e));
+        // a scene may name other lines for a vertex found along an edge ('discover:from') than for a run's root
+        yield* all(focus(e.from ? ('discover:from' as GraphEvent['t']) : 'discover'), say(e));
         if (e.from) yield* all(g.setEdge(e.from, e.u, 'active', DUR.quick), g.travel(e.from, e.u));
         const tag = e.time !== undefined ? `${e.time}/` : e.layer !== undefined ? String(e.layer) : null;
         yield* all(
@@ -212,6 +236,8 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
           yield* shake(g.edge(e.u, e.v).w);
           yield* g.setEdge(e.u, e.v, 'dropped');
         }
+        const extra = S.verdict?.(e);
+        if (extra) yield* extra;
         if (key(e, ok ? 'Edge taken' : 'Edge skipped')) yield* waitFor(DUR.key);
         break;
       }
@@ -222,12 +248,57 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         if (key(e, `${e.u} placed`)) yield* waitFor(DUR.key);
         break;
       }
+      case 'walk': {
+        step(e, `Walk ${e.u}${e.v}`);
+        yield* all(focus('walk'), say(e), g.setEdge(e.u, e.v, 'active', DUR.quick));
+        yield* g.travel(e.u, e.v);
+        yield* all(g.setEdge(e.u, e.v, 'chosen'), g.setNode(e.v, 'frontier'), ring(fx, g.pos(e.v), g.r, T.frontier),
+                   S.stack ? S.stack.put(e.v, g.pos(e.v), 'back') : undefined);
+        if (key(e, `${e.u}${e.v} used`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'emit': {
+        step(e, `Emit ${e.u}`);
+        yield* all(focus('emit'), say(e), g.pulse(e.u, T.current));
+        if (S.stack) yield* S.stack.take('back');
+        yield* all(g.setNode(e.u, e.copies ? 'frontier' : 'final'), strip ? strip.put(e.u, g.pos(e.u), 'back') : undefined);
+        if (key(e, `${e.u} output`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'component': {
+        step(e, `Component ${e.index}`);
+        yield* all(focus('component'), say(e));
+        yield* all(...e.nodes.map(v => all(g.setNode(v, 'final'), g.label(v, `C${e.index}`, T.final), g.pulse(v, T.final))));
+        if (key(e, `Component ${e.index}`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'cycle': {
+        step(e, 'Cycle');
+        yield* all(focus('cycle'), say(e));
+        const ring0 = [...e.path, e.path[0]];
+        for (let i = 0; i + 1 < ring0.length; i++) yield* all(g.setEdge(ring0[i], ring0[i + 1], 'back', DUR.quick), g.setNode(ring0[i], 'reject', DUR.quick));
+        yield* all(...e.path.map(v => g.pulse(v, T.reject)));
+        key(e, 'Cycle found');
+        yield* waitFor(DUR.end);
+        break;
+      }
+      case 'round': {
+        step(e, `Pass ${e.i}`);
+        yield* all(focus('round'), say(e), S.code?.clear());
+        if (key(e, `Pass ${e.i}`)) yield* waitFor(DUR.key);
+        else yield* waitFor(DUR.move);
+        break;
+      }
       case 'finish': {
         yield* all(focus('finish'), say(e));
         const keep = new Set<string>(g.ids());
-        for (const [v, p] of Object.entries(e.parent)) if (p) keep.add(p + v);
+        const tree = e.tree ?? Object.entries(e.parent).flatMap(([v, p]) => (p ? [[p, v] as [string, string]] : []));
+        for (const [p, v] of tree) {
+          const r = g.edge(p, v);
+          keep.add(r.u + r.v);
+        }
         yield* g.only(keep);
-        yield* all(...Object.entries(e.parent).flatMap(([v, p]) => (p ? [g.setEdge(p, v, 'path')] : [])));
+        yield* all(...tree.map(([p, v]) => g.setEdge(p, v, 'path')));
         key(e, 'Done');
         yield* waitFor(DUR.end);
         break;

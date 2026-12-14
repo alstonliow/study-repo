@@ -180,6 +180,10 @@ Each DFS tree of the second search consists of exactly the vertices of one SCC.
 \end{algorithm}
 ```
 
+::: {#fig-strongly-connected-components-2 .animation}
+The two passes of Kosaraju's algorithm on the graph of @fig-strongly-connected-components-1.
+:::
+
 Tarjan's algorithm finds the SCCs with a single depth-first search. It records for each vertex the earliest vertex on the current DFS path that it can reach, and outputs an SCC when a vertex can reach nothing earlier than itself. The running time is also $O(|V|+|E|)$. The two-pass algorithm above is easier to prove correct.
 
 Once the SCCs are known, the component graph is built in $O(|V|+|E|)$ time, and many problems on general directed graphs reduce to a problem on the DAG $G^{\mathrm{SCC}}$, solved in topological order. Within one SCC every vertex reaches every other.

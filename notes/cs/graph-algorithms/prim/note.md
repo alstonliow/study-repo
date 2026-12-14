@@ -40,6 +40,10 @@ Grow one tree from a start vertex $s$. Keep every vertex $v$ not yet in the tree
 \end{algorithm}
 ```
 
+::: {#fig-prim-2 .animation}
+Prim's algorithm from $a$ on the graph of @fig-minimum-spanning-trees-1, one vertex at a time.
+:::
+
 ::: {#fig-minimum-spanning-trees-2}
 
 ```{=latex}

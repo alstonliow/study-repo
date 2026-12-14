@@ -37,6 +37,10 @@ Sort the edges by weight. Start with every vertex in its own component (a union-
 \end{algorithm}
 ```
 
+::: {#fig-kruskal-2 .animation}
+Kruskal's algorithm on the graph of @fig-minimum-spanning-trees-1, one edge at a time.
+:::
+
 ::: {#thm-kruskal .theorem name="Kruskal's algorithm" related="thm-cn-thm-70"}
 
 Kruskal's algorithm returns an MST in $O(|E|\log|V|)$ time.

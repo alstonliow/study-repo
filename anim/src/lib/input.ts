@@ -19,7 +19,7 @@ export type Schema =
   | {kind: 'record'; fields: Record<string, Schema>}
   | {kind: 'oneOf'; values: (string | number)[]}
   | {kind: 'ops'; ops: string[]; max?: number} // an operation script (src/lib/ops.ts), the operations allowed
-  | {kind: 'graph'; directed?: boolean; weights?: {min?: number; max?: number; int?: boolean}; maxNodes?: number; source?: boolean};
+  | {kind: 'graph'; directed?: boolean; weights?: {min?: number; max?: number; int?: boolean}; maxNodes?: number; source?: boolean; loops?: boolean};
 
 /** Positions of an input's items in figure coordinates (y up), which `fit` (layouts.ts) maps into the stage. */
 export type Placement = Record<string, [number, number]>;
@@ -80,7 +80,7 @@ export function validate(s: Schema, x: unknown, at = 'the input'): string[] {
         const at = `edge ${i + 1}`;
         if (!Array.isArray(e) || e.length < (s.weights ? 3 : 2)) return void out.push(`${at} must be ${s.weights ? 'u, v, weight' : 'u, v'}`);
         for (const v of e.slice(0, 2)) if (!V.has(v)) out.push(`${at} uses ${String(v)}, which is not a vertex`);
-        if (e[0] === e[1]) out.push(`${at} is a loop`);
+        if (e[0] === e[1] && !s.loops) out.push(`${at} is a loop`);
         if (s.weights) out.push(...validate({kind: s.weights.int ? 'int' : 'number', min: s.weights.min, max: s.weights.max}, e[2], `the weight of ${at}`));
       });
       if (s.source && !V.has(g.source as string)) out.push('the source must be one of the vertices');
