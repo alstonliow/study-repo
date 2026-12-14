@@ -46,6 +46,13 @@ export const snap = (v: number) => Math.round(v / GRID) * GRID;
 export const CANVAS = {w: 1920, h: 1080} as const;
 const LEFT = {x: -920, w: 1080};
 const CODE: Box = {x: 200, y: -472, w: 720, h: 944};
+/**
+ * Where the web player crops the canvas (meta/SPEC.md §18.5): the fraction of
+ * the 1920 px width left of the pseudocode column, one grid unit before it.
+ * The website shows the pseudocode as HTML beside the cropped canvas; key
+ * frames and the PDF keep the whole canvas.
+ */
+export const CODE_SPLIT = (CODE.x - 8 + 960) / 1920;
 const TITLE: [number, number] = [-920, -472];
 const TOP = -424; // the stage's top edge, under the title
 const CAPTION: Box = {...LEFT, y: 368, h: 104};

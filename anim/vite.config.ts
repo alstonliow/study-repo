@@ -39,10 +39,13 @@ export default makeProject({name: '${id}', scenes: [scene], variables: {theme: '
 }
 
 export default defineConfig({
+  base: './',                      // asset URLs relative to the chunk: the site serves dist/ under /study-repo/anim/
   plugins: [motionCanvas({project: ids.map(id => `./.projects/${id}.ts`)}), ffmpeg()],
   build: {
     outDir: GALLERY ? 'dist-gallery' : 'dist',
-    assetsInlineLimit: 1e7,
+    // fonts are files of their own (assets/), fetched in parallel with the runtime, not
+    // base64 inside it: the runtime stays near 0.7 MB gzip (meta/SPEC.md §18.5 item 6)
+    assetsInlineLimit: 0,
     modulePreload: false,          // player.js loads the runtime itself, only on mount()
     chunkSizeWarningLimit: 4000,   // the runtime, MathJax and fonts are one file on purpose
     // dist/player.js (src/player/player.ts), dist/scenes/<id>.js, and the chunks

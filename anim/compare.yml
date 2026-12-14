@@ -1,0 +1,16 @@
+# Compare mode of the animation player (meta/SPEC.md §18.5 item 5): pairs of
+# scenes shown side by side, the second kept in step with the first.
+#
+#   left, right  animation block ids (scenes); `gallery` only in a demo pair
+#   by           step (step i against step i), key (key frame i against key
+#                frame i) or time (the same fraction of each scene)
+#   demo         true: shown only on the viewer page, never on the website
+#                (http://127.0.0.1:5180/viewer/index.html?id=<left>&compare=<right>&by=<by>)
+#
+# On the website both players of a pair get the compare switch, each with the
+# other as its partner. Planned: Dijkstra against breadth-first search.
+pairs:
+  - left: fig-dijkstra-2
+    right: gallery
+    by: key
+    demo: true

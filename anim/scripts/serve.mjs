@@ -5,7 +5,7 @@ import {extname, join, normalize} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const types = {'.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.css': 'text/css', '.mp4': 'video/mp4'};
+const types = {'.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.css': 'text/css', '.mp4': 'video/mp4', '.woff2': 'font/woff2'};
 
 export function serve(port = Number(process.env.PORT ?? 5180)) {
   const server = http.createServer(async (req, res) => {

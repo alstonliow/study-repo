@@ -21,10 +21,15 @@ header button { background: transparent; color: inherit; border: 1px solid var(-
 // Development page for one scene (?id=<id>), and the page scripts/export.mjs
 // drives (?export=1). The markup is the website's (src/player/player.ts).
 // ?dist=dist-gallery&out=output-gallery shows the gallery (npm run gallery).
+// ?compare=<id>&by=step|key|time adds a compare partner; ?compare=gallery is the
+// demo of anim/compare.yml: the gallery comes from its own build (dist-gallery).
+// A deep link #<id>@<step> opens that step.
 const q = new URLSearchParams(location.search);
 const safe = (v, d) => (/^[\w-]+$/.test(v ?? '') ? v : d);
 const DIST = safe(q.get('dist'), 'dist'), OUT = safe(q.get('out'), 'output');
 const {mount, TOKENS} = await import(`../${DIST}/player.js`);
+const partner = safe(q.get('compare'), '');
+const by = ['step', 'key', 'time'].includes(q.get('by')) ? q.get('by') : 'step';
 const id = q.get('id') ?? 'fig-dijkstra-2';
 let theme = q.get('theme') ?? localStorage.getItem('anim-theme') ?? 'dark';
 const paint = t => {
@@ -36,21 +41,29 @@ const man = await fetch(`../${OUT}/${id}/manifest.json`, {cache: 'no-store'}).th
 const img = (cls, file) => ['light', 'dark'].map(t => `<img class="${cls} k-${t}" src="../${OUT}/${id}/${t}/${file}" alt="">`).join('');
 document.getElementById('id').textContent = id;
 document.getElementById('slot').innerHTML = `
-  <div class="anim" data-anim="${id}" data-theme="${theme}" tabindex="0">
+  <div class="anim${man.split ? ' anim-cropped' : ''}" data-anim="${id}" data-theme="${theme}" tabindex="0"${partner ? ` data-compare="${partner}" data-compare-by="${by}"` : ''}${man.split ? ` style="--split:${man.split};--ar:${Math.round(1920 * man.split)} / 1080"` : ''}>
     <div class="anim-stage">
-      <div class="anim-screen">${man.figures[0] ? img('anim-poster', man.figures[0].file) : ''}</div>
+      <div class="anim-view">
+        <div class="anim-screen">${man.figures[0] ? img('anim-poster', man.figures[0].file) : ''}</div>
+        <div class="anim-code"></div>
+      </div>
       <div class="anim-bar"></div>
     </div>
     <ol class="anim-keys">${man.figures.map(f => `<li><button data-frame="${f.frame}">${img('', f.file)}<span class="anim-k-t">${esc(f.title)}</span><span class="anim-k-c">${esc(f.caption)}</span></button></li>`).join('')}</ol>
   </div>`;
 paint(theme);
 const root = document.querySelector('.anim');
-const ctl = await mount(root, id, theme);
+// the gallery partner lives in its own build, with its own runtime
+const other = partner === 'gallery' && DIST !== 'dist-gallery' ? await import('../dist-gallery/player.js') : null;
+const ctl = await mount(root, id, theme, {link: !q.has('export'), ...(other ? {partner: t => other.engine('gallery', t)} : {})});
+window.__ctl = ctl;
+const deep = /^#([\w-]+)@(\d+)$/.exec(location.hash);
+if (deep && deep[1] === id) ctl.goStep(Number(deep[2]) - 1);
 if (q.has('export')) {
   window.__export = t => ctl.keyFrames(t);
   window.__duration = () => ctl.duration();
   window.__frame = (f, t) => ctl.frame(f, t);
-  window.__contract = () => ({marks: ctl.marks(), frames: ctl.duration()});
+  window.__contract = () => ({marks: ctl.marks(), frames: ctl.duration(), split: ctl.split()});
   window.__ready = true;
 } else {
   root.focus();

@@ -30,6 +30,13 @@ export function provide(data: AnimData) {
   store.set(data.id, data);
 }
 
+/** A scene's data by its id, outside the scene (the player's HTML pseudocode). */
+export function dataOf(id: string): AnimData {
+  const data = store.get(id);
+  if (!data) throw new Error(`no animation data for ${id}`);
+  return data;
+}
+
 export function useData(): AnimData {
   const data = store.get(useScene().name);
   if (!data) throw new Error('no animation data: run `make anim-data` and build through vite.config.ts');

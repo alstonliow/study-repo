@@ -57,9 +57,10 @@ try {
       if (shots.length < 3 || shots.length > KEYS_MAX) problems.push(`${theme}: ${shots.length} key frames, need 3 to ${KEYS_MAX}`);
     }
     if (figures.length) {
-      await writeFile(new URL('manifest.json', out), JSON.stringify({id, figures}, null, 2));
-      // scene contract v2 (src/lib/contract.ts): the event → line + frame map and the steps, checked
-      const {marks, frames} = await page.evaluate(() => window.__contract());
+      // scene contract v2 (src/lib/contract.ts): the event → line + frame map and the steps, checked;
+      // `split`: where the web player crops the canvas (src/lib/layouts.ts, CODE_SPLIT)
+      const {marks, frames, split} = await page.evaluate(() => window.__contract());
+      await writeFile(new URL('manifest.json', out), JSON.stringify({id, split, figures}, null, 2));
       // the scene's data: gen/<id>.json (a note's block), gallery/<id>.json (the gallery)
       const data = [`../gen/${id}.json`, `../gallery/${id}.json`].map(f => new URL(f, import.meta.url)).find(existsSync);
       const gen = JSON.parse(readFileSync(data, 'utf8'));
