@@ -32,6 +32,10 @@ A $k$-bit counter is incremented by flipping the trailing $1$s to $0$ and the ne
 \end{algorithm}
 ```
 
+::: {#fig-amortized-analysis-2 .animation}
+Eight increments of a 6-bit counter, from $0$ to $8$: the trailing $1$s are reset and the next $0$ is set, so the flips add up to less than twice the number of increments.
+:::
+
 ::: {#fig-amortized-analysis-1}
 
 ```{=latex}
@@ -210,6 +214,10 @@ Let a table of size $m$ holding $n$ items double when an insertion finds it full
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-amortized-analysis-3 .animation}
+A table of size 4 grows to 8 when an insertion finds it full, and shrinks back to 4 when a deletion leaves it a quarter full.
+:::
 
 ## The charging method
 

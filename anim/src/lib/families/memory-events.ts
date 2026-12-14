@@ -16,6 +16,7 @@ export type MemEvent =
   | {t: 'point'; at: number; to: number | null} // word `at` holds the address of word `to` (null: 0x0)
   | {t: 'read'; at: number} // a word is read: it lights up
   | {t: 'var'; name: string; value: Key} // a variable in the dock (an address, a size)
+  | {t: 'drop'; at: number} // a word leaves use (its value stays in memory, dimmed: forgotten, not erased)
   | {t: 'op'; op: Op} // an operation of the script begins (the dock's op)
   | {t: 'test'; text: string; yes: boolean} // a condition is tested (no motion: its line lights, the caption says what was found)
   | {t: 'done'};

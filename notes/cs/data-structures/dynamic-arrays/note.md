@@ -141,3 +141,7 @@ Let a dynamic array double when full and, after a deletion, reallocate to length
 \end{algorithm}
 ```
 
+::: {#fig-dynamic-arrays-2 .animation}
+Deleting from a block of 16 words that holds 5 items: when fewer than a quarter of the words are used, the items move into a block of length $2n$ and the old block is freed.
+:::
+

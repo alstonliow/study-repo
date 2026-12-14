@@ -46,6 +46,10 @@ An *array sequence* stores the $n$ items in a static array (@def-static-array) o
 \end{algorithm}
 ```
 
+::: {#fig-linked-lists-and-dynamic-arrays-3 .animation}
+Inserting an item into an array sequence of length 4 and deleting another: a new array is allocated and every item is copied, the ones after the change shifted by one slot.
+:::
+
 ## Linked lists and dynamic arrays
 
 Linked lists (@sec-cs-data-structures-linked-lists) make the operations at the front fast; dynamic arrays (@sec-cs-data-structures-dynamic-arrays) keep the fast reads of an array and make the operations at the end fast.

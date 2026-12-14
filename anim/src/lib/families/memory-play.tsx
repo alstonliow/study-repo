@@ -31,6 +31,7 @@ export const SAY: PerEvent<MemEvent, MemoryCtx, string> = {
   point: (e, c) => (e.to === null ? `${c.view.addr(e.at)} holds 0x0: it points nowhere.` : `${c.view.addr(e.at)} holds the address ${c.view.addr(e.to)}: a pointer.`),
   read: (e, c) => `Read ${c.view.addr(e.at)}.`,
   var: e => `${e.name} = ${e.value}.`,
+  drop: (e, c) => `${c.view.addr(e.at)} is no longer part of the array.`,
   op: e => `${opText(e.op)}.`,
   test: e => `${e.text}: ${e.yes ? 'yes' : 'no'}.`,
   done: () => 'Done.',
@@ -42,7 +43,7 @@ export function* playMemory(S: MemoryStage, events: MemEvent[], beats: Beats<Mem
   const B = beatsOf(beats, S.code, S.cap, ctx, SAY);
   let lit: number[] = []; // words lit by the last event, back to idle at the next
   for (const e of events) {
-    const title = {alloc: 'Allocate', free: 'Free', write: 'Write', point: 'Point', read: 'Read', var: 'Set', op: 'Operation', test: 'Test', done: 'Done'}[e.t];
+    const title = {alloc: 'Allocate', free: 'Free', write: 'Write', point: 'Point', read: 'Read', var: 'Set', drop: 'Forget', op: 'Operation', test: 'Test', done: 'Done'}[e.t];
     B.step(e, title);
     const back = lit.length ? v.setWord(lit, 'idle') : undefined;
     lit = [];
@@ -78,6 +79,9 @@ export function* playMemory(S: MemoryStage, events: MemEvent[], beats: Beats<Mem
         break;
       case 'var':
         if (S.vars) yield* S.vars.set(e.name, e.value);
+        break;
+      case 'drop':
+        yield* v.setWord(e.at, 'dim');
         break;
       case 'op':
         break;
