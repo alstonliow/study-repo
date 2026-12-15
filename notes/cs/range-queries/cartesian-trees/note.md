@@ -78,7 +78,7 @@ The Cartesian tree of $A$ is built in $O(n)$ time with a stack that holds the ri
 \OUTPUT Children $\mathrm{left}[\cdot],\mathrm{right}[\cdot]$ and the root
 \STATE $S\gets$ empty stack of positions
 \FOR{$i=0$ \TO $n-1$}
-    \STATE $\mathit{last}\gets\textsc{nil}$
+    \STATE $\mathit{last}\gets\mathrm{nil}$
     \WHILE{$S$ not empty \AND $A[\mathrm{top}(S)]>A[i]$}
         \STATE $\mathit{last}\gets\mathrm{pop}(S)$
     \ENDWHILE
