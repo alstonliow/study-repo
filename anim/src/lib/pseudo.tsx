@@ -20,6 +20,7 @@ export interface PseudoOptions {
   width: number;
   fontSize?: number;
   lineHeight?: number;
+  minLineHeight?: number; // the rows tighten to this (default 40)
   /** The column's height: long lines wrap, and rows tighten (down to 40 px) until the block fits. */
   height?: number;
   indent?: number;
@@ -48,7 +49,7 @@ export class Pseudocode {
     // long lines wrap at part boundaries; the rows tighten until the block fits its column
     const wrapped = this.lines.map(ln => this.wrap(ln.parts, fs, W - 16 - (ln.n === null ? 0 : numW + ln.depth * indent)));
     const total = wrapped.reduce((a, w) => a + w.length, 0);
-    if (o.height) while (lh > 40 && (total + 2) * lh + lh * 0.55 > o.height) lh -= 8;
+    if (o.height) while (lh > (o.minLineHeight ?? 40) && (total + 2) * lh + lh * 0.55 > o.height) lh -= 8;
     this.lh = lh;
     this.span = [];
     let acc = 0;

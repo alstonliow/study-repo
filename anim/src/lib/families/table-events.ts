@@ -5,10 +5,13 @@
  */
 export type Key = number | string;
 export type Cell = [number, number];
+/** Header labels lit while a cell is computed (a row label, a column label); `hit` when they match. */
+export interface Labels {row?: number; col?: number; hit?: boolean}
 
 export type TableEvent =
   | {t: 'base'; cells: Cell[]; value: Key} // base cases, all at once
-  | {t: 'cell'; at: Cell; value: Key; from: Cell[]; expr?: string} // computed from the cells it uses
+  | {t: 'cell'; at: Cell; value: Key; from: Cell[]; expr?: string; fast?: boolean; labels?: Labels; plus?: number} // computed from the cells it uses
+  | {t: 'walk'; from: Cell; to: Cell; take?: string} // one step of a traceback (a marker moves; `take` is a letter that joins the answer)
   | {t: 'order'; cells: Cell[]} // the fill order, shown once
   | {t: 'trace'; path: Cell[]} // reading the answer back
   | {t: 'var'; name: string; value: Key}

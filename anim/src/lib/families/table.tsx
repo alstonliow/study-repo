@@ -1,12 +1,12 @@
 import {Line, Node, Rect, Txt} from '@motion-canvas/2d';
 import {type ThreadGenerator, Vector2, all, easeInOutCubic, sequence} from '@motion-canvas/core';
-import {fly, ring, roll} from '../fx';
+import {fly, forget, ring, roll, strike} from '../fx';
 import {type Box, SPACE, UNIT, centre, tier} from '../layouts.ts';
-import {DUR} from '../motion.ts';
+import {DUR, EASE, arc} from '../motion.ts';
 import {look, tint, type State} from '../states.ts';
 import {FONT, FS, Theme} from '../theme';
 import {face} from '../widgets';
-import type {Cell, Key} from './table-events.ts';
+import type {Cell, Key, Labels} from './table-events.ts';
 
 /**
  * The table view (meta/SPEC.md §18.4 item 5): a DP table with row and column
@@ -42,6 +42,12 @@ export class TableView {
   private readonly bg: Rect[][] = [];
   private readonly expr: Txt;
   private trail: Line[] = []; // the last computed cell's arrows
+  private readonly rowL: Txt[] = []; // header labels, by row and column
+  private readonly colL: Txt[] = [];
+  private lit: Txt[] = []; // header labels lit for the cell being computed
+  private marker?: Rect; // the traceback's marker
+  private settled?: Cell; // the last computed cell, still lit as `final`
+  private answer = ''; // what the traceback has read off so far
   readonly k: number;
   private readonly x0: number; // local left edge of the cells
   private readonly y0: number; // local top edge of the cells
@@ -84,10 +90,18 @@ export class TableView {
     } else {
       for (let r = 0; r <= rows; r++) this.grid.add(<Line points={[[Lx, Ty + r * CH], [Rx, Ty + r * CH]]} stroke={T.faint} lineWidth={2} />);
       for (let c = 0; c <= cols; c++) this.grid.add(<Line points={[[Lx + c * CW, Ty], [Lx + c * CW, By]]} stroke={T.faint} lineWidth={2} />);
-      o.colLabels?.forEach((l, c) => l && this.grid.add(<Txt text={l} position={[Lx + (c + 0.5) * CW, Ty - CH / 2]} fontFamily={face(l)}
-                                                              fontSize={FS.small} fill={T.sub} />));
-      o.rowLabels?.forEach((l, r) => l && this.grid.add(<Txt text={l} position={[Lx - CW / 2, Ty + (r + 0.5) * CH]} fontFamily={face(l)}
-                                                              fontSize={FS.small} fill={T.sub} />));
+      o.colLabels?.forEach((l, c) => {
+        if (!l) return;
+        const t = (<Txt text={l} position={[Lx + (c + 0.5) * CW, Ty - CH / 2]} fontFamily={face(l)} fontSize={FS.small} fill={T.sub} />) as Txt;
+        this.colL[c] = t;
+        this.grid.add(t);
+      });
+      o.rowLabels?.forEach((l, r) => {
+        if (!l) return;
+        const t = (<Txt text={l} position={[Lx - CW / 2, Ty + (r + 0.5) * CH]} fontFamily={face(l)} fontSize={FS.small} fill={T.sub} />) as Txt;
+        this.rowL[r] = t;
+        this.grid.add(t);
+      });
     }
     this.expr = (<Txt text="" position={[(Lx + Rx) / 2, By + SPACE.s + CH / 2]} fontFamily={FONT.serif} fontSize={FS.body} fill={T.frontier}
                       opacity={0} />) as Txt;
@@ -137,30 +151,68 @@ export class TableView {
   }
 
   /** The last cell's arrows and expression go (before the next cell, a fill order or a traceback). */
-  *clear(): ThreadGenerator {
+  *clear(dur: number = DUR.quick): ThreadGenerator {
     const old = this.trail;
     this.trail = [];
-    yield* all(...old.map(l => l.opacity(0, DUR.quick)), this.expr.opacity(0, DUR.quick));
+    yield* all(...old.map(l => l.opacity(0, dur)), this.expr.opacity(0, dur));
     for (const l of old) l.remove();
   }
 
+  /** Light the header labels of a cell being computed (green when the two letters match). */
+  private *light(l: Labels, dur: number) {
+    const hit = l.hit ? this.T.final : this.T.current;
+    const ts = [l.row !== undefined ? this.rowL[l.row] : undefined, l.col !== undefined ? this.colL[l.col] : undefined].filter(Boolean) as Txt[];
+    this.lit = ts;
+    yield* all(...ts.map(t => t.fill(hit, dur)));
+  }
+  private *unlight(dur: number = DUR.quick) {
+    const old = this.lit;
+    this.lit = [];
+    yield* all(...old.map(t => t.fill(this.T.sub, dur)));
+  }
+
   /**
-   * Cell `at` from the cells it uses: arrows in, the expression, the value
-   * flies in. The arrows, the expression and the used cells' tint stay until
-   * the next event clears them.
+   * Cell `at` from the cells it uses: arrows in, the expression, a copy of each
+   * used value flies to the cell; with two the larger lands and the other is
+   * struck through and fades; a match adds `plus` on the way. The arrows, the
+   * expression and the used cells' tint stay until the next event clears them.
+   * `fast` runs the same motion at 0.4 of the time (routine cells).
    */
-  *compute(at: Cell, v: Key, from: Cell[], expr?: string, prev: Cell[] = []) {
-    const T = this.T, to = this.at(at);
-    yield* all(this.clear(), this.setCell(prev, 'idle'));
-    const arrows = from.map(f => this.connector(f, at, T.frontier, 4, true));
+  *compute(at: Cell, v: Key, from: Cell[], expr?: string, prev: Cell[] = [], o: {fast?: boolean; labels?: Labels; plus?: number} = {}) {
+    const T = this.T, to = this.at(at), f = o.fast ? 0.4 : 1;
+    const q = DUR.quick * f, mv = DUR.move * f, tr = DUR.travel * f;
+    yield* all(this.clear(q), this.setCell(this.settled ? [...prev, this.settled] : prev, 'idle', q), this.unlight(q));
+    const arrows = from.map(c => this.connector(c, at, T.frontier, 4, true));
     this.trail = arrows;
     for (const l of arrows) this.under.add(l);
-    yield* all(this.setCell(from, 'frontier'), this.setCell(at, 'current'), ...arrows.map(l => l.end(1, DUR.move, easeInOutCubic)),
-               expr ? this.expr.text(expr).opacity(0).opacity(1, DUR.quick) : undefined);
-    const src = expr ? this.expr.position() : from.length ? this.at(from[from.length - 1]) : to.addY(-CH);
-    yield* fly(this.fx, String(v), src, to, {font: face(String(v)), size: FS.body, color: T.update}, DUR.travel);
-    this.txt[at[0]][at[1]].text(String(v)).fontFamily(face(String(v)));
-    yield* all(ring(this.fx, to, CW / 2, T.update, DUR.move), this.setCell(at, 'final'));
+    yield* all(this.setCell(from, 'frontier', q), this.setCell(at, 'current', q), ...arrows.map(l => l.end(1, mv, easeInOutCubic)),
+               expr ? this.expr.text(expr).opacity(0).opacity(1, q) : undefined, o.labels ? this.light(o.labels, q) : undefined);
+    const font = face(String(v));
+    const chips = from.map(c => {
+      const t = (<Txt text={this.txt[c[0]][c[1]].text()} fontFamily={font} fontSize={FS.min} fill={T.frontier} position={this.at(c)}
+                      shadowColor={T.frontier} shadowBlur={12} />) as Txt;
+      this.fx.add(t);
+      return t;
+    });
+    const slot = (k: number) => to.add(new Vector2((k - (chips.length - 1) / 2) * 40, 0));
+    if (chips.length) {
+      yield* all(...chips.map((t, k) => arc(this.at(from[k]), slot(k), p => t.position(p), tr)));
+      const vals = chips.map(t => Number(t.text()));
+      const win = vals.indexOf(Math.max(...vals));
+      const lose = chips.length > 1 && vals[0] !== vals[1] ? chips.filter((_, k) => k !== win) : [];
+      const old: Node[] = [];
+      yield* all(...lose.map(t => (function* () { old.push(yield* strike(this.fx, t, T.reject, 14, mv)); }).call(this)));
+      for (const t of lose) t.remove();
+      const keep = chips.filter(t => !lose.includes(t));
+      yield* all(...keep.map(t => all(t.position(to, mv, EASE.move), t.fontSize(FS.body, mv, EASE.move))), ...old.map(n => forget(n, mv)));
+      if (o.plus) yield* roll(keep[0], String(v), T.update, q);
+      for (const t of chips) t.remove();
+    } else {
+      yield* fly(this.fx, String(v), expr ? this.expr.position() : to.addY(-CH), to, {font, size: FS.body, color: T.update}, tr);
+    }
+    this.txt[at[0]][at[1]].text(String(v)).fontFamily(font);
+    this.settled = at;
+    yield* all(ring(this.fx, to, CW / 2, T.update, mv), this.setCell(at, 'final', q));
   }
 
   /** The fill order, as a path drawn through the cells and taken away. */
@@ -185,5 +237,39 @@ export class TableView {
       }
       yield* all(...step);
     }
+  }
+
+  /**
+   * One step of a traceback: the marker moves from cell `a` to cell `b` with an
+   * arrow under the digits; a `take`n letter flies to the answer line under the table.
+   */
+  *walk(a: Cell, b: Cell, take?: string) {
+    const T = this.T;
+    if (!this.marker) yield* all(this.clear(), this.unlight(), this.setCell(this.settled ?? [], 'idle'));
+    this.settled = undefined;
+    if (!this.marker) {
+      this.answer = '';
+      this.marker = (<Rect position={this.at(a)} width={CW - 4} height={CH - 4} radius={10} stroke={T.current} lineWidth={7} />) as Rect;
+      this.fx.add(this.marker);
+      yield* all(this.setCell(a, 'path'), this.expr.text('S = ').fill(T.final).opacity(0).opacity(1, DUR.quick));
+    }
+    const l = this.connector(a, b, T.current, 5, true);
+    this.under.add(l);
+    const m = this.marker;
+    yield* all(l.end(1, DUR.move, easeInOutCubic), arc(this.at(a), this.at(b), p => m.position(p), DUR.move, 0), this.setCell(b, 'path'));
+    if (take) {
+      yield* fly(this.fx, take, this.at(b), this.expr.position(),
+                 {font: face(take), size: FS.body, color: T.final}, DUR.travel);
+      this.answer += take;
+      this.expr.text(`S = ${this.answer}`);
+    }
+  }
+
+  /** The traceback's marker goes. */
+  *release() {
+    const m = this.marker;
+    this.marker = undefined;
+    if (m) yield* m.opacity(0, DUR.move);
+    m?.remove();
   }
 }

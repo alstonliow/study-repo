@@ -26,6 +26,7 @@ export const SAY: PerEvent<TableEvent, TableCtx, string> = {
   cell: e => `Cell ${at(e.at)} = ${e.value}${e.expr ? `, ${e.expr}` : ''}, from ${e.from.map(at).join(' and ') || 'nothing'}.`,
   order: () => 'The fill order: every cell after the cells it uses.',
   trace: () => 'Read the answer back from the last cell.',
+  walk: e => `Step from ${at(e.from)} to ${at(e.to)}${e.take ? `, taking ${e.take}` : ''}.`,
   done: () => 'Done.',
 };
 
@@ -40,7 +41,7 @@ export function* playTable(S: TableStage, events: TableEvent[], beats: Beats<Tab
       if (vars) yield* vars.set(e.name, e.value);
       continue;
     }
-    const title = ({base: 'Base cases', cell: 'Cell', order: 'Fill order', trace: 'Traceback', done: 'Done'} as const)[e.t];
+    const title = ({base: 'Base cases', cell: 'Cell', walk: 'Traceback step', order: 'Fill order', trace: 'Traceback', done: 'Done'} as const)[e.t];
     B.step(e, title);
     // the last cell's arrows and the cells it used stay up until another kind of event
     const tidy = e.t !== 'cell' && used.length ? all(tb.clear(), tb.setCell(used, 'idle')) : undefined;
@@ -51,8 +52,11 @@ export function* playTable(S: TableStage, events: TableEvent[], beats: Beats<Tab
         yield* all(...e.cells.map(c => tb.set(c, e.value, tb.T.ink)));
         break;
       case 'cell':
-        yield* tb.compute(e.at, e.value, e.from, e.expr, used);
+        yield* tb.compute(e.at, e.value, e.from, e.expr, used, {fast: e.fast, labels: e.labels, plus: e.plus});
         used = e.from;
+        break;
+      case 'walk':
+        yield* tb.walk(e.from, e.to, e.take);
         break;
       case 'order':
         yield* tb.order(e.cells);
@@ -61,6 +65,7 @@ export function* playTable(S: TableStage, events: TableEvent[], beats: Beats<Tab
         yield* tb.traceback(e.path);
         break;
       case 'done':
+        yield* tb.release();
         yield* waitFor(DUR.end);
         break;
     }

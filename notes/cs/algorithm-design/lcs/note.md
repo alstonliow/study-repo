@@ -58,6 +58,10 @@ Given strings $A$ and $B$, find a longest string that is a subsequence of both. 
 \end{algorithm}
 ```
 
+::: {#fig-lcs-1 .animation}
+The table of the longest common subsequence of ABCBDAB and BDCABA, filled from the corner up and left, and the walk back from the top left corner that reads one answer off.
+:::
+
 ::: {#fig-subproblem-design-1}
 
 ```{=latex}
