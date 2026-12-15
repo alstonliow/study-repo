@@ -73,6 +73,10 @@ To `find(k)` in a binary search tree, start at the root: if $k$ is smaller than 
 \end{algorithm}
 ```
 
+::: {#fig-binary-search-trees-1 .animation}
+Find $11$ and then $12$ in a search tree on the keys $2,4,6,7,8,10,11,13,15$: the key walks down the path; the second search ends at a missing child.
+:::
+
 To use a tree as a *sequence*, let the traversal order be the sequence order. To reach the $i$-th node quickly, every node stores the size of its subtree.
 
 ::: {#prp-subtree-at .proposition name="The $i$-th node"}
@@ -106,6 +110,10 @@ The traversal order of $X$'s subtree is the $n_L$ nodes of the left subtree, the
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-binary-search-trees-2 .animation}
+The node of index $5$ in the same search tree, found with the subtree sizes.
+:::
 
 Sizes are kept correct by adding $1$ (or $-1$) to the size of every ancestor when a leaf is added (or removed), in $O(h)$ time. With this, `get_at`, `set_at`, `insert_at` and `delete_at` all take $O(h)$ time.
 

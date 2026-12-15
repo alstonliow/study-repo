@@ -25,15 +25,15 @@ export class TreeView extends Diagram {
    * to `slotW` per slot and `levelH` per level, centred; nodes keep their size.
    */
   place(s: TreeShape): Record<string, [number, number]> {
-    const u = tidy(s, Object.values(s.nodes).some(n => n.edge !== undefined) ? {binary: false} : {});
+    const u = tidy(s, Object.values(s.nodes).some(n => n.edge !== undefined || n.box) ? {binary: false} : {});
     const xs = Object.values(u).map(p => p[0]), ys = Object.values(u).map(p => p[1]);
     if (!xs.length) return {};
     const [x0, x1, y1] = [Math.min(...xs), Math.max(...xs), Math.max(...ys)];
-    const multi = Object.values(s.nodes).some(n => n.keys.length > 1);
+    const multi = Object.values(s.nodes).some(n => n.keys.length > 1 || n.box);
     const halfW = multi ? (Math.max(...Object.values(s.nodes).map(n => n.keys.length)) * this.kw) / 2 : this.r;
     const padX = halfW + SPACE.l, padY = this.r + SPACE.l;
     // a multi-key tree is laid out in key widths: a unit is one key, spread a little at most
-    const sx = Math.min(multi ? this.kw * 1.5 : this.slotW, x1 > x0 ? (this.box.w - 2 * padX) / (x1 - x0) : Infinity);
+    const sx = Math.min(multi ? this.kw * 2.2 : this.slotW, x1 > x0 ? (this.box.w - 2 * padX) / (x1 - x0) : Infinity);
     const sy = Math.min(this.levelH, y1 > 0 ? (this.box.h - 2 * padY) / y1 : Infinity);
     if (sx < (multi ? this.kw : 1.25 * this.r) || sy < 2 * this.r + SPACE.s) throw new Error('tree: the shape does not fit its region');
     const [cx, cy] = centre(this.box);
@@ -47,8 +47,9 @@ export class TreeView extends Diagram {
     const nodes: DNode[] = Object.keys(at).map(id => ({
       id, at: at[id], keys: s.nodes[id].keys,
       state: s.nodes[id].color ?? (s.nodes[id].end ? 'final' : undefined),
+      shape: s.nodes[id].box ? 'box' : undefined,
     }));
-    const multi = Object.values(s.nodes).some(n => n.keys.length > 1);
+    const multi = Object.values(s.nodes).some(n => n.keys.length > 1 || n.box);
     const links: DLink[] = [];
     for (const id of Object.keys(at))
       s.nodes[id].children.forEach((c, k) => {

@@ -23,18 +23,50 @@ export function heapShape(keys: Key[]): TreeShape {
   };
 }
 
-/** Whether a is a min-heap. */
-export const isHeap = (a: number[]) => a.every((v, i) => i === 0 || a[(i - 1) >> 1] <= v);
+export type HeapOrder = 'min' | 'max';
+
+/** Whether x belongs above y in a heap of this order (equal keys: either). */
+const above = (order: HeapOrder) => (x: number, y: number) => (order === 'min' ? x <= y : x >= y);
+
+/** Whether a is a heap of the order (min by default). */
+export const isHeap = (a: number[], order: HeapOrder = 'min') => a.every((v, i) => i === 0 || above(order)(a[(i - 1) >> 1], v));
+
+/**
+ * Heapify down from slot i in the first `size` slots of a (changed in place): the events of the tree family. The
+ * walk visits i; with two children it compares them (the second against the first), then compares the better child
+ * with the key at i; a swap moves the key down a level. Visits only when `visit` (default).
+ */
+export function* siftDown(a: number[], i: number, size: number, order: HeapOrder = 'max', visit = true): Generator<TreeEvent, void, void> {
+  const cmp = (x: number, y: number): '<' | '=' | '>' => (x < y ? '<' : x > y ? '>' : '=');
+  const ab = above(order);
+  if (visit) yield {t: 'visit', id: id(i)};
+  for (;;) {
+    const l = 2 * i + 1, r = l + 1;
+    if (l >= size) break;
+    let m = l;
+    if (r < size) {
+      yield {t: 'compare', id: id(r), key: a[r], with: a[l], result: cmp(a[r], a[l])};
+      if (!ab(a[l], a[r])) m = r;
+    }
+    yield {t: 'compare', id: id(m), key: a[m], with: a[i], result: cmp(a[m], a[i])};
+    if (ab(a[i], a[m])) break;
+    yield {t: 'swap', a: id(i), b: id(m)};
+    [a[i], a[m]] = [a[m], a[i]];
+    i = m;
+  }
+}
 
 /**
  * The events of an operation script on a min-heap (numbers); returns the
  * final array and the keys extracted. `insert k`: a new last node, then sift
  * up; `extract-min`: the root's key out, the last key to the root, sift down.
  */
-export function* heapScript(start: number[], script: string | Op[]): Generator<TreeEvent, {heap: number[]; out: number[]}, void> {
+export function* heapScript(start: number[], script: string | Op[], order: HeapOrder = 'min'): Generator<TreeEvent, {heap: number[]; out: number[]}, void> {
   const a = [...start], out: number[] = [];
   const ops = typeof script === 'string' ? parseOps(script) : script;
   const cmp = (x: number, y: number): '<' | '=' | '>' => (x < y ? '<' : x > y ? '>' : '=');
+  const ab = above(order);
+  const extract = order === 'min' ? ['extract-min', 'extract'] : ['delete_max', 'extract-max', 'extract'];
   for (const op of ops) {
     yield {t: 'op', op};
     if (op.op === 'insert') {
@@ -45,12 +77,12 @@ export function* heapScript(start: number[], script: string | Op[]): Generator<T
       while (i > 0) {
         const p = (i - 1) >> 1;
         yield {t: 'compare', id: id(p), key: a[i], with: a[p], result: cmp(a[i], a[p])};
-        if (a[p] <= a[i]) break;
+        if (ab(a[p], a[i])) break;
         [a[p], a[i]] = [a[i], a[p]];
         yield {t: 'swap', a: id(i), b: id(p)};
         i = p;
       }
-    } else if (op.op === 'extract-min' || op.op === 'extract') {
+    } else if (extract.includes(op.op)) {
       if (!a.length) {
         yield {t: 'found', id: null};
         continue;
@@ -69,9 +101,9 @@ export function* heapScript(start: number[], script: string | Op[]): Generator<T
       for (;;) {
         const [l, r] = [2 * i + 1, 2 * i + 2];
         if (l >= a.length) break;
-        const c = r < a.length && a[r] < a[l] ? r : l;
+        const c = r < a.length && !ab(a[l], a[r]) ? r : l;
         yield {t: 'compare', id: id(c), key: a[i], with: a[c], result: cmp(a[i], a[c])};
-        if (a[i] <= a[c]) break;
+        if (ab(a[i], a[c])) break;
         [a[i], a[c]] = [a[c], a[i]];
         yield {t: 'swap', a: id(i), b: id(c)};
         i = c;

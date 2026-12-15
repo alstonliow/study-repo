@@ -93,6 +93,10 @@ The Cartesian tree of $A$ is built in $O(n)$ time with a stack that holds the ri
 \end{algorithm}
 ```
 
+::: {#fig-cartesian-trees-2 .animation}
+The Cartesian tree of @exm-cartesian-trees-1 built left to right with a stack.
+:::
+
 ::: {.proof}
 
 1. *Invariant.* After step $i-1$ the stack holds the right spine of the Cartesian tree of $A[0..i-1]$, root at the bottom, with values increasing from bottom to top (equal values stay in order because only strictly larger values are popped).

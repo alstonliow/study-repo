@@ -14,6 +14,7 @@ export interface TreeNode {
   color?: 'red' | 'black';
   edge?: string; // a letter on the link from its parent (a trie)
   end?: boolean; // a word ends here (a trie): drawn final
+  box?: boolean; // drawn as a box even with one key (a 2-3 tree's nodes), laid out as a multiway tree
 }
 export interface TreeShape {
   root: string | null;

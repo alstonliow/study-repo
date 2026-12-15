@@ -38,6 +38,10 @@ The *traversal order* (in-order) of a subtree rooted at $X$ lists the traversal 
 \end{algorithm}
 ```
 
+::: {#fig-binary-trees-3 .animation}
+Traversal order of the binary search tree of @exm-bst-eleven-keys: the keys fall onto a line in order.
+:::
+
 ::: {#fig-binary-trees-1}
 
 ```{=latex}
@@ -121,6 +125,10 @@ Both take $O(h)$ time. The last node and the predecessor are symmetric.
 \end{algorithm}
 ```
 
+::: {#fig-binary-trees-4 .animation}
+The first node of a subtree, then the successor of $15$ and of $13$ in the tree of @exm-bst-eleven-keys.
+:::
+
 The tree changes only at leaves, which keeps the operations simple.
 
 ::: {#prp-binary-tree-insert-delete .proposition name="Inserting and deleting"}
@@ -164,3 +172,7 @@ Both keep the traversal order of the other items and take $O(h)$ time.
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-binary-trees-5 .animation}
+Delete $6$ from the tree of @exm-bst-eleven-keys: its item swaps with its predecessor, whose leaf is then cut off.
+:::

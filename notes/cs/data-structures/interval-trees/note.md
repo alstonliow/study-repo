@@ -54,6 +54,10 @@ Since $x.\max$ is computed from $x$ and its two children in $O(1)$ time, this is
 \end{algorithm}
 ```
 
+::: {#fig-interval-trees-1 .animation}
+Search the interval tree of @exm-interval-tree-search for an interval overlapping $[22,25]$ and then one overlapping $[11,14]$.
+:::
+
 The loop follows one root-to-leaf path with $O(1)$ work per node, so it takes $O(\lg n)$ time. Two searches in a tree of ten intervals, one successful and one not, are traced in @exm-interval-tree-search. The point is that looking at one path suffices:
 
 ::: {#thm-interval-search-correct .theorem name="Interval search is correct"}

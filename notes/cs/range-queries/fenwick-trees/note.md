@@ -46,6 +46,10 @@ A range sum is $a_l+\dots+a_r=\operatorname{prefix}(r)-\operatorname{prefix}(l-1
 \end{algorithm}
 ```
 
+::: {#fig-fenwick-trees-2 .animation}
+The Fenwick tree of @exm-fenwick-tree-1: prefix$(7)$, then add$(3,\delta)$.
+:::
+
 ::: {#thm-fenwick-tree .theorem name="Fenwick tree"}
 
 $\operatorname{prefix}(i)$ returns $a_1+\dots+a_i$, and $\operatorname{add}(i,\delta)$ updates exactly the entries $T[k]$ whose block contains $i$. Both take $O(\log n)$ time. Starting from $T=0$ and calling $\operatorname{add}(i,a_i)$ for every $i$ builds the tree in $O(n\log n)$.

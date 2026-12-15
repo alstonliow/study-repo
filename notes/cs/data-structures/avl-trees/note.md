@@ -31,6 +31,10 @@ Let $D$ be a node with left child $B$, let $A$ and $C$ be the left and right sub
 \end{algorithm}
 ```
 
+::: {#fig-avl-trees-3 .animation}
+A right rotation at $D$ in a small tree: $B$ swings up, $D$ swings down, and the subtree $C$ changes its parent.
+:::
+
 A rotation changes $O(1)$ pointers and keeps the traversal order $A,B,C,D,E$ (each letter of a subtree standing for its nodes in order), so it never changes the stored sequence or set. Any tree can be turned into any other with the same traversal order by $O(n)$ rotations; AVL trees need only $O(\log n)$ per update.
 
 ## Height balance
@@ -107,6 +111,10 @@ Let $A$ be the left subtree of $B$, of height $a$. Since the skew of $B$ is $2$,
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-avl-trees-4 .animation}
+Rebalance a node of skew $+2$ twice: once with a single left rotation, once with the double rotation (right, then left).
+:::
 
 ::: {#fig-avl-trees-2}
 
@@ -218,6 +226,10 @@ After adding or removing a leaf in an AVL tree, the tree can be made an AVL tree
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-avl-trees-5 .animation}
+Insert $1,2,3,4,5,6,7$ one after another into an empty AVL tree and watch heights, skews and rotations.
+:::
 
 To find unbalanced nodes quickly, every node stores its height. This is an instance of a general technique.
 

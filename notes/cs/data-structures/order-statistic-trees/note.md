@@ -63,6 +63,10 @@ Both take $O(\log n)$ time.
 \end{algorithm}
 ```
 
+::: {#fig-order-statistic-trees-1 .animation}
+Select rank $16$ and compute the rank of $38$ in the tree of @exm-os-tree-twenty-keys.
+:::
+
 ::: {#fig-augmented-search-trees-2}
 
 ```{=latex}

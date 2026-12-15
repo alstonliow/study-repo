@@ -26,6 +26,7 @@ export interface PointerStage {
   coin?: CoinView;
   trail?: boolean; // visited nodes and the links walked stay lit (a search path)
   source?: Vector2; // where a flying key starts (the dock's variable)
+  after?: (e: PointerEvent) => ThreadGenerator | undefined; // a scene's own motion once an event's own is done (a table beside the structure)
 }
 
 const keyOf = (c: PointerCtx, id: string) => c.shape?.nodes[id]?.keys.join(', ') ?? id;
@@ -117,6 +118,7 @@ export function* playPointer(S: PointerStage, events: PointerEvent[], beats: Bea
         yield* waitFor(DUR.end);
         break;
     }
+    if (S.after) yield* S.after(e) ?? [];
     yield* waitFor(B.key(e, title) ? DUR.key : DUR.quick);
   }
 }

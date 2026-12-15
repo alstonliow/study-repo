@@ -47,6 +47,10 @@ In a balanced binary search tree augmented with subtree sizes, the number of key
 \end{algorithm}
 ```
 
+::: {#fig-range-trees-1 .animation}
+Count the keys in $[5,12]$ in the search tree of the figure: two paths and the subtrees between them.
+:::
+
 ::: {#fig-augmented-search-trees-1}
 
 ```{=latex}

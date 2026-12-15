@@ -29,7 +29,9 @@ export interface TreeStage {
   vars?: VarsPanel;
   badge?: CompareBadge;
   array?: ArrayView;
+  badgeSide?: 'left' | 'right'; // which side of the node a comparison badge sits on (default left)
   carry?: boolean; // the key of an insert or find is a chip that travels the visited nodes
+  rest?: (id: string) => 'idle' | 'final' | 'dim'; // the state a node returns to when the walk leaves it (default idle): output keys stay marked
   slotOf?: (id: string) => number;
   after?: (e: TreeEvent) => ThreadGenerator | undefined; // a scene's own motion once an event's own is done (a trie's stored-word strip)
 }
@@ -77,7 +79,7 @@ export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEv
     switch (e.t) {
       case 'op':
         if (S.vars) yield* S.vars.set('op', ctx.op);
-        if (at) yield* v.setNode(at, v.state(at) === 'current' ? 'idle' : v.state(at));
+        if (at) yield* v.setNode(at, v.state(at) === 'current' ? (S.rest?.(at) ?? 'idle') : v.state(at));
         at = null;
         carried = String(e.op.args[0] ?? '');
         if (S.carry && ctx.tree?.root && carried) yield* v.carry(carried, ctx.tree.root);
@@ -93,7 +95,7 @@ export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEv
         const s = linked(e.id);
         yield* all(
           S.carry ? v.carry(carried, e.id) : undefined,
-          prev ? v.setNode(prev, 'idle') : undefined,
+          prev ? v.setNode(prev, S.rest?.(prev) ?? 'idle') : undefined,
           v.setNode(e.id, 'current'),
           ring(v.fx, v.pos(e.id), v.r, v.T.current),
           s !== null ? array!.setCell(s, 'current') : undefined,
@@ -103,8 +105,9 @@ export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEv
       }
       case 'compare': {
         // the search key against the node's key, left of the node, a lead to its rim; it stays up until the next event
-        const rim = v.west(e.id);
-        if (badge) yield* badge.ask(rim, null, e.key, e.result, e.with, {at: rim.addX(-SPACE.l), align: -1});
+        const right = S.badgeSide === 'right';
+        const rim = right ? v.pos(e.id).addX(v.half(e.id).x + 4) : v.west(e.id);
+        if (badge) yield* badge.ask(rim, null, e.key, e.result, e.with, {at: rim.addX(right ? SPACE.l : -SPACE.l), align: right ? 1 : -1});
         shown = true;
         break;
       }
@@ -181,7 +184,7 @@ export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEv
         break;
       case 'done':
         yield* v.unname();
-        if (at) yield* v.setNode(at, 'idle');
+        if (at) yield* v.setNode(at, S.rest?.(at) ?? 'idle');
         yield* waitFor(DUR.end);
         break;
     }

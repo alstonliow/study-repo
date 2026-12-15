@@ -38,6 +38,10 @@ Heapifying down at every index $i=n-1,n-2,\dots,0$ (from the leaves up) turns an
 \end{algorithm}
 ```
 
+::: {#fig-build-heap-1 .animation}
+Build a max-heap from the array $2,9,4,7,1,8,6,\dots$ of the figure, repairing from the last parent back to the root.
+:::
+
 ::: {#fig-binary-heaps-3}
 
 ```{=latex}

@@ -88,6 +88,10 @@ Both keep the max-heap property and take $O(\log n)$ time (amortized, because of
 \end{algorithm}
 ```
 
+::: {#fig-binary-heaps-6 .animation}
+Insert $15$ into a max-heap, then delete the maximum; the array and its tree change together.
+:::
+
 ```{=latex}
 \begin{algorithm}
 \caption{Heapify down from $i$}
@@ -103,6 +107,10 @@ Both keep the max-heap property and take $O(\log n)$ time (amortized, because of
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-binary-heaps-7 .animation}
+Heapify down from index $1$ in the array of the worked example.
+:::
 
 ::: {#fig-binary-heaps-2}
 

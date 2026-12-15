@@ -48,6 +48,10 @@ Searching works as in a binary search tree, comparing with one or two keys per n
 \end{algorithm}
 ```
 
+::: {#fig-two-three-trees-2 .animation}
+Search for $15$ and then $17$ in the 2-3 tree of the figure.
+:::
+
 ::: {#prp-two-three-insert .proposition name="Insertion by splitting"}
 
 To insert a key, search down to the leaf where it belongs and add it there. If a node now holds three keys $a<b<c$, *split* it: $a$ and $c$ become two separate nodes (sharing the four children, two each) and $b$ moves up into the parent. Repeat at the parent if it overflows; if the root splits, the middle key becomes a new root. Insertion takes $O(\log n)$ time and keeps all leaves at the same depth.
@@ -81,6 +85,10 @@ To insert a key, search down to the leaf where it belongs and add it there. If a
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-two-three-trees-3 .animation}
+Insert $36$ into the 2-3 tree of the figure: the full leaf splits and its middle key moves up.
+:::
 
 ::: {#fig-two-three-trees-1}
 

@@ -43,6 +43,10 @@ Given a tree with $n$ vertices, find the size of a largest independent set. Root
 \end{algorithm}
 ```
 
+::: {#fig-tree-dp-2 .animation}
+The tree of the figure: $B$ and $W$ are filled from the leaves up to the root.
+:::
+
 ::: {#lem-tree-dp-independent-set .lemma name="Why the relation is right"}
 
 $B(v)$ and $W(v)$ as given by the relation are the sizes of the largest independent sets of the subtree of $v$ that contain, respectively avoid, $v$.

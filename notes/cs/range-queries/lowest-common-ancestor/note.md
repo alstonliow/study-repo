@@ -51,6 +51,10 @@ To answer $\operatorname{lca}(u,v)$ with $d(u)\ge d(v)$: lift $u$ by $d(u)-d(v)$
 \end{algorithm}
 ```
 
+::: {#fig-lowest-common-ancestor-2 .animation}
+The two queries of @exm-lowest-common-ancestor-1 on the ten-vertex tree, with the lifting table.
+:::
+
 ::: {#thm-binary-lifting .theorem name="Binary lifting"}
 
 The table takes $O(n\log n)$ time and space to build, and each query returns $\operatorname{lca}(u,v)$ in $O(\log n)$ time.

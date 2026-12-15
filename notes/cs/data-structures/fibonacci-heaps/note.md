@@ -85,6 +85,10 @@ Nothing is ever tidied up by these operations: after $n$ inserts the heap is a l
 \end{algorithm}
 ```
 
+::: {#fig-fibonacci-heaps-3 .animation}
+Consolidate a root list of seven trees: roots of equal degree are linked until all degrees differ.
+:::
+
 ::: {#prp-fibonacci-heap-delete-min .proposition name="Cost of delete-min"}
 
 `delete_min` takes $O(D(n))$ amortised time.
