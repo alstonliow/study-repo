@@ -62,8 +62,7 @@ frames:
   - {anim: gallery, out: output-gallery, palette: light, file: "39.png"}
   - {anim: gallery, out: output-gallery, palette: light, file: "43.png"}
   - {anim: gallery, out: output-gallery, palette: light, file: "44.png"}
-  - {anim: gallery, out: output-gallery, palette: dark, file: "47.png"}
-  - {anim: gallery, out: output-gallery, palette: light, file: "49.png"}
-  - {anim: gallery, out: output-gallery, palette: dark, file: "51.png"}
-  - {anim: gallery, out: output-gallery, palette: light, file: "53.png"}
-  - {anim: gallery, out: output-gallery, palette: dark, file: "55.png"}
+  - {anim: gallery, out: output-gallery, palette: light, file: "47.png"}
+  - {anim: gallery, out: output-gallery, palette: dark, file: "49.png"}
+  - {anim: gallery, out: output-gallery, palette: light, file: "51.png"}
+  - {anim: gallery, out: output-gallery, palette: dark, file: "53.png"}
