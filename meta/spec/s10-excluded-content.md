@@ -9,7 +9,8 @@ statement is copied verbatim with `origin="external"` and a `source` key of a
 homework resource. Official homework solutions provided by the course itself may be copied or
 adapted (owner decision, 2026-12-16; before that they were never copied);
 solutions stay `status="draft"` until the owner reviews them. Textbook answer
-sections and solution manuals stay excluded.
+sections and solution manuals stay excluded from the public tree; in the
+private store they are allowed (owner decision, 2026-12-16; §17.15).
 
 Problems printed in a course's own lecture or course notes are allowed the
 same way (owner decision, 2026-11-24): they belong to the course like its

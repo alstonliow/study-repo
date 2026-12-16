@@ -54,8 +54,9 @@ in any public file or build.
    statement verbatim, `origin="external"`, `source` resolving to the private
    resource. They go in the question bank (item 10), never in a note's
    `exercise.md`. Official answers, the textbook's answer section and teacher's
-   manuals are never copied; solutions are written in our own words
-   (`status="draft"` until the owner reviews them). Textbook prose is never
+   manuals may be opened and copied here, in the private store only (owner
+   decision, 2026-12-16); solutions stay `status="draft"` until the owner
+   reviews them. Textbook prose is never
    copied; notes are written in our own words.
 7. **Filters.**
    - The course filter (§13 item 5) gets the UEC group from item 2.
