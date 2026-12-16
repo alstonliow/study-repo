@@ -35,6 +35,18 @@
    `study-progress-log`, backfilled once from the last-change times). Only
    the home-page activity heatmap reads it; it stays in the browser and is not
    synced.
+   Block marks (owner decision, 2026-12-16): the note page also puts the same
+   three-step mark (New, Learned, Reviewing, Mastered) on each definition,
+   theorem-like and example block (kinds def, thm, prp, lem, cor, exm and the
+   documentation kinds cpt, cmd, ses), stored under the block id, which is
+   unique across the repository and never renamed. A block mark is independent
+   of the note's own mark and of the other blocks: nothing is derived or
+   overwritten. It sits faint at the top right of the box and is not written
+   to the change log, so the heatmap counts notes and exercises only. Under the
+   note title a wordless summary shows one dot per block, in the state colour,
+   grouped by kind (definitions, theorem-like blocks, examples) behind a rule in
+   the kind's colour; a dot links to its block. Block marks are not shown on
+   summary pages, in hover cards or in print. All marks are circles.
 5. §10 and the `raw/` rules apply to all content. Excluded material is not
    allowed in the private store either, except the tutoring exercises of
    §17.15.6 (owner decision, 2026-11-20).
