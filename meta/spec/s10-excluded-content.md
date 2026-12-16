@@ -6,8 +6,10 @@ build artefacts (`*.aux`, `*.log`, PDFs, `out/`, `_site/`).
 
 Homework problems are allowed as exercises (owner decision, 2026-11-17): the
 statement is copied verbatim with `origin="external"` and a `source` key of a
-homework resource. Official homework solutions are never copied; solutions are
-written in our own words.
+homework resource. Official homework solutions provided by the course itself may be copied or
+adapted (owner decision, 2026-12-16; before that they were never copied);
+solutions stay `status="draft"` until the owner reviews them. Textbook answer
+sections and solution manuals stay excluded.
 
 Problems printed in a course's own lecture or course notes are allowed the
 same way (owner decision, 2026-11-24): they belong to the course like its
