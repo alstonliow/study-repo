@@ -49,7 +49,7 @@ def generate(root: Path, private: bool = False) -> Path:
 
 
 GENERATED = ["notes", "parts", "courses", "library", "library.qmd", "projects", "projects.qmd", "papers", "papers.qmd", "index.qmd",
-             "_nav.yml", "search", "sidebar.json", "site-data.json", "graph.json", "bundle", "_bundle-head.html", "_bundle-body.html"]
+             "_nav.yml", "search", "sidebar.json", "site-data.json", "graph.json", "blocks.json", "bundle", "_bundle-head.html", "_bundle-body.html"]
 
 
 def copy_generated(site: Path, dest: Path) -> None:

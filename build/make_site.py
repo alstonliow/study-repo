@@ -84,6 +84,9 @@ BLOCK = re.compile(r"<!--.*?-->|<(script|style)\b([^>]*)>(.*?)</\1>", re.S)
 OFFSET = "document.querySelector('meta[name=\"quarto:offset\"]').content"
 
 
+MARKED_BLOCKS = {"def", "thm", "prp", "lem", "cor", "exm", "cpt", "cmd", "ses"}   # kinds with a progress mark (progress.html)
+
+
 def bundle_assets() -> None:
     """Split each _assets/<name>.html of BUNDLE into bundle/<name>[-k].js (inline
     scripts) and bundle/site.css (all styles, in order); write the loaders that
@@ -372,6 +375,12 @@ def main(argv: list[str]) -> int:
     # the per-note connection graph (_assets/note-graph.html), fetched only when opened
     (SITE / "graph.json").write_text(json.dumps(web.note_graph(list(notes)), ensure_ascii=False,
                                                 separators=(",", ":")), encoding="utf-8")
+    # the markable blocks of each note, for the activity heatmap (_assets/activity.html), fetched on the home page:
+    # {note id: [[block id, label, name], ...]} in document order
+    (SITE / "blocks.json").write_text(json.dumps({
+        n.id: [[bid, web.NUMBERING.label(bid, n), name] for bid, name in n.blocks.items() if bid.split("-", 1)[0] in MARKED_BLOCKS]
+        for n in notes.values() if any(b.split("-", 1)[0] in MARKED_BLOCKS for b in n.blocks)},
+        ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     # the hover cards of cited sources (_assets/hover-card.html), fetched when first needed
     keys = [k for n in notes.values() for k in (n.front.get("sources") or [])] \
         + [k for n in notes.values() for k in n.problem_sources if k]

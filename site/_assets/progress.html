@@ -115,7 +115,7 @@ window.STUDY_PROGRESS_CONFIG = {
     if (backfilled) e.b = 1;
     log.push(e);
   }
-  const BLOCK = /^(def|thm|prp|lem|cor|exm|cpt|cmd|ses)-/;   // block ids (unique repo-wide, never renamed): marks kept, never logged
+  const BLOCK = /^(def|thm|prp|lem|cor|exm|cpt|cmd|ses)-/;   // block ids (unique repo-wide, never renamed): marks kept; changes are logged like a note's, the backfill is not
   const stateOf = item => (store[item] && store[item].s) || "new";
   window.StudyProgress = { stateOf, log: () => log.slice() };   // read by map.html
 
@@ -212,8 +212,9 @@ window.STUDY_PROGRESS_CONFIG = {
 
   function setState(item, s) {
     store[item] = { s: s, t: Date.now() };
-    if (!BLOCK.test(item)) { logAdd(item, s, store[item].t, false); saveLog(); }
+    logAdd(item, s, store[item].t, false);
     save();
+    saveLog();
     render();
     push([item]);
   }
@@ -452,7 +453,7 @@ window.STUDY_PROGRESS_CONFIG = {
   }
 
   // read-only access for other page scripts (summary filters); refresh redraws counts after a filter change
-  window.StudyProgress = { stateOf, refresh: () => render(), log: () => log.slice() };
+  window.StudyProgress = { stateOf, markOf: item => store[item] || null, refresh: () => render(), log: () => log.slice() };
 
   // another tab changed the marks
   window.addEventListener("storage", e => {

@@ -42,7 +42,8 @@
    unique across the repository and never renamed. A block mark is independent
    of the note's own mark and of the other blocks: nothing is derived or
    overwritten. It sits faint at the top right of the box and is not written
-   to the change log, so the heatmap counts notes and exercises only. Under the
+   to the change log like a note's mark, so the heatmap counts it (the backfill below
+   is not logged). Under the
    note title a wordless summary shows one dot per block, in the state colour,
    grouped by kind (definitions, theorem-like blocks, examples) behind a rule in
    the kind's colour; a dot links to its block. Block marks are not shown on
@@ -50,6 +51,12 @@
    Once per note and browser, a note marked before 2026-12-17 gives its state to
    the blocks of its page that have no mark yet (stamped with the note's own
    time, so a newer mark wins); exercises are not backfilled.
+   Activity heatmap (owner decision, 2026-12-16): the day list shows each note
+   with the blocks marked under it (labels and names from the generated
+   `blocks.json`, fetched on the home page only), and hovering a note opens a
+   card of its blocks as dots in their current state, grouped by kind, the ones
+   marked that day solid; a dot links to its block and its tooltip gives label,
+   state and date. The day's tooltip adds the block count and a colour per kind.
 5. §10 and the `raw/` rules apply to all content. Excluded material is not
    allowed in the private store either, except the tutoring exercises of
    §17.15.6 (owner decision, 2026-11-20).

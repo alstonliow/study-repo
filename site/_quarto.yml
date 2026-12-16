@@ -10,6 +10,7 @@ project:
     - sidebar.json
     - search/*
     - graph.json
+    - blocks.json
     - sources.json
     - bundle/*
     - pdf/*.pdf
