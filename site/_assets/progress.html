@@ -149,6 +149,24 @@ window.STUDY_PROGRESS_CONFIG = {
       if (!(await call("POST", { rows: rows.slice(k, k + 300) }))) return;
     }
   }
+  // One-time backfill: a note marked before block marks existed (SEED_BEFORE) gives its state to the blocks of
+  // its page that have no mark yet, stamped with the note's own time, so any newer mark still wins. Local flag per note.
+  const SEED_BEFORE = Date.parse("2026-12-17T00:00:00");
+  const SEEDKEY = "study-progress-blocks-seeded";
+  let pageBlocks = null;   // {note, ids} of the open note page
+  function seedBlocks() {
+    if (!pageBlocks) return [];
+    const { note, ids } = pageBlocks, n = store[note];
+    let done = [];
+    try { done = JSON.parse(localStorage.getItem(SEEDKEY) || "[]"); } catch (e) { /* private mode */ }
+    if (done.includes(note) || !n || n.s === "new" || n.t >= SEED_BEFORE) return [];
+    const added = ids.filter(i => !store[i]);
+    added.forEach(i => { store[i] = { s: n.s, t: n.t }; });
+    done.push(note);
+    try { localStorage.setItem(SEEDKEY, JSON.stringify(done)); } catch (e) { /* private mode */ }
+    if (added.length) save();
+    return added;
+  }
   async function pull() {
     if (!syncUrl || !syncKey) return;
     const got = await call("GET");
@@ -165,6 +183,7 @@ window.STUDY_PROGRESS_CONFIG = {
     }
     if (logged) { log.sort((a, b) => a.t - b.t); saveLog(); }
     migrate();
+    seedBlocks();
     for (const [i, v] of Object.entries(store)) {
       if (!remote[i] || remote[i].t < v.t) toPush.push(i);
     }
@@ -315,7 +334,7 @@ window.STUDY_PROGRESS_CONFIG = {
 
   // a small mark on each definition, theorem and example box (keyed by the block id), and a dot summary
   const BLOCK_GROUPS = [["defc", /^(def|cpt|cmd)-/], ["thmc", /^(thm|prp|lem|cor)-/], ["exc", /^(exm|ses)-/]];
-  function decorateBlocks(row) {
+  function decorateBlocks(row, here) {
     const groups = BLOCK_GROUPS.map(() => []);
     document.querySelectorAll("main div:is(.definition, .theorem, .proposition, .lemma, .corollary, .example, .concept, .command, .session)").forEach(b => {
       const a = b.querySelector(":scope > p:first-child > span.anchor[id]");
@@ -328,6 +347,9 @@ window.STUDY_PROGRESS_CONFIG = {
       if (g >= 0) groups[g].push(a);
     });
     if (!groups.some(g => g.length)) return;
+    pageBlocks = { note: here, ids: groups.flat().map(a => a.id) };
+    const added = seedBlocks();
+    if (added.length) { render(); push(added); }
     const sum = document.createElement("span");
     sum.className = "pg-bsum";
     groups.forEach((g, i) => {
@@ -357,7 +379,7 @@ window.STUDY_PROGRESS_CONFIG = {
       row.className = "pg-note-row";
       row.appendChild(mark(here));
       title.insertAdjacentElement("afterend", row);
-      decorateBlocks(row);
+      decorateBlocks(row, here);
     }
     // exercises
     document.querySelectorAll('.problem[id^="prob-"]').forEach(p => {

@@ -47,6 +47,9 @@
    grouped by kind (definitions, theorem-like blocks, examples) behind a rule in
    the kind's colour; a dot links to its block. Block marks are not shown on
    summary pages, in hover cards or in print. All marks are circles.
+   Once per note and browser, a note marked before 2026-12-17 gives its state to
+   the blocks of its page that have no mark yet (stamped with the note's own
+   time, so a newer mark wins); exercises are not backfilled.
 5. §10 and the `raw/` rules apply to all content. Excluded material is not
    allowed in the private store either, except the tutoring exercises of
    §17.15.6 (owner decision, 2026-11-20).
