@@ -271,6 +271,7 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
       const body = el("div", "hc-body");
       const c = b.cloneNode(true);
       c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+      c.querySelectorAll(".pg-mark").forEach(e => e.remove());
       body.appendChild(c);
       fill(a, [body], "hc-blockcard");
     } else {
