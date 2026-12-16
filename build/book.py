@@ -13,7 +13,7 @@ import numbering
 import outline
 import refs
 import transforms
-from model import OPEN, REF, divs_in, fence_for
+from model import OPEN, REF, ROOT, divs_in, fence_for
 from summaries import statements
 
 TEX_SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
@@ -59,8 +59,10 @@ class Book:
             self.course = next((c for c in repo.courses if c.id == cid), None)
             if not self.course:
                 raise SystemExit(f"unknown course '{cid}'")
-        if o.extra == "omit" and not self.course:
-            raise SystemExit("--extra omit needs a course (--scope course:<id> or --course <id>)")
+        if o.extra in ("omit", "mark") and not self.course:
+            raise SystemExit(f"--extra {o.extra} needs a course (--scope course:<id> or --course <id>)")
+        self.mark = o.extra == "mark"       # extra content stays in, marked
+        self.extra: set[str] = set()        # ids of out-of-scope blocks and problems printed (mark mode)
         self.branch_num = repo.number_notes()
         self.include = {x.strip() for x in o.include.split(",") if x.strip()}
         self.filter = filters.Filter(repo, frozenset(self.include), frozenset(self.levels),
@@ -79,6 +81,8 @@ class Book:
         else:
             self.numbering = numbering.build(repo, self.outline)    # topic or course numbers
         self.printed: set[str] = set()      # labels present in the document
+        self.labels: set[str] = set()       # ids with a page label (\\label{pg:id}) in the text
+        self.named: list[tuple[str, str]] = []   # (name, block id) of named blocks, for the index
         # solutions printed after the text or in a separate file, grouped by chapter
         # and topic: [(chapter title, [(topic title, [items])])]
         self.sol_groups: list[tuple[str, list[tuple[str, list[str]]]]] = []
@@ -180,6 +184,12 @@ class Book:
                     drop.append((d.line - 1, d.end - 1))
             for a, b in reversed(drop):
                 del lines[a:b + 1]
+            if self.mark:
+                for d in divs_in(text):
+                    if d.depth or not d.id or (d.has("proof") and not d.has("remark")):
+                        continue
+                    if not self.repo.in_scope(self.course, note.id, d.id):
+                        self.extra.add(d.id)
             text = "\n".join(lines)
             text = re.sub(r"(?m)^(#{2,5}) ", r"#\1 ", text)   # ## -> ###
             if k:                                        # example.md, code.md
@@ -220,6 +230,8 @@ class Book:
         bits = [what, f"{ch} chapter{'s' * (ch != 1)}", f"{tp} topic{'s' * (tp != 1)}"]
         if not solutions_file and self.sol_groups and self.o.solutions == "end":
             bits.append("solutions at the end")
+        if self.mark and self.course:
+            bits.append(f"extra beyond {self.course.code} marked")
         return " · ".join(bits)
 
     def add_solution(self, heading: str, item: str) -> None:
@@ -265,13 +277,19 @@ class Book:
             num = self.numbering.exercise(note, pid, on_page=True)  # 1, 2, 3 (or 8.1 for a review)
             src = p.attrs.get("source", "")
             label = self.repo.sources.label(src) if src else ""
-            side = transforms.tex_escape(" · ".join(x for x in (label, lv) if x))
+            extra = self.mark and self.is_extra_problem(note, pid)
+            side_text = " · ".join(x for x in (label, lv, "extra" * extra) if x)
+            side = transforms.tex_escape(side_text)
+            has_sol = sol is not None and solved and self.o.solutions == "end" and self.o.pagerefs == "yes"
+            if has_sol:                   # where the solution is printed
+                side += (" · " if side else "") + rf"solution p.\,\pageref{{sol:{pid}}}"
             body = p.body.strip()
             coding = note.coding.get(pid)
             if coding:                    # statement and starter; the tests are not printed (SPEC §6.4)
                 body = f"{coding.statement}\n\n```{coding.lang}\n{coding.starter}\n```"
             body = self.no_headings(body)
-            stmt = "```{=latex}\n\\exbreak\n```\n\n" + exercise_block(num, side, body, f"[]{{#{pid}}}")
+            anchor = f"[]{{#{pid}}}" + (f"`\\label{{pg:{pid}}}`{{=latex}}" if self.o.pagerefs == "yes" else "")
+            stmt = "```{=latex}\n\\exbreak\n```\n\n" + exercise_block(num, side, body, anchor)
             self.printed.add(pid)
             out.append(stmt)
             if sol is None or not solved or self.o.solutions == "none":
@@ -281,10 +299,20 @@ class Book:
             if self.o.solutions == "inline":
                 out.append(text)
             else:                         # end or separate: statement again, in a grey box
-                self.add_solution(heading, f"```{{=latex}}\n\\begin{{probbox}}\n```\n\n"
-                                           f"{exercise_block(num, side, body)}\n\n"
+                back = rf"exercise p.\,\pageref{{pg:{pid}}}"
+                side_sol = transforms.tex_escape(side_text) + (" · " if side_text else "") + back \
+                    if self.o.solutions == "end" and self.o.pagerefs == "yes" else transforms.tex_escape(side_text)
+                self.add_solution(heading, f"```{{=latex}}\n\\begin{{probbox}}\\label{{sol:{pid}}}\n```\n\n"
+                                           f"{exercise_block(num, side_sol, body)}\n\n"
                                            f"```{{=latex}}\n\\end{{probbox}}\n```\n\n{text}")
         return "\n\n".join(out)
+
+    def is_extra_problem(self, note, pid: str) -> bool:
+        """A problem outside the course's scope (mark mode)."""
+        if note.id in self.repo.notes:
+            return not self.repo.in_scope(self.course, note.id, pid)
+        assert self.course is not None
+        return self.course.id not in self.repo.review_courses(note.branch, pid)
 
     def statements_of(self, note) -> str:
         out = []
@@ -338,23 +366,84 @@ class Book:
             raise SystemExit("nothing to print with these options")
         if o.solutions == "end" and self.sol_groups:
             lines += [self.solutions_markdown(separate=False)]
-        return self.finish("\n".join(lines))
+        out = self.finish("\n".join(lines))
+        if o.symbols == "yes":
+            out += "\n\n" + self.symbols_markdown()
+        if o.index == "yes":
+            out += "\n\n" + self.index_markdown()
+        return out
+
+    def symbols_markdown(self) -> str:
+        """The symbol table: meta/notation.md, section by section."""
+        path = ROOT / "meta" / "notation.md"
+        if not path.exists():
+            return ""
+        text = path.read_text(encoding="utf-8")
+        text = re.sub(r"^---\n.*?\n---\n", "", text, flags=re.S)
+        out = ["# Notation {.unnumbered}", ""]
+        started = False
+        for line in text.split("\n"):
+            m = re.match(r"^## (.*?)\s*(\(`[^)]*`\))?\s*$", line)
+            if m:
+                started = True
+                out += ["", f"## {m.group(1)} {{.unnumbered .unlisted}}", ""]
+            elif started and (line.startswith("|") or not line.strip()):
+                out.append(line)
+        return "\n".join(out)
+
+    def index_markdown(self) -> str:
+        """Named definitions and results, alphabetical, with kind, number and page."""
+        resolver = refs.Resolver(self.repo)
+        entries = []
+        for name, bid in self.named:
+            if bid not in self.labels:
+                continue
+            name = REF.sub(lambda m: resolver.title(m.group(1)), name)
+            k = kinds.of(bid)
+            num = self.numbering.block(bid)
+            what = f"{k.word} {num}".strip() if k else num
+            key = re.sub(r"^(the|a|an) ", "", re.sub(r"[^a-z0-9 ]", "", name.lower()))
+            entries.append((key, name, what, bid))
+        if not entries:
+            return ""
+        out = ["# Index {.unnumbered}", "", "```{=latex}", "\\begin{multicols}{2}\\raggedright\\small\\setlength{\\parskip}{2pt}", "```", ""]
+        letter = ""
+        for key, name, what, bid in sorted(entries):
+            if key[:1] != letter:
+                letter = key[:1]
+                out += [f"**{letter.upper()}**", ""]
+            out += [f"{name}, {what}, p.`\\,\\pageref{{pg:{bid}}}`{{=latex}}", ""]
+        out += ["```{=latex}", "\\end{multicols}", "```"]
+        return "\n".join(out)
 
     def finish(self, md: str) -> str:
         """Boxes, numbered titles and captions (numbering.py), and references."""
+        named = []
+        for d in divs_in(md):
+            k = kinds.of(d.id) if d.id else None
+            if d.id and k and d.name and (k.numbered or k.doc) and k.prefix not in ("prob", "fig"):
+                named.append((d.name, d.id))
+        if named:
+            self.named = named
         md = transforms.drop_plain_ids(transforms.show_animations(md, key_frames_latex))
         if self.o.style == "color":
-            md = boxed(md)
-        md = transforms.title_blocks(md, self.block_title, lambda bid: f"[]{{#{bid}}}")
+            md = boxed(md, self.extra)
+        pages = self.o.pagerefs == "yes"
+        label = (lambda bid: f"`\\label{{pg:{bid}}}`{{=latex}}") if pages else (lambda bid: "")
+        md = transforms.title_blocks(md, self.block_title, lambda bid: f"[]{{#{bid}}}" + label(bid))
         md = italic_results(md)
-        md = transforms.caption_figures(md, self.figure_label, lambda bid: f"[]{{#{bid}}}",
+        md = transforms.caption_figures(md, self.figure_label, lambda bid: f"[]{{#{bid}}}" + label(bid),
                                         opening="\n\n```{=latex}\n\\begin{center}\\small\n```\n",
                                         suffix="\n\n```{=latex}\n\\end{center}\n```")
         md = transforms.brace_scripts(md)
         resolver = refs.Resolver(self.repo)
         nb = self.numbering
+        self.labels = set(re.findall(r"\\label\{pg:([^}]+)\}", md))
 
-        def ref(m):
+        def page(r, pages):                          # "(p. 12)" after a reference, when the target has a label
+            return f"`~(p.\\,\\pageref{{pg:{r}}})`{{=latex}}" if pages and r in self.labels else ""
+
+        def ref(m, pages=True):
             r = m.group(1)
             rl = resolver.resource_label(r)
             if rl:                                   # resources are not printed: plain text
@@ -369,10 +458,10 @@ class Book:
                 return f"[{text}](#{r})" if r in self.printed else text
             numbered = bool(nb.block(r)) or (t.kind is not None and t.kind.prefix == "prob")
             text = nb.label(r, t.note, here[0]) if numbered else resolver.describe(t)
-            return f"[{text}](#{r})" if r in self.printed else text
+            return f"[{text}](#{r})" + page(r, pages) if r in self.printed else text
 
         def plain(m):                                # inside a block's title: no links in LaTeX arguments
-            out = ref(m)
+            out = ref(m, False)
             return re.sub(r"^\[(.*)\]\(#[^)]*\)$", r"\1", out)
         here: list = [None]                          # the note being read, for cross-book labels
         out = []
@@ -410,6 +499,8 @@ class Book:
         num = self.numbering.block(d.id)
         word = k.word if k else ""
         name = f" ({d.name})" if d.name else ""
+        if d.id in self.extra:
+            name += " · *Extra*"
         if self.o.style == "color" and k and k.colour:      # the title is a tinted strip across the box
             return (f"`\\ststrip{{`{{=latex}}**{word}{' ' + num if num else ''}**"
                     f"{name}`}}`{{=latex}}")
@@ -460,7 +551,10 @@ def exercise_block(num: str, side: str, body: str, anchor: str = "") -> str:
     return "\n".join(lines) + "\n"
 
 
-def boxed(md: str) -> str:
+LONG_BOX = 40        # source lines; a longer box may split across pages
+
+
+def boxed(md: str, extra: frozenset | set = frozenset()) -> str:
     """Wrap each top-level definition, result and example (with the proof that
     follows it) in a coloured box, like the website."""
     lines = md.split("\n")
@@ -473,10 +567,11 @@ def boxed(md: str) -> str:
             continue
         k = kinds.of(d.id)
         if k and k.colour:
-            units.append([k.colour, d.line - 1, d.end - 1])
-    for color, a, b in reversed(units):
-        lines[b + 1:b + 1] = ["", "```{=latex}", "\\end{stbox}", "```"]
-        lines[a:a] = ["```{=latex}", f"\\begin{{stbox}}{{{color}}}", "```", ""]
+            units.append([k.colour, d.line - 1, d.end - 1, d.id in extra])
+    for color, a, b, is_extra in reversed(units):
+        env = "stboxl" if b - a > LONG_BOX else "stbox"
+        lines[b + 1:b + 1] = ["", "```{=latex}", f"\\end{{{env}}}", "```"]
+        lines[a:a] = ["```{=latex}", f"\\begin{{{env}}}" + ("[extrabar]" if is_extra else "") + f"{{{color}}}", "```", ""]
     return "\n".join(lines)
 
 

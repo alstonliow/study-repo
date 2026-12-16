@@ -2,12 +2,12 @@
 
 `build/make_pdf.py` builds PDFs from the same model with Quarto and XeLaTeX.
 Options: scope (book, branch, course), solutions (inline, end, separate,
-none), extra content (include, omit; needs a course), content (all, summaries,
+none), extra content (include, omit, mark; omit and mark need a course), content (all, summaries,
 exercises), exercise levels, exercises with or without a solution, paper
 (A4, Letter), layout (book, document), margins (default 3 cm), font
 (New Computer Modern, Pagella, STIX Two; all with Greek letters), chapters on
 right-hand pages or not (default not), style (color = the website's look;
-plain = black and white), numbering, title and file name.
+plain = black and white), print version (`--print`: black and white, figures too, plus a binding margin, `--binding <cm>`, 1 cm by default), numbering, title and file name.
 Selection: branches, course chapters, single knowledge points, and block types
 (definitions, results, proofs, examples, remarks, figures, exercises, synthesis
 problems); table of contents on or off. Exercises are numbered 1, 2, 3, ... per
@@ -39,3 +39,10 @@ PDF and one for the LaTeX source, to run locally. Progress marks reach the
 commands as a `--notes` list.
 Figures use `build/figures.tex`, shared with the website. References to content
 that a PDF leaves out are printed as plain text.
+
+**Added 2026-12-16 (owner decision):**
+- `--extra mark`: out-of-scope blocks stay in place among the course's content and are marked: "· Extra" in the title of the block and a grey bar at the left of its box; exercises outside the course carry "extra" beside the source; the title page says so.
+- Boxes never split across pages: a box that fits on a page moves whole to the next page; one longer than 40 source lines (`LONG_BOX` in `build/book.py`) may split. Single first or last lines of a paragraph are never left alone on a page.
+- `--pagerefs yes` (default): "(p. 12)" after each reference to a block or exercise that is printed; with solutions at the end, "solution p. 12" beside each exercise and "exercise p. 8" beside its solution.
+- `--symbols yes`: table of notation from `meta/notation.md` at the end. `--index yes`: index of named definitions and results (name, kind and number, page). Both default to no.
+- After each PDF build the log is checked and one line printed: boxes taller than a page (with the page), lines more than 5 pt past the margin, undefined references. The build never fails on it.

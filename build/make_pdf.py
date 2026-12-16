@@ -9,8 +9,12 @@ PDFs automatically.
 Options
   --scope book | branch:<branch id> | course:<course id>     (default: book)
   --solutions inline | end | separate | none                 (default: end)
-  --extra include | omit      content outside a course's scope; needs a course,
-                              from --scope course:... or --course   (default: include)
+  --extra include | omit | mark
+                              content outside a course's scope: include (mixed in,
+                              unmarked), omit, or mark (mixed in, marked "Extra":
+                              a grey bar and tag on blocks, "extra" beside
+                              exercises); omit and mark need a course, from
+                              --scope course:... or --course        (default: include)
   --course <course id>        course that defines "extra" for book or branch scope
   --branches a,b,...          with book scope: only these branches (ids or last part)
   --chapters 1,3,...          with course scope: only these course chapters
@@ -28,6 +32,13 @@ Options
   --only all | summaries | exercises                         (default: all)
   --level easy,medium,hard,unrated   which exercises to print (default: all)
   --solved all | yes | no     exercises with a solution (yes), without (no) (default: all)
+  --pagerefs yes | no         "(p. 12)" after each reference and "solution p. 12" beside
+                              exercises whose solutions are at the end (default: yes)
+  --symbols yes | no          table of notation (meta/notation.md) at the end (default: no)
+  --index yes | no            index of named definitions and results (default: no)
+  --print yes | no            for printing: black and white (also figures), binding
+                              margin of 1 cm unless --binding is given (default: no)
+  --binding <cm>              extra inner margin for binding              (default: 0)
   --paper a4 | letter                                        (default: a4)
   --layout book | document    book: chapters start on a new page, two-sided, title
                               page; document: article style, compact (default: book)
@@ -86,6 +97,9 @@ HEADER = FIGURES + FIT + r"""
 \providecommand{\INPUT}{\item[\textbf{Input:}]}
 \providecommand{\OUTPUT}{\item[\textbf{Output:}]}
 \usepackage{needspace}
+\usepackage{multicol}
+% no single first or last lines of a paragraph alone on a page
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
 \usepackage{titlesec}
 \usepackage{fancyhdr}
 \usepackage{titling}
@@ -103,7 +117,7 @@ HEADER = FIGURES + FIT + r"""
 \newcommand{\exercisehead}[2]{\exbreak\noindent{\bfseries\color{\exercisecolor}#1.}\hfill{\small\itshape #2}\par\nopagebreak}
 % solutions sections: the statement again, in a grey box as on the website
 \definecolor{probbg}{HTML}{F1EFEA}
-\newtcolorbox{probbox}{enhanced, breakable, frame hidden, sharp corners, boxrule=0pt,
+\newtcolorbox{probbox}{enhanced, unbreakable, frame hidden, sharp corners, boxrule=0pt,
   colback=probbg, left=11pt, right=11pt, top=8pt, bottom=8pt, before skip=12pt, after skip=8pt,
   fontupper=\linespread{1.18}\selectfont, before={\par\needspace{5\baselineskip}}}
 % ---- spacing: a little more leading; list items not packed together
@@ -182,10 +196,17 @@ MARGIN = 3.0
 # --style color: the website's look. Colours are the ones in figures.tex
 # (defc blue, thmc terracotta, exc green), so web, figures and PDF match.
 COLOR_HEADER = r"""
-\newtcolorbox{stbox}[1]{enhanced, breakable, frame hidden, sharp corners, boxrule=0pt,
-  colback=#1!7!white, left=12pt, right=11pt, top=0pt, bottom=8pt,
+\tcbset{extrabar/.style={borderline west={3pt}{0pt}{black!55}}}
+% a box that fits on a page never splits: it moves whole to the next page;
+% stboxl (a box longer than a page, chosen by build/book.py) may split
+\newtcolorbox{stbox}[2][]{enhanced, unbreakable, frame hidden, sharp corners, boxrule=0pt,
+  colback=#2!7!white, left=12pt, right=11pt, top=0pt, bottom=8pt,
   before skip=12pt, after skip=12pt, fontupper=\linespread{1.18}\selectfont,
-  before upper={\colorlet{thmheadc}{#1}}}
+  before upper={\colorlet{thmheadc}{#2}}, #1}
+\newtcolorbox{stboxl}[2][]{enhanced, breakable, frame hidden, sharp corners, boxrule=0pt,
+  colback=#2!7!white, left=12pt, right=11pt, top=0pt, bottom=8pt,
+  before skip=12pt, after skip=12pt, fontupper=\linespread{1.18}\selectfont,
+  before upper={\colorlet{thmheadc}{#2}}, #1}
 % the title of a definition, result or example: a strip across the top of its box
 \newcommand{\ststrip}[1]{\par\noindent\hspace*{-12pt}{\setlength{\fboxsep}{6pt}%
   \colorbox{thmheadc!22}{\parbox{\dimexpr\linewidth+23pt-12pt\relax}{\raggedright\upshape\color{thmheadc!80!black}#1}}}%
@@ -202,6 +223,11 @@ class Options(argparse.Namespace):
     scope = "book"
     solutions = "end"
     extra = "include"
+    pagerefs = "yes"
+    symbols = "no"
+    index = "no"
+    print = "no"
+    binding: float = -1.0                      # negative: not given
     course = None
     only = "all"
     level = ",".join(LEVELS)
@@ -229,7 +255,12 @@ def parse(argv: list[str]) -> Options:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scope", default="book")
     ap.add_argument("--solutions", choices=["inline", "end", "separate", "none"], default="end")
-    ap.add_argument("--extra", choices=["include", "omit"], default="include")
+    ap.add_argument("--extra", choices=["include", "omit", "mark"], default="include")
+    ap.add_argument("--pagerefs", choices=["yes", "no"], default="yes")
+    ap.add_argument("--symbols", choices=["yes", "no"], default="no")
+    ap.add_argument("--index", choices=["yes", "no"], default="no")
+    ap.add_argument("--print", choices=["yes", "no"], default="no")
+    ap.add_argument("--binding", type=float, default=-1.0)
     ap.add_argument("--course")
     ap.add_argument("--only", choices=["all", "summaries", "exercises"], default="all")
     ap.add_argument("--level", default=",".join(LEVELS))
@@ -251,7 +282,13 @@ def parse(argv: list[str]) -> Options:
     ap.add_argument("--include", default=Options.include)
     ap.add_argument("--toc", choices=["yes", "no"], default="yes")
     ap.add_argument("--numbering", choices=["auto", "original", "new"], default="auto")
-    return ap.parse_args(argv, namespace=Options())
+    o = ap.parse_args(argv, namespace=Options())
+    if o.print == "yes":                       # print version: black and white, room for binding
+        o.style = "plain"
+        if o.binding < 0:
+            o.binding = 1.0
+    o.binding = max(o.binding, 0.0)
+    return o
 
 
 def default_name(o: Options) -> str:
@@ -267,6 +304,18 @@ def default_name(o: Options) -> str:
         parts.append(o.only)
     if o.extra == "omit":
         parts.append("no-extra")
+    if o.extra == "mark":
+        parts.append("extra-marked")
+    if o.print == "yes":
+        parts.append("print")
+    if o.binding and o.print != "yes":
+        parts.append(f"binding{o.binding:g}")
+    if o.symbols == "yes":
+        parts.append("symbols")
+    if o.index == "yes":
+        parts.append("index")
+    if o.pagerefs == "no":
+        parts.append("nopages")
     if o.solutions != "end":
         parts.append(f"solutions-{o.solutions}")
     if set(o.level.split(",")) != set(LEVELS):
@@ -308,15 +357,16 @@ def render(md: str, title: str, name: str, o: Options, subtitle: str = "") -> Pa
         (work / "header.tex").write_text(header, encoding="utf-8")
     front = {"title": title, "date": date.today().isoformat(), "date-format": "D MMMM YYYY", "format": {("latex" if o.tex else "pdf"): {
         "documentclass": "book" if o.layout == "book" else "article",
-        "classoption": ["openright" if o.openright == "yes" else "openany"] if o.layout == "book" else [],
-        "geometry": (["inner=" + str(o.margin + 0.4) + "cm", "outer=" + str(o.margin) + "cm"]
-                     if o.layout == "book" else ["left=" + str(o.margin) + "cm", "right=" + str(o.margin) + "cm"])
+        "classoption": (["openright" if o.openright == "yes" else "openany"] if o.layout == "book" else [])
+                       + (["gray"] if o.print == "yes" else []),      # gray: xcolor prints every colour in grey
+        "geometry": (["inner=" + f"{o.margin + 0.4 + o.binding:g}" + "cm", "outer=" + str(o.margin) + "cm"]
+                     if o.layout == "book" else ["left=" + f"{o.margin + o.binding:g}" + "cm", "right=" + str(o.margin) + "cm"])
                     + [f"top={o.margin - 0.2:g}cm", f"bottom={o.margin + 0.2:g}cm"],
         "papersize": o.paper, "toc": o.toc == "yes", "toc-depth": 2,
         "number-sections": False, "toc-title": "Contents", "pdf-engine": "xelatex",
         "include-in-header": [{"text": "\\usepackage{study}"} if o.tex else "header.tex", per_doc],
         "fontsize": "11pt", "linkcolor": "black", "urlcolor": "black", "colorlinks": True,
-        "keep-tex": bool(o.keep)}},
+        "keep-tex": bool(o.keep), "latex-clean": False}},
         "filters": ["quarto", str(FIT_FILTER)],   # after Quarto: cross-references resolved
         "crossref": {"chapters": False}}
     qmd = work / f"{name}.qmd"
@@ -341,9 +391,32 @@ def render(md: str, title: str, name: str, o: Options, subtitle: str = "") -> Pa
         raise SystemExit(f"PDF build failed for {name} (sources kept in {work})")
     dest = OUT / f"{name}.pdf"
     shutil.copy2(pdf, dest)
+    check_log(work / f"{name}.log", name)
     if not o.keep:
         shutil.rmtree(work)
     return dest
+
+
+def check_log(log: Path, name: str) -> None:
+    """After a build: boxes or lines that run off the page, undefined references.
+    Prints a summary and never fails the build. Single first or last lines of a
+    paragraph cannot occur: the preamble forbids them (widow and club penalties)."""
+    if not log.exists():
+        return
+    text = log.read_text(encoding="utf-8", errors="replace")
+    pages = sorted({int(pg) for _, pg in re.findall(
+        r"Overfull \\vbox \(([\d.]+)pt too high\) has occurred while \\output is active \[(\d+)", text)})
+    wide = re.findall(r"Overfull \\hbox \(([\d.]+)pt too wide\)", text)
+    wide = [w for w in wide if float(w) > 5]
+    undefined = len(set(re.findall(r"Reference `([^']+)' on page \d+ undefined", text)))
+    problems = []
+    if pages:
+        problems.append("boxes taller than a page on page " + ", ".join(map(str, pages)))
+    if wide:
+        problems.append(f"{len(wide)} lines more than 5pt past the margin")
+    if undefined:
+        problems.append(f"{undefined} undefined references")
+    print(f"check {name}: " + ("; ".join(problems) if problems else "no overflow, no undefined references"))
 
 
 def build(o: Options) -> list[Path]:

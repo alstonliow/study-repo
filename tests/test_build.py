@@ -1255,6 +1255,26 @@ class TestSelection(Repo):
         self.assertNotIn("Use @thm-widget", md)              # proofs left out
         self.assertNotIn("Beyond the course", md)            # remarks left out
 
+    def test_extra_mark_keeps_extra_and_tags_it(self):
+        mixed = self.assemble("--course", "demo", "--extra", "mark")
+        omitted = self.assemble("--course", "demo", "--extra", "omit")
+        self.assertGreater(len(mixed), len(omitted))                 # out-of-scope blocks stay in
+        self.assertIn("*Extra*", mixed)
+        self.assertNotIn("*Extra*", omitted)
+        self.assertNotIn("*Extra*", self.assemble("--course", "demo"))
+        r = run("make_pdf.py", self.root, "--markdown-only", "--extra", "mark")
+        self.assertNotEqual(r.returncode, 0)                         # needs a course
+
+    def test_page_references_and_labels(self):
+        self.assertIn("\\label{pg:", self.assemble())
+        self.assertIn("\\pageref{pg:", self.assemble())
+        self.assertNotIn("\\label{pg:", self.assemble("--pagerefs", "no"))
+
+    def test_index_and_symbols_are_opt_in(self):
+        self.assertNotIn("# Index", self.assemble())
+        self.assertNotIn("# Notation", self.assemble())
+        self.assertIn("# Index {.unnumbered}", self.assemble("--index", "yes"))
+
     @staticmethod
     def heads(md: str) -> int:
         return md.count("\\exnum{") + md.count("\\exercisehead{")
