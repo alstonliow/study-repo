@@ -8,11 +8,11 @@
 <style>
   .export-builder { font: var(--fs-md)/1.5 "Source Sans 3", system-ui, sans-serif; margin: 0.6rem 0 2rem;
     display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.2rem; align-items: start; }
-  @media (max-width: 980px) { .export-builder { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1180px) { .export-builder { grid-template-columns: minmax(0, 1fr); } }
   .export-builder .ex-main { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
   .export-builder .ex-side { position: sticky; top: 4.5rem; display: flex; flex-direction: column; gap: 1rem; }
-  @media (max-width: 980px) { .export-builder .ex-side { position: static; order: -1; } }
-  .export-builder .ex-card { background: var(--probbg); border-radius: var(--r-md, 8px); padding: 0.9rem 1.1rem 1rem; }
+  @media (max-width: 1180px) { .export-builder .ex-side { position: static; order: -1; } }
+  .export-builder .ex-card { background: var(--probbg); border-radius: var(--r-md); padding: 0.9rem 1.1rem 1rem; }
   .export-builder .ex-card-title { margin: 0 0 0.7rem; font: 700 var(--fs-md) "Source Sans 3", system-ui, sans-serif;
     display: flex; align-items: center; gap: 0.5rem; }
   .export-builder .ex-badge { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
@@ -25,13 +25,6 @@
   .export-builder .ex-seg { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
   .export-builder .ex-seg label { margin: 0; cursor: pointer; }
   .export-builder .ex-seg input, .export-builder .ex-sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .export-builder .ex-seg span { display: inline-block; padding: 0.2rem 0.75rem; border: 1px solid var(--rule); border-radius: 99px;
-    background: var(--bs-body-bg); color: var(--bs-body-color); font-size: var(--fs-sm); transition: background 0.12s, border-color 0.12s; }
-  .export-builder .ex-seg label:hover span { border-color: var(--accent); }
-  .export-builder .ex-seg input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--bs-body-bg); font-weight: 600; }
-  .export-builder .ex-chips input:checked + span { background: var(--bs-body-bg); color: var(--accent); border-color: var(--accent); }
-  .export-builder .ex-chips input:checked + span::before { content: "\2713\00a0"; }
-  .export-builder input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
   .export-builder .ex-sw { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; margin: 0; font-size: var(--fs-sm); }
   .export-builder .ex-track { width: 2rem; height: 1.1rem; border-radius: 99px; background: var(--rule); position: relative; flex: none; transition: background 0.12s; }
   .export-builder .ex-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: calc(1.1rem - 4px); height: calc(1.1rem - 4px);
@@ -178,7 +171,7 @@
     return box;
   }
   function chips(name, options, current, onChange) {
-    const box = el("div", { class: "ex-seg ex-chips" });
+    const box = el("div", { class: "ex-seg ex-multi" });
     options.forEach(([v, text]) => {
       const i = el("input", { type: "checkbox", name, value: v, checked: current.includes(v) });
       i.addEventListener("change", () => onChange(v, i.checked));

@@ -152,7 +152,7 @@ export function tier(box: Box, w: number, h: number, what = 'content', max: numb
  * Graphs and trees take it so that a sparse drawing on a large stage is not left
  * small (the nit of phase 0b). Never below 1.
  */
-export function spreadTier(pts: Record<string, [number, number]>, gap: number = 2 * SPACE.l + SPACE.m, max: number = TIERS[0]): number {
+export function spreadTier(pts: Record<string, [number, number]>, gap: number = 3 * SPACE.l + SPACE.m, max: number = TIERS[0]): number {
   const p = Object.values(pts);
   let d = Infinity;
   for (let i = 0; i < p.length; i++)

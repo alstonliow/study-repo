@@ -27,6 +27,23 @@ def tex_text(s: str) -> str:
     return "".join(TEX_SPECIAL.get(c, c) for c in s)
 
 
+def frame_no_bg(block_id: str, file: str) -> str:
+    """The day key frame with its background made transparent (the pixels of the
+    corner colour), cached next to it in `pdf/`; the PDF page colour shows through."""
+    from PIL import Image, ImageChops
+    src = anim_data.OUTPUT / block_id / "light" / file
+    dst = anim_data.OUTPUT / block_id / "pdf" / file
+    if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+        im = Image.open(src).convert("RGBA")
+        bg = im.getpixel((0, 0))
+        solid = Image.new("RGBA", im.size, bg)
+        same = ImageChops.difference(im, solid).convert("L").point(lambda v: 255 if v == 0 else 0)
+        im.paste((0, 0, 0, 0), mask=same)
+        dst.parent.mkdir(exist_ok=True)
+        im.save(dst)
+    return dst.as_posix()
+
+
 def key_frames_latex(block_id: str) -> list[str] | None:
     """The key frames of a built animation in the day theme, two per row,
     labelled (a), (b), ... with their captions (SPEC §18.6); the block caption
@@ -36,7 +53,7 @@ def key_frames_latex(block_id: str) -> list[str] | None:
         return None
     cells = []
     for i, f in enumerate(figs):
-        path = (anim_data.OUTPUT / block_id / "light" / f["file"]).as_posix()
+        path = frame_no_bg(block_id, f["file"])
         cells.append(r"\begin{minipage}[t]{0.48\linewidth}\centering"
                      rf"\includegraphics[width=\linewidth]{{{path}}}\par\vspace{{2pt}}"
                      rf"{{\footnotesize ({chr(97 + i)}) \textbf{{{tex_text(f['title'])}}}. {tex_text(f['caption'])}\par}}"
