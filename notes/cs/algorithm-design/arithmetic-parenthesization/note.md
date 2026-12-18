@@ -50,6 +50,10 @@ In the example, $x(0,4,\min)=-14$, from $2\times\bigl(-3+1\times(-4)\bigr)$.
 \end{algorithm}
 ```
 
+::: {#fig-arithmetic-parenthesization-1 .animation}
+The least and the largest value of every sub-expression of $2\times(-3)+1\times(-4)$, filled by increasing length, and the split that gives the largest value.
+:::
+
 ::: {#fig-more-dynamic-programs-3}
 
 ```{=latex}
