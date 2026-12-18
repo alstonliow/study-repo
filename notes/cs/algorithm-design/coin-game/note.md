@@ -53,6 +53,10 @@ Coins with values $v_0,\dots,v_{n-1}$ lie in a row. Two players alternately take
 \end{algorithm}
 ```
 
+::: {#fig-coin-game-1 .animation}
+The table for the coins $5,10,100,25$, filled by increasing length: the mover takes an end coin and the opponent leaves the worse remainder.
+:::
+
 ::: {#fig-subproblem-design-3}
 
 ```{=latex}
