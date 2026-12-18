@@ -40,6 +40,10 @@ Requests $[s(i),f(i))$ have weights $w(i)$; choose compatible requests of larges
 \end{algorithm}
 ```
 
+::: {#fig-weighted-interval-scheduling-1 .animation}
+Eight weighted requests sorted by start: $\mathrm{next}(i)$ is found, and $x(i)$ is filled from the last request, taking or skipping each.
+:::
+
 ::: {#fig-interval-subproblems-2}
 
 ```{=latex}
