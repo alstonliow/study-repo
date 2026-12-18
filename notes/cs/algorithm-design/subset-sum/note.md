@@ -42,6 +42,10 @@ Bottom up computes all $(n+1)(T+1)$ entries; top down computes only those reacha
 \end{algorithm}
 ```
 
+::: {#fig-subset-sum-1 .animation}
+The subset sum table for $2,5,9,14$ and the target 16: a cell is true when the item is skipped or taken and the rest is reachable, and the walk back finds $2+14$.
+:::
+
 ::: {#fig-pseudopolynomial-time-1}
 
 ```{=latex}
