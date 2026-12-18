@@ -90,6 +90,10 @@ Computing all $d(u,v,k)$ in order of increasing $k$ gives $\delta(u,v)=d(u,v,|V|
 \end{algorithm}
 ```
 
+::: {#fig-floyd-warshall-1 .animation}
+Floyd–Warshall on the five-vertex digraph of the example: for each intermediate vertex $k$ the matrix is updated through $k$, and the changed entries are shown.
+:::
+
 ::: {#fig-more-dynamic-programs-1}
 
 ```{=latex}
