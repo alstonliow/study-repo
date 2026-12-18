@@ -140,8 +140,8 @@ export function column(b: Box, k: number, n: number, gap: number = SPACE.s): Box
  * TIERS at which it fits (at most `max`). Content that does not fit at tier 1
  * is an error: the scene needs another layout or less content.
  */
-export function tier(box: Box, w: number, h: number, what = 'content', max: number = TIERS[0]): number {
-  for (const k of TIERS) if (k <= max && w * k <= box.w + 0.5 && h * k <= box.h + 0.5) return k;
+export function tier(box: Box, w: number, h: number, what = 'content', max: number = TIERS[0], tiers: readonly number[] = TIERS): number {
+  for (const k of tiers) if (k <= max && w * k <= box.w + 0.5 && h * k <= box.h + 0.5) return k;
   throw new Error(`${what} (${Math.round(w)}×${Math.round(h)} px) does not fit its region (${box.w}×${box.h})`);
 }
 

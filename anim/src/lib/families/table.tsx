@@ -28,38 +28,43 @@ export interface TableOptions {
   name?: string; // a matrix's name, left of it (A =)
   expr?: boolean; // room under the table for a cell's expression (default: not for a matrix)
   maxTier?: number;
+  cellW?: number; // a narrower cell (default 72; at least 52) for a table of many columns
 }
 
-const CW = UNIT.cell, CH = UNIT.row + SPACE.xs;
+const CH = UNIT.row + SPACE.xs;
+/** Size tiers of a table: finer than TIERS so that it fills its region (text never shrinks below tier 1). */
+const TABLE_TIERS = [1.5, 1.375, 1.25, 1.125, 1];
 
 export class TableView {
   readonly root = (<Node />) as Node;
   readonly fx = (<Node />) as Node;
-  private readonly fills = (<Node />) as Node; // cell fills, under everything
-  private readonly under = (<Node />) as Node; // traceback and dependency arrows, under the digits
-  private readonly grid = (<Node opacity={0} />) as Node;
-  private readonly txt: Txt[][] = [];
-  private readonly bg: Rect[][] = [];
-  private readonly expr: Txt;
-  private trail: Line[] = []; // the last computed cell's arrows
-  private readonly rowL: Txt[] = []; // header labels, by row and column
-  private readonly colL: Txt[] = [];
-  private lit: Txt[] = []; // header labels lit for the cell being computed
-  private marker?: Rect; // the traceback's marker
-  private settled?: Cell; // the last computed cell, still lit as `final`
-  private answer = ''; // what the traceback has read off so far
+  protected readonly fills = (<Node />) as Node; // cell fills, under everything
+  protected readonly under = (<Node />) as Node; // traceback and dependency arrows, under the digits
+  protected readonly grid = (<Node opacity={0} />) as Node;
+  protected readonly txt: Txt[][] = [];
+  protected readonly bg: Rect[][] = [];
+  protected readonly expr: Txt;
+  protected trail: Line[] = []; // the last computed cell's arrows
+  protected readonly rowL: Txt[] = []; // header labels, by row and column
+  protected readonly colL: Txt[] = [];
+  protected lit: Txt[] = []; // header labels lit for the cell being computed
+  protected marker?: Rect; // the traceback's marker
+  protected settled?: Cell; // the last computed cell, still lit as `final`
+  protected answer = ''; // what the traceback has read off so far
   readonly k: number;
-  private readonly x0: number; // local left edge of the cells
-  private readonly y0: number; // local top edge of the cells
+  protected readonly cw: number;
+  protected readonly x0: number; // local left edge of the cells
+  protected readonly y0: number; // local top edge of the cells
 
-  constructor(readonly T: Theme, readonly box: Box, private readonly o: TableOptions) {
+  constructor(readonly T: Theme, readonly box: Box, protected readonly o: TableOptions) {
     const {rows, cols} = o;
+    const CW = (this.cw = Math.max(52, o.cellW ?? UNIT.cell));
     const head = !o.matrix;
     const nameW = o.matrix && o.name ? 2 * CW : 0;
     const W = CW * cols + (head && o.rowLabels ? CW : 0) + nameW + (o.matrix ? 2 * SPACE.l : 0);
     const exprH = (o.expr ?? !o.matrix) ? CH + SPACE.s : 0;
     const H = CH * rows + (head && o.colLabels ? CH : 0) + exprH;
-    this.k = tier(box, W, H, `a ${rows}×${cols} table`, o.maxTier);
+    this.k = tier(box, W, H, `a ${rows}×${cols} table`, o.maxTier, TABLE_TIERS);
     const [cx, cy] = centre(box);
     this.root.position([cx, cy]).scale(this.k);
     this.x0 = -W / 2 + (head && o.rowLabels ? CW : 0) + nameW + (o.matrix ? SPACE.l : 0);
@@ -108,9 +113,14 @@ export class TableView {
     this.root.add(this.expr);
   }
 
+  /** The text of a cell. */
+  cellText(cell: Cell) {
+    return this.txt[cell[0]][cell[1]].text();
+  }
+
   /** Local centre of a cell. */
-  private at([r, c]: Cell) {
-    return new Vector2(this.x0 + (c + 0.5) * CW, this.y0 + (r + 0.5) * CH);
+  protected at([r, c]: Cell) {
+    return new Vector2(this.x0 + (c + 0.5) * this.cw, this.y0 + (r + 0.5) * CH);
   }
   /** Canvas centre of a cell. */
   cellAt(cell: Cell) {
@@ -118,9 +128,9 @@ export class TableView {
   }
 
   /** A connector from cell a to cell b, from a's edge to b's edge (a little inside the grid lines). */
-  private connector(a: Cell, b: Cell, color: string, width: number, arrow: boolean) {
+  protected connector(a: Cell, b: Cell, color: string, width: number, arrow: boolean) {
     const p = this.at(a), q = this.at(b), d = q.sub(p), u = d.normalized;
-    const s = Math.min(Math.abs(u.x) > 1e-6 ? (CW / 2 - 6) / Math.abs(u.x) : Infinity, Math.abs(u.y) > 1e-6 ? (CH / 2 - 6) / Math.abs(u.y) : Infinity);
+    const s = Math.min(Math.abs(u.x) > 1e-6 ? (this.cw / 2 - 6) / Math.abs(u.x) : Infinity, Math.abs(u.y) > 1e-6 ? (CH / 2 - 6) / Math.abs(u.y) : Infinity);
     return (<Line points={[p.add(u.scale(s)), q.sub(u.scale(s))]} stroke={color} lineWidth={width} endArrow={arrow} arrowSize={12}
                   lineCap="round" end={0} />) as Line;
   }
@@ -159,13 +169,13 @@ export class TableView {
   }
 
   /** Light the header labels of a cell being computed (green when the two letters match). */
-  private *light(l: Labels, dur: number) {
+  protected *light(l: Labels, dur: number) {
     const hit = l.hit ? this.T.final : this.T.current;
     const ts = [l.row !== undefined ? this.rowL[l.row] : undefined, l.col !== undefined ? this.colL[l.col] : undefined].filter(Boolean) as Txt[];
     this.lit = ts;
     yield* all(...ts.map(t => t.fill(hit, dur)));
   }
-  private *unlight(dur: number = DUR.quick) {
+  protected *unlight(dur: number = DUR.quick) {
     const old = this.lit;
     this.lit = [];
     yield* all(...old.map(t => t.fill(this.T.sub, dur)));
@@ -194,7 +204,7 @@ export class TableView {
       this.fx.add(t);
       return t;
     });
-    const slot = (k: number) => to.add(new Vector2((k - (chips.length - 1) / 2) * 40, 0));
+    const slot = (k: number) => to.add(new Vector2((k - (chips.length - 1) / 2) * Math.min(40, this.cw * 0.5), 0));
     if (chips.length) {
       yield* all(...chips.map((t, k) => arc(this.at(from[k]), slot(k), p => t.position(p), tr)));
       const vals = chips.map(t => Number(t.text()));
@@ -212,7 +222,7 @@ export class TableView {
     }
     this.txt[at[0]][at[1]].text(String(v)).fontFamily(font);
     this.settled = at;
-    yield* all(ring(this.fx, to, CW / 2, T.update, mv), this.setCell(at, 'final', q));
+    yield* all(ring(this.fx, to, this.cw / 2, T.update, mv), this.setCell(at, 'final', q));
   }
 
   /** The fill order, as a path drawn through the cells and taken away. */
@@ -249,7 +259,7 @@ export class TableView {
     this.settled = undefined;
     if (!this.marker) {
       this.answer = '';
-      this.marker = (<Rect position={this.at(a)} width={CW - 4} height={CH - 4} radius={10} stroke={T.current} lineWidth={7} />) as Rect;
+      this.marker = (<Rect position={this.at(a)} width={this.cw - 4} height={CH - 4} radius={10} stroke={T.current} lineWidth={7} />) as Rect;
       this.fx.add(this.marker);
       yield* all(this.setCell(a, 'path'), this.expr.text('S = ').fill(T.final).opacity(0).opacity(1, DUR.quick));
     }
