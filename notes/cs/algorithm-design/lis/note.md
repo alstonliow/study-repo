@@ -44,6 +44,10 @@ The natural subproblem "a longest increasing subsequence of $A[i:]$" does not co
 \end{algorithm}
 ```
 
+::: {#fig-lis-1 .animation}
+The longest increasing subsequence of $5,2,8,6,3,6,9,7$: each entry looks at the later entries that are larger, and the chosen successors are followed from the best start.
+:::
+
 ::: {#fig-subproblem-design-2}
 
 ```{=latex}
@@ -114,4 +118,8 @@ Given boxes with dimensions $(\ell_i,w_i,h_i)$, each usable in any rotation and 
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-lis-2 .animation}
+Stacking blocks on two boxes in all their rotations, sorted by base area: each oriented box takes the tallest tower it can sit on.
+:::
 
