@@ -46,6 +46,10 @@ Seven block products suffice, so two $n\times n$ matrices can be multiplied in $
 \end{algorithm}
 ```
 
+::: {#fig-strassen-1 .animation}
+Strassen's seven products for two $2\times2$ matrices, each formed from sums of blocks, and the four entries of the product assembled from them.
+:::
+
 ::: {#fig-divide-and-conquer-3}
 
 ```{=latex}
