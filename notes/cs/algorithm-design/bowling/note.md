@@ -42,6 +42,10 @@ For values $3,-2,4,4,-1,2$ the best score is $21$: hit $3$ alone, skip $-2$, hit
 \end{algorithm}
 ```
 
+::: {#fig-bowling-1 .animation}
+The best score for the pins $3,-2,4,4,-1,2$, filled from the last pin: each suffix hits one pin or two together, or skips.
+:::
+
 ::: {#fig-recursive-algorithms-2}
 
 ```{=latex}
