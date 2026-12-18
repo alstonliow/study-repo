@@ -44,6 +44,10 @@ Given $n\times n$ matrices $A,B,C$ (over the integers, or any field), choose a v
 \end{algorithm}
 ```
 
+::: {#fig-freivalds-1 .animation}
+Freivalds' check of a wrong product: for each vector $r$ the products $A(Br)$ and $Cr$ are compared, and one trial exposes the error.
+:::
+
 ::: {#fig-randomized-algorithms-2}
 
 ```{=latex}
