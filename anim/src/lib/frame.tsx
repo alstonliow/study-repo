@@ -35,6 +35,7 @@ export interface FrameOptions extends LayoutOptions {
   vars?: boolean; // the variables dock (default false); its names come with `F.vars.declare`
   speed?: number; // the pace of routine motion (default 1; array scenes use 0.6); pauses on key frames are not scaled
   codeSize?: number; // the pseudocode's font size (default 30; the minimum for a long algorithm)
+  codeSlack?: number; // px kept free at the right of the pseudocode rows (a line whose maths is wider than estimated)
   minLine?: number; // the least line height of the pseudocode (default 40; 36 for 21 numbered lines at 28 px)
   history?: boolean; // the variables dock keeps the replaced value, struck through
 }
@@ -59,7 +60,7 @@ export class Frame {
       const n = useData().algorithm.lines.length + 2; // the lines, the caption and the rules
       const fontSize = o.codeSize ?? (n <= 16 ? 30 : FS.min);
       const lineHeight = Math.max(o.minLine ?? 40, Math.min(56, Math.floor(L.code.h / n / 8) * 8));
-      this.code = new Pseudocode(T, {position: [L.code.x, L.code.y], width: L.code.w, fontSize, lineHeight, height: L.code.h, minLineHeight: o.minLine});
+      this.code = new Pseudocode(T, {position: [L.code.x, L.code.y], width: L.code.w, fontSize, lineHeight, height: L.code.h, minLineHeight: o.minLine, slack: o.codeSlack});
       this.root.add(this.code.root);
     }
     noteLines([]); // a new frame's pseudocode starts with nothing lit

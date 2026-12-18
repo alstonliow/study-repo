@@ -20,6 +20,7 @@ export interface PseudoOptions {
   width: number;
   fontSize?: number;
   lineHeight?: number;
+  slack?: number; // px kept free at the right of each row when wrapping (maths widths are estimates)
   minLineHeight?: number; // the rows tighten to this (default 40)
   /** The column's height: long lines wrap, and rows tighten (down to 40 px) until the block fits. */
   height?: number;
@@ -47,7 +48,7 @@ export class Pseudocode {
     const W = o.width;
     this.root = (<Node position={o.position} opacity={0} />) as Node;
     // long lines wrap at part boundaries; the rows tighten until the block fits its column
-    const wrapped = this.lines.map(ln => this.wrap(ln.parts, fs, W - 16 - (ln.n === null ? 0 : numW + ln.depth * indent)));
+    const wrapped = this.lines.map(ln => this.wrap(ln.parts, fs, W - 16 - (o.slack ?? 0) - (ln.n === null ? 0 : numW + ln.depth * indent)));
     const total = wrapped.reduce((a, w) => a + w.length, 0);
     if (o.height) while (lh > (o.minLineHeight ?? 40) && (total + 2) * lh + lh * 0.55 > o.height) lh -= 8;
     this.lh = lh;
@@ -136,7 +137,8 @@ export class Pseudocode {
       used += w;
     };
     for (const [kind, text] of parts) {
-      if (kind === 'math') put(kind, text);
+      if (kind === 'math' && width(kind, text) > room) for (const piece of mathPieces(text)) put(kind, piece); // a formula too long for a row breaks at safe points
+      else if (kind === 'math') put(kind, text);
       else for (const word of text.match(/\S+\s*|\s+/g) ?? []) put(kind, word);
     }
     return rows.map(r => r.filter((p, k) => !(k === 0 && p[0] !== 'math' && !p[1].trim() && r.length > 1)));
@@ -198,4 +200,29 @@ export class Pseudocode {
     noteLines([]);
     yield* all(this.bar.opacity(0, dur), ...this.rows.map(r => r.opacity(1, dur)));
   }
+}
+
+/** A formula cut after `\gets`, `:`, `;` and spaces outside any `{}` group: every piece is valid TeX on its own (`\{` is a symbol, not a group). */
+export function mathPieces(tex: string): string[] {
+  const out: string[] = [];
+  let depth = 0, from = 0;
+  for (let i = 0; i < tex.length; i++) {
+    const c = tex[i];
+    if (c === '\\') {
+      if (tex.startsWith('\\gets', i) && depth === 0) {
+        out.push(tex.slice(from, i + 5));
+        from = i + 5;
+      }
+      if (!/[a-zA-Z]/.test(tex[i + 1] ?? 'a')) i++; // an escaped symbol (`\{`, `\ `) is not a group or a break
+      continue;
+    }
+    if (c === '{') depth++;
+    else if (c === '}') depth--;
+    else if ((c === ':' || c === ';') && depth === 0) {
+      out.push(tex.slice(from, i + 1));
+      from = i + 1;
+    }
+  }
+  out.push(tex.slice(from));
+  return out.map(x => x.trim()).filter(Boolean);
 }
