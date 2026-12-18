@@ -51,6 +51,10 @@ Greedily putting the most frequent key at the root is not optimal: with weights 
 \end{algorithm}
 ```
 
+::: {#fig-optimal-bst-1 .animation}
+The table of expected costs for five keys and six gaps: each interval tries every root, and the best roots rebuild the tree.
+:::
+
 ::: {#fig-interval-subproblems-1}
 
 ```{=latex}
