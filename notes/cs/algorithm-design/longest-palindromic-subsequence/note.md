@@ -48,6 +48,10 @@ The relation is right by the same exchange argument as for LCS (@lem-lcs-relatio
 \end{algorithm}
 ```
 
+::: {#fig-longest-palindromic-subsequence-1 .animation}
+The table for the string CHARACTER, filled by increasing length of the interval, and the walk from the top right corner that reads one palindrome off.
+:::
+
 ::: {#fig-interval-subproblems-3}
 
 ```{=latex}
