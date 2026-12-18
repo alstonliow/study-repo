@@ -32,10 +32,13 @@
       if (head && head.classList.contains("lc-head")) head.style.display = sel.size ? "none" : "";
     });
     const h = [...sel].flatMap(([g, set]) => [...set].map((v) => g + ":" + v)).join("+");
-    history.replaceState(null, "", h ? "#" + h : location.pathname);
+    if (h || !keep) history.replaceState(null, "", h ? "#" + h : location.pathname);   // keep a #card-id link until a chip is used
     window.StudyProgress?.refresh?.();          // "N/M studied" counts only the cards shown
   };
+  const target = document.querySelector(".lc-card[id]:target");   // #res-cses-… (the activity list): scroll to that card and flash it
+  let keep = !!target;
   const click = (e) => {
+    keep = false;
     const b = e.target.closest(".lc-chip");
     if (!b) return;
     if (b.dataset.g === "all") sel.clear();
@@ -54,5 +57,6 @@
     sel.set(g, (sel.get(g) || new Set()).add(v));
   }
   apply();
+  if (target) { target.scrollIntoView({ block: "center" }); target.classList.add("lc-flash"); }
 })();
 </script>

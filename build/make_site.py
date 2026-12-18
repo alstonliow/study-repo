@@ -334,6 +334,11 @@ def main(argv: list[str]) -> int:
         # exercise labels in topic numbering (numbering.py), for the activity day list
         "exercises": {pr.id: f"{web.NUMBERING.exercise_word(n)} {web.NUMBERING.exercise(n, pr.id, on_page=False)}"
                       for n in notes.values() for pr in n.problems if pr.id},
+        # online practice problems, for the activity day list: id -> [title, judge, number, section]; the
+        # card's anchor on practice.html is the id itself
+        "practice": {n.id: [n.title, res.title, res.locator(n.id) or "",
+                            res.nodes[n.parent].title if n.parent in res.nodes and res.nodes[n.parent].kind == "section" else ""]
+                     for res, n in web.practice_nodes()},
         "aliases": REPO.alias_of,
         **kinds.as_data(),               # block kinds and filter groups (kinds.py)
         # section numbers per outline (numbering.py): topic, and one map per course

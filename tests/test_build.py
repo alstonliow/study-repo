@@ -1706,7 +1706,7 @@ class TestPractice(Repo):
         site = generate(self.root)
         first = (site / "notes/t/alpha/first.qmd").read_text()
         self.assertIn("## Practice", first)
-        self.assertIn('<div class="lc-card lc-hard" data-f="diff:hard judge:judge" data-item="res-judge-two-gadgets">', first)
+        self.assertIn('<div class="lc-card lc-hard" data-f="diff:hard judge:judge" data-item="res-judge-two-gadgets" id="res-judge-two-gadgets">', first)
         self.assertIn('<a class="lc-title" href="https://judge.example/p/two-gadgets/" target="_blank"', first)
         self.assertIn('<span class="lc-num">#7</span>', first)
         page = (site / "practice.qmd").read_text()

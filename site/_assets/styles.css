@@ -666,6 +666,26 @@ nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec);
 .lc-ext { width: 0.95rem; height: 0.95rem; transition: transform .15s ease, color .15s ease; }
 .lc-card:hover .lc-ext { transform: translate(2px, -2px); color: var(--c); }
 
+/* ---- filter controls: one look for every chip, segmented choice and filter panel (owner decision, 2026-12-16).
+   Library, practice, papers, summaries and the PDF page list their selectors here; each keeps only its own colours and layout. */
+.ui-chip, .lib-chip, .lc-chip, .pp-chipbar button, .ex-seg span, .summary-filters label {
+  --c: var(--accent); display: inline-flex; align-items: center; gap: 0.35rem; margin: 0; padding: 0.3rem 0.8rem;
+  border: 1px solid var(--rule); border-radius: var(--r-pill); background: transparent; color: inherit;
+  font: 600 var(--fs-sm)/1.2 "Source Sans 3", system-ui, sans-serif; white-space: nowrap; cursor: pointer;
+  transition: background .12s ease, border-color .12s ease, color .12s ease; }
+.ui-chip b, .lib-chip b, .lc-chip b, .pp-chipbar b { font-weight: 600; opacity: .55; margin-left: 0; font-variant-numeric: tabular-nums; }
+.ui-chip:hover, .lib-chip:hover, .lc-chip:hover, .pp-chipbar button:hover, .ex-seg label:hover span, .summary-filters label:hover { border-color: var(--c); color: var(--c); }
+.ui-chip.active, .lib-chip.active, .lc-chip.active, .pp-chipbar button[aria-pressed="true"],
+.ex-seg input:checked + span, .summary-filters label:has(input[type="radio"]:checked) { background: var(--c); border-color: var(--c); color: var(--bs-body-bg); }
+/* several can be on at once (checkboxes): a tint, so a row of all-on chips stays quiet */
+.ex-seg.ex-multi input:checked + span, .summary-filters label:has(input[type="checkbox"]:checked) {
+  background: color-mix(in srgb, var(--c) 14%, var(--bs-body-bg)); border-color: var(--c); color: var(--c); }
+.ui-chip.active b, .lib-chip.active b, .lc-chip.active b, .pp-chipbar button[aria-pressed="true"] b { opacity: .85; }
+.ui-chip:focus-visible, .lib-chip:focus-visible, .lc-chip:focus-visible, .pp-chipbar button:focus-visible,
+.ex-seg input:focus-visible + span, .summary-filters label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ui-label { font: 700 var(--fs-xs)/1.2 "Source Sans 3", system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--notec); }
+.ui-panel { background: var(--probbg); border-radius: var(--r-md); padding: 0.8rem 1rem; }
+
 .lc-filter-main { margin-top: 0.6rem; position: sticky; top: 3.6rem; z-index: 5; padding: 0.15rem 0; background: var(--bs-body-bg); }
 .lc-filter-more { margin-bottom: 0.4rem; }
 .lc-row { display: flex; align-items: baseline; gap: 0.45rem; padding: 0.3rem 0; }
@@ -673,16 +693,12 @@ nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec);
 .lc-row-label { flex: 0 0 8.5rem; font: 600 var(--fs-xs)/1 "Source Sans 3", system-ui, sans-serif; letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--notec); }
 @media (max-width: 640px) { .lc-row { flex-wrap: wrap; } .lc-row-label { flex-basis: 100%; } }
-.lc-chip { font: 600 var(--fs-sm)/1 "Source Sans 3", system-ui, sans-serif; padding: 0.42rem 0.85rem; border-radius: var(--r-pill);
-  border: 1px solid var(--rule); background: transparent; color: var(--probfg); cursor: pointer; transition: all .15s ease; }
-.lc-chip b { font-weight: 600; opacity: .6; margin-left: 0.25em; font-variant-numeric: tabular-nums; }
 .lc-chip { --c: var(--accent); }
 .lc-chip.lc-easy { --c: var(--lc-easy); } .lc-chip.lc-medium { --c: var(--lc-medium); } .lc-chip.lc-hard { --c: var(--lc-hard); }
-.lc-chip:hover { border-color: var(--c); color: var(--c); }
-.lc-chip.active { background: var(--c); border-color: var(--c); color: var(--bs-body-bg); }
-.lc-chip.active b { opacity: .85; }
 .lc-chip.lc-zero:not(.active) { opacity: .4; }   /* no card left under the other rows' choices */
 .lc-card.lc-off { display: none; }
+.lc-card.lc-flash { animation: lc-flash 2.4s ease-out; scroll-margin-top: 7rem; }
+@keyframes lc-flash { 0%, 55% { box-shadow: 0 0 0 3px var(--c); } 100% { box-shadow: none; } }
 .lc-top .lc-num { margin-right: auto; }
 .lc-tag { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.04em; padding: 0.06rem 0.45rem; border-radius: var(--r-sm);
   color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }

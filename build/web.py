@@ -622,7 +622,7 @@ def practice_cards(items: list, filter_bar: bool = False, grid: bool = True) -> 
         tags = "".join(f'<span class="lc-tag">{e(labels.get(x, x))}</span>' for x in lids)
         cards.append(                 # the title link covers the card; the progress mark sits above it
             f'<div class="lc-card lc-{d}" data-f="{e(" ".join(g + ":" + v for g, v, _ in practice_facets(res, n)))}" '
-            f'data-item="{e(n.id)}">'
+            f'data-item="{e(n.id)}" id="{e(n.id)}">'
             f'<span class="lc-top"><span class="lc-num">{"#" + e(loc) if loc else e(res.title)}</span>{tags}'
             + (f'<span class="lc-diff" title="{e(res.title)} difficulty">{words.get(d, d)}</span>' if d else "")
             + (f'<span class="lc-section">{e(res.nodes[n.parent].title)}</span>'

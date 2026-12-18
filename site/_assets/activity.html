@@ -1,7 +1,7 @@
 <!-- Home-page activity heatmap: the last 53 weeks of progress marks, one square per day, counted from the
      browser's change log (StudyProgress.log(), progress.html). Columns are weeks (Monday first), the shade is
      the number of marks that day (local time), the segmented control filters by state, and a click (or the
-     arrow keys and Enter) lists that day's marks with links, notes and exercises apart (an exercise
+     arrow keys and Enter) lists that day's marks with links, notes and exercises apart (a practice problem shows its title and judge and links to its card on the Practice page; an exercise
      shows its label from site-data.json "exercises" and its note's title; blocks are listed under their note, labels from
      blocks.json, and hovering a note opens a card of its blocks as dots). Titles come from site-data.json. Nothing is
      stored or sent anywhere. Mounts into #activity (build/web.py home_header). -->
@@ -165,9 +165,10 @@
       tip.replaceChildren(el("b", null, longDate(parse(k))));
       if (!es.length) { tip.appendChild(el("span", "act-tn", "No marks")); return; }
       const ex = (data && data.exercises) || {};
-      const nEx = es.filter(e => ex[e.i]).length, nBl = es.filter(e => BLOCK.test(e.i)).length, nNo = es.length - nEx - nBl;
+      const pr = (data && data.practice) || {};
+      const nEx = es.filter(e => ex[e.i]).length, nPr = es.filter(e => pr[e.i]).length, nBl = es.filter(e => BLOCK.test(e.i)).length, nNo = es.length - nEx - nPr - nBl;
       const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
-      tip.appendChild(el("span", "act-tn", [nNo && plural(nNo, "note"), nBl && plural(nBl, "block"), nEx && plural(nEx, "exercise")].filter(Boolean).join(" · ")));
+      tip.appendChild(el("span", "act-tn", [nNo && plural(nNo, "note"), nBl && plural(nBl, "block"), nEx && plural(nEx, "exercise"), nPr && plural(nPr, "practice problem")].filter(Boolean).join(" · ")));
       const count = {};
       es.forEach(e => { count[e.s] = (count[e.s] || 0) + 1; });
       const bar = el("span", "act-tbar"), legend = el("span", "act-ts");
@@ -237,6 +238,8 @@
                  : { block: true, note: false, title: item, href: null };
       }
       if (titles[item]) return { note: true, title: titles[item], href: "notes/" + item + ".html" };
+      const p = (d.practice || {})[item];   // an online problem: its own title, "CSES · #1637 · Dynamic Programming", and its card on the Practice page
+      if (p) return { practice: true, title: p[0], sub: [p[1], p[2] && "#" + p[2], p[3]].filter(Boolean).join(" · "), href: "practice.html#" + item };
       const label = (d.exercises || {})[item] || "Exercise";
       for (const [n, probs] of Object.entries(d.notes || {})) {
         if (probs.includes(item) && titles[n]) return { title: label, sub: titles[n], href: "notes/" + n + ".html#" + item };
@@ -276,7 +279,9 @@
         list.appendChild(u);
       }
       if (loose.length) list.append(el("h4", "", `Blocks · ${loose.length}`), ul(loose));
-      const exs = rows.filter(([, r]) => !r.note && !r.block);
+      const prs = rows.filter(([, r]) => r.practice);
+      if (prs.length) list.append(el("h4", "", `Practice · ${prs.length}`), ul(prs));
+      const exs = rows.filter(([, r]) => !r.note && !r.block && !r.practice);
       if (exs.length) list.append(el("h4", "", `Exercises · ${exs.length}`), ul(exs));
     }
 
