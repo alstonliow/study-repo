@@ -49,6 +49,10 @@ $D^{(a+b)}=D^{(a)}\otimes D^{(b)}$. Hence, if $G$ has no negative-weight cycle, 
 \end{algorithm}
 ```
 
+::: {#fig-shortest-paths-by-squaring-1 .animation}
+Two min-plus squarings of the weight matrix of the five-vertex digraph: each entry is the smallest sum along a row and a column.
+:::
+
 ::: {#fig-all-pairs-shortest-paths-2}
 
 ```{=latex}
