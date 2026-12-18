@@ -38,6 +38,10 @@ A rod of integer length $L$ is to be cut into pieces of integer lengths; a piece
 \end{algorithm}
 ```
 
+::: {#fig-rod-cutting-1 .animation}
+Rod cutting for the length 10 and the price table of the example: for each length the candidate first pieces are tried, and the best revenue and its first piece are kept.
+:::
+
 ::: {#fig-pseudopolynomial-time-2}
 
 ```{=latex}
