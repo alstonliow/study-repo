@@ -42,6 +42,10 @@ Given $n$ cities and distances $d(u,v)\ge0$, find the length of a shortest tour 
 \end{algorithm}
 ```
 
+::: {#fig-bitmask-dp-2 .animation}
+Held–Karp on four cities: each reached (set, last city) pushes its value to the sets that add one more city, and the best tour is read back.
+:::
+
 ::: {#lem-bitmask-dp-tsp .lemma name="Why the relation is right"}
 
 $x(S,v)$ is the length of a shortest path from $0$ through exactly the cities of $S$ ending at $v$, and the original expression is the shortest tour length.
