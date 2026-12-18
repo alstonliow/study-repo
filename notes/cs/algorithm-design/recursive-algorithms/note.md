@@ -72,6 +72,10 @@ To compute $F_n$ (@def-fibonacci-sequence) use subproblems $F(i)$ for $0\le i\le
 \end{algorithm}
 ```
 
+::: {#fig-recursive-algorithms-3 .animation}
+Computing $F_5$ with a memo: the calls go down to the base cases, and each value is stored in the memo as the calls return, so $F_3$ and $F_2$ are solved once.
+:::
+
 ::: {#fig-recursive-algorithms-1}
 
 ```{=latex}
