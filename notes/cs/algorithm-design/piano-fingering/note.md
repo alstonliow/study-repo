@@ -43,6 +43,10 @@ For a guitar, a "finger" becomes a pair (finger, string), replacing $F$ by $FS$ 
 \end{algorithm}
 ```
 
+::: {#fig-piano-fingering-1 .animation}
+The least difficulty of fingering four notes with three fingers: each cell guesses the finger of the next note, and the cheapest path is read back.
+:::
+
 ::: {#fig-more-dynamic-programs-4}
 
 ```{=latex}
