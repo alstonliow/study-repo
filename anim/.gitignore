@@ -8,3 +8,6 @@ scenes/*.meta
 dist-gallery/
 output-gallery/
 gallery/gallery.json
+
+# Local build wrapper (machine-specific paths)
+scripts/b.sh
