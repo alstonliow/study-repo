@@ -37,6 +37,10 @@ and the answer $x(0,S)$, in $O(nS)$ time. Rod cutting is the *unbounded* version
 \end{algorithm}
 ```
 
+::: {#fig-knapsack-1 .animation}
+The knapsack table for four items and capacity 7: each cell chooses between skipping the item and taking it, and the walk back shows which items are taken.
+:::
+
 ::: {#fig-pseudopolynomial-time-3}
 
 ```{=latex}
