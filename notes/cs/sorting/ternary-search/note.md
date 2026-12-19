@@ -52,6 +52,10 @@ A function $f:[l,h]\to\mathbb{R}$ is *unimodal* if for some $x^*$ it is strictly
 \end{algorithm}
 ```
 
+::: {#fig-ternary-search-2 .animation}
+Three rounds of ternary search on $f(x)=(x-2)^2+1$ over $[0,5]$ (@exm-ternary-search-1): the two probe points are compared and the third of the interval beyond the larger value is discarded.
+:::
+
 ::: {#thm-ternary-search .theorem name="Ternary search"}
 
 Each round keeps $x^*\in[l,h]$ and multiplies the length $h-l$ by $2/3$. After $R$ rounds the returned point is within $\tfrac12(2/3)^R(h_0-l_0)$ of $x^*$, using $2R$ evaluations of $f$.
