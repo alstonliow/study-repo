@@ -46,6 +46,10 @@ Repeat: choose the request with the earliest finishing time, add it to the sched
 \end{algorithm}
 ```
 
+::: {#fig-greedy-algorithms-2 .animation}
+The eight requests of @fig-greedy-algorithms-1, sorted by finishing time; each request in turn is taken if it starts at or after the last finishing time, and skipped otherwise.
+:::
+
 ::: {#thm-earliest-finish .theorem name="Earliest finish is optimal"}
 
 Earliest-finish-time-first returns a largest set of compatible requests.
@@ -120,5 +124,9 @@ One machine must run $n$ jobs with processing times $t_1,\dots,t_n$, one after t
 \end{algorithmic}
 \end{algorithm}
 ```
+
+::: {#fig-greedy-algorithms-3 .animation}
+Five jobs on one machine, run in increasing order of processing time; the completion times add up to a smaller sum than in the order given.
+:::
 
 Small changes make interval problems hard: if each request may be served by only some of several non-identical machines, deciding whether all requests can be scheduled is NP-complete (@sec-cs-time-complexity-np-complete-reductions). Then one looks for approximation algorithms (@sec-cs-approximation-algorithms-approximation-algorithms) or algorithms fast for small parameters (@sec-cs-approximation-algorithms-fixed-parameter-algorithms).
