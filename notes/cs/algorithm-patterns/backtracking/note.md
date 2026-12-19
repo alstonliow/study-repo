@@ -35,6 +35,10 @@ A *state-space tree* has one node per partial candidate $(c_1,\dots,c_k)$; the c
 \end{algorithm}
 ```
 
+::: {#fig-backtracking-2 .animation}
+Backtracking on the subsets of $\{1,2,3\}$ (@fig-backtracking-1): the call stack grows with each choice and shrinks at each undo, and the eight leaves are reported.
+:::
+
 The undo step lets one mutable candidate, and any bookkeeping attached to it, serve the whole search, so the extra space is proportional to the depth of the tree.
 
 ## Subsets, permutations, combinations
