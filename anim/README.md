@@ -33,7 +33,8 @@ src/lib/ops.ts               operation scripts: 'insert 5, delete 3' (data struc
 src/lib/diagram.tsx          keyed nodes and links with sync(): the tree and pointer views
 src/lib/families/<f>.tsx     a family's view; <f>-events.ts its events (plain TS);
                              <f>-play.tsx its default choreography. Families:
-                             graph, array, tree, table, pointer, timeline;
+                             graph, array, tree, table, pointer, timeline, curve (a function with
+                             probe points and a shrinking interval: ternary search);
                              memory (words by address, alloc/free, pointers as
                              addresses), callstack, seq (stack, queue, deque;
                              RingView: a circular buffer), hash (open addressing);
