@@ -122,6 +122,7 @@ export class Pseudocode {
     const width = (kind: string, text: string) => {
       if (kind === 'math') return text.replace(/\\[a-zA-Z]+/g, 'm').replace(/[{}\s]/g, '').length * fs * 0.62 + fs * 0.2;
       const size = kind === 'fn' ? Math.max(FS.min, fs * 0.8) : fs;
+      if (kind === 'comment' && text.includes(MARK)) return MARK_W * fs + (text.trim() === MARK ? 0 : text.replace(MARK, '').length * size * 0.45);
       if (ctx) {
         ctx.font = `${kind === 'kw' || kind === 'bold' ? 600 : 400} ${size}px ${FONT.serif}`;
         return ctx.measureText(kind === 'fn' ? text.toUpperCase() : text).width;
@@ -151,6 +152,14 @@ export class Pseudocode {
     for (const [kind, text] of parts) {
       if (kind === 'math') {
         r.add(<Maths tex={`{\\color{${T.ink}} ${text}}`} fontSize={fs * 1.02} />);
+        continue;
+      }
+      if (kind === 'comment' && text.includes(MARK)) {
+        // the ▷ is in no bundled font: it would fall back to whatever the machine has, so it is drawn as maths (MathJax paths, the same everywhere)
+        const [pre, post] = text.split(MARK);
+        if (pre) r.add(<Txt text={pre} textWrap="pre" fontFamily={FONT.serif} fontSize={fs} fill={T.sub} />);
+        r.add(<Maths tex={`{\\color{${T.sub}} \\triangleright}`} fontSize={fs * 1.02} />);
+        if (post) r.add(<Txt text={post} textWrap="pre" fontFamily={FONT.serif} fontSize={fs} fill={T.sub} />);
         continue;
       }
       const t = kind === 'fn' ? text.toUpperCase() : text;
@@ -201,6 +210,9 @@ export class Pseudocode {
     yield* all(this.bar.opacity(0, dur), ...this.rows.map(r => r.opacity(1, dur)));
   }
 }
+
+const MARK = '▷';
+const MARK_W = 1.1; // the drawn marker's width in font sizes, with its space
 
 /** A formula cut after `\gets`, `:`, `;` and spaces outside any `{}` group: every piece is valid TeX on its own (`\{` is a symbol, not a group). */
 export function mathPieces(tex: string): string[] {
