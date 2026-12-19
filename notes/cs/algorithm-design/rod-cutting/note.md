@@ -31,7 +31,7 @@ A rod of integer length $L$ is to be cut into pieces of integer lengths; a piece
 \OUTPUT The best total value $x(L)$
 \STATE $x(0)\gets0$
 \FOR{$\ell=1$ to $L$}
-    \STATE $x(\ell)\gets\max\{v(p)+x(\ell-p):1\le p\le\ell\}$ \COMMENT{record $p$}
+    \STATE $x(\ell)\gets\max\{v(p)+x(\ell-p):1\le p\le\ell\}$ \COMMENT{record the best $p$}
 \ENDFOR
 \RETURN $x(L)$
 \end{algorithmic}
