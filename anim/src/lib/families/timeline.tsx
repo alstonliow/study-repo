@@ -4,7 +4,7 @@ import {all, easeInOutCubic, sequence} from '@motion-canvas/core';
 import {shake} from '../fx';
 import {type Box, UNIT} from '../layouts.ts';
 import {DUR, EASE} from '../motion.ts';
-import {look} from '../states.ts';
+import {look, type State} from '../states.ts';
 import {FONT, FS, Theme} from '../theme';
 import {face} from '../widgets';
 import type {Interval} from './timeline-events.ts';
@@ -15,13 +15,15 @@ import type {Interval} from './timeline-events.ts';
  * (they glide to their new rows), taken, rejected, and a sweep line moves
  * along the axis.
  */
-export type BarState = 'idle' | 'frontier' | 'current' | 'final' | 'reject';
+export type BarState = Extract<State, 'idle' | 'dim' | 'frontier' | 'current' | 'final' | 'reject'>;
 
 interface BarRefs {
   g: Node;
   rect: Rect;
   label: Txt;
+  strike: Line;
   iv: Interval;
+  row: number;
 }
 
 export class TimelineView {
@@ -31,9 +33,12 @@ export class TimelineView {
   private readonly sweepLine: Line;
   private order: string[] = [];
   private readonly rowH: number;
+  private readonly barH: number;
 
-  constructor(readonly T: Theme, private readonly box: Box, private readonly o: {t0: number; t1: number; step?: number; rowH?: number; rows?: number}) {
+  /** `barH`: the height of a bar (default: the row less 14 px); `gap`: px kept free at the right of the axis. */
+  constructor(readonly T: Theme, private readonly box: Box, private readonly o: {t0: number; t1: number; step?: number; rowH?: number; rows?: number; barH?: number}) {
     this.rowH = o.rowH ?? Math.min(UNIT.cell, (box.h - 80) / (o.rows ?? 6));
+    this.barH = o.barH ?? this.rowH - 14;
     const y = box.y + box.h - 56;
     this.axis.add(<Line points={[[this.x(o.t0) - 20, y], [this.x(o.t1) + 30, y]]} stroke={T.sub} lineWidth={3} endArrow arrowSize={14} />);
     for (let t = o.t0; t <= o.t1; t += o.step ?? 1) {
@@ -49,7 +54,8 @@ export class TimelineView {
   x(t: number) {
     return this.box.x + 40 + ((t - this.o.t0) / (this.o.t1 - this.o.t0)) * (this.box.w - 110);
   }
-  private rowY(k: number) {
+  /** The centre of row k (0 is the lowest), in canvas coordinates. */
+  rowY(k: number) {
     return this.box.y + this.box.h - 56 - (k + 1) * this.rowH;
   }
 
@@ -61,11 +67,12 @@ export class TimelineView {
       const w = this.x(iv.end) - this.x(iv.start);
       const label = iv.label ?? iv.id;
       const L = look(T, 'idle');
-      const rect = (<Rect width={w} height={this.rowH - 14} radius={8} fill={L.bar} stroke={L.stroke} lineWidth={L.width} />) as Rect;
+      const rect = (<Rect width={w} height={this.barH} radius={8} fill={L.bar} stroke={L.stroke} lineWidth={L.width} />) as Rect;
       const txt = (<Txt text={label} fontFamily={face(label)} fontSize={FS.small} fill={T.ink} />) as Txt;
-      const g = (<Node position={[(this.x(iv.start) + this.x(iv.end)) / 2, this.rowY(k)]} scale={[0, 1]}>{rect}{txt}</Node>) as Node;
+      const strike = (<Line points={[[-w / 2 + 6, 0], [w / 2 - 6, 0]]} stroke={T.reject} lineWidth={6} end={0} />) as Line;
+      const g = (<Node position={[(this.x(iv.start) + this.x(iv.end)) / 2, this.rowY(iv.row ?? k)]} scale={[0, 1]}>{rect}{txt}{strike}</Node>) as Node;
       this.root.add(g);
-      this.B.set(iv.id, {g, rect, label: txt, iv});
+      this.B.set(iv.id, {g, rect, label: txt, strike, iv: {...iv}, row: iv.row ?? k});
     }
     yield* this.axis.opacity(1, DUR.move);
     yield* sequence(0.06, ...[...this.B.values()].map(b => b.g.scale([1, 1], DUR.move, easeInOutCubic)));
@@ -74,7 +81,35 @@ export class TimelineView {
   /** Bars glide to the rows of a new order. */
   *sort(order: string[]) {
     this.order = order;
-    yield* all(...order.map((id, k) => this.B.get(id)!.g.y(this.rowY(k), DUR.travel, EASE.move)));
+    yield* all(...order.map((id, k) => {
+      this.B.get(id)!.row = k;
+      return this.B.get(id)!.g.y(this.rowY(k), DUR.travel, EASE.move);
+    }));
+  }
+
+  /**
+   * Bars slide to new places: each to a start time and, if given, a row (0 is the lowest). Lengths stay.
+   * A bar slides first along its row, so that a re-ordering shows as bars passing each other.
+   */
+  *slide(moves: {id: string; start: number; row?: number}[], dur: number = DUR.travel) {
+    yield* all(...moves.map(m => {
+      const b = this.B.get(m.id)!, len = b.iv.end - b.iv.start;
+      b.iv = {...b.iv, start: m.start, end: m.start + len};
+      if (m.row !== undefined) b.row = m.row;
+      return all(b.g.x((this.x(m.start) + this.x(m.start + len)) / 2, dur, EASE.move), b.g.y(this.rowY(b.row), dur, EASE.move));
+    }));
+  }
+
+  /** A taken bar lifts: it rises a little, grows a little, and keeps its glow. */
+  *lift(id: string, up: number = 10, dur: number = DUR.move) {
+    const b = this.B.get(id)!;
+    yield* all(this.set(id, 'final', dur), b.g.y(this.rowY(b.row) - up, dur, EASE.move), b.g.scale(1.06, dur, EASE.move));
+  }
+
+  /** A text on a bar (replacing its label), for a value that changes. */
+  label(id: string, text: string) {
+    const b = this.B.get(id)!;
+    b.label.text(text).fontFamily(face(text));
   }
 
   *set(id: string, s: BarState, dur: number = DUR.move) {
@@ -84,9 +119,11 @@ export class TimelineView {
                spot(b.rect, L.glow, L.stroke, this.T, dur));
   }
 
+  /** A rejected bar is struck through and fades; the bar it overlaps lights up and the rejected one shakes. */
   *reject(id: string, by?: string) {
-    yield* this.set(id, 'reject', DUR.quick);
-    if (by) yield* all(shake(this.B.get(id)!.g), this.set(by, 'final', DUR.quick));
+    const b = this.B.get(id)!;
+    yield* all(this.set(id, 'reject', DUR.quick), b.strike.end(1, DUR.move, EASE.move));
+    if (by) yield* all(shake(b.g), this.set(by, 'final', DUR.quick));
   }
 
   *sweep(t: number) {

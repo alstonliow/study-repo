@@ -8,6 +8,7 @@ export interface Interval {
   start: number;
   end: number;
   label?: string; // default: the id
+  row?: number; // default: its place in the list given to `show`
 }
 
 export type TimelineEvent =
