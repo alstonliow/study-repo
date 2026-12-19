@@ -101,7 +101,7 @@ export function* rodScene(view: View2D) {
     [events[events.length - 1], `The walk ends at x(0): the rod of length 7 is cut ${pieces}, revenue ${answerOf(7)}.`],
   ]);
   const beats: Beats<RodEvent, {}> = {
-    lines: {prices: '^Input', base: 'x(0)\\gets0', rod: '\\max\\{', walk: 'record the best', done: '^return'},
+    lines: {prices: '^Input', base: 'x(0)\\gets0', rod: '\\max\\{', walk: 'record', done: '^return'},
     say: {
       prices: () => '',
       base: () => 'Base case: a rod of length 0 earns x(0) = 0.',
