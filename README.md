@@ -28,7 +28,7 @@ Generated from the notes by `make readme`:
 |  | Differential Equations | 6 | 27 | 35 | 55 |
 |  | Real Analysis | 15 | 72 | 171 | 155 |
 |  | Complex Analysis | 11 | 47 | 74 | 37 |
-|  | Probability | 6 | 55 | 249 | 58 |
+|  | Probability | 6 | 55 | 250 | 58 |
 |  | Advanced Probability | 6 | 38 | 38 | 38 |
 |  | Information Theory | 5 | 33 | 68 | 14 |
 |  | Statistics | 10 | 79 | 208 | 57 |
@@ -36,8 +36,8 @@ Generated from the notes by `make readme`:
 |  | Combinatorial Optimization | 3 | 23 | 71 | 23 |
 |  | Numerical Analysis | 7 | 32 | 10 | 60 |
 |  | Mathematical Finance | 3 | 11 | 5 | 11 |
-| Computer Science | Algorithms | 7 | 121 | 171 | 85 |
-|  | Advanced Data Structures | 4 | 25 | 26 | 21 |
+| Computer Science | Algorithms | 7 | 121 | 171 | 179 |
+|  | Advanced Data Structures | 4 | 25 | 26 | 22 |
 |  | Advanced Algorithms | 5 | 49 | 71 | 49 |
 |  | Algorithmic Game Theory | 12 | 38 | 102 | 34 |
 |  | Theory of Computation | 5 | 38 | 58 | 61 |
@@ -51,7 +51,7 @@ Generated from the notes by `make readme`:
 |  | Deep Learning | 5 | 38 | 47 | 72 |
 |  | Natural Language Processing and Language Models | 7 | 49 | 21 | 49 |
 |  | Reinforcement Learning and Control | 3 | 26 | 25 | 15 |
-| **Total** | | **238** | **1582** | **3084** | **2024** |
+| **Total** | | **238** | **1582** | **3085** | **2119** |
 
 55 courses are mapped onto the topic tree:
 
