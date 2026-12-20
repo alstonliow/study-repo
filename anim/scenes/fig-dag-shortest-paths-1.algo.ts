@@ -1,3 +1,4 @@
+// note-source: 909f570d
 // DAG relaxation (notes/cs/graph-algorithms/dag-shortest-paths): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {ringLayout} from '../src/lib/input.ts';

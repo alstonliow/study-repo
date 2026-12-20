@@ -1,3 +1,4 @@
+// note-source: efcd0597
 // Dynamic array insert_last (notes/cs/data-structures/dynamic-arrays): appending 1..5 to an empty array.
 // The small blocks sit in the top row, the block of 8 in the bottom row; the variable A is a word of the middle row,
 // whose arrow swings to the new block.

@@ -1,3 +1,4 @@
+// note-source: d4b8af78
 // Find in a binary search tree (notes/cs/data-structures/binary-search-trees): the search tree on 2, 4, 6, 7, 8, 10, 11, 13, 15 of
 // the note's figure; find 11 (present) and then find 12 (the walk ends at the missing right child of 11).
 import {defineAlgorithm} from '../src/lib/algo.ts';

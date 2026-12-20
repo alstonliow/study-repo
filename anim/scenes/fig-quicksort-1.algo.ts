@@ -1,3 +1,4 @@
+// note-source: bfb48429
 // Randomized quicksort (notes/cs/sorting/quicksort): the figure's array and a fixed run of random pivots, partitioned in place.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {ArrayEvent} from '../src/lib/families/array-events.ts';

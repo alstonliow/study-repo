@@ -1,3 +1,4 @@
+// note-source: 23a4b62f
 // Traversal order (notes/cs/data-structures/binary-trees): the walk of the note's algorithm on the tree of the example
 // exm-bst-eleven-keys. Every node is entered from its parent, the keys are output in order, and the walk climbs back up
 // when a subtree is done (one visit per step), so the recursion can be followed on the tree.

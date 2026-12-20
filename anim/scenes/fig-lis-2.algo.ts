@@ -1,3 +1,4 @@
+// note-source: 23872edc
 // Stacking blocks (notes/cs/algorithm-design/lis, section Stacking blocks).
 // ANIMATION-ONLY INPUT (owner approved, 2026-12-15): the note has no numeric example, so this animation uses two boxes,
 // (6,5,3) and (4,3,2), in all their rotations (each dimension once as the height, base l >= w). The note itself is not changed.

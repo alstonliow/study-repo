@@ -1,3 +1,4 @@
+// note-source: 35c2977a
 // AVL insert with global rebalance (notes/cs/data-structures/avl-trees, Algorithm "AVL insert or delete with global rebalance"):
 // the keys 1 to 7 inserted one after another into an empty tree. In sorted order every repair is a single left rotation. Animation-only input.
 import {defineAlgorithm} from '../src/lib/algo.ts';

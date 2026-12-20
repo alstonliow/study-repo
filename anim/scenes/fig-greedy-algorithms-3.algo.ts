@@ -1,3 +1,4 @@
+// note-source: 79caa218
 // Shortest processing time first (notes/cs/algorithm-patterns/greedy-algorithms, algorithm 'Shortest processing time first'):
 // ANIMATION-ONLY input (the note has no example for it), animation-only, approved <date>. Five jobs with processing times
 // 6, 2, 8, 3, 5 run on one machine: sorted by processing time, T and the sum of completion times grow job by job.

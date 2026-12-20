@@ -1,3 +1,4 @@
+// note-source: a18a7224
 // Randomized selection (notes/cs/sorting/randomized-selection): exm-rselect-sixth, S = 2 8 7 1 3 5 6 4, i = 6, pivots 4, 8, 6.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {ArrayEvent} from '../src/lib/families/array-events.ts';

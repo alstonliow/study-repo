@@ -1,3 +1,4 @@
+// note-source: 4ba9041a
 // Bowling (notes/cs/algorithm-design/bowling): the suffix table B(i) of the note's pins 3,-2,4,4,-1,2, filled from
 // the last pin: pin i is skipped, hit alone, or hit together with pin i+1. Then the best throws are read back from B(0)
 // (the heaviest path of the subproblem DAG). Table row 1 is B; column n is the base B(n) = 0.

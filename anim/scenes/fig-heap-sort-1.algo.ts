@@ -1,3 +1,4 @@
+// note-source: 01e6a3ca
 // Heap sort (notes/cs/sorting/heap-sort): the array 2, 9, 4, 7, 1 of the note's figure, as events of the tree family linked to the array
 // (layout C): the heap is the tree of the array's prefix; the sorted tail stays in the array.
 import {defineAlgorithm} from '../src/lib/algo.ts';

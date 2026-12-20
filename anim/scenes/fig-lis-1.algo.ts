@@ -1,3 +1,4 @@
+// note-source: 4eb500d2
 // Longest increasing subsequence (notes/cs/algorithm-design/lis): x(i) for 5, 2, 8, 6, 3, 6, 9, 7 (the note's figure),
 // computed from the right; each item looks at the later, larger items and follows the best one; the chain is read back from the best start.
 import {defineAlgorithm} from '../src/lib/algo.ts';

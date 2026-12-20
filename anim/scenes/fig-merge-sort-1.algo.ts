@@ -1,3 +1,4 @@
+// note-source: 01bc0261
 // Merge sort (notes/cs/sorting/merge-sort): input and events. Ranges are half-open as in the note's algorithm.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {ArrayEvent} from '../src/lib/families/array-events.ts';

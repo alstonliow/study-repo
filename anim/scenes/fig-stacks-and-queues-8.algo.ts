@@ -1,3 +1,4 @@
+// note-source: 0a52f870
 // Sliding window maximum with a monotonic queue (animation-only input): A = 1 3 -1 -3 5 3 6 7, k = 3.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {MonoEvent} from '../src/lib/families/seq-events.ts';

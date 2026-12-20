@@ -1,3 +1,4 @@
+// note-source: 8b519e99
 // Trie insert and search (notes/cs/data-structures/tries): the trie of the note's figure, built by inserting a, an, and, ant, be one
 // letter at a time (a missing child is created, the word's last node gets its end flag), then three searches.
 import {defineAlgorithm} from '../src/lib/algo.ts';

@@ -1,3 +1,4 @@
+// note-source: 1ebc0b5b
 // Rod cutting (notes/cs/algorithm-design/rod-cutting): L = 10 and the price table of exm-rod-cutting-price-table.
 // For every length l the candidates p = 1..l (a first piece of length p: v(p) + x(l-p)) are tried in turn and the first
 // best one is kept, with its p. At the end the cuts of a rod of length `show` (7, as in the example) are read back.

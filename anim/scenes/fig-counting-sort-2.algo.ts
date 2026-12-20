@@ -1,3 +1,4 @@
+// note-source: e9590718
 // Counting sort with prefix sums (notes/cs/sorting/counting-sort): exm-counting-sort-prefix-sums, keys 2 5 3 0 2 3 0 3 in {0..5}.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 

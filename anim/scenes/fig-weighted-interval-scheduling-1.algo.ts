@@ -1,3 +1,4 @@
+// note-source: b5ffadc0
 // Weighted interval scheduling (notes/cs/algorithm-patterns/weighted-interval-scheduling): the eight requests of the note's
 // figure (fig-interval-subproblems-2) with their weights. They are shown as they arrive, by finishing time, then sorted by
 // start; next(i) is found for each, and x(i) is filled from the last request, taking or skipping each; the best selection is

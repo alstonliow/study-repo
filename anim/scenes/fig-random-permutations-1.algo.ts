@@ -1,3 +1,4 @@
+// note-source: c15a23bf
 // Permute-by-sorting (notes/cs/algorithms/random-permutations): six items with fixed random priorities, sorted by priority.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {ArrayEvent} from '../src/lib/families/array-events.ts';

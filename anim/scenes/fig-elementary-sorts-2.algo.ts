@@ -1,3 +1,4 @@
+// note-source: cdc5e532
 // Insertion sort (notes/cs/sorting/elementary-sorts): input and events. The array of the note's example: 5, 2, 4, 6, 1, 3.
 // The note's inner loop swaps a neighbour at a time; the animation holds the key aside and slides the larger items right,
 // which is the same run: every swap of the key with its neighbour is one slide, and the key lands where the swaps end.

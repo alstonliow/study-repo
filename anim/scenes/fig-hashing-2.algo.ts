@@ -1,3 +1,4 @@
+// note-source: 03286172
 // Hash table with chaining (notes/cs/data-structures/hashing): m = 5, h(k) = k mod 5; insert 12 7 19 4 26 15
 // (a chain grows at its tail), then find 4 and delete 7. The key flies from the dock to the end of its chain.
 import {defineAlgorithm} from '../src/lib/algo.ts';

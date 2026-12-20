@@ -1,3 +1,4 @@
+// note-source: df30f468
 // Strassen's seven products for the 2×2 matrices of the note's figure (notes/cs/algorithms/strassen, fig-divide-and-conquer-3):
 // A = [[1,2],[3,4]], B = [[5,6],[7,8]]. Each M_i is formed from sums of blocks (here single numbers), then the four entries of
 // C = AB are assembled from the products.

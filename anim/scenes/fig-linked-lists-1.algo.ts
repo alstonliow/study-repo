@@ -1,3 +1,4 @@
+// note-source: 4d83d339
 // Linked list insert_first and delete_first (notes/cs/data-structures/linked-lists): the list 9 4 7, insert_first(2), delete_first.
 // The new node N is made above the row, linked to the old head, the head swings to it, then it slides into the row.
 import {defineAlgorithm} from '../src/lib/algo.ts';

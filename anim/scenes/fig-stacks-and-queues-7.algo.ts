@@ -1,3 +1,4 @@
+// note-source: dd40700f
 // Next greater-or-equal element with a monotonic stack, on the temperatures of the note's figure.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {MonoEvent} from '../src/lib/families/seq-events.ts';

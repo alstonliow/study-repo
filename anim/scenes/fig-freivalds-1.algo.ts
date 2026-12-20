@@ -1,3 +1,4 @@
+// note-source: b95612fd
 // Freivalds' check on the matrices of the note's figure (notes/cs/algorithms/freivalds, fig-randomized-algorithms-2): A and B of
 // fig-divide-and-conquer-3 and a wrong C with C22 = 51 where AB has 50. Every vector r in {0,1}^2 is tried in turn: the products
 // Br, A(Br) and Cr are formed as matrix–vector products and compared.

@@ -1,3 +1,4 @@
+// note-source: 0c7cfa91
 // Linear probing with deleted marks (notes/cs/hashing/linear-probing): the six keys of exm-linear-vs-double-hashing
 // in a table of 13 slots, then a find, a delete that leaves a deleted mark, a find that walks past it, and an insert that reuses it.
 import {defineAlgorithm} from '../src/lib/algo.ts';

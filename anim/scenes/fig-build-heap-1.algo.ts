@@ -1,3 +1,4 @@
+// note-source: 546abaf4
 // Build a max-heap in O(n) (notes/cs/data-structures/build-heap): the array of the note's figure fig-binary-heaps-3, read as a
 // tree, repaired by heapify down from the last parent back to the root (leaves need no work), then scattered back.
 import {defineAlgorithm} from '../src/lib/algo.ts';

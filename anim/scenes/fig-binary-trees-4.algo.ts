@@ -1,3 +1,4 @@
+// note-source: c01f4112
 // First node and successor (notes/cs/data-structures/binary-trees) on the tree of the example exm-bst-eleven-keys:
 // the first node of the whole tree, the successor of 15 (its right subtree's first node) and the successor of 13
 // (the walk up from a right child).

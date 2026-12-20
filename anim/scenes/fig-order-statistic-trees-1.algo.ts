@@ -1,3 +1,4 @@
+// note-source: 86581bf4
 // Select and rank (notes/cs/data-structures/order-statistic-trees) in the tree of the example exm-os-tree-twenty-keys: select rank 16,
 // then the rank of 38. The example gives the right part of the tree and the sizes 20 and 12 of the root and of 17; the subtree of 17
 // (12 keys, 3 to 24) is filled in for the animation only. Sizes are shown on the nodes as the algorithm reads them.

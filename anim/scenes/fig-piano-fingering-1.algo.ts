@@ -1,3 +1,4 @@
+// note-source: 7b47d204
 // Piano fingering (notes/cs/algorithm-design/piano-fingering): the suffix table x(i,f) for n = 4 notes and F = 3 fingers,
 // filled from the last note back, each cell guessing the finger of the next note; then the cheapest fingering read forward.
 // The note's figure (fig-more-dynamic-programs-4) gives the subproblem DAG but no costs ("the note gives no particular d"),

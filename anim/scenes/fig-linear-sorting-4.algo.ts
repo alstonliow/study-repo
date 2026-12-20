@@ -1,3 +1,4 @@
+// note-source: 80ce7d64
 // Direct access array sort (notes/cs/sorting/linear-sorting): the distinct keys 5, 2, 7, 0, 3 with u = 8.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {ArrayEvent} from '../src/lib/families/array-events.ts';

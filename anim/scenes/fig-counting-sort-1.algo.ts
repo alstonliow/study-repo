@@ -1,3 +1,4 @@
+// note-source: 3cc998e9
 // Counting sort with chains (notes/cs/sorting/counting-sort): the keys 3, 1, 3, 0, 1 of the note's figure, letters tell equal keys apart.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {ArrayEvent} from '../src/lib/families/array-events.ts';

@@ -1,3 +1,4 @@
+// note-source: 811eb587
 // Strongly connected components, two passes (notes/cs/graph-algorithms/strongly-connected-components): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {ringLayout} from '../src/lib/input.ts';

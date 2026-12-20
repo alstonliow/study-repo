@@ -1,3 +1,4 @@
+// note-source: e82646d4
 // Prim's algorithm (notes/cs/graph-algorithms/prim): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {ringLayout} from '../src/lib/input.ts';

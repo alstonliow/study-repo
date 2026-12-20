@@ -1,3 +1,4 @@
+// note-source: 50e9478e
 // Maximum subarray by divide and conquer (notes/cs/algorithms/maximum-subarray): the 8 differences of the first 9 prices of
 // exm-maximum-subarray-prices (100, 113, 110, 85, 105, 102, 86, 63, 81) as the input array.
 import {defineAlgorithm, fmt} from '../src/lib/algo.ts';

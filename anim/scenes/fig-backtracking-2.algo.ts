@@ -1,3 +1,4 @@
+// note-source: 0b8b8b51
 // Backtracking (notes/cs/algorithm-patterns/backtracking, algorithm 'Backtracking'): the subsets of {1, 2, 3}, the state-space tree of
 // fig-backtracking-1. A candidate x has one choice per item, in or out; Extend(x) tries `in` then `out`, the pruning test always
 // passes here, and a complete x (all three items decided) is reported. The example never prunes (accepted: the figure's tree has

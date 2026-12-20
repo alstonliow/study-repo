@@ -1,3 +1,4 @@
+// note-source: f932f0c9
 // Subset sum (notes/cs/algorithm-design/subset-sum): the table x(i,t) for the note's example 2, 5, 9, 14 and target 16
 // (1 = yes, 0 = no), filled from the base row up, then the walk from (0,T) that reads off which numbers are used.
 import {defineAlgorithm} from '../src/lib/algo.ts';

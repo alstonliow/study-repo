@@ -1,3 +1,4 @@
+// note-source: 1c416cbf
 // Breadth-first search with a queue (notes/cs/graph-algorithms/breadth-first-search): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {ringLayout} from '../src/lib/input.ts';

@@ -1,3 +1,4 @@
+// note-source: 14af5e05
 // Stack push and pop (notes/cs/data-structures/stacks-and-queues): the stack of exm-stack-and-queue-in-arrays in an array of 8.
 import {seqAlgorithm} from '../src/lib/families/seq-events.ts';
 

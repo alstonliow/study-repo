@@ -1,3 +1,4 @@
+// note-source: b7bf92f2
 // Optimal binary search tree (notes/cs/algorithm-design/optimal-bst), the example exm-optimal-bst-misses: five keys and
 // six gaps, weights in hundredths. e(i,j) is the least weighted cost of a tree on keys i..j (with the gaps between and
 // beside them); an empty range is one gap, e(i,i-1) = q(i-1). Cell [i-1, j] holds e(i,j) (keys and gaps are 1-based in

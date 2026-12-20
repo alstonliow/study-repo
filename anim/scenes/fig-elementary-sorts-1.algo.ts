@@ -1,3 +1,4 @@
+// note-source: 6a8875f5
 // Selection sort (notes/cs/sorting/elementary-sorts): input and events. The note's figure: 7, 3, 5, 1, 4.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {ArrayEvent} from '../src/lib/families/array-events.ts';

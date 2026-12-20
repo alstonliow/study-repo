@@ -1,3 +1,4 @@
+// note-source: 283e5509
 // Queue on a singly linked list: enqueue 4, 7, 2, then dequeue until it is empty (tail returns to none).
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {parseOps} from '../src/lib/ops.ts';

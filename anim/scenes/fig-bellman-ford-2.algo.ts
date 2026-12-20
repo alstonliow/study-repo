@@ -1,3 +1,4 @@
+// note-source: b145cdb6
 // Bellman–Ford, the usual implementation (notes/cs/graph-algorithms/bellman-ford): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {ringLayout} from '../src/lib/input.ts';

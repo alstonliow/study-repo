@@ -1,3 +1,4 @@
+// note-source: 0a8f4e92
 // Kahn's algorithm (notes/cs/graph-algorithms/topological-sort): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {ringLayout} from '../src/lib/input.ts';

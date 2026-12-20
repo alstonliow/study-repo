@@ -1,3 +1,4 @@
+// note-source: 0a6e031e
 // Interval search (notes/cs/data-structures/interval-trees, example exm-interval-tree-search): the interval tree of the example,
 // searched for an interval overlapping [22, 25] and then one overlapping [11, 14].
 import {defineAlgorithm} from '../src/lib/algo.ts';

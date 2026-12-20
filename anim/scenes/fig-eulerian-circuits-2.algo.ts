@@ -1,3 +1,4 @@
+// note-source: a5efc81e
 // Hierholzer's algorithm (notes/cs/graph-algorithms/eulerian-circuits): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {ringLayout} from '../src/lib/input.ts';

@@ -1,3 +1,4 @@
+// note-source: 2c65da1c
 // Ternary search (notes/cs/sorting/ternary-search, algorithm 'Ternary search for the minimum of a unimodal f'): the note's example,
 // f(x) = (x - 2)^2 + 1 on [0, 5] with R = 3 rounds. Each round probes m1 and m2, compares f there and drops the outer third
 // beyond the larger value.

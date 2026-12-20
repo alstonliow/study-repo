@@ -1,3 +1,4 @@
+// note-source: b47d3ee7
 // Longest common subsequence (notes/cs/algorithm-design/lcs): the suffix table x(i,j) of the note's example
 // exm-lcs-abcbdab, filled from the corner (|A|,|B|) up and left, then one answer read off from (0,0).
 import {defineAlgorithm} from '../src/lib/algo.ts';

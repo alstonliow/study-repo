@@ -1,3 +1,4 @@
+// note-source: 18650a9f
 // Search in a skip list (notes/cs/data-structures/skip-lists, fig-skip-lists-1): keys 1 3 4 6 8 9 12, search 8.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {skipShape, skipWalk, type Key, type PointerEvent} from '../src/lib/families/pointer-events.ts';

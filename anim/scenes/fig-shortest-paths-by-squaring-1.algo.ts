@@ -1,3 +1,4 @@
+// note-source: 4dfe2de6
 // Shortest paths by repeated squaring on the five-vertex digraph of exm-squaring-five-vertices
 // (notes/cs/graph-algorithms/shortest-paths-by-squaring): D ← D ⊗ D until m ≥ n − 1. A few entries of each squaring are shown in
 // full (the sums along their row and column, and the minimum); the other changed entries follow at once.

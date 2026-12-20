@@ -1,3 +1,4 @@
+// note-source: 0d91c721
 // Kruskal's algorithm (notes/cs/graph-algorithms/kruskal): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {ringLayout} from '../src/lib/input.ts';

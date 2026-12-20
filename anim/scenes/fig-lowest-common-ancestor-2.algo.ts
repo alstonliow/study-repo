@@ -1,3 +1,4 @@
+// note-source: 8e0d0e05
 // LCA by binary lifting (notes/cs/range-queries/lowest-common-ancestor): the ten-vertex tree of exm-lowest-common-ancestor-1
 // and its two queries lca(10, 5) and lca(10, 9). Vertices are 1..n; parent[v] is p(v) with p(1) = 1.
 import {defineAlgorithm} from '../src/lib/algo.ts';

@@ -1,3 +1,4 @@
+// note-source: 0940934c
 // Fibonacci with a memo (notes/cs/algorithm-design/recursive-algorithms, algorithm 'Fibonacci with a memo: F(i)'): F(5), the
 // input of the call tree in fig-recursive-algorithms-1. The calls go down; a call whose index is already a key of the memo
 // returns M[i] at once, the others store their value in the memo as they return.

@@ -1,3 +1,4 @@
+// note-source: 409897d3
 // Longest palindromic subsequence (notes/cs/algorithm-design/longest-palindromic-subsequence): the table L(i,j) of
 // the note's string CHARACTER, filled by increasing length j-i from the diagonal of ones, then one palindrome read
 // off from the top right corner (0,n-1): equal end letters become its outer letters, otherwise the larger neighbour.

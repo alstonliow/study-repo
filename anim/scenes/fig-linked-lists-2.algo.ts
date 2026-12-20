@@ -1,3 +1,4 @@
+// note-source: a9648d7b
 // Doubly linked list with a sentinel (notes/cs/data-structures/linked-lists, example exm-doubly-linked-list-arrays):
 // the list 9 16 4 1, search 16, insert 25 at the front, delete the node 4.
 // The new node is made above the row, its two links drawn, nil.next.prev and nil.next swing to it, it slides in.

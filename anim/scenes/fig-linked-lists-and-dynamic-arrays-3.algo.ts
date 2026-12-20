@@ -1,3 +1,4 @@
+// note-source: 539ca15c
 // Array sequence insert_at and delete_at (notes/cs/data-structures/linked-lists-and-dynamic-arrays): the array
 // [9, 4, 7, 2], insert 5 at index 1, then delete the item at index 2. Every change allocates a new array and copies:
 // the blocks alternate between the top row and the bottom row, the variable A is a word of the middle row.

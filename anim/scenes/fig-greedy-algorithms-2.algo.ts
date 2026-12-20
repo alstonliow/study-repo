@@ -1,3 +1,4 @@
+// note-source: bef31d94
 // Earliest-finish-time-first (notes/cs/algorithm-patterns/greedy-algorithms, algorithm 'Earliest-finish-time-first'): the eight
 // requests of fig-greedy-algorithms-1, numbered 1..8 as drawn. They are shown as given and sorted by finishing time; each request
 // is taken if it starts at or after t, the finishing time of the last request taken, and skipped otherwise.

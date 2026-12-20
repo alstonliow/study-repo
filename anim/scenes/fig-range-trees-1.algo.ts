@@ -1,3 +1,4 @@
+// note-source: c09772f3
 // Counting the keys in [a, b] with subtree sizes (notes/cs/range-queries/range-trees, figure fig-augmented-search-trees-1):
 // below(b, ≤) − below(a, <), each one walk down a search path.
 import {defineAlgorithm} from '../src/lib/algo.ts';

@@ -1,3 +1,4 @@
+// note-source: f65ba057
 // Randomize-in-place (notes/cs/algorithms/random-permutations): six items and fixed random choices of j in {i, ..., n}.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {ArrayEvent} from '../src/lib/families/array-events.ts';

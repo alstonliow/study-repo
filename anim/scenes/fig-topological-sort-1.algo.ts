@@ -1,3 +1,4 @@
+// note-source: e5f8e6c6
 // Topological sort by DFS (notes/cs/graph-algorithms/topological-sort): Full-DFS on the DAG of the note's figure.
 import {dfsAlgorithm} from '../src/lib/families/dfs-events.ts';
 import type {WeightedGraph} from '../src/lib/families/graph-events.ts';

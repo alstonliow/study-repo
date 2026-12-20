@@ -1,3 +1,4 @@
+// note-source: 3da328f6
 // Hire-assistant (notes/cs/algorithms/hiring-problem): candidates with ranks, the first order of exm-hiring-counts is not used, the third is.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {ArrayEvent} from '../src/lib/families/array-events.ts';

@@ -1,3 +1,4 @@
+// note-source: 936e2ad0
 // Table insert and delete with doubling and halving (notes/cs/data-structures/amortized-analysis): a table of size 4
 // holding 3 items; two insertions (the second doubles it), then three deletions (the last halves it).
 // The word 0 holds T; the table is in the top row when it has 4 words and in the bottom row when it has 8.

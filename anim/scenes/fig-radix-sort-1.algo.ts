@@ -1,3 +1,4 @@
+// note-source: a1476697
 // Tuple sort (notes/cs/sorting/radix-sort): the keys 17, 3, 24, 22, 12 of the note's figure as two base-5 digits, sorted by the last digit and then the first.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {ArrayEvent} from '../src/lib/families/array-events.ts';

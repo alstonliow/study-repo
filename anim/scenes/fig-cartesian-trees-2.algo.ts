@@ -1,3 +1,4 @@
+// note-source: cb39bf92
 // Cartesian tree by a stack (notes/cs/range-queries/cartesian-trees): the array of exm-cartesian-trees-1.
 // The tree is a TreeShape over the positions (ids n0, n1, ...) after each relink.
 import {defineAlgorithm} from '../src/lib/algo.ts';

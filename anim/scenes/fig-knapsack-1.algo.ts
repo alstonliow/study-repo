@@ -1,3 +1,4 @@
+// note-source: 531994cf
 // 0-1 knapsack (notes/cs/algorithm-design/knapsack): the table x(i,c) of the note's figure, four items (size, value)
 // = (1,1), (3,4), (4,5), (5,7) and capacity 7, filled from the base row up; then the walk from (0,S) that reads which
 // items are taken (skip: straight down; take: down and left by the item's size).

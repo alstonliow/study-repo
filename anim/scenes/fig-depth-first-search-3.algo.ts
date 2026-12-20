@@ -1,3 +1,4 @@
+// note-source: cb09c7b7
 // Depth-first search, one visit from u (notes/cs/graph-algorithms/depth-first-search): input and events.
 import {dfsAlgorithm} from '../src/lib/families/dfs-events.ts';
 import type {WeightedGraph} from '../src/lib/families/graph-events.ts';

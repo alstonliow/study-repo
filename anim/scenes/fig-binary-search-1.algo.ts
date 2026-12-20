@@ -1,3 +1,4 @@
+// note-source: ed97e836
 // Binary search (notes/cs/sorting/binary-search): the sorted array of the note's figure, searching for 11.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {ArrayEvent} from '../src/lib/families/array-events.ts';

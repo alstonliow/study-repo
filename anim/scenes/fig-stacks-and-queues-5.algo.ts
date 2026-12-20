@@ -1,3 +1,4 @@
+// note-source: a2177ce4
 // Deque on a circular buffer of 6 slots: push_front moves head back past slot 0.
 import {seqAlgorithm} from '../src/lib/families/seq-events.ts';
 

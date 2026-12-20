@@ -1,3 +1,4 @@
+// note-source: 71c1615f
 // Dynamic array delete_last with shrinking (notes/cs/data-structures/dynamic-arrays): a block of 16 words holding
 // 5 items, two deletions. The array's block is in the rows below the variable A; the smaller block takes the top row.
 import {defineAlgorithm} from '../src/lib/algo.ts';

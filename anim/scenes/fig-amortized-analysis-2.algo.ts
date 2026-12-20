@@ -1,3 +1,4 @@
+// note-source: 934a4a74
 // Increment a binary counter (notes/cs/data-structures/amortized-analysis): a 6-bit counter incremented eight times
 // (six bits so that the row fills the stage; the note's figure shows four). Bit 0 is the least significant and stands on the left, as in the note.
 import {defineAlgorithm} from '../src/lib/algo.ts';
