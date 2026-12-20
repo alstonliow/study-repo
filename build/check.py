@@ -720,6 +720,7 @@ def check_animations() -> None:
     path = ROOT / "site" / "_assets" / "widgets.html"
     widgets = set(WIDGET_KEY.findall(path.read_text(encoding="utf-8"))) if path.exists() else set()
     errors.extend(anim_data.problems(REPO, widgets))
+    warnings.extend(anim_data.stale(REPO))
     cov = anim_data.coverage(REPO)
     done, free, total = (sum(v[i] for v in cov.values()) for i in range(3))
     if total:

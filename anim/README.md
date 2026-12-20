@@ -96,6 +96,9 @@ F full screen, S scrollytelling, C compare, P picture in picture, Esc leaves a m
 The website shows an animation once it is built: `make anim`, then
 `python3 build/make_site.py` copies dist/ and output/ to site/anim/.
 
+Each `scenes/<id>.algo.ts` starts with `// note-source: <hash>` of the note's algorithm block;
+`make check` warns when the block changed (`python3 build/anim_data.py --stamp <id>` after review).
+
 A new animation: add the block to the note after its algorithm, run
 `make anim-data`, write `scenes/<id>.algo.ts` (events of the family) and
 `scenes/<id>.tsx` (pick a layout, start from a scene of the same family or

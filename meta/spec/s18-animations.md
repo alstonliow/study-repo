@@ -356,12 +356,18 @@ their titles and captions; the block caption below (§15). `build/book.py`,
    its reason (owner decision, 2026-12-13); coverage counts them as covered.
    An entry that does not resolve to one block, lacks a reason, is listed
    twice, or names a block that has an animation is an error.
+   Staleness (owner decision, 2026-12-20): each `<id>.algo.ts` begins with
+   `// note-source: <8 hex digits>`, a hash of the algorithm block it was
+   written from (whitespace ignored). `make check` warns when the block has
+   changed since, or the stamp is missing; after reviewing the scene,
+   `python3 build/anim_data.py --stamp <id>` records the new hash (no id: all).
+   Only the pseudocode is hashed, not the note's figure or example.
 3. `make anim-check`: type check, the event-stream tests, and a render of
    every key frame in both themes that fails on overlapping text, text
    outside the canvas, text smaller than 28 px on the 1080p canvas (readable
    on a phone; `FS.min` in `theme.ts`), text with contrast below 4.5
    against what is drawn under it, content outside its layout region, a
-   region filled less than half, an empty stage, a ghost (an index, tray or
+   region filled less than half (a region may be declared to end nearly empty, `Frame.mayEmpty`: heap sort's tree), an empty stage, a ghost (an index, tray or
    strip label drawn with nothing to label), an error the scene logs (a
    failed pseudocode match), or a key-frame count outside 3–9. The unit
    tests check the state table: text contrast at least 4.5 on every fill

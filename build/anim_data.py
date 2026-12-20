@@ -10,13 +10,20 @@ committed.
     python3 build/anim_data.py              # write anim/gen/
     python3 build/anim_data.py --coverage   # algorithms with an animation or exempt, per branch
     python3 build/anim_data.py --gallery    # anim/gallery/gallery.json for the gallery scene
+    python3 build/anim_data.py --stamp [id ...]   # record the note's pseudocode in the scenes (all when none given)
+
+Staleness (SPEC §18.7): each scene's `<id>.algo.ts` carries `// note-source: <8 hex>`, a hash of the
+algorithm block it was written from; `stale` (a `make check` warning) lists the scenes whose block changed
+since, to be reviewed and re-stamped with --stamp.
 
 Everything is read through build/model.py; build/check.py uses `problems` and
 `coverage` from here for its `animations` rule.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import sys
 import textwrap
 from collections import Counter
@@ -203,6 +210,53 @@ def coverage(repo: Repo) -> dict[str, tuple[int, int, int]]:
     return {b: (done[b], free[b], total[b]) for b in sorted(total)}
 
 
+STAMP = re.compile(r"^// note-source: ([0-9a-f]{8})[ \t]*$", re.M)
+
+
+def source_hash(a: Animation) -> str | None:
+    """Eight hex digits of the algorithm block(s) an animation shows (whitespace-insensitive)."""
+    if a.algorithm is None:
+        return None
+    text = textwrap.dedent(a.algorithm.source).strip()
+    if a.also_named and a.also is not None:
+        text += "\n\n" + textwrap.dedent(a.also.source).strip()
+    return hashlib.sha256(" ".join(text.split()).encode("utf-8")).hexdigest()[:8]
+
+
+def stale(repo: Repo) -> list[str]:
+    """Scenes whose algorithm block changed since they were stamped (or never were)."""
+    out = []
+    for nid, a in animations(repo):
+        f = SCENES / f"{a.id}.algo.ts"
+        want = source_hash(a)
+        if not a.id or want is None or not f.exists():
+            continue
+        m = STAMP.search(f.read_text(encoding="utf-8"))
+        if m is None:
+            out.append(f"anim/scenes/{a.id}.algo.ts: no `// note-source:` stamp; review it against notes/{nid}, then python3 build/anim_data.py --stamp {a.id}")
+        elif m.group(1) != want:
+            out.append(f"anim/scenes/{a.id}.algo.ts: the algorithm block in notes/{nid} changed since the scene was written; "
+                       f"review it, then python3 build/anim_data.py --stamp {a.id}")
+    return out
+
+
+def stamp(repo: Repo, ids: list[str]) -> list[Path]:
+    """Write the current hash as the first line of the scenes' .algo.ts (replacing an old stamp)."""
+    done = []
+    for _nid, a in animations(repo):
+        f = SCENES / f"{a.id}.algo.ts"
+        want = source_hash(a)
+        if (ids and a.id not in ids) or want is None or not f.exists():
+            continue
+        text = f.read_text(encoding="utf-8")
+        line = f"// note-source: {want}"
+        new = STAMP.sub(line, text, count=1) if STAMP.search(text) else line + "\n" + text
+        if new != text:
+            f.write_text(new, encoding="utf-8")
+            done.append(f)
+    return done
+
+
 def export(repo: Repo) -> list[Path]:
     """Write anim/gen/<id>.json for every resolved animation; remove stale files."""
     GEN.mkdir(parents=True, exist_ok=True)
@@ -267,6 +321,11 @@ def main() -> None:
             print(f"{d:4} {x:6} / {t:<5} {b}")
         d, x, t = (sum(v[i] for v in cov.values()) for i in range(3))
         print(f"{d:4} {x:6} / {t:<5} algorithms with an animation or exempt")
+        return
+    if "--stamp" in sys.argv:
+        ids = [x for x in sys.argv[sys.argv.index("--stamp") + 1:] if not x.startswith("-")]
+        done = stamp(repo, ids)
+        print(f"stamped {len(done)} scene(s)")
         return
     out = export(repo)
     print(f"anim/gen: {len(out)} animation(s)")

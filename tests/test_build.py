@@ -296,6 +296,25 @@ class TestAnimations(Repo):
         self.assertEqual(data["algorithm"]["caption"], "Find $x_{\\min}$")
         self.assertTrue(data["algorithm"]["source"].startswith("\\begin{algorithm}"))
 
+    def test_scene_stamp_goes_stale_when_the_algorithm_changes(self):
+        self.add(self.ALGO + "\n" + self.block())
+        self.scene("fig-first-1")
+        algo = self.root / "anim/scenes/fig-first-1.algo.ts"
+        algo.write_text("// scene algorithm\n", encoding="utf-8")
+        r = self.check()
+        self.assertIn("fig-first-1.algo.ts: no `// note-source:` stamp", r.stdout)
+        r = run("anim_data.py", self.root, "--stamp")
+        self.assertIn("stamped 1 scene(s)", r.stdout)
+        self.assertTrue(algo.read_text(encoding="utf-8").startswith("// note-source: "))
+        self.assertNotIn("note-source", self.check().stdout)
+        note = self.root / "notes/t/alpha/first/note.md"
+        note.write_text(note.read_text(encoding="utf-8").replace("Find", "Seek"), encoding="utf-8")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("the algorithm block in notes/t/alpha/first changed since the scene was written", r.stdout)
+        run("anim_data.py", self.root, "--stamp", "fig-first-1")
+        self.assertNotIn("note-source", self.check().stdout)
+
     def test_stale_export_is_removed(self):
         (self.root / "anim/gen").mkdir(parents=True)
         (self.root / "anim/gen/fig-gone-1.json").write_text("{}", encoding="utf-8")
