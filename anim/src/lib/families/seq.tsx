@@ -71,7 +71,7 @@ export class SeqView {
 
   constructor(readonly T: Theme, readonly box: Box, private readonly o: {dir: 'up' | 'right'; cap: number; ends?: Partial<Record<End, string>>; maxTier?: number}) {
     const up = o.dir === 'up';
-    const w = up ? C + 2 * PITCH + 2 * SPACE.l : (o.cap + 2) * PITCH;
+    const w = up ? C + PITCH + 2 * SPACE.l : (o.cap + 2) * PITCH;
     const h = up ? o.cap * PITCH + 124 : C + 2 * 130;
     this.k = tier(box, w, h, `a ${up ? 'stack' : 'row'} of ${o.cap}`, o.maxTier ?? 1.25);
     const [cx, cy] = centre(box);

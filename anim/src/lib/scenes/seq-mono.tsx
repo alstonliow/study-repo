@@ -56,8 +56,15 @@ export function* monoScene<I extends {A: number[]; k?: number}>(view: View2D, o:
     ab = {...top, w: 640 + 24};
     sb = {...top, x: top.x + ab.w + 16, w: top.w - ab.w - 16};
   }
+  // the stack column is as tall as the deepest the stack gets, so it can be drawn larger
+  let depth = 2;
+  for (let d = 0, k = 0; k < events.length; k++) {
+    const t = (events[k] as {t: string}).t;
+    if (t === 'push') depth = Math.max(depth, ++d);
+    else if (t === 'pop') d--;
+  }
   const arr = new ArrayView(T, A, ab, {indices: 1, room: queue ? {above: 40, below: 24} : {above: 56, below: 72}, maxTier: 1});
-  const idx = queue ? new SeqView(T, sb, {dir: 'right', cap: k!, maxTier: 1}) : new SeqView(T, sb, {dir: 'up', cap: 4, maxTier: 1});
+  const idx = queue ? new SeqView(T, sb, {dir: 'right', cap: k!, maxTier: 1}) : new SeqView(T, sb, {dir: 'up', cap: depth, maxTier: 1.5});
   const outLen = queue ? n - k! + 1 : n;
   const first = queue ? k! : 1;
   const blank = Array.from({length: outLen}, (): null => null) as unknown as number[];
