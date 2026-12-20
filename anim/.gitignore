@@ -11,3 +11,4 @@ gallery/gallery.json
 
 # Local build wrapper (machine-specific paths)
 scripts/b.sh
+gallery/*.meta
