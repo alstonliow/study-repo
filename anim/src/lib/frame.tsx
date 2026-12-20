@@ -25,6 +25,7 @@ export interface Region {
   box: Box;
   nodes: () => Node[];
   fill: boolean; // checked for the fill ratio (stage regions; not the docks)
+  mayEmpty?: boolean; // the region may end empty or nearly so (a tree whose nodes have left for the array): no fill check
 }
 
 export type Place = 'stage' | 'stage2' | 'aux';
@@ -70,6 +71,13 @@ export class Frame {
     }
   }
 
+  private readonly emptyOk = new Set<string>();
+  /** Declare that a stage region ends nearly empty on purpose (heap sort's tree): the fill check skips it. */
+  mayEmpty(region: Place) {
+    this.emptyOk.add(region);
+    return this;
+  }
+
   /** Add views to the stage, in a region of the layout (for the fill and bounds checks). */
   put(region: Place, ...nodes: Node[]) {
     if (!this.L[region]) throw new Error(`layout ${this.L.name} has no ${region} region`);
@@ -83,7 +91,7 @@ export class Frame {
     // while the camera is away from home the stage regions are not checked
     for (const name of this.zoomed ? [] : (['stage', 'stage2', 'aux'] as const)) {
       const box = this.L[name];
-      if (box) out.push({name, box, fill: true, nodes: () => (this.placed[name] ?? []).filter(n => n.parent())});
+      if (box) out.push({name, box, fill: true, mayEmpty: this.emptyOk.has(name), nodes: () => (this.placed[name] ?? []).filter(n => n.parent())});
     }
     // the line highlight bleeds a little into the gutters on purpose
     if (this.code) out.push({name: 'code', box: {...this.L.code, x: this.L.code.x - 16, w: this.L.code.w + 32}, fill: false, nodes: () => [this.code!.root]});

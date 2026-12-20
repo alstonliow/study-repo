@@ -6,7 +6,7 @@ import algorithm, {example} from './fig-build-heap-1.algo.ts';
 
 export default makeScene2D(function* (view) {
   yield* heapScene(view, {
-    algorithm, input: example, cells: example,
+    algorithm, input: example, cells: example, treeEnds: 'empty',
     intro: 'An array in no particular order. Read it as a tree, then repair every node from the last parent back to the root.',
     beats: (events, info) => {
       const val = (e: TreeEvent, slot: string) => info.get(e)!.A[Number(slot.slice(1))];
@@ -18,6 +18,7 @@ export default makeScene2D(function* (view) {
         [firstPi, 'The last parent is slot 3: its only child 3 is smaller than 7, so there is nothing to do.'],
         [swaps[0], 'Slot 2: 4 is smaller than its larger child 8, so they swap.'],
         [rootVisit, 'Last, the root 2 sinks. Both subtrees below it are already heaps.'],
+        [events[events.length - 1], 'Read back as the array: 9, 7, 8, 3, 1, 4, 6, 2 is a max-heap, built in place.'],
         [swaps[swaps.length - 1], '2 reaches the bottom: the array 9, 7, 8, 3, 1, 4, 6, 2 is a max-heap, every key at least as large as its children.'],
       ]);
       const key = (e: TreeEvent) => keys.get(e) ?? null;
@@ -40,7 +41,7 @@ export default makeScene2D(function* (view) {
           swap: e => `${val(e, e.a)} sinks and ${val(e, e.b)} rises.`,
           done: () => 'A max-heap, built in place.',
         },
-        key: {gather: key, compare: key, swap: key, visit: key},
+        key: {gather: key, compare: key, swap: key, visit: key, done: key},
       };
     },
   });

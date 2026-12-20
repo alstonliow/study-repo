@@ -71,6 +71,7 @@ export interface HeapSceneOptions<I> {
   beats: (events: TreeEvent[], info: Map<TreeEvent, HeapInfo>) => Beats<TreeEvent, TreeCtx>;
   split?: number;
   radius?: number;
+  treeEnds?: 'empty'; // the tree has left the stage when the run is over (the fill check allows it)
 }
 
 export function* heapScene<I>(view: View2D, o: HeapSceneOptions<I>) {
@@ -85,6 +86,7 @@ export function* heapScene<I>(view: View2D, o: HeapSceneOptions<I>) {
   const arr = new ArrayView(T, o.cells as number[], F.L.stage2!, {indices: 0, room: {above: 24, below: 24}});
   const badge = new CompareBadge(T);
   F.put('stage', tree.root).put('stage2', arr.root);
+  if (o.treeEnds === 'empty') F.mayEmpty('stage');
   F.root.add(badge.root);
   yield* F.enter(arr.appear());
   yield* F.cap.say(o.intro);

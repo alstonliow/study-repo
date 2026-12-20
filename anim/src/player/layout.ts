@@ -155,13 +155,13 @@ export function layoutProblems(scene: any, size: Vector2): string[] {
       for (const n of r.nodes()) leaves(n);
       const U = u as Rect4 | null;
       if (!U) {
-        if (r.fill) out.push(`the ${r.name} region is empty`);
+        if (r.fill && !r.mayEmpty) out.push(`the ${r.name} region is empty`);
         continue;
       }
       const s = 8;
       if (U.x0 < R.x0 - s || U.x1 > R.x1 + s || U.y0 < R.y0 - s || U.y1 > R.y1 + s)
         out.push(`content leaves the ${r.name} region by ${Math.round(Math.max(R.x0 - U.x0, U.x1 - R.x1, R.y0 - U.y0, U.y1 - R.y1))} px`);
-      if (r.fill) {
+      if (r.fill && !r.mayEmpty) {
         const f = Math.max((U.x1 - U.x0) / (R.x1 - R.x0), (U.y1 - U.y0) / (R.y1 - R.y0));
         if (f < MIN_FILL) out.push(`the ${r.name} region is ${Math.round(f * 100)}% filled, below ${MIN_FILL * 100}%`);
       }

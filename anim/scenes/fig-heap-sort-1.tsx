@@ -20,7 +20,7 @@ export default makeScene2D(function* (view) {
   const tree = new TreeView(T, F.L.stage);
   const arr = new ArrayView(T, example, F.L.stage2!, {indices: 0, room: {above: 24, below: 24}});
   const badge = new CompareBadge(T);
-  F.put('stage', tree.root).put('stage2', arr.root);
+  F.put('stage', tree.root).put('stage2', arr.root).mayEmpty('stage');
   F.root.add(badge.root);
 
   yield* F.enter(arr.appear());
@@ -57,6 +57,7 @@ export default makeScene2D(function* (view) {
       shape: () => (++siftUps === example.length - 1 && !built ? (built = true, 'The last item is inserted; its sift-up finishes the heap.') : null),
       swap: e => (events[events.indexOf(e) + 1]?.t === 'retire' && extracted === 0 ? 'The heap is built: the maximum 9 swaps with the last leaf.' : phaseDown(e) && extracted === 1 && ++sifts === 1 ? 'The new root sinks: it swaps with its larger child, in the tree and the array at once.' : null),
       retire: () => (++extracted === 1 ? 'The maximum flies to the end of the array: A[4] is final and leaves the tree.' : null),
+      done: () => 'One item is left and it is the smallest: every item sits in its final slot, so the array is sorted.',
     },
   });
 });
