@@ -113,6 +113,11 @@ export class TableView {
     this.root.add(this.expr);
   }
 
+  /** The Txt node of a cell (for scenes that restyle it). */
+  txtAt(cell: Cell): Txt {
+    return this.txt[cell[0]][cell[1]];
+  }
+
   /** The text of a cell. */
   cellText(cell: Cell) {
     return this.txt[cell[0]][cell[1]].text();

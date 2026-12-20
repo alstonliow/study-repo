@@ -16,7 +16,7 @@ class CoinTable extends CandTable {
   private plays: string[] = [];
 
   *walk(a: Cell, b: Cell, take?: string): ThreadGenerator {
-    const T = this.T, P = this.p;
+    const T = this.T, P = this;
     const first = !P.marker;
     if (first) {
       yield* all(P.clear(), P.unlight(), this.setCell(P.settled ?? [], 'idle'));

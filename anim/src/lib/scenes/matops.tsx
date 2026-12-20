@@ -1,6 +1,6 @@
 // Helpers of the matrix scenes (all-pairs, Strassen, Freivalds): values that fly between cells of several TableViews,
 // the old value of a cell struck out, index labels around a matrix. Everything here uses the public side of TableView
-// (cellAt, root, fx, setCell) plus `cellText`, which reaches the cell's Txt (a wished public method of TableView).
+// (cellAt, root, fx, setCell, txtAt).
 import {Line, Node, Txt} from '@motion-canvas/2d';
 import {type ThreadGenerator, Vector2, all, easeInOutCubic} from '@motion-canvas/core';
 import {forget, roll, strike} from '../fx';
@@ -17,8 +17,8 @@ export const CELL_H = UNIT.row + SPACE.xs;
 export const cellW = (tb: TableView) => CELL_W * tb.k;
 export const cellH = (tb: TableView) => CELL_H * tb.k;
 
-/** The Txt of a table cell (private in TableView; the closest thing to a public accessor without editing the library). */
-export const cellText = (tb: TableView, [r, c]: Cell): Txt => (tb as unknown as {txt: Txt[][]}).txt[r][c];
+/** The Txt of a table cell. */
+export const cellText = (tb: TableView, [r, c]: Cell): Txt => tb.txtAt([r, c]);
 
 /** A value written into a cell at once (fontFamily follows the text). */
 export function put(tb: TableView, cell: Cell, text: string) {

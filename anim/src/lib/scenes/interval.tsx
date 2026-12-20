@@ -30,23 +30,6 @@ export interface Plan {
   mid?: string;
 }
 
-/** The members of TableView that are private there; CandTable draws with them (the library file stays as it is). */
-export interface Inner {
-  txt: Txt[][];
-  under: Node;
-  expr: Txt;
-  trail: Line[];
-  settled?: Cell;
-  marker?: Rect;
-  answer: string;
-  cw: number;
-  at(c: Cell): Vector2;
-  connector(a: Cell, b: Cell, color: string, width: number, arrow: boolean): Line;
-  clear(d?: number): ThreadGenerator;
-  unlight(d?: number): ThreadGenerator;
-  light(l: Labels, d: number): ThreadGenerator;
-}
-
 const ROW_H = 64;
 
 export class CandTable extends TableView {
@@ -54,9 +37,6 @@ export class CandTable extends TableView {
   /** The text the answer line rolls into when the traceback is released. */
   finish?: string;
 
-  get p(): Inner {
-    return this as unknown as Inner;
-  }
   plan(at: Cell, plan: Plan) {
     this.plans.set(`${at[0]},${at[1]}`, plan);
   }
@@ -64,7 +44,7 @@ export class CandTable extends TableView {
   *compute(at: Cell, v: Key, from: Cell[], expr?: string, prev: Cell[] = [], o: {fast?: boolean; labels?: Labels; plus?: number} = {}) {
     const plan = this.plans.get(`${at[0]},${at[1]}`);
     if (!plan) return yield* super.compute(at, v, from, expr, prev, o);
-    const T = this.T, P = this.p, to = P.at(at), f = o.fast ? 0.4 : 1;
+    const T = this.T, P = this, to = P.at(at), f = o.fast ? 0.4 : 1;
     const q = DUR.quick * f, mv = DUR.move * f, tr = DUR.travel * f;
     yield* all(P.clear(q), this.setCell(P.settled ? [...prev, P.settled] : prev, 'idle', q), P.unlight(q));
     const arrows = from.map(c => P.connector(c, at, T.frontier, 4, true));
@@ -112,7 +92,7 @@ export class CandTable extends TableView {
 
   /** The traceback's marker, on cell a (added to the effects layer). */
   makeMarker(a: Cell): Rect {
-    const P = this.p;
+    const P = this;
     const m = (<Rect position={P.at(a)} width={P.cw - 4} height={ROW_H - 4} radius={10} stroke={this.T.current} lineWidth={7} />) as Rect;
     this.fx.add(m);
     return m;
@@ -121,7 +101,7 @@ export class CandTable extends TableView {
   /** The traceback's marker goes; an answer line with a `finish` rolls into it first. */
   *release() {
     if (this.finish) {
-      const t = this.p.expr;
+      const t = this.expr;
       yield* roll(t, this.finish, this.T.final, DUR.move);
       this.finish = undefined;
     }
