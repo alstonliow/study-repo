@@ -167,11 +167,38 @@ Two tests at once for the second difference matrix: the pivots are ratios of con
 
 <!-- Merged 2026-11-20 (owner): the block thm-second-derivative-test was removed in favour of thm-second-derivative-test-several in math/analysis/differentiation/second-derivatives; its use of the smallest eigenvalue is kept there as an alternative in step 1. -->
 
-**Minima.** If $f:\mathbb{R}^n\to\mathbb{R}$ is twice continuously differentiable, $\nabla f(\mathbf{x}_0)=\mathbf{0}$ and the matrix of second derivatives $H=\big[\partial^2f/\partial x_i\partial x_j(\mathbf{x}_0)\big]$ is positive definite, then $f$ has a strict local minimum at $\mathbf{x}_0$ (@thm-second-derivative-test-several). The reason: by Taylor's theorem $f(\mathbf{x}_0+\mathbf{h})-f(\mathbf{x}_0)=\frac12\mathbf{h}^{\mathsf T}H\mathbf{h}+o(\lVert\mathbf{h}\rVert^2)$, and $\mathbf{h}^{\mathsf T}H\mathbf{h}\ge\lambda_{\min}\lVert\mathbf{h}\rVert^2$ with $\lambda_{\min}>0$.
+::: {#cor-positive-definite-hessian-minimum .corollary name="Positive definite Hessian gives a minimum"}
 
-::: {#rmk-positive-definite-matrices-1 .remark name="Ellipses"}
+If $f:\mathbb{R}^n\to\mathbb{R}$ is twice continuously differentiable, $\nabla f(\mathbf{x}_0)=\mathbf{0}$ and the matrix of second derivatives $H=\big[\partial^2f/\partial x_i\partial x_j(\mathbf{x}_0)\big]$ is positive definite, then $f$ has a strict local minimum at $\mathbf{x}_0$.
 
-For positive definite $S$, the set $\mathbf{x}^{\mathsf T}S\mathbf{x}=1$ is an ellipse (ellipsoid). Its axes point along the eigenvectors and have half-lengths $1/\sqrt{\lambda_i}$: in the coordinates $\mathbf{y}=Q^{\mathsf T}\mathbf{x}$ the equation is $\sum\lambda_iy_i^2=1$.
+:::
+
+::: {.proof}
+
+This is part 1 of @thm-second-derivative-test-several; the steps are:
+
+1. By Taylor's theorem and $\nabla f(\mathbf{x}_0)=\mathbf{0}$,
+$$f(\mathbf{x}_0+\mathbf{h})-f(\mathbf{x}_0)=\tfrac12\mathbf{h}^{\mathsf T}H\mathbf{h}+o(\lVert\mathbf{h}\rVert^2).$$
+
+2. The eigenvalues of $H$ are positive (@thm-positive-definite-tests), so with $\mathbf{y}=Q^{\mathsf T}\mathbf{h}$ we get $\mathbf{h}^{\mathsf T}H\mathbf{h}=\sum\lambda_iy_i^2\ge\lambda_{\min}\lVert\mathbf{h}\rVert^2$ with $\lambda_{\min}>0$.
+
+3. Hence $f(\mathbf{x}_0+\mathbf{h})-f(\mathbf{x}_0)\ge\big(\tfrac12\lambda_{\min}-o(1)\big)\lVert\mathbf{h}\rVert^2>0$ for all small $\mathbf{h}\ne\mathbf{0}$.
+
+:::
+
+::: {#prp-positive-definite-ellipsoid .proposition name="The level set of a positive definite form"}
+
+Let $S=Q\Lambda Q^{\mathsf T}$ be positive definite with eigenvalues $\lambda_i$ and orthonormal eigenvectors $\mathbf{q}_i$. The set $\mathbf{x}^{\mathsf T}S\mathbf{x}=1$ is an ellipse (ellipsoid for $n>2$). Its axes point along the $\mathbf{q}_i$ and have half-lengths $1/\sqrt{\lambda_i}$.
+
+:::
+
+::: {.proof}
+
+1. Put $\mathbf{y}=Q^{\mathsf T}\mathbf{x}$. The equation becomes $\sum\lambda_iy_i^2=1$, as in the proof of @thm-positive-definite-tests.
+
+2. All $\lambda_i>0$, so this is the equation $\sum\big(y_i\sqrt{\lambda_i}\big)^2=1$ of an ellipsoid with half-lengths $1/\sqrt{\lambda_i}$ along the coordinate axes $\mathbf{e}_i$ of $\mathbf{y}$.
+
+3. $Q$ is orthogonal, so $\mathbf{x}=Q\mathbf{y}$ is a rotation or reflection. It carries $\mathbf{e}_i$ to $\mathbf{q}_i$ and keeps lengths, so the axes lie along the $\mathbf{q}_i$ with the same half-lengths.
 
 :::
 

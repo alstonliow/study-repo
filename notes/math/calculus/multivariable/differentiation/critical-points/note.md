@@ -82,10 +82,25 @@ Level curves near a critical point: closed ovals around a minimum, hyperbolas th
 
 <!-- Merged 2026-11-20 (owner): the block thm-second-derivative-test-two-variables (with a sketched proof) was removed in favour of thm-second-derivative-test-several in math/analysis/differentiation/second-derivatives, which keeps its AC-B^2 form as part 4 and its x^4 +- y^4 examples. -->
 
-**Second derivative test.** Let $(x_0,y_0)$ be a critical point of $f$, whose second partial derivatives are continuous, and put
-$$A=f_{xx}(x_0,y_0),\qquad B=f_{xy}(x_0,y_0),\qquad C=f_{yy}(x_0,y_0).$$
-If $AC-B^2>0$ and $A>0$ there is a local minimum; if $AC-B^2>0$ and $A<0$ a local maximum; if $AC-B^2<0$ a saddle point; if $AC-B^2=0$ the test gives no conclusion. The quadratic approximation $\Delta f\approx\frac12A\Delta x^2+B\Delta x\Delta y+\frac12C\Delta y^2$ is the quadratic function of @thm-quadratic-form-two-variables with $4ac-b^2=AC-B^2$; that it decides the behaviour of $f$ is proved, for any number of variables, in @thm-second-derivative-test-several.
+::: {#cor-second-derivative-test-two-variables .corollary name="Second derivative test for two variables"}
 
+Let $(x_0,y_0)$ be a critical point of $f$, whose second partial derivatives are continuous, and put
+$$A=f_{xx}(x_0,y_0),\qquad B=f_{xy}(x_0,y_0),\qquad C=f_{yy}(x_0,y_0).$$
+
+1. If $AC-B^2>0$ and $A>0$, $f$ has a local minimum.
+2. If $AC-B^2>0$ and $A<0$, $f$ has a local maximum.
+3. If $AC-B^2<0$, $(x_0,y_0)$ is a saddle point.
+4. If $AC-B^2=0$, the test gives no conclusion.
+
+:::
+
+::: {.proof}
+
+This is part 4 of @thm-second-derivative-test-several, proved there for any number of variables.
+
+:::
+
+The quadratic approximation $\Delta f\approx\frac12A\Delta x^2+B\Delta x\Delta y+\frac12C\Delta y^2$ is the quadratic function of @thm-quadratic-form-two-variables with $4ac-b^2=AC-B^2$, which is why the same three cases occur.
 
 ::: {#exm-second-derivative-test .example name="Minimum on the open quadrant"}
 
