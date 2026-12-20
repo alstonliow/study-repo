@@ -41,7 +41,7 @@ import {MemoryView} from '../src/lib/families/memory';
 import {hexAddr, pushBack, type MemEvent} from '../src/lib/families/memory-events.ts';
 import {playMemory} from '../src/lib/families/memory-play';
 import {fibShape, type FibTree} from '../src/lib/families/pointer-events.ts';
-import {RingView, SeqView} from '../src/lib/families/seq';
+import {ExprView, RingView, SeqView} from '../src/lib/families/seq';
 import {seqScript} from '../src/lib/families/seq-events.ts';
 import {playSeq} from '../src/lib/families/seq-play';
 import {trieScript} from '../src/lib/families/tree-events.ts';
@@ -545,30 +545,23 @@ export default makeScene2D(function* (view) {
       });
   }
 
-  /* 25. A queue in a circular buffer, as a ring and as an array */
-  // Temporarily omit this page from the gallery: the ring does not fit the
-  // current side-by-side layout. Restore this block after the layout is fixed.
-  if (false) {
+  /* 25. A queue in a circular buffer: the ring and the formulas that place head and the free slot */
+  {
     const F = yield* open('Queue: a circular buffer', 'A', {aux: false});
-    const [lb, rb] = split(F.L.stage, 592, 8);
+    const [lb, rb] = split(F.L.stage, 704, 16);
     const cap = 6, start = [2, 7, 5], head = 3;
-    const ringV = new RingView(T, lb, cap, {maxTier: 1});
-    const slots: (number | null)[] = Array(cap).fill(null);
-    start.forEach((v, k) => (slots[(head + k) % cap] = v));
-    const arr = new ArrayView(T, slots as unknown as number[], rb, {indices: 0, maxTier: 1});
-    const ptr = new Pointers(T).add('head', T.current).add('tail', T.frontier);
-    F.put('stage', ringV.root, arr.root);
-    F.root.add(ptr.root);
-    yield* all(ringV.appear(), arr.appear(), arr.setCell(slots.flatMap((v, i) => (v === null ? [i] : [])), 'dim'));
+    const ringV = new RingView(T, lb, cap, {maxTier: 1.25, names: {tail: 'free'}});
+    const expr = new ExprView(T, rb, {rows: [['free = (head + n) mod m', `= (${head} + ${start.length}) mod ${cap} = ${(head + start.length) % cap}`], ['head ← (head + 1) mod m', '']]});
+    F.put('stage', ringV.root);
+    F.root.add(expr.root);
+    yield* all(ringV.appear(), expr.appear());
     for (const [k, v] of start.entries()) yield* ringV.write((head + k) % cap, v);
-    const tail = (head + start.length) % cap;
-    yield* all(ringV.setSlot(start.map((_, k) => (head + k) % cap), 'idle'), ringV.aim(head, tail),
-               ptr.to('head', arr.below(head), `s${head}`), ptr.to('tail', arr.below(tail), `s${tail}`));
-    yield* F.cap.say('Slots 3 to 5 hold the queue; head is its first slot, tail the next free one.');
-    yield* playSeq({kind: 'queue', ring: ringV, array: arr, ptr, cap: F.cap},
+    yield* all(ringV.setSlot(start.map((_, k) => (head + k) % cap), 'idle'), ringV.aim(head, (head + start.length) % cap));
+    yield* F.cap.say('Slots 3 to 5 hold the queue; head is its first slot, free the next one.');
+    yield* playSeq({kind: 'queue', ring: ringV, expr, cap: F.cap},
       run(seqScript('queue', 'enqueue 4, enqueue 9, dequeue, dequeue, enqueue 6', {cap, start, head})), {
         key: {
-          push: e => (e.slot === 0 ? 'tail wrapped from slot 5 round to slot 0: in the ring it is just the next slot.' : e.slot === 2 ? 'head and tail chase each other round; the array is the same six slots.' : null),
+          push: e => (e.slot === 0 ? 'free wrapped from slot 5 round to slot 0: in the ring it is just the next slot.' : null),
         },
       });
   }
