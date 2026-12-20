@@ -120,7 +120,11 @@ export class Pseudocode {
   private wrap(parts: Part[], fs: number, room: number): Part[][] {
     const ctx = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
     const width = (kind: string, text: string) => {
-      if (kind === 'math') return text.replace(/\\[a-zA-Z]+/g, 'm').replace(/[{}\s]/g, '').length * fs * 0.62 + fs * 0.2;
+      if (kind === 'math') {
+        // a binary operator or relation carries a space on each side in maths: 0.4 em more than its glyph
+        const ops = (text.match(/[+\-=<>]|\\(?:le|ge|leq|geq|ne|leftarrow|gets|to|times|cdot|bmod|mod|in|cup|cap)(?![a-zA-Z])/g) ?? []).length;
+        return text.replace(/\\[a-zA-Z]+/g, 'm').replace(/[{}\s]/g, '').length * fs * 0.62 + fs * 0.2 + ops * fs * 0.4;
+      }
       const size = kind === 'fn' ? Math.max(FS.min, fs * 0.8) : fs;
       if (kind === 'comment' && text.includes(MARK)) return MARK_W * fs + (text.trim() === MARK ? 0 : text.replace(MARK, '').length * size * 0.45);
       if (ctx) {
