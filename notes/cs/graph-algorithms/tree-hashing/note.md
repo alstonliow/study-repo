@@ -45,4 +45,44 @@ Two unrooted trees are isomorphic iff, after rooting each at its *centre* (one o
 
 :::
 
+The two methods side by side, bottom-up over the vertices:
+
+```{=latex}
+\begin{algorithm}
+\caption{Canonical ids}
+\begin{algorithmic}
+\INPUT Rooted trees to compare, a dictionary $D$ of id lists (empty)
+\FORALL{vertices $v$, children before parents}
+    \STATE $L\gets$ the ids of the children of $v$, sorted
+    \IF{$L$ is not in $D$}
+        \STATE $D[L]\gets|D|$
+    \ENDIF
+    \STATE $\mathrm{id}(v)\gets D[L]$
+\ENDFOR
+\RETURN whether the roots have the same id
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-tree-hashing-1 .animation}
+The trees of @exm-tree-hash-2: the dictionary grows with every new list of child ids, and the roots of the two trees get the same id.
+:::
+
+```{=latex}
+\begin{algorithm}
+\caption{Order-free hash}
+\begin{algorithmic}
+\INPUT Rooted trees, a prime $p$, $f(x)=x^2+r$
+\FORALL{vertices $v$, children before parents}
+    \STATE $H(v)\gets 1+\sum_{c}f\bigl(H(c)\bigr)\bmod p$ over the children $c$ of $v$
+\ENDFOR
+\RETURN whether the roots have the same hash
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-tree-hashing-2 .animation}
+The same trees with $p=101$ and $r=3$: a vertex adds up $f$ of its children's hashes, in any order, and the two roots get the same hash.
+:::
+
 Canonical ids are exact; the randomised hash $H$ has collision probability about $n/p$ per comparison and should use a 61-bit modulus or two moduli. Both counts of distinct subtrees and equality tests between subtrees of one large tree (symmetry detection) follow from the ids.
