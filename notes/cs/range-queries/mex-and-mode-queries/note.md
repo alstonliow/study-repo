@@ -15,10 +15,65 @@ Keep $\mathrm{cnt}[v]$, the number of occurrences of value $v$ in the current wi
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{Mex by descending the tree}
+\begin{algorithmic}
+\INPUT Segment tree over the values $0..m$; node $v$ covers $[l,r]$ and stores $s(v)$, the number of values in $[l,r]$ with positive count
+\FUNCTION{Mex}{}
+    \STATE $v\gets1$; $l\gets0$; $r\gets m$
+    \WHILE{$l<r$}
+        \IF{$s(2v)<(l+r)/2-l+1$}
+            \STATE go to the left child: $v\gets2v$; $r\gets\lfloor(l+r)/2\rfloor$
+        \ELSE
+            \STATE go to the right child: $v\gets2v+1$; $l\gets\lfloor(l+r)/2\rfloor+1$
+        \ENDIF
+    \ENDWHILE
+    \RETURN $l$
+\ENDFUNCTION
+\FUNCTION{Change}{$x,\delta$}
+    \STATE $\mathrm{cnt}[x]\gets\mathrm{cnt}[x]+\delta$
+    \STATE update the leaf of $x$ to $[\mathrm{cnt}[x]>0]$ and recompute its ancestors
+\ENDFUNCTION
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-mex-and-mode-queries-1 .animation}
+The mex of the sliding window of @exm-mex-and-mode-queries-1: a descent, the slide as two point updates, a second descent.
+:::
+
 ::: {#prp-mode-queries .proposition name="Mode by counting frequencies of frequencies"}
 
 Keep $\mathrm{cnt}[v]$ and $\mathrm{freq}[k]$, the number of values occurring exactly $k$ times. Adding $x$ moves one unit from $\mathrm{freq}[\mathrm{cnt}[x]]$ to $\mathrm{freq}[\mathrm{cnt}[x]+1]$; the maximum count rises by one when the new count exceeds it. Removing $x$ lowers the maximum count by one exactly when $\mathrm{freq}[\text{max}]$ becomes $0$. So the maximum frequency is maintained in $O(1)$ per step.
 
+:::
+
+```{=latex}
+\begin{algorithm}
+\caption{Maximum frequency}
+\begin{algorithmic}
+\INPUT Arrays $\mathrm{cnt}[v]$ and $\mathrm{freq}[k]$ ($k\ge1$), all $0$; the maximum count $m\gets0$
+\PROCEDURE{Add}{$x$}
+    \STATE $\mathrm{freq}[\mathrm{cnt}[x]]\gets\mathrm{freq}[\mathrm{cnt}[x]]-1$; $\mathrm{cnt}[x]\gets\mathrm{cnt}[x]+1$
+    \STATE $\mathrm{freq}[\mathrm{cnt}[x]]\gets\mathrm{freq}[\mathrm{cnt}[x]]+1$
+    \IF{$\mathrm{cnt}[x]>m$}
+        \STATE $m\gets\mathrm{cnt}[x]$
+    \ENDIF
+\ENDPROCEDURE
+\PROCEDURE{Remove}{$x$}
+    \STATE $\mathrm{freq}[\mathrm{cnt}[x]]\gets\mathrm{freq}[\mathrm{cnt}[x]]-1$
+    \IF{$\mathrm{cnt}[x]=m$ and $\mathrm{freq}[m]=0$}
+        \STATE $m\gets m-1$
+    \ENDIF
+    \STATE $\mathrm{cnt}[x]\gets\mathrm{cnt}[x]-1$; $\mathrm{freq}[\mathrm{cnt}[x]]\gets\mathrm{freq}[\mathrm{cnt}[x]]+1$
+\ENDPROCEDURE
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-mex-and-mode-queries-2 .animation}
+The counts and the frequencies of frequencies in @exm-mex-and-mode-queries-2: four additions and two removals, and the maximum count after each.
 :::
 
 If the mode value itself is wanted, keep the values with each count in an ordered set (one set per count), or pair the counts $(\mathrm{cnt}[v],v)$ in a balanced tree; each step then costs $O(\log n)$. For arbitrary ranges rather than sliding windows, offline square-root ordering of the queries (Mo's algorithm) reuses the same add and remove steps.
