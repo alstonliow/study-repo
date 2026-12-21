@@ -169,13 +169,16 @@ export function spreadTier(pts: Record<string, [number, number]>, gap: number = 
 export function fitTier(
   box: Box,
   pts: Record<string, [number, number]>,
-  o: {yUp?: boolean; maxScale?: number} = {},
+  o: {yUp?: boolean; maxScale?: number; room?: number | [number, number]} = {},
 ): {at: Record<string, [number, number]>; scale: number} {
+  // `room`: px kept free beside a node at tier 1 besides its radius (default 62: a value tag); a scene that places its labels by
+  // sidelabels.ts (bounded by the stage) needs only a margin
+  const [rx, ry] = Array.isArray(o.room) ? o.room : [o.room ?? 62, o.room ?? 62];
   for (const k of TIERS) {
-    const at = fit(box, pts, {...o, pad: snap((UNIT.node + 62) * k)});
+    const at = fit(box, pts, {...o, pad: [snap((UNIT.node + rx) * k), snap((UNIT.node + ry) * k)]});
     if (spreadTier(at, undefined, k) >= k) return {at, scale: k};
   }
-  return {at: fit(box, pts, {...o, pad: UNIT.node + 62}), scale: 1};
+  return {at: fit(box, pts, {...o, pad: [UNIT.node + rx, UNIT.node + ry]}), scale: 1};
 }
 
 /**
@@ -188,13 +191,13 @@ export function fitTier(
 export function fit(
   box: Box,
   pts: Record<string, [number, number]>,
-  o: {pad?: number; yUp?: boolean; maxScale?: number} = {},
+  o: {pad?: number | [number, number]; yUp?: boolean; maxScale?: number} = {},
 ): Record<string, [number, number]> {
-  const pad = o.pad ?? 64, flip = o.yUp ?? true ? -1 : 1;
+  const [padX, padY] = Array.isArray(o.pad) ? o.pad : [o.pad ?? 64, o.pad ?? 64], flip = o.yUp ?? true ? -1 : 1;
   const xs = Object.values(pts).map(p => p[0]), ys = Object.values(pts).map(p => p[1] * flip);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const sx = x1 > x0 ? (box.w - 2 * pad) / (x1 - x0) : Infinity;
-  const sy = y1 > y0 ? (box.h - 2 * pad) / (y1 - y0) : Infinity;
+  const sx = x1 > x0 ? (box.w - 2 * padX) / (x1 - x0) : Infinity;
+  const sy = y1 > y0 ? (box.h - 2 * padY) / (y1 - y0) : Infinity;
   let s = Math.min(sx, sy, o.maxScale ?? Infinity);
   if (!Number.isFinite(s)) s = 1;
   const [cx, cy] = centre(box);
