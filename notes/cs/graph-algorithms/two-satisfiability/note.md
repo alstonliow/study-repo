@@ -58,3 +58,30 @@ For $\varphi=(x\lor y)\land(\lnot x\lor y)\land(\lnot y\lor z)$ the edges are $\
 @exm-two-satisfiability-1: the implication graph; no literal shares a component with its negation.
 
 :::
+
+The test and the assignment of @thm-two-sat, in order:
+
+```{=latex}
+\begin{algorithm}
+\caption{2-SAT by strongly connected components}
+\begin{algorithmic}
+\INPUT 2-CNF formula $\varphi$ on the variables $x_1,\dots,x_n$
+\STATE $G\gets$ the $2n$ literals as vertices, no edges
+\FORALL{clauses $(a\lor b)$ of $\varphi$}
+    \STATE add the edges $\lnot a\to b$ and $\lnot b\to a$ to $G$
+\ENDFOR
+\STATE number the strongly connected components of $G$ in topological order: $\mathrm{comp}(\ell)$
+\FORALL{variables $x_i$}
+    \IF{$\mathrm{comp}(x_i)=\mathrm{comp}(\lnot x_i)$}
+        \RETURN unsatisfiable
+    \ENDIF
+    \STATE $x_i\gets$ true if $\mathrm{comp}(x_i)>\mathrm{comp}(\lnot x_i)$, otherwise false
+\ENDFOR
+\RETURN the assignment
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-two-satisfiability-2 .animation}
+The formula of @exm-two-satisfiability-1: the clauses add their edges, the components are numbered in topological order (all six are single vertices here), and each variable takes the literal in the later component.
+:::
