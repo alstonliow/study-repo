@@ -63,4 +63,47 @@ For $a=(1,2,3,4)$ the root stores $10$. After "add $5$ to positions $0..3$" the 
 
 :::
 
+For range addition with sums, a node $v$ covers $[l,r]$ with children $2v$ and $2v+1$, and $\operatorname{len}(v)=r-l+1$. The procedures below keep $s(v)$ and $t(v)$ as in @def-lazy-tag.
+
+```{=latex}
+\begin{algorithm}
+\caption{Lazy range add and range sum}
+\begin{algorithmic}
+\INPUT Segment tree with sums $s(v)$ and tags $t(v)$, all tags $0$ at the start
+\PROCEDURE{Apply}{$v,\delta$}
+    \STATE $s(v)\gets s(v)+\delta\cdot\operatorname{len}(v)$; $t(v)\gets t(v)+\delta$
+\ENDPROCEDURE
+\PROCEDURE{Push}{$v$}
+    \STATE Apply$(2v,t(v))$; Apply$(2v+1,t(v))$; $t(v)\gets 0$
+\ENDPROCEDURE
+\PROCEDURE{Update}{$v,l,r,i,j,\delta$}
+    \IF{$j<l$ or $r<i$}
+        \RETURN
+    \ENDIF
+    \IF{$i\le l$ and $r\le j$}
+        \STATE Apply$(v,\delta)$
+        \RETURN
+    \ENDIF
+    \STATE Push$(v)$
+    \STATE Update$(2v,l,m,i,j,\delta)$; Update$(2v+1,m+1,r,i,j,\delta)$
+    \STATE $s(v)\gets s(2v)+s(2v+1)$
+\ENDPROCEDURE
+\PROCEDURE{Query}{$v,l,r,i,j$}
+    \IF{$j<l$ or $r<i$}
+        \RETURN $0$
+    \ENDIF
+    \IF{$i\le l$ and $r\le j$}
+        \RETURN $s(v)$
+    \ENDIF
+    \STATE Push$(v)$
+    \RETURN Query$(2v,l,m,i,j)+$ Query$(2v+1,m+1,r,i,j)$
+\ENDPROCEDURE
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-lazy-propagation-2 .animation}
+@exm-lazy-propagation-1 step by step: the update $\operatorname{update}(0,3,5)$ stops at the root with a tag, and $\operatorname{query}(0,1)$ pushes it down.
+:::
+
 For range *assignment* together with range *addition* a tag is a pair (assign $a$, then add $d$) and composition must follow the order of the operations: a later assignment erases the earlier tag, a later addition is added to the tag's $d$. Arithmetic progressions can be added lazily too: a tag $(c,d)$ meaning "add $c+kd$ to the $k$-th entry of the interval" composes by adding the two pairs, with the offset of a right child shifted by the length of its left sibling.
