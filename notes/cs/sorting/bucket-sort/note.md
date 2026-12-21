@@ -19,6 +19,28 @@ Counting sort (@def-counting-sort) is fast because the keys lie in a small integ
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{Bucket sort}
+\begin{algorithmic}
+\INPUT Numbers $a_1,\dots,a_n\in[0,1)$
+\OUTPUT The numbers in nondecreasing order
+\STATE let $B_0,\dots,B_{n-1}$ be empty lists
+\FOR{$j=1$ to $n$}
+    \STATE append $a_j$ to $B_{\lfloor na_j\rfloor}$
+\ENDFOR
+\FOR{$i=0$ to $n-1$}
+    \STATE sort $B_i$ by insertion sort
+\ENDFOR
+\RETURN $B_0,B_1,\dots,B_{n-1}$ joined in this order
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-bucket-sort-1 .animation}
+Bucket sort of the ten numbers of @exm-bucket-sort-ten: distribute, sort each bucket, join.
+:::
+
 The buckets are linked lists, so step 1 takes $O(n)$ time in the worst case, as does the final concatenation; a run on ten numbers is worked in @exm-bucket-sort-ten.
 
 ::: {#prp-bucket-sort-correct .proposition name="Bucket sort sorts"}
