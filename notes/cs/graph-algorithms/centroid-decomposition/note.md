@@ -60,4 +60,33 @@ To count the paths with exactly $k$ edges, process each centroid $c$: do a DFS f
 
 :::
 
+The decomposition is two small procedures, the subtree sizes of one piece and the recursion that uses them:
+
+```{=latex}
+\begin{algorithm}
+\caption{Centroid decomposition}
+\begin{algorithmic}
+\INPUT A tree; $v$ lies in the current piece, $q$ is its parent centroid
+\PROCEDURE{Sizes}{$v,p$}
+    \RETURN $\mathrm{size}(v)\gets 1+\sum\mathrm{Sizes}(c,v)$ over the unremoved children $c\ne p$
+\ENDPROCEDURE
+\PROCEDURE{Decompose}{$v,q$}
+    \STATE $n\gets\mathrm{Sizes}(v,\text{none})$; $c\gets v$
+    \WHILE{$c$ has a child $u$ with $\mathrm{size}(u)>n/2$}
+        \STATE $c\gets u$
+    \ENDWHILE
+    \STATE remove $c$; make $q$ the parent of $c$ in the centroid tree
+    \FORALL{components $K$ of the piece without $c$}
+        \STATE Decompose(a vertex of $K$, $c$)
+    \ENDFOR
+\ENDPROCEDURE
+\STATE Decompose$(r,\text{none})$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-centroid-decomposition-2 .animation}
+The decomposition of the tree of @exm-centroid-decomposition-1: each piece gets its subtree sizes, the walk goes down to a centroid, the centroid is removed, and the centroid tree grows below.
+:::
+
 The centroids, with each one attached to the centroid of the piece it was chosen in, form the *centroid tree* of height $O(\log n)$. Two vertices are joined in the original tree by a path through the lowest common ancestor of the two in the centroid tree. This is used for queries such as "nearest marked vertex" by storing, at each centroid, the best distance to a marked vertex in its piece.
