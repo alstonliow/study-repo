@@ -75,3 +75,37 @@ Take the triangles $\{1,2,3\}$ and $\{4,5,6\}$ joined by the edge $34$. A DFS fr
 @exm-bridges-1: the highlighted edge is the only bridge.
 
 :::
+
+The search below computes both times in one pass ($p$ is the edge by which $v$ was reached) and reports the critical edges and vertices as the tests of @thm-bridges become true.
+
+```{=latex}
+\begin{algorithm}
+\caption{Bridges and articulation points}
+\begin{algorithmic}
+\INPUT Connected graph $G$, root $r$, counter $t\gets 0$
+\PROCEDURE{DFS}{$v,p$}
+    \STATE $t\gets t+1$; $\mathrm{tin}(v)\gets t$; $\mathrm{low}(v)\gets t$
+    \FORALL{edges $e=vw\ne p$}
+        \IF{$w$ is not yet visited}
+            \STATE DFS$(w,e)$
+            \STATE $\mathrm{low}(v)\gets\min(\mathrm{low}(v),\mathrm{low}(w))$
+            \IF{$\mathrm{low}(w)>\mathrm{tin}(v)$}
+                \STATE report $e$ as a bridge
+            \ENDIF
+            \IF{$\mathrm{low}(w)\ge\mathrm{tin}(v)$ and $v\ne r$}
+                \STATE report $v$ as an articulation point
+            \ENDIF
+        \ELSE
+            \STATE $\mathrm{low}(v)\gets\min(\mathrm{low}(v),\mathrm{tin}(w))$
+        \ENDIF
+    \ENDFOR
+\ENDPROCEDURE
+\STATE DFS$(r,\text{none})$
+\STATE report $r$ if it has two or more children
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-bridges-and-articulation-points-2 .animation}
+The search on the graph of @exm-bridges-1: $\operatorname{tin}$ and $\operatorname{low}$ grow on the way down and shrink on the way back, and the tests mark the bridge $34$ and the articulation points $3$ and $4$.
+:::
