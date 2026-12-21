@@ -41,6 +41,29 @@ Let $\mathcal P$ be closed under shrinking and suppose the state supports adding
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{Longest window without a repeated character}
+\begin{algorithmic}
+\INPUT String $s[1..n]$
+\OUTPUT The length of the longest window $s[\ell..r]$ whose characters are all different
+\STATE $\ell\gets1$; $best\gets0$; $c[a]\gets0$ for every character $a$
+\FOR{$r=1$ to $n$}
+    \STATE $c[s[r]]\gets c[s[r]]+1$
+    \WHILE{$c[s[r]]>1$}
+        \STATE $c[s[\ell]]\gets c[s[\ell]]-1$; $\ell\gets\ell+1$
+    \ENDWHILE
+    \STATE $best\gets\max(best,\ r-\ell+1)$
+\ENDFOR
+\RETURN $best$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-sliding-window-2 .animation}
+The window scan on $abcabcbb$ of @exm-sliding-window-distinct: $r$ only moves right, and $\ell$ follows it past each repeat.
+:::
+
 ::: {#fig-sliding-window-1}
 
 ```{=latex}
