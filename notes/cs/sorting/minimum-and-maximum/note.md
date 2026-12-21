@@ -59,4 +59,34 @@ $$1+3\cdot\frac{n-2}2=\frac{3n}2-2\le3\Bigl\lfloor\frac n2\Bigr\rfloor.$$
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{Minimum and maximum in pairs}
+\begin{algorithmic}
+\INPUT Array $A[1..n]$
+\OUTPUT The minimum $m$ and the maximum $M$
+\IF{$n$ is odd}
+    \STATE $m\gets A[1]$; $M\gets A[1]$; $i\gets2$
+\ELSE
+    \STATE $m\gets\min(A[1],A[2])$; $M\gets\max(A[1],A[2])$; $i\gets3$ \COMMENT{one comparison}
+\ENDIF
+\WHILE{$i<n$}
+    \STATE $x\gets\min(A[i],A[i+1])$; $y\gets\max(A[i],A[i+1])$ \COMMENT{one comparison}
+    \IF{$x<m$}
+        \STATE $m\gets x$
+    \ENDIF
+    \IF{$y>M$}
+        \STATE $M\gets y$
+    \ENDIF
+    \STATE $i\gets i+2$
+\ENDWHILE
+\RETURN $(m,M)$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-minimum-and-maximum-1 .animation}
+The pair method on the seven numbers of @exm-min-max-seven, counting every comparison.
+:::
+
 A count for seven elements is worked in @exm-min-max-seven. The pair method is optimal: the matching lower bound $\lceil3n/2\rceil-2$ comes from an adversary argument that counts how many elements can still be the minimum or the maximum, and the pair method uses exactly that many comparisons (for odd $n$, $3\lfloor n/2\rfloor=\lceil3n/2\rceil-2$).
