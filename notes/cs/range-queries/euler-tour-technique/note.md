@@ -44,4 +44,29 @@ Let $d(u)$ be the sum of values on the path from the root to $u$. Changing $a_v$
 
 :::
 
+The two steps are a DFS that fills $\mathrm{tin}$, $\mathrm{tout}$ and the array $B$ with $B[\mathrm{tin}(v)]=a_v$, and a range sum.
+
+```{=latex}
+\begin{algorithm}
+\caption{Euler tour and subtree sum}
+\begin{algorithmic}
+\INPUT Rooted tree with values $a_v$, a global counter $c\gets 0$, an array $B$
+\PROCEDURE{DFS}{$v$}
+    \STATE $\mathrm{tin}(v)\gets c$; $B[c]\gets a_v$; $c\gets c+1$
+    \FORALL{child $u$ of $v$}
+        \STATE DFS$(u)$
+    \ENDFOR
+    \STATE $\mathrm{tout}(v)\gets c$
+\ENDPROCEDURE
+\PROCEDURE{SubtreeSum}{$v$}
+    \RETURN $B[\mathrm{tin}(v)]+\dots+B[\mathrm{tout}(v)-1]$
+\ENDPROCEDURE
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-euler-tour-technique-1 .animation}
+The tree of @exm-euler-tour-1: the DFS writes every vertex into $B$ and closes its interval, then the sum over the subtree of $5$ is one range.
+:::
+
 Writing each vertex twice (once on entry, once on exit, with $\pm$ signs) turns a root-to-vertex path into a prefix of the array, which allows a path between two vertices to be handled with the lowest common ancestor (@sec-cs-range-queries-lowest-common-ancestor). Ordering children heavy-first gives the layout of heavy-light decomposition (@sec-cs-range-queries-heavy-light-decomposition). The DFS must be iterative on deep trees.
