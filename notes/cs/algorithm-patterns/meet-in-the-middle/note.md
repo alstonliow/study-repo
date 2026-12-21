@@ -37,4 +37,27 @@ With items $1,2,3,4$ and $t=5$, the halves $\{1,2\},\{3,4\}$ give sums $A=\{0,1,
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{Subsets with sum at most $t$, by halves}
+\begin{algorithmic}
+\INPUT Integers $x_1,\dots,x_n\ge0$, bound $t$
+\OUTPUT The number of subsets with sum at most $t$
+\STATE $A\gets$ the sorted subset sums of $x_1,\dots,x_{\lfloor n/2\rfloor}$; $B\gets$ those of the other items
+\STATE $q\gets|B|$; $count\gets0$
+\FOR{$a$ in $A$, in increasing order}
+    \WHILE{$q>0$ and $B[q]>t-a$}
+        \STATE $q\gets q-1$
+    \ENDWHILE
+    \STATE $count\gets count+q$ \COMMENT{$B[1..q]$ are the partners of $a$}
+\ENDFOR
+\RETURN $count$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-meet-in-the-middle-1 .animation}
+The two pointers on the lists of @exm-mitm-1: $q$ only moves down while $a$ moves up.
+:::
+
 The summary of a half must be small and combine independently (sums, XORs, a path of a grid reaching the diagonal). Typical uses: subset sums and knapsack with small $n$ but huge values, grid path counting with $n+m\le40$ where the middle antidiagonal is the meeting point, and searches whose state splits into two independent halves. The cost $2^{n/2}$ often needs the combination step to be $O(\log)$ per element.
