@@ -46,6 +46,10 @@ import {seqScript} from '../src/lib/families/seq-events.ts';
 import {playSeq} from '../src/lib/families/seq-play';
 import {trieScript} from '../src/lib/families/tree-events.ts';
 import {Node} from '@motion-canvas/2d';
+import {SetBoard, type SetSpot} from '../src/lib/families/sets';
+import {setsRun, type SetTree} from '../src/lib/families/sets-events.ts';
+import {playSets} from '../src/lib/families/sets-play';
+import {placeLabels} from '../src/lib/sidelabels.ts';
 import {snap, type Box} from '../src/lib/layouts.ts';
 
 
@@ -645,6 +649,29 @@ export default makeScene2D(function* (view) {
         shape: () => 'insert(art): the walk follows a, then two new nodes, r and t; art ends at a thick node.',
         found: e => (e.id === 'be' ? 'find(be): two letters down, and the node is a word end: found.' : null),
       },
+    });
+  }
+
+  /* 30. Sets: containers of coloured chips beside the vertices of a tree, the smaller merged into the larger */
+  {
+    const F = yield* open('Sets: small-to-large merging', 'A', {aux: false});
+    const tree: SetTree = {root: 'r', children: {r: ['a', 'b'], a: [], b: []}, colour: {r: 1, a: 2, b: 1}};
+    const ids = ['r', 'a', 'b'];
+    const at = fit(F.L.stage, {r: [1, 1], a: [0, 0], b: [2, 0]}, {pad: 140});
+    const edges: [string, string, number][] = [['r', 'a', 1], ['r', 'b', 1]];
+    const g = new GraphView(T, {nodes: at, edges, weights: false, directed: false});
+    const chip = 44;
+    const sizes = ids.map(() => SetBoard.size(2, chip));
+    const picks = placeLabels({
+      nodes: new Map(ids.map(v => [v, {x: at[v][0], y: at[v][1]}])), r: g.r, edges: edges.map(e => [e[0], e[1]] as [string, string]),
+      labels: ids.map((node, i) => ({node, ...sizes[i]})), sides: [[1, 0], [-1, 0], [0, 1], [0, -1]], bounds: F.L.stage,
+    });
+    const spots: Record<string, SetSpot> = Object.fromEntries(ids.map((v, i) => [v, {x: picks[i].x, y: picks[i].y, ...sizes[i]}]));
+    const board = new SetBoard(T, {spots, chip, colours: c => [T.current, T.update, T.final, T.frontier][(c - 1) % 4]});
+    F.put('stage', g.root, board.root);
+    yield* g.appear();
+    yield* playSets({T, g, board, code: F.code, cap: F.cap}, collect(setsRun(tree)).events, {
+      key: {insert: e => (e.fresh ? 'A chip of the smaller container flies into the larger one.' : 'A colour already there: the chip lands on its twin and dissolves.')},
     });
   }
 });
