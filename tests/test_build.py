@@ -19,6 +19,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+os.environ["STUDY_SHOW_PROJECTS"] = "1"      # tests cover the projects feature, which the real site hides for now
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent

@@ -152,7 +152,7 @@ def link_for(ref: str, here) -> str:
         return f"[{res.label(ref)}]({library_url(res.id)}{'' if ref == res.id else '#' + ref})"
     prj = REPO.projects.get(ref)
     if prj:                                  # projects are unnumbered, shown by title (SPEC §17.13.5)
-        return f"[{prj.title}]({project_url(prj.id)})"
+        return f"[{prj.title}]({project_url(prj.id)})" if SHOW_PROJECTS else prj.title
     pap = REPO.papers.get(ref)
     if pap:                                  # paper notes too (SPEC §17.16.6)
         return f"[{pap.title}]({paper_url(pap.id)})"
@@ -869,6 +869,10 @@ class Page:
 
 PAGES: list[Page] = []
 
+# The coursework-projects feature (SPEC §17.13) is switched off for now: no Projects page, navbar entry, home
+# link, course-page list or project pages. Data and references stay. Set STUDY_SHOW_PROJECTS=1 to bring it back.
+SHOW_PROJECTS = os.environ.get("STUDY_SHOW_PROJECTS") == "1"
+
 
 def page(file: str, nav: str = ""):
     """Register a generated page; the navbar follows the order of registration."""
@@ -1354,6 +1358,8 @@ def project_page(prj) -> str:
 
 
 def project_rows(projects) -> list[str]:
+    if not SHOW_PROJECTS:
+        return []
     return [f"- [{p.title}]({project_url(p.id)}) [{project_info(p)}]{{.toc-desc}}"
             for p in sorted(projects, key=lambda p: p.title.lower())]
 
@@ -1396,7 +1402,7 @@ def practice_page() -> str:
     return "\n".join(out)
 
 
-@page("projects.qmd", nav="Projects")
+@(page("projects.qmd", nav="Projects") if SHOW_PROJECTS else (lambda fn: fn))
 def projects_page() -> str:
     """The Projects page: public projects by stage (private ones never, SPEC §17.9)."""
     from projects import STAGES

@@ -409,7 +409,7 @@ def main(argv: list[str]) -> int:
     prj_dir = SITE / "projects"
     if prj_dir.exists():
         shutil.rmtree(prj_dir)
-    for prj in REPO.projects.values():
+    for prj in (REPO.projects.values() if web.SHOW_PROJECTS else ()):
         dest = prj_dir / prj.slug
         shutil.copytree(prj.path.parent, dest, ignore=shutil.ignore_patterns("project.md"))
         (dest / "index.qmd").write_text(web.project_page(prj), encoding="utf-8")
