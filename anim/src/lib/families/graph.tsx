@@ -15,6 +15,7 @@ import {watchEmpty} from '../checks.ts';
 import {FONT, Theme} from '../theme';
 import {fly, ring, roll} from '../fx';
 import {FS} from '../theme';
+import {placeLabels} from '../sidelabels.ts';
 
 export type NodeState = 'idle' | 'frontier' | 'current' | 'update' | 'final' | 'path' | 'reject' | 'dim';
 /** Edge states; `back`, `forward`, `cross` are DFS edge classes, `chosen` and `dropped` an MST's verdicts. */
@@ -36,6 +37,18 @@ export interface GraphSpec {
   scale?: number;
   /** DFS time badges: `df` shows d and f side by side, `f` only f (default `df`). */
   times?: 'df' | 'f';
+  /**
+   * What the two badges are called (default `d` and `f`; bridges: `tin` and `low`). `stacked` puts the `d` badge above the vertex and
+   * the `f` badge below it, centred, instead of side by side. `clear`: each badge takes the first side of its vertex where it covers no edge,
+   * vertex or other badge (sidelabels.ts), `d` before `f`.
+   */
+  /** Value tags (`label`) take the first side of their vertex that covers no edge or vertex, instead of above or below (sidelabels.ts). */
+  tagSides?: boolean;
+  /** Edges (`uv`) whose weight is not written (a family of edges whose weight the scene says once). */
+  quiet?: string[];
+  /** Vertices drawn as rounded squares (cut vertices of a block-cut tree). */
+  square?: string[];
+  badges?: {d: string; f: string; stacked?: boolean; clear?: boolean; bounds?: Box};
 }
 
 interface NodeRefs {
@@ -103,7 +116,7 @@ export class GraphView {
       const line = this.shape({a, ctrl, b}, {stroke: T.faint, lineWidth: 4, end: 0, opacity: 0});
       const wt = (
         <Txt
-          text={spec.weights === false ? '' : String(w)}
+          text={spec.weights === false || spec.quiet?.includes(u + v) ? '' : String(w)}
           position={mid.add(nrm.scale(30 * k))}
           fontFamily={FONT.serif}
           fontSize={34 * k}
@@ -117,18 +130,15 @@ export class GraphView {
     }
     for (const [id, p] of Object.entries(spec.nodes)) {
       const pos = new Vector2(p);
-      const c = (
-        <Circle
-          position={pos}
-          size={2 * r}
-          fill={T.bg}
-          stroke={T.sub}
-          lineWidth={4}
-          scale={0}
-        >
+      const c = (spec.square?.includes(id) ? (
+        <Rect position={pos} size={2 * r} radius={r / 3} fill={T.bg} stroke={T.sub} lineWidth={4} scale={0}>
+          <Txt text={id} fontFamily={FONT.math} fontSize={44 * k} fill={T.ink} y={-2} />
+        </Rect>
+      ) : (
+        <Circle position={pos} size={2 * r} fill={T.bg} stroke={T.sub} lineWidth={4} scale={0}>
           <Txt text={id} fontFamily={FONT.math} fontSize={44 * k} fill={T.ink} y={-2} />
         </Circle>
-      ) as Circle;
+      )) as unknown as Circle;
       const below = spec.tagBelow?.includes(id);
       const tag = (
         <Txt
@@ -143,6 +153,15 @@ export class GraphView {
       this.nodeLayer.add(c);
       this.nodeLayer.add(tag);
       this.N.set(id, {c, name: c.childAs<Txt>(0)!, tag, state: 'idle'});
+    }
+    if (spec.tagSides) {
+      // vertices listed in `tagBelow` keep their tag below (leaves of a tree); the others take the first clear side
+      const ids = [...this.N.keys()].filter(id => !spec.tagBelow?.includes(id));
+      const picks = placeLabels({
+        nodes: new Map([...this.N.keys()].map(id => [id, {x: spec.nodes[id][0], y: spec.nodes[id][1]}])), r, edges: spec.edges.map(e => [e[0], e[1]] as [string, string]),
+        labels: ids.map(node => ({node, w: 60 * k, h: 46 * k})),
+      });
+      ids.forEach((id, i) => this.N.get(id)!.tag.position([picks[i].x, picks[i].y]));
     }
   }
 
@@ -200,6 +219,38 @@ export class GraphView {
       ),
     );
     yield* all(...[...this.E.values()].map(e => e.w.opacity(1, 0.4)));
+  }
+
+  /** All vertices pop in, no edge yet (a drawing whose edges are added one by one). */
+  *appearNodes() {
+    yield* sequence(0.07, ...[...this.N.values()].map(n => n.c.scale(1, 0.55, easeOutBack)));
+  }
+
+  /** One vertex pops in (for a drawing that grows: the block-cut tree). */
+  *showNode(id: string) {
+    yield* this.N.get(id)!.c.scale(1, 0.55, easeOutBack);
+  }
+
+  /** One edge draws itself. */
+  *showEdge(u: string, v: string) {
+    const e = this.edge(u, v);
+    yield* all(e.line.opacity(1, 0.05), e.line.end(1, 0.55, easeInOutCubic), e.w.opacity(1, 0.4));
+  }
+
+  /** One edge goes away. */
+  *hideEdge(u: string, v: string) {
+    const e = this.edge(u, v);
+    yield* all(e.line.opacity(0, DUR.move), e.w.opacity(0, DUR.move));
+    e.line.end(0);
+  }
+
+  /** One vertex and its edges leave. */
+  *hideNode(id: string) {
+    const n = this.N.get(id)!;
+    yield* all(
+      n.c.opacity(0, DUR.move), n.tag.opacity(0, DUR.move),
+      ...[...this.E.values()].filter(e => e.u === id || e.v === id).map(e => all(e.line.opacity(0, DUR.move), e.w.opacity(0, DUR.move))),
+    );
   }
 
   *showTags(text: string) {
@@ -272,7 +323,7 @@ export class GraphView {
     dot.remove();
   }
 
-  private readonly badges = new Map<string, {n: Node; text: string}>();
+  private readonly badges = new Map<string, {n: Node; text: string; txt: Txt; name: string}>();
 
   /** The text of a node's time badge (`d` or `f`), if it is shown. */
   badgeText(id: string, kind: 'd' | 'f') {
@@ -286,20 +337,83 @@ export class GraphView {
    */
   *badge(id: string, kind: 'd' | 'f', text: string, color: string, dur: number = DUR.move) {
     const n = this.N.get(id)!;
-    const k = this.k, fs = 32 * k, w = Math.round(fs * 0.58 * 4 + 14 * k), h = Math.round(fs * 1.5);
+    const k = this.k, fs = 32 * k, name = this.spec.badges?.[kind] ?? kind;
+    if (this.spec.badges?.clear) return yield* this.pillRow(id, kind, text, color, dur);
+    const w = Math.round(fs * 0.58 * (name.length + 3) + 14 * k), h = Math.round(fs * 1.5);
+    const stacked = this.spec.badges?.stacked;
     const both = this.spec.times !== 'f';
-    const off = both ? (w / 2 + 3) * (kind === 'd' ? -1 : 1) : 30 * k + w / 2;
-    const below = this.spec.tagBelow?.includes(id);
+    const off = stacked ? 0 : both ? (w / 2 + 3) * (kind === 'd' ? -1 : 1) : 30 * k + w / 2;
+    const below = stacked ? kind === 'f' : this.spec.tagBelow?.includes(id);
     const p = n.c.position().add(new Vector2(off, below ? this.r + 6 * k + h / 2 : -(this.r + 6 * k + h / 2)));
+    const txt = (<Txt text={`${name} ${text}`} fontFamily={FONT.serif} fontSize={fs} fill={color} />) as Txt;
     const b = (
       <Node position={p} scale={dur ? 0.5 : 1} opacity={dur ? 0 : 1}>
         <Rect width={w} height={h} radius={h / 2} fill={this.T.bg} stroke={color} lineWidth={3} />
-        <Txt text={`${kind} ${text}`} fontFamily={FONT.serif} fontSize={fs} fill={color} />
+        {txt}
       </Node>
     ) as Node;
     this.nodeLayer.add(b);
-    this.badges.set(id + kind, {n: b, text});
+    this.badges.set(id + kind, {n: b, text, txt, name});
     if (dur) yield* all(b.opacity(1, dur), b.scale(1, dur, easeOutBack));
+  }
+
+  /**
+   * `badges.clear`: both badges of a vertex are the two rows of one plate (`tin 3` over `low 1`) at the first side of the vertex that
+   * covers no edge, vertex or other plate (sidelabels.ts). The plate appears with its first row; the second row fades in.
+   */
+  private readonly plates = new Map<string, Node>();
+  private *pillRow(id: string, kind: 'd' | 'f', text: string, color: string, dur: number) {
+    const k = this.k, fs = 32 * k, name = this.spec.badges![kind] ?? kind;
+    const {x, y, w, h} = this.plateSpot(id);
+    const row = (<Txt text={`${name} ${text}`} fontFamily={FONT.serif} fontSize={fs} fill={color} y={(kind === 'd' ? -1 : 1) * 0.7 * fs} opacity={kind === 'd' && dur ? 0 : kind === 'f' && dur ? 0 : 1} />) as Txt;
+    let plate = this.plates.get(id);
+    if (!plate) {
+      plate = (
+        <Node position={[x, y]} scale={dur ? 0.5 : 1} opacity={dur ? 0 : 1}>
+          <Rect width={w} height={h} radius={h / 5} fill={this.T.bg} stroke={this.T.sub} lineWidth={3} />
+        </Node>
+      ) as Node;
+      this.nodeLayer.add(plate);
+      this.plates.set(id, plate);
+      plate.add(row);
+      this.badges.set(id + kind, {n: plate, text, txt: row, name});
+      row.opacity(1);
+      if (dur) yield* all(plate.opacity(1, dur), plate.scale(1, dur, easeOutBack));
+    } else {
+      plate.add(row);
+      this.badges.set(id + kind, {n: plate, text, txt: row, name});
+      if (dur) yield* row.opacity(1, DUR.move);
+      else row.opacity(1);
+    }
+  }
+
+  private spots?: Map<string, {x: number; y: number; w: number; h: number}>;
+  /** The place and size of every vertex's plate, found once (all plates at the same time, in vertex order). */
+  private plateSpot(id: string) {
+    if (!this.spots) {
+      const k = this.k, fs = 32 * k;
+      const names = this.spec.badges!;
+      const w = Math.round(fs * 0.58 * (Math.max(names.d.length, names.f.length) + 3) + 14 * k), h = Math.round(fs * 2.8);
+      const ids = this.ids();
+      const picks = placeLabels({
+        nodes: new Map(ids.map(i => [i, {x: this.pos(i).x, y: this.pos(i).y}])), r: this.r,
+        edges: this.spec.edges.map(e => [e[0], e[1]] as [string, string]),
+        labels: ids.map(node => ({node, w, h})),
+        sides: [[1, 0], [-1, 0], [0, -1], [0, 1], [0.7, -0.7], [-0.7, -0.7], [0.7, 0.7], [-0.7, 0.7]],
+        bounds: names.bounds,
+      });
+      this.spots = new Map(ids.map((i, j) => [i, {x: picks[j].x, y: picks[j].y, w, h}]));
+    }
+    return this.spots.get(id)!;
+  }
+
+  /** A badge that is shown takes a new value: the number rolls (or only the colour changes when it stays). */
+  *rollBadge(id: string, kind: 'd' | 'f', text: string, color: string) {
+    const b = this.badges.get(id + kind)!;
+    const was = b.text;
+    b.text = text;
+    if (was === text) yield* b.txt.fill(color, DUR.quick);
+    else yield* roll(b.txt, `${b.name} ${text}`, color);
   }
 
   /** Show a node's tag: a DFS time pair `d/f`, a BFS layer, any short label. */

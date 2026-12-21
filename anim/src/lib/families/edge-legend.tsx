@@ -6,7 +6,7 @@ import {linkLook, tint, type LinkState} from '../states.ts';
 import {FONT, FS, type Theme} from '../theme';
 
 /** The kinds of edge a depth-first search finds, in the order the legend lists them. */
-export const EDGE_KINDS = ['tree', 'back', 'forward', 'cross'] as const;
+export const EDGE_KINDS = ['tree', 'back', 'forward', 'cross', 'path'] as const;
 export type EdgeKind = (typeof EDGE_KINDS)[number];
 
 /**
@@ -19,10 +19,12 @@ export class EdgeLegend {
   private readonly entry = new Map<EdgeKind, {pill: Rect; txt: Txt}>();
   private lit: EdgeKind | null = null;
 
-  constructor(private readonly T: Theme, box: Box) {
+  /** `kinds`: the entries as [link state, name]; default the four kinds of a DFS (an undirected search: tree, back, and a bridge as `path`). */
+  constructor(private readonly T: Theme, box: Box, kinds?: [EdgeKind, string][]) {
     this.root.position(centre(box)).opacity(0);
-    EDGE_KINDS.forEach((kind, i) => {
-      const c = column(box, i, EDGE_KINDS.length, SPACE.s);
+    const list = kinds ?? EDGE_KINDS.slice(0, 4).map(k => [k, k] as [EdgeKind, string]);
+    list.forEach(([kind, name], i) => {
+      const c = column(box, i, list.length, SPACE.s);
       const x = c.x + c.w / 2 - centre(box)[0];
       const K = linkLook(T, kind as LinkState);
       const pill = (<Rect x={x} width={c.w - SPACE.xs} height={Math.min(box.h, 64)} radius={14} fill={T.bg} stroke={T.bg} lineWidth={3} />) as Rect;
@@ -30,7 +32,7 @@ export class EdgeLegend {
         <Line points={[[x - c.w / 2 + SPACE.m, 0], [x - c.w / 2 + SPACE.m + 64, 0]]} stroke={K.stroke} lineWidth={K.width} lineDash={K.dash}
               endArrow arrowSize={16} lineCap="round" />
       ) as Line;
-      const txt = (<Txt text={kind} x={x - c.w / 2 + SPACE.m + 64 + SPACE.s} offset={[-1, 0]} fontFamily={FONT.serif} fontSize={FS.small} fill={T.sub} />) as Txt;
+      const txt = (<Txt text={name} x={x - c.w / 2 + SPACE.m + 64 + SPACE.s} offset={[-1, 0]} fontFamily={FONT.serif} fontSize={FS.small} fill={T.sub} />) as Txt;
       this.root.add([pill, sample, txt]);
       this.entry.set(kind, {pill, txt});
     });

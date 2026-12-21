@@ -5,7 +5,7 @@ import {fly, ring, roll, shake} from '../fx';
 import {beatsOf, type Beats, type PerEvent} from '../beats';
 import {mark} from '../marks';
 import {DUR} from '../motion.ts';
-import {ArrayTable, Caption, QueueView} from '../panels';
+import {ArrayTable, Caption, type DictStrip, QueueView} from '../panels';
 import type {Pseudocode} from '../pseudo';
 import {FONT, Theme} from '../theme';
 import type {CallStackView} from './callstack';
@@ -49,6 +49,26 @@ export const SAY: PerEvent<GraphEvent, GraphCtx, string> = {
   emit: e => `${e.u} has no unused edge: pop it and append it to C.`,
   cycle: e => `Back edge: the cycle ${[...e.path, e.path[0]].join(' → ')}.`,
   round: e => (e.changed ? `Pass ${e.i} is over: ${e.changed} estimate${e.changed > 1 ? 's' : ''} improved.` : `Pass ${e.i} is over: nothing improved.`),
+  low: (e, c) => (e.via === 'start' ? `low(${e.u}) starts at its own time, ${e.value}.`
+    : e.via === 'back' ? `The back edge to ${e.from} lowers low(${e.u}) to ${e.value}.`
+    : `Back from ${e.from}: low(${e.u}) = min(low(${e.u}), low(${e.from})) = ${e.value}.`),
+  bridge: e => `${e.u}–${e.v} is a bridge.`,
+  cut: e => `${e.u} is an articulation point.`,
+  clause: e => `The clause (${e.a} ∨ ${e.b}) adds ${e.edges.map(([u, v]) => `${u} → ${v}`).join(' and ')}.`,
+  assign: e => `comp(${e.u}) and comp(¬${e.u}) differ: ${e.u} = ${e.value ? 'true' : 'false'}, the literal in the later component.`,
+  piece: e => `Work on the piece ${e.nodes.join(', ')}: ${e.nodes.length} vertices, rooted at ${e.root}.`,
+  size: e => `size(${e.u}) = ${e.value}.`,
+  move: e => `size(${e.v}) = ${e.size} is more than ${e.half}: move from ${e.u} to ${e.v}.`,
+  centroid: e => `No child has more than half: ${e.u} is the centroid.`,
+  canon: e => (e.list.length ? `${e.u}: the sorted child ids (${e.list.join(', ')}) ${e.fresh ? `are new: they get the next id, ${e.id}` : `are in the dictionary: id ${e.id}`}.` : `${e.u} has no children: the empty list ${e.fresh ? `is new and gets the id ${e.id}` : `is in the dictionary: id ${e.id}`}.`),
+  hash: e => (e.terms.length ? `H(${e.u}) = 1 + ${e.terms.join(' + ')} = ${e.value}.` : `${e.u} is a leaf: H(${e.u}) = 1.`),
+  equal: e => `The roots ${e.a} and ${e.b} ${e.same ? 'have the same value' : 'differ'}: ${e.text}.`,
+  process: e => `${e.u}: its predecessors with an idom are ${e.defined.join(', ')}${e.undefinedPreds.length ? `; ${e.undefinedPreds.join(', ')} has none yet` : ''}.`,
+  meet: e => `Intersect(${e.a}, ${e.b}): climb the idom chains by reverse postorder number; the fingers meet at ${e.result}.`,
+  setidom: e => (e.old === e.value ? `idom(${e.u}) stays ${e.value}.` : e.old ? `idom(${e.u}) changes from ${e.old} to ${e.value}.` : `idom(${e.u}) = ${e.value}.`),
+  prune: () => 'A vertex in one block only is a leaf of the tree: it is dropped.',
+  push: e => `${e.u} goes onto the stack S.`,
+  block: e => `Block ${e.index}: ${[...e.nodes, e.top].join(', ')}.`,
   finish: () => 'Done.',
 };
 
@@ -79,6 +99,9 @@ export interface GraphStage {
   times?: 'df' | 'f' | 'none';
   /** DFS: the tree edges keep their style to the end (no recolouring, no dimming of the others). */
   keepTree?: boolean;
+  /** A scene's own motion once an event's default is done (a block-cut tree that grows). */
+  dict?: DictStrip; // tree hashing: the dictionary of canonical ids
+  extra?: (e: GraphEvent) => ThreadGenerator | undefined;
   /** The text on the edge while it is tested (default: `d(u) + w = via`, for weighted searches). */
   sum?: (e: Extract<GraphEvent, {t: 'consider'}>, value: Record<string, number>) => string;
 }
@@ -105,6 +128,8 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
     return k;
   };
   const k = g.k; // the size tier of the drawing
+  const cuts = new Set<string>(); // articulation points keep their mark when they finish
+  let lastPreds: string[] = []; // dominators: the predecessors lit for the vertex being worked on
   // a queue update right after init belongs to it (the key frame of init shows Q full)
   const queued = new Set<number>();
   for (const [i, e] of events.entries()) {
@@ -223,7 +248,7 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         step(e, `Finish ${e.u}`);
         yield* all(focus('close'), say(e));
         const showF = e.time !== undefined && S.times !== 'none';
-        yield* all(g.setNode(e.u, 'final'), showF ? g.badge(e.u, 'f', String(e.time), T.final) : undefined, S.calls?.pop());
+        yield* all(g.setNode(e.u, cuts.has(e.u) ? 'path' : 'final'), showF ? g.badge(e.u, 'f', String(e.time), T.final) : undefined, S.calls?.pop());
         if (key(e, `${e.u} finished`)) yield* waitFor(DUR.key);
         break;
       }
@@ -256,6 +281,8 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         step(e, `Order ${e.u}`);
         yield* all(focus('order'), say(e));
         if (strip) yield* strip.put(e.u, g.pos(e.u), e.at);
+        const more = S.extra?.(e);
+        if (more) yield* more;
         if (key(e, `${e.u} placed`)) yield* waitFor(DUR.key);
         break;
       }
@@ -286,11 +313,174 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
       case 'cycle': {
         step(e, 'Cycle');
         yield* all(focus('cycle'), say(e));
+        if (sum) {
+          yield* sum.opacity(0, DUR.quick);
+          sum.remove();
+          sum = null;
+        }
         const ring0 = [...e.path, e.path[0]];
         for (let i = 0; i + 1 < ring0.length; i++) yield* all(g.setEdge(ring0[i], ring0[i + 1], 'back', DUR.quick), g.setNode(ring0[i], 'reject', DUR.quick));
         yield* all(...e.path.map(v => g.pulse(v, T.reject)));
         key(e, 'Cycle found');
         yield* waitFor(DUR.end);
+        break;
+      }
+      case 'low': {
+        step(e, e.via === 'start' ? `low(${e.u}) starts` : `low(${e.u}) = ${e.value}`);
+        yield* all(focus('low'), say(e));
+        if (e.via === 'start') yield* g.badge(e.u, 'f', String(e.value), T.frontier);
+        else {
+          if (e.from && e.via === 'child') yield* g.travel(e.from, e.u, T.final, DUR.move);
+          const lowered = g.badgeText(e.u, 'f') !== String(e.value);
+          yield* all(g.rollBadge(e.u, 'f', String(e.value), lowered ? T.update : T.frontier), lowered ? ring(fx, g.pos(e.u), g.r, T.update) : undefined);
+        }
+        if (key(e, `low(${e.u}) = ${e.value}`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'bridge': {
+        step(e, `Bridge ${e.u}${e.v}`);
+        yield* all(focus('bridge'), say(e));
+        yield* all(g.setEdge(e.u, e.v, 'path'), S.legend?.light('path'), g.pulse(e.u, T.current), g.pulse(e.v, T.current));
+        if (key(e, `${e.u}${e.v} is a bridge`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'cut': {
+        step(e, `Cut vertex ${e.u}`);
+        yield* all(focus('cut'), say(e));
+        cuts.add(e.u);
+        yield* all(g.setNode(e.u, 'path'), g.pulse(e.u, T.current));
+        if (key(e, `${e.u} is a cut vertex`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'push': {
+        step(e, `Push ${e.u}`);
+        yield* all(focus('push'), say(e));
+        if (strip) yield* strip.put(e.u, g.pos(e.u), 'back');
+        break;
+      }
+      case 'block': {
+        step(e, `Block ${e.index}`);
+        yield* all(focus('block'), say(e));
+        for (const v of [...e.nodes, e.top]) yield* g.setNode(v, 'update', DUR.quick);
+        yield* all(...[e.top, ...e.nodes].map(v => g.pulse(v, T.update)));
+        for (let j = 0; j < e.nodes.length; j++) if (strip) yield* strip.take('back');
+        const more = S.extra?.(e);
+        if (more) yield* more;
+        for (const v of [...e.nodes, e.top]) yield* g.setNode(v, v === e.top ? 'frontier' : 'final', DUR.quick);
+        if (key(e, `Block ${e.index}`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'clause': {
+        step(e, `Clause ${e.a} ∨ ${e.b}`);
+        yield* all(focus('clause'), say(e));
+        yield* all(g.setNode(e.a, 'current', DUR.quick), g.setNode(e.b, 'current', DUR.quick));
+        for (const [u, v] of e.edges) {
+          yield* g.showEdge(u, v);
+          yield* g.setEdge(u, v, 'tree', DUR.quick);
+        }
+        yield* all(g.setNode(e.a, 'idle', DUR.quick), g.setNode(e.b, 'idle', DUR.quick));
+        if (key(e, `Clause ${e.a} ∨ ${e.b}`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'assign': {
+        step(e, `Set ${e.u}`);
+        yield* all(focus('assign'), say(e));
+        const [yes, no] = e.value ? [e.u, '¬' + e.u] : ['¬' + e.u, e.u];
+        yield* all(g.setNode(yes, 'final'), g.setNode(no, 'dim'), g.pulse(yes, T.final));
+        const more = S.extra?.(e);
+        if (more) yield* more;
+        if (key(e, `${e.u} = ${e.value ? 1 : 0}`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'piece': {
+        step(e, `Piece of ${e.nodes.length}`);
+        yield* all(focus('piece'), say(e));
+        const inside = new Set(e.nodes);
+        const keep = new Set<string>(e.nodes);
+        for (const [a, b] of e.nodes.flatMap(u => g.adj(u).map(([, w]): [string, string] => [u, w]))) if (inside.has(b)) keep.add(g.edge(a, b).u + g.edge(a, b).v);
+        for (const v of g.ids()) g.tag(v).text('');
+        yield* g.only(keep);
+        yield* g.setNode(e.root, 'frontier');
+        if (key(e, `Piece of ${e.nodes.length}`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'size': {
+        step(e, `size(${e.u})`);
+        yield* all(focus('size'), say(e));
+        yield* all(g.setNode(e.u, 'frontier', DUR.quick), g.label(e.u, String(e.value), T.frontier));
+        break;
+      }
+      case 'move': {
+        step(e, `To ${e.v}`);
+        yield* all(focus('move'), say(e));
+        yield* g.travel(e.u, e.v, T.update);
+        yield* all(g.setNode(e.u, 'frontier', DUR.quick), g.setNode(e.v, 'current'));
+        break;
+      }
+      case 'centroid': {
+        step(e, `Centroid ${e.u}`);
+        yield* all(focus('centroid'), say(e));
+        yield* all(g.setNode(e.u, 'final'), g.pulse(e.u, T.final), g.label(e.u, 'c', T.final));
+        const more = S.extra?.(e);
+        if (more) yield* more;
+        if (key(e, `Centroid ${e.u}`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'canon': {
+        step(e, `id(${e.u}) = ${e.id}`);
+        yield* all(focus('canon'), say(e), g.setNode(e.u, 'current', DUR.quick));
+        if (S.dict) yield* e.fresh ? S.dict.add(e.list, e.id) : S.dict.hit(e.id);
+        yield* all(g.setNode(e.u, 'final'), g.label(e.u, String(e.id), T.final), g.pulse(e.u, T.final));
+        if (key(e, `id(${e.u}) = ${e.id}`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'hash': {
+        step(e, `H(${e.u}) = ${e.value}`);
+        yield* all(focus('hash'), say(e), g.setNode(e.u, 'current', DUR.quick));
+        yield* all(g.setNode(e.u, 'final'), g.label(e.u, String(e.value), T.final), g.pulse(e.u, T.final));
+        if (key(e, `H(${e.u}) = ${e.value}`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'equal': {
+        step(e, 'Compare the roots');
+        yield* all(focus('equal'), say(e));
+        const col = e.same ? T.final : T.reject;
+        yield* all(g.pulse(e.a, col), g.pulse(e.b, col), g.setNode(e.a, e.same ? 'path' : 'reject'), g.setNode(e.b, e.same ? 'path' : 'reject'));
+        if (key(e, e.same ? 'Equal roots' : 'Different roots')) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'process': {
+        step(e, `Pass ${e.pass}: ${e.u}`);
+        lastPreds = e.defined;
+        yield* all(focus('process'), say(e), g.setNode(e.u, 'current'), ...e.defined.map(p => g.setEdge(p, e.u, 'active', DUR.quick)));
+        yield* all(...e.defined.map(p => g.pulse(p, T.frontier)));
+        if (key(e, `Pass ${e.pass}: ${e.u}`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'meet': {
+        step(e, `Intersect ${e.a}, ${e.b}`);
+        yield* all(focus('meet'), say(e), g.setNode(e.a, 'frontier', DUR.quick), g.setNode(e.b, 'frontier', DUR.quick));
+        for (const w of e.trail) yield* g.pulse(w, T.update);
+        yield* g.pulse(e.result, T.current);
+        yield* all(g.setNode(e.a, 'final', DUR.quick), g.setNode(e.b, 'final', DUR.quick));
+        if (key(e, `Intersect ${e.a}, ${e.b}`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'setidom': {
+        step(e, `idom(${e.u})`);
+        yield* all(focus('setidom'), say(e));
+        const more = S.extra?.(e);
+        if (more) yield* more;
+        yield* all(g.setNode(e.u, e.old && e.old !== e.value ? 'update' : 'final'), ...lastPreds.map(p => g.setEdge(p, e.u, 'idle', DUR.quick)));
+        if (key(e, `idom(${e.u}) = ${e.value}`)) yield* waitFor(DUR.key);
+        break;
+      }
+      case 'prune': {
+        step(e, 'Drop the leaves');
+        yield* all(focus('prune'), say(e));
+        const more = S.extra?.(e);
+        if (more) yield* more;
+        if (key(e, 'Leaves dropped')) yield* waitFor(DUR.key);
         break;
       }
       case 'round': {
@@ -302,6 +492,8 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
       }
       case 'finish': {
         yield* all(focus('finish'), say(e));
+        const last = S.extra?.(e);
+        if (last) yield* last;
         if (S.keepTree) {
           key(e, 'Done');
           yield* waitFor(DUR.end);

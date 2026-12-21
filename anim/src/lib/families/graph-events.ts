@@ -31,7 +31,32 @@ export type GraphEvent =
   // spanning trees: the edge taken, or turned down because it closes a cycle
   | {t: 'accept'; u: string; v: string; comps?: string[][]} // `comps`: the sets of a union-find after the event
   | {t: 'reject'; u: string; v: string; comps?: string[][]}
-  | {t: 'order'; u: string; at: 'front' | 'back'}; // u joins the topological order
+  | {t: 'order'; u: string; at: 'front' | 'back'} // u joins the topological order
+  // low-links (bridges, articulation points): low(u) becomes `value`, at its discovery (`start`), by a back edge to `from`, or on return from the child `from`
+  | {t: 'low'; u: string; value: number; via: 'start' | 'back' | 'child'; from?: string}
+  | {t: 'bridge'; u: string; v: string} // the tree edge u–v is a bridge
+  | {t: 'cut'; u: string} // u is an articulation point
+  | {t: 'push'; u: string} // u is pushed onto the vertex stack of a block search
+  | {t: 'clause'; a: string; b: string; edges: [string, string][]} // 2-SAT: the clause (a ∨ b) adds these implication edges
+  | {t: 'assign'; u: string; value: boolean; low: number; high: number} // 2-SAT: the variable u gets `value`, from comp(u) = `low`, comp(¬u) = `high` (or the reverse)
+  // centroid decomposition: a piece (a component of the tree, rooted at `root`) is worked on; a subtree size is found; the walk to the
+  // centroid moves from u to its child v (size(v) > n/2); the centroid u is removed, at `level` of the centroid tree, under `parent`
+  | {t: 'piece'; nodes: string[]; root: string}
+  | {t: 'size'; u: string; value: number}
+  | {t: 'move'; u: string; v: string; size: number; half: number}
+  | {t: 'centroid'; u: string; level: number; parent: string | null}
+  // tree hashing: u gets the id `id` of its sorted child ids `list` (new in the dictionary if `fresh`); u gets the hash `value` from its children's `terms`;
+  // the two roots a, b compare equal (or not)
+  | {t: 'canon'; u: string; list: number[]; id: number; fresh: boolean}
+  | {t: 'hash'; u: string; value: number; terms: number[]}
+  | {t: 'equal'; a: string; b: string; same: boolean; text: string}
+  // dominators by iteration: v is worked on in pass `pass` with the predecessors whose idom is `defined` (and those that are not yet);
+  // Intersect(a, b) = `result`, its two fingers having visited `trail`; idom(u) becomes `value` (it was `old`; the root points to itself)
+  | {t: 'process'; u: string; pass: number; defined: string[]; undefinedPreds: string[]}
+  | {t: 'meet'; u: string; a: string; b: string; trail: string[]; result: string}
+  | {t: 'setidom'; u: string; old: string | null; value: string}
+  | {t: 'prune'; nodes: string[]} // the vertex nodes `nodes` of the block-cut tree, each in one block only, are deleted
+  | {t: 'block'; top: string; nodes: string[]; index: number}; // the vertices `nodes` (popped, last pushed first) and `top` form block number `index`
 
 /** Out-neighbours in input order. */
 export function outEdges(g: WeightedGraph, u: string): [string, number][] {
