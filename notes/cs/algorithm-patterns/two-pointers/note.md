@@ -27,6 +27,31 @@ Let $A[1..n]$ be sorted in nondecreasing order and $t$ a target. Start with $\el
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{Pair with a given sum}
+\begin{algorithmic}
+\INPUT Array $A[1..n]$ sorted in nondecreasing order, target $t$
+\OUTPUT Indices $i<j$ with $A[i]+A[j]=t$, or "none"
+\STATE $\ell\gets1$; $r\gets n$
+\WHILE{$\ell<r$}
+    \IF{$A[\ell]+A[r]=t$}
+        \RETURN $(\ell,r)$
+    \ELSIF{$A[\ell]+A[r]<t$}
+        \STATE $\ell\gets\ell+1$
+    \ELSE
+        \STATE $r\gets r-1$
+    \ENDIF
+\ENDWHILE
+\RETURN "none"
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-two-pointers-2 .animation}
+The pair scan for $t=10$ on the array of @fig-two-pointers-1: each step discards one end.
+:::
+
 ::: {#fig-two-pointers-1}
 
 ```{=latex}
@@ -51,6 +76,30 @@ The same discarding argument solves other problems on lines and bars.
 
 Given heights $h[1..n]$, maximise $(j-i)\min(h[i],h[j])$. Start from both ends and always move the pointer at the shorter line. If $h[\ell]\le h[r]$, every container $(\ell,j)$ with $j<r$ is narrower and no taller than $\min(h[\ell],h[j])\le h[\ell]$, so it holds less than $(\ell,r)$; hence $\ell$ can be discarded. So one $O(n)$ scan finds the maximum.
 
+:::
+
+```{=latex}
+\begin{algorithm}
+\caption{Container with most water}
+\begin{algorithmic}
+\INPUT Heights $h[1..n]$
+\OUTPUT $\max_{i<j}(j-i)\min(h[i],h[j])$
+\STATE $\ell\gets1$; $r\gets n$; $best\gets0$
+\WHILE{$\ell<r$}
+    \STATE $best\gets\max\bigl(best,\ (r-\ell)\min(h[\ell],h[r])\bigr)$
+    \IF{$h[\ell]\le h[r]$}
+        \STATE $\ell\gets\ell+1$
+    \ELSE
+        \STATE $r\gets r-1$
+    \ENDIF
+\ENDWHILE
+\RETURN $best$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-two-pointers-3 .animation}
+The scan on the heights of @exm-two-pointers-container-six: the pointer at the shorter line always moves.
 :::
 
 ::: {#exm-two-pointers-three-sum .example name="Three numbers summing to zero"}
