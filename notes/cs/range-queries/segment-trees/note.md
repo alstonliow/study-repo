@@ -71,4 +71,44 @@ For $a=(5,3,8,1,4,7,2,6)$ with $\star=\min$ the stored values are $3,1,4,2$ on t
 
 :::
 
+The three operations are short recursive procedures on a node $v$ that covers $[l,r]$, with $m=\lfloor (l+r)/2\rfloor$; the children of $v$ are $2v$ (covering $[l,m]$) and $2v+1$ (covering $[m+1,r]$), the root is $v=1$ with $[l,r]=[0,n-1]$, and $e$ is the neutral element of $\star$.
+
+```{=latex}
+\begin{algorithm}
+\caption{Segment tree operations}
+\begin{algorithmic}
+\INPUT Array $a[0..n-1]$, operation $\star$ with neutral element $e$
+\PROCEDURE{Build}{$v,l,r$}
+    \IF{$l=r$}
+        \STATE $s(v)\gets a_l$
+    \ELSE
+        \STATE Build$(2v,l,m)$; Build$(2v+1,m+1,r)$
+        \STATE $s(v)\gets s(2v)\star s(2v+1)$
+    \ENDIF
+\ENDPROCEDURE
+\PROCEDURE{Update}{$v,l,r,i,x$}
+    \IF{$l=r$}
+        \STATE $s(v)\gets x$
+    \ELSE
+        \STATE Update the child whose interval contains $i$
+        \STATE $s(v)\gets s(2v)\star s(2v+1)$
+    \ENDIF
+\ENDPROCEDURE
+\PROCEDURE{Query}{$v,l,r,i,j$}
+    \IF{$j<l$ or $r<i$}
+        \RETURN $e$
+    \ENDIF
+    \IF{$i\le l$ and $r\le j$}
+        \RETURN $s(v)$
+    \ENDIF
+    \RETURN Query$(2v,l,m,i,j)\star$ Query$(2v+1,m+1,r,i,j)$
+\ENDPROCEDURE
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-segment-trees-2 .animation}
+The tree of @exm-segment-trees-1 for $\star=\min$: the build, then $\operatorname{query}(2,6)$, then $\operatorname{update}(3,9)$.
+:::
+
 A segment tree is usually stored in an array of size $2N$ (with $N$ a power of two) where node $v$ has children $2v$ and $2v+1$. A node can store more than one number, so that one tree answers harder queries: for the maximum subarray sum, each node keeps the pair (total, best prefix, best suffix, best subarray), which is combined associatively. Descending the tree also finds, in $O(\log n)$, the first position whose value is at least a threshold (store maxima). Range *updates* need lazy propagation (@sec-cs-range-queries-lazy-propagation).
