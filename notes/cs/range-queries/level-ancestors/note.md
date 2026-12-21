@@ -61,6 +61,32 @@ The ladders together hold at most $2n$ vertices, and they can be built in $O(n)$
 
 :::
 
+The preprocessing computes the heights, cuts the tree into long paths and writes one ladder per path.
+
+```{=latex}
+\begin{algorithm}
+\caption{Long paths and ladders}
+\begin{algorithmic}
+\INPUT Rooted tree, depths $d(v)$
+\PROCEDURE{Heights}{$v$}
+    \FORALL{child $u$ of $v$}
+        \STATE Heights$(u)$
+    \ENDFOR
+    \STATE $h(v)\gets1+\max_u h(u)$ ($h(v)\gets1$ for a leaf); $\mathrm{long}(v)\gets$ a child with the largest $h$
+\ENDPROCEDURE
+\PROCEDURE{Ladder}{$t$}
+    \STATE $P\gets t,\mathrm{long}(t),\mathrm{long}(\mathrm{long}(t)),\dots$ down to a leaf
+    \STATE $A\gets$ the $\min(|P|,d(t))$ nearest ancestors of $t$, the highest first
+    \STATE $\mathrm{ladder}(t)\gets A$ followed by $P$
+\ENDPROCEDURE
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-level-ancestors-2 .animation}
+The long-path decomposition and the ladders of the tree of @exm-level-ancestors-1.
+:::
+
 ::: {#prp-ladder-climb .proposition name="A ladder climbs at least the height"}
 
 Let $u$ lie on a long path $P$ with top $t$. Then the ladder of $P$ contains the ancestors of $u$ up to at least $h(u)$ levels above $u$, or up to the root.
@@ -91,6 +117,26 @@ Store, for every vertex, jump pointers to its ancestors at distance $2^j$ (@def-
 
 4. Space and time are those of the jump pointers, $O(n\log n)$; the ladders add $O(n)$ by @prp-ladder-size.
 
+:::
+
+```{=latex}
+\begin{algorithm}
+\caption{Level ancestor query}
+\begin{algorithmic}
+\INPUT Jump pointers $J[v][j]$ (the ancestor $2^j$ above $v$), the ladders, and for each vertex the top $t(v)$ of its path and its index in $\mathrm{ladder}(t(v))$
+\FUNCTION{LA}{$v,k$}
+    \IF{$k=0$}
+        \RETURN $v$
+    \ENDIF
+    \STATE $j\gets\lfloor\log_2k\rfloor$; $u\gets J[v][j]$
+    \RETURN $\mathrm{ladder}(t(u))[\,\mathrm{index}(u)-(k-2^j)\,]$
+\ENDFUNCTION
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-level-ancestors-3 .animation}
+The query $\operatorname{la}(8,3)$ of @exm-level-ancestors-1: one jump pointer, then one read in a ladder.
 :::
 
 Ladders alone (without jump pointers) give $\langle n,\log n\rangle$: from $v$ one climbs a ladder, and each ladder step at least doubles the height, so $O(\log n)$ ladders suffice. Dietz, and Bender and Farach-Colton, reach $\langle n,1\rangle$ by keeping jump pointers only at the leaves of a macro tree with $O(n/\log n)$ leaves, below which micro trees of size $\tfrac14\log n$ are handled by lookup tables, as in @thm-rmq-linear. The problem is not harder in practice than LCA, but the known $O(1)$ methods are different from the RMQ ones.
