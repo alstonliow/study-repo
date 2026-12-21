@@ -4,6 +4,7 @@ import {
   Vector2,
   all,
   easeInOutCubic,
+  easeOutBack,
   easeOutCubic,
 } from '@motion-canvas/core';
 import {type Box, SPACE, UNIT, centre} from './layouts.ts';
@@ -11,6 +12,7 @@ import {watchEmpty} from './checks.ts';
 import {look, tint} from './states.ts';
 import {FONT, FS, Theme} from './theme';
 import {roll} from './fx';
+import {DUR} from './motion.ts';
 
 /* ------------------------------------------------------------------ */
 /* Array table: one column per item, one row per field (d, π, ...)      */
@@ -256,5 +258,50 @@ export class Caption {
       next.y(0, dur, easeOutCubic),
     );
     old.remove();
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Dictionary strip: sorted lists of child ids → the id they were given */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The dictionary of canonical subtree ids (tree hashing, round 10): a row of entries `[0, 1, 2] → 3` that pop in as a new list gets
+ * the next id; a lookup that succeeds lights the entry it found. One slot per entry, `max` slots across the region.
+ */
+export class DictStrip {
+  readonly root: Node;
+  private readonly entries: {id: number; pill: Rect}[] = [];
+  private readonly w: number;
+
+  constructor(private readonly T: Theme, private readonly o: {box: Box; max: number}) {
+    this.root = (<Node position={centre(o.box)} />) as Node;
+    this.w = o.box.w / o.max;
+    const label = (<Txt text="dictionary" fontFamily={FONT.serif} fontSize={FS.min} fill={T.sub} y={-o.box.h / 2 + FS.min / 2 + 2} />) as Txt;
+    this.root.add(label);
+  }
+
+  private at(k: number) {
+    return -this.o.box.w / 2 + this.w * (k + 0.5);
+  }
+
+  *add(list: number[], id: number) {
+    const k = this.entries.length;
+    const pill = (
+      <Rect x={this.at(k)} y={14} width={this.w - SPACE.s} height={UNIT.row} radius={14} fill={this.T.bg} stroke={this.T.frontier} lineWidth={3} opacity={0} scale={0.6}>
+        <Txt text={`[${list.join(', ')}] → ${id}`} fontFamily={FONT.serif} fontSize={FS.min} fill={this.T.ink} />
+      </Rect>
+    ) as Rect;
+    this.root.add(pill);
+    this.entries.push({id, pill});
+    yield* all(pill.opacity(1, DUR.move), pill.scale(1, DUR.move, easeOutBack));
+    yield* pill.stroke(this.T.sub, DUR.move);
+  }
+
+  /** A lookup found the entry with this id. */
+  *hit(id: number) {
+    const e = this.entries.find(x => x.id === id)!;
+    yield* e.pill.stroke(this.T.final, DUR.quick);
+    yield* e.pill.stroke(this.T.sub, DUR.move);
   }
 }
