@@ -74,4 +74,29 @@ The constraint graph of @exm-difference-constraints-1 (faint edges of weight $0$
 
 :::
 
+The whole method is the graph of @def-difference-constraints followed by one Bellman–Ford run:
+
+```{=latex}
+\begin{algorithm}
+\caption{Solving difference constraints}
+\begin{algorithmic}
+\INPUT Constraints $x_j-x_i\le c_{ij}$ on $x_1,\dots,x_n$
+\STATE build $G$: an edge $i\to j$ of weight $c_{ij}$ for every constraint, an edge $0\to i$ of weight $0$ for every $i$
+\STATE run Bellman–Ford on $G$ from $0$
+\IF{it finds a negative cycle}
+    \RETURN no solution
+\ENDIF
+\RETURN $x_i=\delta(i)$ for $i=1,\dots,n$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-difference-constraints-2 .animation}
+Bellman–Ford on the constraint graph of @exm-difference-constraints-1 (without the extra constraint): after the passes the distances $\delta=(-2,0,-2,-1)$ are the solution.
+:::
+
+::: {#fig-difference-constraints-3 .animation algorithm="Solving difference constraints"}
+The same graph with the extra constraint $x_1-x_3\le-2$ of @exm-difference-constraints-1: the passes never settle, and the cycle $1\to2\to3\to1$ of weight $-1$ shows that there is no solution.
+:::
+
 Constraints $x_j-x_i\ge c$ become $x_i-x_j\le-c$, and $x_j-x_i=c$ becomes two constraints. A solution stays a solution after adding a constant to every variable, so a problem asking for a particular value of one variable (or for $x_n-x_1$ as large as possible) is answered by the distances from that variable instead of from $0$. With integer $c_{ij}$ the solution is integral.
