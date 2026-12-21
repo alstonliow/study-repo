@@ -79,6 +79,35 @@ Rows $k=0,1,2$ of the sparse table of $A$ (the row $k=3$ is the single value $2$
 
 :::
 
+The table is built row by row, each entry from two entries of the row above, and a query reads two entries.
+
+```{=latex}
+\begin{algorithm}
+\caption{Sparse table}
+\begin{algorithmic}
+\INPUT Array $A[0..n-1]$
+\PROCEDURE{Build}{}
+    \FOR{$i=0$ \TO $n-1$}
+        \STATE $M[0][i]\gets i$
+    \ENDFOR
+    \FOR{$k=1$ \TO $\lfloor\log_2 n\rfloor$}
+        \FOR{$i=0$ \TO $n-2^k$}
+            \STATE $M[k][i]\gets$ the better of $M[k-1][i]$ and $M[k-1][i+2^{k-1}]$ by $A$
+        \ENDFOR
+    \ENDFOR
+\ENDPROCEDURE
+\PROCEDURE{Query}{$i,j$}
+    \STATE $k\gets\lfloor\log_2(j-i+1)\rfloor$
+    \RETURN the better of $M[k][i]$ and $M[k][j-2^k+1]$ by $A$
+\ENDPROCEDURE
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-range-minimum-query-2 .animation}
+The sparse table of @exm-range-minimum-query-1 (values shown) and the query $\operatorname{rmq}(0,4)$.
+:::
+
 Two ideas remove the logarithm from the space. First, the problem for arbitrary values reduces to one with small integers, and then to differences $\pm1$.
 
 ::: {#prp-rmq-pm1 .proposition name="Reduction to $\pm1$ RMQ"}
