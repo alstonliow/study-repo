@@ -35,6 +35,37 @@ Run a depth-first search that visits the heavy child of each vertex *first*, and
 
 :::
 
+The numbering takes two passes of the DFS: one computes sizes and heavy children, the other numbers the vertices heavy-first and records the head of each path.
+
+```{=latex}
+\begin{algorithm}
+\caption{Heavy-light decomposition}
+\begin{algorithmic}
+\INPUT Rooted tree, counter $c\gets 0$
+\PROCEDURE{Sizes}{$v$}
+    \STATE $s(v)\gets 1$
+    \FORALL{child $u$ of $v$}
+        \STATE Sizes$(u)$; $s(v)\gets s(v)+s(u)$
+    \ENDFOR
+    \STATE $\mathrm{heavy}(v)\gets$ the child with the largest $s$
+\ENDPROCEDURE
+\PROCEDURE{Decompose}{$v,h$}
+    \STATE $\mathrm{head}(v)\gets h$; $\mathrm{pos}(v)\gets c$; $c\gets c+1$
+    \IF{$v$ has a heavy child}
+        \STATE Decompose$(\mathrm{heavy}(v),h)$
+    \ENDIF
+    \FORALL{light child $u$ of $v$}
+        \STATE Decompose$(u,u)$
+    \ENDFOR
+\ENDPROCEDURE
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-heavy-light-decomposition-1 .animation}
+The tree of @exm-hld-2: subtree sizes and heavy edges level by level, then the heavy-first numbering path by path.
+:::
+
 ::: {#thm-hld-path-query .theorem name="Path query"}
 
 Store the value of vertex $v$ at position $\mathrm{pos}(v)$ of a segment tree for an associative operation. A path query between $u$ and $w$ can be answered with $O(\log n)$ range queries, so in $O(\log^2 n)$ time, and a point update takes $O(\log n)$.
@@ -51,6 +82,35 @@ Store the value of vertex $v$ at position $\mathrm{pos}(v)$ of a segment tree fo
 
 4. Each range query costs $O(\log n)$. For non-commutative operations, the pieces from the $w$ side must be combined in reverse order. $\square$
 
+:::
+
+The path query walks up from both ends, one heavy path at a time, with $\operatorname{Query}(l,r)$ the range query of the segment tree.
+
+```{=latex}
+\begin{algorithm}
+\caption{Path maximum}
+\begin{algorithmic}
+\INPUT Vertices $u,w$; the layout $\mathrm{head},\mathrm{pos}$ and a segment tree over $\mathrm{pos}$
+\OUTPUT The maximum of the values on the path from $u$ to $w$
+\STATE $r\gets-\infty$
+\WHILE{$\mathrm{head}(u)\ne\mathrm{head}(w)$}
+    \IF{$d(\mathrm{head}(u))<d(\mathrm{head}(w))$}
+        \STATE swap $u$ and $w$
+    \ENDIF
+    \STATE $r\gets\max\bigl(r,\operatorname{Query}(\mathrm{pos}(\mathrm{head}(u)),\mathrm{pos}(u))\bigr)$
+    \STATE $u\gets\mathrm{parent}(\mathrm{head}(u))$
+\ENDWHILE
+\IF{$\mathrm{pos}(u)>\mathrm{pos}(w)$}
+    \STATE swap $u$ and $w$
+\ENDIF
+\STATE $r\gets\max\bigl(r,\operatorname{Query}(\mathrm{pos}(u),\mathrm{pos}(w))\bigr)$
+\RETURN $r$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-heavy-light-decomposition-2 .animation}
+The path maximum from $7$ to $10$ in @exm-hld-2: two jumps over light edges and three ranges of the array.
 :::
 
 ::: {#exm-hld-1 .example name="Path maximum"}
