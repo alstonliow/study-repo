@@ -28,6 +28,7 @@ export interface TableOptions {
   name?: string; // a matrix's name, left of it (A =)
   expr?: boolean; // room under the table for a cell's expression (default: not for a matrix)
   maxTier?: number;
+  pick?: 'max' | 'min'; // which of two used values a computed cell keeps (default max); the other is struck
   cellW?: number; // a narrower cell (default 72; at least 52) for a table of many columns
 }
 
@@ -213,7 +214,7 @@ export class TableView {
     if (chips.length) {
       yield* all(...chips.map((t, k) => arc(this.at(from[k]), slot(k), p => t.position(p), tr)));
       const vals = chips.map(t => Number(t.text()));
-      const win = vals.indexOf(Math.max(...vals));
+      const win = vals.indexOf(this.o.pick === 'min' ? Math.min(...vals) : Math.max(...vals));
       const lose = chips.length > 1 && vals[0] !== vals[1] ? chips.filter((_, k) => k !== win) : [];
       const old: Node[] = [];
       yield* all(...lose.map(t => (function* () { old.push(yield* strike(this.fx, t, T.reject, 14, mv)); }).call(this)));
