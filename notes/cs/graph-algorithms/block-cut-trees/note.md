@@ -57,4 +57,36 @@ Triangles $\{1,2,3\}$ and $\{3,4,5\}$ have one articulation point, $3$. The bloc
 
 :::
 
+The block search is the low-link search of @sec-cs-graph-algorithms-bridges-and-articulation-points with a stack: a vertex is pushed when it is discovered, and a block is cut off the stack whenever a child passes the test of step 3 of the proof above. The tree below joins each block to all its vertices; the last step drops the vertices that lie in one block only, which leaves the tree of @def-bct.
+
+```{=latex}
+\begin{algorithm}
+\caption{Block-cut tree}
+\begin{algorithmic}
+\INPUT Connected graph $G$, root $r$, $t\gets 0$, stack $S$, tree $B$
+\PROCEDURE{DFS}{$v,p$}
+    \STATE $t\gets t+1$; $\mathrm{tin}(v)\gets t$; $\mathrm{low}(v)\gets t$; push $v$ onto $S$
+    \FORALL{edges $e=vw\ne p$}
+        \IF{$w$ is not yet visited}
+            \STATE DFS$(w,e)$
+            \STATE $\mathrm{low}(v)\gets\min(\mathrm{low}(v),\mathrm{low}(w))$
+            \IF{$\mathrm{low}(w)\ge\mathrm{tin}(v)$}
+                \STATE add a block node $X$ to $B$; pop $S$ down to $w$
+                \STATE join every popped vertex and $v$ to $X$
+            \ENDIF
+        \ELSE
+            \STATE $\mathrm{low}(v)\gets\min(\mathrm{low}(v),\mathrm{tin}(w))$
+        \ENDIF
+    \ENDFOR
+\ENDPROCEDURE
+\STATE DFS$(r,\text{none})$
+\STATE delete every vertex node of $B$ that has only one neighbour
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-block-cut-trees-1 .animation}
+The search on the graph of @exm-bct-1: the stack $S$ holds the open vertices, a block leaves it when its test passes, and the block-cut tree grows on the right.
+:::
+
 To list or count the forbidden vertices of many queries, root the tree and use a prefix count of cut nodes along root paths together with the lowest common ancestor (@sec-cs-range-queries-lowest-common-ancestor): the count on $s\to t$ is $c(s)+c(t)-2c(\mathrm{lca})+[\mathrm{lca}\text{ is a cut node}]$ with the appropriate adjustment for $s,t$ themselves. Critical-city problems on a directed graph need dominator trees, not block-cut trees.
