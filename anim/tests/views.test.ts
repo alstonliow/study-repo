@@ -120,3 +120,17 @@ test('memory: a full dynamic array doubles, copies every value, frees the old bl
   assert.ok(ev.some(e => e.t === 'free' && e.id === 'A'));
   assert.equal(hexAddr(3), '0x118');
 });
+
+test('sidelabels: a label takes the first side that crosses no edge and meets no node or label', async () => {
+  const {placeLabels, SIDES} = await import('../src/lib/sidelabels.ts');
+  const nodes = new Map([['a', {x: 0, y: 0}], ['b', {x: 200, y: 0}], ['c', {x: 100, y: 150}]]);
+  const edges: [string, string][] = [['a', 'b'], ['b', 'c']];
+  const [pa, pb] = placeLabels({nodes, r: 40, edges, labels: [{node: 'a', w: 100, h: 40}, {node: 'b', w: 100, h: 40}]});
+  // right of a is the edge a–b, so a takes its left; b's right is free
+  assert.ok(pa.x < 0 && !pa.plate);
+  assert.ok(pb.x > 200 && !pb.plate);
+  assert.equal(SIDES[0][0], 1);
+  // inside tight bounds no side is clear: the label falls back to a plate
+  const [tight] = placeLabels({nodes, r: 40, edges, labels: [{node: 'a', w: 100, h: 40}], bounds: {x: -60, y: -60, w: 120, h: 120}});
+  assert.ok(tight.plate);
+});

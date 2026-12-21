@@ -16,6 +16,7 @@ import type {Box} from '../layouts.ts';
 import {FONT, FS, type Theme, useTheme} from '../theme';
 import {roll} from '../fx';
 import {CompareBadge} from '../widgets';
+import {placeLabels} from '../sidelabels.ts';
 import {AugView} from './augview';
 import {numbered, procedurePanels} from './hash';
 
@@ -81,52 +82,10 @@ export class Tags {
   constructor(private readonly theme: Theme, private readonly tree: AugView, private readonly edges: [string, string][], private readonly chars = 4, private readonly bounds?: Box) {}
 
   private place() {
-    const tree = this.tree, r = tree.r, w = FS.min * 0.62 * this.chars, h = FS.min * 1.15, pad = 6;
-    const ids = tree.ids(), P = new Map(ids.map(id => [id, tree.pos(id)]));
-    const sides: [number, number][] = [[1, 0], [-1, 0], [-0.7, 0.7], [0.7, -0.7], [0.7, 0.7], [-0.7, -0.7]];
-    type Box = {x0: number; y0: number; x1: number; y1: number};
-    const placed: Box[] = [];
-    const out = new Map<string, {x: number; y: number; plate: boolean}>();
-    const inBox = (b: Box, x: number, y: number) => x >= b.x0 - pad && x <= b.x1 + pad && y >= b.y0 - pad && y <= b.y1 + pad;
-    const hitsEdge = (b: Box) =>
-      this.edges.some(([a, c]) => {
-        const A = P.get(a), C = P.get(c);
-        if (!A || !C) return false;
-        for (let t = 0; t <= 1; t += 0.04) if (inBox(b, A.x + (C.x - A.x) * t, A.y + (C.y - A.y) * t)) return true;
-        return false;
-      });
-    const hitsNode = (b: Box, self: string) =>
-      ids.some(q => {
-        if (q === self) return false;
-        const c = P.get(q)!;
-        const dx = Math.max(b.x0 - c.x, 0, c.x - b.x1), dy = Math.max(b.y0 - c.y, 0, c.y - b.y1);
-        return Math.hypot(dx, dy) < r + 4;
-      });
-    for (const id of ids) {
-      const p = P.get(id)!;
-      let pick: {x: number; y: number; plate: boolean} | undefined;
-      // first a side that crosses no edge; failing that, a side on a plate in the page colour
-      for (const plate of [false, true]) {
-        for (const [sx, sy] of sides) {
-          if (pick) break;
-          const cx = sy === 0 ? p.x + sx * (r + 6 + w / 2) : p.x + Math.sign(sx) * (r * 0.7 + 4 + w / 2);
-          const cy = sy === 0 ? p.y : p.y + Math.sign(sy) * (r * 0.7 + 4 + h / 2);
-          const b = {x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2};
-          const bd = this.bounds;
-          if (bd && (b.x0 < bd.x + 8 || b.x1 > bd.x + bd.w - 8 || b.y0 < bd.y + 8 || b.y1 > bd.y + bd.h - 8)) continue;
-          if ((!plate && hitsEdge(b)) || hitsNode(b, id) || placed.some(o => o.x0 < b.x1 + pad && o.x1 > b.x0 - pad && o.y0 < b.y1 + pad && o.y1 > b.y0 - pad)) continue;
-          pick = {x: cx, y: cy, plate};
-          placed.push(b);
-        }
-      }
-      if (!pick) {
-        const cx = p.x + r + 6 + w / 2;
-        pick = {x: cx, y: p.y, plate: true};
-        placed.push({x0: cx - w / 2, y0: p.y - h / 2, x1: cx + w / 2, y1: p.y + h / 2});
-      }
-      out.set(id, pick);
-    }
-    return out;
+    const tree = this.tree, w = FS.min * 0.62 * this.chars, h = FS.min * 1.15;
+    const ids = tree.ids();
+    const picks = placeLabels({nodes: new Map(ids.map(id => [id, tree.pos(id)])), r: tree.r, edges: this.edges, labels: ids.map(node => ({node, w, h})), bounds: this.bounds});
+    return new Map(ids.map((id, i) => [id, picks[i]]));
   }
 
   *set(id: string, text: string) {
