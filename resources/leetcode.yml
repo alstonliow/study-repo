@@ -962,7 +962,7 @@ nodes:
   url: https://leetcode.com/problems/next-permutation/
   difficulty: medium
   lists: [hot100]
-  practises: [cs/algorithm-patterns/array-techniques, math/combinatorics/permutations-and-statistics/permutations]
+  practises: [cs/algorithm-patterns/next-permutation, math/combinatorics/permutations-and-statistics/permutations]
 - id: res-leetcode-first-missing-positive
   kind: problem
   title: "First Missing Positive"
@@ -970,7 +970,7 @@ nodes:
   url: https://leetcode.com/problems/first-missing-positive/
   difficulty: hard
   lists: [hot100]
-  practises: [cs/algorithm-patterns/array-techniques]
+  practises: [cs/algorithm-patterns/smallest-missing-positive]
 - id: res-leetcode-majority-element
   kind: problem
   title: "Majority Element"
@@ -978,7 +978,7 @@ nodes:
   url: https://leetcode.com/problems/majority-element/
   difficulty: easy
   lists: [hot100, top150]
-  practises: [cs/algorithm-patterns/array-techniques]
+  practises: [cs/algorithm-patterns/boyer-moore-majority]
 - id: res-leetcode-rotate-array
   kind: problem
   title: "Rotate Array"

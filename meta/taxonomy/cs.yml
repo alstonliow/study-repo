@@ -148,6 +148,9 @@ parts:
           - sliding-window
           - backtracking
           - array-techniques
+          - boyer-moore-majority
+          - next-permutation
+          - smallest-missing-positive
           - meet-in-the-middle
           - bitset-optimization
           - interactive-problems
