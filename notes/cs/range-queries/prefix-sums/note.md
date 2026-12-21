@@ -37,6 +37,25 @@ So after $O(n)$ preprocessing every range sum takes $O(1)$ time.
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{Prefix sums and a range sum}
+\begin{algorithmic}
+\INPUT Array $A[1..n]$, a range $1\le i\le j\le n$
+\OUTPUT The sum $A[i]+\dots+A[j]$
+\STATE $S_0\gets0$
+\FOR{$k=1$ to $n$}
+    \STATE $S_k\gets S_{k-1}+A[k]$
+\ENDFOR
+\RETURN $S_j-S_{i-1}$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-prefix-sums-2 .animation}
+The prefix sums of the array of @fig-prefix-sums-1, built left to right, and the range sum $A[2..4]$ read from two of them.
+:::
+
 ::: {#fig-prefix-sums-1}
 
 ```{=latex}
@@ -69,6 +88,27 @@ The number of pairs $i\le j$ with $\sum_{k=i}^{j}A[k]=t$ can be computed in $O(n
 
 3. At step $j$, add the count of $S_j-t$ to the answer, then increment the count of $S_j$. Each step is $O(1)$ expected time.
 
+:::
+
+```{=latex}
+\begin{algorithm}
+\caption{Subarrays with sum $t$}
+\begin{algorithmic}
+\INPUT Array $A[1..n]$, target $t$
+\OUTPUT The number of pairs $i\le j$ with $A[i]+\dots+A[j]=t$
+\STATE $cnt\gets$ an empty table; $cnt[0]\gets1$; $s\gets0$; $ans\gets0$
+\FOR{$j=1$ to $n$}
+    \STATE $s\gets s+A[j]$ \COMMENT{$s=S_j$}
+    \STATE $ans\gets ans+cnt[s-t]$ \COMMENT{an absent key counts $0$}
+    \STATE $cnt[s]\gets cnt[s]+1$
+\ENDFOR
+\RETURN $ans$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-prefix-sums-3 .animation}
+Counting the subarrays of @exm-prefix-sums-count-five with sum $5$: the second row holds the prefix sums seen so far.
 :::
 
 Negative entries rule out a sliding window here, because a window sum is then not monotone in its width; the prefix-sum method does not need monotonicity.
