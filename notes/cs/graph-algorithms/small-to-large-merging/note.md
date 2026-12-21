@@ -37,4 +37,38 @@ Process the vertices in post-order. The set of $v$ starts as $\{\mathrm{colour}(
 
 :::
 
+Written out with two procedures, the recipe of @exm-small-to-large-1 is:
+
+```{=latex}
+\begin{algorithm}
+\caption{Distinct colours per subtree}
+\begin{algorithmic}
+\INPUT Rooted tree, a colour $\mathrm{col}(v)$ for every vertex
+\PROCEDURE{Merge}{$A,B$}
+    \IF{$|A|<|B|$}
+        \STATE swap $A$ and $B$
+    \ENDIF
+    \FORALL{$x\in B$}
+        \STATE insert $x$ into $A$
+    \ENDFOR
+    \RETURN $A$
+\ENDPROCEDURE
+\PROCEDURE{Solve}{$v$}
+    \FORALL{children $c$ of $v$}
+        \STATE Solve$(c)$
+    \ENDFOR
+    \STATE $S(v)\gets\{\mathrm{col}(v)\}$
+    \FORALL{children $c$ of $v$}
+        \STATE $S(v)\gets\mathrm{Merge}(S(v),S(c))$
+    \ENDFOR
+    \STATE $\mathrm{ans}(v)\gets|S(v)|$
+\ENDPROCEDURE
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-small-to-large-merging-1 .animation}
+The sets of @exm-small-to-large-2: each vertex gets its set, and a merge moves the chips of the smaller container into the larger one; a colour that is already there dissolves.
+:::
+
 The same bound holds if one keeps a global array of counters instead of sets: process the light children first and clear their effects, process the heavy child last and *keep* its effects, then add the light subtrees' vertices once more (using the Euler tour of @sec-cs-range-queries-euler-tour-technique to list them). Each vertex is re-added once per light edge above it, so at most $\log_2 n$ times by the doubling argument of Theorem @thm-small-to-large. The structure also works for maps from key to count, to merge multisets, or for merging sorted sequences when answering offline queries.
