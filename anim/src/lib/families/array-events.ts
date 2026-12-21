@@ -26,8 +26,11 @@ export type ArrayEvent =
   | {t: 'mark'; i: number[]; state: 'idle' | 'frontier' | 'current' | 'update' | 'final' | 'path' | 'dim' | 'reject'} // cells take a state (no step)
   | {t: 'pick'; i: number; name?: string; lift?: boolean} // a slot is chosen (a pivot, a random index): its cell lights and the pointer `name` goes there
   | {t: 'bucket'; i: number; b: number}
+  | {t: 'sorttray'; b: number; order: number[]} // bucket b is sorted in place: order[k] = the old place (from the bottom) of the item that ends k-th
   | {t: 'gather'}
-  | {t: 'pointer'; name: string; i: number | null} // null hides it
+  | {t: 'pointer'; name: string; i: number | null; on?: 'out' | 'top'} // null hides it; `on` puts it under the second row ('out') or over the first ('top', for a pointer added on the 'above' side)
+  | {t: 'out'; i: number; value: Key; from?: number} // slot i of the second row (the scene's `out`) gets a value, flying in from slot `from` of the first row
+  | {t: 'outmark'; i: number[]; state: 'idle' | 'frontier' | 'current' | 'update' | 'final' | 'path' | 'dim' | 'reject'} // cells of the second row take a state (no step)
   | {t: 'var'; name: string; value: Key}
   | {t: 'final'; i: number[]} // in place for good
   | {t: 'done'; values: Key[]};

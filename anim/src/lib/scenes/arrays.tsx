@@ -30,10 +30,12 @@ export interface ArraySceneOptions<I> {
   input: I;
   values: Key[];
   intro: string;
+  label?: string; // a name for the first row, when the scene has a second one (out)
   view?: ArrayOptions;
+  out?: {values: (Key | null)[]; indices?: boolean | number; label?: string}; // a second row under the array, empty cells (null) until written
   frame?: FrameOptions;
   vars?: string[]; // the variables dock, in this order
-  pointers?: [string, Role][];
+  pointers?: ([string, Role] | [string, Role, 'above' | 'below'])[];
   badge?: boolean;
   stack?: number | 'auto'; // the call stack's depth ('auto': from the events): it takes a column right of the array
   stackWidth?: number; // the array's column, px (default: the array's own width)
@@ -55,18 +57,25 @@ export function* arrayScene<I>(view: View2D, o: ArraySceneOptions<I>) {
     arr = {...S, w};
     stk = {...S, x: S.x + w + 16, w: S.w - w - 16};
   }
-  const a = new ArrayView(T, o.values, arr, {indices: 0, ...o.view});
+  let outBox: Box | undefined;
+  if (o.out) {
+    const half = Math.floor(arr.h / 2);
+    outBox = {...arr, y: arr.y + half, h: arr.h - half};
+    arr = {...arr, h: half};
+  }
+  const a = new ArrayView(T, o.values, arr, {indices: 0, ...o.view, label: o.label});
+  const out = o.out && outBox ? new ArrayView(T, o.out.values, outBox, {...o.view, indices: o.out.indices ?? 0, room: {above: 24, below: 104}, maxTier: a.k, levels: 0, buckets: undefined, label: o.out.label}) : undefined;
   const stack = stk ? new CallStackView(T, stk, {depth: depth!, maxTier: 1}) : undefined;
-  const ptr = o.pointers ? o.pointers.reduce((p, [n, r]) => p.add(n, T[r]), new Pointers(T)) : undefined;
+  const ptr = o.pointers ? o.pointers.reduce((p, [n, r, side]) => p.add(n, T[r], side), new Pointers(T)) : undefined;
   const badge = o.badge ? new CompareBadge(T) : undefined;
-  F.put('stage', a.root, ...(stack ? [stack.root] : []));
+  F.put('stage', a.root, ...(out ? [out.root] : []), ...(stack ? [stack.root] : []));
   if (ptr) F.root.add(ptr.root);
   if (badge) F.root.add(badge.root);
   if (o.vars) F.vars!.declare(...o.vars);
 
-  yield* F.enter(a.appear(), ...(stack ? [stack.appear()] : []));
+  yield* F.enter(a.appear(), ...(out ? [out.appear()] : []), ...(stack ? [stack.appear()] : []));
   yield* F.cap.say(o.intro);
-  yield* playArray({a, code: F.code, cap: F.cap, vars: F.vars, ptr, badge, stack}, events, o.beats(events, T));
+  yield* playArray({a, out, code: F.code, cap: F.cap, vars: F.vars, ptr, badge, stack}, events, o.beats(events, T));
 }
 
 /** The arguments of the call each event happens in (the innermost open `call`), for narration of recursive scenes. */

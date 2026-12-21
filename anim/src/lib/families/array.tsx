@@ -44,6 +44,7 @@ export interface ArrayOptions {
   room?: {above?: number; below?: number}; // px kept free above the cells and under the indices (default: a badge above, pointers below)
   narrow?: boolean; // narrower bucket trays (ten digit buckets in one row)
   maxTier?: number;
+  label?: string; // a name for the row, set left of its first cell (the second row of a scene: S, B)
 }
 
 const PITCH = UNIT.cell + SPACE.xs; // one slot: a cell and the gap after it
@@ -59,6 +60,7 @@ export class ArrayView {
   private rows: (Cell | null)[][] = [];
   private brackets = new Map<string, Line>();
   private readonly idx: Txt[] = [];
+  private tag: Txt | null = null;
   private held: Txt | null = null;
   private trays: {at: Vector2; cells: Cell[]; empty: Txt}[] = [];
   private band: Rect | null = null;
@@ -69,7 +71,7 @@ export class ArrayView {
   private readonly o: ArrayOptions & {indices: number | false};
   private readonly maxV: number;
 
-  constructor(private readonly T: Theme, values: Key[], readonly box: Box, opts: ArrayOptions = {}) {
+  constructor(private readonly T: Theme, values: (Key | null)[], readonly box: Box, opts: ArrayOptions = {}) {
     this.n = values.length;
     this.o = {...opts, indices: opts.indices === false ? false : typeof opts.indices === 'number' ? opts.indices : 0};
     this.maxV = Math.max(1, ...values.map(v => Math.abs(Number(v)) || 0));
@@ -77,7 +79,7 @@ export class ArrayView {
     const above = (opts.bars ? BAR_H + 48 - this.ch / 2 : this.ch / 2 + (opts.lift ? 72 : 0)) + (opts.room?.above ?? 112);
     const trayH = opts.buckets ? (opts.bucketDepth ?? 3) * (this.ch + SPACE.xs) + 72 : 0;
     const below = this.ch / 2 + (this.o.indices !== false ? 48 : 0) + (opts.room?.below ?? 104) + (opts.levels ?? 0) * UNIT.level + trayH;
-    const w = Math.max(this.n * PITCH, (opts.buckets?.length ?? 0) * (this.cw + (opts.narrow ? 2 : 3) * SPACE.s));
+    const w = Math.max(this.n * PITCH + (opts.label ? 2 * PITCH : 0), (opts.buckets?.length ?? 0) * (this.cw + (opts.narrow ? 2 : 3) * SPACE.s));
     this.k = tier(box, w, above + below, `an array of ${this.n}`, opts.maxTier);
     const [cx, cy] = centre(box);
     this.root.position([cx, cy + this.k * (above - below) / 2]).scale(this.k);
@@ -95,6 +97,10 @@ export class ArrayView {
         this.idx.push(t);
         this.back.add(t);
       });
+    if (opts.label) {
+      this.tag = (<Txt text={opts.label} position={this.slot(0).addX(-PITCH)} fontFamily={FONT.math} fontSize={FS.body} fill={T.sub} opacity={0} />) as Txt;
+      this.back.add(this.tag);
+    }
     if (opts.buckets) this.makeTrays(opts.buckets, below - trayH);
   }
 
@@ -195,7 +201,7 @@ export class ArrayView {
   }
 
   *appear() {
-    yield* sequence(DUR.stagger, ...this.rows[0].map(c => c!.g.opacity(1, DUR.move)), ...this.idx.map(t => t.opacity(1, DUR.move)),
+    yield* sequence(DUR.stagger, ...this.rows[0].map(c => c!.g.opacity(1, DUR.move)), ...this.idx.map(t => t.opacity(1, DUR.move)), ...(this.tag ? [this.tag.opacity(1, DUR.move)] : []),
                     ...this.trays.map(t => t.empty.parent()!.opacity(1, DUR.move)));
   }
 
@@ -452,6 +458,15 @@ export class ArrayView {
     const at = t.at.addY(-t.cells.length * (this.ch + SPACE.xs));
     t.cells.push(c);
     yield* all(arc(c.g.position(), at, p => c.g.position(p), DUR.travel), t.empty.opacity(0, DUR.quick), this.idx[i]?.opacity(0, DUR.move));
+  }
+
+  /** Bucket b is reordered in place (its own sort): `order[k]` is the place, counted from the bottom, of the cell that ends k-th. */
+  *sortTray(b: number, order: number[]) {
+    const t = this.trays[b];
+    const old = t.cells;
+    t.cells = order.map(k => old[k]);
+    const at = (k: number) => t.at.addY(-k * (this.ch + SPACE.xs));
+    yield* all(...t.cells.map((c, k) => arc(c.g.position(), at(k), p => c.g.position(p), DUR.travel)));
   }
 
   /** Trays empty back into the row in tray order, bottom first; empty trays show ∅ again. */

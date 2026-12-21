@@ -21,6 +21,7 @@ export interface ArrayCtx {
 }
 export interface ArrayStage {
   a: ArrayView;
+  out?: ArrayView; // an optional second row (prefix sums, a second list): out and outmark events drive it
   code?: Pseudocode;
   cap?: Caption;
   ptr?: Pointers;
@@ -49,15 +50,17 @@ export const SAY: PerEvent<ArrayEvent, ArrayCtx, string> = {
   call: e => `Call ${e.fn}(${e.args.join(', ')}).`,
   local: e => `${e.name} = ${e.value}.`,
   return: () => 'Return to the caller.',
+  out: (e, c) => `Slot ${e.i} of the second row ← ${e.value}.`,
   pick: (e, c) => `${c.values[e.i]} at A[${e.i + c.base}] is chosen.`,
   bucket: (e, c) => `${c.values[e.i]} goes into bucket ${e.b}.`,
+  sorttray: e => `Sort bucket ${e.b} by insertion sort.`,
   gather: () => 'The buckets empty back into the array, in order.',
   final: (e, c) => `${e.i.map(i => `A[${i + c.base}]`).join(', ')} ${e.i.length > 1 ? 'are' : 'is'} in place for good.`,
   done: () => 'Done: every value is in place.',
 };
 
 export function* playArray(S: ArrayStage, events: ArrayEvent[], beats: Beats<ArrayEvent, ArrayCtx>): ThreadGenerator {
-  const {a, ptr, vars, badge} = S;
+  const {a, ptr, vars, badge, out} = S;
   const ctx: ArrayCtx = {base: a.base, values: a.values(), vars: {}, held: null};
   const B = beatsOf(beats, S.code, S.cap, ctx, SAY);
   const step = function* (e: ArrayEvent, title: string, body: () => ThreadGenerator | undefined | void): ThreadGenerator {
@@ -149,12 +152,22 @@ export function* playArray(S: ArrayStage, events: ArrayEvent[], beats: Beats<Arr
       case 'bucket':
         yield* step(e, `Bucket ${e.b}`, () => a.toBucket(e.i, e.b));
         break;
+      case 'sorttray':
+        yield* step(e, `Sort bucket ${e.b}`, () => a.sortTray(e.b, e.order));
+        break;
       case 'gather':
         yield* step(e, 'Gather', () => a.gather());
         break;
       case 'pointer':
         if (!ptr) break;
-        yield* e.i === null ? ptr.hide(e.name) : ptr.to(e.name, a.below(e.i), `slot${e.i}`);
+        yield* e.i === null ? ptr.hide(e.name) : ptr.to(e.name, e.on === 'top' ? a.top(e.i) : (e.on === 'out' && out ? out : a).below(e.i), `slot${e.i}`);
+        break;
+      case 'out':
+        if (!out) throw new Error("an 'out' event needs the scene's `out` row");
+        yield* step(e, `Write ${e.i}`, () => out.write(e.i, e.value, e.from === undefined ? undefined : a.at(e.from)));
+        break;
+      case 'outmark':
+        if (out) yield* out.setCell(e.i, e.state);
         break;
       case 'var':
         ctx.vars[e.name] = e.value;
