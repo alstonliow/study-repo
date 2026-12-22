@@ -262,10 +262,13 @@ and `meta/sources.yml` was removed.
      table is approved by the owner before the nodes are written. (c) Problem-first fill (owner
      decision, 2026-12-01): each 100-rating band is also brought to a target
      (1200–1300: 10; 1400–2000: 25; 2100–2400: 30; 2500–2600: 20; 2700–2800: 12;
-     2900–3000: 6; none below 1200 or from 3100; raised for the hard bands by owner
+     2900–3000: 6; none from 3100; raised for the hard bands by owner
      decision, 2026-12-01) by the same API ranking over rated Div.1/Div.2/Educational/Global
      round problems, without a curated list; each problem then gets the notes
-     it practises, and ideas with no fitting note are skipped, not forced. USACO (usaco.org) is `unrated: true`, with one
+     it practises, and ideas with no fitting note are skipped, not forced. (d) Beginner fill
+     (owner decision, 2026-12-22, replacing "none below 1200"): problems rated 800–1100 for
+     the first topics of the algorithms path, 2–4 per topic, chosen by rule (4) and approved
+     by the owner as in rule (6); rules (1) and (3) do not apply. USACO (usaco.org) is `unrated: true`, with one
      section node per contest division (Bronze, Silver, Gold, Platinum, in that
      order); a problem sits in its official contest division, older contests
      with other names ("Old Bronze") map to the nearest division, and a source
@@ -277,6 +280,8 @@ and `meta/sources.yml` was removed.
      Liked ("Hot 100"): declared once in the resource file under `lists:`
      (`id`, `label`, `title`, `url`), and named on a node with
      `lists: [hot100]`. Cards show the label; the Practice page filters by it.
+     That page filters by judge, list and the reader's own marks; a judge's
+     own scale appears once that judge is chosen.
      Every problem of the Hot 100 is included. There is no limit on the number
      of problems per note; problems are chosen because their intended
      solution is the note's algorithm, preferring frequent interview problems.

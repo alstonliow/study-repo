@@ -5,14 +5,18 @@
 # with no list, by the selection rules in SPEC §17.12.7. (c) Problem-first rating fill (owner decision, 2026-12-01):
 # problems of rated Codeforces/Educational/Global rounds taken from the official API by solvedCount to
 # bring each 100-rating band to 1200-1300: 10, 1400-2000: 25, 2100-2400: 30, 2500-2600: 20,
-# 2700-2800: 12, 2900-3000: 6 (hard bands raised 2026-12-01; no 800-1100 fill, no fill at 3100 and
+# 2700-2800: 12, 2900-3000: 6 (hard bands raised 2026-12-01; no fill at 3100 and
 # above, no curated list); each was then mapped to the notes it practises by tags and title. Ideas
 # with no fitting note were skipped and replaced by the next-ranked problem. First round (1200-2400):
 # simple arithmetic or scans 3, constructive 3, offline queries / Mo 3, small-to-large 2. Hard-band
 # round (2100-3000), candidates passed over for lack of a note, by missing technique: constructive or
 # interactive 33, sqrt decomposition 7, Aho-Corasick 4, Mo's algorithm 2, binary lifting 2, floor-sum
 # style division blocks 2, matrix exponentiation 1, virtual tree 1, aliens trick 1, suffix automaton 1,
-# dominator tree 1, Chtholly tree 1 (counted down to the last problem taken in each band). One node per problem: the official title, the contest number plus problem
+# dominator tree 1, Chtholly tree 1 (counted down to the last problem taken in each band).
+# (d) Beginner fill (owner decision, 2026-12-22, replacing "no 800-1100 fill"): 33 problems rated
+# 800-1100 for nine first topics (sorting, two pointers, binary search, prefix sums, hashing, sliding
+# window, greedy, backtracking, stacks and queues), 2-4 per topic, chosen from the official API by
+# tags and title; the owner approved the list. One node per problem: the official title, the contest number plus problem
 # letter (locator) and the link. `cf_rating` is Codeforces' own official problem rating; a problem with
 # no official rating, and gym problems, are left out. Nodes are ordered by rating, then contest.
 # Statements, hints and solutions are never copied; from the USACO Guide only the problem references
@@ -36,6 +40,132 @@ lists:
   title: USACO Guide
   url: https://usaco.guide/
 nodes:
+- id: res-codeforces-system-of-equations
+  kind: problem
+  title: System of Equations
+  at: {web: '214A'}
+  url: https://codeforces.com/problemset/problem/214/A
+  cf_rating: 800
+  practises: [cs/algorithm-patterns/backtracking]
+- id: res-codeforces-helpful-maths
+  kind: problem
+  title: Helpful Maths
+  at: {web: '339A'}
+  url: https://codeforces.com/problemset/problem/339/A
+  cf_rating: 800
+  practises: [cs/sorting/comparison-sorting]
+- id: res-codeforces-sereja-and-dima
+  kind: problem
+  title: Sereja and Dima
+  at: {web: '381A'}
+  url: https://codeforces.com/problemset/problem/381/A
+  cf_rating: 800
+  practises: [cs/algorithm-patterns/two-pointers, cs/algorithm-patterns/greedy-algorithms]
+- id: res-codeforces-remove-smallest
+  kind: problem
+  title: Remove Smallest
+  at: {web: '1399A'}
+  url: https://codeforces.com/problemset/problem/1399/A
+  cf_rating: 800
+  practises: [cs/sorting/comparison-sorting]
+- id: res-codeforces-restoring-the-duration-of-tasks
+  kind: problem
+  title: Restoring the Duration of Tasks
+  at: {web: '1690C'}
+  url: https://codeforces.com/problemset/problem/1690/C
+  cf_rating: 800
+  practises: [cs/data-structures/stacks-and-queues]
+- id: res-codeforces-all-distinct
+  kind: problem
+  title: All Distinct
+  at: {web: '1692B'}
+  url: https://codeforces.com/problemset/problem/1692/B
+  cf_rating: 800
+  practises: [cs/data-structures/hashing]
+- id: res-codeforces-word-game
+  kind: problem
+  title: Word Game
+  at: {web: '1722C'}
+  url: https://codeforces.com/problemset/problem/1722/C
+  cf_rating: 800
+  practises: [cs/data-structures/hashing]
+- id: res-codeforces-prepend-and-append
+  kind: problem
+  title: Prepend and Append
+  at: {web: '1791C'}
+  url: https://codeforces.com/problemset/problem/1791/C
+  cf_rating: 800
+  practises: [cs/algorithm-patterns/two-pointers]
+- id: res-codeforces-blank-space
+  kind: problem
+  title: Blank Space
+  at: {web: '1829B'}
+  url: https://codeforces.com/problemset/problem/1829/B
+  cf_rating: 800
+  practises: [cs/algorithm-patterns/sliding-window]
+- id: res-codeforces-one-d-eraser
+  kind: problem
+  title: "1D Eraser"
+  at: {web: '1873D'}
+  url: https://codeforces.com/problemset/problem/1873/D
+  cf_rating: 800
+  practises: [cs/algorithm-patterns/greedy-algorithms]
+- id: res-codeforces-can-i-square
+  kind: problem
+  title: "Can I Square?"
+  at: {web: '1915C'}
+  url: https://codeforces.com/problemset/problem/1915/C
+  cf_rating: 800
+  practises: [cs/sorting/binary-search]
+- id: res-codeforces-prefiquence
+  kind: problem
+  title: Prefiquence
+  at: {web: '1968B'}
+  url: https://codeforces.com/problemset/problem/1968/B
+  cf_rating: 800
+  practises: [cs/algorithm-patterns/two-pointers, cs/algorithm-patterns/greedy-algorithms]
+- id: res-codeforces-twins
+  kind: problem
+  title: Twins
+  at: {web: '160A'}
+  url: https://codeforces.com/problemset/problem/160/A
+  cf_rating: 900
+  practises: [cs/algorithm-patterns/greedy-algorithms, cs/sorting/comparison-sorting]
+- id: res-codeforces-kefa-and-first-steps
+  kind: problem
+  title: Kefa and First Steps
+  at: {web: '580A'}
+  url: https://codeforces.com/problemset/problem/580/A
+  cf_rating: 900
+  practises: [cs/algorithm-patterns/sliding-window]
+- id: res-codeforces-also-try-minecraft
+  kind: problem
+  title: Also Try Minecraft
+  at: {web: '1709B'}
+  url: https://codeforces.com/problemset/problem/1709/B
+  cf_rating: 900
+  practises: [cs/range-queries/prefix-sums]
+- id: res-codeforces-odd-queries
+  kind: problem
+  title: Odd Queries
+  at: {web: '1807D'}
+  url: https://codeforces.com/problemset/problem/1807/D
+  cf_rating: 900
+  practises: [cs/range-queries/prefix-sums]
+- id: res-codeforces-balanced-round
+  kind: problem
+  title: Balanced Round
+  at: {web: '1850D'}
+  url: https://codeforces.com/problemset/problem/1850/D
+  cf_rating: 900
+  practises: [cs/sorting/comparison-sorting]
+- id: res-codeforces-lucky-division
+  kind: problem
+  title: Lucky Division
+  at: {web: '122A'}
+  url: https://codeforces.com/problemset/problem/122/A
+  cf_rating: 1000
+  practises: [cs/algorithm-patterns/backtracking]
 - id: res-codeforces-badge
   kind: problem
   title: Badge
@@ -44,6 +174,111 @@ nodes:
   cf_rating: 1000
   lists: [usaco-guide]
   practises: [math/discrete/functions/iterated-functions]
+- id: res-codeforces-move-brackets
+  kind: problem
+  title: Move Brackets
+  at: {web: '1374C'}
+  url: https://codeforces.com/problemset/problem/1374/C
+  cf_rating: 1000
+  practises: [cs/data-structures/stacks-and-queues, cs/algorithm-patterns/greedy-algorithms]
+- id: res-codeforces-black-and-white-stripe
+  kind: problem
+  title: Black and White Stripe
+  at: {web: '1690D'}
+  url: https://codeforces.com/problemset/problem/1690/D
+  cf_rating: 1000
+  practises: [cs/algorithm-patterns/sliding-window, cs/range-queries/prefix-sums]
+- id: res-codeforces-yetnotherrokenkeoard
+  kind: problem
+  title: YetnotherrokenKeoard
+  at: {web: '1907B'}
+  url: https://codeforces.com/problemset/problem/1907/B
+  cf_rating: 1000
+  practises: [cs/data-structures/stacks-and-queues]
+- id: res-codeforces-taxi
+  kind: problem
+  title: Taxi
+  at: {web: '158B'}
+  url: https://codeforces.com/problemset/problem/158/B
+  cf_rating: 1100
+  practises: [cs/algorithm-patterns/greedy-algorithms]
+- id: res-codeforces-fence
+  kind: problem
+  title: Fence
+  at: {web: '363B'}
+  url: https://codeforces.com/problemset/problem/363/B
+  cf_rating: 1100
+  practises: [cs/algorithm-patterns/sliding-window, cs/range-queries/prefix-sums]
+- id: res-codeforces-sereja-and-suffixes
+  kind: problem
+  title: Sereja and Suffixes
+  at: {web: '368B'}
+  url: https://codeforces.com/problemset/problem/368/B
+  cf_rating: 1100
+  practises: [cs/range-queries/prefix-sums]
+- id: res-codeforces-laptops
+  kind: problem
+  title: Laptops
+  at: {web: '456A'}
+  url: https://codeforces.com/problemset/problem/456/A
+  cf_rating: 1100
+  practises: [cs/sorting/comparison-sorting]
+- id: res-codeforces-interesting-drink
+  kind: problem
+  title: Interesting drink
+  at: {web: '706B'}
+  url: https://codeforces.com/problemset/problem/706/B
+  cf_rating: 1100
+  practises: [cs/sorting/binary-search, cs/sorting/comparison-sorting]
+- id: res-codeforces-eating-candies
+  kind: problem
+  title: Eating Candies
+  at: {web: '1669F'}
+  url: https://codeforces.com/problemset/problem/1669/F
+  cf_rating: 1100
+  practises: [cs/algorithm-patterns/two-pointers, cs/range-queries/prefix-sums]
+- id: res-codeforces-eating-queries
+  kind: problem
+  title: Eating Queries
+  at: {web: '1676E'}
+  url: https://codeforces.com/problemset/problem/1676/E
+  cf_rating: 1100
+  practises: [cs/range-queries/prefix-sums, cs/sorting/binary-search, cs/sorting/comparison-sorting]
+- id: res-codeforces-train-and-queries
+  kind: problem
+  title: Train and Queries
+  at: {web: '1702C'}
+  url: https://codeforces.com/problemset/problem/1702/C
+  cf_rating: 1100
+  practises: [cs/data-structures/hashing]
+- id: res-codeforces-double-strings
+  kind: problem
+  title: Double Strings
+  at: {web: '1703D'}
+  url: https://codeforces.com/problemset/problem/1703/D
+  cf_rating: 1100
+  practises: [cs/data-structures/hashing]
+- id: res-codeforces-negatives-and-positives
+  kind: problem
+  title: Negatives and Positives
+  at: {web: '1791E'}
+  url: https://codeforces.com/problemset/problem/1791/E
+  cf_rating: 1100
+  practises: [cs/algorithm-patterns/greedy-algorithms]
+- id: res-codeforces-building-an-aquarium
+  kind: problem
+  title: Building an Aquarium
+  at: {web: '1873E'}
+  url: https://codeforces.com/problemset/problem/1873/E
+  cf_rating: 1100
+  practises: [cs/sorting/binary-search]
+- id: res-codeforces-even-positions
+  kind: problem
+  title: Even Positions
+  at: {web: '1997C'}
+  url: https://codeforces.com/problemset/problem/1997/C
+  cf_rating: 1100
+  practises: [cs/data-structures/stacks-and-queues, cs/algorithm-patterns/greedy-algorithms]
 - id: res-codeforces-flipping-game
   kind: problem
   title: Flipping Game
