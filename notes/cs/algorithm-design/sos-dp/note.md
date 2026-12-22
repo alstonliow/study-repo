@@ -55,4 +55,25 @@ To count, for each mask $S$, the number of array elements that are submasks of $
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{Zeta and Möbius transforms}
+\begin{algorithmic}
+\INPUT $n$, $a(S)$ and a sign $\sigma$
+\OUTPUT $g$: zeta ($+1$), Möbius ($-1$)
+\STATE $g\gets a$
+\FOR{$b=0$ to $n-1$}
+    \FOR{each mask $S$ with bit $b$ set}
+        \STATE $g(S)\gets g(S)+\sigma\,g(S\setminus\{b\})$
+    \ENDFOR
+\ENDFOR
+\RETURN $g$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-sos-dp-1 .animation}
+The eight masks of three bits for @exm-sos-2: the zeta transform in three rounds (bit 0, 1, 2), then the Möbius transform in three rounds that gives the counts back.
+:::
+
 The transform turns OR-convolution into pointwise multiplication: for the OR-convolution $c(S)=\sum_{T\cup U=S}a(T)b(U)$ one has $\hat c=\hat a\cdot\hat b$ pointwise, so $c$ is found by two zeta transforms, a product, and a Möbius transform. Counting subsets of an array with a given AND uses the superset sum and inclusion-exclusion.
