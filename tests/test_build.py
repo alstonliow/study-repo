@@ -1094,6 +1094,32 @@ class TestMove(Repo):
         after = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
         self.assertEqual(before, after)
 
+    def test_unknown_option_moves_nothing(self):
+        before = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        r = run("move_note.py", self.root, "t/alpha/first", "t/beta/first", "--dryrun")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(before, {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
+
+    def test_resources_and_paths_follow(self):
+        paths = self.root / "site/paths"
+        paths.mkdir(parents=True, exist_ok=True)
+        (paths / "demo.qmd").write_text('{"id": "def-first", "note": "t/alpha/first"}\n{"note": "t/alpha/first-gap"}\n')
+        self.assertIn("site/paths/demo.qmd:2: unknown id t/alpha/first-gap", self.check().stdout)
+        res = self.root / "resources/demo-moved.yml"
+        res.write_text("practises: [t/alpha/first, t/alpha/first-gap]\n")
+        r = run("move_note.py", self.root, "t/alpha/first", "t/beta/first")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertEqual((paths / "demo.qmd").read_text(), '{"id": "def-first", "note": "t/beta/first"}\n{"note": "t/alpha/first-gap"}\n')
+        self.assertEqual(res.read_text(), "practises: [t/beta/first, t/alpha/first-gap]\n")
+
+    def test_learning_paths_follow(self):
+        paths = self.root / "meta/paths"
+        paths.mkdir()
+        (paths / "demo.yml").write_text("id: path-demo\ntopics:\n- note: t/alpha/first\n- note: t/alpha/first-gap\n")
+        r = run("move_note.py", self.root, "t/alpha/first", "t/beta/first")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertEqual((paths / "demo.yml").read_text(), "id: path-demo\ntopics:\n- note: t/beta/first\n- note: t/alpha/first-gap\n")
+
     def test_refuses_existing_target(self):
         r = run("move_note.py", self.root, "t/alpha/first", "t/beta/third")
         self.assertEqual(r.returncode, 1)
@@ -1848,6 +1874,96 @@ class TestPractice(Repo):
         (self.root / self.RES).write_text("\n".join(l[2:] if l.startswith("  ") and not l.startswith("  current") else l
                                                     for l in flat.split("\n")))
         self.assertIn("res-judge-two-gadgets: a problem of an unrated resource sits under a section node", self.check().stdout)
+
+class TestLearningPaths(Repo):
+    """Checklists of practice problems, meta/paths/<slug>.yml (SPEC §17.17)."""
+
+    def write(self, topics: str, head: str = "id: path-demo\ntitle: Demo\nstatus: draft\n") -> None:
+        nodes = "".join(f"- id: res-judge-p{i}\n  kind: problem\n  title: Problem {i} <b>\n  at: {{web: '{i}'}}\n"
+                        f"  url: https://judge.example/p/{i}?a=1&b=2\n  difficulty: easy\n  practises: [t/alpha/{n}]\n"
+                        for i, n in enumerate(["first"] * 8 + ["second"]))
+        (self.root / "resources/judge.yml").write_text(
+            "id: res-judge\nkind: problem-set\ntitle: Judge\nurl: https://judge.example/\n"
+            f"editions:\n- id: web\n  current: true\nnodes:\n{nodes}", encoding="utf-8")
+        (self.root / "meta/paths").mkdir(exist_ok=True)
+        (self.root / "meta/paths/demo.yml").write_text(f"{head}topics:\n{topics}", encoding="utf-8")
+
+    @staticmethod
+    def topic(note: str, *problems: int, title: str = "") -> str:
+        return (f"- note: t/alpha/{note}\n" + (f"  title: {title}\n" if title else "")
+                + f"  problems: [{', '.join(f'res-judge-p{i}' for i in problems)}]\n")
+
+    def test_page(self):
+        self.write(self.topic("first", *range(8), title="Start") + self.topic("second", 8))
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("meta/paths/demo.yml: t/alpha/second: 1 problems (8 to 10 expected)", r.stdout)
+        self.assertNotIn("t/alpha/first: 8 problems", r.stdout)
+        site = generate(self.root)
+        page = (site / "paths/demo.qmd").read_text()
+        self.assertEqual(page.count('<li class="cl-row"'), 9)
+        self.assertIn('<li class="cl-row" data-item="res-judge-p3">', page)
+        self.assertIn('href="https://judge.example/p/3?a=1&amp;b=2" target="_blank" rel="noopener">Problem 3 &lt;b&gt;</a>', page)
+        self.assertIn('<span class="cl-judge">Judge</span><span class="cl-level" data-level="diff:easy">easy</span>', page)
+        self.assertIn('<span class="cl-name">Start</span><span class="cl-n">8</span>', page)
+        self.assertIn('<span class="cl-name">Second note</span>', page)
+        self.assertIn('href="../notes/t/alpha/second.html#practice"', page)
+        nav = (site / "_nav.yml").read_text()
+        self.assertIn("- href: paths/demo.html\n      text: Paths", nav)
+
+    def test_no_path_no_entry(self):
+        site = generate(self.root)
+        self.assertFalse((site / "paths").exists())
+        self.assertNotIn("Paths", (site / "_nav.yml").read_text())
+
+    def test_errors(self):
+        cases = [
+            (self.topic("gone", 0), "'t/alpha/gone' is not a public note"),
+            (self.topic("first", 0, 99), "t/alpha/first: 'res-judge-p99' is not a practice problem"),
+            (self.topic("first", 0, 8), "res-judge-p8 does not practise t/alpha/first"),
+            (self.topic("first", 0, 1, 0), "res-judge-p0 is listed twice (t/alpha/first, t/alpha/first)"),
+            (self.topic("second", 8) + self.topic("first", 0), "t/alpha/second comes before t/alpha/first, which it requires"),
+            (self.topic("first", 0) + "  hint: x\n", "unknown key 'hint'"),
+        ]
+        for topics, message in cases:
+            with self.subTest(message):
+                self.write(topics)
+                r = self.check()
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn(f"meta/paths/demo.yml: {message}", r.stdout)
+        self.write(self.topic("first", 0), head="id: path-other\ntitle: Demo\nstatus: done\n")
+        out = self.check().stdout
+        self.assertIn("id must be path-demo", out)
+        self.assertIn("status must be draft or ", out)
+
+
+class TestStructure(Repo):
+    """Text pandoc would swallow or print raw is an error (check.py rule `structure`)."""
+
+    def problems(self, text: str) -> list:
+        out = subprocess.run([PY, "-c", "import json, sys, model; print(json.dumps(model.structure_problems(sys.stdin.read())))"],
+                             input=text, cwd=BUILD, capture_output=True, text=True, env=dict(os.environ, STUDY_ROOT=str(self.root)))
+        return json.loads(out.stdout)
+
+    def test_open_ends(self):
+        for text, line, word in (("a\n::: {.proof}\nb", 2, "unclosed :::"), ("a\n:::\n", 2, "closes nothing"), ("```python\nx", 1, "code fence"),
+                                 ("a\n\nb <!-- c", 3, "comment"), ("$$x\n", 1, "$$"), ("a\n\ncosts $x and", 3, "odd number of $"),
+                                 ("the state $|x\\rangle $ here", 1, "space inside"),
+                                 ("a\n``good state'' and", 2, "LaTeX quotes")):
+            got = self.problems(text)
+            self.assertEqual([p[0] for p in got], [line], text)
+            self.assertIn(word, got[0][1])
+
+    def test_correct_text(self):
+        self.assertEqual(self.problems("::: {.proof}\n$a\\ $ b `$x` \\$5 and `a\nb$`\n:::\n\n```sh\n:::\necho $x\n```\n$$x$$\n"), [])
+
+    def test_is_a_check(self):
+        p = self.root / "notes/t/alpha/first/note.md"
+        p.write_text(p.read_text() + "\nThe state $|x\\rangle $ here.\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("space inside $...$", r.stdout)
+
 
 class TestProjects(Repo):
     """Projects (SPEC §17.13): loader, checks, pages and the "Applied in" group."""

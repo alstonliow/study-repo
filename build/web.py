@@ -5,6 +5,7 @@ then these page functions; shared logic lives in the model and its helpers
 
 from __future__ import annotations
 
+import functools
 import os
 import re
 import html
@@ -29,7 +30,7 @@ import refs
 import relations
 from transforms import (add_example_levels, caption_figures, fix_claims, show_animations, level_badge, title_blocks,
                         wrap_plain_ids)
-from model import (MATH, RAW, REF, ROOT, Coding, Note, Repo, divs_in, fence_for, top_level_divs)
+from model import (MATH, RAW, REF, ROOT, Coding, LearningPath, Note, Repo, divs_in, fence_for, top_level_divs)
 
 SITE = Path(os.environ.get("STUDY_SITE") or ROOT / "site").resolve()   # tests write elsewhere
 OUT_NOTES = SITE / "notes"
@@ -582,12 +583,13 @@ def practice_cards(items: list, filter_bar: bool = False, grid: bool = True) -> 
     if filter_bar:                    # the Practice page: chip rows by group that filter every grid below
         groups: dict[str, dict[str, list]] = {}          # group -> value -> [label, count], in first-seen order
         names: dict[str, str] = {"diff": "Difficulty", "judge": "Judge", "list": "List", "cf": "Codeforces rating"}
+        owners: dict[str, list[str]] = {}                # a judge's own scale -> the judges that use it
         for res, n in items:
             for g, v, lab in practice_facets(res, n):
                 groups.setdefault(g, {}).setdefault(v, [lab, 0])[1] += 1
-                if g == "diff":                          # every difficulty label says whose it is
-                    names[g] = f"{res.title} difficulty"
-                elif g.startswith("rating-"):
+                if g not in ("judge", "list") and res.id.removeprefix("res-") not in owners.setdefault(g, []):
+                    owners[g].append(res.id.removeprefix("res-"))
+                if g.startswith("rating-"):
                     names.setdefault(g, f"{res.title} rating, 0–10 ({res.meta.get('rating_from')})")
                 else:
                     names.setdefault(g, res.title)       # section rows are named after their judge
@@ -601,15 +603,18 @@ def practice_cards(items: list, filter_bar: bool = False, grid: bool = True) -> 
                     else sorted(vals, key=lambda v: vals[v][0].lower()) if g == "judge" else list(vals))
             chips = "".join(f'<button type="button" class="lc-chip{" lc-" + e(v) if g == "diff" else " lc-list"}" '
                             f'data-g="{e(g)}" data-v="{e(v)}">{e(vals[v][0])} <b>{vals[v][1]}</b></button>' for v in keys)
-            return (f'<div class="lc-row" role="group" aria-label="{e(names[g])}">'
+            own = f' data-judges="{e(" ".join(owners[g]))}" hidden' if g in owners else ""      # shown with its judge
+            return (f'<div class="lc-row" role="group" aria-label="{e(names[g])}"{own}>'
                     f'<span class="lc-row-label">{e(names[g])}</span><span class="lc-chips">{lead}{chips}{tail}</span></div>')
         sections = [g for g in groups if g not in ("diff", "judge", "list", "cf")]
         sections = [g for g in sections if g.startswith("rating-")] + [g for g in sections if not g.startswith("rating-")]
-        head = ('<div class="lc-filter lc-filter-main">'     # All + difficulty: sticky while scrolling
-                + row("diff", f'<button type="button" class="lc-chip active" data-g="all">All <b>{len(items)}</b></button>',
+        groups["state"] = {s: [s.capitalize(), 0] for s in ("new", "learned", "reviewing", "mastered")}
+        names["state"] = "Progress"                          # the reader's own marks: counted in the browser
+        head = ('<div class="lc-filter lc-filter-main">'     # All + judge: sticky while scrolling
+                + row("judge", f'<button type="button" class="lc-chip active" data-g="all">All <b>{len(items)}</b></button>',
                       '<span class="lc-progress lc-progress-all"></span>')
                 + '</div><div class="lc-filter lc-filter-more">'
-                + "".join(row(g) for g in ("judge", "list", *sections, "cf") if g in groups)
+                + "".join(row(g) for g in ("list", "state", "diff", *sections, "cf") if g in groups)
                 + "</div>")
     if not grid:
         return "```{=html}\n" + head + "\n```"
@@ -652,7 +657,7 @@ def build_page(note: Note, notes: dict[str, Note], owner: dict[str, str], svgs: 
         parts.append("## Exercises\n\n" + render_problems(note, table=True))
     practice = practice_nodes(note.id)
     if practice:
-        parts.append("## Practice {.lc-section}\n\n" + practice_cards(practice))
+        parts.append("## Practice\n\n" + practice_cards(practice))
     conn = connections(note)
     if conn:
         parts.append(conn)
@@ -1402,6 +1407,45 @@ def practice_page() -> str:
     return "\n".join(out)
 
 
+def path_page(p: LearningPath) -> str:
+    """A learning path as a checklist (SPEC §17.17.5). The links work without scripts; the boxes, the
+    counts, the due rows and the note over the list are site/_assets/checklist.html."""
+    e = html.escape
+    nodes = {n.id: (res, n) for res, n in practice_nodes()}
+
+    def row(pid: str) -> str:
+        res, n = nodes[pid]
+        level = next(((g, v) for g, v, _ in practice_facets(res, n) if g in ("diff", "cf")), None)
+        return (f'<li class="cl-row" data-item="{e(pid)}">'
+                '<button type="button" class="cl-box" aria-label="Solved alone" title="Solved alone"></button>'
+                f'<a class="cl-title" href="{e(str(n.extra.get("url", "")))}" target="_blank" rel="noopener">{e(n.title)}</a>'
+                f'<span class="cl-judge">{e(res.title)}</span>'
+                + (f'<span class="cl-level" data-level="{e(":".join(level))}">'
+                   f'{e(str(n.extra.get("cf_rating") or n.extra.get("difficulty")))}</span>' if level else "")
+                + '<button type="button" class="cl-help" aria-label="Solved with help, or gave up" '
+                'title="Solved with help, or gave up"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></button></li>')
+
+    out = [f'<div class="cl" data-path="{e(p.id)}">']
+    for i, t in enumerate(p.topics):
+        href = f"..{page_url(t.note)}"
+        out.append(f'<details class="cl-topic"{" open" if i == 0 else ""}><summary>'
+                   f'<span class="cl-name">{e(t.title or REPO.notes[t.note].title)}</span>'
+                   f'<span class="cl-n">{len(t.problems)}</span></summary>'
+                   f'<ol class="cl-rows">{"".join(row(x) for x in t.problems)}</ol>'
+                   f'<p class="cl-foot"><a class="cl-note" href="{e(href)}"><i class="bi bi-book" aria-hidden="true"></i>Note</a>'
+                   f'<a class="cl-note" href="{e(href)}#practice"><i class="bi bi-list-ul" aria-hidden="true"></i>More problems</a></p>'
+                   '</details>')
+    return "\n".join(["---", f"title: {json.dumps(p.title, ensure_ascii=False)}", "sidebar: false", "toc: false",
+                      "page-navigation: false", "---", "", "```{=html}", *out, "</div>", "```", ""])
+
+
+def all_pages() -> list[Page]:
+    """The registered pages, with the learning paths after Practice (one navbar entry, to the first path)."""
+    i = [p.file for p in PAGES].index("practice.qmd") + 1
+    return PAGES[:i] + [Page(f"paths/{p.slug}.qmd", "" if k else "Paths", functools.partial(path_page, p))
+                        for k, p in enumerate(REPO.paths)] + PAGES[i:]
+
+
 @(page("projects.qmd", nav="Projects") if SHOW_PROJECTS else (lambda fn: fn))
 def projects_page() -> str:
     """The Projects page: public projects by stage (private ones never, SPEC §17.9)."""
@@ -1723,8 +1767,6 @@ def reading_summary(c, chap, page_path: str, in_scope) -> str:
     cx = ctx()
     title = f"{c.code} Chapter {chap.num} · {chap.title}: Summary"
     lines = ["---", yaml.safe_dump({"title": title}, allow_unicode=True).strip(), "---", "",
-             f"[The papers of this chapter with what to know before reading them, what they introduce and "
-             f"cover, and where they sit in the lineage.]{{.summary-intro}}", "",
              "```{=html}", '<div class="summary-filters" hidden></div>', "```", ""]
     graph = cx.dep_graph([n.id for n in chap.notes], page_path)
     if graph:
@@ -1830,27 +1872,26 @@ def field_colour(field: str) -> str:
     return f"var(--field-{order.index(field) % 4 if field in order else 3})"
 
 
-def home_header(stats: list[tuple[int, str, str]], sections: list[str]) -> list[str]:
-    """Home page header: title and lead, totals (count, singular, plural), links
-    to the other pages, jump links to the sections (fields get their colour)."""
+def home_header(sections: list[str]) -> list[str]:
+    """Home page header: the panel with the note to continue and the items to
+    review (site/_assets/home.html; the title until there are any), links to the
+    other pages, jump links to the sections (fields get their colour), activity."""
     import html
     import re
     have = {pg.file for pg in PAGES}
-    stat = "".join(f'<div class="home-stat"><b>{n:,}</b><span>{one if n == 1 else many}</span></div>'
-                   for n, one, many in stats)
     links = "".join(f'<a class="home-link" href="{f.replace(".qmd", ".html")}" title="{d}">'
                     f'<i class="bi bi-{icon}" aria-hidden="true"></i><b>{t}</b></a>' for f, t, d, icon in HOME_LINKS if f in have)
     jump = "".join(f'<a href="#{re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")}" style="--fc:{field_colour(s)}">'
                    f'{html.escape(s)}</a>' for s in dict.fromkeys(sections))
     return ["---", "pagetitle: Study Notes", "page-layout: full", "toc: false", "---", "",
             "```{=html}",
-            '<header class="home-hero"><div class="home-title" role="heading" aria-level="1">Study Notes</div>'
-            '<p class="home-lead">Personal study notes, organised by topic rather than by course: definitions, results, '
-            'proofs and worked exercises, each written once and linked to every course that uses it.</p>'
-            f'<div class="home-stats">{stat}</div></header>',
+            '<header class="home-hero"><div class="home-title" role="heading" aria-level="1">Study Notes</div></header>',
+            # before the first paint: the panel as high as on the last visit, so the page does not jump (home.html)
+            '<script>try { const h = localStorage.getItem("study-home-height"), p = document.querySelector(".home-hero"); '
+            'if (h) { p.classList.add("on"); p.style.minHeight = h + "px"; } } catch (e) { /* private mode */ }</script>',
             f'<nav class="home-links">{links}</nav>',
-            '<section class="act" id="activity" aria-label="Activity"></section>',
             f'<nav class="home-jump" aria-label="Sections">{jump}</nav>',
+            '<section class="act" id="activity" aria-label="Activity"></section>',
             "```", ""]
 
 

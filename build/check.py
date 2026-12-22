@@ -21,7 +21,7 @@ from typing import Callable
 
 from kinds import ID_PREFIXES, LAYOUT_CLASSES, NO_ID_CLASSES
 import readme_stats
-from model import MATH, REF, ROOT, load
+from model import MATH, REF, ROOT, load, structure_problems
 
 REQUIRED_YAML = ["title", "sources", "requires", "status"]
 ALLOWED = {"status": {"draft", "done"}}
@@ -233,6 +233,13 @@ def check_notes() -> None:
     print(f"notes: {len(ids)} knowledge points, {len(block_ids)} labelled blocks, "
           f"{len(problems)} problems, {len(solutions) - len(empty_solutions)} solutions "
           f"({len(empty_solutions)} empty)")
+
+
+@rule("structure", "comments, code fences, ::: blocks and maths are closed")
+def check_structure() -> None:
+    """Pandoc does not complain about an open fence or `$x $`: it swallows or prints the rest."""
+    for f in (f for n in REPO.all_notes for f in n.files.values()):
+        errors.extend(f"{rel(f.path)}:{line}: {msg}" for line, msg in structure_problems(f.raw))
 
 
 @rule("coding", "coding exercises: form, packages; solutions pass the tests, starters fail them")
@@ -646,6 +653,20 @@ def check_bank() -> None:
                 errors.append(f"{n.dir}/exercise.md: {pr.id}: problem types are private (SPEC §17.15.11)")
     nprob = sum(len(b.problems) for b in REPO.banks.values())
     print(f"question bank: {len(REPO.banks)} folders, {nprob} problems, {len(REPO.problem_types)} problem types")
+
+
+@rule("paths", "learning paths name existing notes and blocks")
+def check_paths() -> None:
+    """The quoted ids in the JSON of site/paths/*.qmd, and the checklists of meta/paths/."""
+    fields = "|".join(sorted({n.id.split("/")[0] for n in REPO.notes.values()}))
+    known = set(REPO.notes) | {d.id for n in REPO.all_notes for f in n.files.values() for d in f.divs if d.id}
+    quoted = re.compile(rf'"((?:{fields})/[a-z0-9/-]+|(?:{"|".join(ID_PREFIXES)})-[A-Za-z0-9-]+)"')
+    for path in sorted((ROOT / "site" / "paths").glob("*.qmd")):
+        for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            errors.extend(f"{rel(path)}:{i}: unknown id {x}" for x in quoted.findall(line) if x not in known)
+    for p in REPO.paths:                                    # meta/paths/*.yml (SPEC §17.17.6)
+        for level, msg in REPO.path_problems(p):
+            (errors if level == "error" else warnings).append(f"{rel(p.path)}: {msg}")
 
 
 @rule("taxonomy", "every note listed in meta/taxonomy.yml")

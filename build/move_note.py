@@ -7,8 +7,9 @@ OLD is a note id (math/discrete/sets/subsets) or a folder that contains notes
 (math/discrete/graph). Every note at or under OLD moves to the same place under
 NEW. The script then keeps everything working (meta/SPEC.md §2.6):
 
-- @sec- references in all notes, `requires`, course files (`covers`) and
-  meta/taxonomy.yml (branch ids and note order) are rewritten to the new ids;
+- @sec- references in all notes, `requires`, course files (`covers`), resource
+  files, anim/exempt.yml, learning paths (meta/paths, site/paths) and the taxonomy (branch
+  ids and note order) are rewritten to the new ids;
 - each moved note records its old id under `aliases` in its YAML, so the website
   keeps a redirect page at the old address and progress marks follow the note.
 
@@ -19,6 +20,7 @@ git. Run `make check` afterwards.
 
 from __future__ import annotations
 
+import argparse
 import re
 import shutil
 import sys
@@ -42,12 +44,12 @@ def replace_ids(text: str, mapping: dict[str, str]) -> str:
 
 
 def main(argv: list[str]) -> int:
-    dry = "--dry-run" in argv
-    args = [a for a in argv if not a.startswith("--")]
-    if len(args) != 2:
-        print(__doc__)
-        return 2
-    old, new = (a.strip("/") for a in args)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=False)
+    ap.add_argument("old")
+    ap.add_argument("new")
+    ap.add_argument("--dry-run", action="store_true", help="show the changes, make none")
+    args = ap.parse_args(argv)
+    dry, old, new = args.dry_run, args.old.strip("/"), args.new.strip("/")
     if not ID_RE.fullmatch(new):
         print(f"error: '{new}' is not a valid id (lowercase words joined by hyphens, separated by /)")
         return 1
@@ -109,6 +111,19 @@ def main(argv: list[str]) -> int:
         edit(c.path, replace_ids(c.path.read_text(encoding="utf-8"), moved))
     for prj in repo.projects.values():                          # applies and @-references (SPEC §17.13)
         edit(prj.path, replace_ids(changes.get(prj.path, prj.path.read_text(encoding="utf-8")), moved))
+
+    for p in repo.paths:                                        # `note` (SPEC §17.17)
+        edit(p.path, replace_ids(p.path.read_text(encoding="utf-8"), moved))
+
+    root = NOTES.parent
+    for path in [*sorted((root / "resources").glob("*.yml")), root / "anim" / "exempt.yml"]:     # `practises`, `covers`, `note`
+        if path.exists():
+            edit(path, replace_ids(path.read_text(encoding="utf-8"), moved))
+    for path in sorted((root / "site" / "paths").glob("*.qmd")):                               # a learning path's JSON
+        text = path.read_text(encoding="utf-8")
+        for o, w in moved.items():
+            text = text.replace(f'"{o}"', f'"{w}"')
+        edit(path, text)
 
     # 4. taxonomy: branch ids, and note order lists (in whichever taxonomy file lists the branch)
     taxs = {tf: changes.get(tf, tf.read_text(encoding="utf-8")) for tf in taxonomy_files(META)}

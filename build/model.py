@@ -103,6 +103,62 @@ def divs_in(text: str, file: str = "") -> list["Div"]:
     return out
 
 
+def structure_problems(text: str) -> list[tuple[int, str]]:
+    """What pandoc would silently swallow or print as raw text: (line, message) for
+    comments, code fences, ::: fences and $$ left open, a paragraph with an odd number
+    of $, a formula with a space inside its $ (pandoc does not read it as maths), and
+    LaTeX quotes (two backticks start inline code)."""
+    out: list[tuple[int, str]] = []
+    masked = mask_comments(text)
+    if "<!--" in masked:
+        out.append((masked[:masked.index("<!--")].count("\n") + 1, "unclosed <!-- comment"))
+    code, opened, prose = "", 0, []                    # prose: the lines outside code, same numbering
+    divs: list[int] = []
+    for i, line in enumerate(masked.split("\n"), 1):
+        s = line.strip()
+        m = re.match(r"`{3,}|~{3,}", s)
+        if code:
+            if s.startswith(code) and not s.strip(code[0]):
+                code = ""
+            prose.append("")
+        elif m:
+            code, opened = m.group(), i
+            prose.append("")
+        elif OPEN.match(s):
+            divs.append(i)
+            prose.append("")
+        elif CLOSE.match(s):
+            if divs:
+                divs.pop()
+            else:
+                out.append((i, "::: closes nothing"))
+            prose.append("")
+        else:
+            prose.append(line.replace("\\$", "?"))
+    if code:
+        out.append((opened, f"unclosed code fence {code}"))
+    out += [(i, "unclosed ::: block") for i in divs]
+    blank = lambda m: "\n" * m.group().count("\n")
+    plain = MATH.sub(blank, "\n".join(prose))
+    out += [(plain[:m.start()].count("\n") + 1, f"LaTeX quotes open inline code: {m.group()[:40]}")
+            for m in re.finditer(r"(?<!`)``(?!`)[^`\n]{1,120}?''", plain)]
+    body = re.sub(r"(`+)(?:(?!\n[ \t]*\n)[^`])+\1", blank, "\n".join(prose))    # inline code
+    if body.count("$$") % 2:
+        out.append((body[:body.rindex("$$")].count("\n") + 1, "odd number of $$"))
+        return sorted(out)
+    body = re.sub(r"\$\$.*?\$\$", blank, body, flags=re.S)
+    for para in re.finditer(r"(?:[^\n]*\S[^\n]*\n?)+", body):
+        bits = para.group().split("$")
+        at = body[:para.start()].count("\n") + 1
+        if len(bits) % 2 == 0:
+            out.append((at, "paragraph with an odd number of $ (write \\$ for a dollar sign)"))
+            continue
+        for k in range(1, len(bits), 2):
+            if re.search(r"^\s|(?<!\\)\s$", bits[k]) and re.search(r"[\\^_=|]", bits[k]):
+                out.append((at + "$".join(bits[:k]).count("\n"), f"space inside $...$, not read as maths: ${bits[k].strip()[:40]}$"))
+    return sorted(out)
+
+
 def fence_for(body: str) -> str:
     """A fence longer than any inside body. Raw LaTeX drawings count as a ':::'
     div, because the site build turns them into one."""
@@ -453,6 +509,36 @@ class Point:
 
 
 READING = "reading"                       # `kind:` of a reading course (SPEC §17.16.10)
+@dataclass
+class PathTopic:
+    """One topic of a learning path: a note and the practice problems to solve, in order."""
+    note: str
+    title: str                 # '' = the note's own title
+    problems: list[str]
+
+
+class LearningPath:
+    """A learning path meta/paths/<slug>.yml (SPEC §17.17): a checklist of practice problems by topic."""
+
+    KEYS = {"id", "title", "status", "topics"}
+    TOPIC_KEYS = {"note", "title", "problems"}
+
+    def __init__(self, path: Path):
+        self.path = path
+        d = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        self.id = str(d.get("id") or "")
+        self.title = str(d.get("title") or "")
+        self.status = str(d.get("status") or "")
+        raw = [t for t in d.get("topics") or [] if isinstance(t, dict)]
+        self.topics = [PathTopic(str(t.get("note") or ""), str(t.get("title") or ""),
+                                 [str(x) for x in t.get("problems") or []]) for t in raw]
+        self.unknown = sorted((set(d) - self.KEYS) | {k for t in raw for k in set(t) - self.TOPIC_KEYS})
+
+    @property
+    def slug(self) -> str:
+        return self.path.stem
+
+
 READING_FIELD = "Reading courses"         # their group in the course filter and on the Courses page
 
 
@@ -629,6 +715,7 @@ class Repo:
         cdirs = [(META / "courses", "public")] + ([(pdir / "meta" / "courses", "private")] if self.private else [])
         self.courses = [Course(p, vis) for d, vis in cdirs if d.exists() for p in sorted(d.glob("*.yml"))]
         self.resolve_courses()
+        self.paths = [LearningPath(p) for p in sorted((META / "paths").glob("*.yml"))]
 
     def _index(self) -> dict[str, Entity]:
         """The entity index (SPEC §17.3.5): id -> Entity, for every note, review
@@ -877,6 +964,37 @@ class Repo:
                 seen.add(x)
                 stack += self.requires(x)
         return seen
+
+    def path_problems(self, p: LearningPath) -> list[tuple[str, str]]:
+        """What is wrong with a learning path, as (level, message) (SPEC §17.17.6)."""
+        out = [("error", f"unknown key '{k}'") for k in p.unknown]
+        if p.id != f"path-{p.slug}":
+            out.append(("error", f"id must be path-{p.slug}"))
+        if not p.title or not p.topics:
+            out.append(("error", "a path needs a title and topics"))
+        if p.status not in ("draft", "confirmed"):
+            out.append(("error", "status must be draft or confirmed"))
+        nodes = {n.id: (r, n) for r in self.resources.values() for n in r.nodes.values() if n.kind == "problem"}
+        seen: dict[str, str] = {}
+        for i, t in enumerate(p.topics):
+            note = self.notes.get(t.note)
+            if note is None or note.visibility != "public":
+                out.append(("error", f"'{t.note}' is not a public note"))
+                continue
+            before = self.ancestors(t.note)
+            out += [("error", f"{t.note} comes before {u.note}, which it requires")
+                    for u in p.topics[i + 1:] if u.note in before]
+            for x in t.problems:
+                if x not in nodes or nodes[x][0].visibility != "public":
+                    out.append(("error", f"{t.note}: '{x}' is not a practice problem"))
+                elif t.note not in [str(y) for y in nodes[x][1].extra.get("practises") or []]:
+                    out.append(("error", f"{x} does not practise {t.note}"))
+                if x in seen:
+                    out.append(("error", f"{x} is listed twice ({seen[x]}, {t.note})"))
+                seen[x] = t.note
+            if not 8 <= len(t.problems) <= 10:
+                out.append(("warning", f"{t.note}: {len(t.problems)} problems (8 to 10 expected)"))
+        return out
 
     def requires_problems(self) -> list[tuple[str, str]]:
         """(level, message): cycles are errors; prerequisites that come later in

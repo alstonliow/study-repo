@@ -78,8 +78,8 @@ def sidebar_tree(items: list) -> list:
 # The page scripts in site/_assets/, in the order they run. They are served as
 # files (site/bundle/), not inlined into every page: pages are smaller, and a
 # change to a script does not mean rendering the pages again.
-BUNDLE = ["site-data", "sidebar", "toc", "search", "filter", "progress", "activity", "summary", "export-builder", "pseudocode",
-          "widgets", "runnable", "copy-tex", "doc-blocks", "review", "map", "note-graph", "hover-card", "practice", "paper-reader", "library", "anim", "quicklook"]
+BUNDLE = ["site-data", "sidebar", "toc", "search", "filter", "progress", "home", "activity", "summary", "export-builder", "pseudocode",
+          "widgets", "runnable", "copy-tex", "doc-blocks", "review", "map", "note-graph", "hover-card", "practice", "checklist", "paper-reader", "library", "anim", "quicklook"]
 BLOCK = re.compile(r"<!--.*?-->|<(script|style)\b([^>]*)>(.*?)</\1>", re.S)
 OFFSET = "document.querySelector('meta[name=\"quarto:offset\"]').content"
 
@@ -214,7 +214,6 @@ def main(argv: list[str]) -> int:
             review = [REPO.reviews[bid]] if bid in REPO.reviews else []
             (OUT_NOTES / bid / "summary.qmd").write_text(summaries.page(
                 f"{branch_num[bid]} {btitle}: Summary",
-                f"Definitions, results and exercises of {btitle}, with synthesis problems at the end.",
                 members, review, ctx(), f"notes/{bid}/summary.html"), encoding="utf-8")
             summary_courses[f"notes/{bid}/summary.html"] = sorted({c for n in members for c in n.courses})
             sec["contents"].append({"section": f"{branch_num[bid]} {btitle}", "href": f"notes/{bid}/index.qmd",
@@ -300,8 +299,6 @@ def main(argv: list[str]) -> int:
                 continue
             (OUT_COURSES / c.id / f"chapter-{chap.num}.qmd").write_text(summaries.page(
                 f"{c.code} Chapter {chap.num} · {chap.title}: Summary",
-                f"Everything {c.code} needs from this chapter: definitions, results and exercises in course "
-                "order, with synthesis problems at the end.",
                 chap.notes, chap.reviews, ctx(), page, course=c,
                 in_scope=filters.Filter(REPO, course=c, omit_extra=True).in_scope), encoding="utf-8")
             summary_courses[page] = [c.id]
@@ -359,16 +356,14 @@ def main(argv: list[str]) -> int:
     if (SITE / "pdf").exists():                   # ready-made PDFs, no longer offered
         shutil.rmtree(SITE / "pdf")
 
-    nprob = sum(len(n.problems) for n in notes.values())
     (SITE / "index.qmd").write_text("\n".join(web.home_header(
-        [(len(notes), "note", "notes"), (len(branch_items), "branch", "branches"),
-         (len(REPO.courses), "course", "courses"), (nprob, "exercise", "exercises")],
         [f or ("Topics" if REPO.field_order() else "Contents") for f in REPO.field_order() + [""]
          if any((REPO.part_field.get(p) or "") == f for p in part_rows)] + (["Courses"] if course_rows else []))
         + home) + "\n", encoding="utf-8")
-    for pg in web.PAGES:                          # generated pages outside the notes
+    for pg in web.all_pages():                          # generated pages outside the notes
+        (SITE / pg.file).parent.mkdir(parents=True, exist_ok=True)       # paths/ (SPEC §17.17)
         (SITE / pg.file).write_text(pg.render(), encoding="utf-8")
-    navbar = [{"href": pg.file.replace(".qmd", ".html"), "text": pg.nav} for pg in web.PAGES if pg.nav]   # the title links home
+    navbar = [{"href": pg.file.replace(".qmd", ".html"), "text": pg.nav} for pg in web.all_pages() if pg.nav]   # the title links home
     # The full sidebar tree goes to sidebar.json and is built in the browser
     # (_assets/sidebar.html). Quarto gets a one-item placeholder: a full sidebar
     # in every page made each page about 4x slower to render and 500 KB larger.
@@ -376,11 +371,11 @@ def main(argv: list[str]) -> int:
                                                   separators=(",", ":")), encoding="utf-8")
     # the search index (_assets/search.html): a manifest and one table per source
     search_index.write(SITE / "search", REPO, notes, branch_num,
-                       [(page_title(pg.file), pg.file[:-4] + ".html") for pg in web.PAGES if pg.nav])
+                       [(page_title(pg.file), pg.file[:-4] + ".html") for pg in web.all_pages() if pg.nav])
     # the per-note connection graph (_assets/note-graph.html), fetched only when opened
     (SITE / "graph.json").write_text(json.dumps(web.note_graph(list(notes)), ensure_ascii=False,
                                                 separators=(",", ":")), encoding="utf-8")
-    # the markable blocks of each note, for the activity heatmap (_assets/activity.html), fetched on the home page:
+    # the markable blocks of each note, for the review list and the activity heatmap (_assets/site-data.html items), fetched on the home page:
     # {note id: [[block id, label, name], ...]} in document order
     (SITE / "blocks.json").write_text(json.dumps({
         n.id: [[bid, web.NUMBERING.label(bid, n), name] for bid, name in n.blocks.items() if bid.split("-", 1)[0] in MARKED_BLOCKS]

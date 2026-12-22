@@ -21,6 +21,11 @@
 12. Coding exercises (§6.4): form, `origin`/`source`, packages; each
    solution passes its tests and each starter fails them; `withheld`
    problems have no solution (owner decision, 2026-11-19).
+13. Text pandoc would swallow or print raw: an unclosed comment, code fence,
+   `:::` block or `$$`, a paragraph with an odd number of `$`, a space inside
+   `$x $`, LaTeX quotes. The review Worker refuses the first four as well.
+14. Learning paths: note and block ids in `site/paths/` that do not exist, and
+   the checklists of `meta/paths/` (§17.17.6).
 
 All checks run on the model built by `build/model.py`, the single parser of
 notes, blocks and course files. `make test` runs the build scripts on a small
