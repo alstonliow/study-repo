@@ -153,7 +153,7 @@
       if (h.startsWith("#")) h = g + h;
       const m = get(r, "m"), c = get(r, "c");
       const tw = words(m === undefined ? t : m);
-      return { src, title: t, href: h, path: p, g, k, tw, cell: col => get(r, col), cw: words(c === undefined ? p : c),
+      return { src, title: t, href: h, path: p, g, k, tw, cell: col => get(r, col), al: (get(r, "al") || "").split(" "), cw: words(c === undefined ? p : c),
                nw: tw.filter(w => !/^\d+$/.test(w)).length, type: kw[k] !== undefined ? kw[k] : src.weight };
     });
   }
@@ -161,7 +161,7 @@
     if (!src.loading) {
       src.loading = fetch(new URL(src.file, S.root)).then(r => (r.ok ? r.json() : null))
         .then(d => { src.items = d ? FORMATS[src.format].prepare(src, d) : []; })
-        .catch(() => { src.items = []; });
+        .catch(() => { src.items = []; src.loading = null; });   // offline: the next query tries again
     }
     return src.loading;
   }
@@ -169,13 +169,17 @@
   function loadIndex() {
     if (!ready) {
       ready = fetch(new URL("search/manifest.json", S.root)).then(r => (r.ok ? r.json() : { sources: [] }))
-        .catch(() => ({ sources: [] }))
         .then(m => {
           manifest = m;
           sources = m.sources.filter(s => FORMATS[s.format]).map(s => Object.assign({ items: null, loading: null }, s));
           return Promise.all(sources.filter(s => !s.lazy).map(loadSource));
         })
-        .then(() => { index = [].concat(...sources.filter(s => !s.after && s.items).map(s => s.items)); return index; });
+        .then(() => {
+          if (sources.some(s => !s.lazy && !s.loading)) ready = null;
+          index = [].concat(...sources.filter(s => !s.after && s.items).map(s => s.items));
+          return index;
+        })
+        .catch(() => { ready = null; return index || []; });
     }
     return ready;
   }
@@ -222,6 +226,7 @@
       if (!f) rest.push(tok);
       else if (f.ids) fs.push(f);
     }
+    unread = !!rest.join("").trim();
     flt = new Map();
     fs.forEach(f => { const s = flt.get(f.facet) || new Set(); f.ids.forEach(i => s.add(i)); flt.set(f.facet, s); });
     return words(rest.join(" "));
@@ -268,6 +273,7 @@
   // ---------- title matching
   // score one candidate for the query words qs, or 0 if some word has no match
   function score(c, qs) {
+    if (qs.length === 1 && c.al.includes(qs[0])) return 1.3 * c.type;      // an abbreviation the note uses: BFS, SVD
     let sum = 0, own = 0, prev = -1, inOrder = true, adjacent = true;
     for (const q of qs) {
       let best = 0, at = -1;
@@ -397,7 +403,8 @@
   }
   function row(href, ico, title, sub, qs, snip) {
     const li = document.createElement("li");
-    li.innerHTML = '<a class="sp-row" href="' + esc(href) + '"><span class="sp-ico">' + ico + '</span><span class="sp-main"><span class="sp-t">' +
+    li.setAttribute("role", "option");
+    li.innerHTML = '<a class="sp-row" tabindex="-1" href="' + esc(href) + '"><span class="sp-ico">' + ico + '</span><span class="sp-main"><span class="sp-t">' +
       title + "</span>" + (sub ? '<span class="sp-p">' + mark(sub, []) + "</span>" : "") + (snip ? '<span class="sp-s">' + snip + "</span>" : "") + "</span></a>";
     return li;
   }
@@ -417,14 +424,14 @@
   const rowOf = (c, qs, src) => (ROWS[src.row || (src.format === "quarto" ? "quarto" : "default")] || ROWS.default)(c, qs, src);
   function select(i, scroll) {
     const lis = list.querySelectorAll("li:not(.sp-sep)");
+    input.removeAttribute("aria-activedescendant");
     if (!lis.length) { sel = 0; return; }
     sel = (i + lis.length) % lis.length;
-    lis.forEach((li, j) => li.classList.toggle("sel", j === sel));
+    lis.forEach((li, j) => { li.id = "sp-o" + j; li.classList.toggle("sel", j === sel); li.setAttribute("aria-selected", j === sel); });
+    input.setAttribute("aria-activedescendant", "sp-o" + sel);
     if (scroll) lis[sel].scrollIntoView({ block: "nearest" });
   }
-  function typeset() {
-    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([list]).catch(() => {});
-  }
+  const typeset = () => { S.typeset(list).catch(() => { /* offline: the TeX stays readable */ }); };
   // titles: items of the title sources; later: [source, hits] of the "after" sources
   function render(qs, titles, later) {
     const keep = list.querySelector("li.sel a") ? list.querySelector("li.sel a").getAttribute("href") : null;
@@ -433,11 +440,11 @@
     let more = false;
     (later || []).forEach(([src, hits]) => {
       if (!hits.length) return;
-      if (titles.length || more) { const sep = document.createElement("li"); sep.className = "sp-sep"; list.appendChild(sep); }
+      if (titles.length || more) { const sep = document.createElement("li"); sep.className = "sp-sep"; sep.setAttribute("role", "presentation"); list.appendChild(sep); }
       hits.forEach(e => list.appendChild(rowOf(e, qs, src)));
       more = true;
     });
-    box.classList.toggle("none", !titles.length && !more && !!(qs.length || flt.size));
+    box.classList.toggle("none", !titles.length && !more);
     let at = 0;
     if (keep) list.querySelectorAll("li:not(.sp-sep) a").forEach((a, i) => { if (a.getAttribute("href") === keep) at = i; });
     select(at, false);
@@ -469,7 +476,7 @@
     renderChips();
     lastQuery = input.value;
     const qs = query();
-    if (!qs.length && !flt.size) { showRecent(); return; }
+    if (!qs.length && !flt.size) { unread ? render([], [], null) : showRecent(); return; }     // unread: Chinese, punctuation
     const titles = searchTitles(qs);
     render(qs, titles, null);
     // the "after" sources, each shown as soon as it is loaded
@@ -490,8 +497,8 @@
     const root = document.createElement("div");
     root.id = "sp";
     root.hidden = true;
-    root.innerHTML = '<div class="sp-back"></div><div class="sp-box" role="dialog" aria-label="Search"><div class="sp-in"><i class="bi bi-search"></i>' +
-      '<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search" placeholder="Search"><button class="sp-x" aria-label="Close">&times;</button></div><div class="sp-chips"></div><ul role="listbox"></ul></div>';
+    root.innerHTML = '<div class="sp-back"></div><div class="sp-box" role="dialog" aria-modal="true" aria-label="Search"><div class="sp-in"><i class="bi bi-search"></i>' +
+      '<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="sp-list" aria-label="Search" placeholder="Search"><button class="sp-x" aria-label="Close">&times;</button></div><div class="sp-chips"></div><ul id="sp-list" role="listbox" aria-label="Results"></ul></div>';
     document.body.appendChild(root);
     box = root.querySelector(".sp-box");
     input = root.querySelector("input");
@@ -510,9 +517,9 @@
       const a = e.target.closest("a");
       if (a && !(e.metaKey || e.ctrlKey)) { e.preventDefault(); go(a.href, false); }
     });
+    root.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); close(); } });
     input.addEventListener("keydown", e => {
-      if (e.key === "Escape") { e.preventDefault(); close(); }
-      else if (e.key === "Backspace" && chips.length && input.selectionStart === 0 && input.selectionEnd === 0) {
+      if (e.key === "Backspace" && chips.length && input.selectionStart === 0 && input.selectionEnd === 0) {
         e.preventDefault(); chips.pop(); update();
       }
       else if (e.key === "ArrowDown") { e.preventDefault(); select(sel + 1, true); }

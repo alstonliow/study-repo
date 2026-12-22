@@ -187,13 +187,24 @@ class Source:
 
 # ---------- sources
 
+def initials(note) -> str | None:
+    """The abbreviations of a note's topic: initials of consecutive words of its title
+    (BFS for Breadth-First Search), kept only if the note itself writes them in capitals."""
+    runs: set[str] = set()
+    for part in re.split(r"[:,;()]", note.display_title.lower()):
+        ws = [w for w in re.findall(r"[a-z]+", part) if w not in ("a", "an", "and", "for", "in", "of", "the", "to")]
+        runs |= {"".join(w[0] for w in ws[i:j]).upper() for i in range(len(ws)) for j in range(i + 2, len(ws) + 1)}
+    text = " ".join(f.raw for f in note.files.values())
+    return " ".join(sorted(r.lower() for r in runs if re.search(rf"(?<![A-Za-z\\]){r}s?(?![A-Za-z])", text))) or None
+
+
 def notes_source(cx: Context) -> Table:
-    tb = Table(["t", "h", "p", "pt", "cs", "r"], shared=("p", "pt", "cs"))
+    tb = Table(["t", "h", "p", "pt", "cs", "r", "al"], shared=("p", "pt", "cs"))
     br = cx.branches()
     for n in cx.notes.values():
         part, title = br.get(n.branch, ("", ""))
         tb.add(t=n.display_title, h=f"notes/{n.id}.html", p=f"{part} › {title}" if title else "",
-               pt=cx.part(n), cs=cx.courses(n), r=cx.rel(n.id))
+               pt=cx.part(n), cs=cx.courses(n), r=cx.rel(n.id), al=initials(n))
     return tb
 
 
