@@ -1,6 +1,6 @@
 <!-- Filter bar for chapter summary pages (build/summaries.py, meta/SPEC.md §14)
      and for the exercises of a note page. Summary pages carry a .summary-filters
-     placeholder; a note page with two or more exercises gets the bar above its
+     placeholder; a note page with five or more exercises gets the bar above its
      exercises. Filters: content type (summaries only), source (the resource an
      exercise cites, when the page has several), written / code (when the page
      has both), level, progress state (from progress.html, via
@@ -29,7 +29,7 @@
   .solutions-hidden .problem-group :is(.callout, .sol-none) { display: none !important; }
   @media print {
     #quarto-sidebar, #quarto-margin-sidebar, .navbar, #quarto-header, .summary-filters, nav.page-navigation,
-    .page-footer, .pg-mark, .pg-note-row, .pg-bsum, .beyond-summary, .quarto-title-breadcrumbs, .course-banner,
+    .page-footer, .pg-mark, .pg-note-row, .beyond-summary, .quarto-title-breadcrumbs, .course-banner,
     .callout-header .callout-btn-toggle { display: none !important; }
     #quarto-content { display: block !important; }
     main.content { max-width: none !important; margin: 0 !important; padding: 0 !important; }
@@ -45,7 +45,7 @@
 <script>
 (function () {
   // Two modes, one look. Summary pages carry a .summary-filters placeholder
-  // (build/summaries.py). Note pages with two or more exercises get the same bar
+  // (build/summaries.py). Note pages with five or more exercises get the same bar
   // above their exercises, with only the facets that page can use.
   const SOURCE = { key: "source", label: "Source", type: "check", options: [] };   // filled per page
   const YEAR = { key: "year", label: "Year", type: "check", options: [] };       // filled per page
@@ -238,7 +238,7 @@
     const box = document.querySelector(".summary-filters");
     if (box) { build(box, "study-summary-filters", true); return; }
     const probs = document.querySelectorAll("main .problem-group");
-    if (probs.length < 2) return;
+    if (probs.length < 5) return;
     const bar = document.createElement("div");
     bar.className = "summary-filters exercise-filters";
     bar.setAttribute("role", "group");
