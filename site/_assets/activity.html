@@ -2,8 +2,8 @@
      browser's change log (StudyProgress.log(), progress.html). Columns are weeks (Monday first), the shade is
      the number of marks that day (local time), the segmented control filters by state, and a click (or the
      arrow keys and Enter) lists that day's marks with links, notes and exercises apart (a practice problem shows its title and judge and links to its card on the Practice page; an exercise
-     shows its label from site-data.json "exercises" and its note's title; blocks are listed under their note, labels from
-     blocks.json, and hovering a note opens a card of its blocks as dots). Titles come from site-data.json. Nothing is
+     shows its label and its note's title; blocks are listed under their note, and hovering a note opens a card of its
+     blocks as dots). Titles and labels come from StudySite.items (site-data.html). Nothing is
      stored or sent anywhere. Mounts into #activity (build/web.py home_header). -->
 <style>
   .act { --act-cell: 11px; --act-gap: 2px; --act-empty: color-mix(in srgb, var(--bs-body-color) 9%, transparent);
@@ -12,6 +12,7 @@
   .act-stats { display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; }
   .act-stat b { display: block; font-size: 1.25rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
   .act-stat span { font-size: var(--fs-sm); color: var(--notec); }
+  @media (max-width: 640px) { .act-stats { flex: 1; justify-content: space-between; gap: 0.5rem; } .act-stat span { font-size: var(--fs-xs); } }
   .act-seg { display: inline-flex; border: 1px solid var(--rule); border-radius: var(--r-pill); padding: 2px; gap: 2px; }
   .act-seg button { border: 0; background: none; color: inherit; opacity: 0.7; font-family: inherit; font-weight: 600; font-size: var(--fs-sm); line-height: 1.5; padding: 0.1rem 0.65rem; border-radius: var(--r-pill); cursor: pointer; }
   .act-seg button:hover { opacity: 1; }
@@ -90,7 +91,7 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   function mount(host) {
-    let blocksData = null, blockIdx = null;
+    let blocks = {}, find = null;
     let filter = "all", selected = key(new Date()), data = null, first = true, byDay = new Map(), cells = new Map();
     const today = dayStart(new Date());
     const mondayOffset = d => (d.getDay() + 6) % 7;
@@ -228,37 +229,21 @@
       });
     }
 
-    // a note: its title; an exercise: its label (Exercise 1.1.3) and its note's title
-    function resolve(item) {
-      const d = data || {};
-      const titles = d.titles || {};
-      if (BLOCK.test(item)) {
-        const b = blockIdx && blockIdx.get(item);
-        return b ? { block: true, note: false, noteId: b.note, title: b.label, sub: b.name, href: "notes/" + b.note + ".html#" + item }
-                 : { block: true, note: false, title: item, href: null };
-      }
-      if (titles[item]) return { note: true, title: titles[item], href: "notes/" + item + ".html" };
-      const p = (d.practice || {})[item];   // an online problem: its own title, "CSES · #1637 · Dynamic Programming", and its card on the Practice page
-      if (p) return { practice: true, title: p[0], sub: [p[1], p[2] && "#" + p[2], p[3]].filter(Boolean).join(" · "), href: "practice.html#" + item };
-      const label = (d.exercises || {})[item] || "Exercise";
-      for (const [n, probs] of Object.entries(d.notes || {})) {
-        if (probs.includes(item) && titles[n]) return { title: label, sub: titles[n], href: "notes/" + n + ".html#" + item };
-      }
-      return { title: item, href: null };
-    }
+    // what a mark is on (StudySite.items), or its id alone when it is gone from the site
+    const resolve = item => find(item) || { title: item, kind: BLOCK.test(item) ? "block" : "" };
 
     function drawList() {
       list.textContent = "";
       const es = (byDay.get(selected) || []).slice().sort((a, b) => b.t - a.t);
       list.appendChild(el("h3", "", longDate(parse(selected))));
-      if (!es.length) return;
+      if (!es.length || !find) return;
       const rows = es.map(e => [e, resolve(e.i)]);
       // notes, each with the blocks marked under it that day (a note not marked itself shows as a plain title)
       const groups = new Map();
       const slot = id => { if (!groups.has(id)) groups.set(id, { own: null, blocks: [] }); return groups.get(id); };
-      rows.forEach(([e, r]) => { if (r.note) slot(e.i).own = [e, r]; });
+      rows.forEach(([e, r]) => { if (r.kind === "note") slot(e.i).own = [e, r]; });
       const loose = [];
-      rows.forEach(([e, r]) => { if (r.block) { if (r.noteId) slot(r.noteId).blocks.push([e, r]); else loose.push([e, r]); } });
+      rows.forEach(([e, r]) => { if (r.kind === "block") { if (r.note) slot(r.note).blocks.push([e, r]); else loose.push([e, r]); } });
       if (groups.size) {
         list.append(el("h4", "", `Notes · ${groups.size}`));
         const u = el("ul");
@@ -279,10 +264,11 @@
         list.appendChild(u);
       }
       if (loose.length) list.append(el("h4", "", `Blocks · ${loose.length}`), ul(loose));
-      const prs = rows.filter(([, r]) => r.practice);
+      const prs = rows.filter(([, r]) => r.kind === "practice");
       if (prs.length) list.append(el("h4", "", `Practice · ${prs.length}`), ul(prs));
-      const exs = rows.filter(([, r]) => !r.note && !r.block && !r.practice);
+      const exs = rows.filter(([, r]) => !["note", "block", "practice"].includes(r.kind));
       if (exs.length) list.append(el("h4", "", `Exercises · ${exs.length}`), ul(exs));
+      window.StudySite.typeset(list).catch(() => { /* offline: the TeX stays readable */ });
     }
 
     function ghost(id, title) {   // a note that only had blocks marked that day
@@ -303,12 +289,12 @@
     function hideCardSoon() { clearTimeout(cardTimer); cardTimer = setTimeout(() => { card.hidden = true; }, 150); }
     function showCard(li, noteId, todayIds) {
       clearTimeout(cardTimer);
-      const P = window.StudyProgress, blocks = (blocksData && blocksData[noteId]) || [];
-      if (!blocks.length) { card.hidden = true; return; }
+      const P = window.StudyProgress, own = blocks[noteId] || [];
+      if (!own.length) { card.hidden = true; return; }
       const titles = (data && data.titles) || {};
       card.textContent = "";
       const states = { mastered: 0, reviewing: 0, learned: 0 };
-      blocks.forEach(([id]) => { const s = P.stateOf(id); if (states[s] != null) states[s]++; });
+      own.forEach(([id]) => { const s = P.stateOf(id); if (states[s] != null) states[s]++; });
       const bar = el("span", "act-tbar");
       ["mastered", "reviewing", "learned"].forEach(s => { if (!states[s]) return; const i = el("i"); i.style.flex = states[s]; i.style.background = `var(--pg-${s})`; bar.appendChild(i); });
       const ns = P.stateOf(noteId), head = el("b", "", titles[noteId] || noteId);
@@ -316,7 +302,7 @@
       head.prepend(nd);
       card.append(head, bar);
       [["defc"], ["thmc"], ["exc"]].forEach(([c]) => {
-        const g = blocks.filter(([id]) => KIND_COLOUR(id) === c);
+        const g = own.filter(([id]) => KIND_COLOUR(id) === c);
         if (!g.length) return;
         const box = el("div", "act-grp");
         box.style.setProperty("--g", `var(--${c})`);
@@ -402,14 +388,7 @@
 
     draw();
     document.addEventListener("study-progress-change", draw);   // another tab's marks arrive through progress.html's storage listener
-    window.StudySite.data.then(d => { data = d; drawList(); });
-    // the blocks of every note (labels, names), fetched once for the day list and the note cards
-    fetch(new URL("blocks.json", window.StudySite.root)).then(r => r.json()).then(b => {
-      blocksData = b;
-      blockIdx = new Map();
-      for (const [note, bs] of Object.entries(b)) for (const [id, label, name] of bs) blockIdx.set(id, { note, label, name });
-      drawList();
-    }).catch(() => { /* no block labels: ids are shown */ });
+    Promise.all([window.StudySite.data, window.StudySite.items()]).then(([d, items]) => { data = d; ({ find, blocks } = items); drawList(); });
   }
 
   function start() {

@@ -79,6 +79,13 @@ chapters:
    published (§10) keeps this repository private and the course file does not
    link it.
 
+The home page starts with what to go on with (owner decision, 2026-12-22): the
+note opened last ("Continue") and at most three marked items that are due again
+("Review", §17.9.4). There is no introduction and no count of notes, courses or
+due items; a part with nothing to show is left out, and without both the panel
+shows the site's title. Below it are the links to the other pages and the jump
+links to the fields.
+
 The home page shows an activity heatmap of the last 53 weeks (one square per
 day, shaded by the number of progress marks changed that day, filter by state,
 streaks, and the marks of a chosen day, notes and exercises listed apart, each

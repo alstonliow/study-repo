@@ -44,16 +44,19 @@ window.STUDY_PROGRESS_CONFIG = {
   .pg-steps:has(.pg-step[data-k="3"]:hover) .pg-step { border-color: var(--pg-c); box-shadow: inset 0 0 0 0.5rem color-mix(in srgb, var(--pg-c) 35%, transparent); }
   .pg-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .pg-label:empty { display: none; }
-  @media (pointer: coarse) { .pg-step { width: 1.05rem; height: 1.05rem; } .pg-steps { gap: 6px; } }
+  @media (pointer: coarse) { .pg-step { width: 1.05rem; height: 1.05rem; } .pg-steps { gap: 14px; } .pg-step::after { inset: -0.6rem -7px; } }
   /* block marks: the same three circles, smaller, top right of a definition, theorem or example box, faint until used */
   .has-bmark { position: relative; }
-  .has-bmark > p:first-child { padding-right: 2.6rem; }
+  /* room for the circles: in the title bar where there is one, so the bar keeps its full width */
+  .has-bmark > p:first-child:not(:has(> .theorem-title)) { padding-right: 2.6rem; }
+  .has-bmark > p:first-child > .theorem-title { padding-right: 3.6rem; }
   .pg-mark.pg-bmark { position: absolute; top: 0.5em; right: 0.6em; z-index: 1; opacity: 0.3; transition: opacity 0.15s; }
   .pg-bmark .pg-label { display: none; }
   .pg-bmark .pg-step { width: 0.5rem; height: 0.5rem; border-width: 1.25px; }
   .pg-bmark .pg-steps { gap: 3px; }
   .has-bmark:hover > .pg-bmark, .pg-bmark:focus-within, .pg-bmark:not([data-state="new"]) { opacity: 0.85; }
-  @media (pointer: coarse) { .pg-mark.pg-bmark { opacity: 0.6; } .pg-bmark .pg-step { width: 0.8rem; height: 0.8rem; } }
+  @media (pointer: coarse) { .pg-mark.pg-bmark { opacity: 0.6; } .pg-bmark .pg-step { width: 0.8rem; height: 0.8rem; } .pg-bmark .pg-steps { gap: 14px; }
+    .has-bmark > p:first-child:not(:has(> .theorem-title)), .has-bmark > p:first-child > .theorem-title { padding-right: 5.4rem; } }
   /* the block summary beside the note mark: one run of dots per kind, led by the kind's rule colour; no words */
   .pg-note-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
   .pg-bsum { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.3rem 1rem; }
@@ -122,7 +125,7 @@ window.STUDY_PROGRESS_CONFIG = {
   // ---------- remote (Cloudflare Worker, sync/) ----------
   const SYNCKEY = "study-progress-sync-key";
   const syncUrl = (cfg.SYNC_URL || "").replace(/\/+$/, "");
-  let syncKey = null, syncError = false, syncRejected = false, drawAuth = () => {};
+  let syncKey = null, syncError = false, syncRejected = false, synced = false, drawAuth = () => {};
   try { syncKey = localStorage.getItem(SYNCKEY); } catch (e) { /* private mode */ }
   async function call(method, body) {
     let r;
@@ -134,6 +137,7 @@ window.STUDY_PROGRESS_CONFIG = {
     } catch (e) { r = null; }
     if (r && r.status === 401) { disconnect(); syncRejected = true; }
     syncError = !(r && r.ok);
+    if (!syncError) synced = true;
     drawAuth();
     if (syncError) { console.warn("progress sync failed:", r ? r.status : "network"); return null; }
     return r.json();
@@ -433,7 +437,7 @@ window.STUDY_PROGRESS_CONFIG = {
     drawAuth = () => {
       box.innerHTML = "";
       if (syncKey) {
-        box.append(syncError ? "Sync failed · " : "Progress synced · ");
+        box.append(syncError ? "Sync failed · " : synced ? "Progress synced · " : "Syncing… · ");
         if (syncError) button("Retry", () => pull());
         else button("Disconnect", () => { disconnect(); drawAuth(); });
       } else {
@@ -452,13 +456,36 @@ window.STUDY_PROGRESS_CONFIG = {
     pull();
   }
 
-  // read-only access for other page scripts (summary filters); refresh redraws counts after a filter change
-  window.StudyProgress = { stateOf, markOf: item => store[item] || null, refresh: () => render(), log: () => log.slice() };
+  // ---------- review: the items due again, for the home page ----------
+  // An item is due DUE days after its last mark. The most overdue for its interval come first, at most one of a note and
+  // one coding exercise, n in all: [{ item, note, days }]. noteOf(item) gives its note, or null to leave it out. A mark on
+  // the note counts for its blocks too, and examples are not asked.
+  const DUE = { learned: 1, reviewing: 7, mastered: 30 };
+  const midnight = t => new Date(t).setHours(0, 0, 0, 0);
+  function due(noteOf, n) {
+    const today = midnight(Date.now()), all = [], pick = [];
+    for (const [item, m] of Object.entries(store)) {
+      const note = m && DUE[m.s] && !/^(exm|ses)-/.test(item) && noteOf(item);
+      if (!note) continue;
+      const own = store[note], t = BLOCK.test(item) && own && own.s !== "new" ? Math.max(m.t, own.t) : m.t;
+      const days = Math.round((today - midnight(t)) / 864e5);
+      if (days >= DUE[m.s]) all.push({ item, note, days, late: days / DUE[m.s] });
+    }
+    all.sort((a, b) => b.late - a.late || (b.item === b.note) - (a.item === a.note));
+    const code = x => x.item.endsWith("-code");
+    for (const x of all) if (pick.length < n && !pick.some(y => y.note === x.note || (code(x) && code(y)))) pick.push(x);
+    return pick;
+  }
 
-  // another tab changed the marks
-  window.addEventListener("storage", e => {
-    if (e.key === KEY || e.key === LOGKEY || e.key === null) { store = load(); log = loadLog(); render(); }
-  });
+  // read-only access for other page scripts (summary filters); refresh redraws counts after a filter change
+  window.StudyProgress = { stateOf, markOf: item => store[item] || null, due,
+    set: (item, s) => { if (STATES.includes(s)) setState(item, s); },   // a learning path; the same state again renews its time
+    refresh: () => render(), log: () => log.slice() };
+
+  // another tab changed the marks, or the reader did on another page before coming back to this one, kept as it was
+  const reload = () => { store = load(); log = loadLog(); render(); };
+  window.addEventListener("storage", e => { if (e.key === KEY || e.key === LOGKEY || e.key === null) reload(); });
+  window.addEventListener("pageshow", e => { if (e.persisted) reload(); });
 
   // the sidebar is built by sidebar.html once StudySite.data resolves
   function decorateSidebar() {

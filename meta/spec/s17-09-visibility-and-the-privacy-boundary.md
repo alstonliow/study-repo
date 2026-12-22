@@ -57,6 +57,14 @@
    card of its blocks as dots in their current state, grouped by kind, the ones
    marked that day solid; a dot links to its block and its tooltip gives label,
    state and date. The day's tooltip adds the block count and a colour per kind.
+   Review (owner decision, 2026-12-22): a marked note, block or exercise is due
+   again 1 day after its last mark when Learned, 7 days when Reviewing, 30 days
+   when Mastered (`StudyProgress.due`, `_assets/progress.html`). The most overdue
+   for its interval comes first, at most one item of a note and one coding
+   exercise at a time. A mark on the note also counts as a look at its blocks.
+   Examples, terminal sessions and online-judge problems are left out.
+   "Remembered" moves the item one state up (Mastered stays, with today's date),
+   "Forgot" puts it back to Learned. Nothing beyond the marks is stored.
 5. §10 and the `raw/` rules apply to all content. Excluded material is not
    allowed in the private store either, except the tutoring exercises of
    §17.15.6 (owner decision, 2026-11-20).

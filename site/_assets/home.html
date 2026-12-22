@@ -1,0 +1,121 @@
+<!-- The top of the home page: Continue (the note opened last, sidebar.html StudyRecent) and Review (at most three
+     marked items that are due again, progress.html StudyProgress.due). Remembered moves an item one state up, Forgot
+     takes it back to Learned; a row stays after its answer, so the other answer corrects a slip, and the next items
+     come with the next visit. Without either the panel shows the site's title. Mounts into .home-hero
+     (build/web.py home_header), which keeps the height of the last visit until the rows are here. -->
+<style>
+  .home-now { display: flex; flex-wrap: wrap; gap: 1.2rem 2.4rem; font-family: "Source Sans 3", system-ui, sans-serif; }
+  .home-now > [hidden] { display: none; }
+  .home-now .ui-label { display: block; margin-bottom: 0.45rem; }
+  .home-sub { font-size: var(--fs-sm); line-height: 1.35; color: var(--notec); }
+  .home-cont { flex: 2 1 15rem; min-width: 0; color: var(--bs-body-color); text-decoration: none; }
+  .home-cont b { display: block; margin-bottom: 0.15rem; font: 700 1.5rem/1.25 "Source Serif 4", Georgia, serif; letter-spacing: -0.01em; }
+  .home-cont:hover b, .home-due a:hover b { color: var(--accent); }
+  .home-review { flex: 3 1 20rem; min-width: 0; }
+  .home-due { list-style: none; margin: -0.3rem 0 0; padding: 0; }
+  .home-due li { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.4rem 0; }
+  .home-due li + li { border-top: 1px solid var(--rule); }
+  .home-due .pg-dot { width: 0.55rem; height: 0.55rem; margin-right: 0.4rem; vertical-align: 0; }
+  .home-due a { flex: 1; min-width: 0; color: var(--bs-body-color); text-decoration: none; }
+  .home-due a b { display: block; font-weight: 600; line-height: 1.3; }
+  .home-due .home-sub { display: block; }
+  .home-due button { position: relative; flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; border: 1px solid var(--rule);
+                     border-radius: 50%; background: var(--bs-body-bg); color: var(--notec); }
+  .home-due button:hover { border-color: var(--accent); color: var(--accent); }
+  .home-due button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--bs-body-bg); }
+  .home-due li[data-done] a { opacity: 0.55; }
+  .home-cont:focus-visible, .home-due a:focus-visible, .home-due button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+  .home-due button:focus-visible { border-radius: 50%; }
+  @media (pointer: coarse) { .home-due button::after { content: ""; position: absolute; inset: -0.5rem -0.3rem; } }     /* a finger's width */
+</style>
+<script>
+(function () {
+  const hero = document.querySelector(".home-hero"), site = window.StudySite, SP = window.StudyProgress;
+  if (!hero || !site || !SP) return;
+  const UP = { learned: "reviewing", reviewing: "mastered", mastered: "mastered" }, ROWS = 3;
+  const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+  const url = h => new URL(h, site.root).href;
+  const now = el("div", "home-now"), cont = el("a", "home-cont"), review = el("section", "home-review"), list = el("ul", "home-due");
+  review.setAttribute("aria-label", "Review");
+  review.append(el("span", "ui-label", "Review"), list);
+  now.append(cont, review);
+  hero.append(now);
+  let find = null, data = null, day = "", answered = false;
+
+  // the last note opened; its title and place are looked up once the site data is here (a note may have moved)
+  function drawContinue() {
+    let note = null;
+    for (const r of (window.StudyRecent && window.StudyRecent()) || []) {
+      const m = r.h.match(/^notes\/(.+)\.html$/), id = m && ((data && data.aliases[m[1]]) || m[1]);
+      if (!id || /\/(index|summary)$/.test(id)) continue;
+      note = data ? find(id) : { title: r.t, branch: "\u00a0", href: r.h };
+      if (note) break;
+    }
+    cont.hidden = !note;
+    if (!note) return;
+    cont.href = url(note.href);
+    cont.replaceChildren(el("span", "ui-label", "Continue"), el("b", "", note.title), el("span", "home-sub", note.branch));
+  }
+
+  function row({ item, days }) {
+    const x = find(item), note = find(x.note), li = el("li"), a = el("a"), dot = el("span", "pg-dot"), from = SP.stateOf(item);
+    // a block by its name, anything else by its note: "Exercise 5.2.3" alone says nothing
+    const name = (x.kind === "block" && x.sub) || note.title;
+    dot.dataset.item = item;
+    dot.dataset.state = from;
+    a.href = url(x.href);
+    const sub = el("span", "home-sub", `${x === note ? x.branch : x.title} · ${days} d`);
+    sub.prepend(dot);
+    a.append(el("b", "", name), sub);
+    li.append(a);
+    const answers = [["Forgot", "arrow-counterclockwise", "learned"], ["Remembered", "check2", UP[from]]].map(([label, icon, to]) => {
+      const b = el("button");
+      b.type = "button";
+      b.title = label;
+      b.setAttribute("aria-label", `${label}: ${name}`);
+      b.setAttribute("aria-pressed", "false");
+      b.append(el("i", `bi bi-${icon}`));
+      b.addEventListener("click", () => {
+        if (b.getAttribute("aria-pressed") === "true") return;
+        answered = true;
+        li.dataset.done = "";
+        answers.forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+        SP.set(item, to);
+      });
+      return b;
+    });
+    li.append(...answers);
+    return li;
+  }
+
+  function drawReview() {
+    if (!find || answered) return;                     // the rows stay as they are once one is answered
+    const due = SP.due(id => { const x = find(id); return x && x.kind !== "practice" ? x.note : null; }, ROWS);
+    const key = due.map(x => x.item).join();
+    review.hidden = !due.length;
+    if (list.dataset.key === key) return;
+    list.dataset.key = key;
+    list.replaceChildren(...due.map(row));
+    site.typeset(list).catch(() => { /* offline: the TeX stays readable */ });
+  }
+
+  function draw() {
+    day = new Date().toDateString();
+    drawContinue();
+    drawReview();
+    const on = !cont.hidden || !review.hidden;
+    if (!find) { if (on) hero.classList.add("on"); return; }
+    hero.classList.toggle("on", on);
+    hero.style.minHeight = "";
+    try { if (on) localStorage.setItem("study-home-height", hero.offsetHeight); else localStorage.removeItem("study-home-height"); } catch (e) { /* private mode */ }
+  }
+  review.hidden = true;
+  draw();
+  Promise.all([site.data, site.items()]).then(([d, items]) => { data = d; find = items.find; draw(); });
+  document.addEventListener("study-progress-change", draw);
+  // back from a note (the browser may keep this page as it was), or the next morning
+  const again = () => { answered = false; draw(); };
+  window.addEventListener("pageshow", ev => { if (ev.persisted) again(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && day !== new Date().toDateString()) again(); });
+})();
+</script>
