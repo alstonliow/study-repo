@@ -27,7 +27,7 @@
    original id stays as an overview so existing references do not break.
 7. **Moving** a knowledge point or a folder of them is done only with
    `build/move_note.py OLD NEW`. It rewrites `@sec-` references, `requires`,
-   course files and `meta/taxonomy.yml`, and adds the old id to the note's
+   course and resource files, learning paths and the taxonomy, and adds the old id to the note's
    `aliases` (§4). The website keeps a redirect page at every old address, and
    progress marks saved under an old id move to the new one. An alias is never
    reused as the id of another note. Block ids never change when a note moves.

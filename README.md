@@ -36,7 +36,7 @@ Generated from the notes by `make readme`:
 |  | Combinatorial Optimization | 3 | 23 | 71 | 23 |
 |  | Numerical Analysis | 7 | 32 | 10 | 60 |
 |  | Mathematical Finance | 3 | 11 | 5 | 11 |
-| Computer Science | Algorithms | 7 | 125 | 171 | 222 |
+| Computer Science | Algorithms | 7 | 125 | 171 | 224 |
 |  | Advanced Data Structures | 4 | 25 | 26 | 22 |
 |  | Advanced Algorithms | 5 | 49 | 71 | 49 |
 |  | Algorithmic Game Theory | 12 | 38 | 102 | 34 |
@@ -51,7 +51,7 @@ Generated from the notes by `make readme`:
 |  | Deep Learning | 5 | 38 | 47 | 72 |
 |  | Natural Language Processing and Language Models | 7 | 49 | 21 | 49 |
 |  | Reinforcement Learning and Control | 3 | 26 | 25 | 15 |
-| **Total** | | **238** | **1586** | **3085** | **2162** |
+| **Total** | | **238** | **1586** | **3085** | **2164** |
 
 55 courses are mapped onto the topic tree:
 
@@ -173,7 +173,8 @@ courses: [`meta/CONTRIBUTING.md`](meta/CONTRIBUTING.md). Full specification:
   and publishers**; each records its source in the `source` attribute. They are
   not covered by this repository's licence and will be removed or replaced by
   citations on request from the copyright holder.
-- Official solutions are never copied; every solution here is our own.
+- A course's own solutions to its homework may be the basis of a solution here;
+  textbook answer sections and solution manuals are never used.
 - Quizzes, exams, lecture slides and textbook files are never included.
 - Code excerpts from permissively licensed resources are listed in
   [`NOTICES.md`](NOTICES.md).

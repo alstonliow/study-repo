@@ -62,7 +62,8 @@ Problem statement, copied verbatim.
 1. Create a folder under an existing branch (see `meta/taxonomy.md`), with a
    lowercase hyphenated name, e.g. `notes/math/discrete/counting/stars-and-bars/`,
    and add the folder name to that branch's `notes:` list in
-   `meta/taxonomy.yml`, at the place where it should appear.
+   `meta/taxonomy/<field>.yml`, at the place where it should appear.
+   `python3 build/new_note.py ID` does both.
 2. Write `note.md`:
 
    ```markdown
@@ -163,7 +164,7 @@ python3 build/move_note.py math/discrete/counting/stars-and-bars math/discrete/c
 ```
 
 It works for a single note or a whole folder (`math/discrete/graph`), updates
-every reference, `requires`, the course files and `meta/taxonomy.yml`, and
+every reference, `requires`, the course and resource files, learning paths and the taxonomy, and
 records the old id under `aliases`, so old links redirect and progress marks
 follow. Add `--dry-run` to see what it would change.
 
@@ -225,7 +226,9 @@ Math symbols typed as characters match their TeX names (`σ-algebra` finds `$\si
 Every knowledge point and exercise on the website has a mark:
 **New → Learned → Reviewing → Mastered**, shown as three steps: tap a step to
 set that state, tap the top filled step to go back one. Branch pages and the
-home page show the totals.
+home page show the totals. The top of the home page lists up to three items that
+are due again: ✓ (remembered) moves one a state up, ↺ (forgot) puts it back to
+Learned.
 
 Marks are saved in the browser. To sync them across devices, choose
 "Sync progress" at the bottom of the sidebar and enter the sync key once per
@@ -237,7 +240,7 @@ set it up is in [`sync/README.md`](../sync/README.md).
 | Path | Contents |
 |---|---|
 | `notes/` | The notes: one folder per knowledge point, `<field>/<area>/<branch>/<note>/` with `note.md` and optional `example.md`, `exercise.md`, `solution.md` |
-| `meta/` | Specification (`SPEC.md`), taxonomy (`taxonomy.yml`, the list of parts, branches and notes; `taxonomy.md`, its rules and history), notation, course files (`courses/`), relationship types (`relations.yml`), numbering formats (`numbering.yml`), parked ideas (`ideas.md`) |
+| `meta/` | Specification (`SPEC.md`), taxonomy (`taxonomy/`, the parts, branches and notes, one file per field, read through `taxonomy.yml`; `taxonomy.md`, its rules and history), notation, course files (`courses/`), relationship types (`relations.yml`), numbering formats (`numbering.yml`), parked ideas (`ideas.md`) |
 | `resources/` | One YAML file per resource (book, course notes, ...): its chapters and sections as nodes, editions, and the format of its source keys (`meta/SPEC.md` §17.12) |
 | `build/` | `model.py` (the one parser), registries (`kinds.py`, `sources.py`), `outline.py` and `numbering.py`, `refs.py`, `filters.py`, `transforms.py`; site (`make_site.py`, `web.py`, `summaries.py`, `graphs.py`, `tikz.py`), PDF (`make_pdf.py`, `book.py`), shared figure styles (`figures.tex`), checks (`check.py`), `move_note.py` |
 | `site/` | Quarto website: `_quarto.yml` and `_assets/` (themes, styles, page scripts, Lua filter, favicon) are hand-written; everything else there is generated and not committed |
