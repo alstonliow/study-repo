@@ -9,7 +9,7 @@ status: draft
 
 The stochastic integral is built by extending a simple Riemann-sum definition by continuity, so the space of integrators must be complete.
 
-::: {#def-m2-space .definition name="The spaces M² and M²_c"}
+::: {#def-m2-space .definition name="The spaces $\mathcal M^2$ and $\mathcal M^2_c$"}
 
 Let $\mathcal M^2$ be the càdlàg martingales $X$ with $\sup_tE[X_t^2]<\infty$, and $\mathcal M^2_c\subseteq\mathcal M^2$ those with continuous paths. By martingale convergence (@thm-continuous-martingale-convergence) $X_t\to X_\infty$ almost surely and in $L^2$, and
 $$(X,Y)_{\mathcal M^2}=E[X_\infty Y_\infty],\qquad\lVert X\rVert_{\mathcal M^2}=E[X_\infty^2]^{1/2}.$$

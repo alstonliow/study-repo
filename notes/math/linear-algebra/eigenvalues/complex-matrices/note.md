@@ -11,7 +11,7 @@ status: draft
 
 A real matrix can have complex eigenvalues (@exm-eigenvalues-special-matrices), so complex vectors cannot be avoided. What replaces length, symmetry and orthogonality for them? The plain dot product fails as a length: $(1,i)\cdot(1,i)=1+i^2=0$. Conjugating one factor fixes this.
 
-::: {#def-complex-inner-product .definition name="Inner product and length in C^n"}
+::: {#def-complex-inner-product .definition name="Inner product and length in $\mathbb{C}^n$"}
 
 For $\mathbf{z},\mathbf{w}\in\mathbb{C}^n$,
 $$\mathbf{w}^{\mathsf H}\mathbf{z}=\bar w_1z_1+\dots+\bar w_nz_n,\qquad \lVert\mathbf{z}\rVert^2=\mathbf{z}^{\mathsf H}\mathbf{z}=\lvert z_1\rvert^2+\dots+\lvert z_n\rvert^2,$$

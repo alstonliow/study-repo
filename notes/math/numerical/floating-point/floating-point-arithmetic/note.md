@@ -42,7 +42,7 @@ The positive numbers of the toy system $\beta=2$, $t=3$, $-1\le e\le3$: signific
 
 :::
 
-::: {#thm-rounding-relative-error .theorem name="Rounding has relative error at most ε_mach"}
+::: {#thm-rounding-relative-error .theorem name="Rounding has relative error at most $\varepsilon_{\text{mach}}$"}
 
 Let $\operatorname{fl}(x)$ be a nearest floating-point number to a real $x$ with $\beta^{e_{\min}-1}\le\lvert x\rvert\le\beta^{e_{\max}}(1-\beta^{-t})$ (no underflow or overflow). Then
 $$\operatorname{fl}(x)=x(1+\delta)\qquad\text{for some }\lvert\delta\rvert\le\varepsilon_{\text{mach}}.$$

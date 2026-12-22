@@ -183,7 +183,7 @@ The normal form of a Hermitian form on $\mathbb C^5$ with $p=2$, $q=1$: $\operat
 
 :::
 
-::: {#exm-hermitian-form .example name="A Hermitian form on C^2"}
+::: {#exm-hermitian-form .example name="A Hermitian form on $\mathbb{C}^2$"}
 
 Let $\phi(\mathbf z,\mathbf w)=\mathbf z^{\mathsf T}A\bar{\mathbf w}$ with $A=\begin{bmatrix}1&i\\-i&1\end{bmatrix}=A^{\mathsf H}$. Then $\phi(\mathbf z,\mathbf z)=\lvert z_1\rvert^2+iz_1\bar z_2-i\bar z_1z_2+\lvert z_2\rvert^2=\lvert z_1-i z_2\rvert^2$, since $\lvert z_1-iz_2\rvert^2=(z_1-iz_2)(\bar z_1+i\bar z_2)$. So $\phi$ is positive semi-definite of rank $1$: $p=1$, $q=0$, and $\phi(\mathbf z,\mathbf z)=0$ on the line $z_1=iz_2$. Its matrix has eigenvalues $0$ and $2$, in agreement.
 

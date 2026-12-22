@@ -129,7 +129,7 @@ Row space and nullspace as orthogonal complements in $\mathbb R^3$, as in @exm-o
 
 :::
 
-::: {#thm-ata-invertible .theorem name="When A^T A is invertible"}
+::: {#thm-ata-invertible .theorem name="When $A^{\mathsf T}A$ is invertible"}
 
 $N(A^{\mathsf T}A)=N(A)$. Hence $A^{\mathsf T}A$ has the same rank as $A$, and $A^{\mathsf T}A$ is invertible exactly when the columns of $A$ are independent.
 

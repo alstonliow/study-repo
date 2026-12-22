@@ -43,7 +43,7 @@ If $W$ is a subspace then $\mathbf{0}\in W$.
 
 :::
 
-::: {#exm-subspaces-of-r3 .example name="The subspaces of R^3"}
+::: {#exm-subspaces-of-r3 .example name="The subspaces of $\mathbb{R}^3$"}
 
 The subspaces of $\mathbb{R}^3$ are: $\{\mathbf{0}\}$; every line through $\mathbf{0}$; every plane through $\mathbf{0}$; and $\mathbb{R}^3$ itself. A line or plane that misses the origin is not a subspace. Neither is the first quadrant of $\mathbb{R}^2$ (not closed under multiplication by $-1$), nor the union of two different lines through $\mathbf{0}$ (not closed under addition).
 

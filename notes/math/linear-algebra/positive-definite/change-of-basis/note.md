@@ -100,7 +100,7 @@ The basis of @exm-haar-basis drawn as signals of length $4$: the average $\mathb
 
 :::
 
-::: {#exm-haar-basis .example name="A Haar-type basis in R^4"}
+::: {#exm-haar-basis .example name="A Haar-type basis in $\mathbb{R}^4$"}
 
 The orthogonal vectors
 $$(1,1,1,1),\quad(1,1,-1,-1),\quad(1,-1,0,0),\quad(0,0,1,-1)$$

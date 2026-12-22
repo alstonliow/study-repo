@@ -120,7 +120,7 @@ A symmetric matrix equals its transpose: entries in mirror positions across the 
 
 :::
 
-::: {#prp-ata-symmetric .proposition name="A^T A is symmetric"}
+::: {#prp-ata-symmetric .proposition name="$A^{\mathsf T}A$ is symmetric"}
 
 For every $m\times n$ matrix $R$, the $n\times n$ matrix $R^{\mathsf T}R$ and the $m\times m$ matrix $RR^{\mathsf T}$ are symmetric.
 
@@ -134,7 +134,7 @@ For every $m\times n$ matrix $R$, the $n\times n$ matrix $R^{\mathsf T}R$ and th
 
 :::
 
-::: {#prp-symmetric-ldlt .proposition name="Symmetric LU is LDL^T"}
+::: {#prp-symmetric-ldlt .proposition name="Symmetric LU is $LDL^{\mathsf T}$"}
 
 If a symmetric matrix $S$ has $S=LDU$ as in @cor-ldu-factorization, then $U=L^{\mathsf T}$, so $S=LDL^{\mathsf T}$.
 
@@ -154,7 +154,7 @@ A *permutation matrix* is $I$ with its rows in some order. Equivalently it has e
 
 :::
 
-::: {#prp-permutation-inverse-transpose .proposition name="P^{-1} = P^T"}
+::: {#prp-permutation-inverse-transpose .proposition name="$P^{-1}=P^{\mathsf T}$"}
 
 Every permutation matrix satisfies $P^{\mathsf T}P=I$, so $P^{-1}=P^{\mathsf T}$. The product of two permutation matrices is a permutation matrix.
 

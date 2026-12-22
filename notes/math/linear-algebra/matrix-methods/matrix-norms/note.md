@@ -9,7 +9,7 @@ status: draft
 
 A norm measures the size of a vector or a matrix. For matrices the useful norms are all read off from the singular values, and the ratio of the largest to the smallest singular value measures how sensitive $A\mathbf{x}=\mathbf{b}$ is to errors.
 
-::: {#def-vector-p-norms .definition name="The ℓ¹, ℓ² and ℓ^∞ norms" related="def-norm"}
+::: {#def-vector-p-norms .definition name="The $\ell^1$, $\ell^2$ and $\ell^\infty$ norms" related="def-norm"}
 
 For $\mathbf{v}=(v_1,\dots,v_n)\in\mathbb{R}^n$,
 $$\lVert\mathbf{v}\rVert_1=\sum_{i}\lvert v_i\rvert,\qquad \lVert\mathbf{v}\rVert_2=\Big(\sum_i v_i^2\Big)^{1/2},\qquad \lVert\mathbf{v}\rVert_\infty=\max_i\lvert v_i\rvert.$$

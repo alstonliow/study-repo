@@ -211,7 +211,7 @@ $$(\#\text{nodes})-(\#\text{edges})+(\#\text{independent loops})=1.$$
 
 In @exm-incidence-matrix-four-nodes: $4-5+2=1$.
 
-::: {#rmk-incidence-matrices-1 .remark name="Networks and A^T C A"}
+::: {#rmk-incidence-matrices-1 .remark name="Networks and $A^{\mathsf T}CA$"}
 
 In an electrical network, potentials $\mathbf{x}$ give potential differences $\mathbf{e}=A\mathbf{x}$; Ohm's law gives currents $\mathbf{y}=C\mathbf{e}$ with a diagonal matrix $C$ of conductances; Kirchhoff's law says $A^{\mathsf T}\mathbf{y}=\mathbf{f}$ for the external currents $\mathbf{f}$. Together: $A^{\mathsf T}CA\,\mathbf{x}=\mathbf{f}$. The matrix $A^{\mathsf T}A$ is the graph Laplacian: degrees on the diagonal, $-1$ for each edge off the diagonal.
 

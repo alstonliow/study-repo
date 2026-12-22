@@ -144,7 +144,7 @@ The shapes in $A=QR$. $R$ is upper triangular because Gram–Schmidt builds $\ma
 
 :::
 
-::: {#exm-gram-schmidt-three-vectors .example name="Gram–Schmidt in R^3"}
+::: {#exm-gram-schmidt-three-vectors .example name="Gram–Schmidt in $\mathbb{R}^3$"}
 
 Start with $\mathbf{a}_1=(1,1,0)$, $\mathbf{a}_2=(1,0,1)$, $\mathbf{a}_3=(0,1,1)$.
 

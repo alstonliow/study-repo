@@ -9,7 +9,7 @@ status: draft
 
 An algorithm computes $\tilde f(x)$ in floating point instead of the exact $f(x)$. We cannot ask for $\tilde f(x)=f(x)$, and asking for a small relative error is too much when the problem is ill-conditioned. The right demand is that the algorithm add no more error than the problem's own sensitivity forces: it should give the exact answer to a nearby question.
 
-::: {#def-big-o-machine-epsilon .definition name="O(ε_mach)"}
+::: {#def-big-o-machine-epsilon .definition name="$O(\varepsilon_{\text{mach}})$"}
 
 A quantity $\varphi(x,\varepsilon_{\text{mach}})$ is $O(\varepsilon_{\text{mach}})$ if there is a constant $C$ with $\lvert\varphi\rvert\le C\varepsilon_{\text{mach}}$ for all data $x$ in the domain and all sufficiently small $\varepsilon_{\text{mach}}$. We imagine a family of floating-point systems with $\varepsilon_{\text{mach}}\to0$; $C$ may depend on the dimensions of the problem (such as $n$) but not on $x$.
 
