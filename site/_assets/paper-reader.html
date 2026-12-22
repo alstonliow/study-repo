@@ -20,7 +20,7 @@
     --pr-link: var(--bs-link-color); --pr-bg: var(--bs-body-bg); }
   /* header links (item 10.4) */
   .pr-header-links { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .pr-hlink a { display: inline-block; padding: 0.1rem 0.7rem; border: 1px solid var(--bs-border-color);
+  .pr-hlink a { display: inline-block; padding: 0.1rem 0.7rem; font-family: "Source Sans 3", system-ui, sans-serif; border: 1px solid var(--bs-border-color);
     border-radius: var(--r-pill); font-size: var(--fs-md); text-decoration: none; }
   .pr-hlink a:hover { border-color: var(--bs-link-color); }
   /* the bar: tabs, continue, previous / next; stays in view (item 10.5) */
@@ -274,9 +274,6 @@
   }
   input.addEventListener("input", () => { text = input.value; apply(); });
   document.addEventListener("keydown", e => {
-    if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target.closest && e.target.closest("input, textarea, select, [contenteditable='true']"))) {
-      e.preventDefault(); input.focus(); input.select();
-    }
     if (e.key === "Escape" && document.activeElement === input) { input.value = ""; text = ""; apply(); input.blur(); }
   });
   text = q0.get("q") || ""; part = q0.get("part") || "";

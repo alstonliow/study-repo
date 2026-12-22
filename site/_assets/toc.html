@@ -82,6 +82,12 @@
   // a section's list of blocks; those above the first heading get a list at the top of the contents
   const root = toc.querySelector(":scope > ul");
   let lead = null;
+  const paints = [];   // each block entry takes the colour of its title: again after a theme change
+  let dark = document.body.classList.contains("quarto-dark");
+  new MutationObserver(() => {
+    const now = document.body.classList.contains("quarto-dark");
+    if (now !== dark) { dark = now; paints.forEach(f => f()); }
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   const blocksOf = (sec, probs) => {
     let li;
     if (sec) li = liOf.get(sec);
@@ -116,7 +122,9 @@
     a.className = "toc-block";
     a.href = "#" + target.id;
     a.title = raw.replace(/\.\s*$/, "").replace(/\\[()]/g, "");
-    a.style.setProperty("--k", getComputedStyle(t.querySelector("strong, em") || t).color);
+    const paint = () => a.style.setProperty("--k", getComputedStyle(t.querySelector("strong, em") || t).color);
+    paint();
+    paints.push(paint);
     a.innerHTML = (num ? '<span class="tb-num">' + num.textContent + "</span>" : "") +
       (name ? "" : kind);
     if (name) a.append(name);   // TeX stays as written; MathJax typesets the contents below

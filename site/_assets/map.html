@@ -950,7 +950,6 @@ body:has(#tmap) { overflow: hidden; }
       const tg = ev.target;
       const typing = tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.isContentEditable);
       if (typing) return;
-      if (ev.key === "/") { ev.preventDefault(); input.focus(); return; }
       if (ev.key === "Escape") {
         if (drill) drillOut(); else if (sel) select(null);
         return;

@@ -120,6 +120,7 @@
   function open(id) {
     if (!overlay) build();
     center = id; history = [];
+    opener = document.activeElement;
     overlay.hidden = false;
     document.body.style.overflow = "hidden";
     body.textContent = "";
@@ -129,6 +130,7 @@
   function close() {
     overlay.hidden = true;
     document.body.style.overflow = "";
+    if (opener) opener.focus();
   }
 
   // nodes within `max` steps along `next` (max 0 = all), with their distance

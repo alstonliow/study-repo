@@ -90,9 +90,9 @@ main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) { bo
 body.quarto-dark main :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) { background: transparent; box-shadow: inset 0 0 0 1px var(--k-line); }
 
 /* code of examples: a dark block with a language tag; Quarto's copy button stays */
-.example div.sourceCode, .example pre, #code div.sourceCode { position: relative; margin: 0.6rem 0; border: 0; border-radius: var(--r-md);
+.example div.sourceCode, .example pre:not(.run-out pre), #code div.sourceCode { position: relative; margin: 0.6rem 0; border: 0; border-radius: var(--r-md);
   background: var(--db-code-bg) !important; }
-.example pre, #code pre { padding: 0.9rem 1rem; background: var(--db-code-bg) !important; border: 0; border-radius: var(--r-md); }
+.example pre:not(.run-out pre), #code pre:not(.run-out pre) { padding: 0.9rem 1rem; background: var(--db-code-bg) !important; border: 0; border-radius: var(--r-md); }
 .example div.sourceCode > pre, #code div.sourceCode > pre { margin: 0; }
 .example pre code, #code pre code { color: var(--db-code-fg); font-size: var(--fs-sm); background: none; }
 .example pre code span, #code pre code span { color: var(--db-code-fg); }
