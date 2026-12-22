@@ -1,0 +1,187 @@
+<!-- A learning path as a checklist (meta/SPEC.md §17.17), on the pages build/web.py path_page writes.
+     A row keeps the problem's usual mark (progress.html): the box sets Learned (solved alone), the arrows
+     set Reviewing (solved with help, or given up). A Reviewing mark is due after seven days (counted as on the home page): the row then also
+     stands at the top, and its box sets Mastered (written again from an empty file). The same button again
+     takes the last change back, during this visit. The marked row is the last problem opened, or else the
+     first one without a mark; its topic is open when the page loads.
+     A topic's note opens over the list, whole, as the note's own page in a frame (sidebar-state.html hides
+     the site's frame around it), so its formulas, animations and marks work; Back or Esc returns to the row. -->
+<style>
+.cl { max-width: 46rem; margin: 0 auto; font-family: "Source Sans 3", system-ui, -apple-system, sans-serif; }
+body:has(.cl) #title-block-header { max-width: 46rem; margin-inline: auto; }
+.cl-bar { display: flex; align-items: center; gap: 0.9rem; margin: 0 0 1.2rem; color: var(--notec); font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
+.cl-bar span { flex: 1; height: 4px; border-radius: 2px; overflow: hidden; background: var(--rule); }
+.cl-bar i { display: block; height: 100%; background: var(--pg-mastered); transition: width .2s ease; }
+.cl-topic, .cl-due { border: 1px solid var(--rule); border-radius: var(--r-md); background: var(--lc-card); margin: 0 0 0.6rem; }
+.cl-topic > summary, .cl-due > h2 { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.7rem 1rem; border: 0;
+  font: 600 1rem/1.4 "Source Sans 3", system-ui, sans-serif; color: var(--bs-body-color); }
+.cl-topic > summary { cursor: pointer; list-style: none; border-radius: var(--r-md); }
+.cl-topic > summary::-webkit-details-marker { display: none; }
+.cl-topic > summary:hover .cl-name { color: var(--accent); }
+.cl-topic > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cl-n { margin-left: auto; font-weight: 400; font-size: var(--fs-md); color: var(--notec); font-variant-numeric: tabular-nums; }
+.cl-topic.cl-all .cl-n { color: var(--pg-mastered); font-weight: 600; }
+.cl-due { border-color: color-mix(in srgb, var(--pg-reviewing) 55%, var(--rule)); margin-bottom: 1.2rem; }
+.cl-due > h2 { color: var(--pg-reviewing); }
+.cl-due[hidden] { display: none; }
+.cl ol.cl-rows { list-style: none; margin: 0; padding: 0; }
+.cl .cl-row { display: flex; align-items: center; gap: 0.75rem; margin: 0; padding: 0.35rem 0.6rem 0.35rem 1rem; border-top: 1px solid var(--rule); position: relative; }
+.cl-row.cl-now { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.cl-row.cl-now::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--accent); }
+.cl-box, .cl-help { flex: none; display: grid; place-items: center; padding: 0; background: none; cursor: pointer; position: relative; }
+.cl-box { width: 1.35rem; height: 1.35rem; border: 1.5px solid var(--pg-new); border-radius: var(--r-sm); color: var(--lc-card); font: 400 1rem/1 "bootstrap-icons"; }
+.cl-box::after { content: ""; position: absolute; inset: -0.65rem; }          /* a finger's width */
+.cl-box:hover { border-color: var(--pg-learned); }
+.cl-row:is([data-state="learned"], [data-state="mastered"]) .cl-box::before { content: "\F26E"; }
+.cl-row[data-state="learned"] .cl-box { background: var(--pg-learned); border-color: var(--pg-learned); }
+.cl-row[data-state="mastered"] .cl-box { background: var(--pg-mastered); border-color: var(--pg-mastered); }
+.cl-help { width: 2.2rem; height: 2.2rem; border: 0; border-radius: 50%; color: var(--notec); font-size: 1.05rem; }
+.cl-help:hover { background: color-mix(in srgb, var(--pg-reviewing) 14%, transparent); color: var(--pg-reviewing); }
+.cl-row[data-state="reviewing"] .cl-help { color: var(--pg-reviewing); background: color-mix(in srgb, var(--pg-reviewing) 16%, transparent); }
+.cl-box:focus-visible, .cl-help:focus-visible, .cl-title:focus-visible, .cl-note:focus-visible, .cl-sheet button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cl .cl-title { flex: 1; min-width: 0; padding: 0.35rem 0; color: var(--bs-body-color); text-decoration: none; font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
+.cl .cl-title:hover { color: var(--accent); text-decoration: underline; }
+.cl-row:is([data-state="learned"], [data-state="mastered"]) .cl-title { color: var(--notec); }
+.cl-judge { color: var(--notec); font-size: var(--fs-sm); white-space: nowrap; }
+.cl-level { --c: var(--notec); min-width: 3.6rem; text-align: right; font-size: var(--fs-sm); font-weight: 600; color: var(--c); font-variant-numeric: tabular-nums; }
+.cl-level::first-letter { text-transform: uppercase; }
+.cl-row:not(:has(.cl-level)) .cl-judge { margin-right: 4.35rem; }             /* the judges stay in one column */
+.cl-level[data-level="diff:easy"] { --c: var(--lc-easy); } .cl-level[data-level="diff:medium"] { --c: var(--lc-medium); } .cl-level[data-level="diff:hard"] { --c: var(--lc-hard); }
+.cl-level[data-level="cf:1200-1399"] { --c: var(--lv-cf-1200-1399); } .cl-level[data-level="cf:1400-1599"] { --c: var(--lv-cf-1400-1599); }
+.cl-foot { display: flex; gap: 1.4rem; margin: 0; padding: 0.7rem 1rem; border-top: 1px solid var(--rule); font-size: var(--fs-md); }
+.cl .cl-note { display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; }
+.cl .cl-note:hover { text-decoration: underline; }
+@media (max-width: 480px) {
+  .cl .cl-row { flex-wrap: wrap; column-gap: 0.6rem; row-gap: 0; padding-left: 0.8rem; }
+  .cl .cl-title { flex-basis: calc(100% - 6rem); }
+  .cl-help { order: 1; }
+  .cl-judge { order: 2; margin: -0.35rem 0 0.35rem 1.95rem; }
+  .cl-level { order: 3; margin: -0.35rem 0 0.35rem; min-width: 0; }
+}
+/* the note over the list */
+.cl-sheet { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; background: var(--bs-body-bg); }
+.cl-sheet > div { flex: none; display: flex; align-items: center; padding: 0.35rem 0.8rem; border-bottom: 1px solid var(--rule); }
+.cl-sheet button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 0.7rem; border: 0; border-radius: var(--r-md); background: none;
+  color: var(--bs-body-color); font: 600 var(--fs-ui)/1 "Source Sans 3", system-ui, sans-serif; cursor: pointer; }
+.cl-sheet button:hover { color: var(--accent); }
+.cl-sheet iframe { flex: 1; width: 100%; border: 0; }
+html:has(> body > .cl-sheet) { overflow: hidden; }
+html.in-sheet :is(#quarto-header, #quarto-sidebar, #quarto-sidebar-glass, .quarto-secondary-nav, .page-navigation, .nav-footer) { display: none !important; }
+html.in-sheet body.nav-fixed { padding-top: 0 !important; }
+</style>
+<script>
+(() => {
+  const page = document.querySelector(".cl");
+  if (!page || !window.StudyProgress) return;
+  const P = window.StudyProgress, midnight = t => new Date(t).setHours(0, 0, 0, 0), NOW = "study-path-now:" + page.dataset.path;
+  const topics = [...page.querySelectorAll(".cl-topic")];
+  const rowsOf = el => [...el.querySelectorAll(".cl-row")];
+  const all = topics.flatMap(rowsOf);
+  const solved = id => /^(learned|mastered)$/.test(P.stateOf(id));
+
+  const bar = document.createElement("div");
+  bar.className = "cl-bar";
+  bar.innerHTML = "<span><i></i></span><b></b>";
+  const again = document.createElement("div");
+  again.className = "cl-due";
+  again.innerHTML = '<h2><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Write again</h2><ol class="cl-rows"></ol>';
+  page.prepend(bar, again);
+
+  // ---------- marks ----------
+  const before = new Map();        // item -> its state before the last change of this visit
+  const still = new Set();         // due again because a change was taken back
+  const due = id => {
+    const m = P.markOf(id);
+    return !!m && m.s === "reviewing" && (still.has(id) || Math.round((midnight(Date.now()) - midnight(m.t)) / 864e5) >= 7);
+  };
+  function press(id, help) {
+    const s = P.stateOf(id), d = due(id);
+    if (help ? s === "reviewing" && !d : solved(id)) {                 // the same button again: take it back
+      const b = before.get(id);
+      before.delete(id);
+      if (b && b.d) still.add(id); else still.delete(id);
+      P.set(id, b ? b.s : s === "mastered" ? "reviewing" : "new");
+    } else {
+      before.set(id, { s, d });
+      still.delete(id);
+      P.set(id, help ? "reviewing" : d ? "mastered" : "learned");
+    }
+  }
+
+  // ---------- drawing ----------
+  const last = v => { try { if (v) localStorage.setItem(NOW, v); return localStorage.getItem(NOW); } catch (e) { return null; } };
+  const current = () => {
+    const open = all.filter(r => P.stateOf(r.dataset.item) === "new"), seen = last();
+    return open.find(r => r.dataset.item === seen) || open[0];
+  };
+  function draw() {
+    const now = current(), list = again.querySelector("ol");
+    for (const r of all) {                                             // a due row stays at the top for this visit
+      const id = r.dataset.item;
+      if (due(id) && !list.querySelector(`[data-item="${id}"]`)) list.append(r.cloneNode(true));
+    }
+    again.hidden = !list.children.length;
+    for (const r of rowsOf(page)) {
+      const id = r.dataset.item, s = P.stateOf(id);
+      r.dataset.state = s;
+      r.classList.toggle("cl-now", r === now);
+      r.querySelector(".cl-box").setAttribute("aria-pressed", solved(id));
+      r.querySelector(".cl-help").setAttribute("aria-pressed", s === "reviewing" && !due(id));
+    }
+    for (const t of topics) {
+      const rows = rowsOf(t), n = rows.filter(r => solved(r.dataset.item)).length;
+      t.querySelector(".cl-n").textContent = `${n} / ${rows.length}`;
+      t.classList.toggle("cl-all", n === rows.length);
+    }
+    const n = all.filter(r => solved(r.dataset.item)).length;
+    bar.querySelector("b").textContent = `${n} / ${all.length}`;
+    bar.querySelector("i").style.width = 100 * n / all.length + "%";
+  }
+
+  // ---------- the note over the list ----------
+  let sheet = null, from = null;
+  function shut() {
+    if (!sheet) return;
+    sheet.remove();
+    sheet = null;
+    if (from) from.focus({ preventScroll: true });
+  }
+  function back() {                    // to the list, however many notes were opened in the frame
+    const own = history.state && history.state.sheet;
+    shut();
+    if (own) history.back();
+  }
+  function show(link) {
+    from = link;
+    sheet = document.createElement("div");
+    sheet.className = "cl-sheet";
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-label", link.closest(".cl-topic").querySelector(".cl-name").textContent);
+    sheet.innerHTML = '<div><button type="button"><i class="bi bi-arrow-left" aria-hidden="true"></i></button></div><iframe></iframe>';
+    const btn = sheet.querySelector("button"), frame = sheet.querySelector("iframe");
+    btn.append(document.querySelector("h1").textContent.trim());
+    btn.onclick = back;
+    frame.title = sheet.getAttribute("aria-label");
+    frame.onload = () => frame.contentWindow.addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented) back(); });
+    frame.src = link.href;
+    document.body.append(sheet);
+    history.pushState({ sheet: true }, "");
+    btn.focus();
+  }
+  window.addEventListener("popstate", shut);
+  document.addEventListener("keydown", e => { if (sheet && e.key === "Escape") back(); });
+
+  page.addEventListener("click", e => {
+    const r = e.target.closest(".cl-row"), b = e.target.closest(".cl-box, .cl-help"), a = e.target.closest("a.cl-note");
+    if (b) press(r.dataset.item, b.matches(".cl-help"));
+    else if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); show(a); }
+    else if (e.target.closest(".cl-title")) { last(r.dataset.item); draw(); }
+  });
+  document.addEventListener("study-progress-change", draw);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) draw(); });
+  draw();
+  const now = current();
+  topics.forEach(t => { t.open = !!now && t.contains(now); });
+})();
+</script>

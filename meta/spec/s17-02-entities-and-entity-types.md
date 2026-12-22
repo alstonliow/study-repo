@@ -11,7 +11,7 @@
    how its id is formed, its schema (YAML fields), whether it is numbered and
    whether it can be placed in outlines. Block types are defined in
    `build/kinds.py` (§16.7). File-level types today: note (§2–§4) and review
-   folder (§6.3). Specified: resource and resource node (§17.12), project (§17.13), paper note (§17.16). Later:
+   folder (§6.3). Specified: resource and resource node (§17.12), project (§17.13), paper note (§17.16), learning path (§17.17). Later:
    others; each new type gets its
    own subsection here, with its schema, before any code (§17.10).
 3. Core fields of every file-level type: `id` (for notes, derived from the

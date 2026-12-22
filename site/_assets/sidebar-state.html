@@ -1,6 +1,8 @@
-<!-- Hides the sidebar before the page paints when the reader hid it last time, and sets
+<!-- A note opened over a checklist (checklist.html) shows without the site's own frame.
+     Hides the sidebar before the page paints when the reader hid it last time, and sets
      the width the reader dragged it to (the button, the drag handle and the rest are in sidebar.html). -->
 <script>try {
+  if (window.frameElement && window.frameElement.matches(".cl-sheet iframe")) document.documentElement.classList.add("in-sheet");
   if (localStorage.getItem("sidebar-hidden")) document.documentElement.classList.add("sb-hidden");
   const w = +JSON.parse(localStorage.getItem("sidebar-width") || "0");
   if (w >= 220 && w <= 420) { document.documentElement.classList.add("sb-sized"); document.documentElement.style.setProperty("--sb-w", w + "px"); }
