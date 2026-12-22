@@ -1,44 +1,101 @@
-<!-- Practice page (meta/SPEC.md §17.12.7 item 6): chip rows filter the problem cards by
-     difficulty, judge, named list (Hot 100, ...), a judge's section (USACO division,
-     CSES section) and Codeforces rating band. Chips in one row combine with OR, rows
-     with AND; chip counts follow the other rows' choices. Branches and parts left
-     empty are hidden. The filter is kept in the URL hash, e.g. #diff:hard+list:hot100 or #sec-usaco:gold. -->
+<!-- Online practice problems (meta/SPEC.md §17.12.7 item 6).
+     Practice page: chip rows filter the cards by judge, named list (Hot 100, ...) and the
+     reader's own marks; a judge's own scale (difficulty, rating, division, section) shows
+     once that judge is chosen and filters only its cards. Chips in one row combine with
+     OR, rows with AND; chip counts follow the other rows' choices. The filter is kept in
+     the URL hash (#judge:leetcode+diff:hard) and in this browser for the next visit.
+     The parts are closed until opened, or until few enough cards are left to show them all.
+     Note page: a long list starts with the first eight problems not marked yet. -->
 <script>
 (() => {
+  const stateOf = (item) => window.StudyProgress?.stateOf(item) || "new";
   const bars = [...document.querySelectorAll(".lc-filter")];
-  if (!bars.length) return;
+  if (!bars.length) {                          // a note's list
+    const SHOWN = 8, LONG = 12;
+    document.querySelectorAll(".lc-grid").forEach((grid) => {
+      const all = [...grid.children];
+      if (all.length <= LONG || all.some((c) => c.matches(":target"))) return;
+      const done = (c) => Number(stateOf(c.dataset.item) !== "new");
+      const first = new Set([...all].sort((a, b) => done(a) - done(b)).slice(0, SHOWN));
+      all.forEach((c) => c.classList.toggle("lc-off", !first.has(c)));
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "ui-chip lc-more";
+      more.innerHTML = `All <b>${all.length}</b>`;
+      more.onclick = () => { all.forEach((c) => c.classList.remove("lc-off")); more.remove(); };
+      grid.after(more);
+    });
+    return;
+  }
+  const KEY = "study-practice-filter", FEW = 60;
   const allChip = document.querySelector('.lc-filter .lc-chip[data-g="all"]');
-  const cards = [...document.querySelectorAll(".lc-card")].map((c) => ({ el: c, f: (c.dataset.f || "").split(" ") }));
+  const cards = [...document.querySelectorAll(".lc-card")].map((c) => {
+    const f = (c.dataset.f || "").split(" ");
+    return { el: c, f, judge: f.find((t) => t.startsWith("judge:")).slice(6) };
+  });
   const chips = [...document.querySelectorAll(".lc-filter .lc-chip[data-v]")];
+  const scales = new Map([...document.querySelectorAll(".lc-row[data-judges]")]      // group -> its row and judges
+    .map((el) => [el.querySelector(".lc-chip").dataset.g, { el, judges: el.dataset.judges.split(" ") }]));
   const sel = new Map();                       // group -> Set of values
-  const has = (card, g, set) => [...set].some((v) => card.f.includes(g + ":" + v));
-  const passes = (card, skip) => [...sel].every(([g, set]) => g === skip || has(card, g, set));
+  const holds = (card, g, v) => g === "state" ? stateOf(card.el.dataset.item) === v : card.f.includes(g + ":" + v);
+  const passes = (card, skip) => [...sel].every(([g, set]) => g === skip || [...set].some((v) => holds(card, g, v)) ||
+    (scales.has(g) && !scales.get(g).judges.includes(card.judge)));
+  const chosen = (judges) => judges.some((j) => sel.get("judge")?.has(j));
+
+  // the parts: a heading that opens its problems, with how many are left (and done)
+  const opened = new Set();
+  let few = false;
+  const parts = [...document.querySelectorAll("main section.level2")].filter((s) => s.querySelector(".lc-card")).map((s) => {
+    const h = s.querySelector("h2"), b = document.createElement("button");
+    b.type = "button";
+    b.className = "lc-part";
+    b.append(...h.childNodes);
+    b.insertAdjacentHTML("beforeend", '<span class="lc-part-n"></span><i class="bi bi-chevron-right" aria-hidden="true"></i>');
+    h.append(b);
+    const part = { el: s, b, n: b.querySelector(".lc-part-n"), cards: cards.filter((c) => s.contains(c.el)) };
+    b.onclick = () => { opened[b.getAttribute("aria-expanded") === "true" ? "delete" : "add"](part); drawParts(); };
+    return part;
+  });
+  function drawParts() {
+    parts.forEach((p) => {
+      const left = p.cards.filter((c) => !c.el.classList.contains("lc-off"));
+      const done = left.filter((c) => stateOf(c.el.dataset.item) !== "new").length;
+      const open = opened.has(p);
+      p.n.textContent = done ? `${done}/${left.length}` : left.length;
+      p.b.setAttribute("aria-expanded", open);
+      p.el.classList.toggle("lc-closed", !open);
+      p.el.style.display = left.length ? "" : "none";
+    });
+  }
+  const text = () => [...sel].flatMap(([g, set]) => [...set].map((v) => g + ":" + v)).join("+");
   const apply = () => {
+    scales.forEach((s, g) => { s.el.hidden = !chosen(s.judges); if (s.el.hidden) sel.delete(g); });
     cards.forEach((c) => c.el.classList.toggle("lc-off", !passes(c)));
     allChip.classList.toggle("active", sel.size === 0);
     chips.forEach((b) => {
-      const g = b.dataset.g, tok = g + ":" + b.dataset.v;
+      const g = b.dataset.g;
       b.classList.toggle("active", !!sel.get(g)?.has(b.dataset.v));
-      const n = cards.filter((c) => c.f.includes(tok) && passes(c, g)).length;
+      const n = cards.filter((c) => holds(c, g, b.dataset.v) && passes(c, g)).length;
       b.querySelector("b").textContent = n;
       b.classList.toggle("lc-zero", n === 0);
     });
-    allChip.querySelector("b").textContent = cards.filter((c) => passes(c)).length;
-    document.querySelectorAll("main section.level3, main section.level2").forEach((s) => {
+    const left = cards.filter((c) => passes(c)).length;
+    allChip.querySelector("b").textContent = cards.length;
+    document.querySelectorAll("main section.level3").forEach((s) => {
       if (s.querySelector(".lc-card")) s.style.display = s.querySelector(".lc-card:not(.lc-off)") ? "" : "none";
     });
     document.querySelectorAll(".lc-grid").forEach((g) => {
       const head = g.previousElementSibling;
       if (head && head.classList.contains("lc-head")) head.style.display = sel.size ? "none" : "";
     });
-    const h = [...sel].flatMap(([g, set]) => [...set].map((v) => g + ":" + v)).join("+");
-    if (h || !keep) history.replaceState(null, "", h ? "#" + h : location.pathname);   // keep a #card-id link until a chip is used
+    const now = sel.size > 0 && left <= FEW;    // few enough: all open; back to a long list: closed again
+    if (now) parts.forEach((p) => opened.add(p));
+    else if (few) opened.clear();
+    few = now;
+    drawParts();
     window.StudyProgress?.refresh?.();          // "N/M studied" counts only the cards shown
   };
-  const target = document.querySelector(".lc-card[id]:target");   // #res-cses-… (the activity list): scroll to that card and flash it
-  let keep = !!target;
-  const click = (e) => {
-    keep = false;
+  bars.forEach((bar) => bar.addEventListener("click", (e) => {
     const b = e.target.closest(".lc-chip");
     if (!b) return;
     if (b.dataset.g === "all") sel.clear();
@@ -48,15 +105,39 @@
       set.size ? sel.set(b.dataset.g, set) : sel.delete(b.dataset.g);
     }
     apply();
-  };
-  bars.forEach((b) => b.addEventListener("click", click));
+    history.replaceState(null, "", text() ? "#" + text() : location.pathname);
+    try { localStorage.setItem(KEY, text()); } catch (err) { /* private mode */ }
+  }));
+  document.addEventListener("study-progress-change", () => drawParts());
+
   const legacy = { easy: "diff", medium: "diff", hard: "diff" };   // old hashes: #hard+hot100
-  for (const part of decodeURIComponent(location.hash.slice(1)).split("+").filter(Boolean)) {
-    let [g, v] = part.includes(":") ? part.split(":") : [legacy[part] || "list", part];
-    if (!chips.some((b) => b.dataset.g === g && b.dataset.v === v)) continue;
-    sel.set(g, (sel.get(g) || new Set()).add(v));
+  function read(filter) {
+    for (const part of filter.split("+").filter(Boolean)) {
+      const [g, v] = part.includes(":") ? part.split(":") : [legacy[part] || "list", part];
+      if (chips.some((b) => b.dataset.g === g && b.dataset.v === v)) sel.set(g, (sel.get(g) || new Set()).add(v));
+    }
+    scales.forEach((s, g) => {                 // a link that names a scale only: its judges
+      if (sel.has(g) && !chosen(s.judges)) sel.set("judge", new Set([...(sel.get("judge") || []), ...s.judges]));
+    });
   }
+  // the hash: a filter, a card (#res-cses-…, from the activity list) or a heading
+  const goTo = () => {
+    const id = decodeURIComponent(location.hash.slice(1)), at = id && document.getElementById(id);
+    const part = at && parts.find((p) => p.el.contains(at));
+    if (!part) return false;
+    opened.add(part);
+    drawParts();
+    const card = at.classList.contains("lc-card");
+    at.scrollIntoView({ block: card ? "center" : "start" });
+    if (card) at.classList.add("lc-flash");
+    return true;
+  };
+  read(decodeURIComponent(location.hash.slice(1)));
+  let last = "";
+  try { last = localStorage.getItem(KEY) || ""; } catch (err) { /* private mode */ }
+  if (!location.hash) read(last);
   apply();
-  if (target) { target.scrollIntoView({ block: "center" }); target.classList.add("lc-flash"); }
+  goTo();
+  window.addEventListener("hashchange", goTo);
 })();
 </script>
