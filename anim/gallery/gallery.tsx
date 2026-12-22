@@ -49,6 +49,16 @@ import {Node} from '@motion-canvas/2d';
 import {SetBoard, type SetSpot} from '../src/lib/families/sets';
 import {setsRun, type SetTree} from '../src/lib/families/sets-events.ts';
 import {playSets} from '../src/lib/families/sets-play';
+import {MaskGrid} from '../src/lib/families/masks';
+import {maskRounds, type MaskEvent} from '../src/lib/families/masks-events.ts';
+import {playMasks} from '../src/lib/families/masks-play';
+import {DcRange} from '../src/lib/families/dcrange';
+import type {DcEvent} from '../src/lib/families/dcrange-events.ts';
+import {playDc} from '../src/lib/families/dcrange-play';
+import dcAlgorithm, {example as dcExample} from '../scenes/fig-divide-and-conquer-dp-1.algo.ts';
+import {SubsetHeap} from '../src/lib/families/subsetheap';
+import {subsetSums, type SubsetEvent} from '../src/lib/families/subsetheap-events.ts';
+import {playSubsets} from '../src/lib/families/subsetheap-play';
 import {placeLabels} from '../src/lib/sidelabels.ts';
 import {snap, type Box} from '../src/lib/layouts.ts';
 
@@ -672,6 +682,48 @@ export default makeScene2D(function* (view) {
     yield* g.appear();
     yield* playSets({T, g, board, code: F.code, cap: F.cap}, collect(setsRun(tree)).events, {
       key: {insert: e => (e.fresh ? 'A chip of the smaller container flies into the larger one.' : 'A colour already there: the chip lands on its twin and dissolves.')},
+    });
+  }
+
+  /* 31. Masks: the 2^n subsets of an n-bit universe on a grid, a round of the zeta transform pair by pair */
+  {
+    const F = yield* open('Masks: sum over subsets', 'A', {aux: false});
+    const a = [1, 0, 2, 1];
+    const grid = new MaskGrid(T, F.L.stage, 2, a);
+    F.put('stage', grid.root);
+    const events: MaskEvent[] = [{t: 'init', n: 2, values: a}, ...collect(maskRounds(2, a, 1)).events, {t: 'done', values: []}];
+    yield* grid.appear();
+    yield* playMasks({grid, code: F.code, cap: F.cap}, events, {
+      key: {round: e => `The round for bit ${e.bit}: the masks with that bit take the mask without it.`},
+    });
+  }
+
+  /* 32. Intervals with ranges: divide and conquer on a layer */
+  {
+    const F = yield* open('Intervals with ranges: divide and conquer', 'A', {aux: 200});
+    const events = collect(dcAlgorithm.run(dcExample)).events as DcEvent[];
+    const calls = events.filter((e): e is Extract<DcEvent, {t: 'call'}> => e.t === 'call');
+    const depths = Math.max(...calls.map(c => c.depth)) + 1;
+    const view = new DcRange(T, F.L.stage, F.L.aux!, dcExample.x.length, dcExample.k, depths);
+    F.put('stage', view.root);
+    F.put('aux', view.aux);
+    yield* view.appear();
+    yield* playDc({view, depthOf: new Map(calls.map(c => [c.id, c.depth])), code: F.code, cap: F.cap}, events, {
+      key: {scan: e => `The middle ${e.m} scans only the splits ${e.from}..${e.to}; the best one bounds the two halves.`},
+    });
+  }
+
+  /* 33. A heap of subsets: extend and shift, the sums coming out in order */
+  {
+    const F = yield* open('Heap of subsets', 'A', {aux: 232});
+    const a = [1, 2, 4];
+    const events = collect(subsetSums(a, 5)).events as SubsetEvent[];
+    const view = new SubsetHeap(T, F.L.stage, F.L.aux!, a, 5, 4);
+    F.put('stage', view.root);
+    F.put('aux', view.aux);
+    yield* view.appear();
+    yield* playSubsets({view, code: F.code, cap: F.cap}, events, {
+      key: {push: e => (e.kind === 'extend' ? 'Extend: the parent plus the next element.' : e.kind === 'shift' ? 'Shift: the last element replaced by the next.' : null)},
     });
   }
 });
