@@ -208,7 +208,7 @@ COLOR_HEADER = r"""
   before skip=12pt, after skip=12pt, fontupper=\linespread{1.18}\selectfont,
   before upper={\colorlet{thmheadc}{#2}}, #1}
 % the title of a definition, result or example: a strip across the top of its box
-\newcommand{\ststrip}[1]{\par\noindent\hspace*{-12pt}{\setlength{\fboxsep}{6pt}%
+\newcommand{\ststrip}[1]{\par\noindent\makebox[\linewidth][l]{\hspace*{-12pt}\setlength{\fboxsep}{6pt}%
   \colorbox{thmheadc!22}{\parbox{\dimexpr\linewidth+23pt-12pt\relax}{\raggedright\upshape\color{thmheadc!80!black}#1}}}%
   \par\nobreak\vskip 7pt\noindent\ignorespaces}
 \renewcommand{\exercisecolor}{thmc}
