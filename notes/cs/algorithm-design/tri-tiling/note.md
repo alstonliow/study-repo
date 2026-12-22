@@ -63,3 +63,23 @@ The counts for $n=0,2,4,6,8,10$ are $1,3,11,41,153,571$.
 The cases of @exm-tri-tiling. Left: three horizontal dominoes leave a full board of width $n-2$. Middle: a vertical domino and one horizontal domino leave a board with a corner removed (and its mirror image). Right: in a board with its top-left cell removed, a vertical domino in column $1$ leaves a full board of width $n-1$; two horizontal dominoes instead leave a board of shape $g(n-2)$.
 
 :::
+
+```{=latex}
+\begin{algorithm}
+\caption{Domino tilings of a three-row board}
+\begin{algorithmic}
+\INPUT The width $n$
+\OUTPUT The number $f(n)$ of tilings
+\STATE $f(0)\gets1$; $f(1)\gets0$; $g(0)\gets0$; $g(1)\gets1$
+\FOR{$k=2$ to $n$}
+    \STATE $f(k)\gets f(k-2)+2g(k-1)$
+    \STATE $g(k)\gets f(k-1)+g(k-2)$
+\ENDFOR
+\RETURN $f(n)$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-tri-tiling-2 .animation}
+The tables $f(k)$ and $g(k)$ of @exm-tri-tiling for the widths $0$ to $8$: each width from the two before it, ending in $f(8)=153$.
+:::
