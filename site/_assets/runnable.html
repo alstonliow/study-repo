@@ -10,8 +10,10 @@
      The solution of a coding exercise opens on the approach (the numbered
      steps); its code is folded under "Show the code", with "Run tests on it"
      and "Load into editor" (asks before replacing the reader's own code).
-     The event study-tests {item, passed, total} follows each run of the reader's code;
-     study-content-added on a container sets up the coding exercises put into it. -->
+     The event study-tests {item, passed, total, given} follows each run of the reader's code
+     (given: the solution was loaded into the editor); study-content-added on a container sets
+     up the coding exercises put into it; one with data-fresh starts from the starter and keeps
+     its code apart from the reader's saved code. -->
 <style>
 .run-cell { border: 1px solid var(--rule); border-radius: var(--r-md); margin: 1rem 0; overflow: hidden; }
 .run-cell div.sourceCode, .run-cell pre.sourceCode { margin: 0 !important; border: 0 !important; border-radius: 0 !important; }
@@ -30,7 +32,7 @@
 .run-out { border-top: 1px solid var(--rule); padding: .5rem .8rem; }
 .run-out::before { content: "Output"; display: block; font-size: var(--fs-xs); letter-spacing: .06em;
   text-transform: uppercase; opacity: .6; margin-bottom: .2rem; }
-.run-out pre { margin: 0; padding: 0; border: 0; background: none; white-space: pre-wrap;
+.run-out pre { margin: 0; padding: 0; border: 0; background: none; color: inherit; white-space: pre-wrap;
   font-size: .85em; max-height: 24rem; overflow: auto; }
 .run-out.busy pre { opacity: .65; font-style: italic; }
 .run-out.err { border-left: 3px solid var(--bs-danger); }
@@ -61,15 +63,17 @@ details.sol-code .run-cell { margin: .4rem 0 0; }
   let ready = null;                      // one Pyodide per page, loaded lazily
   const loaded = new Set();
   function pyodide() {
-    if (!ready) ready = new Promise((ok, fail) => {
+    if (ready) return ready;
+    ready = new Promise((ok, fail) => {
       const s = document.createElement("script");
       s.src = PYODIDE + "pyodide.js";
       s.onload = () => loadPyodide({ indexURL: PYODIDE }).then(async py => {
         await py.loadPackage("micropip"); ok(py);
-      }, fail);
-      s.onerror = () => { ready = null; fail(new Error("Could not load Python (offline?)")); };
+      }).catch(fail);
+      s.onerror = () => fail(new Error("Could not load Python (offline?)"));
       document.head.appendChild(s);
     });
+    ready.catch(() => { ready = null; });   // the next Run tries again
     return ready;
   }
   let queue = Promise.resolve();         // runs share stdout, so one at a time
@@ -142,6 +146,9 @@ details.sol-code .run-cell { margin: .4rem 0 0; }
         if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); edit.setRangeText("    ", edit.selectionStart, edit.selectionEnd, "end"); }
       });
       box.append(block, edit, bar, out);
+      // the result printed in the note steps aside while a live one is shown
+      const next = (box.closest(".code-copy-outer-scaffold") || box).nextElementSibling, shown = next && next.querySelector("code") && !next.querySelector("code.python") ? next : null;
+      if (shown) new MutationObserver(() => { shown.hidden = !out.hidden; }).observe(out, { attributes: true, attributeFilter: ["hidden"] });
     });
   });
   // ------------------------------------------------ coding exercises (SPEC §6.4)
@@ -210,7 +217,7 @@ json.dumps(out)
       const good = res.filter(r => r[1]).length;
       show(good === res.length ? `All ${res.length} tests passed.` : `${good} of ${res.length} tests passed.`,
            good === res.length ? "" : "err");
-      if (cell.item) document.dispatchEvent(new CustomEvent("study-tests", { detail: { item: cell.item, passed: good, total: res.length } }));
+      if (cell.item) cell.edit.dispatchEvent(new CustomEvent("study-tests", { bubbles: true, detail: { item: cell.item, passed: good, total: res.length, given: !!cell.given } }));
       if (buf.trim()) total.textContent += "\nOutput:\n" + buf.replace(/\n$/, "");
     } catch (e) {
       show(String(e.message || e).split("\n").filter(l => l.trim()).slice(-4).join("\n"), "err");
@@ -236,7 +243,9 @@ json.dumps(out)
     const starter = starterBox.querySelector("code").textContent;
     const tests = testsBox.querySelector("code").textContent;
     const packages = (group.dataset.packages || "").split(",").map(s => s.trim()).filter(Boolean);
-    const key = "study-code:" + pid;
+    const fresh = "fresh" in group.dataset;
+    const key = (fresh ? "study-review-code:" : "study-code:") + pid;
+    if (fresh) store.del(key);
     const box = document.createElement("div");
     box.className = "run-cell coding-cell";
     const edit = document.createElement("textarea");
@@ -262,7 +271,7 @@ json.dumps(out)
     meta.className = "run-meta";
     meta.textContent = ["Python", ...packages].join(" · ");
     bar.append(cell.go, button("Reset", "Back to the starter code (your code is discarded)", () => {
-      edit.value = starter; store.del(key); out.hidden = true;
+      edit.value = starter; store.del(key); out.hidden = true; cell.given = false;
     }), meta);
     edit.addEventListener("input", () => {
       if (edit.value === starter) store.del(key); else store.set(key, edit.value);
@@ -322,7 +331,7 @@ json.dumps(out)
       const e = mine.edit;
       if (e.value !== starter && e.value !== code &&
           !confirm("Replace your code in the editor with the solution? Your code is discarded.")) return;
-      e.value = code; store.set(key, code); mine.out.hidden = true;
+      e.value = code; store.set(key, code); mine.out.hidden = true; mine.given = true;
       e.rows = Math.min(30, code.split("\n").length + 1);
       e.scrollIntoView({ block: "center", behavior: "smooth" }); e.focus();
     }));

@@ -63,5 +63,6 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
+  document.addEventListener("study-content-added", start);   // blocks put into the page later (a learning path)
 })();
 </script>
