@@ -67,4 +67,35 @@ For $A=\text{LOVE}$ and $B=\text{MOVIE}$ the distance is $2$: replace L by M, an
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{Edit distance with an edit script}
+\begin{algorithmic}
+\INPUT $A$, $B$ and $c=[A[i]\ne B[j]]$
+\OUTPUT $D(|A|,|B|)$ and a script $E$
+\STATE $D(i,0)\gets i$; $D(0,j)\gets j$
+\FOR{each cell $(i,j)$, row by row}
+    \STATE $D(i,j)\gets\min\{D(i-1,j),D(i,j-1)\}+1$
+    \STATE $D(i,j)\gets\min\{D(i,j),D(i-1,j-1)+c\}$
+\ENDFOR
+\STATE $E\gets$ empty; $i\gets|A|$; $j\gets|B|$
+\WHILE{$i>0$ or $j>0$}
+    \IF{$i>0$ and $D(i,j)=D(i-1,j)+1$}
+        \STATE put delete $A[i]$ in front of $E$; $i\gets i-1$
+    \ELSIF{$D(i,j)=D(i,j-1)+1$}
+        \STATE put insert $B[j]$ in front of $E$; $j\gets j-1$
+    \ELSE
+        \STATE put keep or replace $A[i]$ in front of $E$
+        \STATE $i\gets i-1$; $j\gets j-1$
+    \ENDIF
+\ENDWHILE
+\RETURN $D(|A|,|B|)$ and $E$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-edit-distance-2 .animation}
+The table of the edit distance from LOVE to MOVIE, filled row by row, and the walk back from the bottom right corner that reads off one shortest sequence of edits.
+:::
+
 With only insertions and deletions the distance is $m+n-2\,\mathrm{LCS}(A,B)$ (@sec-cs-algorithm-design-lcs). Keeping only two rows of the table reduces the memory to $O(n)$, and an optimal sequence of edits is recovered by following back from $(m,n)$ to a predecessor attaining the minimum.
