@@ -9,7 +9,9 @@
      exercise filter bar (summary.html) offers Written / Code.
      The solution of a coding exercise opens on the approach (the numbered
      steps); its code is folded under "Show the code", with "Run tests on it"
-     and "Load into editor" (asks before replacing the reader's own code). -->
+     and "Load into editor" (asks before replacing the reader's own code).
+     The event study-tests {item, passed, total} follows each run of the reader's code;
+     study-content-added on a container sets up the coding exercises put into it. -->
 <style>
 .run-cell { border: 1px solid var(--rule); border-radius: var(--r-md); margin: 1rem 0; overflow: hidden; }
 .run-cell div.sourceCode, .run-cell pre.sourceCode { margin: 0 !important; border: 0 !important; border-radius: 0 !important; }
@@ -208,6 +210,7 @@ json.dumps(out)
       const good = res.filter(r => r[1]).length;
       show(good === res.length ? `All ${res.length} tests passed.` : `${good} of ${res.length} tests passed.`,
            good === res.length ? "" : "err");
+      if (cell.item) document.dispatchEvent(new CustomEvent("study-tests", { detail: { item: cell.item, passed: good, total: res.length } }));
       if (buf.trim()) total.textContent += "\nOutput:\n" + buf.replace(/\n$/, "");
     } catch (e) {
       show(String(e.message || e).split("\n").filter(l => l.trim()).slice(-4).join("\n"), "err");
@@ -247,7 +250,7 @@ json.dumps(out)
     list.className = "coding-results";
     const total = out.appendChild(document.createElement("pre"));
     total.className = "coding-total";
-    const cell = { edit, tests, packages, out, list, total, code: () => edit.value };
+    const cell = { item: pid, edit, tests, packages, out, list, total, code: () => edit.value };
     const bar = document.createElement("div");
     bar.className = "run-bar";
     cell.go = button("▶ Run tests", "Run your code, then the tests, in your browser", () => {
@@ -330,5 +333,7 @@ json.dumps(out)
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll('.problem-group[data-kind="code"]').forEach(codingCell);
   });
+  // an exercise put into the page later (a learning path): dispatched on its container
+  document.addEventListener("study-content-added", e => e.target.querySelectorAll('.problem-group[data-kind="code"]').forEach(codingCell));
 })();
 </script>

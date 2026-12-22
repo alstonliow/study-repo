@@ -4,6 +4,7 @@
 !/.gitignore
 !/_quarto.yml
 !/_assets/
+!/paths/
 **/*.quarto_ipynb
 
 /.quarto/

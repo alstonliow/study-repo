@@ -78,4 +78,4 @@ preview:
 
 # Remove everything generated in site/ (keeps _quarto.yml, _assets/ and .gitignore)
 clean-site:
-	find site -mindepth 1 -maxdepth 1 ! -name _quarto.yml ! -name _assets ! -name .gitignore -exec rm -rf {} +
+	find site -mindepth 1 -maxdepth 1 ! -name _quarto.yml ! -name _assets ! -name paths ! -name .gitignore -exec rm -rf {} +

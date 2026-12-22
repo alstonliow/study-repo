@@ -1,0 +1,479 @@
+---
+title: "Networks and Backpropagation"
+toc: false
+page-navigation: false
+---
+
+<!-- Pilot of a learning path milestone (2026-12-22): one hand-written page, no build code and no schema yet.
+     The JSON below is the whole content: what the task needs beforehand (base), the steps (first = learn when
+     needed, read, do), and the results used without their proofs (trust). Ids are block and exercise ids.
+     The script reads the reader's own marks (StudyProgress) and shows what is still missing. An item counts as
+     known when it, or the note that holds it, is marked Learned or above; a result on trust is cleared at
+     Mastered. A row is an .lc-card with an .lc-mark-slot, so progress.html puts the usual mark on it.
+     A row opens in place: its block, with the text before it, its proof and figures, is taken from the note's
+     page. A coding exercise gets its editor from runnable.html, and passing its tests with the reader's own
+     code marks it Learned. In the drawing, data-step says which step explains a part (0 = before).
+     The hidden formula loads MathJax for the blocks put in later. -->
+
+[$\,$]{.d-none}
+
+```{=html}
+<script type="application/json" id="lp-data">
+{
+  "task": {"id": "prob-two-layer-net-code", "note": "ai/deep-learning/neural-networks", "title": "Write the loss and every gradient of a two-layer network", "kind": "code"},
+  "base": [
+    {"title": "Calculus", "course": "mit1802", "items": [
+      {"id": "def-partial-derivative", "note": "math/calculus/multivariable/differentiation/partial-derivatives", "steps": [2, 3]},
+      {"id": "def-gradient", "note": "math/calculus/multivariable/differentiation/gradient", "steps": [2, 6]}]},
+    {"title": "Linear algebra", "course": "mit1806", "items": [
+      {"id": "def-matrix-product", "note": "math/linear-algebra/systems/matrix-multiplication", "steps": [1, 3]},
+      {"id": "def-transpose", "note": "math/linear-algebra/systems/transposes-and-permutations", "steps": [3]}]},
+    {"title": "Classification", "course": "cs229", "items": [
+      {"id": "def-gradient-descent", "note": "math/optimization/foundations/gradient-descent", "steps": [1]},
+      {"id": "def-logistic-function", "note": "ai/linear-models/logistic-regression", "steps": [4, 5]},
+      {"id": "def-softmax", "note": "ai/linear-models/softmax-regression", "steps": [7]},
+      {"id": "prp-softmax-shift", "note": "ai/linear-models/softmax-regression", "steps": [7]},
+      {"id": "def-cross-entropy-loss", "note": "ai/linear-models/softmax-regression", "steps": [5, 7]},
+      {"id": "thm-cross-entropy-gradient", "note": "ai/linear-models/softmax-regression", "steps": [7]}]}
+  ],
+  "steps": [
+    {"title": "Layers that learn their own features",
+      "read": [["ai/deep-learning/neural-networks", ["def-feature-map", "prp-linear-network-collapse", "def-activation-function", "def-multi-layer-perceptron", "exm-network-size"]]],
+      "do": [{"id": "prob-mit18065ps-33-q5", "note": "ai/deep-learning/neural-networks", "title": "Count the weights, biases and activations"}]},
+    {"title": "Gradients on a graph",
+      "first": [["math/discrete/graph/directed-graphs", ["thm-topological-sort"]], ["math/calculus/multivariable/differentiation/differentials-and-chain-rule", ["thm-chain-rule-several-parameters"]]],
+      "read": [["ai/deep-learning/backpropagation", ["def-computation-graph", "def-backpropagation", "exm-backpropagation-1", "thm-backpropagation"]]],
+      "do": [{"id": "prob-mit18065ps-27-q5", "note": "ai/deep-learning/backpropagation", "title": "Draw a computation graph"}]},
+    {"title": "Through matrices and batches",
+      "first": [["ai/deep-learning/tensors", ["def-broadcasting"]]],
+      "read": [["ai/deep-learning/backpropagation", ["prp-matrix-product-gradient"]]],
+      "do": [{"id": "prob-cs221hw-1-q2", "note": "ai/deep-learning/backpropagation", "title": "Gradients of a matrix product"}]},
+    {"title": "Where gradients die",
+      "read": [["ai/deep-learning/neural-networks", ["prp-sigmoid-saturation", "def-leaky-relu-maxout"]]],
+      "do": [{"id": "prob-cs231na-1-q8", "note": "ai/deep-learning/neural-networks", "title": "Which activations lose their gradient"}]},
+    {"title": "One full pass by hand",
+      "do": [{"id": "prob-cs221hw-2-q2", "note": "ai/deep-learning/neural-networks", "title": "Forward and backward through a small network"}]},
+    {"title": "Catch a wrong gradient",
+      "read": [["ai/deep-learning/gradient-checking", ["def-numerical-gradient"]]],
+      "do": [{"id": "prob-backpropagation-gradient-check-code", "note": "ai/deep-learning/backpropagation", "title": "Write a numerical gradient", "kind": "code"}]}
+  ],
+  "again": {
+    "notes": ["ai/linear-models/softmax-regression", "ai/linear-models/logistic-regression", "ai/machine-learning/regularization-and-model-selection", "math/optimization/foundations/gradient-descent", "math/calculus/multivariable/differentiation/gradient", "math/calculus/multivariable/differentiation/differentials-and-chain-rule", "math/linear-algebra/systems/matrix-multiplication"],
+    "fallback": ["prob-softmax-regression-code", "prob-gradient-descent-least-squares-code"],
+    "count": 3
+  },
+  "trust": [
+    {"id": "thm-chain-rule-several-variables", "note": "math/analysis/differentiation/chain-rule-and-mean-value", "steps": [2]},
+    {"id": "thm-finite-difference-error", "note": "math/calculus/matrix/computing-derivatives/finite-difference-checks", "steps": [6]}
+  ]
+}
+</script>
+
+<style>
+.lp { max-width: 46rem; }
+.lp a { text-decoration: none; }
+.lp h2, .lp-bar, .lp-rail, .lp .lc-card, .lp-side, .lp-part > b, .lp-foot { font-family: "Source Sans 3", system-ui, sans-serif; }
+.lp h2 { font-weight: 600; font-size: var(--fs-xs); line-height: 1.4; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--notec); border: 0; margin: 2.4rem 0 0.7rem; padding: 0; opacity: 1; }
+.lp section, .lp-step, .lp .lc-card { scroll-margin-top: 7.6rem; }
+/* the task and its drawing: a part takes its colour once its step is learned */
+.lp-task { margin-top: 1rem; padding: 1.3rem 1.4rem 1.2rem; border: 1px solid var(--rule); border-radius: var(--r-lg); background: var(--lc-card); box-shadow: var(--sh-1); }
+.lp-task-title { font: 600 1.35rem/1.3 "Source Serif 4", Georgia, serif; color: var(--bs-body-color); }
+.lp-net { display: block; width: 100%; height: auto; margin: 1.1rem 0 1rem; overflow: visible; }
+.lp-net g { --c: var(--notec); --f: var(--bs-body-bg); cursor: pointer; outline: none; }
+.lp-net text { font: 13px "JetBrains Mono", Menlo, monospace; fill: var(--c); text-anchor: middle; dominant-baseline: central; }
+.lp-net rect { fill: var(--f); stroke: color-mix(in srgb, var(--c) 55%, var(--bs-body-bg)); stroke-width: 1.2; }
+.lp-net path { fill: none; stroke: color-mix(in srgb, var(--c) 60%, var(--bs-body-bg)); stroke-width: 1.5; }
+.lp-net path.h { fill: color-mix(in srgb, var(--c) 60%, var(--bs-body-bg)); stroke: none; }
+.lp-net .back path:not(.h) { stroke-dasharray: 4 4; }
+.lp-net path.hit { stroke: transparent; stroke-width: 14; stroke-dasharray: none !important; }
+.lp-net g.on { --c: var(--accent); --f: color-mix(in srgb, var(--accent) 10%, var(--bs-body-bg)); }
+.lp-net g.on.back { --c: var(--thmc); }
+.lp-net g.on text { fill: var(--bs-body-color); }
+.lp-net g.on rect, .lp-net g.on path:not(.h):not(.hit) { stroke: var(--c); }
+.lp-net g.on path.h { fill: var(--c); }
+.lp-net g:is(.hl, :focus-visible) rect { stroke: var(--accent); stroke-width: 2.4; }
+.lp-net g:is(.hl, :focus-visible) path:not(.h):not(.hit) { stroke: var(--accent); stroke-width: 2.6; }
+.lp-net g.back:is(.hl, :focus-visible) path:not(.h):not(.hit) { stroke: var(--thmc); }
+.lp-net g.back:is(.hl, :focus-visible) path.h { fill: var(--thmc); }
+.lp-net .ok { opacity: 0; stroke: var(--pg-mastered); stroke-width: 2.4; }
+.lp-net g.on .ok { opacity: 1; stroke: var(--pg-mastered); }
+.lp-bar { display: flex; align-items: center; gap: 0.5rem 1rem; flex-wrap: wrap; }
+.lp-go, .lp-next { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.38rem 0.95rem; border-radius: var(--r-pill); cursor: pointer;
+  background: var(--accent); color: var(--bs-body-bg); font-size: var(--fs-ui); font-weight: 600; }
+.lp-go:hover, .lp-go:focus-visible, .lp-next:hover, .lp-next:focus-visible { background: color-mix(in srgb, var(--accent) 85%, var(--bs-body-color)); }
+.lp-go:focus-visible, .lp-next:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lp-go span { font-weight: 400; }
+.lp-try { all: unset; cursor: pointer; font-size: var(--fs-ui); color: var(--accent); }
+.lp-try:hover, .lp-try:focus-visible { text-decoration: underline; }
+.lp-left { margin-left: auto; font-size: var(--fs-sm); color: var(--notec); font-variant-numeric: tabular-nums; }
+/* the rail: one segment per part of the page, in reach while reading */
+.lp-rail { position: sticky; top: 3.6rem; z-index: 5; display: flex; gap: 5px; margin: 0.9rem 0 0; padding: 0.55rem 0 0.35rem; background: var(--bs-body-bg); transition: top 0.2s; }
+body:has(#quarto-header.headroom--unpinned) .lp-rail { top: 0; }
+.lp-rail a { flex: 1; font-size: var(--fs-sm); line-height: 1.3; color: var(--notec); text-align: center; }
+.lp-rail i { display: block; height: 5px; margin-bottom: 0.3rem; border-radius: 3px; background: linear-gradient(to right, var(--pg-mastered) var(--p, 0%), var(--rule) var(--p, 0%)); }
+.lp-rail a:hover, .lp-rail a:focus-visible, .lp-rail a[aria-current] { color: var(--accent); }
+.lp-rail a[aria-current] { font-weight: 600; }
+/* rows: progress.html's .lc-card hook without the practice card's look */
+.lp .lc-card { display: flex; flex-direction: row; align-items: center; gap: 0.7rem; min-height: 0; margin: 0; padding: 0.42rem 0.2rem; border: 0; border-radius: 0;
+  background: none !important; box-shadow: none; font-size: 1rem; transition: none; }
+.lp .lc-card::before { display: none; }
+.lp-item + .lp-item > .lc-card { border-top: 1px solid var(--rule); }
+.lp-main { all: unset; box-sizing: border-box; flex: 1; min-width: 0; cursor: pointer; color: var(--bs-body-color); }
+.lp-main:hover, .lp-main:focus-visible, .lp-main[aria-expanded="true"] { color: var(--accent); }
+.lp-main:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.lp-main > .bi { display: inline-block; width: 1.35rem; font-size: 0.75rem; color: var(--notec); transition: transform 0.15s; transform-origin: 0.38rem 50%; }
+.lp-main[aria-expanded="true"] > .bi { transform: rotate(90deg); }
+.lp-kind { margin-left: 0.55rem; font-size: var(--fs-sm); color: var(--notec); white-space: nowrap; }
+.lp-steps { display: inline-flex; gap: 0.25rem; }
+.lp-steps a { min-width: 1.35rem; padding: 0 0.25rem; border-radius: var(--r-pill); font-size: var(--fs-sm); line-height: 1.35rem; text-align: center; color: var(--notec); background: var(--probbg); }
+.lp-steps a:hover, .lp-steps a:focus-visible { color: var(--accent); }
+.lp .known .lp-main:not(:hover, [aria-expanded="true"]) { color: var(--notec); }
+.lp .lc-mark-slot .pg-mark { background: none; }
+.lp .pg-label { display: none; }
+.lp .by-note .pg-mark { display: none; }
+.lp .lc-mark-slot > .pg-dot { display: none; width: 0.72rem; height: 0.72rem; margin: 0 calc(0.72rem + 4px); }
+.lp .by-note .lc-mark-slot > .pg-dot, .lp .plain .lc-mark-slot > .pg-dot { display: inline-block; }
+.lp .plain .pg-mark { display: none; }
+/* an opened row */
+.lp-read { padding: 0.2rem 0 1.1rem; }
+.lp-read > :first-child { margin-top: 0.3rem; }
+.lp-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin-top: 0.9rem; font-size: var(--fs-ui); }
+.lp-foot a { color: var(--notec); }
+.lp-foot a:hover, .lp-foot a:focus-visible { color: var(--accent); }
+.lp-foot .pg-dot { margin-right: 0.35rem; }
+.lp-next { margin-left: auto; }
+.lp-skel span { display: block; height: 0.85rem; margin: 0.6rem 0; border-radius: var(--r-sm); background: var(--probbg); }
+.lp-skel span:last-child { width: 65%; }
+/* before you start */
+.lp-group + .lp-group { margin-top: 1rem; }
+.lp-side { display: flex; align-items: baseline; gap: 0.8rem; padding: 0.3rem 0.2rem; border-bottom: 1px solid var(--rule); font-weight: 600; }
+.lp-course { font-size: var(--fs-sm); font-weight: 400; }
+.lp-group .lp-course[hidden] { display: none; }
+/* steps on a line */
+.lp-step { position: relative; padding-left: 3rem; }
+.lp-step::before { content: ""; position: absolute; left: 0.95rem; top: 0; bottom: 0; border-left: 2px solid var(--rule); }
+.lp-step:first-of-type::before { top: 1.1rem; } .lp-step:last-of-type::before { bottom: calc(100% - 1.1rem); }
+.lp .lp-step > summary { display: flex; align-items: center; gap: 0.8rem; padding: 0.55rem 0; cursor: pointer; list-style: none; color: var(--bs-body-color); opacity: 1; font: 600 1.12rem/1.35 "Source Serif 4", Georgia, serif; }
+.lp-step > summary::-webkit-details-marker { display: none; }
+.lp .lp-step > summary:hover { color: var(--accent); }
+.lp-n { position: absolute; left: 0; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--rule); background: var(--bs-body-bg); color: var(--notec); font: 600 var(--fs-ui)/1 "Source Sans 3", system-ui, sans-serif; }
+.lp-step[data-now] .lp-n { border-color: var(--accent); color: var(--accent); }
+.lp-step[data-done] .lp-n { border-color: var(--pg-mastered); background: var(--pg-mastered); color: var(--bs-body-bg); }
+.lp-dots { display: inline-flex; gap: 4px; margin-left: auto; }
+.lp-body { padding-bottom: 1rem; }
+.lp-part { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0 0.6rem; }
+.lp-part .lp-read { margin-left: -4rem; }
+.lp-part + .lp-part { margin-top: 0.55rem; }
+.lp-part > b { padding-top: 0.62rem; font-weight: 600; font-size: var(--fs-xs); line-height: 1.4; letter-spacing: 0.06em; text-transform: uppercase; color: var(--defc); }
+.lp-part.first > b { color: var(--pg-reviewing); } .lp-part.do > b { color: var(--exc); }
+@media (max-width: 575px) {
+  .lp-part { grid-template-columns: minmax(0, 1fr); }
+  .lp-part .lp-read { margin-left: 0; }
+  .lp-part > b { padding-top: 0.3rem; }
+  .lp-step { padding-left: 2.6rem; }
+  .lp-step:has(.lp-read) { padding-left: 0; }
+  .lp-step:has(.lp-read)::before { display: none; }
+  .lp-step:has(.lp-read) > summary { padding-left: 2.6rem; }
+  .lp-main .lp-kind { display: block; margin-left: 1.35rem; }
+  .lp-task { padding: 1.1rem 1rem; }
+  .lp-net text { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .lp-main > .bi { transition: none; } }
+@media print { .lp-bar, .lp-rail, .lp-foot { display: none; } }
+</style>
+
+<div class="lp" id="lp"></div>
+
+<template id="lp-drawing">
+<svg class="lp-net" viewBox="0 0 604 104" role="group" aria-label="Forward pass from X to the loss, backward pass from the loss to every parameter">
+  <g data-step="1" role="link" tabindex="0" aria-label="Step 1"><path class="hit" d="M46 77H74M176 77H204M278 77H306M408 77H436M530 77H558M117 36V68M349 36V68"/><path d="M46 77H68M176 77H198M278 77H300M408 77H430M530 77H552M117 36V60M349 36V60"/><path class="h" d="M74 77l-8-4v8zM204 77l-8-4v8zM306 77l-8-4v8zM436 77l-8-4v8zM558 77l-8-4v8zM117 68l-4-8h8zM349 68l-4-8h8z"/></g>
+  <g data-step="2" class="back" role="link" tabindex="0" aria-label="Step 2"><path class="hit" d="M558 91H530M436 91H408M306 91H278M204 91H176"/><path d="M558 91H536M436 91H414M306 91H284M204 91H182"/><path class="h" d="M530 91l8-4v8zM408 91l8-4v8zM278 91l8-4v8zM176 91l8-4v8z"/></g>
+  <g data-step="3" class="back" role="link" tabindex="0" aria-label="Step 3"><path class="hit" d="M133 68V36M365 68V36"/><path d="M133 68V44M365 68V44"/><path class="h" d="M133 36l-4 8h8zM365 36l-4 8h8z"/></g>
+  <g data-step="1"><rect x="6" y="69" width="38" height="30" rx="6"/><text x="25" y="84">X</text><rect x="76" y="69" width="98" height="30" rx="6"/><text x="125" y="84">XW₁ + b₁</text><rect x="308" y="69" width="98" height="30" rx="6"/><text x="357" y="84">HW₂ + b₂</text></g>
+  <g data-step="4" role="link" tabindex="0" aria-label="Step 4"><rect x="206" y="69" width="70" height="30" rx="6"/><text x="241" y="84">ReLU</text></g>
+  <g data-step="0" role="link" tabindex="0" aria-label="Before you start"><rect x="438" y="69" width="90" height="30" rx="6"/><text x="483" y="84">softmax</text><rect x="560" y="69" width="38" height="30" rx="6"/><text x="579" y="84">L</text></g>
+  <g data-step="6" role="link" tabindex="0" aria-label="Step 6"><rect x="88" y="4" width="74" height="30" rx="6"/><text x="125" y="19">W₁, b₁</text><path class="ok" d="M168 18l5 6 9-12"/><rect x="320" y="4" width="74" height="30" rx="6"/><text x="357" y="19">W₂, b₂</text><path class="ok" d="M400 18l5 6 9-12"/></g>
+</svg>
+</template>
+
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById("lp-data").textContent), root = document.getElementById("lp");
+  const off = document.querySelector('meta[name="quarto:offset"]').content;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const url = (note, id) => `${off}notes/${note}.html${id ? "#" + id : ""}`;
+  const ico = n => `<i class="bi bi-${n}" aria-hidden="true"></i>`;
+  const flat = pairs => (pairs || []).flatMap(([note, ids]) => ids.map(id => ({ id, note })));
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const $ = (s, el) => (el || root).querySelector(s), $$ = (s, el) => [...(el || root).querySelectorAll(s)];
+
+  // ---------- the page, built before progress.html looks for .lc-mark-slot ----------
+  const last = D.steps.length + 1;
+  const chips = s => s ? `<span class="lp-steps">${s.map(k => `<a href="#${k === last ? "check" : "step-" + k}" title="${esc(k === last ? D.task.title : D.steps[k - 1].title)}">${k === last ? ico("check2") : k}</a>`).join("")}</span>` : "";
+  const row = x => `<div class="lp-item"><div class="lc-card" data-item="${x.id}" data-note="${x.note}">` +
+    `<button type="button" class="lp-main" aria-expanded="false">${ico("chevron-right")}<span class="lp-name">${esc(x.title || "")}</span><span class="lp-kind"></span></button>` +
+    chips(x.steps) + `<span class="lc-mark-slot"><span class="pg-dot" data-item="${x.note}"></span></span></div></div>`;
+  const part = (cls, name, items) => items.length ? `<div class="lp-part ${cls}"><b>${name}</b><div>${items.map(row).join("")}</div></div>` : "";
+  root.innerHTML =
+    `<section class="lp-task"><div class="lp-task-title">${esc(D.task.title)}</div>${document.getElementById("lp-drawing").innerHTML}
+      <div class="lp-bar"><button type="button" class="lp-go"></button><button type="button" class="lp-try">Try the task</button><span class="lp-left"></span></div></section>
+    <nav class="lp-rail" aria-label="Progress"><a href="#before"><i></i>Before</a>${D.steps.map((s, k) => `<a href="#step-${k + 1}" title="${esc(s.title)}"><i></i>${k + 1}</a>`).join("")}<a href="#check"><i></i>Check</a></nav>
+    <section id="before"><h2>Before you start</h2>${D.base.map((g, k) => `<div class="lp-group" data-g="${k}"><div class="lp-side">${esc(g.title)}<a class="lp-course" hidden></a></div><div>${g.items.map(row).join("")}</div></div>`).join("")}</section>
+    <section><h2>Learn</h2>${D.steps.map((s, k) => `<details class="lp-step" id="step-${k + 1}"><summary><span class="lp-n">${k + 1}</span>${esc(s.title)}<span class="lp-dots"></span></summary><div class="lp-body">` +
+      part("first", "First", flat(s.first)) + part("read", "Read", flat(s.read)) + part("do", "Do", s.do || []) + `</div></details>`).join("")}</section>
+    <section id="check"><h2>Check, without notes</h2>${row(D.task)}<div id="lp-again"></div></section>
+    <section id="trust"><h2>Used on trust</h2>${D.trust.map(row).join("")}</section>`;
+
+  // ---------- state ----------
+  const RANK = { new: 0, learned: 1, reviewing: 2, mastered: 3 };
+  const SP = () => window.StudyProgress;
+  const rank = i => RANK[SP() ? SP().stateOf(i) : "new"] || 0;
+  const isEx = id => id.startsWith("prob-");
+  const known = r => r.closest("#trust") ? rank(r.dataset.item) === 3 : rank(r.dataset.item) > 0 || (!isEx(r.dataset.item) && rank(r.dataset.note) > 0);
+  const rowsIn = el => $$(".lc-card[data-item]:not(.plain)", el);
+  const parts = [$("#before"), ...$$(".lp-step"), $("#check")];
+  const path = parts.flatMap(rowsIn);                       // every row in reading order, the task last
+  const taskRow = path[path.length - 1];
+  const nextRow = after => {
+    const from = after ? path.indexOf(after) + 1 : 0;
+    return path.slice(from).find(r => !known(r)) || path.find(r => !known(r)) || null;
+  };
+  let site = null, req = {}, frozen = false, first = true;
+  const titleOf = n => (site && site.titles[n] || n).replace(/^[\d.]+\s+/, "");
+  const nameOf = r => $(".lp-name", r).textContent;
+
+  function label(blocks) {
+    const names = {};
+    for (const list of Object.values(blocks)) for (const [id, lab, name] of list) names[id] = [name, lab];
+    rowsIn(root).forEach(r => {
+      const id = r.dataset.item;
+      if (names[id]) { $(".lp-name", r).textContent = names[id][0]; $(".lp-kind", r).textContent = names[id][1]; }
+      else if (site && site.exercises[id]) $(".lp-kind", r).textContent = site.exercises[id];
+    });
+  }
+
+  // a course is offered once a subject lacks two items or more: the chapters that teach them
+  function courses() {
+    D.base.forEach((g, k) => {
+      const a = $(`.lp-group[data-g="${k}"] .lp-course`);
+      const missing = rowsIn(a.closest(".lp-group")).filter(r => !known(r)).map(r => `notes/${r.dataset.note}.html`);
+      const c = site && site.courses.find(x => x.id === g.course);
+      a.hidden = missing.length < 2 || !c;
+      if (a.hidden) return;
+      const ch = site.order[g.course].filter(x => x.pages.some(p => missing.includes(p))).map(x => x.num);
+      a.href = `${off}courses/${g.course}.html`;
+      a.textContent = c.code + (ch.length ? ` · Ch ${ch.join(", ")}` : "");
+    });
+  }
+
+  // earlier exercises again: the ones marked longest ago; fixed once the reader marks something here
+  function again() {
+    if (!site || frozen) return;
+    const all = D.again.notes.flatMap(n => (site.notes[n] || []).map(id => ({ id, note: n })));
+    const at = x => SP().markOf(x.id).t;
+    let pick = all.filter(x => rank(x.id) > 0).sort((a, b) => at(a) - at(b)).slice(0, D.again.count);
+    if (pick.length < D.again.fallback.length)
+      pick = pick.concat(D.again.fallback.map(id => all.find(x => x.id === id)).filter(x => x && !pick.includes(x))).slice(0, D.again.fallback.length);
+    const box = $("#lp-again"), key = pick.map(x => x.id).join();
+    if (box.dataset.key === key) return;
+    box.dataset.key = key;
+    box.innerHTML = pick.map(x => row({ ...x, title: titleOf(x.note) })).join("");
+    $$(".lc-card", box).forEach(r => {
+      r.classList.add("plain");
+      $(".lp-kind", r).textContent = site.exercises[r.dataset.item] || "";
+      $(".pg-dot", r).dataset.item = r.dataset.item;
+    });
+  }
+
+  // days left at the reader's own pace: first marks of the last two weeks, once there are enough of them
+  function daysLeft(n) {
+    const since = Date.now() - 14 * 864e5, seen = new Set(), days = new Set(), old = new Set();
+    SP().log().forEach(m => {
+      if (m.s === "new" || !/^(def|thm|prp|lem|cor|exm|prob)-/.test(m.i)) return;
+      if (m.t < since || m.b) { old.add(m.i); return; }
+      if (!old.has(m.i)) { seen.add(m.i); days.add(new Date(m.t).toDateString()); }
+    });
+    return seen.size >= 10 && days.size >= 3 ? Math.ceil(n / (seen.size / 14)) : 0;
+  }
+
+  function update() {
+    if (!SP() || !SP().markOf) return;
+    rowsIn(root).forEach(r => {
+      r.classList.toggle("known", known(r));
+      r.classList.toggle("by-note", known(r) && rank(r.dataset.item) === 0);
+    });
+    const taskDone = known(taskRow);
+    const share = parts.map(p => { const r = rowsIn(p); return r.filter(known).length / r.length; });
+    const now = taskDone ? -1 : share.findIndex(s => s < 1);
+    parts.forEach((p, k) => {
+      const seg = $$(".lp-rail a")[k];
+      seg.firstElementChild.style.setProperty("--p", 100 * share[k] + "%");
+      if (k === now) seg.setAttribute("aria-current", "step"); else seg.removeAttribute("aria-current");
+      if (!p.classList.contains("lp-step")) return;
+      p.toggleAttribute("data-done", share[k] === 1);
+      p.toggleAttribute("data-now", k === now);
+      $(".lp-dots", p).innerHTML = rowsIn(p).map(r => {
+        const i = rank(r.dataset.item) || !known(r) ? r.dataset.item : r.dataset.note;
+        return `<span class="pg-dot" data-item="${i}" data-state="${SP().stateOf(i)}"></span>`;
+      }).join("");
+    });
+    const base = rowsIn($("#before"));
+    $$(".lp-net g").forEach(a => {
+      const k = +a.dataset.step;
+      a.classList.toggle("on", taskDone || (k ? share[k] === 1 : base.slice(-D.base[D.base.length - 1].items.length).every(known)));
+    });
+    const go = $(".lp-go"), n = taskDone ? null : nextRow(), left = path.filter(r => !known(r)).length;
+    go.innerHTML = taskDone ? `${ico("check2")}Done` : `${share.every(s => s === 0) ? "Start" : "Continue"}<span>${esc(nameOf(n))}</span>`;
+    const d = taskDone ? 0 : daysLeft(left);
+    $(".lp-left").textContent = taskDone ? "" : `${left} left` + (d ? ` · about ${d} day${d > 1 ? "s" : ""}` : "");
+    $(".lp-try").hidden = taskDone || n === taskRow;
+    $$(".lp-next").forEach(b => { b.textContent = nextLabel(b.closest(".lp-item").firstElementChild); });
+    if (site && first) { first = false; if (now > 0 && parts[now].tagName === "DETAILS") parts[now].open = true; }
+    courses();
+    again();
+  }
+
+  // ---------- a row opens in place ----------
+  const pages = new Map();
+  function page(note) {
+    if (!pages.has(note)) pages.set(note, fetch(url(note)).then(r => r.ok ? r.text() : Promise.reject(new Error(r.status)))
+      .then(t => new DOMParser().parseFromString(t, "text/html")).catch(e => { pages.delete(note); throw e; }));
+    return pages.get(note);
+  }
+  const BLOCK = ".scope-block, .definition, .theorem, .proposition, .lemma, .corollary, .example, .proof, .problem-group";
+  const isFig = e => e.matches('.scope-block[data-kind="fig"], .st-figure');
+  const isText = e => e.matches("p, ul, ol, .math, blockquote") && !e.querySelector(".note-meta");
+  // the block with the text that leads to it, its proof and its figures; closing text only at the end of a section
+  function slice(doc, id) {
+    if (isEx(id)) return [doc.querySelector(`.problem-group[data-item="${id}"]`)].filter(Boolean);
+    const a = doc.getElementById(id), b = a && a.closest(BLOCK);
+    if (!b) return [];
+    const top = b.closest(".scope-block") || b, out = [top];
+    for (let e = top.previousElementSibling; e && isText(e); e = e.previousElementSibling) out.unshift(e);
+    let e = top.nextElementSibling;
+    while (e && (e.matches(".proof") || isFig(e))) { out.push(e); e = e.nextElementSibling; }
+    const tail = [];
+    while (e && isText(e)) { tail.push(e); e = e.nextElementSibling; }
+    return !e || !e.matches(BLOCK) ? out.concat(tail) : out;
+  }
+  let uid = 0;
+  function adopt(node, base) {
+    const n = document.importNode(node, true), all = [n, ...n.querySelectorAll("*")], k = ++uid;
+    all.forEach(e => {
+      if (e.hasAttribute("href")) e.href = new URL(e.getAttribute("href"), base).href;
+      if (e.hasAttribute("src")) e.src = new URL(e.getAttribute("src"), base).href;
+      const t = e.getAttribute("data-bs-target");           // two notes both have a .callout-1-contents
+      if (t) { all.filter(x => x.matches(t)).forEach(x => x.classList.add("lp-co-" + k)); e.setAttribute("data-bs-target", ".lp-co-" + k); }
+      e.removeAttribute("id");
+    });
+    return n;
+  }
+  const nextLabel = r => r.closest("#trust") ? (known(r) ? "Close" : "Proved") : r.classList.contains("plain") ? "Close" : known(r) ? "Next" : isEx(r.dataset.item) ? "Done" : "Learned";
+  const panelOf = r => r.parentElement.querySelector(":scope > .lp-read");
+  function shut(r) {
+    const p = panelOf(r);
+    if (p) p.remove();
+    $(".lp-main", r).setAttribute("aria-expanded", "false");
+  }
+  async function open(r, jump) {
+    const step = r.closest(".lp-step"), { note, item } = r.dataset;
+    if (step) step.open = true;
+    let p = panelOf(r);
+    const fresh = !p;
+    if (fresh) {
+      p = document.createElement("div");
+      p.className = "lp-read lp-skel";
+      p.innerHTML = "<span></span><span></span><span></span>";
+      r.after(p);
+      $(".lp-main", r).setAttribute("aria-expanded", "true");
+    }
+    if (jump) {
+      r.scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
+      $(".lp-main", r).focus({ preventScroll: true });
+    }
+    if (!fresh) return;
+    let nodes = [];
+    try { nodes = slice(await page(note), item); } catch (e) { console.warn("path:", note, e); }
+    if (!p.isConnected) return;
+    if (!nodes.length) { location.href = url(note, item); return; }
+    const base = new URL(url(note), location.href);
+    const needs = r.closest("#before") && !known(r) ? (req[note] || []).filter(n => !rank(n)) : [];
+    const foot = document.createElement("div");
+    foot.className = "lp-foot";
+    foot.innerHTML = `<a href="${url(note, item)}">${ico("journal-text")} ${esc(titleOf(note))}</a>` +
+      needs.map(n => `<a href="${url(n)}"><span class="pg-dot" data-item="${n}" data-state="new"></span>${esc(titleOf(n))}</a>`).join("") +
+      `<button type="button" class="lp-next">${nextLabel(r)}</button>`;
+    p.classList.remove("lp-skel");
+    p.replaceChildren(...nodes.map(n => adopt(n, base)), foot);
+    p.dispatchEvent(new CustomEvent("study-content-added", { bubbles: true }));
+    if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise([p]).catch(() => {});
+    const n = nextRow(r);
+    if (n && n !== r) page(n.dataset.note).catch(() => {});  // the next one is ready when this one is read
+  }
+  const setMark = (r, k) => { frozen = true; $(`.pg-step[data-k="${k}"]`, r).click(); };
+  function advance(r) {
+    const trust = r.closest("#trust"), plain = r.classList.contains("plain");
+    if (!plain && !known(r)) setMark(r, trust ? 3 : 1);
+    shut(r);
+    if (trust || plain) { r.scrollIntoView({ block: "nearest" }); $(".lp-main", r).focus({ preventScroll: true }); return; }
+    const n = nextRow(r), step = r.closest(".lp-step");
+    if (step && (!n || !step.contains(n)) && rowsIn(step).every(known)) step.open = false;
+    if (n) open(n, true); else $(".lp-task").scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" });
+  }
+
+  // ---------- events ----------
+  root.addEventListener("click", e => {
+    if (e.target.closest(".pg-step")) { frozen = true; return; }
+    const main = e.target.closest(".lp-main");
+    if (main) { const r = main.closest(".lc-card"); if (panelOf(r)) shut(r); else open(r); return; }
+    const next = e.target.closest(".lp-next");
+    if (next) { advance(next.closest(".lp-item").firstElementChild); return; }
+    if (e.target.closest(".lp-go")) { open((!known(taskRow) && nextRow()) || taskRow, true); return; }
+    if (e.target.closest(".lp-try")) { open(taskRow, true); return; }
+    const g = e.target.closest(".lp-net g");
+    if (g) { goPart(+g.dataset.step); return; }
+    const a = e.target.closest('a[href^="#step-"]');
+    if (a) $(a.getAttribute("href")).open = true;
+  }, true);
+  function goPart(k) {
+    if (k) parts[k].open = true;
+    parts[k].scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
+  }
+  root.addEventListener("keydown", e => {
+    const g = e.key === "Enter" && e.target.closest(".lp-net g");
+    if (g) goPart(+g.dataset.step);
+  });
+  // a step and its parts of the drawing point at each other
+  const light = k => $$(".lp-net g").forEach(a => a.classList.toggle("hl", k !== null && (+a.dataset.step === k || (k === 5 && a.dataset.step !== "0"))));
+  const stepAt = t => {
+    const a = t.closest && t.closest('.lp-net g, .lp-step > summary, .lp-rail a, .lp-steps a');
+    if (!a) return null;
+    if (a.dataset.step) return +a.dataset.step;
+    const id = a.tagName === "SUMMARY" ? a.parentElement.id : a.getAttribute("href").slice(1);
+    return id === "before" ? 0 : id.startsWith("step-") ? +id.slice(5) : null;
+  };
+  root.addEventListener("mouseover", e => light(stepAt(e.target)));
+  root.addEventListener("mouseleave", () => light(null));
+  // the reader's own code passed: Learned (not when the editor holds the given solution)
+  document.addEventListener("study-tests", e => {
+    const r = rowsIn(root).find(x => x.dataset.item === e.detail.item), p = r && panelOf(r);
+    if (!p || e.detail.passed !== e.detail.total || rank(r.dataset.item)) return;
+    const sol = p.querySelector(".sol-code code"), own = p.querySelector(".coding-cell textarea").value.trim();
+    if (!sol || sol.textContent.trim() !== own) setMark(r, 1);
+  });
+
+  document.addEventListener("study-progress-change", update);
+  document.addEventListener("DOMContentLoaded", async () => {
+    const get = f => fetch(new URL(f, window.StudySite.root)).then(r => r.ok ? r.json() : null).catch(() => null);
+    const [s, b, g] = await Promise.all([window.StudySite.data, get("blocks.json"), get("graph.json")]);
+    site = s;
+    if (g) for (const [p, n] of g.req) (req[g.notes[n]] = req[g.notes[n]] || []).push(g.notes[p]);
+    label(b || {});
+    update();
+    const at = location.hash.startsWith("#step-") && document.getElementById(location.hash.slice(1));
+    if (at) { at.open = true; at.scrollIntoView(); }
+  });
+})();
+</script>
+```
