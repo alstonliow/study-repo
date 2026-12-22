@@ -9,7 +9,7 @@ export type Cell = [number, number];
 export interface Labels {row?: number; col?: number; hit?: boolean}
 
 export type TableEvent =
-  | {t: 'base'; cells: Cell[]; value: Key} // base cases, all at once
+  | {t: 'base'; cells: Cell[]; value: Key; values?: Key[]} // base cases, all at once (`values`: one per cell, when they differ; `value` is then the last)
   | {t: 'cell'; at: Cell; value: Key; from: Cell[]; expr?: string; fast?: boolean; labels?: Labels; plus?: number} // computed from the cells it uses
   | {t: 'walk'; from: Cell; to: Cell; take?: string} // one step of a traceback (a marker moves; `take` is a letter that joins the answer)
   | {t: 'order'; cells: Cell[]} // the fill order, shown once

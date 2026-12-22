@@ -39,7 +39,7 @@ export function valuesOf(events: TableEvent[]): (e: TableEvent) => (number | str
   const snap = new Map<TableEvent, (number | string | undefined)[][]>();
   const put = (r: number, c: number, v: number | string) => ((g[r] ??= [])[c] = v);
   for (const e of events) {
-    if (e.t === 'base') for (const [r, c] of e.cells) put(r, c, e.value);
+    if (e.t === 'base') e.cells.forEach(([r, c], k) => put(r, c, e.values?.[k] ?? e.value));
     if (e.t === 'cell') put(e.at[0], e.at[1], e.value);
     snap.set(e, g.map(r => (r ? [...r] : [])));
   }

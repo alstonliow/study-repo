@@ -49,7 +49,7 @@ export function* playTable(S: TableStage, events: TableEvent[], beats: Beats<Tab
     yield* all(B.focus(e), B.say(e), tidy);
     switch (e.t) {
       case 'base':
-        yield* all(...e.cells.map(c => tb.set(c, e.value, tb.T.ink)));
+        yield* all(...e.cells.map((c, k) => tb.set(c, e.values?.[k] ?? e.value, tb.T.ink)));
         break;
       case 'cell':
         yield* tb.compute(e.at, e.value, e.from, e.expr, used, {fast: e.fast, labels: e.labels, plus: e.plus});
