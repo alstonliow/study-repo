@@ -59,4 +59,33 @@ To split $x_1,\dots,x_n$ into $k$ groups minimising the sum of $(\text{group sum
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{Divide and conquer on a layer}
+\begin{algorithmic}
+\INPUT $f_{j-1}$, $c$ and $n$
+\OUTPUT $f_j(i)$ for $j\le i\le n$
+\PROCEDURE{Solve}{$l,r,lo,hi$}
+    \IF{$l>r$}
+        \RETURN
+    \ENDIF
+    \STATE $m\gets\lfloor(l+r)/2\rfloor$; $f_j(m)\gets\infty$
+    \FOR{$p=lo$ to $\min\{m-1,hi\}$}
+        \STATE $v\gets f_{j-1}(p)+c(p,m)$
+        \IF{$v<f_j(m)$}
+            \STATE $f_j(m)\gets v$; $p^*\gets p$
+        \ENDIF
+    \ENDFOR
+    \STATE \CALL{Solve}{$l,m-1,lo,p^*$}
+    \STATE \CALL{Solve}{$m+1,r,p^*,hi$}
+\ENDPROCEDURE
+\STATE \CALL{Solve}{$j,n,j-1,n-1$}
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-divide-and-conquer-dp-1 .animation}
+The recursion of @exm-dc-opt-2: each call takes the middle index, scans only the split points between its two bounds, and passes the best one down as a bound to its two halves.
+:::
+
 The condition is easy to check by the "inequality of mixed differences": $c(a,d)-c(b,d)$ must be non-increasing in $d$... for $a<b$ the difference $c(b,d)-c(a,d)$ must be monotone in $d$. When the layers are not needed one at a time, the convex hull trick (@sec-cs-computational-geometry-convex-hull-trick) or Knuth's optimization (@sec-cs-algorithm-design-knuth-optimization) may apply.
