@@ -15,6 +15,39 @@ Let $h_j$ be, for the current row $i$, the number of consecutive cells of the sa
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{One-colour rectangles by a stack}
+\begin{algorithmic}
+\INPUT Grid $c[1..n][1..m]$ of colours
+\OUTPUT The number of one-colour subrectangles
+\STATE $total\gets0$; $h[j]\gets0$ for all $j$
+\FOR{$i=1$ to $n$}
+    \STATE $h[j]\gets1+h[j]\cdot[c[i][j]=c[i-1][j]]$
+    \STATE $S\gets$ empty stack; $b\gets0$
+    \FOR{$j=1$ to $m$}
+        \IF{$j>1$ and $c[i][j]\ne c[i][j-1]$}
+            \STATE $S\gets$ empty stack; $b\gets j-1$
+        \ENDIF
+        \WHILE{$S\ne\emptyset$ and $h[\mathrm{top}(S)]\ge h[j]$}
+            \STATE pop $S$
+        \ENDWHILE
+        \STATE $p\gets\mathrm{top}(S)$ if $S\ne\emptyset$, else $b$
+        \STATE $s[j]\gets h[j]\,(j-p)$, plus $s[p]$ if $S\ne\emptyset$
+        \STATE push $j$ onto $S$; $total\gets total+s[j]$
+    \ENDFOR
+\ENDFOR
+\RETURN $total$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-subgrid-counting-1 .animation}
+The stack of heights on the grid of @exm-subgrid-1, row by row: $s[j]$ counts the rectangles whose bottom-right corner is $(i,j)$.
+:::
+
+In that line the bracket is $1$ if the condition holds and $0$ if not, and $h$ is updated for every column $j$ of the row. A change of colour along the row starts a new block: the stack is emptied and $b$ is the column before it, so that $s$ counts only rectangles inside the block.
+
 The same scheme counts other families by changing what a column height means.
 
 - *Border subgrids* (all border cells equal): fix the top and bottom rows, and use runs of equal colour along rows and columns to count compatible column pairs, with a hash or array indexed by colour.
