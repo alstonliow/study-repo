@@ -2,17 +2,17 @@
 title: 2 Beta
 ---
 
-[Second test branch. 1 topics]{.branch-intro}
+[Second test branch]{.branch-intro}
+
+::: {.list-head}
+:::
 
 ::: {.branch-toc}
 - [2.1]{.toc-num} [Third note](/notes/t/beta/third.html) [Third · Not covered]{.toc-desc}
+- [`<i class="bi bi-card-checklist" aria-hidden="true"></i>`{=html}]{.toc-num} [Summary](summary.html){.toc-sum}
 :::
 
-[Summary of this branch: definitions, results and all exercises →](summary.html){.chapter-summary-link}
-
 ## Prerequisites
-
-[Arrows point from a prerequisite to the topics that need it. Faded boxes are prerequisites from other branches. Colours follow your progress marks.]{.graph-note}
 
 ```{=html}
 <div class="dep-graph-wrap">

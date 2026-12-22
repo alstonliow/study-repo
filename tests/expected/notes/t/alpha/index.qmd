@@ -2,18 +2,18 @@
 title: 1 Alpha
 ---
 
-[First test branch. 2 topics · 4 exercises]{.branch-intro}
+[First test branch]{.branch-intro}
 
-::: {.branch-toc}
-- [1.1]{.toc-num} [First note](/notes/t/alpha/first.html) [Widget · Widget theorem]{.toc-desc}
-- [1.2]{.toc-num} [Second note](/notes/t/alpha/second.html) [Gadget theorem]{.toc-desc}
+::: {.list-head}
 :::
 
-[Summary of this branch: definitions, results and all exercises →](summary.html){.chapter-summary-link}
+::: {.branch-toc}
+- [1.1]{.toc-num} [First note](/notes/t/alpha/first.html) [`<i class="bi bi-pencil-square" aria-hidden="true"></i>`{=html} 4]{.note-ex title="4 exercises"} [Widget · Widget theorem]{.toc-desc}
+- [1.2]{.toc-num} [Second note](/notes/t/alpha/second.html) [Gadget theorem]{.toc-desc}
+- [`<i class="bi bi-card-checklist" aria-hidden="true"></i>`{=html}]{.toc-num} [Summary](summary.html){.toc-sum}
+:::
 
 ## Prerequisites
-
-[Arrows point from a prerequisite to the topics that need it. Faded boxes are prerequisites from other branches. Colours follow your progress marks.]{.graph-note}
 
 ```{=html}
 <div class="dep-graph-wrap">

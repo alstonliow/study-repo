@@ -2,7 +2,7 @@
 title: 1.1 First note
 ---
 
-[Sources: [`demo-1.1`]{.src-key data-src="demo-1.1"} · Leads to: [1.2 Second note](/notes/t/alpha/second.html), [2.1 Third note](/notes/t/beta/third.html) · Status: [draft]{.note-status}]{.note-meta data-file="notes/t/alpha/first/note.md" data-status="draft"}
+[]{.note-meta data-file="notes/t/alpha/first/note.md" data-status="draft"}
 
 ## Part one
 
@@ -122,14 +122,30 @@ Statement three, whose source forbids published solutions.
 ## Connections
 
 ::: {.connections}
+::: {.cn-group}
+**Leads to**
+
+[1.2 Second note](/notes/t/alpha/second.html){.nm-note} [2.1 Third note](/notes/t/beta/third.html){.nm-note}
+:::
+
+::: {.cn-group}
 **Applied in**
 
 - This topic ← [Demo tool](/projects/demo-tool/index.html)
+:::
 
+::: {.cn-group}
 **Referenced by**
 
 - This topic ← [Definition [2.1.1]{.num data-note="t/beta/third"}](/notes/t/beta/third.html#def-third)
 - [Definition [1.1.1]{.num data-note="t/alpha/first"}](#def-widget) ← [Theorem [1.2.1]{.num data-note="t/alpha/second"}](/notes/t/alpha/second.html#thm-gadget)
 - [Theorem [1.1.1]{.num data-note="t/alpha/first"}](#thm-widget) ← [Theorem [1.2.1]{.num data-note="t/alpha/second"}](/notes/t/alpha/second.html#thm-gadget), [Review 1.1](/notes/t/alpha/summary.html#prob-alpha-review-01)
+:::
+
+::: {.cn-group}
+**Sources**
+
+[DEMO 1.1](/library/demo.html#res-demo-widgets){.src-key data-src="demo-1.1"}
+:::
 
 :::

@@ -1149,7 +1149,10 @@ class TestPages(Repo):
     def test_graphs_and_leads_to(self):
         site = generate(self.root)
         first = (site / "notes/t/alpha/first.qmd").read_text()
-        self.assertIn("Leads to:", first)
+        self.assertIn("**Leads to**\n\n[1.2 Second note](/notes/t/alpha/second.html){.nm-note} [2.1 Third note]", first)
+        self.assertNotIn("Leads to", first[:first.index("## Connections")])             # not under the title
+        self.assertIn("[[Prerequisites]{.nm-label} [1.1 First note](/notes/t/alpha/first.html){.nm-note}]{.note-meta",
+                      (site / "notes/t/alpha/second.qmd").read_text())
         branch = (site / "notes/t/alpha/index.qmd").read_text()
         self.assertIn('class="dep-node"', branch)
         self.assertIn('t/alpha/second', (site / "map.qmd").read_text())
@@ -1478,7 +1481,7 @@ class TestRelations(Repo):
         self.assertCheck(0, "relationships: 4 typed")
         site = generate(self.root)
         third = (site / "notes/t/beta/third.qmd").read_text()
-        self.assertIn("Uses: [1.2 Second note](/notes/t/alpha/second.html)", third)
+        self.assertIn("- This topic *uses* [1.2 Second note](/notes/t/alpha/second.html)", third)
         self.assertIn("(#prp-third) *uses* [Definition [1.1.1]", third)
         second = (site / "notes/t/alpha/second.qmd").read_text()
         self.assertIn("- This topic *used by* [2.1 Third note](/notes/t/beta/third.html)", second)
@@ -1498,7 +1501,7 @@ class TestRelations(Repo):
         self.add_relations("relations:\n  related: [t/alpha/first]")
         self.assertCheck(0)
         site = generate(self.root)
-        self.assertIn("Related: [2.1 Third note]", (site / "notes/t/alpha/first.qmd").read_text())
+        self.assertIn("- This topic *related* [2.1 Third note]", (site / "notes/t/alpha/first.qmd").read_text())
         self.add_relations("relations:\n  related: [t/beta/third]", "notes/t/alpha/first/note.md")
         self.assertCheck(0, "related is symmetric; write it on one side only")
 
@@ -1611,7 +1614,8 @@ class TestResources(Repo):
         site = generate(self.root)
         first = (site / "notes/t/alpha/first.qmd").read_text()
         self.assertIn("DEMO 1.1 Q1", first)
-        self.assertIn('Sources: [`demo-1.1`]{.src-key data-src="demo-1.1"}', first)
+        self.assertIn('**Sources**\n\n[DEMO 1.1](/library/demo.html#res-demo-', first)
+        self.assertIn('){.src-key data-src="demo-1.1"}', first)
 
     def test_unresolved_key_is_an_error(self):
         self.edit("notes/t/alpha/second/note.md", "sources: [demo-1.2]", "sources: [demo-1.3]")
@@ -2567,10 +2571,10 @@ class TestPrivate(Repo):
         self.assertIn(".sol-draft", bank)
         self.assertIn("[Exercise 1]{.problem-title}", bank)
         first = (site / "notes/t/alpha/first.qmd").read_text()
-        self.assertIn("题库: [TUT1 Ch 1: 2](/courses/tut/bank-1.html?topic=t/alpha/first)", first)
+        self.assertIn("[题库]{.nm-label} [TUT1 Ch 1: 2](/courses/tut/bank-1.html?topic=t/alpha/first){.nm-note}", first)
         self.assertNotIn("prob-tb-1", first)                 # never among a note's exercises
         self.assertNotIn("practised in", first)
-        self.assertIn("[题库 (3) →](/courses/tut/bank-1.html)", (site / "courses/tut.qmd").read_text())
+        self.assertIn("[题库 (3)](/courses/tut/bank-1.html){.toc-sum}", (site / "courses/tut.qmd").read_text())
 
     def test_public_build_has_no_bank(self):
         site = generate(self.root)

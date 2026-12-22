@@ -7,6 +7,16 @@ toc-depth: 3
 <div class="summary-filters" hidden></div>
 ```
 
+## Definitions and results
+
+### [2.1]{.num data-note="t/beta/third"} Third note [→](/notes/t/beta/third.html){.summary-src title="Open the note"}
+
+::: {.summary-item .definition data-kind="def" data-item="t/beta/third"}
+[**Definition [2.1.1]{.num data-note="t/beta/third"} (Third)** [→](/notes/t/beta/third.html#def-third){.summary-src title="2.1 Third note"}]{.theorem-title}
+
+Covered by block id. Back to [1.1 First note](/notes/t/alpha/first.html).
+:::
+
 ## Prerequisites
 
 ```{=html}
@@ -19,14 +29,4 @@ toc-depth: 3
 <script>if(!window.__depNav){window.__depNav=1;const go=(e,g)=>{if(!g)return;const u=g.dataset.href;if(e.ctrlKey||e.metaKey||e.shiftKey)window.open(u,'_blank');else location.href=u};document.addEventListener('click',e=>go(e,e.target.closest&&e.target.closest('g[data-href]')));document.addEventListener('keydown',e=>{if(e.key==='Enter')go(e,e.target.closest&&e.target.closest('g[data-href]'))})}</script>
 </div>
 ```
-
-## Definitions and results
-
-### [2.1]{.num data-note="t/beta/third"} Third note [→](/notes/t/beta/third.html){.summary-src title="Open the note"}
-
-::: {.summary-item .definition data-kind="def" data-item="t/beta/third"}
-[**Definition [2.1.1]{.num data-note="t/beta/third"} (Third)** [→](/notes/t/beta/third.html#def-third){.summary-src title="2.1 Third note"}]{.theorem-title}
-
-Covered by block id. Back to [1.1 First note](/notes/t/alpha/first.html).
-:::
 
