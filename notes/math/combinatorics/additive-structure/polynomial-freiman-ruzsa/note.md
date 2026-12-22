@@ -1,7 +1,7 @@
 ---
 title: "The Polynomial Freiman–Ruzsa Conjecture"
 sources: [mit18225-7.12]
-requires: [math/combinatorics/additive-structure/freiman-bounded-exponent, math/combinatorics/additive-structure/freiman-theorem-proof]
+requires: [math/combinatorics/additive-structure/freiman-theorem-proof]
 status: draft
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "Cut Norm and Cut Distance"
 sources: [mit18225-4.2]
-requires: [math/combinatorics/graph-limits-and-inequalities/graphons, math/analysis/metric-spaces/completeness]
+requires: [math/combinatorics/graph-limits-and-inequalities/graphons]
 status: draft
 ---
 

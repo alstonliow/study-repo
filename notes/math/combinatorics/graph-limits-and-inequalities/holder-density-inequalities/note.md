@@ -1,7 +1,7 @@
 ---
 title: "Hölder-Type Proofs of Density Inequalities"
 sources: [mit18225-5.3]
-requires: [math/combinatorics/graph-limits-and-inequalities/cauchy-schwarz-density-inequalities, math/analysis/measure-theory/integral-inequalities]
+requires: [math/combinatorics/graph-limits-and-inequalities/cauchy-schwarz-density-inequalities]
 status: draft
 ---
 

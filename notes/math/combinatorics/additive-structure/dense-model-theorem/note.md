@@ -1,7 +1,7 @@
 ---
 title: "The Dense Model Theorem"
 sources: [mit18225-9.4]
-requires: [math/combinatorics/additive-structure/transference-principle, math/combinatorics/graph-limits-and-inequalities/cut-distance]
+requires: [math/combinatorics/additive-structure/transference-principle]
 status: draft
 ---
 

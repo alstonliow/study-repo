@@ -2,14 +2,17 @@
 """Repository checks (meta/SPEC.md §11), on the model from build/model.py.
 
 Errors make the script exit non-zero. Warnings are printed but do not fail.
+Problems without a solution are counted per field; `--unsolved [ID]` lists them.
 Read-only: never modifies files and never runs git write commands.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import dataclasses
 import ast
+import io
 import re
 import subprocess
 import sys
@@ -29,6 +32,7 @@ FORBIDDEN_SUFFIXES = {".pdf", ".aux", ".log", ".toc", ".out", ".fls",
 
 errors: list[str] = []
 warnings: list[str] = []
+unsolved: list[tuple[str, bool, str]] = []   # (note id, is an empty stub, message)
 
 # Rule registry: (id, description, function), run in this order. A new check is
 # a function decorated with @rule; `check.py --list` shows them all.
@@ -54,6 +58,7 @@ def check_notes() -> None:
 
     block_ids: dict[str, str] = {}
     problems: dict[str, Path] = {}
+    problem_note: dict[str, str] = {}
     solutions: dict[str, Path] = {}
     empty_solutions: set[str] = set()   # stubs holding only a TODO comment
     refs: list[tuple[Path, str]] = []
@@ -114,6 +119,7 @@ def check_notes() -> None:
                         errors.append(f"{where}: problem without id")
                     else:
                         problems[bid] = md
+                        problem_note[bid] = nid
                     if not kv.get("origin"):
                         errors.append(f"{where}: problem missing origin")
                     elif "coding" in classes:          # SPEC §6.4 item 3: never external
@@ -209,9 +215,15 @@ def check_notes() -> None:
             if pid in solutions:
                 errors.append(f"{rel(solutions[pid])}: '{pid}' is solution=\"withheld\" and must have no solution")
         elif pid not in solutions:
-            warnings.append(f"{rel(md)}: problem '{pid}' has no solution")
+            unsolved.append((problem_note[pid], False, f"{rel(md)}: problem '{pid}' has no solution"))
         elif pid in empty_solutions:
-            warnings.append(f"{rel(md)}: problem '{pid}' has an empty solution (TODO)")
+            unsolved.append((problem_note[pid], True, f"{rel(md)}: problem '{pid}' has an empty solution (TODO)"))
+    # one line per field: a warning per problem would bury the other warnings
+    for field in sorted({nid.split("/")[0] for nid, _, _ in unsolved}):
+        stubs = [empty for nid, empty, _ in unsolved if nid.split("/")[0] == field]
+        warnings.append(f"{field}: {len(stubs)} problem(s) without a solution"
+                        + (f", {sum(stubs)} of them empty stubs" if any(stubs) else "")
+                        + f" (list: python3 build/check.py --unsolved {field})")
     for pid, md in solutions.items():
         if pid not in problems:
             errors.append(f"{rel(md)}: solution for unknown problem '{pid}'")
@@ -808,7 +820,16 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--list", action="store_true", help="list the rules and exit")
     ap.add_argument("--only", default="", help="comma-separated rule ids to run")
     ap.add_argument("--skip", default="", help="comma-separated rule ids to skip")
+    ap.add_argument("--unsolved", nargs="?", const="", metavar="ID",
+                    help="only list the problems without a solution, optionally below one id (ai, cs/sorting)")
     a = ap.parse_args(argv)
+    if a.unsolved is not None:
+        with contextlib.redirect_stdout(io.StringIO()):   # without the statistics lines
+            check_notes()
+        top = a.unsolved.strip("/")
+        found = [msg for nid, _, msg in unsolved if not top or f"{nid}/".startswith(f"{top}/")]
+        print("\n".join([*found, f"{len(found)} problem(s) without a solution"]))
+        return 0
     if a.list:
         for rid, desc, _ in RULES:
             print(f"{rid:10} {desc}")

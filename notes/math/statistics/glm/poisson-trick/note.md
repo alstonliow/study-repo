@@ -1,7 +1,7 @@
 ---
 title: "The Poisson Trick for Multinomial Data"
 sources: [camii-sm-17, camii-sms-4-q10]
-requires: [math/statistics/glm/poisson-regression, math/probability/distributions/multinomial-distribution]
+requires: [math/statistics/glm/poisson-regression]
 status: draft
 ---
 

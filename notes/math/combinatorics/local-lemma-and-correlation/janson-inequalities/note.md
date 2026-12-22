@@ -1,7 +1,7 @@
 ---
 title: "Janson Inequalities"
 sources: [mit18226-8]
-requires: [math/combinatorics/local-lemma-and-correlation/harris-fkg-inequality, math/combinatorics/probabilistic-method/second-moment-method]
+requires: [math/combinatorics/local-lemma-and-correlation/harris-fkg-inequality]
 status: draft
 ---
 

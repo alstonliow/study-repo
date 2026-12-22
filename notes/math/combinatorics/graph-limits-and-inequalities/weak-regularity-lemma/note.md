@@ -1,7 +1,7 @@
 ---
 title: "The Weak Regularity Lemma"
 sources: [mit18225-4.6]
-requires: [math/combinatorics/graph-limits-and-inequalities/graphon-counting-lemma, math/combinatorics/graph-regularity/regularity-lemma]
+requires: [math/combinatorics/graph-limits-and-inequalities/graphon-counting-lemma]
 status: draft
 ---
 

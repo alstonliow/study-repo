@@ -1,7 +1,7 @@
 ---
 title: "The Lagrangian Method and Clique Densities"
 sources: [mit18225-5.4]
-requires: [math/combinatorics/graph-limits-and-inequalities/edge-triangle-density, math/combinatorics/extremal-graph-theory/turan-theorem]
+requires: [math/combinatorics/graph-limits-and-inequalities/edge-triangle-density]
 status: draft
 ---
 

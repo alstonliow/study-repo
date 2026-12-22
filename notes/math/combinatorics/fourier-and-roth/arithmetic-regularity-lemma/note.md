@@ -1,7 +1,7 @@
 ---
 title: "The Arithmetic Regularity Lemma"
 sources: [mit18225-6.6]
-requires: [math/combinatorics/fourier-and-roth/fourier-analysis-on-finite-field-spaces, math/combinatorics/graph-regularity/regularity-lemma]
+requires: [math/combinatorics/fourier-and-roth/fourier-analysis-on-finite-field-spaces]
 status: draft
 ---
 

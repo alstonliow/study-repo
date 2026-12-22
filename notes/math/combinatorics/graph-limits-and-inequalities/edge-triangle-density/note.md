@@ -1,7 +1,7 @@
 ---
 title: "Edge Density versus Triangle Density"
 sources: [mit18225-5.1]
-requires: [math/combinatorics/graph-limits-and-inequalities/homomorphism-density, math/combinatorics/extremal-graph-theory/mantel-theorem]
+requires: [math/combinatorics/graph-limits-and-inequalities/homomorphism-density]
 status: draft
 ---
 

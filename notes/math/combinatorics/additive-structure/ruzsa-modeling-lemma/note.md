@@ -1,7 +1,7 @@
 ---
 title: "The Ruzsa Modeling Lemma"
 sources: [mit18225-7.7]
-requires: [math/combinatorics/additive-structure/freiman-homomorphisms, math/discrete/number-theory/modular-arithmetic]
+requires: [math/combinatorics/additive-structure/freiman-homomorphisms]
 status: draft
 ---
 
