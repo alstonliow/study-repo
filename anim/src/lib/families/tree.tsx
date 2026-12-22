@@ -53,7 +53,7 @@ export class TreeView extends Diagram {
     const links: DLink[] = [];
     for (const id of Object.keys(at))
       s.nodes[id].children.forEach((c, k) => {
-        if (c) links.push({from: id, to: c, arrow: false, port: multi ? k : undefined, label: s.nodes[c]?.edge});
+        if (c) links.push({from: id, to: c, arrow: false, port: multi && s.nodes[id].keys.length > 1 ? k : undefined, label: s.nodes[c]?.edge});
       });
     return {nodes, links};
   }
