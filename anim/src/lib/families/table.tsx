@@ -28,7 +28,9 @@ export interface TableOptions {
   name?: string; // a matrix's name, left of it (A =)
   expr?: boolean; // room under the table for a cell's expression (default: not for a matrix)
   maxTier?: number;
-  pick?: 'max' | 'min'; // which of two used values a computed cell keeps (default max); the other is struck
+  pick?: 'max' | 'min' | 'sum'; // which of two used values a computed cell keeps (default max); the other is struck; sum: none is struck, all flow in
+  answer?: {label: string; sep: string; prepend?: boolean}; // the traceback's line (default `S = ` and letters one after another); prepend: each new item goes in front
+  arcs?: boolean; // a one-row table: arrows between its cells are arcs under the row, so they do not run through the digits
   cellW?: number; // a narrower cell (default 72; at least 52) for a table of many columns
 }
 
@@ -135,7 +137,17 @@ export class TableView {
 
   /** A connector from cell a to cell b, from a's edge to b's edge (a little inside the grid lines). */
   protected connector(a: Cell, b: Cell, color: string, width: number, arrow: boolean) {
-    const p = this.at(a), q = this.at(b), d = q.sub(p), u = d.normalized;
+    if (this.o.arcs && a[0] === b[0] && a[1] !== b[1]) {
+      // under the row: down from a, along, up into b; the depth grows with the span (the expression stays clear) and the head is
+      // shifted so that heads on one cell do not meet
+      const span = Math.abs(b[1] - a[1]), h = 6 + 4 * span, sh = (span - 2) * 7;
+      const p = this.at(a), q = this.at(b), bot = p.y + CH / 2;
+      return (<Line points={[[p.x, bot - 6], [p.x, bot + h], [q.x + sh, bot + h], [q.x + sh, bot - 6]]} radius={10} stroke={color} lineWidth={width}
+                    endArrow={arrow} arrowSize={12} lineCap="round" end={0} />) as Line;
+    }
+    // a long arrow along a row runs low in its cells, under the digits
+    const low = a[0] === b[0] && Math.abs(b[1] - a[1]) > 1 ? new Vector2(0, CH / 2 - 14) : Vector2.zero;
+    const p = this.at(a).add(low), q = this.at(b).add(low), d = q.sub(p), u = d.normalized;
     const s = Math.min(Math.abs(u.x) > 1e-6 ? (this.cw / 2 - 6) / Math.abs(u.x) : Infinity, Math.abs(u.y) > 1e-6 ? (CH / 2 - 6) / Math.abs(u.y) : Infinity);
     return (<Line points={[p.add(u.scale(s)), q.sub(u.scale(s))]} stroke={color} lineWidth={width} endArrow={arrow} arrowSize={12}
                   lineCap="round" end={0} />) as Line;
@@ -215,13 +227,13 @@ export class TableView {
       yield* all(...chips.map((t, k) => arc(this.at(from[k]), slot(k), p => t.position(p), tr)));
       const vals = chips.map(t => Number(t.text()));
       const win = vals.indexOf(this.o.pick === 'min' ? Math.min(...vals) : Math.max(...vals));
-      const lose = chips.length > 1 && vals[0] !== vals[1] ? chips.filter((_, k) => k !== win) : [];
+      const lose = this.o.pick !== 'sum' && chips.length > 1 && vals[0] !== vals[1] ? chips.filter((_, k) => k !== win) : [];
       const old: Node[] = [];
       yield* all(...lose.map(t => (function* () { old.push(yield* strike(this.fx, t, T.reject, 14, mv)); }).call(this)));
       for (const t of lose) t.remove();
       const keep = chips.filter(t => !lose.includes(t));
       yield* all(...keep.map(t => all(t.position(to, mv, EASE.move), t.fontSize(FS.body, mv, EASE.move))), ...old.map(n => forget(n, mv)));
-      if (o.plus) yield* roll(keep[0], String(v), T.update, q);
+      if (o.plus || (this.o.pick === 'sum' && keep.length > 1)) yield* roll(keep[0], String(v), T.update, q);
       for (const t of chips) t.remove();
     } else {
       yield* fly(this.fx, String(v), expr ? this.expr.position() : to.addY(-CH), to, {font, size: FS.body, color: T.update}, tr);
@@ -267,7 +279,7 @@ export class TableView {
       this.answer = '';
       this.marker = (<Rect position={this.at(a)} width={this.cw - 4} height={CH - 4} radius={10} stroke={T.current} lineWidth={7} />) as Rect;
       this.fx.add(this.marker);
-      yield* all(this.setCell(a, 'path'), this.expr.text('S = ').fill(T.final).opacity(0).opacity(1, DUR.quick));
+      yield* all(this.setCell(a, 'path'), this.expr.text(`${this.o.answer?.label ?? 'S'} = `).fill(T.final).opacity(0).opacity(1, DUR.quick));
     }
     const l = this.connector(a, b, T.current, 5, true);
     this.under.add(l);
@@ -276,8 +288,9 @@ export class TableView {
     if (take) {
       yield* fly(this.fx, take, this.at(b), this.expr.position(),
                  {font: face(take), size: FS.body, color: T.final}, DUR.travel);
-      this.answer += take;
-      this.expr.text(`S = ${this.answer}`);
+      const A = this.o.answer;
+      this.answer = A?.prepend ? (this.answer ? take + A.sep + this.answer : take) : this.answer ? this.answer + (A?.sep ?? '') + take : take;
+      this.expr.text(`${A?.label ?? 'S'} = ${this.answer}`);
     }
   }
 
