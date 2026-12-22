@@ -4,11 +4,11 @@ end of a textbook chapter.
 One page per branch (notes/<branch>/summary.qmd), and one per chapter of each
 course (courses/<course>/chapter-<n>.qmd). A page has, in order:
 
-1. the prerequisite graph of its notes, coloured by progress;
-2. definitions and results (definition, theorem, proposition, lemma,
+1. definitions and results (definition, theorem, proposition, lemma,
    corollary): statements only, each linking back to its note;
-3. all exercises of its notes;
-4. synthesis problems from the branch's review/ folder.
+2. all exercises of its notes;
+3. synthesis problems from the branch's review/ folder;
+4. the prerequisite graph of its notes, coloured by progress.
 
 Every item carries data attributes for the filter bar (site/_assets/summary.html):
 data-kind (def, result, exercise, synthesis), data-item (note or problem id),
@@ -82,10 +82,6 @@ def page(title: str, notes: list, reviews: list, ctx, page_path: str,
     lines = ["---", yaml.safe_dump({"title": title, "toc-depth": 3}, allow_unicode=True).strip(), "---", "",
              "```{=html}", '<div class="summary-filters" hidden></div>', "```", ""]
 
-    graph = ctx.dep_graph([n.id for n in notes], page_path)
-    if graph:
-        lines += ["## Prerequisites", "", graph, ""]
-
     lines += ["## Definitions and results", ""]
     for n in notes:
         items = statements(n, keep_block(n))
@@ -112,4 +108,8 @@ def page(title: str, notes: list, reviews: list, ctx, page_path: str,
             syn.append(ctx.transform(probs.replace('{.problem-group ', '{.problem-group .synthesis '), NO_BLOCKS))
     if syn:
         lines += ["## Synthesis problems", ""] + syn
+
+    graph = ctx.dep_graph([n.id for n in notes], page_path)
+    if graph:
+        lines += ["## Prerequisites", "", graph, ""]
     return "\n".join(lines) + "\n"

@@ -1,7 +1,7 @@
 <!-- The page's contents (Quarto's "On this page", #TOC), made more useful:
      1. Under each section, its numbered blocks (definitions, theorems, examples,
-        remarks), each with the number and name its title shows and a mark in
-        the colour of its kind; blocks above the first heading are listed first.
+        remarks), each with the number and name its title shows, a mark in
+        the colour of its kind and, once it is marked, a dot in its state; blocks above the first heading are listed first.
         The block being read is lit.
         The Exercises section lists its problems the same way, shown only while
         that section is being read: a progress dot
@@ -30,6 +30,9 @@
   .toc-block .tb-num { font-variant-numeric: tabular-nums; color: var(--k, inherit); margin-right: 0.3em; }
   .toc-block .tb-num[data-k]::before { content: attr(data-k) "\00a0"; }
   .toc-block .pg-dot { margin-right: 0.4em; vertical-align: 0.05em; }
+  .toc-block { position: relative; padding-right: 1.1rem; }
+  .toc-block .tb-state { position: absolute; right: 0.15rem; top: 0.5em; margin: 0; }   /* a block's own mark, once it has one */
+  .toc-block .tb-state:is([data-state="new"], :not([data-state])) { display: none; }
   .toc-block .tb-src { margin-left: 0.5em; font-size: 0.92em; opacity: 0.6; font-weight: 400; }
   .toc-block.toc-prob { border-left-color: color-mix(in srgb, var(--bs-body-color) 25%, transparent); }
   /* reading progress: left edge of the contents; the bottom edge of the top bar on narrow screens */
@@ -128,6 +131,10 @@
     a.innerHTML = (num ? '<span class="tb-num">' + num.textContent + "</span>" : "") +
       (name ? "" : kind);
     if (name) a.append(name);   // TeX stays as written; MathJax typesets the contents below
+    const state = document.createElement("span");
+    state.className = "pg-dot tb-state";
+    state.dataset.item = target.id;
+    a.appendChild(state);
     const item = document.createElement("li");
     item.appendChild(a);
     ul.appendChild(item);

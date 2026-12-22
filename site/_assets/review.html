@@ -208,12 +208,7 @@ body.rv-on .rv-bar { display: inline-flex; }
       box.appendChild(b);
     }
     draw();
-    const old = meta.querySelector(".note-status");
-    if (old) old.replaceWith(box);
-    else {
-      if (meta.textContent.trim()) meta.append(" · ");
-      meta.append("Status: ", box);
-    }
+    meta.append(box);
   }
 
   // ---------- preview: a small Markdown subset ----------

@@ -2,7 +2,8 @@
      Quarto renders only a one-item placeholder: the full tree in every page made
      rendering about 4x slower and each page about 500 KB larger. This script
      rebuilds Quarto's own markup (so Bootstrap collapse, filter.html and
-     progress.html work unchanged), the breadcrumbs and the previous/next links,
+     progress.html work unchanged), the breadcrumbs and the previous/next links
+     (on a course's, a chapter summary's and a resource's page too),
      and adds the rows at the top of the sidebar: a box that narrows the tree to
      the titles that match (f focuses it; arrows walk the matches), the recent
      pages (window.StudyRecent), the button that hides the sidebar, and a
@@ -23,6 +24,9 @@
   .sb-toggle:hover { opacity: 1; background: rgba(127, 127, 127, 0.15); }
   #quarto-sidebar .sb-toggle-row { display: flex; align-items: center; gap: 0.15rem; margin: 0 0 0.1rem; padding: 0.4rem 0 0.35rem;
                                    position: sticky; top: 0; z-index: 3; background: var(--sidebg, var(--bs-body-bg)); }
+  /* rows fade out under it instead of being cut through a line */
+  #quarto-sidebar .sb-toggle-row::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 0.5rem; pointer-events: none;
+                                          background: linear-gradient(var(--sidebg), transparent); }
   /* title filter: matching titles and their sections stay, everything else goes */
   .sb-filter { position: relative; flex: 1; min-width: 0; }
   .sb-filter i { position: absolute; left: 0.55rem; top: 50%; transform: translateY(-50%); opacity: 0.45; font-size: var(--fs-sm); pointer-events: none; }
@@ -164,6 +168,24 @@
     }
   }
 
+  // pages outside the tree get a way back too: Courses > course > chapter, Library > resource
+  function outside(d) {
+    let m = here.match(/^courses\/([^/]+?)(?:\/[^/]+)?\.html$/);
+    const c = m && d && (d.courses || []).find(x => x.id === m[1]);
+    const h1 = document.querySelector("#title-block-header h1.title");
+    if (c) {
+      const path = [{ t: "Courses", h: "index.html#courses" }, { t: c.code, h: "courses/" + c.id + ".html" }];
+      const chapters = (d.order[c.id] || []).filter(x => x.summary).map(x => ({ t: x.title, h: x.summary }));
+      const i = chapters.findIndex(x => x.h === here);
+      if (i >= 0) path.push(chapters[i]);
+      else if (path[1].h !== here && h1) path.push({ t: h1.innerHTML });
+      const nav = i >= 0 && pageLinks(chapters[i - 1], chapters[i + 1]);
+      return [path, nav];
+    }
+    if (/^library\/[^/]+\.html$/.test(here) && h1) return [[{ t: "Library", h: "library.html" }, { t: h1.innerHTML }], null];
+    return [[], null];
+  }
+
   function crumbs(path, cls) {
     const nav = document.createElement("nav");
     nav.className = "quarto-page-breadcrumbs" + cls;
@@ -177,7 +199,9 @@
     const flat = [];
     (function walk(ns) { for (const n of ns) { if (n.h) flat.push(n); if (n.c) walk(n.c); } })(nodes);
     const i = flat.findIndex(n => n.h === here);
-    if (i < 0) return;
+    return i < 0 ? undefined : pageLinks(flat[i - 1], flat[i + 1]);
+  }
+  function pageLinks(prev, next) {
     const link = (n, side) => '<div class="nav-page nav-page-' + side + '">' + (n
       ? '<a href="' + url(n.h) + '" class="pagination-link">' + (side === "previous"
         ? '<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">' + n.t + "</span>"
@@ -191,7 +215,7 @@
       if (!main) return;
       main.after(nav);
     }
-    nav.innerHTML = link(flat[i - 1], "previous") + link(flat[i + 1], "next");
+    nav.innerHTML = link(prev, "previous") + link(next, "next");
     return nav;
   }
 
@@ -209,14 +233,7 @@
     old ? old.replaceWith(ul) : menu.prepend(ul);
     const typeset = [ul];
     if (path.length) {
-      const header = document.getElementById("title-block-header");
-      if (header && !header.querySelector(".quarto-title-breadcrumbs")) {
-        const c = crumbs(path, " quarto-title-breadcrumbs d-none d-lg-block");
-        header.prepend(c); typeset.push(c);
-      }
-      const bar = document.querySelector(".quarto-secondary-nav .container-fluid, .quarto-secondary-nav");
-      const mob = bar && bar.querySelector(".quarto-page-breadcrumbs");
-      if (mob) { const c = crumbs(path, ""); mob.replaceWith(c); typeset.push(c); }
+      typeset.push(...putCrumbs(path));
       const nav = pageNav(tree);
       if (nav) typeset.push(nav);
     }
@@ -229,6 +246,18 @@
     if (a) box.scrollTop = Math.max(0, a.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 3);
     if (window.MathJax && MathJax.startup && MathJax.startup.promise)
       MathJax.startup.promise.then(() => MathJax.typesetPromise && MathJax.typesetPromise(typeset)).catch(() => {});
+  }
+
+  function putCrumbs(path) {
+    const put = [], header = document.getElementById("title-block-header");
+    if (header && !header.querySelector(".quarto-title-breadcrumbs")) {
+      const c = crumbs(path, " quarto-title-breadcrumbs d-none d-lg-block");
+      header.prepend(c); put.push(c);
+    }
+    const bar = document.querySelector(".quarto-secondary-nav .container-fluid, .quarto-secondary-nav");
+    const mob = bar && bar.querySelector(".quarto-page-breadcrumbs");
+    if (mob) { const c = crumbs(path, ""); mob.replaceWith(c); put.push(c); }
+    return put;
   }
 
   // sections opened or closed by hand (the collapse events bubble up from each section's list)
@@ -530,6 +559,12 @@
       document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();
     }));
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", toggles); else toggles();
-  S.data = Promise.all([S.data, built]).then(([d]) => d);
+  S.data = Promise.all([S.data, built]).then(([d]) => {
+    if (!document.querySelector("#quarto-sidebar .sidebar-link.active, #quarto-sidebar .sb-graph.active")) {
+      const [path, nav] = outside(d);
+      if (path.length) [...putCrumbs(path), nav].filter(Boolean).forEach(x => S.typeset(x).catch(() => {}));
+    }
+    return d;
+  });
 })();
 </script>

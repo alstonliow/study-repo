@@ -255,7 +255,7 @@ def main(argv: list[str]) -> int:
                     points_of[nid].append(p.id)
         course_order[c.id] = []
         co = outline.course(REPO, c)
-        lines = lines[:4] + web.course_head(c, co) + lines[4:]      # the button, chips and resources (SPEC §13 item 5)
+        lines = lines[:4] + web.course_head(c) + lines[4:]      # the button, chips and resources (SPEC §13 item 5)
         banks = {int(k): v for k, v in REPO.bank_chapters(c).items()}   # private build only (SPEC §17.15.10)
         if c.reading:                               # SPEC §17.16.10 item 5.1
             done = {str(ch.num) for ch in co.chapters}
@@ -269,16 +269,14 @@ def main(argv: list[str]) -> int:
                                        "summary": summary + ".html"})
             if c.reading:
                 continue
-            lines += ["", f"## {heading}", "", f"[Chapter summary →](/{summary}.html){{.chapter-summary-link}}", ""]
+            lines += ["", f"## {heading}", "", "::: {.branch-toc}"] + web.list_rows(
+                chap.notes, exercises=lambda n: sum(1 for pr in n.problems if c.id in REPO.block_courses(n, pr.id)),
+                keys=lambda n: ", ".join("§" + x for x in points_of.get(n.id, [])))
+            lines.append(web.summary_row(f"/{summary}.html"))
             nbank = sum(len(b.problems) for b in banks.get(int(chap.num), []))
             if nbank:
-                lines += [f"[题库 ({nbank}) →]({web.bank_url(c.id, chap.num)}){{.chapter-summary-link}}", ""]
-            for n in chap.notes:
-                nprob = sum(1 for pr in n.problems if c.id in REPO.block_courses(n, pr.id))
-                extra = (f' [{web.ico("pencil-square")} {nprob}]{{.note-ex title="{nprob} exercise{"s" if nprob != 1 else ""}"}}'
-                         if nprob else "")
-                pts = ", ".join("§" + x for x in points_of.get(n.id, []))
-                lines.append(f"- [{n.display_title}](/notes/{n.id}.html){extra} [{pts}]{{.note-keys}}")
+                lines.append(web.summary_row(web.bank_url(c.id, chap.num), f"题库 ({nbank})", "collection"))
+            lines += [":::", ""]
         prows = web.project_rows(p for p in REPO.projects.values() if p.course == c.id)
         if prows:                                   # SPEC §17.13.5
             lines += ["", "## Projects", ""] + prows

@@ -456,7 +456,7 @@ def at(eid: str) -> str:
 
 def note_relations(note: Note) -> list[tuple[str, list[str]]]:
     """Typed relationships written at the note itself (not requires, shown as
-    Prerequisites), grouped by type in registry order, for the page's meta line."""
+    Prerequisites), grouped by type in registry order."""
     out = []
     links = [l for l in GRAPH.outgoing(note.id) if l.name != "requires"]
     for name in GRAPH.types:
@@ -466,22 +466,37 @@ def note_relations(note: Note) -> list[tuple[str, list[str]]]:
     return out
 
 
+def source_chips(note: Note) -> list[str]:
+    """The note's sources as one line of links to their Library pages, each named as
+    the exercises name it ("18.06 L22"); a key that resolves to no public resource stays as written."""
+    out = []
+    for key in note.front.get("sources") or []:
+        hit = REPO.sources.resolve(key)
+        page = f"{library_url(hit.resource)}#{hit.node}" if hit and hit.resource in REPO.resources else ""
+        name = f"[{REPO.sources.label(key)}]({page})" if page else f"[`{key}`]"
+        out.append(f'{name}{{.src-key data-src="{key}"}}')
+    return [" ".join(out)] if out else []
+
+
 def connections(note: Note) -> str:
-    """The page's closing "Connections" section (SPEC §17.6): relationships of
-    its blocks (both directions), relationships pointing to the note, and
-    references from other pages. Derived from relations.Graph; written as
-    @-references, so labels follow numbering and the course filter."""
+    """The page's closing "Connections" section (SPEC §17.6): the notes this one
+    leads to, relationships of the note and its blocks (both directions),
+    references from other pages, and the note's sources. Derived from
+    relations.Graph; written as @-references, so labels follow numbering and the
+    course filter."""
     def label(eid: str) -> str:
         return "This topic" if eid == note.id else at(eid)
     rel_rows, ref_rows, applied_rows, introduced_rows = [], [], [], []
+    for word, targets in note_relations(note):
+        rel_rows.append(f"- {label(note.id)} *{word}* " + ", ".join(at(x) for x in targets))
     for eid in relations.page_entities(note):
-        if eid != note.id:                                     # the note's own are in the meta line
+        if eid != note.id:                                     # the note's own are above, one line per type
             for l in GRAPH.outgoing(eid):
                 rel_rows.append(f"- {label(eid)} *{GRAPH.word(l, True)}* {at(l.other)}")
         for l in GRAPH.incoming(eid):
             if l.name == "requires":                           # shown as "Leads to"
                 continue
-            if l.name == "practises":                          # a count link in the meta line instead
+            if l.name == "practises":                          # a count link under the title instead
                 continue
             if l.name == "applies":                            # its own group (SPEC §17.13.4)
                 applied_rows.append(f"- {label(eid)} ← {at(l.other)}")
@@ -499,17 +514,15 @@ def connections(note: Note) -> str:
                 sources.append(src)
         if sources:
             ref_rows.append(f"- {label(eid)} ← " + ", ".join(at(s) for s in sources))
-    if not rel_rows and not ref_rows and not applied_rows and not introduced_rows:
+    leads = [f"[{REPO.notes[r].display_title}]({page_url(r)}){{.nm-note}}" for r in REPO.dependents(note.id)]
+    groups = [("Leads to", [" ".join(leads)] if leads else []), ("Relationships", rel_rows), ("Introduced in", introduced_rows),
+              ("Applied in", applied_rows), ("Referenced by", ref_rows), ("Sources", source_chips(note))]
+    if not any(rows for _, rows in groups):
         return ""
     out = ["## Connections", "", "::: {.connections}"]
-    if rel_rows:
-        out += ["**Relationships**", ""] + rel_rows + [""]
-    if introduced_rows:
-        out += ["**Introduced in**", ""] + introduced_rows + [""]
-    if applied_rows:
-        out += ["**Applied in**", ""] + applied_rows + [""]
-    if ref_rows:
-        out += ["**Referenced by**", ""] + ref_rows + [""]
+    for word, rows in groups:
+        if rows:
+            out += ["::: {.cn-group}", f"**{word}**", ""] + rows + [":::", ""]
     return "\n".join(out + [":::"])
 
 
@@ -663,23 +676,16 @@ def build_page(note: Note, notes: dict[str, Note], owner: dict[str, str], svgs: 
         parts.append(conn)
     body = transform("\n\n".join(parts), note)
 
+    # what to know first, under the title: the direct prerequisites (progress.html adds their state). What
+    # the note leads to and its sources close the page (connections); the status shows in the online review only
     meta = []
-    if note.front.get("sources"):
-        meta.append("Sources: " + ", ".join(f'[`{s}`]{{.src-key data-src="{s}"}}' for s in note.front["sources"]))
     reqs = [r for r in note.front.get("requires") or [] if r in notes]
     if reqs:
-        meta.append("Prerequisites: " + ", ".join(f"[{notes[r].display_title}]({page_url(r)})" for r in reqs))
-    nexts = REPO.dependents(note.id)
-    if nexts:
-        meta.append("Leads to: " + ", ".join(f"[{notes[r].display_title}]({page_url(r)})" for r in nexts))
-    for word, targets in note_relations(note):
-        meta.append(f"{word.capitalize()}: " + ", ".join(link_refs(at(x), note) for x in targets))
+        meta += ["[Prerequisites]{.nm-label}"] + [f"[{notes[r].display_title}]({page_url(r)}){{.nm-note}}" for r in reqs]
     bank = BANK_LINKS.get(note.id)
     if bank:                                    # private build: count of bank problems (SPEC §17.15.10)
-        meta.append("题库: " + ", ".join(f"[{code} Ch {num}: {k}]({bank_url(cid, num)}?topic={note.id})"
-                                        for cid, code, num, k in bank))
-    if note.front.get("status") == "draft":
-        meta.append("Status: [draft]{.note-status}")
+        meta += ["[题库]{.nm-label}"] + [f"[{code} Ch {num}: {k}]({bank_url(cid, num)}?topic={note.id}){{.nm-note}}"
+                                       for cid, code, num, k in bank]
     front: dict[str, object] = {"title": note.display_title}
     if note.aliases:   # redirect pages at the old addresses of a moved note
         front["aliases"] = [f"/notes/{a}.html" for a in note.aliases]
@@ -687,31 +693,44 @@ def build_page(note: Note, notes: dict[str, Note], owner: dict[str, str], svgs: 
     review = (f' data-file="{note.dir}/note.md" data-status="{note.front.get("status", "")}"'
               if editable(note) else "")              # online review (review.html, SPEC §6.2)
     if meta or review:
-        head += "[" + " · ".join(meta) + "]{.note-meta" + review + "}\n\n"
+        head += "[" + " ".join(meta) + "]{.note-meta" + review + "}\n\n"
     return head + body + "\n"
+
+
+def list_rows(members: list, exercises=None, desc=None, keys=None) -> list[str]:
+    """The rows of a list of notes, the same on branch, part and course pages: number, title,
+    exercise count (exercises(note), else all of the note's), then the course's own section
+    numbers (keys(note)); desc(note) goes under the title. progress.html adds the state."""
+    rows = []
+    for n in members:
+        nex = exercises(n) if exercises else len(n.problem_sources)
+        rows.append(f"- [{n.num}]{{.toc-num}} [{n.title}]({page_url(n.id)})"
+                    + (f' [{ico("pencil-square")} {nex}]{{.note-ex title="{nex} exercise{"s" if nex != 1 else ""}"}}' if nex else "")
+                    + (f" [{keys(n)}]{{.note-keys}}" if keys and keys(n) else "")
+                    + (f" [{desc(n)}]{{.toc-desc}}" if desc and desc(n) else ""))
+    return rows
+
+
+def summary_row(url: str, title: str = "Summary", icon: str = "card-checklist") -> str:
+    """The closing row of such a list: the summary page of the branch or chapter."""
+    return f"- [{ico(icon)}]{{.toc-num}} [{title}]({url}){{.toc-sum}}"
+
+
+LIST_HEAD = ["::: {.list-head}", ":::", ""]     # progress.html: the next note to read and the progress over the page's lists
 
 
 def branch_page(bid: str, btitle: str, members: list, bnum: int) -> str:
     """Numbered, book-style contents for one branch."""
-    nex = sum(len(n.problem_sources) for n in members)
-    counts = f"{len(members)} topics" + (f" · {nex} exercises" if nex else "")
     desc = REPO.branch_desc.get(bid, "")
-    lines = ["---", yaml.safe_dump({"title": f"{bnum} {btitle}"}, allow_unicode=True).strip(), "---", "",
-             f"[{desc + '. ' if desc else ''}{counts}]{{.branch-intro}}", "",
-             "::: {.branch-toc}"]
-    for n in members:
-        items = n.key_items
-        shown = " · ".join(items[:6]) + (" · …" if len(items) > 6 else "")
-        lines.append(f"- [{n.num}]{{.toc-num}} [{n.title}]({page_url(n.id)})" +
-                     (f" [{shown}]{{.toc-desc}}" if shown else ""))
-    lines += [":::", "", "[Summary of this branch: definitions, results and all exercises →](summary.html)"
-              "{.chapter-summary-link}", ""]
+    def items(n) -> str:
+        return " · ".join(n.key_items[:6]) + (" · …" if len(n.key_items) > 6 else "")
+    lines = ["---", yaml.safe_dump({"title": f"{bnum} {btitle}"}, allow_unicode=True).strip(), "---", ""]
+    if desc:
+        lines += [f"[{desc}]{{.branch-intro}}", ""]
+    lines += LIST_HEAD + ["::: {.branch-toc}"] + list_rows(members, desc=items) + [summary_row("summary.html"), ":::", ""]
     graph = dep_graph([n.id for n in members], f"notes/{bid}/index.html")
     if graph:
-        lines += ["## Prerequisites", "",
-                  "[Arrows point from a prerequisite to the topics that need it. "
-                  "Faded boxes are prerequisites from other branches. Colours follow your progress marks.]"
-                  "{.graph-note}", "", graph, ""]
+        lines += ["## Prerequisites", "", graph, ""]
     return "\n".join(lines)
 
 
@@ -729,26 +748,16 @@ def part_page(title: str, branches: list[tuple[str, str, list]], branch_num: dic
     """Overview of one part: every branch with its numbered contents, then the
     prerequisite graph of all the part's notes. branches = (id, title, members)."""
     members = [n for _, _, ms in branches for n in ms]
-    nex = sum(len(n.problem_sources) for n in members)
-    counts = (f"{len(branches)} branch{'es' if len(branches) != 1 else ''} · {len(members)} topics"
-              + (f" · {nex} exercises" if nex else ""))
-    lines = ["---", yaml.safe_dump({"title": title}, allow_unicode=True).strip(), "---", "",
-             f"[{counts}]{{.branch-intro}}", ""]
+    lines = ["---", yaml.safe_dump({"title": title}, allow_unicode=True).strip(), "---", ""] + LIST_HEAD
     for bid, btitle, ms in branches:
         desc = REPO.branch_desc.get(bid, "")
         lines += [f"## {branch_num[bid]} [{btitle}](/notes/{bid}/index.html) {{.part-branch}}", ""]
         if desc:
             lines += [f"[{desc}]{{.part-branch-desc}}", ""]
-        lines.append("::: {.branch-toc}")
-        for n in ms:
-            lines.append(f"- [{n.num}]{{.toc-num}} [{n.title}]({page_url(n.id)})")
-        lines += [":::", ""]
+        lines += ["::: {.branch-toc}"] + list_rows(ms) + [":::", ""]
     graph = part_graph([n.id for n in members], part_url(title))
     if graph:
-        lines += ["## Prerequisites", "",
-                  "[Arrows point from a prerequisite to the topics that need it. "
-                  "Faded boxes are prerequisites from other parts. Colours follow your progress marks.]"
-                  "{.graph-note}", "", graph, ""]
+        lines += ["## Prerequisites", "", graph, ""]
     return "\n".join(lines)
 
 
@@ -1265,25 +1274,21 @@ def _cites(ents: list[tuple[str, str]]) -> list[str]:
     return ['<details class="rn-cites">', f"<summary>{ico('quote')} {len(ents)}</summary>", "", cs, "", "</details>", ""]
 
 
-def course_head(c, co) -> list[str]:
-    """A course page's header: the button that reads the notes in this course's order
-    (site/_assets/filter.html), then chips: institution, field, counts of chapters, notes and
-    exercises, and the Library resources the course uses."""
-    chips = [f'`<button type="button" class="cf-read" data-course="{c.id}"><i class="bi bi-mortarboard" aria-hidden="true"></i> '
-             f'Read in course order</button>`{{=html}}']
+def course_head(c) -> list[str]:
+    """A course page's header: chips (institution, field and the Library resources the course
+    uses), then the list head with the button that reads the notes in this course's order
+    (site/_assets/filter.html)."""
+    chips = []
     if c.institution:
         chips.append(f"[{ico('bank')} {c.institution}]{{.res-chip}}")
     if c.field:
         chips.append(f'[`<span class="cf-dot" style="--fc:{field_colour(c.field)}"></span>`{{=html}} {c.field}]{{.res-chip}}')
-    nex = sum(1 for ch in co.chapters for n in ch.notes for pr in n.problems if c.id in REPO.block_courses(n, pr.id))
-    for n, icon, label in ((len(co.chapters), "collection", "chapters"), (sum(len(ch.notes) for ch in co.chapters), "journal-text", "notes"),
-                           (nex, "pencil-square", "exercises")):
-        if n:
-            chips.append(f'[{ico(icon)} {n}]{{.res-chip .res-count title="{n} {label}"}}')
     for res in sorted(REPO.resources.values(), key=lambda r: r.title.lower()):
         if c.id in (res.meta.get("courses") or []):
             chips.append(f"[{ico(lib_kind(res)[2])} {res.title}]({library_url(res.id)}){{.res-chip}}")
-    return ["::: {.res-head .course-head}", " ".join(chips), ":::", ""]
+    read = (f'`<button type="button" class="cf-read" data-course="{c.id}"><i class="bi bi-mortarboard" aria-hidden="true"></i> '
+            f'Read in course order</button>`{{=html}}')
+    return (["::: {.res-head .course-head}", " ".join(chips), ":::", ""] if chips else []) + ["::: {.list-head}", read, ":::", ""]
 
 
 @page("library.qmd", nav="Library")

@@ -47,31 +47,47 @@ window.STUDY_PROGRESS_CONFIG = {
   @media (pointer: coarse) { .pg-step { width: 1.05rem; height: 1.05rem; } .pg-steps { gap: 14px; } .pg-step::after { inset: -0.6rem -7px; } }
   /* block marks: the same three circles, smaller, top right of a definition, theorem or example box, faint until used */
   .has-bmark { position: relative; }
-  /* room for the circles: in the title bar where there is one, so the bar keeps its full width */
+  /* in the title bar where there is one, level with its middle whatever the lines of the title */
+  .theorem-title:has(> .pg-bmark) { position: relative; }
+  .theorem-title > .pg-mark.pg-bmark { top: 50%; right: 0.9rem; transform: translateY(-50%); }
   .has-bmark > p:first-child:not(:has(> .theorem-title)) { padding-right: 2.6rem; }
   .has-bmark > p:first-child > .theorem-title { padding-right: 3.6rem; }
   .pg-mark.pg-bmark { position: absolute; top: 0.5em; right: 0.6em; z-index: 1; opacity: 0.3; transition: opacity 0.15s; }
   .pg-bmark .pg-label { display: none; }
   .pg-bmark .pg-step { width: 0.5rem; height: 0.5rem; border-width: 1.25px; }
   .pg-bmark .pg-steps { gap: 3px; }
-  .has-bmark:hover > .pg-bmark, .pg-bmark:focus-within, .pg-bmark:not([data-state="new"]) { opacity: 0.85; }
+  .has-bmark:hover .pg-bmark, .pg-bmark:focus-within, .pg-bmark:not([data-state="new"]) { opacity: 0.85; }
   @media (pointer: coarse) { .pg-mark.pg-bmark { opacity: 0.6; } .pg-bmark .pg-step { width: 0.8rem; height: 0.8rem; } .pg-bmark .pg-steps { gap: 14px; }
     .has-bmark > p:first-child:not(:has(> .theorem-title)), .has-bmark > p:first-child > .theorem-title { padding-right: 5.4rem; } }
-  /* the block summary beside the note mark: one run of dots per kind, led by the kind's rule colour; no words */
-  .pg-note-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
-  .pg-bsum { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.3rem 1rem; }
-  .pg-bgroup { display: inline-flex; align-items: center; gap: 0.25rem; padding-left: 0.5rem; border-left: 2px solid var(--g); }
-  .pg-bgroup a { display: inline-flex; padding: 0.15rem 0.05rem; text-decoration: none; }
-  .pg-bgroup .pg-dot { width: 0.6em; height: 0.6em; vertical-align: 0; }
-  @media print { .pg-bmark, .pg-bsum { display: none !important; } }
-  .pg-note-row { margin: 0.5rem 0 0.2rem; }
+  /* under the title: the note's mark, then what to know first; the same mark again at the end of the page */
+  .pg-note-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.35rem 1.4rem; margin: 0.55rem 0 0.4rem; }
+  .pg-note-row .pg-mark { align-self: center; }
+  .pg-note-row .note-meta { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.9rem; }
+  .pg-note-row .note-meta:empty { display: none; }
+  .pg-end { display: flex; justify-content: center; margin: 3rem 0 -0.6rem; }
+  .pg-end .pg-step { width: 1.05rem; height: 1.05rem; } .pg-end .pg-steps { gap: 0.6rem; }
+  .pg-end .pg-mark { gap: 0.8rem; font-size: var(--fs-sm); }
+  .nm-note > .pg-dot { margin-right: 0.4em; }
+  @media (max-width: 575px) { .pg-note-row { align-items: flex-start; flex-direction: column; gap: 0.6rem; } .pg-note-row .pg-mark { align-self: auto; } }
+  @media print { .pg-bmark, .pg-end, .list-head { display: none !important; } }
   #quarto-sidebar .pg-dot { margin-right: 0.45em; width: 0.45em; height: 0.45em; }
   .pg-ring { flex: none; width: 0.8em; height: 0.8em; margin-left: 0.35em; border-radius: 50%;
              -webkit-mask: radial-gradient(circle, transparent 36%, #000 39%); mask: radial-gradient(circle, transparent 36%, #000 39%); }   /* tokens:allow mask, not a colour */
   .pg-ring[hidden] { display: none; }
-  .branch-toc .pg-dot { margin-right: 0.45em; }
-  .pg-summary { font: var(--fs-sm)/1.5 "Source Sans 3", system-ui, sans-serif; color: var(--notec); margin: -0.8rem 0 1.4rem; }
-  .pg-bar { display: flex; height: 3px; margin-top: 0.35rem; background: var(--rule); border-radius: 2px; overflow: hidden; max-width: 22rem; }
+  /* the head of a list of notes (branch, part, course): the next note to read, other buttons, the progress over the lists */
+  .list-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 0.8rem; margin: 0.4rem 0 1.4rem; font: var(--fs-md)/1.4 "Source Sans 3", system-ui, sans-serif; }
+  .list-head > p { display: contents; }
+  .lh-next { display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%; min-width: 0; padding: 0.45rem 1rem; border-radius: var(--r-pill); font-weight: 600;
+             background: var(--accent); color: var(--bs-body-bg) !important; text-decoration: none !important; transition: filter 0.12s; }
+  .lh-next:hover { filter: brightness(1.12); }
+  .lh-next > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lh-next .lh-num { flex: none; opacity: 0.75; font-variant-numeric: tabular-nums; }
+  .lh-progress { flex: 1 0 100%; display: flex; align-items: center; gap: 0.9rem; color: var(--notec); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .lh-progress .pg-bar { flex: 1; height: 5px; border-radius: 3px; }
+  .pg-sec { float: right; display: inline-flex; align-items: center; gap: 0.5rem; padding-top: 0.45em; color: var(--notec);
+            font: 400 var(--fs-sm)/1.4 "Source Sans 3", system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  .pg-sec .pg-bar { width: 3rem; margin: 0; }
+  .pg-bar { display: flex; height: 3px; background: var(--rule); border-radius: 2px; overflow: hidden; }
   .pg-bar span { display: block; height: 100%; }
   .pg-count { display: block; margin-top: 0.1rem; font-family: "Source Sans 3", system-ui, sans-serif; font-size: var(--fs-sm); color: var(--notec); }
   .pg-auth { margin: 0.4rem 0 1rem; font: var(--fs-sm)/1.5 "Source Sans 3", system-ui, sans-serif; color: var(--notec); }
@@ -262,14 +278,6 @@ window.STUDY_PROGRESS_CONFIG = {
     items.forEach(i => c[stateOf(i)]++);
     return c;
   }
-  function summaryText(c, total, noun) {
-    const done = total - c.new;
-    if (!total) return "";
-    return `${noun}: ${done}/${total} studied` +
-      (c.mastered ? ` · ${c.mastered} mastered` : "") +
-      (c.reviewing ? ` · ${c.reviewing} reviewing` : "") +
-      (c.learned ? ` · ${c.learned} learned` : "");
-  }
   function bar(c, total) {
     const b = document.createElement("div");
     b.className = "pg-bar";
@@ -283,7 +291,6 @@ window.STUDY_PROGRESS_CONFIG = {
   }
 
   let data = null;
-  const summaries = [];   // {el, bid}
   const counts = [];      // {el, bid}
 
   function render() {
@@ -308,6 +315,7 @@ window.STUDY_PROGRESS_CONFIG = {
       const c = tally(items), done = items.length - c.new;
       el.textContent = done ? `${done}/${items.length} studied` + (c.mastered ? ` · ${c.mastered} mastered` : "") : "";
     });
+    renderLists();
     if (!data) return;
     document.querySelectorAll("#quarto-sidebar .pg-ring[data-bid]").forEach(r => {
       const notes = data.branches[r.dataset.bid] || [];
@@ -318,17 +326,6 @@ window.STUDY_PROGRESS_CONFIG = {
       r.style.background = `conic-gradient(var(--pg-mastered) 0 ${a}%, var(--pg-reviewing) ${a}% ${b}%, var(--pg-learned) ${b}% ${l}%, var(--rule) ${l}% 100%)`;
       r.title = `${n - c.new}/${n} studied`;
     });
-    summaries.forEach(({ el, bid }) => {
-      const notes = data.branches[bid] || [];
-      const probs = notes.flatMap(n => data.notes[n] || []);
-      const cn = tally(notes), cp = tally(probs);
-      el.innerHTML = "";
-      const t1 = document.createElement("div");
-      t1.textContent = [summaryText(cn, notes.length, "Topics"), summaryText(cp, probs.length, "Exercises")]
-        .filter(Boolean).join("  ·  ");
-      el.appendChild(t1);
-      if (notes.length) el.appendChild(bar(cn, notes.length));
-    });
     counts.forEach(({ el, bid }) => {
       const notes = data.branches[bid] || [];
       const c = tally(notes);
@@ -337,42 +334,68 @@ window.STUDY_PROGRESS_CONFIG = {
     });
   }
 
-  // a small mark on each definition, theorem and example box (keyed by the block id), and a dot summary
-  const BLOCK_GROUPS = [["defc", /^(def|cpt|cmd)-/], ["thmc", /^(thm|prp|lem|cor)-/], ["exc", /^(exm|ses)-/]];
-  function decorateBlocks(row, here) {
-    const groups = BLOCK_GROUPS.map(() => []);
+  // a small mark on each definition, theorem and example box (keyed by the block id); their states show in the contents (toc.html)
+  function decorateBlocks(here) {
+    const ids = [];
     document.querySelectorAll("main div:is(.definition, .theorem, .proposition, .lemma, .corollary, .example, .concept, .command, .session)").forEach(b => {
       const a = b.querySelector(":scope > p:first-child > span.anchor[id]");
       if (!a || !BLOCK.test(a.id)) return;
       b.classList.add("has-bmark");
       const m = mark(a.id);
       m.classList.add("pg-bmark");
-      b.appendChild(m);
-      const g = BLOCK_GROUPS.findIndex(([, re]) => re.test(a.id));
-      if (g >= 0) groups[g].push(a);
+      (b.querySelector(":scope > p:first-child > .theorem-title") || b).appendChild(m);
+      ids.push(a.id);
     });
-    if (!groups.some(g => g.length)) return;
-    pageBlocks = { note: here, ids: groups.flat().map(a => a.id) };
+    if (!ids.length) return;
+    pageBlocks = { note: here, ids };
     const added = seedBlocks();
     if (added.length) { render(); push(added); }
-    const sum = document.createElement("span");
-    sum.className = "pg-bsum";
-    groups.forEach((g, i) => {
-      if (!g.length) return;
-      const box = document.createElement("span");
-      box.className = "pg-bgroup";
-      box.style.setProperty("--g", `var(--${BLOCK_GROUPS[i][0]})`);
-      g.forEach(a => {
-        const l = document.createElement("a");
-        l.href = "#" + a.id;
-        const t = a.parentElement.querySelector(".theorem-title");
-        l.title = t ? t.textContent.trim() : a.id;
-        l.appendChild(dot(a.id));
-        box.appendChild(l);
-      });
-      sum.appendChild(box);
+  }
+
+  // the lists of notes on a branch, part or course page: a dot per note, n/m beside the heading of each list,
+  // and at the top the first note not read yet with the progress over all of them
+  const lists = [];       // {el, ids}: a bar and n/m over these notes
+  let next = null;        // {el, rows}
+  function decorateLists() {
+    const all = [];
+    document.querySelectorAll(".branch-toc").forEach(list => {
+      const rows = [...list.querySelectorAll("li > a")].filter(a => noteIdOf(a.getAttribute("href") || ""));
+      rows.forEach(a => a.closest("li").prepend(dot(noteIdOf(a.getAttribute("href")))));
+      all.push(...rows);
+      const h = list.closest("section") && list.closest("section").querySelector(":scope > h2");
+      if (!h || !rows.length) return;
+      const el = document.createElement("span");
+      el.className = "pg-sec";
+      h.prepend(el);
+      lists.push({ el, ids: rows.map(a => noteIdOf(a.getAttribute("href"))) });
     });
-    row.appendChild(sum);
+    const head = document.querySelector(".list-head");
+    if (!head || !all.length) return;
+    const a = document.createElement("a");
+    a.className = "lh-next";
+    a.innerHTML = '<i class="bi bi-play-fill" aria-hidden="true"></i><span class="lh-num"></span><span class="lh-title"></span>';
+    head.prepend(a);
+    next = { el: a, rows: all };
+    const el = document.createElement("span");
+    el.className = "lh-progress";
+    head.appendChild(el);
+    lists.push({ el, ids: [...new Set(all.map(x => noteIdOf(x.getAttribute("href"))))] });
+  }
+  function renderLists() {
+    lists.forEach(({ el, ids }) => {
+      const c = tally(ids);
+      el.replaceChildren(bar(c, ids.length), `${ids.length - c.new}/${ids.length}`);
+      el.title = ["mastered", "reviewing", "learned", "new"].filter(s => c[s]).map(s => `${c[s]} ${LABEL[s].toLowerCase()}`).join(" · ");
+    });
+    if (!next) return;
+    const to = next.rows.find(a => stateOf(noteIdOf(a.getAttribute("href"))) === "new");
+    next.el.hidden = !to;
+    if (!to || next.to === to) return;
+    next.to = to;
+    const num = to.closest("li").querySelector(".toc-num");
+    next.el.href = to.href;
+    next.el.querySelector(".lh-num").textContent = num ? num.textContent : "";
+    next.el.querySelector(".lh-title").replaceChildren(...[...to.childNodes].map(n => n.cloneNode(true)));
   }
 
   function decorate() {
@@ -383,8 +406,16 @@ window.STUDY_PROGRESS_CONFIG = {
       const row = document.createElement("div");
       row.className = "pg-note-row";
       row.appendChild(mark(here));
+      const meta = document.querySelector("main .note-meta"), p = meta && meta.parentElement;
+      if (meta) row.appendChild(meta);
+      if (p && p.tagName === "P" && !p.childNodes.length) p.remove();
       title.insertAdjacentElement("afterend", row);
-      decorateBlocks(row, here);
+      document.querySelectorAll(".nm-note").forEach(a => { const id = noteIdOf(a.getAttribute("href") || ""); if (id) a.prepend(dot(id)); });
+      decorateBlocks(here);
+      const end = document.createElement("div");
+      end.className = "pg-end";
+      end.appendChild(mark(here));
+      document.querySelector("main").appendChild(end);
     }
     // exercises
     document.querySelectorAll('.problem[id^="prob-"]').forEach(p => {
@@ -397,19 +428,7 @@ window.STUDY_PROGRESS_CONFIG = {
       const slot = c.querySelector(".lc-mark-slot");
       if (slot) slot.appendChild(mark(c.dataset.item));
     });
-    // branch page: dots and summary
-    document.querySelectorAll(".branch-toc li > a").forEach(a => {
-      const id = noteIdOf(a.getAttribute("href") || "");
-      if (id) a.insertBefore(dot(id), a.firstChild);
-    });
-    const intro = document.querySelector(".branch-intro");
-    const bid = branchIdOf(window.location.href);
-    if (intro && bid) {
-      const el = document.createElement("div");
-      el.className = "pg-summary";
-      (intro.closest("p") || intro).insertAdjacentElement("afterend", el);
-      summaries.push({ el, bid });
-    }
+    decorateLists();
     // home page: per-branch counts
     document.querySelectorAll(".contents-list li > a, .part-branches li > a").forEach(a => {
       const b = branchIdOf(a.getAttribute("href") || "");
