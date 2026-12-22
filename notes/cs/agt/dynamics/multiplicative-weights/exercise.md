@@ -35,7 +35,7 @@ Recall the set-up for online regret-minimization: there is a fixed set $A$ of ac
 
 (a) Suppose that, every day, you pick the action that performed best in the past (i.e., that minimizes the cumulative cost $\sum_{s=1}^{t-1}c^s(a)$ over $a\in A$). Show that, in the worst case, the average regret of this algorithm is $\Omega(1)$ as $T\to\infty$.
 
-(b) Let's consider the following randomized pre-processing step: independently for each action $a$, initialize the starting cumulative cost to a geometric random variable $-X_a$ with parameter $\epsilon$ (i.e., to the number of coin flips needed until you get ``heads'', assuming that the probability of ``heads'' is $\epsilon$). Then, every day, you pick the action that minimizes the perturbed cumulative cost $-X_a+\sum_{s=1}^{t-1}c^s(a)$ over $a\in A$.
+(b) Let's consider the following randomized pre-processing step: independently for each action $a$, initialize the starting cumulative cost to a geometric random variable $-X_a$ with parameter $\epsilon$ (i.e., to the number of coin flips needed until you get "heads", assuming that the probability of "heads" is $\epsilon$). Then, every day, you pick the action that minimizes the perturbed cumulative cost $-X_a+\sum_{s=1}^{t-1}c^s(a)$ over $a\in A$.
 
 First prove that, for each day $t$, with probability at least $1-\epsilon$, the smallest perturbed cumulative cost of an action prior to day $t$ is at least $1$ less than the second-smallest perturbed cumulative cost of an action prior to day $t$.
 

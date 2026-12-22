@@ -12,5 +12,5 @@ $S$-gate.
 
 (d) Suppose the measurement of part (b) gives outcome 1. Show how we can get $T|\phi\rangle$ in the first qubit, up to an (irrelevant) global phase.
 
-*Comment: This method still works in the same way if the qubit to which we want to apply the $T$-gate is entangled with other qubits. This way of implementing the $T$-gate is very helpful in fault-tolerant computing (@sec-cs-quantum-error-correction-fault-tolerant-computation), where often CNOT and $S$ are easy to do on encoded states but $T$ is not. This exercise shows that we can prepare (encodings of) the ``magic state'' $|T\rangle=\frac{1}{\sqrt{2}}(|0\rangle+e^{i\pi/4}|1\rangle)$ beforehand, and use those to indirectly implement a $T$-gate using only CNOT and $S$-gates.*
+*Comment: This method still works in the same way if the qubit to which we want to apply the $T$-gate is entangled with other qubits. This way of implementing the $T$-gate is very helpful in fault-tolerant computing (@sec-cs-quantum-error-correction-fault-tolerant-computation), where often CNOT and $S$ are easy to do on encoded states but $T$ is not. This exercise shows that we can prepare (encodings of) the "magic state" $|T\rangle=\frac{1}{\sqrt{2}}(|0\rangle+e^{i\pi/4}|1\rangle)$ beforehand, and use those to indirectly implement a $T$-gate using only CNOT and $S$-gates.*
 :::

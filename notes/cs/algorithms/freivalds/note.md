@@ -87,7 +87,7 @@ Freivalds' check of a wrong product: for each vector $r$ the products $A(Br)$ an
 \end{center}
 ```
 
-Freivalds' check with the $A$ and $B$ of @fig-divide-and-conquer-3 and a wrong $C$ (one entry off by $1$). Of the four vectors $r\in\{0,1\}^2$, exactly the two with $r_2=1$ expose the error, so one trial answers ``no'' with probability $\frac12$, and $k$ trials miss the error with probability $2^{-k}$.
+Freivalds' check with the $A$ and $B$ of @fig-divide-and-conquer-3 and a wrong $C$ (one entry off by $1$). Of the four vectors $r\in\{0,1\}^2$, exactly the two with $r_2=1$ expose the error, so one trial answers "no" with probability $\frac12$, and $k$ trials miss the error with probability $2^{-k}$.
 
 :::
 

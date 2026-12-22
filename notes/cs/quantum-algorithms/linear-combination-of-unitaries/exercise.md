@@ -1,5 +1,5 @@
 ::: {.problem #prob-dewolfqc-9-q5 origin="external" source="dewolfqc-9-q5"}
-Consider the simple case of the linear-combination-of-unitaries trick where $m=2$ and $M=V_0+V_1$. Describe the unitaries $V$ and $W$, and track how the initial state $|0\rangle |\psi\rangle $ changes through the 4-step algorithm in Section @sec-cs-quantum-algorithms-linear-combination-of-unitaries (you don't have enough information to fully describe the final state because you only know what $W$ does on basis state $|0\rangle $, but you should end with something of the form Eq. @prp-lcu-state).
+Consider the simple case of the linear-combination-of-unitaries trick where $m=2$ and $M=V_0+V_1$. Describe the unitaries $V$ and $W$, and track how the initial state $|0\rangle |\psi\rangle$ changes through the 4-step algorithm in Section @sec-cs-quantum-algorithms-linear-combination-of-unitaries (you don't have enough information to fully describe the final state because you only know what $W$ does on basis state $|0\rangle$, but you should end with something of the form Eq. @prp-lcu-state).
 :::
 
 ::: {.problem #prob-dewolfqc-9-q6 origin="external" source="dewolfqc-9-q6"}
@@ -10,9 +10,9 @@ i & -1
 \end{array}
 \right)$ as a linear combination of the Pauli matrices (see Appendix @def-pauli-phase-gates).
 
-(b) Suppose you want to implement $G$ via LCU, using the linear combination of (a). What are $W|0\rangle $ and $V$?
+(b) Suppose you want to implement $G$ via LCU, using the linear combination of (a). What are $W|0\rangle$ and $V$?
 
-(c) Consider the final state after the 4-step algorithm of Section @sec-cs-quantum-algorithms-linear-combination-of-unitaries. Calculate the part of that state that starts with $|0\rangle $ (without writing out that final state fully!)
+(c) Consider the final state after the 4-step algorithm of Section @sec-cs-quantum-algorithms-linear-combination-of-unitaries. Calculate the part of that state that starts with $|0\rangle$ (without writing out that final state fully!)
 :::
 
 ::: {.problem #prob-dewolfqc-9-q7 origin="external" source="dewolfqc-9-q7"}
@@ -39,35 +39,35 @@ $$
 
 (c) What is the resulting 3-register state if the previous measurement gave outcome 0?
 
-(d) Assume you know $\lVert v\rVert$ exactly. Give an algorithm that prepares $|\psi\rangle $ exactly, using $\displaystyle O\left(\frac{\sqrt{N}}{\lVert v\rVert}\right)$ applications of $O_v$ and $O_v^{-1}$, and some $v$-independent unitaries.
+(d) Assume you know $\lVert v\rVert$ exactly. Give an algorithm that prepares $|\psi\rangle$ exactly, using $\displaystyle O\left(\frac{\sqrt{N}}{\lVert v\rVert}\right)$ applications of $O_v$ and $O_v^{-1}$, and some $v$-independent unitaries.
 :::
 
 ::: {.problem #prob-dewolfqc-9-q9 origin="external" source="dewolfqc-9-q9"}
 This exercise explains *oblivious* amplitude amplification.
 
-Let $M$ be an $n$-qubit unitary. We start from $|\Psi\rangle =|0^a\rangle |\psi\rangle $ for unknown $n$-qubit state $|\psi\rangle $. Our goal is to prepare the state $|\Phi\rangle =|0^a\rangle M|\psi\rangle $ (this $|\Phi\rangle $ is the analogue of the ``good state'' in amplitude amplification). Let $U$ be an $(a+n)$-qubit unitary, independent of $|\psi\rangle $, such that
+Let $M$ be an $n$-qubit unitary. We start from $|\Psi\rangle =|0^a\rangle |\psi\rangle$ for unknown $n$-qubit state $|\psi\rangle$. Our goal is to prepare the state $|\Phi\rangle =|0^a\rangle M|\psi\rangle$ (this $|\Phi\rangle$ is the analogue of the "good state" in amplitude amplification). Let $U$ be an $(a+n)$-qubit unitary, independent of $|\psi\rangle$, such that
 $$
 U|\Psi\rangle =\sin(\theta)|\Phi\rangle +\cos(\theta)|\Phi^\perp\rangle,
 $$
-where $\theta$ is some angle that's independent of $|\psi\rangle $, while $|\Phi^\perp\rangle $ is some normalized state that depends on $|\psi\rangle $ and has no support on basis states starting with $0^a$ (this $|\Phi^\perp\rangle $ is the analogue of the ``bad state'').
-If $\theta$ is close to $\pi/2$, then we can just apply $U$ to our starting state $|\Psi\rangle $ and measure the first register; we'll see $0^a$ with probability $\sin(\theta)^2\approx 1$ and in that case end up with the desired state $|\Phi\rangle $. But suppose $\theta$ is quite small. Here we will see how we can amplify the angle $\theta$ to roughly $\pi/2$, without assuming a unitary to prepare $|\Psi\rangle $.
+where $\theta$ is some angle that's independent of $|\psi\rangle$, while $|\Phi^\perp\rangle$ is some normalized state that depends on $|\psi\rangle$ and has no support on basis states starting with $0^a$ (this $|\Phi^\perp\rangle$ is the analogue of the "bad state").
+If $\theta$ is close to $\pi/2$, then we can just apply $U$ to our starting state $|\Psi\rangle$ and measure the first register; we'll see $0^a$ with probability $\sin(\theta)^2\approx 1$ and in that case end up with the desired state $|\Phi\rangle$. But suppose $\theta$ is quite small. Here we will see how we can amplify the angle $\theta$ to roughly $\pi/2$, without assuming a unitary to prepare $|\Psi\rangle$.
 
-(a) Let $\cal S$ be the 2-dimensional space  spanned by $|\Phi\rangle $ and $|\Phi^\perp\rangle $.
- Let $R=(I-2|0^a\rangle\langle 0^a|)\otimes I$ be a unitary that puts a `$-$' in front of every basis state that starts with $0^a$.
-    Show that $R$, restricted to $\cal S$, is a reflection through $|\Phi^\perp\rangle $.
+(a) Let $\cal S$ be the 2-dimensional space  spanned by $|\Phi\rangle$ and $|\Phi^\perp\rangle$.
+ Let $R=(I-2|0^a\rangle\langle 0^a|)\otimes I$ be a unitary that puts a '$-$' in front of every basis state that starts with $0^a$.
+    Show that $R$, restricted to $\cal S$, is a reflection through $|\Phi^\perp\rangle$.
 
 (b) Define
-$|\Psi^\perp\rangle =U^{-1}\left(\cos(\theta)|\Phi\rangle -\sin(\theta)|\Phi^\perp\rangle \right)$. Show $U|\Psi\rangle $ and $U|\Psi^\perp\rangle $ are orthogonal.
-    One can also show with a bit more work (Berry et al., Lemma 3.7) the stronger statement that $|\Psi^\perp\rangle $ has no support on basis states starting with $0^a$. You may assume this fact without proof in the remainder of this exercise.
+$|\Psi^\perp\rangle =U^{-1}\left(\cos(\theta)|\Phi\rangle -\sin(\theta)|\Phi^\perp\rangle \right)$. Show $U|\Psi\rangle$ and $U|\Psi^\perp\rangle$ are orthogonal.
+    One can also show with a bit more work (Berry et al., Lemma 3.7) the stronger statement that $|\Psi^\perp\rangle$ has no support on basis states starting with $0^a$. You may assume this fact without proof in the remainder of this exercise.
 
-(c) Show that $-URU^{-1}$, restricted to $\cal S$, is a reflection through $U|\Psi\rangle $ (note the minus sign!)
+(c) Show that $-URU^{-1}$, restricted to $\cal S$, is a reflection through $U|\Psi\rangle$ (note the minus sign!)
 
 (d) Show that 
-    $(-URU^{-1} R)^k U|0^a\rangle |\psi\rangle =\sin((2k+1)\theta)|\Phi\rangle +\cos((2k+1)\theta)|\Phi^\perp\rangle $.
+    $(-URU^{-1} R)^k U|0^a\rangle |\psi\rangle =\sin((2k+1)\theta)|\Phi\rangle +\cos((2k+1)\theta)|\Phi^\perp\rangle$.
 
-(e) How large should we take $k$ in order to end up with (approximately) the state $|\Phi\rangle $?
+(e) How large should we take $k$ in order to end up with (approximately) the state $|\Phi\rangle$?
 
-*NB: If you know $\theta$ exactly, then you can even exactly prepare $|\Phi\rangle $ (along the lines of Exercise @prob-dewolfqc-7-q5) but you don't need to show that.*
+*NB: If you know $\theta$ exactly, then you can even exactly prepare $|\Phi\rangle$ (along the lines of Exercise @prob-dewolfqc-7-q5) but you don't need to show that.*
 :::
 
 ::: {.problem #prob-dewolfqc-9-q10 origin="external" source="dewolfqc-9-q10"}

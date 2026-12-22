@@ -27,7 +27,9 @@ This is a sketch following the lecture; the constant-composition reduction is on
 
 4. *Finite input.* Pass to a subcode of constant composition $P_0$, losing only a factor $n^{-|\mathcal A|}$ in $M$, and take $Q_Y=P_{Y|X}\circ P_0$; then the mean is $I(X;Y)\le C$ and the variance is again bounded.
 
-5. With $S_n=\sum_j\log\frac{P_{Y|X}}{Q_Y}(Y_j|X_j)$ and $\log\gamma=nC+K'\sqrt n$, the lower bound $\gamma\,\beta_{1-\epsilon}\ge P[S_n\le\log\gamma]-\epsilon$ (for a test event $ with \ge1-\epsilon$: \ge\gamma^{-1}P[E\cap\{\text{LLR}\le\log\gamma\}]\ge\gamma^{-1}(P[\text{LLR}\le\log\gamma]-\epsilon)$) and Chebyshev's inequality (mean $\le nC$, variance $\le nK$) give $P[S_n\le\log\gamma]\ge1-K/K'^2$. Choose $K'$ so that $c=1-K/K'^2-\epsilon>0$.
+5. With $S_n=\sum_j\log\frac{P_{Y|X}}{Q_Y}(Y_j|X_j)$ and $\log\gamma=nC+K'\sqrt n$, write $P=P_{X^nY^n}$ and $Q=P_{X^n}Q_Y^{\,n}$. Where $S_n\le\log\gamma$ the likelihood ratio of $P$ to $Q$ is at most $\gamma$, so for every test event $E$ with $P[E]\ge1-\epsilon$
+$$Q[E]\ \ge\ \gamma^{-1}P\bigl[E\cap\{S_n\le\log\gamma\}\bigr]\ \ge\ \gamma^{-1}\bigl(P[S_n\le\log\gamma]-\epsilon\bigr),$$
+that is $\gamma\,\beta_{1-\epsilon}(P,Q)\ge P[S_n\le\log\gamma]-\epsilon$. By Chebyshev's inequality (mean $\le nC$, variance $\le nK$), $P[S_n\le\log\gamma]\ge1-K/K'^2$. Choose $K'$ so that $c=1-K/K'^2-\epsilon>0$.
 
 6. With step 2, $c/\gamma\le\beta_{1-\epsilon}\le1/M$, that is $\log M\le nC+K'\sqrt n+\log\frac1c=nC+O(\sqrt n)$.
 

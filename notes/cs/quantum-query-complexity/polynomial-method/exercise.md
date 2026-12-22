@@ -3,8 +3,8 @@ Consider a function $f:\{0,1\}^N\to\mathbb{R}$. Show that this function can be r
 :::
 
 ::: {.problem #prob-dewolfqc-11-q2 origin="external" source="dewolfqc-11-q2"}
-Consider a 2-bit input $x=x_0x_1$ with phase-oracle $O_{x,\pm}:|i\rangle \mapsto(-1)^{x_i}|i\rangle $.
-Write out the final state of the following 1-query quantum algorithm: $HO_{x,\pm}H|0\rangle $.
+Consider a 2-bit input $x=x_0x_1$ with phase-oracle $O_{x,\pm}:|i\rangle \mapsto(-1)^{x_i}|i\rangle$.
+Write out the final state of the following 1-query quantum algorithm: $HO_{x,\pm}H|0\rangle$.
 Give a degree-2 polynomial $p(x_0,x_1)$ that equals the probability that this algorithm outputs 1 on input $x$.
 What function does this algorithm compute?
 :::
@@ -43,9 +43,9 @@ $f(x_0,x_1,x_2)=1$ if $x_0=x_1=x_2$, and $f(x_0,x_1,x_2)=0$ otherwise
 :::
 
 ::: {.problem #prob-dewolfqc-11-q13 origin="external" source="dewolfqc-11-q13"}
-Consider a standard quantum query algorithm: it makes $T$ queries to a string $x\in\{0,1\}^N$, with arbitrary unitaries $U_0,U_1,\ldots,U_T$ (that are independent of $x$) around the queries, and then measures a two-outcome POVM $\{M,I-M\}$ on the final $m$-qubit state $|\psi_x\rangle $.
+Consider a standard quantum query algorithm: it makes $T$ queries to a string $x\in\{0,1\}^N$, with arbitrary unitaries $U_0,U_1,\ldots,U_T$ (that are independent of $x$) around the queries, and then measures a two-outcome POVM $\{M,I-M\}$ on the final $m$-qubit state $|\psi_x\rangle$.
 
-(a) Show that the probability $P(x)$ of getting the first measurement outcome (on input $x$) is $\langle \psi_x|M|\psi_x\rangle $, and that this can be written as an $N$-variate multilinear polynomial in the bits of $x$ of degree $\leq 2T$.
+(a) Show that the probability $P(x)$ of getting the first measurement outcome (on input $x$) is $\langle \psi_x|M|\psi_x\rangle$, and that this can be written as an $N$-variate multilinear polynomial in the bits of $x$ of degree $\leq 2T$.
 
 (b) A *$k$-wise independent distribution* $D$ is a probability distribution over $\{0,1\}^N$, such that for each set $S\subseteq[N]$ of at most $k$ coordinates, the distribution on the $k$-bit substring $x_S=(x_i)_{i\in S}$ is uniformly random (i.e, for each $z\in\{0,1\}^{|S|}$, the probability under distribution $D$ of the event that $x_S=z$, is $1/2^{|S|}$).
   

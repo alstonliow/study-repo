@@ -17,7 +17,7 @@ and $I,X,Y,Z$ are the Pauli matrices.
 
 (b) Depolarizing noise (of strength $p\in[0,1]$) acts on a qubit as follows:
 with probability $1-p$ nothing happens to the qubit, and with probability $p$ the qubit is replaced
-by the ``completely mixed state'' of a qubit, whose density matrix is $I/2$.
+by the "completely mixed state" of a qubit, whose density matrix is $I/2$.
 
 Show that depolarizing noise on the above qubit doesn't change the coefficient $\alpha_0$, but shrinks each of $\alpha_1,\alpha_2,\alpha_3$ by a factor of $1-p$.
 :::

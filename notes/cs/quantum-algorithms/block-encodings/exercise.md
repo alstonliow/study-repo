@@ -5,7 +5,7 @@ This exercise looks at the details of block-encoding an $s$-sparse matrix $A$ wi
 
 (Note that the same method allows to implement $W_3$.)
 
-(b) Show how to implement $W_2$ using an $O_A$-query, an  $O_A^{-1}$-query, and a few other $A$-independent gates (you may use auxiliary qubits as long as those start and end in $|0\rangle $).
+(b) Show how to implement $W_2$ using an $O_A$-query, an  $O_A^{-1}$-query, and a few other $A$-independent gates (you may use auxiliary qubits as long as those start and end in $|0\rangle$).
 
 (c) Show that the $(0^{n+1}i,0^{n+1}j)$-entry of $W_3^{-1} W_1$ is $1/s$ if $A_{ij}\neq 0$, and is 0 if $A_{ij}=0$.
 

@@ -13,9 +13,9 @@ This exercise shows how to use $\mathbf{BQP}$-algorithms as subroutines in other
 \[
 |x,0^{w+1}\rangle  \mapsto \sqrt{p}|x,f(x)\rangle |\phi(x)\rangle  + \sqrt{1-p}|x,1-f(x)\rangle |\psi(x)\rangle,
 \]
-where $p\geq 1-\exp(-n)$, and $|\phi(x)\rangle $ and $|\psi(x)\rangle $ are states of the $w$-qubit workspace.
+where $p\geq 1-\exp(-n)$, and $|\phi(x)\rangle$ and $|\psi(x)\rangle$ are states of the $w$-qubit workspace.
 
-(b) Show that there is a polynomial-size quantum circuit $V$ that (when restricted to the subspace of input states  where the workspace qubits are $|0\rangle $) is $\exp(-n)$-close in operator norm to the following unitary:
+(b) Show that there is a polynomial-size quantum circuit $V$ that (when restricted to the subspace of input states  where the workspace qubits are $|0\rangle$) is $\exp(-n)$-close in operator norm to the following unitary:
 \[
 O_f: |x,b,0^w\rangle  \mapsto|x,b\oplus f(x),0^w\rangle,
 \]
@@ -25,5 +25,5 @@ for all $x\in\{0,1\}^n$ and $b\in\{0,1\}$.
 :::
 
 ::: {.problem #prob-dewolfqc-13-q5 origin="external" source="dewolfqc-13-q5"}
-Consider the following computational problem, called the ``entanglement-detection problem'': given a classical description of a polynomial-sized quantum circuit $C$ (say with $H$, $T$ and CNOT gates), decide whether the $(n+1)$-qubit state $C|0^{n+1}\rangle $ is entangled, where you think of the first $n$ qubits as ``Alice'' and the last qubit as ``Bob''. Show that if you can efficiently (i.e., in time polynomial in the length of the input, which is the number of bits used in the description of $C$) solve this decision problem on a classical computer, then you can efficiently solve every problem in $\mathbf{NP}$ on a classical computer.
+Consider the following computational problem, called the "entanglement-detection problem": given a classical description of a polynomial-sized quantum circuit $C$ (say with $H$, $T$ and CNOT gates), decide whether the $(n+1)$-qubit state $C|0^{n+1}\rangle$ is entangled, where you think of the first $n$ qubits as "Alice" and the last qubit as "Bob". Show that if you can efficiently (i.e., in time polynomial in the length of the input, which is the number of bits used in the description of $C$) solve this decision problem on a classical computer, then you can efficiently solve every problem in $\mathbf{NP}$ on a classical computer.
 :::

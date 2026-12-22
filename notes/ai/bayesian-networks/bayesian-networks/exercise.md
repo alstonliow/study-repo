@@ -18,7 +18,7 @@ We use three binary variables: $\text{Rain} = 1$ if it rained and $\text{Rain} =
 (d) Assume $p(\text{Rain} = 1) = 0.2$, $p(\text{Sprinkler} = 1) = 0.5$, and the following local conditional probabilities that the grass is wet:
 
   $r$   $s$   $p(\text{WetGrass} = 1 \mid \text{Rain} = r, \text{Sprinkler} = s)$
-  ------- ------- ---------------------------------------------------------------------------
+  ---   ---   -------------------------------------------------------------------
   $1$   $1$   $0.9$
   $1$   $0$   $0.8$
   $0$   $1$   $0.7$

@@ -39,7 +39,7 @@ Consider a quantum-error correcting code that encodes $k$ qubits (and $n-k$ $|0\
 $$
 U:|x,0^{n-k}\rangle\mapsto |C(x)\rangle, \text{ where }x\in\{0,1\}^k\text{, and $|C(x)\rangle$ need not be a basis state.}
 $$
-A ``weight-$w$ Pauli error'' is the tensor product of $n$ Pauli matrices, of which at most $w$ are not identity (e.g., something like $X\otimes I \otimes Z\otimes I\otimes I$ if $w=2$ and $n=5$). Suppose that there is a unitary map $S$ on $3n$ qubits that can identify every weight-$w$ Pauli error $E$ on a codeword, by writing the name of $E$ (the ``error syndrome,'' which we can think of as a $2n$-bit string $"E"$, for example writing $00$ for $I$, $10$ for $X$, $01$ for $Z$, $11$ for $Y$) in a second register that's initially $0^{2n}$. In other words, for every $x\in\{0,1\}^k$ and weight-$w$ Pauli error $E$, this $S$ maps
+A "weight-$w$ Pauli error" is the tensor product of $n$ Pauli matrices, of which at most $w$ are not identity (e.g., something like $X\otimes I \otimes Z\otimes I\otimes I$ if $w=2$ and $n=5$). Suppose that there is a unitary map $S$ on $3n$ qubits that can identify every weight-$w$ Pauli error $E$ on a codeword, by writing the name of $E$ (the "error syndrome," which we can think of as a $2n$-bit string $``E''$, for example writing $00$ for $I$, $10$ for $X$, $01$ for $Z$, $11$ for $Y$) in a second register that's initially $0^{2n}$. In other words, for every $x\in\{0,1\}^k$ and weight-$w$ Pauli error $E$, this $S$ maps
 $$
 S:(E|C(x)\rangle)|0^{2n}\rangle\mapsto (E|C(x)\rangle)|"E"\rangle.
 $$

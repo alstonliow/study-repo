@@ -1,5 +1,5 @@
 ::: {.problem #prob-dewolfqc-17-q5 origin="external" source="dewolfqc-17-q5"}
-``Mermin's game'' (a.k.a.\ the GHZ game) is the following.
+"Mermin's game" (a.k.a.\ the GHZ game) is the following.
 Consider three space-like separated players: Alice, Bob, and Charlie.
 Alice receives input bit $x$, Bob receives input bit $y$, and Charlie receives input bit $z$.
 The input satisfies the promise that $x\oplus y\oplus z=0$.
@@ -21,7 +21,7 @@ Describe the resulting 3-qubit superposition.
 :::
 
 ::: {.problem #prob-dewolfqc-17-q6 origin="external" source="dewolfqc-17-q6"}
-Suppose Alice, Bob, and Charlie share the 3-qubit ``GHZ-state'' $\frac{1}{\sqrt{2}}(|000\rangle+|111\rangle)$, each of them holding one qubit.
+Suppose Alice, Bob, and Charlie share the 3-qubit "GHZ-state" $\frac{1}{\sqrt{2}}(|000\rangle+|111\rangle)$, each of them holding one qubit.
 
 (a) What is the local density matrix of Charlie's qubit (viewing the 2 qubits of Alice and Bob as one party)?
 

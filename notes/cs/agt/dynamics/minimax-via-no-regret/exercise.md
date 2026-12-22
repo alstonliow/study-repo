@@ -12,7 +12,7 @@ Show that each of the following problems can be formulated directly as a linear 
 
 (i) Given the payoff matrix of a two-player zero-sum game, compute a mixed-strategy Nash equilibrium.
 
-(ii) Given a $k$-player game in ``normal form'' --- a list of the payoffs $\pi_i(s)$ for every player $i$ and outcome $s\in S_1\times\cdots\times S_k$ --- compute a coarse correlated equilibrium.
+(ii) Given a $k$-player game in "normal form" --- a list of the payoffs $\pi_i(s)$ for every player $i$ and outcome $s\in S_1\times\cdots\times S_k$ --- compute a coarse correlated equilibrium.
 
 (iii) Given a $k$-player game in normal form, compute a correlated equilibrium.
 :::

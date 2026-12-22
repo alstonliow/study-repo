@@ -13,18 +13,18 @@ For this problem, we'll assume you have the true labels for each conversation. (
 
 *Expected:* A completed table with the local conditional distribution.
 
-  $y$              $p(A_0 = \text{good} \mid Y = y)$   $p(A_0 = \text{bad} \mid Y = y)$
-  ------------------ --------------------------------------- --------------------------------------
-  $\text{good}$                                           
+  $y$             $p(A_0 = \text{good} \mid Y = y)$   $p(A_0 = \text{bad} \mid Y = y)$
+  -------------   ---------------------------------   --------------------------------
+  $\text{good}$
   $\text{bad}$
 
 (c) Fill out the following table with the local conditional distribution $p(A_0 = a \mid Y = y)$ of an annotator who guesses uniformly at random.
 
 *Expected:* A completed table with the local conditional distribution.
 
-  $y$              $p(A_0 = \text{good} \mid Y = y)$   $p(A_0 = \text{bad} \mid Y = y)$
-  ------------------ --------------------------------------- --------------------------------------
-  $\text{good}$                                           
+  $y$             $p(A_0 = \text{good} \mid Y = y)$   $p(A_0 = \text{bad} \mid Y = y)$
+  -------------   ---------------------------------   --------------------------------
+  $\text{good}$
   $\text{bad}$
 
 *Note (these notes):* Only the written parts of this handout problem are given here; its programming parts are left out (SPEC §17.13.1, item 4).

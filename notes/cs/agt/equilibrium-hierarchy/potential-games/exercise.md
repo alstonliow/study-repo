@@ -7,7 +7,7 @@ for every flow $f$.
 ::: {.problem #prob-cs364ap-4-q22 origin="external" source="cs364ap-4-q22"}
 (a) Consider an atomic selfish routing game in which all players have the same source vertex and sink vertex (and each controls one unit of flow). Assume that edge cost functions are nondecreasing, but do not assume that they are affine. Prove that a (pure-strategy) Nash equilibrium (i.e., an equilibrium flow) can be computed in polynomial time.
 
-[Hint: Remember the potential function from Lecture 13. You can assume without proof that the minimum-cost flow problem can be solved in polynomial time. If you haven't seen the min-cost flow problem before, you can read about it in any book on ``combinatorial optimization''. Be sure to discuss the issue of fractional vs. integral flows, and explain how (or if) you use the hypothesis that edge cost functions are nondecreasing.]
+[Hint: Remember the potential function from Lecture 13. You can assume without proof that the minimum-cost flow problem can be solved in polynomial time. If you haven't seen the min-cost flow problem before, you can read about it in any book on "combinatorial optimization". Be sure to discuss the issue of fractional vs. integral flows, and explain how (or if) you use the hypothesis that edge cost functions are nondecreasing.]
 
 (b) Prove that in an atomic selfish routing network of parallel links, every equilibrium flow minimizes the potential function.
 
@@ -24,7 +24,7 @@ Prove that a game with payoffs $\pi_1,\dots,\pi_n$ is a potential game (i.e., ad
 
 (b) Prove that if a game admits two potential functions $\Phi_1$ and $\Phi_2$, then $\Phi_1$ and $\Phi_2$ differ by a constant. That is, for some $c\in\mathbb R$, $\Phi_1(s)=\Phi_2(s)+c$ for every outcome $s$ of the game.
 
-Thus, it is well defined to speak of ``the potential function maximizer'' of a potential game.
+Thus, it is well defined to speak of "the potential function maximizer" of a potential game.
 
 (c) Prove that a finite game admits a potential function if and only if for every two outcomes $s^1$ and $s^2$ that differ in two players' choices (say players $i$ and $j$),
 $$\pi_i(s_i^2,s_{-i}^1)-\pi_i(s^1)+\pi_j(s^2)-\pi_j(s_i^2,s_{-i}^1)=\pi_j(s_j^2,s_{-j}^1)-\pi_j(s^1)+\pi_i(s^2)-\pi_i(s_j^2,s_{-j}^1).$$

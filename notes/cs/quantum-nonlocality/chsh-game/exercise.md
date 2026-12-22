@@ -5,7 +5,7 @@ the same strategy has to work for every $x,y$).
 :::
 
 ::: {.problem #prob-dewolfqc-17-q7 origin="external" source="dewolfqc-17-q7"}
-This question examines how well the best quantum protocol can do for CHSH (resulting in the so-called ``Tsirelson bound'').
+This question examines how well the best quantum protocol can do for CHSH (resulting in the so-called "Tsirelson bound").
 
   Consider a protocol where Alice and Bob share a $2k$-qubit state $|\psi\rangle=|\psi\rangle_{AB}$ with $k$ qubits for Alice and $k$ for Bob (the state can be arbitrary and need not consist of EPR-pairs). Alice has two possible $\pm 1$-valued observables
   $A_0$ and $A_1$, and Bob has two possible $\pm 1$-valued observables $B_0$ and $B_1$. Each of these observables acts on $k$ qubits. On inputs $x\in\{0,1\}$ and $y\in\{0,1\}$, respectively, Alice measures her half of $|\psi\rangle$ with $A_x$ and outputs the resulting sign $a\in\{+1,-1\}$, and Bob measures his half of $|\psi\rangle$ with $B_y$ and outputs the resulting sign $b$.  Note that we treat the output bits as signs instead of 0/1 now.  However, the winning condition is the same: the AND of the input bits should equal the parity (XOR) of the output bits. So Alice and Bob *win* the game if $(-1)^{xy}=ab$. 

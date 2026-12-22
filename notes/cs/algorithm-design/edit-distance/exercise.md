@@ -49,7 +49,7 @@ The edit-distance problem generalizes the problem of aligning two DNA sequences 
 - $-1$ if $x'[j] \ne y'[j]$ and neither is a space,
 - $-2$ if either $x'[j]$ or $y'[j]$ is a space.
 
-The score for the alignment is the sum of the scores of the individual positions. For example, given the sequences $x = $ GATCGGCAT and $y = $ CAATGTGAATC, one alignment is
+The score for the alignment is the sum of the scores of the individual positions. For example, given the sequences $x =$ GATCGGCAT and $y =$ CAATGTGAATC, one alignment is
 
 ```
 G ATCG GCAT 
