@@ -1,0 +1,106 @@
+# Cambridge Part II Galois Theory lecture notes (Michaelmas 2015, C. Birkar, notes taken by D. Chua), as a resource
+# (meta/SPEC.md §17.12). DRAFT for owner review. Unofficial student notes, no stated licence: the author says they are not endorsed
+# by the lecturer, were modified after the lectures and may contain errors, so every proof is checked independently before it is
+# written. Kept only locally in raw/cam-ii-galois/notes-chua-2015.pdf. Locator = section (2.4 = Splitting fields; chapter 1 and
+# chapter 4 are cited as 1 and 4.x); a source key is camii-gal-2.4. The notes contain no figures. Titles are our own.
+id: res-cam-ii-galois-notes
+kind: course-notes
+title: Cambridge II Galois Theory Lecture Notes (Chua)
+status: draft
+courses:
+- camii-gal
+editions:
+- id: chua-2015
+  current: true
+legacy_keys:
+  prefix: camii-gal-
+  edition: chua-2015
+  pattern: ^camii-gal-(?P<section>\d+(?:\.\d+)*)(?:-q(?P<n>\d+))?$
+  label: II Galois Theory {section}
+  problem_label: II Galois Theory {section} Q{n}
+nodes:
+- id: res-cam-ii-galois-notes-solving-equations
+  kind: lecture
+  title: Solving equations
+  at:
+    chua-2015: '1'
+- id: res-cam-ii-galois-notes-field-extensions
+  kind: lecture
+  title: Field extensions and degree
+  at:
+    chua-2015: '2.1'
+- id: res-cam-ii-galois-notes-ruler-and-compass
+  kind: lecture
+  title: Ruler and compass constructions
+  at:
+    chua-2015: '2.2'
+- id: res-cam-ii-galois-notes-galois-group
+  kind: lecture
+  title: K-homomorphisms and the Galois group
+  at:
+    chua-2015: '2.3'
+- id: res-cam-ii-galois-notes-splitting-fields
+  kind: lecture
+  title: Splitting fields
+  at:
+    chua-2015: '2.4'
+- id: res-cam-ii-galois-notes-algebraic-closures
+  kind: lecture
+  title: Algebraic closures
+  at:
+    chua-2015: '2.5'
+- id: res-cam-ii-galois-notes-separable
+  kind: lecture
+  title: Separable extensions
+  at:
+    chua-2015: '2.6'
+- id: res-cam-ii-galois-notes-normal
+  kind: lecture
+  title: Normal extensions
+  at:
+    chua-2015: '2.7'
+- id: res-cam-ii-galois-notes-fundamental-theorem
+  kind: lecture
+  title: The fundamental theorem of Galois theory
+  at:
+    chua-2015: '2.8'
+- id: res-cam-ii-galois-notes-finite-fields
+  kind: lecture
+  title: Finite fields
+  at:
+    chua-2015: '2.9'
+- id: res-cam-ii-galois-notes-cyclotomic
+  kind: lecture
+  title: Cyclotomic extensions
+  at:
+    chua-2015: '3.1'
+- id: res-cam-ii-galois-notes-kummer
+  kind: lecture
+  title: Kummer extensions
+  at:
+    chua-2015: '3.2'
+- id: res-cam-ii-galois-notes-radical
+  kind: lecture
+  title: Radical extensions
+  at:
+    chua-2015: '3.3'
+- id: res-cam-ii-galois-notes-solubility
+  kind: lecture
+  title: Solubility of groups, extensions and polynomials
+  at:
+    chua-2015: '3.4'
+- id: res-cam-ii-galois-notes-quintic
+  kind: lecture
+  title: Insolubility of the general equation of degree 5 or more
+  at:
+    chua-2015: '3.5'
+- id: res-cam-ii-galois-notes-reduction-mod-p
+  kind: lecture
+  title: Reduction mod p
+  at:
+    chua-2015: '4.1'
+- id: res-cam-ii-galois-notes-trace-norm-discriminant
+  kind: lecture
+  title: Trace, norm and discriminant
+  at:
+    chua-2015: '4.2'

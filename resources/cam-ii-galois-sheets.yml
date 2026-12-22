@@ -1,0 +1,40 @@
+# Cambridge Part II Galois Theory example sheets 1-4, Michaelmas 2026, as a resource (meta/SPEC.md §17.12). DRAFT for owner
+# review. No licence is stated: the sheets are kept only locally in raw/cam-ii-galois/sheet1.pdf ... sheet4.pdf (sheet 2 is
+# published under the file name Galois_theory_MT26-5.pdf). Locator = sheet number; a source key is camii-gals-3-q5 (question
+# numbers as printed). Titles are our own. Exercises are not added yet.
+id: res-cam-ii-galois-sheets
+kind: homework
+title: Cambridge II Galois Theory Example Sheets (2026-27)
+status: draft
+courses:
+- camii-gal
+editions:
+- id: 2026-27
+  current: true
+legacy_keys:
+  prefix: camii-gals-
+  edition: 2026-27
+  pattern: ^camii-gals-(?P<section>\d+)(?:-q(?P<n>\d+))?$
+  label: II Galois Theory Sheet {section}
+  problem_label: II Galois Theory Sheet {section} Q{n}
+nodes:
+- id: res-cam-ii-galois-sheets-extensions
+  kind: homework
+  title: "Degree, minimal polynomials, ruler and compass, splitting fields, transcendence"
+  at:
+    2026-27: '1'
+- id: res-cam-ii-galois-sheets-separable-normal
+  kind: homework
+  title: "Finite fields, normal and separable extensions, the Galois correspondence"
+  at:
+    2026-27: '2'
+- id: res-cam-ii-galois-sheets-galois-groups
+  kind: homework
+  title: "Galois groups over finite fields, resolvent cubic, discriminants, quintics"
+  at:
+    2026-27: '3'
+- id: res-cam-ii-galois-sheets-cyclotomic-kummer
+  kind: homework
+  title: "Cyclotomic and Kummer extensions, norm and trace, Hilbert's Theorem 90"
+  at:
+    2026-27: '4'
