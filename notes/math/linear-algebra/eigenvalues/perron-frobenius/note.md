@@ -5,7 +5,7 @@ requires: [math/linear-algebra/eigenvalues/markov-matrices, math/linear-algebra/
 status: draft
 ---
 
-<!-- Added 2026-12-03 from MIT 18.S096 Topics in Mathematics with Applications in Finance (Fall 2013), Lecture 2 (Linear Algebra, section 4), in our own wording. The lecture sketches a proof for symmetric matrices only; the proof here, for all positive matrices, is our own, written out in steps. It completes the step that markov-matrices uses without proof. Placed after the Jordan form note, whose growth bound for powers is used. -->
+<!-- Added 2026-12-03 from MIT 18.S096 Topics in Mathematics with Applications in Finance (Fall 2013), Lecture 2 (Linear Algebra, section 4), in our own wording. The lecture sketches a proof for symmetric matrices only; the proof here, for all positive matrices, is our own, written out in steps. It generalises the positivity step of markov-matrices. Placed after the Jordan form note, whose growth bound for powers is used. -->
 
 A matrix all of whose entries are positive has a dominant eigenvalue with a positive eigenvector. This one fact explains the steady state of a Markov chain, the long-run growth rate of a population model and, in finance, the recovery of state prices (@sec-math-finance-derivatives-pricing-ross-recovery). Write $A>0$ ($A\ge0$) when every entry is positive (non-negative), the same for vectors, and $|\mathbf z|$ for the vector of moduli $|z_i|$.
 

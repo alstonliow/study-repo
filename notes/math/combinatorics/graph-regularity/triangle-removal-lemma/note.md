@@ -76,7 +76,23 @@ A $3$-uniform hypergraph on $n$ vertices with no six vertices spanning three edg
 
 :::
 
-<!-- TODO: the equivalence with the diamond-free lemma is an exercise in the lecture notes; it is not written out. -->
+<!-- The equivalence is an exercise in the lecture notes; this proof is our own. -->
+
+::: {.proof}
+
+1. *From @cor-diamond-free to the theorem.* Let $H$ be a $3$-graph with no six vertices spanning three edges. If two edges of $H$ share two vertices, their union has $4$ vertices, and a third edge meeting it would give three edges on at most $6$ vertices. So such pairs of edges are disjoint from all other edges, and there are at most $n/4$ of them. Delete them; this loses at most $n/2$ edges.
+
+2. Now any two edges of $H$ share at most one vertex. Let $G$ be the graph whose edges are the pairs contained in an edge of $H$. Each edge of $G$ lies in exactly one edge of $H$, so $G$ has $3|H|$ edges.
+
+3. Every triangle of $G$ is an edge of $H$. Otherwise its three sides come from three different edges of $H$, which together have at most $3+3=6$ vertices, a contradiction. So every edge of $G$ lies in exactly one triangle, and $3|H|=o(n^2)$ by @cor-diamond-free. With the at most $n/2$ deleted edges, the original $H$ also has $o(n^2)$ edges.
+
+4. *From the theorem to @cor-diamond-free.* Let every edge of $G$ lie in exactly one triangle, and let $H$ be the $3$-graph of the triangles of $G$. Two triangles share at most one vertex, because a shared edge would lie in both.
+
+5. Suppose three triangles of $G$ span at most $6$ vertices. Their union has $9-s+c$ vertices, where $s\le3$ is the sum of the sizes of the pairwise intersections and $c$ is the number of vertices common to all three. So $9-s+c\le6$ forces $s=3$ and $c=0$: each pair shares exactly one vertex, and the three shared vertices $x,y,z$ are different. Then $xyz$ is a triangle of $G$ other than the three, and its side $xy$ lies in two triangles, a contradiction.
+
+6. So the theorem applies to $H$, and $G$ has $3|H|=o(n^2)$ edges. $\blacksquare$
+
+:::
 
 ::: {#rmk-triangle-removal-1 .remark name="Quantitative bounds and conjectures"}
 

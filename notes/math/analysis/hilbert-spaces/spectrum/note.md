@@ -7,19 +7,15 @@ status: draft
 
 <!-- Added 2026-11-28 from Cambridge Part II Linear Analysis (lecture notes), Section 4.5, and Example Sheet 4 (questions 3-7), in our own wording; proofs written out in steps. Liouville's theorem for scalar entire functions is taken from complex analysis and not proved here. -->
 
-For a matrix the spectrum is the set of eigenvalues. For an operator on an infinite-dimensional space, $T-\lambda I$ can fail to be invertible without having a kernel, so the spectrum is larger than the set of eigenvalues.
+For a matrix the spectrum is the set of eigenvalues. For an operator on an infinite-dimensional space, $T-\lambda I$ can fail to be invertible without having a kernel, so the spectrum can be larger than the set of eigenvalues.
 
 ::: {#def-spectrum .definition name="Spectrum, resolvent, point and approximate point spectrum"}
 
-Let $X$ be a complex Banach space and $T\in B(X)$. The *resolvent set* is $\rho(T)=\{\lambda\in\mathbb C:T-\lambda I\text{ is invertible in }B(X)\}$ and the *spectrum* is $\sigma(T)=\mathbb C\setminus\rho(T)$. For $\lambda\in\rho(T)$ the *resolvent* is $R(\lambda)=(T-\lambda I)^{-1}$. The *point spectrum* $\sigma_p(T)$ is the set of eigenvalues ($\ker(T-\lambda I)\ne0$), and the *approximate point spectrum* $\sigma_{ap}(T)$ is the set of $\lambda$ for which there are unit vectors $x_n$ with $\|(T-\lambda)x_n\|\to0$ (approximate eigenvalues). Then $\sigma_p(T)\subseteq\sigma_{ap}(T)\subseteq\sigma(T)$.
+Let $X$ be a complex Banach space and $T\in B(X)$. The *resolvent set* is $\rho(T)=\{\lambda\in\mathbb C:T-\lambda I\text{ is invertible in }B(X)\}$ and the *spectrum* is $\sigma(T)=\mathbb C\setminus\rho(T)$. For $\lambda\in\rho(T)$ the *resolvent* is $R(\lambda)=(T-\lambda I)^{-1}$. The *point spectrum* $\sigma_p(T)$ is the set of eigenvalues ($\ker(T-\lambda I)\ne0$), and the *approximate point spectrum* $\sigma_{ap}(T)$ is the set of $\lambda$ for which there are unit vectors $x_n$ with $\|(T-\lambda)x_n\|\to0$ (approximate eigenvalues).
 
 :::
 
-::: {#exm-shift-spectrum .example name="The shift operators"}
-
-On $\ell^2$ let $S(x_1,x_2,\dots)=(0,x_1,x_2,\dots)$ (right shift) and $S^*(x_1,x_2,\dots)=(x_2,x_3,\dots)$ (left shift). $S$ has no eigenvalues. For $|\lambda|<1$, $x=(1,\lambda,\lambda^2,\dots)\in\ell^2$ satisfies $S^*x=\lambda x$, so $\sigma_p(S^*)\supseteq\{|\lambda|<1\}$. By @prp-adjoint-spectrum the spectrum of $S$ contains the open unit disc, and by @prp-spectrum-compact it is closed and contained in $\{|\lambda|\le\|S\|\}=\{|\lambda|\le1\}$. So $\sigma(S)=\{|\lambda|\le1\}$. On $\ell^2(\mathbb Z)$ the bilateral shift $Te_n=e_{n+1}$ is unitary with $\sigma(T)=\{|\lambda|=1\}$, with $\sigma_p(T)=\emptyset$ and $\sigma_{ap}(T)=\sigma(T)$.
-
-:::
+Always $\sigma_p(T)\subseteq\sigma_{ap}(T)\subseteq\sigma(T)$. A unit eigenvector $x$ gives the constant sequence $x_n=x$. If $\lambda\in\rho(T)$, then $1=\|x_n\|\le\|R(\lambda)\|\,\|(T-\lambda)x_n\|$ for unit vectors $x_n$, so $\|(T-\lambda)x_n\|\not\to0$.
 
 ::: {#lem-neumann .lemma name="Neumann series"}
 
@@ -82,7 +78,23 @@ If $X\ne0$ is a complex Banach space and $T\in B(X)$, then $\sigma(T)\ne\emptyse
 
 3. *It is bounded and tends to $0$.* For $|\lambda|>2\|T\|$, $R(\lambda)=-\lambda^{-1}(I-T/\lambda)^{-1}$ has $\|R(\lambda)\|\le|\lambda|^{-1}\cdot2\to0$. So $f(\lambda)\to0$ as $|\lambda|\to\infty$, and $f$ is bounded on the compact remainder by continuity.
 
-4. By Liouville's theorem $f$ is constant, hence $0$. This holds for every $\varphi$, so by the Hahn–Banach theorem (@cor-hahn-banach-separates) applied in $B(X)$, $R(\lambda)=0$. But $R(\lambda)$ is invertible, contradiction since $X\ne0$.
+4. By Liouville's theorem (@thm-liouville, from complex analysis) $f$ is constant, hence $0$. This holds for every $\varphi$, so by the Hahn–Banach theorem (@cor-hahn-banach-separates) applied in $B(X)$, $R(\lambda)=0$. But $R(\lambda)$ is invertible, contradiction since $X\ne0$.
+
+:::
+
+::: {#prp-normal-spectrum .proposition name="For normal operators the spectrum is the approximate point spectrum"}
+
+If $T\in B(H)$ is normal, then $\sigma(T)=\sigma_{ap}(T)$, and $\ker(T-\lambda)=\ker(T^*-\bar\lambda)$.
+
+:::
+
+::: {.proof}
+
+1. $T-\lambda$ is normal for every $\lambda$, so by @prp-normal-norm, $\|(T-\lambda)x\|=\|(T^*-\bar\lambda)x\|$. This gives the equality of kernels.
+
+2. If $\lambda\notin\sigma_{ap}(T)$ there is $c>0$ with $\|(T-\lambda)x\|\ge c\|x\|$ for all $x$. So $T-\lambda$ is injective, and its range is closed (an image sequence that is Cauchy has a Cauchy preimage sequence). The range is dense: its orthogonal complement is $\ker(T^*-\bar\lambda)=\ker(T-\lambda)=0$. So $T-\lambda$ is a bijection, with bounded inverse by the inverse mapping theorem or directly from the bound. Hence $\lambda\in\rho(T)$.
+
+3. Conversely $\sigma_{ap}\subseteq\sigma$, always.
 
 :::
 
@@ -102,18 +114,12 @@ For $T\in B(H)$ on a complex Hilbert space, $\sigma(T^*)=\{\bar\lambda:\lambda\i
 
 :::
 
-::: {#prp-normal-spectrum .proposition name="For normal operators the spectrum is the approximate point spectrum"}
+::: {#exm-shift-spectrum .example name="The shift operators"}
 
-If $T\in B(H)$ is normal, then $\sigma(T)=\sigma_{ap}(T)$, and $\ker(T-\lambda)=\ker(T^*-\bar\lambda)$.
+1. On $\ell^2$ let $S(x_1,x_2,\dots)=(0,x_1,x_2,\dots)$ (right shift) and $S^*(x_1,x_2,\dots)=(x_2,x_3,\dots)$ (left shift). $S$ has no eigenvalues: if $Sx=\lambda x$ with $\lambda\ne0$, then $0=\lambda x_1$, $x_1=\lambda x_2$, and so on, so $x=0$; and $S$ is injective, so $\lambda=0$ is not an eigenvalue either.
 
-:::
+2. For $|\lambda|<1$, $x=(1,\lambda,\lambda^2,\dots)\in\ell^2$ satisfies $S^*x=\lambda x$, so $\sigma_p(S^*)\supseteq\{|\lambda|<1\}$. By @prp-adjoint-spectrum the spectrum of $S$ contains the open unit disc, and by @prp-spectrum-compact it is closed and contained in $\{|\lambda|\le\|S\|\}=\{|\lambda|\le1\}$. So $\sigma(S)=\{|\lambda|\le1\}$, although $\sigma_p(S)=\emptyset$.
 
-::: {.proof}
-
-1. $T-\lambda$ is normal for every $\lambda$, so by @prp-normal-norm, $\|(T-\lambda)x\|=\|(T^*-\bar\lambda)x\|$. This gives the equality of kernels.
-
-2. If $\lambda\notin\sigma_{ap}(T)$ there is $c>0$ with $\|(T-\lambda)x\|\ge c\|x\|$ for all $x$. So $T-\lambda$ is injective, and its range is closed (an image sequence that is Cauchy has a Cauchy preimage sequence). The range is dense: its orthogonal complement is $\ker(T^*-\bar\lambda)=\ker(T-\lambda)=0$. So $T-\lambda$ is a bijection, with bounded inverse by the inverse mapping theorem or directly from the bound. Hence $\lambda\in\rho(T)$.
-
-3. Conversely $\sigma_{ap}\subseteq\sigma$, always.
+3. On $\ell^2(\mathbb Z)$ the bilateral shift $Te_n=e_{n+1}$ is unitary, so $\sigma(T)\subseteq\{|\lambda|=1\}$ by @prp-adjoint-spectrum. Let $|\lambda|=1$. The unit vectors $x_n=(2n+1)^{-1/2}\sum_{|k|\le n}\lambda^{-k}e_k$ satisfy $(T-\lambda)x_n=(2n+1)^{-1/2}(\lambda^{-n}e_{n+1}-\lambda^{n+1}e_{-n})\to0$. So $\sigma_{ap}(T)=\sigma(T)=\{|\lambda|=1\}$. But $\sigma_p(T)=\emptyset$: the entries of an eigenvector would all have the same modulus, which is impossible in $\ell^2(\mathbb Z)$ unless they are $0$.
 
 :::

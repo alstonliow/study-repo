@@ -90,84 +90,98 @@
    "prefix": "def",
    "class": "definition",
    "word": "Definition",
+   "abbr": "Def",
    "group": "def"
   },
   {
    "prefix": "thm",
    "class": "theorem",
    "word": "Theorem",
+   "abbr": "Thm",
    "group": "result"
   },
   {
    "prefix": "prp",
    "class": "proposition",
    "word": "Proposition",
+   "abbr": "Prop",
    "group": "result"
   },
   {
    "prefix": "lem",
    "class": "lemma",
    "word": "Lemma",
+   "abbr": "Lem",
    "group": "result"
   },
   {
    "prefix": "cor",
    "class": "corollary",
    "word": "Corollary",
+   "abbr": "Cor",
    "group": "result"
   },
   {
    "prefix": "exm",
    "class": "example",
    "word": "Example",
+   "abbr": "Ex",
    "group": "example"
   },
   {
    "prefix": "fig",
    "class": "",
    "word": "Figure",
+   "abbr": "",
    "group": "figure"
   },
   {
    "prefix": "rmk",
    "class": "remark",
    "word": "Remark",
+   "abbr": "",
    "group": "remark"
   },
   {
    "prefix": "clm",
    "class": "claim",
    "word": "Claim",
+   "abbr": "",
    "group": "remark"
   },
   {
    "prefix": "prob",
    "class": "problem",
    "word": "Exercise",
+   "abbr": "",
    "group": "exercise"
   },
   {
    "prefix": "cpt",
    "class": "concept",
    "word": "Concept",
+   "abbr": "",
    "group": "def"
   },
   {
    "prefix": "cmd",
    "class": "command",
    "word": "Command",
+   "abbr": "",
    "group": "def"
   },
   {
    "prefix": "ses",
    "class": "session",
    "word": "Session",
+   "abbr": "",
    "group": "example"
   },
   {
    "prefix": "pit",
    "class": "pitfall",
    "word": "Pitfall",
+   "abbr": "",
    "group": "remark"
   }
  ],

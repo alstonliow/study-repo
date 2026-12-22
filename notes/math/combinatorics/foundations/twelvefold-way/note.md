@@ -59,7 +59,7 @@ Three balls in two boxes. One function is drawn; forgetting the names of the bal
 
 ::: {.proof}
 
-Number the rows $1,\dots,12$ left to right and top to bottom of the table and read each entry as follows.
+Each step proves one row of the table, for any, injective and surjective $f$.
 
 1. *Distinct, distinct.* Each of the $n$ balls goes to any of $x$ boxes: $x^n$ functions. Injective: the balls choose boxes one after another, leaving $x,x-1,\dots$ choices, giving $(x)_n$ (@def-falling-factorial). Surjective: a surjection is a partition of $N$ into $x$ blocks (the fibres) together with an assignment of the blocks to the $x$ boxes. There are $S(n,x)$ partitions and $x!$ assignments.
 

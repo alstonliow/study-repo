@@ -12,7 +12,8 @@
         contents that fills as the page is read, and on narrow screens along
         the bottom edge of the top bar.
      Block titles are read from the rendered page (.theorem-title, and the
-     .proof-title of a remark block), so no kind table lives here. -->
+     .proof-title of a remark block); the short kind before a number (Def 5.4.1:
+     every kind counts from 1) comes from kinds.py through site-data.json. -->
 <style>
   /* display set with !important: Quarto's contents marks nested lists .collapse */
   #TOC .toc-blocks { list-style: none; margin: 0.15rem 0 0.35rem; padding-left: 0.6rem; display: block !important; }
@@ -27,6 +28,7 @@
   .toc-block:hover { color: var(--bs-body-color) !important; border-left-color: var(--k); }
   .toc-block.on { color: var(--bs-body-color) !important; border-left-color: var(--k); font-weight: 600; }
   .toc-block .tb-num { font-variant-numeric: tabular-nums; color: var(--k, inherit); margin-right: 0.3em; }
+  .toc-block .tb-num[data-k]::before { content: attr(data-k) "\00a0"; }
   .toc-block .pg-dot { margin-right: 0.4em; vertical-align: 0.05em; }
   .toc-block .tb-src { margin-left: 0.5em; font-size: 0.92em; opacity: 0.6; font-weight: 400; }
   .toc-block.toc-prob { border-left-color: color-mix(in srgb, var(--bs-body-color) 25%, transparent); }
@@ -122,6 +124,14 @@
     item.appendChild(a);
     ul.appendChild(item);
     entries.push({ target: target.tagName === "SPAN" ? target.parentElement : target, link: a, section: sec });
+  });
+
+  window.StudySite.data.then(d => {
+    const abbr = Object.fromEntries(((d && d.kinds) || []).map(k => [k.prefix, k.abbr]));
+    toc.querySelectorAll(".toc-block .tb-num").forEach(n => {
+      const k = abbr[n.parentElement.hash.slice(1).split("-")[0]];
+      if (k) n.dataset.k = k;
+    });
   });
 
   // exercises: one entry per problem under its section

@@ -15,6 +15,8 @@ In the proposal algorithm run on reported preference lists, a man who reports a 
 
 :::
 
+The proof is left as an exercise (@prob-cs364ap-3-q17). The women have no such guarantee.
+
 ::: {#exm-gs-women-manipulate .example name="Receivers can gain by lying"}
 
 Men $a,b,c$ and women $X,Y,Z$. The men's lists are $a:X>Y>Z$, $b:Y>X>Z$, $c:X>Y>Z$. The women's lists are $X:b>a>c$, $Y:a>b>c$, $Z:$ arbitrary.
@@ -23,7 +25,7 @@ Men $a,b,c$ and women $X,Y,Z$. The men's lists are $a:X>Y>Z$, $b:Y>X>Z$, $c:X>Y>
 
 2. *$X$ lies* by reporting $b>c>a$. Now $X$ keeps $c$ over $a$; $a$ proposes to $Y$, who prefers $a$ to $b$ and rejects $b$; $b$ proposes to $X$, who prefers $b$ to $c$ and rejects $c$; $c$ proposes to $Y$, is rejected, and ends at $Z$. The result is $\{aY,bX,cZ\}$: $X$ gets $b$, her true first choice.
 
-So the proposal algorithm is not DSIC for the women (Exercise 44).
+So the proposal algorithm is not DSIC for the women (@prob-cs364ae-5-q44).
 
 :::
 

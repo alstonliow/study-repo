@@ -566,12 +566,12 @@
     b.setAttribute("aria-label", "Search");
     b.innerHTML = '<i class="bi bi-search"></i>';
     b.addEventListener("click", e => { e.preventDefault(); open(); });
+    ["pointerenter", "focus"].forEach(ev => b.addEventListener(ev, () => loadIndex(), { once: true }));   // about to search
     // beside the dark-mode switch, where the navbar keeps its tools; else where Quarto's box was
     const tools = document.querySelector(".navbar .quarto-navbar-tools");
     tools ? tools.appendChild(b) : host.parentNode.insertBefore(b, host);
   }
   button();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", button);
-  (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => loadIndex());
 })();
 </script>

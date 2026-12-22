@@ -21,15 +21,16 @@ class Kind:
     summary: bool          # listed (statement only) on chapter summaries
     colour: str = ""       # colour role in figures.tex / styles.css (defc, thmc, exc)
     doc: bool = False      # documentation-style block of tool notes (SPEC §5): titled by its name, unnumbered
+    abbr: str = ""         # short word before a number in the page contents: Def 5.4.1
 
 
 KINDS: tuple[Kind, ...] = (
-    Kind("def", "definition", "Definition", "def", True, True, True, "defc"),
-    Kind("thm", "theorem", "Theorem", "result", True, True, True, "thmc"),
-    Kind("prp", "proposition", "Proposition", "result", True, True, True, "thmc"),
-    Kind("lem", "lemma", "Lemma", "result", True, True, True, "thmc"),
-    Kind("cor", "corollary", "Corollary", "result", True, True, True, "thmc"),
-    Kind("exm", "example", "Example", "example", True, True, False, "exc"),
+    Kind("def", "definition", "Definition", "def", True, True, True, "defc", abbr="Def"),
+    Kind("thm", "theorem", "Theorem", "result", True, True, True, "thmc", abbr="Thm"),
+    Kind("prp", "proposition", "Proposition", "result", True, True, True, "thmc", abbr="Prop"),
+    Kind("lem", "lemma", "Lemma", "result", True, True, True, "thmc", abbr="Lem"),
+    Kind("cor", "corollary", "Corollary", "result", True, True, True, "thmc", abbr="Cor"),
+    Kind("exm", "example", "Example", "example", True, True, False, "exc", abbr="Ex"),
     Kind("fig", "", "Figure", "figure", True, True, False),
     Kind("rmk", "remark", "Remark", "remark", False, False, False),
     Kind("clm", "claim", "Claim", "remark", False, False, False),
@@ -75,6 +76,6 @@ def group(block_id: str | None) -> str | None:
 
 def as_data() -> dict:
     """The registry for the page scripts (site-data.json)."""
-    return {"kinds": [{"prefix": k.prefix, "class": k.cls, "word": k.word, "group": k.group}
+    return {"kinds": [{"prefix": k.prefix, "class": k.cls, "word": k.word, "abbr": k.abbr, "group": k.group}
                       for k in KINDS],
             "groups": [list(g) for g in GROUPS]}

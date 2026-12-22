@@ -54,6 +54,21 @@
      if it is worth keeping. A review turns each existing remark into prose or
      drops it; the remark's id goes, and course files that named it are
      updated.
+   - Flow (owner decision, 2026-12-22):
+     - The first one or two sentences say which question the note answers, in
+       the source's framing where it has one.
+     - A term, symbol or result is used only after it is defined or proved,
+       earlier in the note or in its `requires` chain. An example that needs a
+       later result moves below it (ids unchanged).
+     - A result without a proof says so in the visible text ("not proved here",
+       with a link to the exercise or source), not only in a comment. The
+       introduction claims no more than the results do.
+     - Between two blocks, add a sentence only where a reason or a relation is
+       missing (special case, converse, why a condition is needed). It must be
+       checkable from the page: no new claims, no invented history, no filler.
+       Adjacent blocks whose relation is clear need no sentence.
+     - A note edited for flow stays `draft` until both its flow and its
+       correctness are checked.
 10. Tool notes (owner decision, 2026-12-08): notes about software tools (the
     Developer Tools part; later other tool content) read like documentation,
     not a textbook. Order: the problem in one or two sentences from the
