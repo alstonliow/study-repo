@@ -54,7 +54,8 @@ src/lib/contract.ts          scene contract v2: events.json (event → lines + f
 src/lib/input.ts             input schema, validator, auto-layout hook (reserved, no UI)
 src/lib/algo.ts, lines.ts    algorithm contract; line matching (plain TS, tested under node)
 tests/                       node --test: every algorithm against its reference; line matching;
-                             the contract of every exported scene; the plain parts of the views
+                             the contract of every exported scene; the plain parts of the views;
+                             the runtime's MathJax never looks at the page's
 viewer/index.html            development page for one scene, with the website's markup
                              (?dist=dist-gallery&out=output-gallery for the gallery)
 gallery/                     the gallery: every view and motion, no note (gallery.tsx,
@@ -62,6 +63,7 @@ gallery/                     the gallery: every view and motion, no note (galler
 exempt.yml                   algorithm blocks that get no animation, with reasons
 scripts/export.mjs           key frames of both themes to output/<id>/, with the render checks
 scripts/video.mjs            an mp4 of one theme: node scripts/video.mjs <id> [light|dark]
+scripts/own-mathjax.ts       build plugin: the runtime's MathJax and the website's stay apart
 
 dist/                        player.js, scenes/<id>.js, chunks/runtime-*.js, assets/*.woff2 (npm run build)
 output/<id>/                 {light,dark}/NN.png, manifest.json (with split), events.json, steps.json (export)

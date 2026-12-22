@@ -4,7 +4,7 @@
 // the scene's data (anim/gen/<id>.json, bundled with the scene); the maths is
 // typeset by the runtime's own MathJax as SVG in currentColor, so the panel
 // looks the same on the website and the viewer and never touches the page's
-// MathJax (player.ts sets it aside while the runtime loads).
+// MathJax (scripts/own-mathjax.ts keeps the two apart).
 import {Latex} from '@motion-canvas/2d';
 import type {AnimData, Part} from '../lib/data.ts';
 

@@ -2,6 +2,7 @@ import {defineConfig} from 'vite';
 import mc from '@motion-canvas/vite-plugin';
 import ff from '@motion-canvas/ffmpeg';
 import {existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
+import {ownMathJax} from './scripts/own-mathjax.ts';
 const motionCanvas = ((mc as any).default ?? mc) as typeof mc;
 const ffmpeg = ((ff as any).default ?? ff) as typeof ff;
 
@@ -40,7 +41,7 @@ export default makeProject({name: '${id}', scenes: [scene], variables: {theme: '
 
 export default defineConfig({
   base: './',                      // asset URLs relative to the chunk: the site serves dist/ under /study-repo/anim/
-  plugins: [motionCanvas({project: ids.map(id => `./.projects/${id}.ts`)}), ffmpeg()],
+  plugins: [ownMathJax(), motionCanvas({project: ids.map(id => `./.projects/${id}.ts`)}), ffmpeg()],
   build: {
     outDir: GALLERY ? 'dist-gallery' : 'dist',
     // fonts are files of their own (assets/), fetched in parallel with the runtime, not
@@ -57,7 +58,7 @@ export default defineConfig({
         // everything but the scene itself (its .tsx, .algo.ts and data) is the runtime
         // (tokens, which player.js exports, and vite's import helper are a small
         // chunk of their own: player.js must not load the runtime before mount()
-        // sets the page's MathJax aside)
+        // or preload() asks for it)
         manualChunks: id =>
           id.endsWith('/src/lib/tokens.gen.ts') || id.includes('vite/preload-helper') ? 'base'
           : id.endsWith('/src/player/player.ts') ? undefined
