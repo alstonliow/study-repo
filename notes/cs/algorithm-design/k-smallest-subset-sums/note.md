@@ -25,4 +25,31 @@ Start with the empty set, of sum $0$. From a subset whose largest chosen index i
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{The $k$ smallest subset sums}
+\begin{algorithmic}
+\INPUT $0\le a_1\le\dots\le a_n$ and $k$
+\OUTPUT The $k$ smallest subset sums
+\STATE $H\gets\{(0,0)\}$, pairs (sum, last index)
+\WHILE{$H\ne\emptyset$}
+    \STATE pop the least $(s,j)$ from $H$; output $s$
+    \IF{$k$ sums are output}
+        \STATE stop
+    \ENDIF
+    \IF{$j<n$}
+        \STATE push $(s+a_{j+1},\,j+1)$
+        \IF{$j\ge1$}
+            \STATE push $(s+a_{j+1}-a_j,\,j+1)$
+        \ENDIF
+    \ENDIF
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-k-smallest-subset-sums-1 .animation}
+The heap of @exm-k-subset-sums-1: every pop outputs the next sum and pushes the extension and the shift of its subset, until eight sums are output.
+:::
+
 Each pop pushes at most two entries, so the heap holds $O(k)$ items. With negative numbers, add $-\sum_{a_i<0}a_i$ to everything first: replace each negative $a_i$ by $|a_i|$ and treat choosing it as *not* taking the original.
