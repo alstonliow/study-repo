@@ -23,4 +23,34 @@ A ball on a grid moves diagonally and reverses a coordinate at a wall. The state
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{Skipping a cycle}
+\begin{algorithmic}
+\INPUT Next-state map $f$ on the states $0,\dots,N-1$, a start state $s_0$, a step count $K$
+\OUTPUT The state $s_K$
+\STATE $seen[x]\gets$ none for every state $x$; $s\gets s_0$; $t\gets0$
+\WHILE{$seen[s]$ is none}
+    \STATE $seen[s]\gets t$
+    \STATE $s\gets f(s)$; $t\gets t+1$
+\ENDWHILE
+\STATE $\mu\gets seen[s]$; $\lambda\gets t-\mu$
+\IF{$K<\mu$}
+    \STATE $r\gets K$
+\ELSE
+    \STATE $r\gets\mu+((K-\mu)\bmod\lambda)$
+\ENDIF
+\STATE $s\gets s_0$
+\FOR{$i=1$ to $r$}
+    \STATE $s\gets f(s)$
+\ENDFOR
+\RETURN $s$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-simulation-with-cycles-1 .animation}
+The first-seen times of @exm-sim-cycle-2 filled until a state repeats, and then the short walk to $s_{10^6}$.
+:::
+
 Statistics along the path (distinct cells visited, the number of bounces, the sum of values) are also periodic: record running totals up to $\mu+\lambda$, then use full cycles times the cycle total plus a partial remainder. For several queries with different $K$, use binary lifting on $f$ (`math/discrete/functions/iterated-functions`).
