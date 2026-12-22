@@ -3,8 +3,6 @@ title: 'DEMO100 Chapter 1 · Basics: Summary'
 toc-depth: 3
 ---
 
-[Everything DEMO100 needs from this chapter: definitions, results and exercises in course order, with synthesis problems at the end.]{.summary-intro}
-
 ```{=html}
 <div class="summary-filters" hidden></div>
 ```
@@ -126,8 +124,6 @@ Statement three, whose source forbids published solutions.
 
 
 ## Synthesis problems
-
-[Problems that combine several topics of the chapter.]{.summary-intro}
 
 :::: {.problem-group .synthesis data-courses="demo" data-item="prob-alpha-review-01" data-level="hard" data-kind="written" data-source="" data-source-label="Other" data-file="notes/t/alpha/review/solution.md"}
 ::: {#prob-alpha-review-01 .problem}

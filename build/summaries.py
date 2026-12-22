@@ -71,7 +71,7 @@ def heading(note, ctx) -> str:
     return f"### {number}{note.title} [→]({ctx.page_url(note.id)}){{.summary-src title=\"Open the note\"}}"
 
 
-def page(title: str, intro: str, notes: list, reviews: list, ctx, page_path: str,
+def page(title: str, notes: list, reviews: list, ctx, page_path: str,
          course=None, in_scope=None) -> str:
     """Markdown for one summary page.
 
@@ -80,7 +80,6 @@ def page(title: str, intro: str, notes: list, reviews: list, ctx, page_path: str
     in that course's scope are listed; in_scope(note, bid) decides."""
     keep_block = (lambda n: (lambda bid: in_scope(n, bid))) if course else (lambda n: (lambda bid: True))
     lines = ["---", yaml.safe_dump({"title": title, "toc-depth": 3}, allow_unicode=True).strip(), "---", "",
-             f"[{intro}]{{.summary-intro}}", "",
              "```{=html}", '<div class="summary-filters" hidden></div>', "```", ""]
 
     graph = ctx.dep_graph([n.id for n in notes], page_path)
@@ -112,6 +111,5 @@ def page(title: str, intro: str, notes: list, reviews: list, ctx, page_path: str
         if probs.strip():
             syn.append(ctx.transform(probs.replace('{.problem-group ', '{.problem-group .synthesis '), NO_BLOCKS))
     if syn:
-        lines += ["## Synthesis problems", "",
-                  "[Problems that combine several topics of the chapter.]{.summary-intro}", ""] + syn
+        lines += ["## Synthesis problems", ""] + syn
     return "\n".join(lines) + "\n"

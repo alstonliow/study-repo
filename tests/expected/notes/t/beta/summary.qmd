@@ -3,8 +3,6 @@ title: '2 Beta: Summary'
 toc-depth: 3
 ---
 
-[Definitions, results and exercises of Beta, with synthesis problems at the end.]{.summary-intro}
-
 ```{=html}
 <div class="summary-filters" hidden></div>
 ```

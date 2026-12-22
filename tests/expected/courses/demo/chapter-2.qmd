@@ -3,8 +3,6 @@ title: 'DEMO100 Chapter 2 · More: Summary'
 toc-depth: 3
 ---
 
-[Everything DEMO100 needs from this chapter: definitions, results and exercises in course order, with synthesis problems at the end.]{.summary-intro}
-
 ```{=html}
 <div class="summary-filters" hidden></div>
 ```
