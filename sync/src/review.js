@@ -62,8 +62,15 @@ export function checkBody(body, old) {
   if (!body.trim()) throw new ReviewError("body is empty");
   if (new TextEncoder().encode(body).length > MAX_BODY) throw new ReviewError("body too long");
   if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(body)) throw new ReviewError("control character in body");
-  let depth = 0;
-  for (const line of body.split("\n")) {
+  const bare = body.replace(/<!--[\s\S]*?-->/g, "");
+  if (bare.includes("<!--")) throw new ReviewError("unclosed <!-- comment");
+  let depth = 0, code = "", maths = 0;
+  for (const line of bare.split("\n")) {             // as structure_problems in build/model.py
+    const s = line.trim();
+    if (code) { if (s.startsWith(code) && !s.split(code[0]).join("")) code = ""; continue; }
+    const f = s.match(/^(`{3,}|~{3,})/);
+    if (f) { code = f[1]; continue; }
+    maths += line.replace(/\\\$/g, "").replace(/`[^`]*`/g, "").split("$$").length - 1;
     const m = line.match(OPEN);
     if (m) {
       const cls = classesOf(m[2]);
@@ -75,6 +82,8 @@ export function checkBody(body, old) {
     }
   }
   if (depth) throw new ReviewError("unbalanced ::: fence");
+  if (code) throw new ReviewError("unclosed code fence");
+  if (maths % 2) throw new ReviewError("odd number of $$");
   if (idsOf(body) !== idsOf(old)) throw new ReviewError("ids in the body changed");
   return body;
 }

@@ -132,7 +132,17 @@ body.rv-on .rv-bar { display: inline-flex; }
     const ed = document.createElement("div");
     ed.className = "rv-editor";
     const ta = document.createElement("textarea");
-    ta.value = got.body;
+    // unsaved text outlives a closed page: it comes back while the block is still the one it was written on
+    const key = "study-review-draft:" + group.dataset.file + "#" + group.dataset.item;
+    let kept0 = null;
+    try { kept0 = JSON.parse(localStorage.getItem(key)); } catch (e) { /* private mode */ }
+    ta.value = kept0 && kept0.base === got.body ? kept0.body : got.body;
+    const keep = () => {
+      try {
+        if (ta.value === got.body) localStorage.removeItem(key);
+        else localStorage.setItem(key, JSON.stringify({ base: got.body, body: ta.value }));
+      } catch (e) { /* private mode */ }
+    };
     ta.spellcheck = false;
     ta.setAttribute("aria-label", "Solution");
     const pv = document.createElement("div");
@@ -143,10 +153,11 @@ body.rv-on .rv-bar { display: inline-flex; }
     body.appendChild(ed);
     let timer = null;
     const draw = () => { pv.innerHTML = markdown(ta.value); typeset(pv); };
-    ta.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(draw, 250); });
+    ta.addEventListener("input", () => { keep(); clearTimeout(timer); timer = setTimeout(draw, 250); });
     draw();
     ta.focus();
     const close = (html) => {
+      try { localStorage.removeItem(key); } catch (e) { /* private mode */ }
       ed.remove();
       if (html === undefined) kept.forEach((n) => body.appendChild(n));
       else { body.innerHTML = html; typeset(body); }
@@ -166,7 +177,7 @@ body.rv-on .rv-bar { display: inline-flex; }
       acts.appendChild(sr);
     }
     const c = button("bi-x", "Cancel");
-    c.onclick = () => close();
+    c.onclick = () => { if (ta.value === got.body || confirm("Discard your changes?")) close(); };
     acts.appendChild(c);
   }
 

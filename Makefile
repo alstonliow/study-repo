@@ -65,6 +65,7 @@ preview-private: private-site-src
 test:
 	$(PYTHON) -m mypy
 	$(PYTHON) tests/test_build.py
+	node --test sync/test/*.test.mjs
 
 # Generate pages from notes/ and render the website into site/_site/
 site:

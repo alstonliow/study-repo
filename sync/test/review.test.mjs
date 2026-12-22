@@ -61,6 +61,10 @@ test("bad bodies are refused", () => {
   no("::: {.proof}\nopen", /unbalanced/);
   no("x\n:::\n\n::: {.solution for=\"prob-a-01\"}\ny", /unbalanced|solution/);
   no("::: {.problem}\nx\n:::", /problem/);
+  no("```python\nx = 1", /code fence/);
+  no("$$x = 1", /\$\$/);
+  no("a <!-- b", /comment/);
+  assert.equal(checkBody("```text\n:::\n$$\n```\n$$x$$ costs \\$5", ""), "```text\n:::\n$$\n```\n$$x$$ costs \\$5");
   no("::: {#lem-new .lemma}\nx\n:::", /ids/);
   no("   \n", /empty/);
   no("a\u0007b", /control/);
