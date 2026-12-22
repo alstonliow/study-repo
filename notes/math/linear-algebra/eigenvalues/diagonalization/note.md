@@ -7,6 +7,10 @@ status: draft
 
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 22, in our own wording; proofs written out in steps. Example numbers checked with sympy. -->
 
+<!-- Flow revision 2026-12-22 (pilot): introduction, order of blocks, visible reasons; motivation from the source lecture. -->
+
+Along an eigenvector, applying $A$ is multiplication by a number. If the eigenvectors form a basis, the same holds in every coordinate of that basis: $A$ becomes a diagonal matrix, and its powers $A^k$ become easy to compute.
+
 ::: {#thm-diagonalization .theorem name="Diagonalization"}
 
 Suppose the $n\times n$ matrix $A$ has $n$ independent eigenvectors $\mathbf{x}_1,\dots,\mathbf{x}_n$ with eigenvalues $\lambda_1,\dots,\lambda_n$. Put them as the columns of the *eigenvector matrix* $S$ and let $\Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$. Then
@@ -30,29 +34,29 @@ $$AS=S\Lambda,\qquad A=S\Lambda S^{-1},\qquad A^k=S\Lambda^kS^{-1}.$$
 \begin{center}
 \begin{tikzpicture}
 \node[box] (x) at (0,1.6) {$\mathbf x$}; \node[box] (Ax) at (6.4,1.6) {$A\mathbf x$};
-\node[box] (c) at (0,0) {$\mathbf c=X^{-1}\mathbf x$}; \node[box] (Lc) at (6.4,0) {$\Lambda\mathbf c$};
+\node[box] (c) at (0,0) {$\mathbf c=S^{-1}\mathbf x$}; \node[box] (Lc) at (6.4,0) {$\Lambda\mathbf c$};
 \draw[->, emph] (x) -- node[above, lab] {$A$} (Ax);
 \draw[->, emph, accent] (c) -- node[below, lab, note] {$\Lambda$: scale each coordinate by $\lambda_i$} (Lc);
-\draw[->, emph] (x) -- node[left, lab] {$X^{-1}$} (c);
-\draw[->, emph] (Lc) -- node[right, lab] {$X$} (Ax);
-\node[lab, note, anchor=west, align=left] at (7.6,0.8) {standard coordinates on top,\\eigenvector coordinates below:\\$A=X\Lambda X^{-1}$};
+\draw[->, emph] (x) -- node[left, lab] {$S^{-1}$} (c);
+\draw[->, emph] (Lc) -- node[right, lab] {$S$} (Ax);
+\node[lab, note, anchor=west, align=left] at (7.6,0.8) {standard coordinates on top,\\eigenvector coordinates below:\\$A=S\Lambda S^{-1}$};
 \end{tikzpicture}
 \end{center}
 ```
 
-Diagonalization as a change of coordinates. Write $\mathbf x$ in the eigenvector basis ($X^{-1}$), multiply each coordinate by its eigenvalue ($\Lambda$), and go back ($X$). Going around the bottom equals going across the top.
+Diagonalization as a change of coordinates. Write $\mathbf x$ in the eigenvector basis ($S^{-1}$), multiply each coordinate by its eigenvalue ($\Lambda$), and go back ($S$). Going around the bottom equals going across the top.
 
 :::
 
 <!-- Merged 2026-11-20 (owner): the block thm-distinct-eigenvalues-independent was removed in favour of lem-eigenspaces-independent (Cambridge IB Linear Algebra), which states it for any field or inner product space with a full proof. -->
 
-**Distinct eigenvalues give independent eigenvectors.** Eigenvectors belonging to different eigenvalues are linearly independent (@lem-eigenspaces-independent). In particular, if the $n$ eigenvalues of $A$ are distinct, $A$ is diagonalizable (@thm-diagonalizable-iff-eigenspaces).
+A matrix is *diagonalizable* if $A=S\Lambda S^{-1}$ for some invertible $S$ and diagonal $\Lambda$. Then $AS=S\Lambda$, so the columns of $S$ are $n$ independent eigenvectors. Together with the theorem: $A$ is diagonalizable exactly when it has $n$ independent eigenvectors (compare @thm-diagonalizable-iff-eigenspaces).
 
-::: {#rmk-diagonalization-1 .remark name="Repeated eigenvalues"}
+**When are there enough eigenvectors?** Eigenvectors $\mathbf x_1,\dots,\mathbf x_m$ for different eigenvalues are independent: multiply $c_1\mathbf x_1+\dots+c_m\mathbf x_m=\mathbf0$ by $(A-\lambda_2I)\cdots(A-\lambda_mI)$. Every term but the first disappears, and $c_1(\lambda_1-\lambda_2)\cdots(\lambda_1-\lambda_m)\mathbf x_1=\mathbf0$, so $c_1=0$; the other $c_i$ are $0$ in the same way (compare @lem-eigenspaces-independent). So a matrix with $n$ distinct eigenvalues is diagonalizable.
 
-With a repeated eigenvalue there may be too few eigenvectors. $A=\begin{bmatrix}2&1\\0&2\end{bmatrix}$ has $\lambda=2$ twice, but $N(A-2I)$ is only the line through $(1,0)$. Such a matrix cannot be diagonalized (@sec-math-linear-algebra-eigenvalues-similar-matrices-and-jordan-form). The *algebraic multiplicity* (as a root) can exceed the *geometric multiplicity* ($\dim N(A-\lambda I)$), never the other way round.
+With repeated eigenvalues it may or may not be. The identity has $\lambda=1$ $n$ times and still has $n$ independent eigenvectors. $A=\begin{bmatrix}2&1\\0&2\end{bmatrix}$ has $\lambda=2$ twice, but $N(A-2I)$ is only the line through $(1,0)$, so $A$ cannot be diagonalized; @sec-math-linear-algebra-eigenvalues-similar-matrices-and-jordan-form treats such matrices. In general the *geometric multiplicity* $\dim N(A-\lambda I)$ is at most the *algebraic multiplicity* of $\lambda$ as a root (@prp-multiplicity-bounds).
 
-:::
+A *difference equation* $\mathbf{u}_{k+1}=A\mathbf{u}_k$ describes a state that the same matrix updates at every step, so $\mathbf{u}_k=A^k\mathbf{u}_0$. Eigenvectors turn this power into a formula.
 
 ::: {#cor-powers-and-difference-equations .corollary name="Difference equations"}
 
@@ -66,15 +70,27 @@ Hence $A^k\to0$ as $k\to\infty$ exactly when every $\lvert\lambda_i\rvert<1$.
 
 1. $A^k\mathbf{x}_i=\lambda_i^k\mathbf{x}_i$, by applying $A\mathbf{x}_i=\lambda_i\mathbf{x}_i$ $k$ times; then use linearity.
 
-2. $\lambda_i^k\to0$ for all $i$ iff every $\lvert\lambda_i\rvert<1$; since the $\mathbf{x}_i$ are independent, $A^k\mathbf{u}_0\to\mathbf{0}$ for every $\mathbf{u}_0$ iff this holds.
+2. $A^k\to0$ iff $A^k\mathbf{u}_0\to\mathbf{0}$ for every $\mathbf{u}_0$ (take $\mathbf u_0=\mathbf e_j$ to get column $j$ of $A^k$).
+
+3. If every $\lvert\lambda_i\rvert<1$, every term in the formula tends to $\mathbf0$. If some $\lvert\lambda_i\rvert\ge1$, then $\mathbf u_0=\mathbf x_i$ gives $\lambda_i^k\mathbf x_i\not\to\mathbf0$.
 
 :::
 
-A difference equation $\mathbf{u}_{k+1}=A\mathbf{u}_k$ describes a discrete-time system: the same linear transformation updates the current state at every step. Iterating gives $\mathbf{u}_k=A^k\mathbf{u}_0$.
+So each eigenvector component evolves on its own: it decays if $|\lambda_i|<1$, grows if $|\lambda_i|>1$, and alternates in sign if $\lambda_i<0$. For example, $A=\operatorname{diag}(2,0.5)$ and $\mathbf{u}_0=(1,1)$ give $\mathbf{u}_k=(2^k,0.5^k)$: one component grows while the other decays.
 
-If $A$ is diagonalizable, its eigenvectors are independent evolution modes. Along an eigenvector $\mathbf{x}_i$, one update multiplies the state by $\lambda_i$, so after $k$ updates that component is multiplied by $\lambda_i^k$. Thus $|\lambda_i|<1$ gives decay, $|\lambda_i|>1$ gives growth, and a negative eigenvalue alternates the component's sign. For example, with $A=\operatorname{diag}(2,0.5)$ and $\mathbf{u}_0=(1,1)^{\mathsf T}$, $\mathbf{u}_k=(2^k,0.5^k)^{\mathsf T}$: one mode grows while the other decays.
+The *spectral radius* $\rho(A)=\max_i|\lambda_i|$ collects this in one number. For diagonalizable $A$, if $\rho(A)<1$ every initial state converges to $\mathbf0$, and if $\rho(A)>1$ some initial states grow. If $\rho(A)=1$, the sizes $|\lambda_i|$ alone do not decide: a component with $\lambda_i=1$ stays constant, one with $\lambda_i=-1$ alternates for ever.
 
-The spectral radius is $\rho(A)=\max_i|\lambda_i|$. For a diagonalizable matrix, $\rho(A)<1$ means every initial state converges to zero; if $\rho(A)>1$, some initial states grow. When $\rho(A)=1$, eigenvalue moduli alone do not determine the behavior.
+The Fibonacci rule uses two earlier numbers, not one. Putting two consecutive numbers into one vector makes it a difference equation of this form, and the eigenvalues then tell how fast the numbers grow.
+
+::: {#exm-fibonacci-by-eigenvalues .example name="Fibonacci numbers"}
+
+The rule $F_{k+2}=F_{k+1}+F_k$ becomes $\mathbf{u}_{k+1}=A\mathbf{u}_k$ with $\mathbf{u}_k=(F_{k+1},F_k)$ and $A=\begin{bmatrix}1&1\\1&0\end{bmatrix}$. The eigenvalues solve $\lambda^2-\lambda-1=0$:
+$$\lambda_1=\frac{1+\sqrt5}2\approx1.618,\qquad\lambda_2=\frac{1-\sqrt5}2\approx-0.618,$$
+with eigenvectors $(\lambda_i,1)$. From $\mathbf{u}_0=(1,0)=\frac{1}{\lambda_1-\lambda_2}\big((\lambda_1,1)-(\lambda_2,1)\big)$,
+$$F_k=\frac{\lambda_1^k-\lambda_2^k}{\sqrt5}.$$
+Since $\lvert\lambda_2^k/\sqrt5\rvert<\frac12$, $F_k$ is the integer nearest to $\lambda_1^k/\sqrt5$, and $F_{k+1}/F_k\to\lambda_1$. For example $F_{10}=55$ and $\lambda_1^{10}/\sqrt5\approx55.004$.
+
+:::
 
 ::: {#fig-diagonalization-4}
 
@@ -97,17 +113,7 @@ The spectral radius is $\rho(A)=\max_i|\lambda_i|$. For a diagonalizable matrix,
 \end{center}
 ```
 
-In $\mathbf u_k=A^k\mathbf u_0=c_1\lambda_1^k\mathbf x_1+c_2\lambda_2^k\mathbf x_2$ each eigenvector component evolves on its own. An eigenvalue with $\lvert\lambda\rvert<1$, here $\lambda_2$ of the Fibonacci matrix, gives a component that shrinks (and alternates in sign when $\lambda<0$).
-
-:::
-
-::: {#exm-fibonacci-by-eigenvalues .example name="Fibonacci numbers"}
-
-The rule $F_{k+2}=F_{k+1}+F_k$ becomes $\mathbf{u}_{k+1}=A\mathbf{u}_k$ with $\mathbf{u}_k=(F_{k+1},F_k)$ and $A=\begin{bmatrix}1&1\\1&0\end{bmatrix}$. The eigenvalues solve $\lambda^2-\lambda-1=0$:
-$$\lambda_1=\frac{1+\sqrt5}2\approx1.618,\qquad\lambda_2=\frac{1-\sqrt5}2\approx-0.618,$$
-with eigenvectors $(\lambda_i,1)$. From $\mathbf{u}_0=(1,0)=\frac{1}{\lambda_1-\lambda_2}\big((\lambda_1,1)-(\lambda_2,1)\big)$,
-$$F_k=\frac{\lambda_1^k-\lambda_2^k}{\sqrt5}.$$
-Since $\lvert\lambda_2\rvert<1$, $F_k$ is the integer nearest to $\lambda_1^k/\sqrt5$, and $F_{k+1}/F_k\to\lambda_1$. For example $F_{10}=55$ and $\lambda_1^{10}/\sqrt5\approx55.004$.
+In $\mathbf u_k=A^k\mathbf u_0=c_1\lambda_1^k\mathbf x_1+c_2\lambda_2^k\mathbf x_2$ the term $c_2\lambda_2^k\mathbf x_2$ of @exm-fibonacci-by-eigenvalues is multiplied by $\lambda_2\approx-0.618$ at each step: it shrinks, and it alternates in sign because $\lambda_2<0$.
 
 :::
 

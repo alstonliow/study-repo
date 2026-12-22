@@ -9,17 +9,25 @@ status: draft
 
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 25 (first half), in our own wording; proofs written out in steps. The second half of the lecture (positive definiteness) is in the note on positive definite matrices. -->
 
-Symmetric matrices ($S^{\mathsf T}=S$, @def-symmetric-matrix) are the most important matrices in applications, and their eigenvalues and eigenvectors are as good as possible.
+<!-- Flow revision 2026-12-22 (pilot): introduction, order of blocks, visible reasons; motivation from the source lecture. -->
+
+What does symmetry, $S^{\mathsf T}=S$ (@def-symmetric-matrix), say about the eigenvalues and eigenvectors of a real matrix? The eigenvalues are real and the eigenvectors can be chosen orthonormal, so $S$ can be diagonalized by an orthogonal matrix.
 
 <!-- Merged 2026-11-20 (owner): the block thm-symmetric-real-eigenvalues was removed in favour of lem-self-adjoint-eigenvalues (Cambridge IB Linear Algebra), which states it for any field or inner product space with a full proof. -->
 
-**Real eigenvalues, orthogonal eigenvectors.** A real symmetric matrix $S$ has only real eigenvalues, and eigenvectors for different eigenvalues are orthogonal. In short: $\bar{\mathbf x}^{\mathsf T}S\mathbf x$ equals both $\lambda\lVert\mathbf x\rVert^2$ and $\bar\lambda\lVert\mathbf x\rVert^2$. See @lem-self-adjoint-eigenvalues, which proves it for every self-adjoint map.
+**Real eigenvalues, orthogonal eigenvectors.** A real symmetric matrix $S$ has only real eigenvalues, and eigenvectors for different eigenvalues are orthogonal.
+
+1. Let $S\mathbf x=\lambda\mathbf x$ with $\mathbf x\ne\mathbf0$, possibly complex. Then $\bar{\mathbf x}^{\mathsf T}S\mathbf x=\lambda\lVert\mathbf x\rVert^2$. Conjugating the equation gives $S\bar{\mathbf x}=\bar\lambda\bar{\mathbf x}$, so also $\bar{\mathbf x}^{\mathsf T}S\mathbf x=(S\bar{\mathbf x})^{\mathsf T}\mathbf x=\bar\lambda\lVert\mathbf x\rVert^2$. Hence $\lambda=\bar\lambda$.
+
+2. Let $S\mathbf x=\lambda\mathbf x$ and $S\mathbf y=\mu\mathbf y$ with $\lambda\ne\mu$. Then $\lambda\,\mathbf x^{\mathsf T}\mathbf y=(S\mathbf x)^{\mathsf T}\mathbf y=\mathbf x^{\mathsf T}S\mathbf y=\mu\,\mathbf x^{\mathsf T}\mathbf y$, so $\mathbf x^{\mathsf T}\mathbf y=0$.
+
+@lem-self-adjoint-eigenvalues proves the same for every self-adjoint map.
 
 <!-- Merged 2026-11-20 (owner): the block thm-spectral-theorem was removed in favour of cor-real-symmetric-orthogonally-diagonalisable (Cambridge IB Linear Algebra), which states it for any field or inner product space with a full proof. -->
 
-**Spectral theorem.** Every real symmetric matrix can be factored as
+**Spectral theorem.** If the eigenvalues are distinct, normalising the eigenvectors gives an orthonormal basis. The theorem says that such a basis exists even when eigenvalues repeat: every real symmetric matrix can be factored as
 $$S=Q\Lambda Q^{\mathsf T}=\lambda_1\mathbf{q}_1\mathbf{q}_1^{\mathsf T}+\dots+\lambda_n\mathbf{q}_n\mathbf{q}_n^{\mathsf T},$$
-with $Q$ orthogonal (@def-orthogonal-matrix), $\Lambda$ real diagonal, and the columns $\mathbf q_i$ orthonormal eigenvectors. The proof splits off one real unit eigenvector at a time: @cor-real-symmetric-orthogonally-diagonalisable and @thm-spectral-theorem-self-adjoint.
+with $Q$ orthogonal (@def-orthogonal-matrix), $\Lambda$ real diagonal, and the columns $\mathbf q_i$ orthonormal eigenvectors. It is not proved here. The proof splits off one real unit eigenvector at a time: @cor-real-symmetric-orthogonally-diagonalisable and @thm-spectral-theorem-self-adjoint.
 
 Each $\mathbf{q}_i\mathbf{q}_i^{\mathsf T}$ is the projection onto the line through $\mathbf{q}_i$ (@prp-projection-with-orthonormal-columns). So every symmetric matrix is a combination of perpendicular projections, weighted by its eigenvalues.
 
@@ -94,6 +102,8 @@ For $S=\begin{bmatrix}2&1\\1&2\end{bmatrix}$ (@exm-spectral-theorem): $S$ is a s
 $S=\begin{bmatrix}2&1\\1&2\end{bmatrix}$ maps the unit circle (faint) to an ellipse. Its axes lie along the orthonormal eigenvectors $\mathbf q_1,\mathbf q_2$ and are stretched by the eigenvalues $3$ and $1$.
 
 :::
+
+For a large matrix the eigenvalues are expensive to compute, but elimination gives the pivots cheaply. For a symmetric matrix the pivots already tell the signs of the eigenvalues.
 
 ::: {#prp-signs-of-pivots-and-eigenvalues .proposition name="Signs of pivots and eigenvalues"}
 

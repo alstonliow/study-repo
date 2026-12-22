@@ -9,9 +9,43 @@ status: draft
 
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 24 (first half), in our own wording; proofs written out in steps. Example numbers checked with sympy. The probabilistic side (Markov chains, invariant distributions, convergence) is in math/probability/markov-chains, which uses row vectors and rows that sum to 1; this note is the eigenvalue side, with columns that sum to 1 as in 18.06. -->
 
+<!-- Flow revision 2026-12-22 (pilot): introduction, order of blocks, visible reasons; motivation from the source lecture. -->
+
+Populations that move between cities, or probabilities that move between states, are updated by the same matrix at every step. Does $\mathbf u_k=A^k\mathbf u_0$ (@cor-powers-and-difference-equations) settle down, and where?
+
 ::: {#def-markov-matrix .definition name="Markov matrix" related="def-markov-chain"}
 
 A square matrix $A$ is a *Markov matrix* if all its entries are $\ge0$ and each column sums to $1$. Then $\mathbf{u}_{k+1}=A\mathbf{u}_k$ moves a distribution $\mathbf{u}_k$ (entries $\ge0$, summing to $1$) to another distribution. Its transpose is the transition matrix $P$ of @def-markov-chain.
+
+:::
+
+::: {#exm-markov-two-states .example name="Two cities"}
+
+Each year $10\%$ of the population of city $A$ moves to $B$ and $20\%$ of $B$ moves to $A$:
+$$\begin{bmatrix}a_{k+1}\\b_{k+1}\end{bmatrix}=\begin{bmatrix}0.9&0.2\\0.1&0.8\end{bmatrix}\begin{bmatrix}a_k\\b_k\end{bmatrix}.$$
+The eigenvalues are $1$ and $0.7$ (the trace is $1.7$). The eigenvector for $1$ is $(2,1)$, the eigenvector for $0.7$ is $(1,-1)$. Starting from $(1,0)=\frac13(2,1)+\frac13(1,-1)$,
+$$\mathbf{u}_k=\tfrac13(2,1)+\tfrac13(0.7)^k(1,-1)\to(\tfrac23,\tfrac13).$$
+
+The populations settle at two thirds in $A$ and one third in $B$.
+
+:::
+
+::: {#fig-markov-matrices-1}
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+\node[ball] (A) at (0,0) {$A$};
+\node[ball] (B) at (3.2,0) {$B$};
+\draw[->] (A) to[bend left=25] node[edge label, above] {$0.1$} (B);
+\draw[->] (B) to[bend left=25] node[edge label, below] {$0.2$} (A);
+\draw[->] (A) to[out=150, in=210, looseness=6] node[edge label, left] {$0.9$} (A);
+\draw[->] (B) to[out=30, in=-30, looseness=6] node[edge label, right] {$0.8$} (B);
+\end{tikzpicture}
+\end{center}
+```
+
+The two cities of @exm-markov-two-states. The numbers leaving each city add to $1$ (a column of the Markov matrix). At $(\frac23,\frac13)$ the two flows balance: $0.1\cdot\frac23=0.2\cdot\frac13$.
 
 :::
 
@@ -37,6 +71,8 @@ The Markov matrix of @exm-markov-two-states. Because each column sums to $1$, th
 
 :::
 
+The eigenvalue $1$ and the other eigenvalue of size less than $1$ are no accident.
+
 ::: {#thm-markov-eigenvalue-one .theorem name="Eigenvalues of a Markov matrix"}
 
 Let $A$ be a Markov matrix.
@@ -51,11 +87,16 @@ Let $A$ be a Markov matrix.
 
 1. The columns of $A-I$ sum to $0$, so the rows of $A-I$ add to the zero row: $(1,\dots,1)$ is in $N((A-I)^{\mathsf T})$. Hence $A-I$ is singular and $1$ is an eigenvalue.
 
-2. Eigenvalues of $A$ are eigenvalues of $A^{\mathsf T}$ (@lem-determinant-transpose applied to $A-\lambda I$). Let $A^{\mathsf T}\mathbf{y}=\lambda\mathbf{y}$ and let $\lvert y_i\rvert$ be the largest $\lvert y_j\rvert$. Row $i$ of $A^{\mathsf T}$ has entries $\ge0$ summing to $1$, so $\lvert\lambda\rvert\lvert y_i\rvert=\lvert\sum_ja_{ji}y_j\rvert\le\sum_ja_{ji}\lvert y_i\rvert=\lvert y_i\rvert$.
+2. Eigenvalues of $A$ are eigenvalues of $A^{\mathsf T}$ (@lem-determinant-transpose applied to $A-\lambda I$). Let $A^{\mathsf T}\mathbf{y}=\lambda\mathbf{y}$ and let $\lvert y_i\rvert$ be the largest $\lvert y_j\rvert$. Row $i$ of $A^{\mathsf T}$ has entries $\ge0$ summing to $1$, so 
+$$\lvert\lambda\rvert\lvert y_i\rvert=\Big\lvert\sum_ja_{ji}y_j\Big\rvert\le\sum_ja_{ji}\lvert y_j\rvert\le\sum_ja_{ji}\lvert y_i\rvert=\lvert y_i\rvert.$$
 
-3. With positive entries, equality in step 2 needs every $y_j$ equal to $y_i$ in modulus and in phase, so $\mathbf{y}$ is a multiple of $(1,\dots,1)$ and $\lambda=1$. Hence $\lambda\neq1$ forces $\lvert\lambda\rvert<1$, and the eigenspace of $A^{\mathsf T}$ (so also of $A$, by @thm-fundamental-theorem-dimensions applied to $A-I$) for $\lambda=1$ is one-dimensional. Positivity of $\mathbf{x}_1$ is the Perron–Frobenius theorem, which we use without proof.
+3. Let all entries be positive and $\lvert\lambda\rvert=1$. Then both inequalities in step 2 are equalities. Equality in the second gives $\lvert y_j\rvert=\lvert y_i\rvert$ for every $j$; equality in the first (the triangle inequality) means that all $y_j$ have the same argument. So $\mathbf{y}$ is a multiple of $(1,\dots,1)$ and $\lambda=1$. Hence $\lambda\neq1$ forces $\lvert\lambda\rvert<1$, and the eigenspace of $A^{\mathsf T}$ (so also of $A$, by @thm-fundamental-theorem-dimensions applied to $A-I$) for $\lambda=1$ is one-dimensional.
+
+4. For the positive eigenvector, let $A\mathbf{x}=\mathbf{x}$ with $\mathbf{x}\ne\mathbf{0}$ real, and let $\lvert\mathbf{x}\rvert$ have the entries $\lvert x_i\rvert$. By the triangle inequality $\lvert\mathbf{x}\rvert=\lvert A\mathbf{x}\rvert\le A\lvert\mathbf{x}\rvert$ entry by entry. Both sides have the same sum, because the columns of $A$ sum to $1$, so $A\lvert\mathbf{x}\rvert=\lvert\mathbf{x}\rvert$. All entries of $A$ are positive and $\lvert\mathbf{x}\rvert\ne\mathbf{0}$, so $\mathbf{x}_1=\lvert\mathbf{x}\rvert=A\lvert\mathbf{x}\rvert$ has positive entries. (@thm-perron-frobenius extends this to every positive matrix.)
 
 :::
+
+Item 3 needs positive entries. $A=\begin{bmatrix}0&1\\1&0\end{bmatrix}$ is a Markov matrix with eigenvalues $1$ and $-1$, and from $(1,0)$ it alternates between $(1,0)$ and $(0,1)$ for ever.
 
 ::: {#fig-markov-matrices-3}
 
@@ -70,7 +111,7 @@ Let $A$ be a Markov matrix.
 \end{center}
 ```
 
-The eigenvalues of the matrix in @exm-markov-two-states inside the unit disc. $\lambda=1$ gives the steady state; the components for eigenvalues of size less than $1$ die out.
+The eigenvalues of the matrix in @exm-markov-two-states inside the unit disc. The component for $\lambda=1$ stays; those for eigenvalues of size less than $1$ die out.
 
 :::
 
@@ -119,31 +160,3 @@ The populations of @exm-markov-two-states, starting with everyone in city $A$. T
 :::
 
 The assumption "diagonalizable" can be dropped; @thm-markov-convergence proves convergence by probability.
-
-::: {#exm-markov-two-states .example name="Two cities"}
-
-Each year $10\%$ of the population of city $A$ moves to $B$ and $20\%$ of $B$ moves to $A$:
-$$\begin{bmatrix}a_{k+1}\\b_{k+1}\end{bmatrix}=\begin{bmatrix}0.9&0.2\\0.1&0.8\end{bmatrix}\begin{bmatrix}a_k\\b_k\end{bmatrix}.$$
-The eigenvalues are $1$ and $0.7$ (the trace is $1.7$). The eigenvector for $1$ is $(2,1)$, so the steady state is $(\frac23,\frac13)$; the eigenvector for $0.7$ is $(1,-1)$. Starting from $(1,0)=\frac13(2,1)+\frac13(1,-1)$,
-$$\mathbf{u}_k=\tfrac13(2,1)+\tfrac13(0.7)^k(1,-1)\to(\tfrac23,\tfrac13).$$
-
-:::
-
-::: {#fig-markov-matrices-1}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\node[ball] (A) at (0,0) {$A$};
-\node[ball] (B) at (3.2,0) {$B$};
-\draw[->] (A) to[bend left=25] node[edge label, above] {$0.1$} (B);
-\draw[->] (B) to[bend left=25] node[edge label, below] {$0.2$} (A);
-\draw[->] (A) to[out=150, in=210, looseness=6] node[edge label, left] {$0.9$} (A);
-\draw[->] (B) to[out=30, in=-30, looseness=6] node[edge label, right] {$0.8$} (B);
-\end{tikzpicture}
-\end{center}
-```
-
-The two cities of @exm-markov-two-states. The numbers leaving each city add to $1$ (a column of the Markov matrix). In the steady state $(\frac23,\frac13)$ the two flows balance: $0.1\cdot\frac23=0.2\cdot\frac13$.
-
-:::

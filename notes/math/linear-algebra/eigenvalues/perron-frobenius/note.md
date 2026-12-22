@@ -37,11 +37,17 @@ Let $A$ be an $n\times n$ real matrix with $A>0$ and let $\rho$ be its spectral 
 
 :::
 
-The vector $\mathbf x$ normalised to sum $1$ is the *Perron vector*. The theorem extends to $A\ge0$ that are *irreducible* (some power of $A+I$ is positive), except that item 2 then allows other eigenvalues of modulus $\rho$ when $A$ is periodic.
+<!-- Flow revision 2026-12-22: introduction, order of blocks, visible reasons; motivation from the source lecture. -->
+
+The vector $\mathbf x$ normalised to sum $1$ is the *Perron vector*. For a Markov matrix with positive entries $\rho=1$, and the theorem gives @thm-markov-eigenvalue-one.
+
+The theorem extends (not proved here) to $A\ge0$ that are *irreducible* (some power of $A+I$ is positive), except that item 2 then allows other eigenvalues of modulus $\rho$ when $A$ is periodic.
+
+Since every other eigenvalue is smaller than $\rho$ in modulus, $\rho$ alone decides what high powers of $A$ look like.
 
 ::: {#cor-perron-power-iteration .corollary name="Powers of a positive matrix"}
 
-With $\mathbf x>0$, $\mathbf y>0$ the right and left Perron vectors scaled so that $\mathbf y^{\mathsf T}\mathbf x=1$,
+Let $\mathbf x>0$ be an eigenvector of $A$ for $\rho$ and $\mathbf y>0$ one of $A^{\mathsf T}$, scaled so that $\mathbf y^{\mathsf T}\mathbf x=1$. Then
 $$\lim_{k\to\infty}\frac{A^k}{\rho^k}=\mathbf x\mathbf y^{\mathsf T}.$$
 So for any $\mathbf v\ge0$, $\mathbf v\ne\mathbf0$, the direction of $A^k\mathbf v$ converges to that of $\mathbf x$.
 
@@ -51,7 +57,7 @@ So for any $\mathbf v\ge0$, $\mathbf v\ne\mathbf0$, the direction of $A^k\mathbf
 
 1. In a Jordan basis, $A=\rho\,\mathbf x\mathbf y^{\mathsf T}+B$ where $B$ acts on the complementary invariant subspace, $B\mathbf x=\mathbf0$ and $\mathbf y^{\mathsf T}B=\mathbf0^{\mathsf T}$ (item 3 and the left eigenvector), and the spectral radius of $B$ is less than $\rho$ (item 2).
 
-2. Then $A^k=\rho^k\mathbf x\mathbf y^{\mathsf T}+B^k$ because the cross terms vanish, and $\|B^k\|/\rho^k\to0$ by the Jordan bound of step 3 above.
+2. Then $A^k=\rho^k\mathbf x\mathbf y^{\mathsf T}+B^k$ because the cross terms vanish, and $\|B^k\|/\rho^k\to0$ by the Jordan bound in step 3 of the proof of @thm-perron-frobenius, applied to $B$.
 
 3. For $\mathbf v\ge0$, $\mathbf v\ne0$, the limit $\mathbf x(\mathbf y^{\mathsf T}\mathbf v)$ is a positive multiple of $\mathbf x$, because $\mathbf y>0$.
 
@@ -79,6 +85,6 @@ For $A=\begin{pmatrix}2&1\\1&3\end{pmatrix}$ the characteristic polynomial is $\
 \end{center}
 ```
 
-The matrix $A$ of the example maps the non-negative quadrant (light) into the narrower cone spanned by $A\mathbf e_1=(2,1)$ and $A\mathbf e_2=(1,3)$ (shaded). Repeating shrinks the cone to the single ray of the Perron vector $\mathbf x$.
+The matrix $A$ of @exm-perron-two-by-two maps the non-negative quadrant (light) into the narrower cone spanned by $A\mathbf e_1=(2,1)$ and $A\mathbf e_2=(1,3)$ (shaded). Repeating shrinks the cone to the single ray of the Perron vector $\mathbf x$.
 
 :::

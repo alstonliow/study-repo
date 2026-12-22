@@ -7,6 +7,10 @@ status: draft
 
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 28, in our own wording; proofs written out in steps. The existence of the Jordan form is stated without proof, as in the lecture. -->
 
+<!-- Flow revision 2026-12-22: introduction, order of blocks, visible reasons; motivation from the source lecture. -->
+
+When are two matrices the same linear map written in two bases, and what is the simplest matrix in such a family? With $n$ independent eigenvectors it is the diagonal matrix $\Lambda$; with fewer it is the Jordan form.
+
 ::: {#def-similar-matrices .definition name="Similar matrices"}
 
 $n\times n$ matrices $A$ and $B$ are *similar* if $B=M^{-1}AM$ for some invertible $M$.
@@ -28,11 +32,11 @@ $n\times n$ matrices $A$ and $B$ are *similar* if $B=M^{-1}AM$ for some invertib
 \end{center}
 ```
 
-Similar matrices describe one map in two coordinate systems: $B$ acts on coordinates with respect to the columns of $M$. That is why they share eigenvalues, trace and determinant.
+Similar matrices describe one map in two coordinate systems: $B$ acts on coordinates with respect to the columns of $M$.
 
 :::
 
-Similarity is an equivalence relation, and diagonalization (@thm-diagonalization) says that a matrix with $n$ independent eigenvectors is similar to its eigenvalue matrix $\Lambda$.
+Similarity is an equivalence relation (use $I$, $M^{-1}$ and the product $M_1M_2$), so it sorts matrices into families. By @thm-diagonalization a matrix with $n$ independent eigenvectors is similar to its eigenvalue matrix $\Lambda$. What belongs to the map and not to the basis is the same for the whole family.
 
 ::: {#thm-similar-same-eigenvalues .theorem name="Similar matrices share eigenvalues"}
 
@@ -50,11 +54,11 @@ If $B=M^{-1}AM$, then $A$ and $B$ have the same characteristic polynomial, hence
 
 :::
 
-The converse fails: $\begin{bmatrix}4&0\\0&4\end{bmatrix}$ and $\begin{bmatrix}4&1\\0&4\end{bmatrix}$ have the same eigenvalues but are not similar, since $M^{-1}(4I)M=4I$ for every $M$. The second matrix has only one independent eigenvector.
+The converse fails: $\begin{bmatrix}4&0\\0&4\end{bmatrix}$ and $\begin{bmatrix}4&1\\0&4\end{bmatrix}$ have the same eigenvalues but are not similar, since $M^{-1}(4I)M=4I$ for every $M$. The second matrix has only one independent eigenvector. It is the simplest case of the blocks that replace $\Lambda$ when there are too few eigenvectors.
 
 ::: {#def-jordan-block .definition name="Jordan block"}
 
-A *Jordan block* $J_k(\lambda)$ is the $k\times k$ matrix with $\lambda$ on the diagonal, $1$ on the diagonal just above it, and $0$ elsewhere. It has the single eigenvalue $\lambda$ with a one-dimensional eigenspace, spanned by $\mathbf{e}_1$.
+A *Jordan block* $J_k(\lambda)$ is the $k\times k$ matrix with $\lambda$ on the diagonal, $1$ on the diagonal just above it, and $0$ elsewhere. Its only eigenvalue is $\lambda$, since it is triangular.
 
 :::
 
@@ -96,10 +100,6 @@ A $4\times4$ Jordan block. $J-\lambda I$ shifts $\mathbf e_4\to\mathbf e_3\to\ma
 
 :::
 
-<!-- Merged 2026-11-20 (owner): the block thm-jordan-form was removed in favour of thm-jordan-normal-form (Cambridge IB Linear Algebra), which states it for any field or inner product space with a full proof. -->
-
-**Jordan form.** Every square complex matrix $A$ is similar to a block-diagonal matrix $J=M^{-1}AM$ of Jordan blocks $J_{k_1}(\lambda_1),\dots,J_{k_s}(\lambda_s)$, unique up to the order of the blocks. The number of blocks for $\lambda$ is the number of independent eigenvectors for $\lambda$, and $A$ is diagonalizable exactly when every block is $1\times1$. Statement and proof: @thm-jordan-normal-form.
-
 ::: {#prp-jordan-block-properties .proposition name="Eigenvectors of a Jordan block"}
 
 $J_k(\lambda)-\lambda I$ has rank $k-1$, so $J_k(\lambda)$ has exactly one independent eigenvector. Two matrices with the same eigenvalues but different numbers of independent eigenvectors are not similar.
@@ -131,6 +131,12 @@ $J_k(\lambda)-\lambda I$ has rank $k-1$, so $J_k(\lambda)$ has exactly one indep
 For $N=J_3(\lambda)-\lambda I$: $N\mathbf e_3=\mathbf e_2$, $N\mathbf e_2=\mathbf e_1$ and $N\mathbf e_1=\mathbf 0$, a single chain. Only the multiples of $\mathbf e_1$ are eigenvectors, and $N$ has rank $2=k-1$.
 
 :::
+
+<!-- Merged 2026-11-20 (owner): the block thm-jordan-form was removed in favour of thm-jordan-normal-form (Cambridge IB Linear Algebra), which states it for any field or inner product space with a full proof. -->
+
+**Jordan form.** Every square complex matrix $A$ is similar to a block-diagonal matrix $J=M^{-1}AM$ of Jordan blocks $J_{k_1}(\lambda_1),\dots,J_{k_s}(\lambda_s)$, unique up to the order of the blocks. The number of blocks for $\lambda$ is the number of independent eigenvectors for $\lambda$, and $A$ is diagonalizable exactly when every block is $1\times1$. It is not proved here; see @thm-jordan-normal-form.
+
+Counting eigenvectors does not always settle the question; the sizes of the blocks matter too.
 
 ::: {#exm-jordan-four-by-four .example name="Same eigenvalues, not similar"}
 

@@ -7,7 +7,9 @@ status: draft
 
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 26, in our own wording; proofs written out in steps. The FFT algorithm itself (divide and conquer on polynomials) is in cs/algorithm-design/fast-fourier-transform; this note is the matrix side. -->
 
-For complex vectors the plain dot product fails as a length: $(1,i)\cdot(1,i)=1+i^2=0$. Conjugating one factor fixes this.
+<!-- Flow revision 2026-12-22: introduction, order of blocks, visible reasons; motivation from the source lecture. -->
+
+A real matrix can have complex eigenvalues (@exm-eigenvalues-special-matrices), so complex vectors cannot be avoided. What replaces length, symmetry and orthogonality for them? The plain dot product fails as a length: $(1,i)\cdot(1,i)=1+i^2=0$. Conjugating one factor fixes this.
 
 ::: {#def-complex-inner-product .definition name="Inner product and length in C^n"}
 
@@ -54,11 +56,13 @@ A Hermitian matrix has real eigenvalues, and eigenvectors for different eigenval
 
 1. If $S\mathbf{z}=\lambda\mathbf{z}$, then $\mathbf{z}^{\mathsf H}S\mathbf{z}=\lambda\lVert\mathbf{z}\rVert^2$. This number equals its own conjugate, since $(\mathbf{z}^{\mathsf H}S\mathbf{z})^{\mathsf H}=\mathbf{z}^{\mathsf H}S^{\mathsf H}\mathbf{z}=\mathbf{z}^{\mathsf H}S\mathbf{z}$. So $\lambda$ is real.
 
-2. Orthogonality follows as in step 3 of @lem-self-adjoint-eigenvalues with $\mathsf H$ in place of $\mathsf T$.
+2. Let $S\mathbf z=\lambda\mathbf z$ and $S\mathbf w=\mu\mathbf w$ with $\lambda\ne\mu$. Since $\mu$ is real, $\lambda\,\mathbf w^{\mathsf H}\mathbf z=\mathbf w^{\mathsf H}S\mathbf z=(S\mathbf w)^{\mathsf H}\mathbf z=\mu\,\mathbf w^{\mathsf H}\mathbf z$, so $\mathbf w^{\mathsf H}\mathbf z=0$.
 
 3. $\lVert Q\mathbf{z}\rVert^2=\mathbf{z}^{\mathsf H}Q^{\mathsf H}Q\mathbf{z}=\lVert\mathbf{z}\rVert^2$. If $Q\mathbf{z}=\lambda\mathbf{z}$ then $\lVert\mathbf{z}\rVert=\lvert\lambda\rvert\lVert\mathbf{z}\rVert$, so $\lvert\lambda\rvert=1$.
 
 :::
+
+The most important complex matrix is, up to a factor, unitary. Its column $k$ samples a wave of frequency $k$ at $n$ equally spaced points.
 
 ::: {#def-fourier-matrix .definition name="Fourier matrix" related="def-dft"}
 
@@ -172,11 +176,13 @@ $F_n^{\mathsf H}F_n=nI$. Hence $F_n/\sqrt n$ is unitary and $F_n^{-1}=\frac1n\ba
 
 :::
 
+Multiplying a vector by $F_n$ directly takes $n^2$ multiplications. For even $n$, a transform of size $n$ can be built from two transforms of half the size.
+
 ::: {#thm-fft-factorization .theorem name="FFT as a matrix factorization" related="thm-fft"}
 
 For $n=2m$,
 $$F_n=\begin{bmatrix}I&D\\I&-D\end{bmatrix}\begin{bmatrix}F_m&0\\0&F_m\end{bmatrix}P,$$
-where $D=\operatorname{diag}(1,w,\dots,w^{m-1})$ and $P$ is the permutation that puts the even-indexed components of a vector first and the odd-indexed ones after them. Applying this recursively multiplies by $F_n$ in $\frac12n\log_2n$ complex multiplications instead of $n^2$.
+where $D=\operatorname{diag}(1,w,\dots,w^{m-1})$ and $P$ is the permutation that puts the even-indexed components of a vector first and the odd-indexed ones after them. If $n$ is a power of $2$, applying this recursively multiplies by $F_n$ in $\frac12n\log_2n$ complex multiplications instead of $n^2$.
 
 :::
 
@@ -188,7 +194,7 @@ where $D=\operatorname{diag}(1,w,\dots,w^{m-1})$ and $P$ is the permutation that
 
 3. For $j<m$ this is $y'_j+w^jy''_j$; for $j+m$ it is $y'_j-w^jy''_j$, because $w^m=-1$. These are the three factors.
 
-4. Each level of the recursion costs $m=n/2$ multiplications by entries of $D$, and there are $\log_2n$ levels.
+4. A level of the recursion with blocks of size $s$ has $n/s$ blocks, each with $s/2$ multiplications by entries of its $D$: $n/2$ in all. For $n$ a power of $2$ there are $\log_2n$ levels.
 
 :::
 

@@ -7,6 +7,8 @@ status: draft
 
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 23, in our own wording; proofs written out in steps. Example numbers checked with sympy. -->
 
+<!-- Flow revision 2026-12-22 (pilot): introduction, order of blocks, visible reasons; motivation from the source lecture. -->
+
 A system of linear differential equations $\frac{d\mathbf{u}}{dt}=A\mathbf{u}$ with constant $A$ is solved by eigenvalues, as difference equations were (@cor-powers-and-difference-equations), with powers $\lambda^k$ replaced by exponentials $e^{\lambda t}$.
 
 ::: {#thm-pure-exponential-solutions .theorem name="Eigenvectors give exponential solutions"}
@@ -72,6 +74,8 @@ The solution of @exm-two-tanks in the $(u_1,u_2)$-plane. It starts at $(1,0)$; t
 
 :::
 
+In this example both eigenvalues are negative and the solution dies out. In general the sign of the real part of each eigenvalue decides.
+
 ::: {#thm-stability-of-linear-systems .theorem name="Stability"}
 
 For diagonalizable $A$, every solution of $\frac{d\mathbf{u}}{dt}=A\mathbf{u}$ tends to $\mathbf{0}$ if and only if every eigenvalue has negative real part. If some $\operatorname{Re}\lambda>0$, some solutions blow up. A steady state $\mathbf{u}(t)\to c\,\mathbf{x}_1$ occurs when $\lambda_1=0$ and all other eigenvalues have negative real part.
@@ -82,7 +86,7 @@ For diagonalizable $A$, every solution of $\frac{d\mathbf{u}}{dt}=A\mathbf{u}$ t
 
 1. Write $\lambda=a+ib$. Then $\lvert e^{\lambda t}\rvert=e^{at}\lvert e^{ibt}\rvert=e^{at}$, since $\lvert e^{ibt}\rvert=\lvert\cos bt+i\sin bt\rvert=1$.
 
-2. In the formula of @thm-pure-exponential-solutions each term tends to $\mathbf{0}$ iff its $a<0$, and a term with $a>0$ grows without bound when its $c_i\ne0$.
+2. If every $a<0$, all terms in the formula of @thm-pure-exponential-solutions tend to $\mathbf{0}$. If some eigenvalue $\lambda_i$ has $a\ge0$, the solution $e^{\lambda_it}\mathbf x_i$ has length $e^{at}\lVert\mathbf x_i\rVert$: it does not tend to $\mathbf0$, and it grows without bound when $a>0$. (For real $A$ and complex $\lambda_i$, its real and imaginary parts are real solutions, and they cannot both tend to $\mathbf0$, nor both stay bounded when $a>0$.)
 
 3. With $\lambda_1=0$ the first term is the constant $c_1\mathbf{x}_1$ and the others decay.
 
@@ -108,7 +112,9 @@ Stability is decided by where the eigenvalues lie in the complex plane: all in t
 
 :::
 
-For $2\times2$ real matrices: both eigenvalues have negative real part exactly when $\operatorname{tr}A<0$ and $\det A>0$.
+For a real $2\times2$ matrix, both eigenvalues have negative real part exactly when $\operatorname{tr}A<0$ and $\det A>0$. By @thm-trace-determinant-eigenvalues these are the sum and the product of the eigenvalues. Two real numbers are both negative iff their sum is negative and their product positive; a pair $a\pm ib$ with $b\ne0$ has sum $2a$ and product $a^2+b^2>0$.
+
+One equation $\frac{du}{dt}=au$ has the solution $e^{at}u(0)$. The same formula solves a system once $e^{At}$ is defined, and it does not need $n$ independent eigenvectors.
 
 ::: {#def-matrix-exponential .definition name="Matrix exponential"}
 
@@ -117,6 +123,10 @@ $$e^{At}=I+At+\frac{(At)^2}{2!}+\frac{(At)^3}{3!}+\cdots.$$
 The series converges for every $A$ and $t$, and $\frac{d}{dt}e^{At}=Ae^{At}$, so $\mathbf{u}(t)=e^{At}\mathbf{u}_0$ solves $\frac{d\mathbf{u}}{dt}=A\mathbf{u}$ even when $A$ has too few eigenvectors.
 
 :::
+
+The series converges because, if all entries of $A$ have size at most $M$, those of $A^k$ have size at most $n^{k-1}M^k$; so each entry of the series is bounded by the series of $e^{nM|t|}$. A power series may be differentiated term by term, and the derivative of $\frac{t^k}{k!}A^k$ is $A\cdot\frac{t^{k-1}}{(k-1)!}A^{k-1}$, which gives $Ae^{At}$.
+
+When $A$ is diagonalizable, the exponential gives back the formula of @thm-pure-exponential-solutions:
 
 ::: {#prp-exponential-diagonalizable .proposition name="exp(At) for diagonalizable A"}
 
@@ -133,10 +143,8 @@ $$e^{At}=Se^{\Lambda t}S^{-1},\qquad e^{\Lambda t}=\operatorname{diag}(e^{\lambd
 
 :::
 
-::: {#rmk-linear-differential-equations-1 .remark name="Second-order equations"}
+Then $e^{At}\mathbf u_0=Se^{\Lambda t}\mathbf c$ with $\mathbf c=S^{-1}\mathbf u_0$, which is $c_1e^{\lambda_1t}\mathbf x_1+\dots+c_ne^{\lambda_nt}\mathbf x_n$.
 
-The equation $y''+by'+ky=0$ becomes a first-order system for $\mathbf{u}=(y',y)$:
+**Second-order equations.** The equation $y''+by'+ky=0$ becomes a first-order system for $\mathbf{u}=(y',y)$, as the Fibonacci rule did (@exm-fibonacci-by-eigenvalues):
 $$\frac{d}{dt}\begin{bmatrix}y'\\y\end{bmatrix}=\begin{bmatrix}-b&-k\\1&0\end{bmatrix}\begin{bmatrix}y'\\y\end{bmatrix}.$$
 The eigenvalues solve $\lambda^2+b\lambda+k=0$, the same equation as for trying $y=e^{\lambda t}$ directly.
-
-:::

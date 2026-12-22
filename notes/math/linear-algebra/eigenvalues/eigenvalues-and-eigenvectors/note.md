@@ -9,6 +9,10 @@ status: draft
 
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 21, in our own wording; proofs written out in steps. Example numbers checked with sympy. -->
 
+<!-- Flow revision 2026-12-22 (pilot): introduction, order of blocks, visible reasons; motivation from the source lecture. -->
+
+A matrix $A$ sends a vector $\mathbf x$ to $A\mathbf x$, usually in a different direction. For which vectors is $A\mathbf x$ parallel to $\mathbf x$, and by what factor does $A$ stretch them?
+
 ::: {#def-eigenvalue .definition name="Eigenvalue and eigenvector"}
 
 Let $A$ be an $n\times n$ matrix. A nonzero vector $\mathbf{x}$ is an *eigenvector* of $A$ with *eigenvalue* $\lambda$ if
@@ -17,9 +21,40 @@ The eigenvectors for $\lambda$, together with $\mathbf{0}$, form the *eigenspace
 
 :::
 
-An eigenvector keeps its direction under $A$; the eigenvalue says how it is stretched, shrunk or reversed. Eigenvalue $0$ means $\mathbf{x}\in N(A)$, so $A$ is singular.
+An eigenvector stays on its line through the origin; the eigenvalue says how it is stretched, shrunk or reversed. Eigenvalue $0$ means $A\mathbf x=\mathbf0$ for some $\mathbf x\ne\mathbf0$, so $A$ is singular.
 
-**The characteristic equation.** $\lambda$ is an eigenvalue of $A$ if and only if $\det(A-\lambda I)=0$; the left side is the *characteristic polynomial*, of degree $n$, so $A$ has $n$ eigenvalues in $\mathbb{C}$, counted with multiplicity (@prp-eigenvalue-iff-root).
+**The characteristic equation.** In $A\mathbf x=\lambda\mathbf x$ both $\lambda$ and $\mathbf x$ are unknown. Write it as $(A-\lambda I)\mathbf x=\mathbf0$: a nonzero solution $\mathbf x$ exists exactly when $A-\lambda I$ is singular. So $\lambda$ is an eigenvalue of $A$ if and only if
+$$\det(A-\lambda I)=0.$$
+The left side is the *characteristic polynomial*. It has degree $n$, so $A$ has $n$ eigenvalues in $\mathbb{C}$, counted with multiplicity (see also @prp-eigenvalue-iff-root). For each $\lambda$, elimination on $A-\lambda I$ then gives the eigenvectors.
+
+The sum and the product of the eigenvalues can be read off $A$ without solving this equation.
+
+::: {#thm-trace-determinant-eigenvalues .theorem name="Trace and determinant"}
+
+If $A$ has eigenvalues $\lambda_1,\dots,\lambda_n$ (with multiplicity), then
+$$\lambda_1+\dots+\lambda_n=\operatorname{tr}A=a_{11}+\dots+a_{nn},\qquad \lambda_1\lambda_2\cdots\lambda_n=\det A.$$
+
+:::
+
+::: {.proof}
+
+1. The eigenvalues are the roots of $\det(A-\lambda I)$, whose leading term is $(-\lambda)^n$. So $\det(A-\lambda I)=(\lambda_1-\lambda)\cdots(\lambda_n-\lambda)$.
+
+2. Setting $\lambda=0$ gives $\det A=\lambda_1\cdots\lambda_n$.
+
+3. Compare the coefficients of $\lambda^{n-1}$. On the right it is $(-1)^{n-1}(\lambda_1+\dots+\lambda_n)$. On the left, only the diagonal term of the big formula (@thm-big-formula-determinant) contributes to $\lambda^{n-1}$ (any other term omits at least two diagonal entries), giving $(-1)^{n-1}(a_{11}+\dots+a_{nn})$.
+
+:::
+
+For a $2\times2$ matrix this gives the whole polynomial: $\det(A-\lambda I)=\lambda^2-(\operatorname{tr}A)\lambda+\det A$.
+
+::: {#exm-eigenvalues-two-by-two .example name="A 2 by 2 example"}
+
+For $A=\begin{bmatrix}4&1\\2&3\end{bmatrix}$:
+$$\det(A-\lambda I)=(4-\lambda)(3-\lambda)-2=\lambda^2-7\lambda+10=(\lambda-5)(\lambda-2).$$
+So $\lambda_1=5$, $\lambda_2=2$; check: $5+2=7=\operatorname{tr}A$ and $5\cdot2=10=\det A$. The eigenvectors solve $(A-\lambda I)\mathbf{x}=\mathbf{0}$: $\mathbf{x}_1=(1,1)$ and $\mathbf{x}_2=(1,-2)$.
+
+:::
 
 ::: {#fig-eigenvalues-and-eigenvectors-3}
 
@@ -35,31 +70,6 @@ An eigenvector keeps its direction under $A$; the eigenvalue says how it is stre
 ```
 
 The characteristic polynomial of $A=\begin{bmatrix}4&1\\2&3\end{bmatrix}$ (@exm-eigenvalues-two-by-two), drawn at a quarter of its height. Its roots $2$ and $5$ are the values of $\lambda$ that make $A-\lambda I$ singular.
-
-:::
-
-::: {#thm-trace-determinant-eigenvalues .theorem name="Trace and determinant"}
-
-If $A$ has eigenvalues $\lambda_1,\dots,\lambda_n$ (with multiplicity), then
-$$\lambda_1+\dots+\lambda_n=\operatorname{tr}A=a_{11}+\dots+a_{nn},\qquad \lambda_1\lambda_2\cdots\lambda_n=\det A.$$
-
-:::
-
-::: {.proof}
-
-1. Since the eigenvalues are the roots, $\det(A-\lambda I)=(\lambda_1-\lambda)\cdots(\lambda_n-\lambda)$.
-
-2. Setting $\lambda=0$ gives $\det A=\lambda_1\cdots\lambda_n$.
-
-3. Compare the coefficients of $\lambda^{n-1}$. On the right it is $(-1)^{n-1}(\lambda_1+\dots+\lambda_n)$. On the left, only the diagonal term of the big formula contributes to $\lambda^{n-1}$ (any other term omits at least two diagonal entries), giving $(-1)^{n-1}(a_{11}+\dots+a_{nn})$.
-
-:::
-
-::: {#exm-eigenvalues-two-by-two .example name="A 2 by 2 example"}
-
-For $A=\begin{bmatrix}4&1\\2&3\end{bmatrix}$:
-$$\det(A-\lambda I)=(4-\lambda)(3-\lambda)-2=\lambda^2-7\lambda+10=(\lambda-5)(\lambda-2).$$
-So $\lambda_1=5$, $\lambda_2=2$; check: $5+2=7=\operatorname{tr}A$ and $5\cdot2=10=\det A$. The eigenvectors solve $(A-\lambda I)\mathbf{x}=\mathbf{0}$: $\mathbf{x}_1=(1,1)$ and $\mathbf{x}_2=(1,-2)$.
 
 :::
 
@@ -82,13 +92,13 @@ So $\lambda_1=5$, $\lambda_2=2$; check: $5+2=7=\operatorname{tr}A$ and $5\cdot2=
 \end{center}
 ```
 
-The eigenvectors keep their direction: $A\mathbf x_1=5\mathbf x_1$ and $A\mathbf x_2=2\mathbf x_2$ (thick: the images).
+The eigenvectors stay on their lines: $A\mathbf x_1=5\mathbf x_1$ and $A\mathbf x_2=2\mathbf x_2$ (thick: the images).
 
 :::
 
 ::: {#exm-eigenvalues-special-matrices .example name="Projections, permutations, rotations"}
 
-1. A projection $P$ has eigenvalues $1$ (vectors in its column space) and $0$ (vectors in its nullspace).
+1. A projection $P\ne0,I$ has eigenvalues $1$ (vectors in its column space) and $0$ (vectors in its nullspace).
 2. The exchange $\begin{bmatrix}0&1\\1&0\end{bmatrix}$ has $\lambda=1$ for $(1,1)$ and $\lambda=-1$ for $(1,-1)$.
 3. The rotation $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$ turns every real vector by $90^\circ$, so it has no real eigenvector. Its characteristic polynomial $\lambda^2+1$ has roots $\pm i$.
 4. A triangular matrix has its diagonal entries as eigenvalues, since $\det(A-\lambda I)$ is the product of $a_{ii}-\lambda$.
@@ -130,12 +140,10 @@ The eigenvectors keep their direction: $A\mathbf x_1=5\mathbf x_1$ and $A\mathbf
 \end{center}
 ```
 
-Items 1–3 of @exm-eigenvalues-special-matrices. A projection keeps vectors on its line and kills those perpendicular to it; the exchange (a reflection in the dashed line) keeps $(1,1)$ and reverses $(1,-1)$; the rotation turns every real vector, so its eigenvalues are $\pm i$.
+Items 1–3 of @exm-eigenvalues-special-matrices. A projection keeps vectors on its line and kills those perpendicular to it; the exchange (a reflection in the dashed line) keeps $(1,1)$ and reverses $(1,-1)$; the rotation turns every real vector, so it has no real eigenvalue (they are $\pm i$).
 
 :::
 
-::: {#rmk-eigenvalues-and-eigenvectors-1 .remark name="What eigenvalues do not do"}
+**What changes the eigenvalues.** Adding $cI$ shifts every eigenvalue by $c$ and keeps the eigenvectors, since $(A+cI)\mathbf x=(\lambda+c)\mathbf x$. Elimination does change eigenvalues: $\begin{bmatrix}1&1\\1&1\end{bmatrix}$ has eigenvalues $2,0$, but its elimination form $\begin{bmatrix}1&1\\0&0\end{bmatrix}$ has $1,0$.
 
-Elimination changes eigenvalues, and in general the eigenvalues of $A+B$ and of $AB$ are not sums or products of the eigenvalues of $A$ and $B$. They are when $A$ and $B$ share the same eigenvectors. Adding $cI$ shifts every eigenvalue by $c$ and keeps the eigenvectors.
-
-:::
+If $A$ and $B$ share the eigenvector $\mathbf x$, with $A\mathbf x=\lambda\mathbf x$ and $B\mathbf x=\mu\mathbf x$, then $(A+B)\mathbf x=(\lambda+\mu)\mathbf x$ and $AB\mathbf x=\lambda\mu\mathbf x$. In general they share none, and the eigenvalues of $A+B$ and $AB$ need not be sums and products of those of $A$ and $B$.
