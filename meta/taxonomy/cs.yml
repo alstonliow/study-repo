@@ -126,6 +126,7 @@ parts:
           - subset-sum
           - knapsack
           - coin-change
+          - coin-ways
           - edit-distance
           - digit-dp
           - divide-and-conquer-dp

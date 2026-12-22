@@ -587,7 +587,7 @@ nodes:
   at: {web: '431C'}
   url: https://codeforces.com/problemset/problem/431/C
   cf_rating: 1600
-  practises: [cs/algorithm-design/coin-change, cs/algorithm-design/subproblem-design]
+  practises: [cs/algorithm-design/coin-ways, cs/algorithm-design/subproblem-design]
 - id: res-codeforces-little-pony-and-expected-maximum
   kind: problem
   title: Little Pony and Expected Maximum

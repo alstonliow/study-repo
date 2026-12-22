@@ -1096,7 +1096,7 @@ nodes:
   at: {web: '518'}
   url: https://leetcode.com/problems/coin-change-ii/
   difficulty: medium
-  practises: [cs/algorithm-design/coin-change]
+  practises: [cs/algorithm-design/coin-ways]
 - id: res-leetcode-last-stone-weight-ii
   kind: problem
   title: "Last Stone Weight II"

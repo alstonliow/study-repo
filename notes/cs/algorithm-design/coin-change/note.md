@@ -7,18 +7,15 @@ status: draft
 
 <!-- Added 2026-11-26 for the CSES dynamic-programming problems, in our own wording. TODO: add a source. -->
 
-Given coin values $c_1,\dots,c_k$ (positive integers, unlimited supply of each) and a target $x$, three questions have almost the same dynamic program: the fewest coins, the number of ordered sequences, and the number of unordered combinations that sum to $x$.
+Given coin values $c_1,\dots,c_k$ (positive integers, unlimited supply of each) and a target $x$, what is the fewest coins that sum to $x$? The questions of counting the ways to pay $x$ have almost the same dynamic program and are in @sec-cs-algorithm-design-coin-ways.
 
 ::: {#def-coin-change .definition name="Coin-change subproblems"}
 
-For $0\le s\le x$ define
-
+For $0\le s\le x$ let
 $$
-m(s)=\min\{\text{number of coins with sum } s\},\qquad
-o(s)=\#\{\text{ordered sequences with sum } s\},
+m(s)=\min\{\text{number of coins with sum } s\},
 $$
-
-with $m(0)=0$ and $o(0)=1$ (the empty sequence), and $m(s)=\infty$ if no multiset has sum $s$. For *combinations* let $u_j(s)$ be the number of multisets with sum $s$ that use only the coins $c_1,\dots,c_j$.
+with $m(0)=0$, and $m(s)=\infty$ if no multiset of coins has sum $s$.
 
 :::
 
@@ -27,10 +24,10 @@ with $m(0)=0$ and $o(0)=1$ (the empty sequence), and $m(s)=\infty$ if no multise
 For $s\ge1$,
 
 $$
-m(s)=1+\min_{c_i\le s} m(s-c_i),\qquad o(s)=\sum_{c_i\le s}o(s-c_i),
+m(s)=1+\min_{c_i\le s} m(s-c_i),
 $$
 
-and $u_0(0)=1$, $u_0(s)=0$ for $s>0$, $u_j(s)=u_{j-1}(s)+u_j(s-c_j)$ for $c_j\le s$ (and $u_j(s)=u_{j-1}(s)$ otherwise). Each table is filled in $O(kx)$ time.
+and the table is filled in $O(kx)$ time.
 
 :::
 
@@ -38,11 +35,7 @@ and $u_0(0)=1$, $u_0(s)=0$ for $s>0$, $u_j(s)=u_{j-1}(s)+u_j(s-c_j)$ for $c_j\le
 
 1. *Minimum.* In an optimal sequence for sum $s$ look at the last coin $c_i$. Removing it leaves a sequence for $s-c_i$ that must itself be optimal, otherwise replacing it would improve the whole. Conversely adding any coin $c_i\le s$ to an optimal solution for $s-c_i$ gives a solution for $s$.
 
-2. *Ordered sequences.* Classify the nonempty ordered sequences with sum $s$ by their last element $c_i$. Deleting it is a bijection with the sequences of sum $s-c_i$.
-
-3. *Combinations.* A multiset over $c_1,\dots,c_j$ with sum $s$ either contains no coin $c_j$ (counted by $u_{j-1}(s)$), or contains at least one: removing one copy is a bijection with the multisets over $c_1,\dots,c_j$ with sum $s-c_j$.
-
-4. *Time.* Each of the $x+1$ entries (times $k$ coin values in the combination table) takes $O(k)$, resp. $O(1)$, work.
+2. *Time.* Each of the $x+1$ entries takes $O(k)$ work.
 
 :::
 
@@ -73,4 +66,28 @@ The minimum is $m(6)=2$ (as $3+3$). The ordered counts are $o=(1,1,1,2,4,6,9)$ f
 
 :::
 
-The ordered count and the combination count differ only in the loop order. Looping over $s$ outside and coins inside counts sequences (every order of the same coins is counted); looping over coins outside and sums inside counts multisets, because each coin value is introduced once, in a fixed order. This is the same pattern as unbounded knapsack (@sec-cs-algorithm-design-knapsack) with all values equal to $1$.
+```{=latex}
+\begin{algorithm}
+\caption{Fewest coins}
+\begin{algorithmic}
+\INPUT Coins $c_1,\dots,c_k$ and a target $x$
+\OUTPUT $m(x)$ and one multiset of coins $S$
+\STATE $m(0)\gets0$
+\FOR{$s=1$ to $x$}
+    \STATE $m(s)\gets1+\min\{m(s-c_i):c_i\le s\}$
+\ENDFOR
+\STATE $S\gets$ empty; $s\gets x$
+\WHILE{$s>0$}
+    \STATE choose $c_i\le s$ with $m(s)=1+m(s-c_i)$
+    \STATE add $c_i$ to $S$; $s\gets s-c_i$
+\ENDWHILE
+\RETURN $m(x)$ and $S$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-coin-change-2 .animation}
+The table of the fewest coins for the coins 1, 3 and 4, filled from the sum 0 up to 6, and the walk back from 6 that reads one best set of coins off.
+:::
+
+Unlimited supply makes this the unbounded variant of knapsack (@sec-cs-algorithm-design-knapsack) with all values equal to $1$.

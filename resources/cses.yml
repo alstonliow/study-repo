@@ -423,7 +423,7 @@ nodes:
     at: {web: '1633'}
     url: https://cses.fi/problemset/task/1633
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/coin-change]
+    practises: [cs/algorithm-design/coin-ways]
   - id: res-cses-minimizing-coins
     kind: problem
     title: Minimizing Coins
@@ -437,14 +437,14 @@ nodes:
     at: {web: '1635'}
     url: https://cses.fi/problemset/task/1635
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/coin-change]
+    practises: [cs/algorithm-design/coin-ways]
   - id: res-cses-coin-combinations-ii
     kind: problem
     title: Coin Combinations II
     at: {web: '1636'}
     url: https://cses.fi/problemset/task/1636
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/coin-change]
+    practises: [cs/algorithm-design/coin-ways]
   - id: res-cses-grid-paths-i
     kind: problem
     title: Grid Paths I
