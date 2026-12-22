@@ -79,6 +79,15 @@ chapters:
    published (§10) keeps this repository private and the course file does not
    link it.
 
+Branch, part and course pages list notes in one way (2026-12-22): the reader's
+state, number, title, number of exercises (in the course's scope on a course
+page) and, on a course page, the course's own section numbers; a branch and a
+course chapter end with their summary. Each list shows how many of its notes
+are studied. At the top a button opens the first note of the page not studied
+yet, above the progress over all of them; no other counts are given. Course
+pages, chapter summaries and Library resources have breadcrumbs (Courses,
+course, chapter), and a chapter summary links to the previous and next one.
+
 The home page starts with what to go on with (owner decision, 2026-12-22): the
 note opened last ("Continue") and at most three marked items that are due again
 ("Review", §17.9.4). There is no introduction and no count of notes, courses or

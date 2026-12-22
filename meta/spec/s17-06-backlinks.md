@@ -11,11 +11,14 @@
    of its blocks (for example "Theorem 8.1.2 ← used by Example 8.3.1"). Labels
    use the current numbering context.
 4. Relationships written in YAML or div attributes do not appear in the text,
-   so the source's page also lists them forward ("Uses", "Generalizes", ...),
-   next to the existing "Prerequisites / Leads to". Both directions come from
-   the same records.
+   so the source's page also lists them forward ("uses", "generalizes", ...).
+   Both directions come from the same records. Under a note's title stand only
+   its prerequisites, each with the reader's progress state; the notes it leads
+   to, its relationships, its backlinks and its sources (named as exercises name
+   them, linking to the Library) are the groups of its Connections section
+   (amended 2026-12-22).
 5. A note page also offers its **connection graph**, drawn only when opened
-   (a button at the end of the meta line, or the key g): the note in the
+   (a button after the prerequisites, or the key g): the note in the
    centre, its `requires` ancestors above and dependents below (1, 2 or all
    levels), and the notes it has typed relationships with in a side column,
    each edge labelled with the type's name or, at the target, its inverse.
@@ -30,7 +33,7 @@
    progress state and its counts of prerequisites, next notes and exercises.
    Data: the target page itself (fetched once, cached), `site-data.json` and
    `site/graph.json`; nothing new is generated. Links inside a card open no
-   further card. A cited source key (in the meta line and beside an exercise)
+   further card. A cited source key (in Connections and beside an exercise)
    shows the resource, the path to the cited node and links to the Library and
    to the node's web address; data: `site/sources.json`, written by
    `build/web.py` (`source_cards`) from the resource model. An exercise title

@@ -43,11 +43,11 @@
    of the note's own mark and of the other blocks: nothing is derived or
    overwritten. It sits faint at the top right of the box and is not written
    to the change log like a note's mark, so the heatmap counts it (the backfill below
-   is not logged). Under the
-   note title a wordless summary shows one dot per block, in the state colour,
-   grouped by kind (definitions, theorem-like blocks, examples) behind a rule in
-   the kind's colour; a dot links to its block. Block marks are not shown on
-   summary pages, in hover cards or in print. All marks are circles.
+   is not logged). The page's contents show a marked block's state as a dot
+   beside its entry (amended 2026-12-22; until then a row of dots under the
+   title). Block marks are not shown on
+   summary pages, in hover cards or in print. All marks are circles. The note's
+   own mark stands under its title and again at the end of the page.
    Once per note and browser, a note marked before 2026-12-17 gives its state to
    the blocks of its page that have no mark yet (stamped with the note's own
    time, so a newer mark wins); exercises are not backfilled.
