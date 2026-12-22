@@ -69,3 +69,35 @@ Count the $0\le x\le25$ with no two equal adjacent digits. Of the $26$ numbers e
 @exm-digit-dp-1: for $N=25$ the first digit $0$ or $1$ drops the tight flag (all second digits are allowed), the first digit $2$ keeps it (second digit at most $5$).
 
 :::
+
+```{=latex}
+\begin{algorithm}
+\caption{Digit DP: no equal adjacent digits}
+\begin{algorithmic}
+\INPUT The digits $d_1\dots d_L$ of $N$
+\OUTPUT The number of $0\le x\le N$ with no two equal adjacent digits
+\PROCEDURE{Count}{$i,t,p$}
+    \IF{$i=L$}
+        \RETURN $1$
+    \ENDIF
+    \IF{$M(i,t,p)$ is stored}
+        \RETURN $M(i,t,p)$
+    \ENDIF
+    \STATE $u\gets d_{i+1}$ if $t$, else $9$; $r\gets0$
+    \FOR{$c=0$ to $u$}
+        \IF{$c\ne p$}
+            \STATE $p'\gets c$, or none for a leading $0$
+            \STATE $r\gets r+$ \CALL{Count}{$i+1,t\wedge c=u,p'$}
+        \ENDIF
+    \ENDFOR
+    \STATE $M(i,t,p)\gets r$
+    \RETURN $r$
+\ENDPROCEDURE
+\RETURN \CALL{Count}{$0,\text{true},\text{none}$}
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-digit-dp-2 .animation}
+The calls of the digit DP for $N=25$ as a tree: the root with the first digit $0$, $1$ or $2$, and under each of those the second digit, tried on a strip of the digits $0$ to $9$.
+:::
