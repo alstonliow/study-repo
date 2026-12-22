@@ -139,6 +139,11 @@ main .problem :is(.level-badge, .code-badge) { order: 2; margin-left: 0; }
 main .problem .problem-source { order: 3; margin-left: auto; font-size: 0.85em; color: var(--db-muted); }
 main .problem .pg-mark { order: 4; float: none; margin-left: 0; }
 main .problem:target { border-color: var(--db-muted); }
+/* the last thing in a card, however deep in its lists, leaves no gap of its own above the card's edge */
+main .problem > :last-child,
+main .problem > :last-child > :is(ul, ol, li, p, div):last-child,
+main .problem > :last-child > :last-child > :is(ul, ol, li, p, div):last-child,
+main .problem > :last-child > :last-child > :last-child > :is(ul, ol, li, p, div):last-child { margin-bottom: 0; }
 /* phones: exercise cards and their (a), (b) lists give the text more room */
 @media (max-width: 575.98px) {
   main .problem { padding-left: 0.75rem; padding-right: 0.75rem; }

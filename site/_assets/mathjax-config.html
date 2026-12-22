@@ -1,8 +1,27 @@
 <!-- MathJax configuration, read by MathJax when Quarto's deferred script loads it.
      \textsc is a text-mode command: LaTeX accepts it inside $...$ (pseudocode procedure
-     names such as $\textsc{Unify}(s,t)$), MathJax does not. Map it to small-caps text. -->
+     names such as $\textsc{Unify}(s,t)$), MathJax does not. Map it to small-caps text.
+     An inline formula moves to the next line as a whole (styles.css) and is broken only
+     where it is wider than the line. The browser may then part it from a full stop or a
+     bracket beside it, so after typesetting that character joins the formula's own span.
+     A display formula that ends its paragraph is marked, so the space under it is not doubled. -->
 <script>
   window.MathJax = {
-    tex: { macros: { textsc: ["\\style{font-variant-caps: small-caps}{\\text{#1}}", 1] } }
+    tex: { macros: { textsc: ["\\style{font-variant-caps: small-caps}{\\text{#1}}", 1] } },
+    options: { renderActions: { beside: [210, doc => {
+      for (const m of doc.math) {
+        const span = m.typesetRoot && m.typesetRoot.parentElement;
+        if (!span || !span.matches(".math")) continue;
+        const after = span.nextSibling, before = span.previousSibling;
+        if (m.display) {
+          span.classList.toggle("ends", !after || (after.nodeType === 3 && !after.data.trim() && !after.nextSibling));
+          continue;
+        }
+        const a = after && after.nodeType === 3 && after.data.match(/^[^\s([{\u2014]+/);
+        const b = before && before.nodeType === 3 && before.data.match(/[([\u201c\u2018]+$/);
+        if (a) { span.append(a[0]); after.data = after.data.slice(a[0].length); }
+        if (b) { span.prepend(b[0]); before.data = before.data.slice(0, -b[0].length); }
+      }
+    }, () => {}, false] } }                  // nothing for a single formula, nor when only converting (pseudocode.js)
   };
 </script>
