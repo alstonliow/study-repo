@@ -1,12 +1,14 @@
 ### 17.17 Learning paths
 
 Status: approved by the owner and built (checklist 2026-12-22; stages, file
-format and page design 2026-12-23; course stages 2026-12-23). Owner decisions: two paths, algorithms (to
+format and page design 2026-12-23; course stages 2026-12-23; methods in Python
+2026-12-24). Owner decisions: two paths, algorithms (to
 Codeforces 2100) and AI (to undergraduate research), each cut into stages no
 larger than one university course; the owner sets the pace, so no schedules,
 hours or dates anywhere; CSES, LeetCode and Codeforces are mixed in one list;
 the owner writes C++ in VS Code and submits on the judge's own site; a problem
-solved with help is written again after 7 days.
+solved with help is written again after 7 days. From the AI path's third stage
+on, methods are written by hand in Python, and a few core ones also in C++.
 
 #### 17.17.1 What a path is
 
@@ -19,8 +21,8 @@ solved with help is written again after 7 days.
 3. A stage's list is of one of two kinds. A **problem stage** (the algorithms
    path) is a list of topics, each a note and the problems that practise it. A
    **course stage** (the AI path) follows courses: each topic is whole notes to
-   read, methods to write by hand in C++, written homework and the course's
-   projects.
+   read, methods to write by hand in Python or C++, written homework and the
+   course's projects.
 
 #### 17.17.2 The files
 
@@ -102,6 +104,7 @@ topics:
 |---|---|---|
 | `topics[].title` | no | default: the title of the branch of the first note read |
 | `topics[].read` | yes | whole notes, in reading order |
+| `topics[].python` | no | the methods to write by hand in Python: `id`, `title`, `block`, as in `code` |
 | `topics[].code` | no | the methods to write by hand. `id`: lowercase words and digits joined by hyphens; it names the mark, so it is never changed. `title`: its name on the page. `block`: the block that states the method, in a note of this topic's `read` |
 | `topics[].homework` | no | homework nodes of a resource. Their questions are the exercises of public notes that cite the node |
 | `topics[].projects` | no | project nodes: `id` and `parts`, the number of questions of the handout. The node needs a `url` |
@@ -137,6 +140,8 @@ Course stages:
    comes before a note it requires. Prerequisites outside the stage are not
    listed.
 8. A note, a method, a homework and a project are each in a path at most once.
+   A method is listed at most once under `python` and once under `code`; a method
+   written in both has the same `id` in both.
 9. Optional homework and optional problems never stand in the line of what
    to do next (an optional problem that is due again does, §17.17.4 item 3).
 
@@ -171,12 +176,13 @@ In a course stage an item is done or not, and Done sets Learned:
 | Item | Mark | Done when |
 |---|---|---|
 | Read | the note's own | it is marked |
+| In Python | `py:<method id>` | it is marked |
 | In C++ | `cpp:<code id>` | it is marked |
 | Homework | those of its exercises; Done sets the ones not set | all are marked |
 | Project | one for each question, `<node id>:<n>` | all are marked (the project has no mark of its own) |
 | Optional homework | the node id | it is marked |
 
-5. No entity id contains a colon, so `cpp:` and `:<n>` marks clash with no
+5. No entity id contains a colon, so `py:`, `cpp:` and `:<n>` marks clash with no
    other mark.
 6. A mark that no other page shows (method, project question, optional
    homework) is taken off by pressing its button again, since there is nowhere
@@ -204,10 +210,11 @@ In a course stage an item is done or not, and Done sets Learned:
    the bottom.
 4. **Course stage**: the row of stages; on the left the one item to do now
    (Read, Open the note or Open; Done; then the next three), on the right
-   every topic, all open, with its groups Read, In C++, Homework and Project.
-   A method opens its note at the block, homework opens a note at its first
-   question not done, optional homework and projects open the official page in
-   a new tab. A project has one numbered button for each question.
+   every topic, all open, with its groups Read, In Python, In C++, Homework and
+   Project (a group without items is not shown). A method opens its note at the
+   block, homework opens a note at its first question not done, optional homework
+   and projects open the official page in a new tab. A project has one numbered
+   button for each question.
 5. A note or its Practice list opens over the page, whole; Back or Esc returns
    to the same place. Keys: Enter open, A alone and H with help (problems), D
    done (course items), Z undo, j and k move. The page works without scripts
