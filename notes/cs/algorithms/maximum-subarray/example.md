@@ -20,3 +20,19 @@
 6. *Cost.* The recursion has $\lg16=4$ levels below the top, and each level does at most $16$ units of scanning in total: $T(16)=2T(8)+16$, in line with $\Theta(n\lg n)$.
 
 :::
+
+<!-- Added 2026-12-24 in our own words. -->
+
+::: {#exm-maximum-subarray-negative .example name="All entries negative" level="easy"}
+
+*Problem:* Find a maximum subarray of $A=[-5,-2,-7,-3]$ by @thm-maximum-subarray-scan.
+
+*Solution:*
+
+1. $E_1=-5$.
+
+2. $E_2=-2+\max(-5,0)=-2$, $E_3=-7+\max(-2,0)=-7$, $E_4=-3+\max(-7,0)=-3$.
+
+3. The answer is $\max(-5,-2,-7,-3)=-2$, attained by $A[2..2]$. A scan with $best$ starting at $0$ would report $0$, which no nonempty block attains.
+
+:::
