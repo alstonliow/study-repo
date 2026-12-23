@@ -31,8 +31,8 @@ Generated from the notes by `make readme`:
 |  | Probability | 6 | 55 | 250 | 58 |
 |  | Advanced Probability | 6 | 38 | 38 | 38 |
 |  | Information Theory | 5 | 33 | 68 | 14 |
-|  | Statistics | 10 | 79 | 208 | 57 |
-|  | Convex Optimization | 9 | 53 | 27 | 129 |
+|  | Statistics | 10 | 79 | 209 | 57 |
+|  | Convex Optimization | 9 | 53 | 28 | 129 |
 |  | Combinatorial Optimization | 3 | 23 | 71 | 23 |
 |  | Numerical Analysis | 7 | 32 | 10 | 60 |
 |  | Mathematical Finance | 3 | 11 | 5 | 11 |
@@ -47,11 +47,11 @@ Generated from the notes by `make readme`:
 |  | Computer Systems | 8 | 51 | 21 | 165 |
 | Artificial Intelligence | Search, Games and Constraints | 3 | 15 | 21 | 17 |
 |  | Probabilistic Reasoning | 4 | 27 | 17 | 21 |
-|  | Machine Learning | 7 | 35 | 21 | 52 |
+|  | Machine Learning | 7 | 35 | 29 | 52 |
 |  | Deep Learning | 5 | 38 | 47 | 72 |
 |  | Natural Language Processing and Language Models | 7 | 49 | 21 | 49 |
 |  | Reinforcement Learning and Control | 3 | 26 | 25 | 15 |
-| **Total** | | **238** | **1586** | **3085** | **2164** |
+| **Total** | | **238** | **1586** | **3095** | **2164** |
 
 55 courses are mapped onto the topic tree:
 
