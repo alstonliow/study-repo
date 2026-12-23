@@ -1,7 +1,8 @@
 # Third-party notices
 
 Code excerpts in `code.md` files with `origin="external"` or `origin="adapted"`
-come from the permissively licensed resources below (SPEC §5.9, §10). Each
+come from the permissively licensed resources below (SPEC §5.9, §10), as do
+the problem statements of the CS229 problem sets below. Each
 resource's licence notice is reproduced here as its licence requires.
 
 ## Stanford CS221 lectures
@@ -17,3 +18,14 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+## Stanford CS229 problem sets (Stanford Engineering Everywhere)
+
+Exercises with a `cs229hw-` source key copy the problem statements of CS229
+problem sets 1 and 2 of the public course,
+https://see.stanford.edu/Course/CS229 (Stanford University). Stanford
+Engineering Everywhere states that its content is licensed under Creative
+Commons Attribution-NonCommercial-ShareAlike 4.0 International, unless
+otherwise indicated (https://see.stanford.edu/UsingSEE):
+https://creativecommons.org/licenses/by-nc-sa/4.0/. The statements are copied
+unchanged; lines marked "Note (these notes)" are our own.

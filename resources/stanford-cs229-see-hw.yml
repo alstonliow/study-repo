@@ -1,0 +1,36 @@
+# Stanford CS229 problem sets of the public course (Stanford Engineering Everywhere,
+# see.stanford.edu/Course/CS229), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
+# SEE states that its content is licensed CC BY-NC-SA 4.0 unless otherwise indicated
+# (see.stanford.edu/UsingSEE); notice in NOTICES.md. Homework problems are copied as exercises
+# (meta/SPEC.md §10); official solutions are never copied. Kept locally in
+# raw/ai/ml/STANFORD_CS229/problem-sets. Locator = problem set number; a source key is cs229hw-2-q4
+# (set 2, problem 4; one exercise per handout problem, its lettered parts kept together).
+# Titles are our own short titles. Node ids are stable: never renamed when a title or a locator changes.
+id: res-stanford-cs229-see-hw
+kind: homework
+title: Stanford CS229 Problem Sets (public course)
+status: draft
+courses: [cs229]
+url: https://see.stanford.edu/Course/CS229
+editions:
+- id: see-2008
+  current: true
+legacy_keys:
+  prefix: cs229hw-
+  edition: see-2008
+  pattern: ^cs229hw-(?P<section>\d+)(?:-q(?P<n>\d+))?$
+  label: CS229 PS {section}
+  problem_label: CS229 PS {section} Q{n}
+nodes:
+- id: res-stanford-cs229-see-hw-ps1
+  kind: homework
+  title: Supervised learning
+  url: https://see.stanford.edu/materials/aimlcs229/problemset1.pdf
+  at:
+    see-2008: '1'
+- id: res-stanford-cs229-see-hw-ps2
+  kind: homework
+  title: Kernels, SVMs and theory
+  url: https://see.stanford.edu/materials/aimlcs229/problemset2.pdf
+  at:
+    see-2008: '2'
