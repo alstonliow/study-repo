@@ -73,6 +73,10 @@ exclude:
   - thm-dfs-undirected-cycle
   - thm-bfs-bipartite
   - prp-knapsack-one-row
+  # Path stage 4 additions (2026-12-24): not in this course's material
+  - prp-negative-cycle-parents
+  - prp-dag-longest-paths
+  - prp-dag-count-paths
 
 chapters:
   - num: 1
@@ -161,7 +165,7 @@ chapters:
     points:
       - id: "12.1"
         title: "Negative weights and Bellman-Ford"
-        covers: [cs/graph-algorithms/bellman-ford]
+        covers: [cs/graph-algorithms/bellman-ford, cs/graph-algorithms/bellman-ford-in-place]
   - num: 13
     title: "Dijkstra's algorithm"
     points:

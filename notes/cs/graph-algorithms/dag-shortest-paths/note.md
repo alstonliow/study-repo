@@ -54,6 +54,42 @@ In a weighted DAG, DAG relaxation computes $d(v)=\delta(s,v)$ for every vertex $
 
 :::
 
+## Longest paths and counting paths
+
+In a DAG no walk repeats a vertex, so every walk is a path. The same pass in topological order then answers two more questions.
+
+::: {#prp-dag-longest-paths .proposition name="Longest paths in a DAG"}
+
+Negate every weight of a weighted DAG and run DAG relaxation from $s$. Then $-d(v)$ is the largest weight of a path from $s$ to $v$ in the original graph, and $-d(v)=-\infty$ if there is none.
+
+:::
+
+::: {.proof}
+
+1. Negating the weights leaves the graph a DAG and negates the weight of every path.
+
+2. @thm-dag-relaxation holds for any weights, so $d(v)$ is the least negated weight of a path from $s$ to $v$, which is minus the largest original weight.
+
+:::
+
+::: {#prp-dag-count-paths .proposition name="Counting paths in a DAG"}
+
+Set $N(s)=1$ and, for every $v\ne s$, taken in topological order,
+$$N(v)=\sum_{(u,v)\in E}N(u).$$
+Then $N(v)$ is the number of paths from $s$ to $v$, found with $O(|V|+|E|)$ operations.
+
+:::
+
+::: {.proof}
+
+1. Only the empty path goes from $s$ to $s$, since a DAG has no cycle: $N(s)=1$ is right.
+
+2. A path from $s$ to $v\ne s$ has a last edge $(u,v)$, and without it is a path from $s$ to $u$. Conversely a path from $s$ to $u$ followed by $(u,v)$ is a path to $v$. So the paths to $v$ are counted once each by the sum, and by induction along the order every $N(u)$ in it is right.
+
+3. Each edge enters one sum once.
+
+:::
+
 ::: {#fig-weighted-shortest-paths-1}
 
 ```{=latex}

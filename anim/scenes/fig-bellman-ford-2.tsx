@@ -1,4 +1,4 @@
-// Bellman–Ford on the digraph of the note's example (notes/cs/graph-algorithms/bellman-ford): pass after pass.
+// Bellman–Ford on the digraph of the note's example (notes/cs/graph-algorithms/bellman-ford-in-place): pass after pass.
 import {makeScene2D} from '@motion-canvas/2d';
 import {collect, fmt} from '../src/lib/algo.ts';
 import {useFrame} from '../src/lib/frame';

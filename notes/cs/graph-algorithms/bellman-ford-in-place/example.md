@@ -32,6 +32,6 @@
 
 5. *Pass 5* relaxes nothing: for example $t\to x$ gives $7>4$, $x\to t$ gives $2$, $z\to x$ gives $5>4$, and all the others are no better than before. So there is no negative-weight cycle reachable from $s$.
 
-6. The estimates after pass $k$ are at most the least weight of a walk with at most $k$ edges (@def-k-edge-distance). The shortest path to $z$ is $s\to y\to x\to t\to z$ with $4$ edges and weight $7-3-2-4=-2$, so it is only found in pass $4$, as the argument for @thm-bellman-ford predicts: $|V|-1=4$ passes suffice, and the fifth one tests for a negative cycle.
+6. The estimates after pass $k$ are at most the least weight of a walk with at most $k$ edges (@def-k-edge-distance). The shortest path to $z$ is $s\to y\to x\to t\to z$ with $4$ edges and weight $7-3-2-4=-2$, so it is only found in pass $4$, as the argument for @thm-bellman-ford-in-place predicts: $|V|-1=4$ passes suffice, and the fifth one tests for a negative cycle.
 
 :::

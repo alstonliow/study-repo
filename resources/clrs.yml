@@ -724,7 +724,7 @@ nodes:
       title: Bellman-Ford
       at:
         3e: '24.1'
-      covers: [cs/graph-algorithms/bellman-ford]
+      covers: [cs/graph-algorithms/bellman-ford, cs/graph-algorithms/bellman-ford-in-place]
     - id: res-clrs-dag-shortest-paths
       kind: section
       title: Shortest paths in DAGs

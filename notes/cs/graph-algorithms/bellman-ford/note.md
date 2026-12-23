@@ -9,8 +9,6 @@ status: draft
 
 Goal: in a directed graph with arbitrary integer weights, compute $\delta(s,v)$ for every $v$, including $-\infty$ for vertices reached through a negative-weight cycle, in $O(|V|\cdot|E|)$ time.
 
-Passes of relaxations with negative edges are worked in @exm-bellman-ford-passes.
-
 ## Bounded-length shortest paths
 
 ::: {#lem-simple-shortest-paths .lemma name="Finite shortest paths can be taken simple"}
@@ -174,31 +172,6 @@ Graph duplication for a graph with edges $a\to b$ ($4$), $a\to c$ ($2$), $c\to b
 
 :::
 
-Only two levels of $G'$ are needed at a time, so $O(|V|)$ space suffices. The traditional form keeps one estimate per vertex and relaxes every edge of $G$ in each of $|V|-1$ rounds; a further round that still lowers some estimate reveals a negative-weight cycle. Its estimates are no longer exactly the $k$-edge distances, so its proof is less direct, but it has the same $O(|V|\cdot|E|)$ time. A shortest walk from $s_0$ to $v_{|V|}$ for a witness $v$ has $|V|+1$ vertices, so it repeats a vertex of $G$, and the repeated part is a negative-weight cycle that can be returned.
+Only two levels of $G'$ are needed at a time, so $O(|V|)$ space suffices. A shortest walk from $s_0$ to $v_{|V|}$ for a witness $v$ has $|V|+1$ vertices, so it repeats a vertex of $G$, and the repeated part is a negative-weight cycle that can be returned.
 
-```{=latex}
-\begin{algorithm}
-\caption{Bellman–Ford, the usual implementation}
-\begin{algorithmic}
-\INPUT Weighted digraph $G=(V,E,w)$, source $s$
-\OUTPUT $d(v)=\delta(s,v)$, or a report of a negative-weight cycle
-\STATE $d(s)\gets0$; $d(v)\gets\infty$ for every $v\ne s$
-\FOR{$i=1$ to $|V|-1$}
-    \FOR{$(u,v)\in E$}
-        \STATE relax $(u,v)$
-    \ENDFOR
-\ENDFOR
-\FOR{$(u,v)\in E$}
-    \IF{$d(v)>d(u)+w(u,v)$}
-        \RETURN "negative-weight cycle reachable from $s$"
-    \ENDIF
-\ENDFOR
-\RETURN $d$
-\end{algorithmic}
-\end{algorithm}
-```
-
-::: {#fig-bellman-ford-2 .animation}
-Bellman–Ford on the digraph of @exm-bellman-ford-passes, one pass over all edges at a time.
-:::
-
+The usual form, with one estimate per vertex relaxed in place, is proved in @sec-cs-graph-algorithms-bellman-ford-in-place.

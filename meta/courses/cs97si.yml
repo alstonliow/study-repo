@@ -130,7 +130,7 @@ chapters:
     covers: [def-dijkstra, thm-dijkstra]
   - id: '7.3'
     title: Bellman–Ford
-    covers: [def-bellman-ford, thm-bellman-ford]
+    covers: [def-bellman-ford, thm-bellman-ford, thm-bellman-ford-in-place]
   - id: '7.4'
     title: Difference constraints
     covers: [cs/graph-algorithms/difference-constraints]

@@ -82,6 +82,7 @@ parts:
           - weighted-shortest-paths
           - dag-shortest-paths
           - bellman-ford
+          - bellman-ford-in-place
           - difference-constraints
           - dijkstra
           - all-pairs-shortest-paths
@@ -162,6 +163,7 @@ parts:
           - subgrid-counting
           - simulation-with-cycles
           - greedy-exchange
+          - union-find-techniques
   - title: Advanced Data Structures
     field: Computer Science
     branches:
