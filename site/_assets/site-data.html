@@ -31,7 +31,7 @@ window.StudySite = (function () {
       for (const [note, list] of Object.entries(notes)) for (const id of list) at.set(id, { kind: "exercise", note, title: exercises[id] || "Exercise", sub: titles[note], href: `${page(note)}#${id}` });
       // an online problem: its own title, "CSES · #1637 · Dynamic Programming", and its card on the Practice page
       for (const [id, [title, judge, n, topic]] of Object.entries(practice)) at.set(id, { kind: "practice", title, sub: [judge, n && "#" + n, topic].filter(Boolean).join(" · "), href: `practice.html#${id}` });
-      // a mark only a learning path sets (a method in C++, a project question, an optional homework): no note, so not in the review list
+      // a mark only a learning path sets (a method in Python or C++, a project question, an optional homework): no note, so not in the review list
       for (const [id, [title, sub, href]] of Object.entries(pathMarks)) at.set(id, { kind: "path", title, sub, href });
       return { find: id => at.get(id), blocks };
     });

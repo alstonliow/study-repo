@@ -1486,8 +1486,8 @@ def first_block(d: dict, verb: str) -> str:
 
 
 # ---------- course stages (SPEC §17.17.5 item 4) ----------
-KIND_LABEL = {"note": "Read", "code": "In C++", "homework": "Homework", "project": "Project"}
-KIND_VERB = {"note": "Read", "code": "Open the note", "homework": "Open", "project": "Open"}
+KIND_LABEL = {"note": "Read", "python": "In Python", "code": "In C++", "homework": "Homework", "project": "Project"}
+KIND_VERB = {"note": "Read", "python": "Open the note", "code": "Open the note", "homework": "Open", "project": "Open"}
 
 
 def branch_title(nid: str) -> str:
@@ -1503,8 +1503,9 @@ def course_items(st, up: str) -> list[tuple[str, list[dict]]]:
     out = []
     for t in st.study:
         items = [{"id": x, "kind": "note", "title": REPO.notes[x].title, "url": note_url(x), "marks": [x]} for x in t.read]
-        items += [{"id": f"cpp:{m.id}", "kind": "code", "title": m.title,
-                   "url": f"{note_url(REPO.owner[m.block])}#{m.block}", "marks": [f"cpp:{m.id}"]} for m in t.code]
+        # a method's kind is its key in the stage file, so KIND_LABEL names its group
+        items += [{"id": mark, "kind": key, "title": m.title,
+                   "url": f"{note_url(REPO.owner[m.block])}#{m.block}", "marks": [mark]} for key, mark, m in t.methods]
         for x in t.homework:
             res, _ = nodes[x]
             questions = REPO.homework_exercises(x)
@@ -1573,8 +1574,8 @@ def course_row(d: dict) -> str:
 
 
 def course_topics(p: LearningPath, i: int, up: str) -> tuple[str, list[str]]:
-    """(the block on the left, the topics) of a course stage: every topic with its groups Read, In C++,
-    Homework and Project, all open."""
+    """(the block on the left, the topics) of a course stage: every topic with its groups Read, In Python,
+    In C++, Homework and Project, all open."""
     e = html.escape
     offset = sum(len(st.study) for st in p.stages[:i])
     topics, first = [], ""

@@ -95,8 +95,8 @@ def path_marks(paths: list) -> dict[str, list[str]]:
         for st in p.stages:
             page = f"paths/{p.slug}/{st.id}.html"
             for d in (d for _, rows in web.course_items(st, "") for d in rows):
-                if d["kind"] == "code":                                 # the block to write it from
-                    out[d["marks"][0]] = [d["title"], "In C++", d["url"]]
+                if d["kind"] in model.METHOD_LANGS:                       # the block to write it from
+                    out[d["marks"][0]] = [d["title"], web.KIND_LABEL[d["kind"]], d["url"]]
                 elif d["kind"] == "project":                            # ticked on the stage page
                     out.update({m: [f"{d['title']}, question {k}", "Project", page] for k, m in enumerate(d["marks"], 1)})
                 elif d.get("opt"):

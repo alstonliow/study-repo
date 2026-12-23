@@ -2040,6 +2040,9 @@ class TestCourseStages(Repo):
 
     STAGE = """topics:
 - read: [t/alpha/first, t/alpha/second]
+  python:
+  - {id: widget-check, title: Widget check, block: def-widget}
+  - {id: widget-fit, title: Widget fit, block: def-widget}
   code:
   - {id: widget-check, title: Widget check, block: def-widget}
   homework: [res-course-one]
@@ -2079,8 +2082,8 @@ class TestCourseStages(Repo):
         self.assertIn('<span>DEMO</span><i class="vh">Start</i>', page)          # the row of stages: the first course
         self.assertIn('<span>XY2</span><i class="vh">More</i>', page)
         self.assertIn("<h2>Alpha</h2>", page)                                   # the topic: its first note's branch
-        self.assertEqual([x for x in ("Read", "In C++", "Homework", "Project") if f'<span class="lab">{x}</span>' in page],
-                         ["Read", "In C++", "Homework", "Project"])
+        self.assertEqual(re.findall(r'<span class="lab">(Read|In Python|In C\+\+|Homework|Project)</span>', page),
+                         ["Read", "In Python", "In C++", "Homework", "Project"])           # the groups, in page order
         self.assertIn('href="../../notes/t/alpha/first.html#def-widget" data-sheet="Widget check">Widget check</a>', page)
         self.assertIn('href="../../notes/t/alpha/first.html#prob-first-hw1" data-sheet="Homework 1">Homework 1</a>', page)
         self.assertIn('href="https://course.example/2" target="_blank" rel="noopener">Homework 2: More</a>', page)
@@ -2090,13 +2093,16 @@ class TestCourseStages(Repo):
         self.assertEqual(page.count("data-part="), 3)
         self.assertIn('data-part="res-course-game:3"', page)
         self.assertIn('"marks":["prob-first-hw1","prob-first-hw2"]', page)     # by question number
-        self.assertIn('"marks":["cpp:widget-check"]', page)
+        self.assertIn('"marks":["cpp:widget-check"]', page)                    # a method in both languages: two marks
+        self.assertLess(page.index('"marks":["py:widget-check"]'), page.index('"marks":["cpp:widget-check"]'))
         self.assertIn('<span class="lab next">Read</span></div><h2>First note</h2>', page)
 
     def test_mark_names(self):
         marks = json.loads((generate(self.root) / "site-data.json").read_text())["pathMarks"]
         stage = "paths/demo/start.html"
         self.assertEqual(marks, {                                # notes and exercises have their names already
+            "py:widget-check": ["Widget check", "In Python", "notes/t/alpha/first.html#def-widget"],
+            "py:widget-fit": ["Widget fit", "In Python", "notes/t/alpha/first.html#def-widget"],
             "cpp:widget-check": ["Widget check", "In C++", "notes/t/alpha/first.html#def-widget"],
             **{f"res-course-game:{k}": [f"Game <of> widgets, question {k}", "Project", stage] for k in (1, 2, 3)},
             "res-course-extra": ["Homework 2: More", "Homework", stage]})
@@ -2129,6 +2135,9 @@ class TestCourseStages(Repo):
             ("parts: 3", "parts: 0", "a project needs an id and its number of parts"),
             ("id: res-course-game", "id: res-course-one", "'res-course-one' is not a project node"),
             ("  code:", "  hint: x\n  code:", "unknown key 'hint'"),
+            ("id: widget-fit", "id: widget-check", "method 'widget-check' is listed twice (start, start)"),
+            ("Widget fit, block: def-widget", "Widget fit, block: def-gone",
+             "widget-fit: block 'def-gone' is in no note its topic reads"),
         ]
         for old, new, message in cases:
             with self.subTest(message):

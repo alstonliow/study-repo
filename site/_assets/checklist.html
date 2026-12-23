@@ -3,7 +3,7 @@
      Reviewing, and Alone on a problem that is due again (Reviewing for seven days) sets Mastered. The block
      on the left is the problem to do now: the due ones first (two at most), else the first not started, else
      the one picked in the list.
-     Course stages: Done sets Learned on the marks of an item (a note's own, cpp:<method>, the exercises of a
+     Course stages: Done sets Learned on the marks of an item (a note's own, py:<method> and cpp:<method>, the exercises of a
      homework, <project>:<question>); the block shows the first item not done. A mark that no other page shows
      (method, project question, optional homework) is taken off by its button again; other marks only by Undo,
      during the visit.
@@ -540,8 +540,8 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
   // ---------- a course stage: notes, methods, homework and projects ----------
   function courseBlock(D, now) {
     const here = D.here;
-    const KIND = { note: "Read", code: "In C++", homework: "Homework", project: "Project" };
-    const VERB = { note: "Read", code: "Open the note", homework: "Open", project: "Open" };
+    const KIND = { note: "Read", python: "In Python", code: "In C++", homework: "Homework", project: "Project" };
+    const VERB = { note: "Read", python: "Open the note", code: "Open the note", homework: "Open", project: "Open" };
     const byId = new Map(D.items.map(x => [x.id, x]));
     const marked = m => P.stateOf(m) !== "new";
     const isDone = x => x.marks.every(marked);
@@ -607,7 +607,7 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
       if (kind !== "done" || !x) return;
       const left = x.marks.filter(m => !marked(m));
       if (left.length) apply(x, left, "learned", null);
-      else if (x.kind === "code" || x.opt) apply(x, x.marks, "new", x);      // no other page shows these marks
+      else if (x.kind === "python" || x.kind === "code" || x.opt) apply(x, x.marks, "new", x);   // no other page shows these marks
     }
     function part(mark) {                  // one question of a project
       const x = byId.get(mark.slice(0, mark.lastIndexOf(":"))), on = !marked(mark);

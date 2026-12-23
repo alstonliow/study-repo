@@ -525,10 +525,13 @@ class PathTopic:
 
 @dataclass
 class PathMethod:
-    """A method to write by hand; its mark is cpp:<id>, so the id never changes."""
+    """A method to write by hand; its mark is py:<id> or cpp:<id> (METHOD_LANGS), so the id never changes."""
     id: str
     title: str
     block: str                 # the block that states it
+
+
+METHOD_LANGS = {"python": "py", "code": "cpp"}   # key of a course topic -> prefix of its marks, in page order
 
 
 @dataclass
@@ -536,10 +539,16 @@ class CourseTopic:
     """One topic of a course stage: notes to read, methods to write, homework and projects."""
     title: str                 # '' = the title of the branch of the first note read
     read: list[str]
-    code: list[PathMethod]
+    python: list[PathMethod]   # methods to write by hand in Python
+    code: list[PathMethod]     # ... and in C++
     homework: list[str]        # homework nodes, done through the exercises that cite them
     projects: list[tuple[str, int]]      # (project node, number of questions)
     optional: list[str]        # homework nodes that are not required, each with its own mark
+
+    @property
+    def methods(self) -> list[tuple[str, str, PathMethod]]:
+        """(key, mark, method) of every method to write by hand, in the order of METHOD_LANGS."""
+        return [(key, f"{prefix}:{m.id}", m) for key, prefix in METHOD_LANGS.items() for m in getattr(self, key)]
 
 
 @dataclass
@@ -568,7 +577,7 @@ class LearningPath:
     KEYS = {"id", "title", "status", "goal", "stages", "directions"}
     STAGE_KEYS = {"id", "title", "from", "to", "courses", "milestone"}
     TOPIC_KEYS = {"note", "title", "problems", "optional"}
-    COURSE_TOPIC_KEYS = {"title", "read", "code", "homework", "projects", "optional"}
+    COURSE_TOPIC_KEYS = {"title", "read", *METHOD_LANGS, "homework", "projects", "optional"}
 
     def __init__(self, path: Path):
         self.path = path
@@ -617,18 +626,20 @@ class LearningPath:
         return stage
 
     def _course_topic(self, f: Path, t: dict) -> CourseTopic:
-        code, projects = [], []
-        for m in t.get("code") or []:
-            if isinstance(m, dict) and set(m) == {"id", "title", "block"}:
-                code.append(PathMethod(str(m["id"]), str(m["title"]), str(m["block"])))
-            else:
-                self.errors.append((f, "a method needs an id, a title and a block"))
+        methods: dict[str, list[PathMethod]] = {key: [] for key in METHOD_LANGS}
+        projects = []
+        for key, out in methods.items():
+            for m in t.get(key) or []:
+                if isinstance(m, dict) and set(m) == {"id", "title", "block"}:
+                    out.append(PathMethod(str(m["id"]), str(m["title"]), str(m["block"])))
+                else:
+                    self.errors.append((f, "a method needs an id, a title and a block"))
         for x in t.get("projects") or []:
             if isinstance(x, dict) and set(x) == {"id", "parts"} and type(x["parts"]) is int and x["parts"] > 0:
                 projects.append((str(x["id"]), x["parts"]))
             else:
                 self.errors.append((f, "a project needs an id and its number of parts"))
-        return CourseTopic(str(t.get("title") or ""), _texts(t.get("read")), code,
+        return CourseTopic(str(t.get("title") or ""), _texts(t.get("read")), methods["python"], methods["code"],
                            _texts(t.get("homework")), projects, _texts(t.get("optional")))
 
     @property
@@ -1174,8 +1185,8 @@ class Repo:
                         bad(f"'{nid}' is not a public note", st.file)
                     else:
                         blocks |= set(note.blocks)
-                for m in t.code:
-                    once(f"cpp:{m.id}", f"method '{m.id}'")
+                for _, mark, m in t.methods:
+                    once(mark, f"method '{m.id}'")
                     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", m.id):
                         bad(f"method id '{m.id}' must be lowercase words and digits joined by hyphens", st.file)
                     if not m.title:
