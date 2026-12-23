@@ -9,7 +9,9 @@ source_prefix: cmu15213
 outline_from: CMU 15-213 Introduction to Computer Systems, Fall 2015 lectures
 status: draft  # draft until the owner has reviewed the mapping
 
-exclude: []
+exclude:
+  # Technique and theory additions (2026-12-24): not in this course's material
+  - prp-xor-rules
 
 chapters:
 - num: 2

@@ -146,3 +146,30 @@ The knapsack table for four items and capacity 7: each cell chooses between skip
 The table $x(i,c)$ for items (size, value) $(1,1),(3,4),(4,5),(5,7)$ and capacity $S=7$ (row $i$, column $c$), filled from the bottom row $x(n,c)=0$. The answer is $x(0,7)=9$. The highlighted cells follow the choices: the first item is skipped, the items of sizes $3$ and $4$ are taken, and the last does not fit.
 
 :::
+
+<!-- Added 2026-12-24 in our own words (owner decision 2026-12-24); not in the 6.006 notes. TODO: add a source if one is integrated later. -->
+
+Row $i$ of the table uses row $i+1$ only, and only at the same or smaller capacities.
+
+::: {#prp-knapsack-one-row .proposition name="One row is enough"}
+
+Let the sizes be positive. Keep one array $y(0),\dots,y(S)$, all $0$, and for $i=n-1$ down to $0$ set
+$$y(c)\gets\max\{y(c),\ v_i+y(c-s_i)\}\qquad\text{for }c=S,S-1,\dots,s_i.$$
+At the end $y(c)=x(0,c)$ for every $c$, in $O(nS)$ time and $O(S)$ space. If instead $c$ runs upwards, $c=s_i,\dots,S$, then $y(c)$ is the best value when each item may be used any number of times.
+
+:::
+
+::: {.proof}
+
+1. *Downwards.* Suppose $y(c)=x(i+1,c)$ for all $c$ before item $i$. When $y(c)$ is updated, only cells above $c$ have changed, and $c-s_i<c$. So both cells read are still those of item $i+1$, and $y(c)$ becomes $x(i,c)$. A cell $c<s_i$ is not touched, and $x(i,c)=x(i+1,c)$ there. Induction on the number of items processed gives $y(c)=x(0,c)$.
+
+2. *Upwards.* Let $y_0$ be the array before item $i$. We show by induction on $c$ that the new value is
+$$y(c)=\max_{0\le k\le\lfloor c/s_i\rfloor}\bigl(y_0(c-ks_i)+kv_i\bigr).$$
+For $c<s_i$ the cell is unchanged. For $c\ge s_i$, $y(c-s_i)$ already holds its new value when $y(c)$ is updated, so
+$$\begin{aligned}y(c)&=\max\Bigl\{y_0(c),\ v_i+\max_{k\ge0}\bigl(y_0(c-s_i-ks_i)+kv_i\bigr)\Bigr\}\\&=\max_{k\ge0}\bigl(y_0(c-ks_i)+kv_i\bigr).\end{aligned}$$
+
+3. So each item adds any number of copies of itself to the best choice from the items before it.
+
+:::
+
+One row gives the value only. To list the chosen items keep the table, or one bit per pair $(i,c)$ telling whether item $i$ was taken.

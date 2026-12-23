@@ -157,3 +157,27 @@ BFS is usually written with one queue instead of separate levels: start with $s$
 ::: {#fig-breadth-first-search-2 .animation}
 Breadth-first search from $s$ with a queue on the graph of @fig-breadth-first-search-1, one vertex at a time.
 :::
+
+## Testing bipartiteness
+
+<!-- Added 2026-12-24 in our own words (owner decision 2026-12-24); not in the 6.006 lecture or recitation notes. TODO: add a source if one is integrated later. -->
+
+An undirected graph is *bipartite* if its vertices split into two sides so that every edge joins the two sides (@def-bipartite). One search decides this, and gives a proof either way.
+
+::: {#thm-bfs-bipartite .theorem name="Testing bipartiteness"}
+
+Run BFS from one vertex of each connected component of an undirected graph $G$ and colour $v$ by the parity of $d(v)$. If every edge joins two colours, the colours are two sides and $G$ is bipartite. Otherwise some edge $\{u,v\}$ has $d(u)=d(v)$, and it forms with the parent paths of $u$ and $v$ a cycle of odd length, so $G$ is not bipartite. The time is $O(|V|+|E|)$.
+
+:::
+
+::: {.proof}
+
+1. If every edge joins two colours, the vertices with even $d$ and those with odd $d$ are two sides.
+
+2. Otherwise let $\{u,v\}$ have $d(u)$ and $d(v)$ of the same parity. By @thm-bfs $d$ is the distance from the root, so $d(u)$ and $d(v)$ differ by at most $1$; hence $d(u)=d(v)=k$.
+
+3. Follow the parents from $u$ and from $v$, one step each at a time. The two current vertices always have equal $d$, and both chains end at the root, so there is a first common vertex $w$, with $d(w)=j<k$. Before $w$ the chains share no vertex. So the two paths to $w$ and the edge $\{u,v\}$ form a cycle of length $2(k-j)+1$, which is odd.
+
+4. A bipartite graph has no cycle of odd length, since consecutive vertices of a cycle lie on different sides. So the cycle proves that $G$ is not bipartite.
+
+:::

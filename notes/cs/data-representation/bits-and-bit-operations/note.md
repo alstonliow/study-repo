@@ -72,6 +72,33 @@ $$A_{x\&y}=A_x\cap A_y,\quad A_{x\mid y}=A_x\cup A_y,\quad A_{x\,\hat{}\,y}=A_x\
 2. The same argument with $\vee$, $\oplus$ and $\neg$ in place of $\wedge$ gives union, symmetric difference and complement.
 :::
 
+<!-- Added 2026-12-24 in our own words (owner decision 2026-12-24); not in the 15-213 slides. TODO: add a source if one is integrated later. -->
+
+::: {#prp-xor-rules .proposition name="XOR as an operation"}
+
+Let $x,y,z$ be bit vectors of width $w$, let $0$ be the vector of zeros, and write $\oplus$ for `^`. Then
+$$(x\oplus y)\oplus z=x\oplus(y\oplus z),\quad x\oplus y=y\oplus x,\quad x\oplus0=x,\quad x\oplus x=0.$$
+Consequently:
+
+1. the XOR of a list does not depend on its order or bracketing, and two equal entries cancel;
+2. $x\oplus y=z$ exactly when $x=z\oplus y$;
+3. for a list $a_1,a_2,\dots$ with $P_0=0$ and $P_r=a_1\oplus\dots\oplus a_r$,
+$$a_l\oplus a_{l+1}\oplus\dots\oplus a_r=P_r\oplus P_{l-1}\qquad(1\le l\le r).$$
+
+:::
+
+::: {.proof}
+
+1. The four identities can be checked bit by bit. For bits, $a\oplus b$ is the remainder of $a+b$ on division by $2$. So both sides of the first identity are the remainder of $a+b+c$; the second is $a+b=b+a$, the third $a+0=a$, and the fourth says that $2a$ is even.
+
+2. The first two identities allow any reordering and rebracketing; then $x\oplus x=0$ and $x\oplus0=x$ remove a pair of equal entries.
+
+3. If $x\oplus y=z$, then $z\oplus y=x\oplus(y\oplus y)=x\oplus0=x$. The converse is the same with $x$ and $z$ exchanged.
+
+4. By associativity $P_r=P_{l-1}\oplus(a_l\oplus\dots\oplus a_r)$, so $P_r\oplus P_{l-1}=(a_l\oplus\dots\oplus a_r)\oplus(P_{l-1}\oplus P_{l-1})=a_l\oplus\dots\oplus a_r$.
+
+:::
+
 ::: {#exm-bit-masks .example name="Masks"}
 
 A *mask* selects bits. With $x=$ `0x3B6D`: `x & 0xFF` keeps the low byte, `0x6D`; `x | 0xF` sets the low four bits, giving `0x3B6F`; `x ^ 0xFF00` flips the high byte, giving `0xC46D`. In the set view, `0xFF` is $\{0,\dots,7\}$ and `&` intersects with it.

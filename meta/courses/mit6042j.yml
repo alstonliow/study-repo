@@ -395,6 +395,9 @@ exclude:
   - prob-mit18s096finps-2-q3
   - prob-mit18s096finps-2-q4
   - prob-mit18s096finps-2-q9
+  # Technique and theory additions (2026-12-24): not in this course's material
+  - prp-binomial-mod-prime
+  - prp-factorial-prime-exponent
 
 chapters:
   - num: 1

@@ -69,14 +69,10 @@ exclude:
   # 6.046 recitation problem and example in a 6.006 note
   - prob-mit6046r-5-q1
   - exm-stacking-blocks
-  # Comparators and sweeps after sorting (2026-12-24): not in the 6.006 notes
-  - def-strict-weak-order
-  - prp-strict-weak-order-key
-  - prp-sorted-neighbours
-  - prp-left-end-sweep
-  - fig-comparison-sorting-4
-  - exm-comparison-sorting-comparators
-  - exm-comparison-sorting-isolated
+  # Technique and theory additions (2026-12-24): not in this course's material
+  - thm-dfs-undirected-cycle
+  - thm-bfs-bipartite
+  - prp-knapsack-one-row
 
 chapters:
   - num: 1

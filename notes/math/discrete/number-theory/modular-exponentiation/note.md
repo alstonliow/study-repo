@@ -130,3 +130,29 @@ Simplify $2^9\bmod7$. Since $\varphi(7)=6$, the exponent reduces mod $6$: $9\bmo
 Compute $3^{36}\bmod25$. Here $\varphi(25)=20$ and $\gcd(3,25)=1$, so $3^{36}\equiv3^{36\bmod20}=3^{16}\pmod{25}$. Squaring repeatedly mod $25$: $3^2=9$, $3^4=81\equiv6$, $3^8\equiv6^2=36\equiv11$, $3^{16}\equiv11^2=121\equiv21$. So $3^{36}\equiv21\pmod{25}$, using four multiplications and no number larger than $121$.
 
 :::
+
+## Binomial coefficients modulo a prime
+
+<!-- Added 2026-12-24 in our own words (owner decision 2026-12-24). No registered source states it in this form; TODO: add a source if one is integrated later. -->
+
+::: {#prp-binomial-mod-prime .proposition name="Binomial coefficients from factorial tables"}
+
+Let $p$ be a prime and $N<p$. Compute $f_k=k!\bmod p$ for $k=0,\dots,N$, then $g_N=f_N^{\,p-2}\bmod p$, and $g_{k-1}=k\,g_k\bmod p$ for $k=N$ down to $1$. Then $g_k$ is the inverse of $k!$, and for $0\le r\le n\le N$ the coefficient $\binom nr=n!/(r!\,(n-r)!)$ (@prp-binomial-formula) satisfies
+$$\binom nr\equiv f_n\,g_r\,g_{n-r}\pmod p.$$
+The tables take $O(N+\log p)$ multiplications, and each coefficient after that two.
+
+:::
+
+::: {.proof}
+
+1. Since $N<p$, $p$ divides none of $1,\dots,N$, hence not $N!$ (@thm-euclidlemma). By @cor-flt, $f_N\cdot f_N^{\,p-2}=f_N^{\,p-1}\equiv1$, so $g_N$ is the inverse of $N!$.
+
+2. If $g_k\,k!\equiv1$, then $g_{k-1}\,(k-1)!\equiv g_k\,k\,(k-1)!=g_k\,k!\equiv1$.
+
+3. Multiply $\binom nr\,r!\,(n-r)!=n!$ by $g_r\,g_{n-r}$.
+
+4. The table $f$ takes $N$ multiplications, the power $O(\log p)$ (@prp-fastexpcost) and the table $g$ another $N$.
+
+:::
+
+For $n\ge p$ the factorials vanish modulo $p$ and the method fails; Lucas' theorem (@thm-lucas) applies there. In C++ multiply in 64 bits and reduce after every product.

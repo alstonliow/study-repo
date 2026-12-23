@@ -161,3 +161,30 @@ Primes thin out, but only slowly: by the Prime Number Theorem (@thm-prime-number
 The primes up to $60$ (shaded): $17$ of the first $60$ integers
 
 :::
+
+## The exponent of a prime in a factorial
+
+<!-- Added 2026-12-24 in our own words (owner decision 2026-12-24). No registered source states it; TODO: add a source if one is integrated later. -->
+
+::: {#prp-factorial-prime-exponent .proposition name="Exponent of a prime in $n!$"}
+
+For a prime $p$ and an integer $m\ge1$, let $\nu_p(m)$ be the largest $e$ with $p^e\mid m$. For every $n\ge0$,
+$$\nu_p(n!)=\sum_{k\ge1}\Bigl\lfloor\frac n{p^k}\Bigr\rfloor,$$
+a finite sum, since the terms with $p^k>n$ are $0$.
+
+:::
+
+::: {.proof}
+
+1. We use Euclid's lemma (@thm-euclidlemma), proved later in this chapter from the gcd and without this formula: a product of integers that $p$ does not divide is not divisible by $p$.
+
+2. Let $q=\lfloor n/p\rfloor$. The multiples of $p$ among $1,\dots,n$ are $p,2p,\dots,qp$, with product $p^q\,q!$. So $n!=p^q\,q!\,c$, where $c$ is the product of the other numbers, so $p\nmid c$ by step 1.
+
+3. Write $q!=p^ar$ with $a=\nu_p(q!)$, so $p\nmid r$. Then $n!=p^{q+a}\,rc$, and $p\nmid rc$ by step 1. Hence $\nu_p(n!)=q+\nu_p(q!)$.
+
+4. For $k\ge1$ and every integer $t$: $t\le q/p^k\iff tp^k\le q\iff tp^{k+1}\le n\iff t\le n/p^{k+1}$. Hence $\lfloor q/p^k\rfloor=\lfloor n/p^{k+1}\rfloor$.
+
+5. Induction on $n$. For $n<p$ both sides are $0$, by step 1. For $n\ge p$ we have $q<n$, so by steps 3 and 4
+$$\nu_p(n!)=q+\sum_{k\ge1}\Bigl\lfloor\frac q{p^k}\Bigr\rfloor=\Bigl\lfloor\frac np\Bigr\rfloor+\sum_{k\ge1}\Bigl\lfloor\frac n{p^{k+1}}\Bigr\rfloor=\sum_{k\ge1}\Bigl\lfloor\frac n{p^k}\Bigr\rfloor.$$
+
+:::

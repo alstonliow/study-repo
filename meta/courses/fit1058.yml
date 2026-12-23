@@ -341,6 +341,9 @@ exclude:
   - prob-mit6041f10-4-q4
   # MIT 18.S096 F13 integration (2026-12-03): its problems in shared notes
   - prob-mit18s096finps-2-q2
+  # Technique and theory additions (2026-12-24): not in this course's material
+  - prp-binomial-mod-prime
+  - prp-factorial-prime-exponent
 
 chapters:
   - num: 1

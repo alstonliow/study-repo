@@ -145,4 +145,26 @@ Connected components by Full-DFS, starting runs in alphabetical order. Each run 
 
 :::
 
+<!-- Added 2026-12-24 in our own words (owner decision 2026-12-24); not in the 6.006 notes. TODO: add a source if one is integrated later. -->
+
+In an undirected graph a search sees every tree edge again from its other end, which is not a cycle.
+
+::: {#thm-dfs-undirected-cycle .theorem name="Cycles in undirected graphs"}
+
+An undirected graph $G$ has a cycle if and only if some visit of Full-DFS, at a vertex $u$, examines a neighbour $v\ne P(u)$ that has already been visited. In the first such case $v$ is an ancestor of $u$, so the parent pointers from $u$ to $v$ and the edge $\{u,v\}$ give a cycle, found in $O(|V|+|E|)$ time.
+
+:::
+
+::: {.proof}
+
+1. *No such case, no cycle.* Every vertex is visited and examines all its neighbours. If each neighbour $v$ of $u$ is $P(u)$ or unvisited (then $P(v)=u$), every edge joins a vertex to its parent. In a cycle of such edges take the vertex $w$ visited last: its two neighbours on the cycle were visited before it, and a child is visited after its parent, so both are $P(w)$. But they are two different vertices.
+
+2. Of the two ends of an edge, the one visited first is an ancestor of the other: its visit examines the other and does not finish before the other has been visited.
+
+3. *The first case.* Suppose $v$ is not an ancestor of $u$. By step 2 it is a descendant, visited during the visit of $u$, which is now examining it for the only time; so $v$ is not a child of $u$. The visit of $v$ is over, and during it $v$ examined $u$, which was visited and was not $P(v)$. That was an earlier case, a contradiction.
+
+4. So $v$ is an ancestor of $u$ other than $P(u)$, at least two parent steps above $u$: the tree path and the edge form a cycle. Full-DFS takes $O(|V|+|E|)$ time and reading the path $O(|V|)$.
+
+:::
+
 The finishing order of Full-DFS also gives a topological order of a DAG and detects directed cycles (@sec-cs-graph-algorithms-topological-sort).
