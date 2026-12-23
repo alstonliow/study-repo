@@ -1,9 +1,10 @@
 # Algorithms stage 1, 800-1400 (meta/SPEC.md §17.17). List approved by the owner 2026-12-22.
-# Topics in learning order; problems from easy to hard. Titles, judges, ratings and links are not
-# written here: they come from the resource files.
+# Two lines. `topics`: problems, topics in learning order, problems from easy to hard.
+# `theory`: what to read, write in C++, prove and hand in (list approved by the owner 2026-12-24).
+# Titles, judges, ratings and links are not written here: they come from the notes and resource files.
 topics:
-- note: cs/sorting/comparison-sorting
-  title: Sorting
+- title: Sorting
+  read: [cs/sorting/comparison-sorting]
   problems:
   - res-codeforces-helpful-maths
   - res-codeforces-remove-smallest
@@ -14,7 +15,7 @@ topics:
   - res-codeforces-vanya-and-lanterns
   - res-codeforces-playing-in-a-casino
   - res-cses-nested-ranges-check
-- note: cs/algorithm-patterns/two-pointers
+- read: [cs/algorithm-patterns/two-pointers]
   problems:
   - res-leetcode-move-zeroes
   - res-codeforces-sereja-and-dima
@@ -26,8 +27,8 @@ topics:
   - res-leetcode-container-with-most-water
   - res-cses-sum-of-three-values
   - res-codeforces-pair-of-topics
-- note: cs/sorting/binary-search
-  title: Binary Search
+- title: Binary Search
+  read: [cs/sorting/binary-search, cs/sorting/ternary-search]
   problems:
   - res-leetcode-search-insert-position
   - res-codeforces-can-i-square
@@ -39,8 +40,8 @@ topics:
   - res-leetcode-search-in-rotated-sorted-array
   - res-cses-array-division
   - res-codeforces-maximum-median
-- note: cs/data-structures/hashing
-  title: Hashing
+- title: Hashing
+  read: [cs/data-structures/hashing]
   problems:
   - res-leetcode-two-sum
   - res-codeforces-all-distinct
@@ -52,7 +53,7 @@ topics:
   - res-codeforces-registration-system
   - res-leetcode-longest-consecutive-sequence
   - res-cses-sum-of-four-values
-- note: cs/range-queries/prefix-sums
+- read: [cs/range-queries/prefix-sums, cs/algorithms/maximum-subarray]
   problems:
   - res-cses-static-range-sum-queries
   - res-codeforces-odd-queries
@@ -64,7 +65,7 @@ topics:
   - res-cses-subarray-sums-ii
   - res-cses-subarray-divisibility
   - res-codeforces-karen-and-coffee
-- note: cs/algorithm-patterns/sliding-window
+- read: [cs/algorithm-patterns/sliding-window]
   problems:
   - res-codeforces-blank-space
   - res-codeforces-kefa-and-first-steps
@@ -75,8 +76,8 @@ topics:
   - res-leetcode-find-all-anagrams-in-a-string
   - res-codeforces-two-sort
   - res-cses-distinct-values-subarrays-ii
-- note: cs/data-structures/stacks-and-queues
-  title: Stacks and Queues
+- title: Stacks and Queues
+  read: [cs/data-structures/stacks-and-queues]
   problems:
   - res-leetcode-valid-parentheses
   - res-codeforces-restoring-the-duration-of-tasks
@@ -88,8 +89,8 @@ topics:
   - res-cses-nearest-smaller-values
   - res-cses-sliding-window-minimum
   - res-cses-advertisement
-- note: cs/algorithm-patterns/greedy-algorithms
-  title: Greedy
+- title: Greedy
+  read: [cs/algorithm-patterns/greedy-algorithms]
   problems:
   - res-codeforces-one-d-eraser
   - res-codeforces-twins
@@ -101,7 +102,7 @@ topics:
   - res-leetcode-jump-game-ii
   - res-cses-missing-coin-sum
   - res-codeforces-exams
-- note: cs/algorithm-patterns/backtracking
+- read: [cs/algorithm-patterns/backtracking]
   problems:
   - res-codeforces-system-of-equations
   - res-codeforces-lucky-division
@@ -113,3 +114,35 @@ topics:
   - res-codeforces-preparing-olympiad
   - res-cses-chessboard-and-queens
   - res-leetcode-word-search
+theory:
+- title: Data structures for sequences
+  read: [math/discrete/sequences/big-o, cs/algorithms/problems-and-algorithms, cs/data-structures/interfaces, cs/data-structures/linked-lists-and-dynamic-arrays, cs/data-structures/linked-lists, cs/data-structures/dynamic-arrays]
+  code:
+  - {id: linked-list, title: Linked list, block: def-linked-list}
+  - {id: dynamic-array, title: Dynamic array, block: def-dynamic-array}
+  prove: [thm-dynamic-array-append]
+  homework: [prob-mit6006s20-1-q3]
+- title: Comparison sorting
+  read: [cs/sorting/comparison-sorting, cs/sorting/elementary-sorts, math/discrete/sequences/solving-recurrences, cs/sorting/merge-sort]
+  code:
+  - {id: insertion-sort, title: Insertion sort, block: def-insertion-sort}
+  - {id: merge-sort, title: Merge sort, block: def-merge-sort}
+  prove: [thm-selection-insertion-sort, thm-merge-sort]
+  homework: [prob-clrs3e-2-q2, prob-mit6046s15-1-q12]
+- title: Binary search and lower bounds
+  read: [cs/sorting/binary-search, cs/sorting/comparison-lower-bounds]
+  prove: [prp-binary-search, thm-comparison-search-lower-bound, thm-comparison-sort-lower-bound]
+  homework: [prob-mit6006s20-2-q3, prob-clrs3e-8-q4]
+- title: Hashing
+  read: [cs/data-structures/hashing]
+  code:
+  - {id: hash-table, title: Hash table, block: def-hash-table}
+  prove: [thm-chain-length]
+  homework: [prob-mit6006s20-3-q2]
+- title: Sorting in linear time
+  read: [cs/sorting/linear-sorting, cs/sorting/counting-sort, cs/sorting/radix-sort]
+  code:
+  - {id: counting-sort, title: Counting sort, block: def-counting-sort}
+  - {id: radix-sort, title: Radix sort, block: def-radix-sort}
+  prove: [prp-counting-sort, thm-radix-sort]
+  homework: [prob-mit6006s20-3-q4]

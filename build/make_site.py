@@ -89,12 +89,13 @@ MARKED_BLOCKS = {"def", "thm", "prp", "lem", "cor", "exm", "cpt", "cmd", "ses"} 
 
 def path_marks(paths: list) -> dict[str, list[str]]:
     """The marks only a learning path sets (SPEC §17.17.4), for the activity day list: id -> [title, group,
-    page]. The other marks of a course stage are a note's or an exercise's, which have their names already."""
+    page]. The other marks of a course stage or a theory line are a note's, a block's or an exercise's, which
+    have their names already."""
     out: dict[str, list[str]] = {}
     for p in paths:
         for st in p.stages:
             page = f"paths/{p.slug}/{st.id}.html"
-            for d in (d for _, rows in web.course_items(st, "") for d in rows):
+            for d in (d for _, rows in web.course_items([*st.study, *st.theory], "") for d in rows):
                 if d["kind"] in model.METHOD_LANGS:                       # the block to write it from
                     out[d["marks"][0]] = [d["title"], web.KIND_LABEL[d["kind"]], d["url"]]
                 elif d["kind"] == "project":                            # ticked on the stage page

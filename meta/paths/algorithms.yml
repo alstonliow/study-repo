@@ -5,6 +5,7 @@ id: path-algorithms
 title: Algorithms
 status: confirmed
 goal: 2100
+courses: [mit6006, mit6046]     # what the theory line covers (SPEC §17.17)
 stages:
 - {id: foundations, title: Foundations, from: 800, to: 1400}
 - {id: search-and-number-theory, title: Search and number theory, from: 1200, to: 1500}

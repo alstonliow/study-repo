@@ -1,8 +1,9 @@
 # Algorithms stage 2, 1200-1500 (meta/SPEC.md §17.17). List approved by the owner 2026-12-23.
-# Topics in learning order; problems from easy to hard. Titles, judges, ratings and links are not
-# written here: they come from the resource files.
+# Two lines. `topics`: problems, topics in learning order, problems from easy to hard.
+# `theory`: what to read, write in C++, prove and hand in (list approved by the owner 2026-12-24).
+# Titles, judges, ratings and links are not written here: they come from the notes and resource files.
 topics:
-- note: math/discrete/number-theory/divisibility-and-primes
+- read: [math/discrete/number-theory/divisibility-and-primes, math/discrete/number-theory/gcd-and-euclidean-algorithm]
   problems:
   - res-cses-trailing-zeros
   - res-codeforces-buying-shovels
@@ -13,7 +14,7 @@ topics:
   - res-codeforces-number-game
   - res-codeforces-division
   optional: [res-codeforces-drazil-and-factorial, res-codeforces-number-game]
-- note: math/discrete/number-theory/sieve-of-eratosthenes
+- read: [math/discrete/number-theory/sieve-of-eratosthenes]
   problems:
   - res-cses-counting-divisors
   - res-codeforces-sherlock-and-his-girlfriend
@@ -24,8 +25,8 @@ topics:
   - res-cses-next-prime
   - res-cses-permutation-rounds
   optional: [res-cses-next-prime, res-cses-permutation-rounds]
-- note: math/discrete/number-theory/modular-arithmetic
-  title: Modular Arithmetic
+- title: Modular Arithmetic
+  read: [math/discrete/number-theory/modular-arithmetic]
   problems:
   - res-cses-bit-strings
   - res-codeforces-jzzhu-and-sequences
@@ -36,8 +37,8 @@ topics:
   - res-codeforces-divisibility-by-eight
   - res-codeforces-plus-and-multiply
   optional: [res-codeforces-i-hate-one-thousand-one-hundred-eleven, res-codeforces-divisibility-by-eight]
-- note: cs/graph-algorithms/breadth-first-search
-  title: Breadth-First Search
+- title: Breadth-First Search
+  read: [math/discrete/graph/representing-graphs, cs/graph-algorithms/breadth-first-search]
   problems:
   - res-cses-knight-moves-grid
   - res-cses-message-route
@@ -48,8 +49,8 @@ topics:
   - res-cses-swap-game
   - res-cses-graph-girth
   optional: [res-cses-swap-game, res-cses-graph-girth]
-- note: cs/graph-algorithms/depth-first-search
-  title: Depth-First Search
+- title: Depth-First Search
+  read: [cs/graph-algorithms/depth-first-search]
   problems:
   - res-cses-counting-rooms
   - res-cses-subordinates
@@ -60,8 +61,8 @@ topics:
   - res-codeforces-journey
   - res-cses-even-outdegree-edges
   optional: [res-codeforces-journey, res-cses-even-outdegree-edges]
-- note: cs/data-representation/bits-and-bit-operations
-  title: Bit Operations
+- title: Bit Operations
+  read: [cs/data-representation/bits-and-bit-operations]
   problems:
   - res-leetcode-single-number
   - res-cses-gray-code
@@ -72,8 +73,8 @@ topics:
   - res-codeforces-powered-addition
   - res-codeforces-agaga-xooorrr
   optional: [res-cses-counting-bits, res-codeforces-powered-addition]
-- note: cs/data-structures/binary-heaps
-  title: Binary Heaps
+- title: Binary Heaps
+  read: [cs/data-structures/binary-heaps]
   problems:
   - res-leetcode-kth-largest-element-in-an-array
   - res-cses-room-allocation
@@ -84,3 +85,30 @@ topics:
   - res-cses-bubble-sort-rounds-ii
   - res-leetcode-find-median-from-data-stream
   optional: [res-cses-bubble-sort-rounds-ii, res-leetcode-find-median-from-data-stream]
+theory:
+- title: Binary search trees
+  read: [cs/data-structures/binary-trees, cs/data-structures/binary-search-trees, cs/data-structures/avl-trees]
+  code:
+  - {id: avl-tree, title: AVL tree, block: def-height-balanced}
+  prove: [thm-avl-height, thm-avl-global-rebalance]
+  homework: [prob-mit6006s20-4-q6]
+- title: Binary heaps
+  read: [cs/data-structures/binary-heaps, cs/data-structures/build-heap, cs/sorting/heap-sort]
+  code:
+  - {id: binary-heap, title: Binary heap, block: prp-heap-insert-delete}
+  - {id: heap-sort, title: Heap sort, block: def-heap-sort}
+  prove: [thm-build-heap]
+  homework: [prob-mit6006s20-4-q3]
+- title: Graph search
+  read: [math/discrete/graph/directed-graphs, math/discrete/graph/connectivity, cs/graph-algorithms/breadth-first-search, cs/graph-algorithms/depth-first-search, cs/graph-algorithms/topological-sort]
+  code:
+  - {id: topological-sort, title: Topological sort, block: def-kahn}
+  prove: [thm-bfs, thm-dfs, thm-dfs-topological-sort, thm-dfs-cycle-detection]
+  homework: [prob-mit6006s20-5-q4, prob-mit6006-10-q1, prob-clrs3e-22-q1]
+- title: Quicksort and selection
+  read: [cs/algorithms/randomized-algorithms, cs/sorting/quicksort, cs/sorting/selection, cs/sorting/randomized-selection, cs/algorithms/divide-and-conquer, cs/sorting/median-of-medians]
+  code:
+  - {id: quicksort, title: Quicksort, block: def-quicksort}
+  - {id: randomized-select, title: Randomized select, block: def-randomized-select}
+  prove: [thm-randomized-quicksort, thm-randomized-select, thm-median-of-medians]
+  homework: [prob-mit6046s15-4-q2, prob-mit6046s15-1-q2, prob-clrs3e-9-q2]

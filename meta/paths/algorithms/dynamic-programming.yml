@@ -1,8 +1,9 @@
 # Algorithms stage 3, 1300-1600 (meta/SPEC.md §17.17). List approved by the owner 2026-12-24.
-# Topics in learning order; problems from easy to hard. Titles, judges, ratings and links are not
-# written here: they come from the resource files.
+# Two lines. `topics`: problems, topics in learning order, problems from easy to hard.
+# `theory`: what to read, write in C++, prove and hand in (list approved by the owner 2026-12-24).
+# Titles, judges, ratings and links are not written here: they come from the notes and resource files.
 topics:
-- note: cs/algorithm-design/subproblem-design
+- read: [cs/algorithm-design/recursive-algorithms, cs/algorithm-design/subproblem-design]
   problems:
   - res-cses-grid-paths-i
   - res-codeforces-vacations
@@ -15,7 +16,7 @@ topics:
   - res-cses-edit-distance
   - res-codeforces-array-walk
   optional: [res-codeforces-mashmokh-and-acm, res-codeforces-mortal-kombat-tower]
-- note: cs/algorithm-design/coin-change
+- read: [cs/algorithm-design/coin-change, cs/algorithm-design/coin-ways]
   problems:
   - res-cses-minimizing-coins
   - res-codeforces-yet-another-coin-problem
@@ -23,8 +24,8 @@ topics:
   - res-cses-dice-combinations
   - res-cses-coin-combinations-ii
   - res-codeforces-k-tree
-- note: cs/algorithm-design/knapsack
-  title: Knapsack
+- title: Knapsack
+  read: [cs/algorithm-design/subset-sum, cs/algorithm-design/knapsack]
   problems:
   - res-cses-money-sums
   - res-codeforces-rudolf-and-the-ball-game
@@ -35,8 +36,8 @@ topics:
   - res-cses-book-shop-ii
   - res-codeforces-baby-ehab-partitions-again
   optional: [res-codeforces-rudolf-and-the-ball-game, res-codeforces-baby-ehab-partitions-again]
-- note: math/combinatorics/foundations/combinations
-  title: Combinations
+- title: Combinations
+  read: [math/discrete/number-theory/modular-exponentiation, math/combinatorics/foundations/combinations]
   problems:
   - res-codeforces-pashmak-and-flowers
   - res-codeforces-dreamoon-and-wifi
@@ -47,8 +48,8 @@ topics:
   - res-codeforces-advertising-agency
   - res-codeforces-almost-identity-permutations
   optional: [res-codeforces-binary-search, res-codeforces-almost-identity-permutations]
-- note: cs/sorting/ternary-search
-  title: Binary and Ternary Search
+- title: Binary and Ternary Search
+  read: [cs/sorting/ternary-search]
   problems:
   - res-codeforces-poisoned-dagger
   - res-cses-multiplication-table
@@ -61,7 +62,7 @@ topics:
   - res-codeforces-meeting-on-the-line
   - res-codeforces-devu-and-his-brother
   optional: [res-codeforces-burning-midnight-oil, res-codeforces-hamburgers, res-codeforces-devu-and-his-brother]
-- note: cs/algorithm-patterns/construction-techniques
+- read: [cs/algorithm-patterns/construction-techniques]
   problems:
   - res-cses-grid-coloring-i
   - res-codeforces-build-permutation
@@ -74,3 +75,20 @@ topics:
   - res-codeforces-ehab-and-prefix-mexs
   - res-cses-filling-trominos
   optional: [res-cses-grid-coloring-i, res-codeforces-ehab-and-prefix-mexs, res-cses-filling-trominos]
+theory:
+- title: Shortest paths in DAGs
+  read: [cs/graph-algorithms/weighted-shortest-paths, cs/graph-algorithms/dag-shortest-paths]
+  code:
+  - {id: dag-relaxation, title: DAG relaxation, block: def-dag-relaxation}
+  prove: [lem-relaxation-safe, thm-dag-relaxation]
+- title: Dynamic programming
+  read: [cs/algorithm-design/recursive-algorithms, cs/algorithm-design/bowling, cs/algorithms/maximum-subarray, cs/algorithm-design/subproblem-design, cs/algorithm-design/lcs, cs/algorithm-design/lis, cs/algorithm-design/coin-game, cs/algorithm-design/more-dynamic-programs, cs/algorithm-design/arithmetic-parenthesization, cs/algorithm-design/piano-fingering]
+  prove: [thm-dp-time, thm-maximum-subarray-scan, lem-lcs-relation]
+  homework: [prob-mit6006s20-7-q2, prob-mit6006s20-7-q4]
+- title: Pseudopolynomial time
+  read: [cs/algorithm-design/pseudopolynomial-time, cs/algorithm-design/rod-cutting, cs/algorithm-design/subset-sum, cs/algorithm-design/knapsack]
+  homework: [prob-mit6006s20-8-q2]
+- title: Greedy algorithms
+  read: [cs/algorithm-patterns/greedy-algorithms, cs/algorithm-patterns/weighted-interval-scheduling]
+  prove: [thm-earliest-finish]
+  homework: [prob-clrs3e-16-q1]

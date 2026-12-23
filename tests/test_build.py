@@ -1904,7 +1904,7 @@ class TestLearningPaths(Repo):
 
     @staticmethod
     def topic(note: str, *problems: int, title: str = "") -> str:
-        return (f"- note: t/alpha/{note}\n" + (f"  title: {title}\n" if title else "")
+        return (f"- read: [t/alpha/{note}]\n" + (f"  title: {title}\n" if title else "")
                 + f"  problems: [{', '.join(f'res-judge-p{i}' for i in problems)}]\n")
 
     def test_stage_page(self):
@@ -1923,7 +1923,11 @@ class TestLearningPaths(Repo):
                       '<span class="rt" style="--c:var(--lc-easy)">Easy</span></li>', page)
         self.assertIn('<span class="tn">Basics</span>', page)
         self.assertIn('<span class="tn">Second note</span>', page)
-        self.assertIn('href="../../notes/t/alpha/second.html#practice"', page)
+        self.assertEqual(re.findall(r'<span class="lab">(Read|Problems)</span>', page), ["Read", "Problems"] * 2)
+        self.assertIn('<li class="rw rd" data-note="t/alpha/second"><span class="hit" role="img" aria-label="Not done">', page)
+        self.assertIn('href="../../notes/t/alpha/second.html" data-sheet="Second note"', page)
+        self.assertNotIn("More problems", page)
+        self.assertNotIn('role="tablist"', page)                   # no theory line: no switch, one card
         self.assertIn('<li class=goal><span title="More"><b>2</b><span>2100</span>', page)     # no list: not a link
         self.assertIn('<span>2100+</span><i class="vh">After</i>', page)
         self.assertIn('"here":0', page)
@@ -2033,6 +2037,106 @@ class TestLearningPaths(Repo):
         self.assertIn("goal must be a rating or the name of the last task", out)
         (self.root / "meta/paths/lost").mkdir()
         self.assertIn("meta/paths/lost: no path file lost.yml", self.check().stdout)
+
+
+    HEAD_THEORY = HEAD + "courses: [demo]\n"
+    THEORY = """theory:
+- title: Widgets
+  read: [t/alpha/first]
+  code:
+  - {id: widget-check, title: Widget check, block: def-widget}
+  prove: [thm-widget]
+  homework: [prob-first-01]
+- title: Gadgets
+  read: [t/alpha/second]
+  prove: [thm-gadget]
+"""
+
+    def test_theory_line(self):
+        self.write(self.topic("first", *range(8)) + self.THEORY, head=self.HEAD_THEORY)
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        site = generate(self.root)
+        page = (site / "paths/demo/start.qmd").read_text()
+        self.assertIn('<div class="lines" role="tablist" aria-label="Line" hidden>', page)
+        self.assertIn('id="tab-theory" data-line="theory" aria-controls="line-theory" aria-selected="false" tabindex=-1>Theory', page)
+        self.assertEqual(page.count('role="tabpanel"'), 2)
+        card = page.split('<div class="now theory" role="region" aria-label="Theory">')[1].split('<div class="topics"')[0]
+        self.assertIn('<span class="lab next">Read</span></div><h2>First note</h2>', card)
+        self.assertIn('data-sheet="First note">Open <i class="bi bi-arrow-right"', card)
+        theory = page.split('id="line-theory"')[1]
+        self.assertEqual(re.findall(r'<span class="lab">(Read|In C\+\+|Prove|Homework)</span>', theory),
+                         ["Read", "In C++", "Prove", "Homework", "Read", "Prove"])         # the groups, in page order
+        self.assertIn('href="../../notes/t/alpha/first.html#thm-widget" data-sheet="Widget theorem" data-fold="thm-widget">'
+                      'Widget theorem</a>', theory)
+        self.assertIn('href="../../notes/t/alpha/first.html#prob-first-01"', theory)
+        self.assertIn('<span class="rg">DEMO100</span>', theory)                  # the course holding the topic's notes
+        self.assertIn('"kind":"theory"', page)
+        self.assertIn('"marks":["thm-widget"]', page)                             # a proof has the block's own mark
+        self.assertIn('"marks":["cpp:widget-check"]', page)
+        marks = json.loads((site / "site-data.json").read_text())["pathMarks"]
+        self.assertEqual(marks, {"cpp:widget-check": ["Widget check", "In C++", "notes/t/alpha/first.html#def-widget"]})
+
+    def test_theory_on_the_overview(self):
+        self.write(self.topic("first", *range(8)) + self.THEORY, head=self.HEAD_THEORY)
+        page = (generate(self.root) / "paths/index.qmd").read_text()
+        self.assertIn('<a class="first" data-theory="demo" href="demo/start.html#theory">', page)
+        self.assertIn("<small>Theory · Read</small>First note</span>", page)
+        self.assertIn('<span class="lab">DEMO100</span><span class="bricks" role="img" aria-label="DEMO100">', page)
+        self.assertIn('<i data-need="t/alpha/first thm-widget" title="First note"></i>'     # in lecture order
+                      '<i data-need="t/alpha/second thm-gadget" title="Second note"></i></span>', page)
+
+    def test_theory_errors(self):
+        start = "meta/paths/demo/start.yml"
+        cases = [
+            ("prove: [thm-widget]", "prove: [thm-gadget]", "prove: block 'thm-gadget' is in no note its topic reads"),
+            ("prove: [thm-widget]", "prove: [def-widget]", "prove: 'def-widget' is not a theorem, proposition or lemma"),
+            ("block: def-widget", "block: thm-gadget", "widget-check: block 'thm-gadget' is in no note its topic reads"),
+            ("[prob-first-01]", "[prob-nowhere]", "homework: 'prob-nowhere' is no exercise of a note its topic reads"),
+            ("read: [t/alpha/second]", "read: [t/alpha/first]", "t/alpha/first is listed twice (start, start)"),
+            ("read: [t/alpha/second]", "read: [t/alpha/gone]", "'t/alpha/gone' is not a public note"),
+            ("- title: Widgets\n  read", "- read", "a topic of the theory line needs a title and notes to read"),
+            ("  code:", "  python: []\n  code:", "unknown key 'python'"),
+        ]
+        for old, new, message in cases:
+            with self.subTest(message):
+                self.write(self.topic("first", 0) + self.THEORY.replace(old, new, 1), head=self.HEAD_THEORY)
+                r = self.check()
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn(f"{start}: {message}", r.stdout)
+        self.write(self.topic("first", 0) + self.THEORY, head=self.HEAD + "courses: [nowhere]\n")
+        self.assertIn("'nowhere' is not a public course", self.check().stdout)
+        self.edit("notes/t/alpha/first/note.md", "::: {.proof}\n1. Trivial.\n\n2. Done.\n:::\n", "")
+        self.write(self.topic("first", 0) + self.THEORY, head=self.HEAD_THEORY)
+        self.assertIn(f"{start}: prove: 'thm-widget' has no proof in its note", self.check().stdout)
+
+    def test_theory_order_and_reading(self):
+        # a note may be read in both lines and in later stages; the theory line's order is only a warning
+        first, second = self.THEORY.split("- title: Gadgets")
+        turned = "theory:\n- title: Gadgets" + second + first.replace("theory:\n", "")
+        self.write(self.topic("first", 0) + turned, head=self.HEAD_THEORY,
+                   more=self.topic("first", 1))
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("theory: t/alpha/second comes before t/alpha/first, which it requires", r.stdout)
+
+    def test_problem_practises_one_of_the_notes_read(self):
+        self.write("- read: [t/alpha/first, t/alpha/second]\n  problems: [res-judge-p8]\n")
+        self.assertEqual(self.check().returncode, 0, self.check().stdout)
+
+    def test_method_ids_across_paths(self):
+        self.write(self.topic("first", 0) + self.THEORY, head=self.HEAD_THEORY)
+        folder = self.root / "meta/paths/zoo"
+        folder.mkdir()
+        (self.root / "meta/paths/zoo.yml").write_text(
+            "id: path-zoo\ntitle: Zoo\nstatus: draft\ngoal: Write it up\nstages:\n- {id: start, title: Start}\n",
+            encoding="utf-8")
+        (folder / "start.yml").write_text(
+            "topics:\n- read: [t/alpha/first]\n  code:\n  - {id: widget-check, title: Widget check, block: def-widget}\n",
+            encoding="utf-8")
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("meta/paths/zoo.yml: method 'widget-check' is also in path-demo", r.stdout)
 
 
 class TestCourseStages(Repo):
