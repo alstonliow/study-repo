@@ -1,119 +1,17 @@
-# Algorithms path: a checklist of judge problems (meta/SPEC.md §17.17).
-# List approved by the owner 2026-12-22; build/web.py path_page makes the page.
-# Topics in learning order; problems from easy to hard. Titles, judges, ratings and links are not
-# written here: they come from the resource files.
+# Algorithms path: its stages up to Codeforces 2100 (meta/SPEC.md §17.17).
+# Stages approved by the owner 2026-12-23; build/web.py makes the pages. A stage with a list has its
+# own file, algorithms/<stage id>.yml.
 id: path-algorithms
 title: Algorithms
 status: confirmed
-topics:
-- note: cs/sorting/comparison-sorting
-  title: Sorting
-  problems:
-  - res-codeforces-helpful-maths
-  - res-codeforces-remove-smallest
-  - res-cses-distinct-numbers
-  - res-codeforces-balanced-round
-  - res-codeforces-laptops
-  - res-leetcode-merge-intervals
-  - res-codeforces-vanya-and-lanterns
-  - res-codeforces-playing-in-a-casino
-  - res-cses-nested-ranges-check
-- note: cs/algorithm-patterns/two-pointers
-  problems:
-  - res-leetcode-move-zeroes
-  - res-codeforces-sereja-and-dima
-  - res-codeforces-prefiquence
-  - res-cses-apartments
-  - res-cses-ferris-wheel
-  - res-cses-sum-of-two-values
-  - res-codeforces-eating-candies
-  - res-leetcode-container-with-most-water
-  - res-cses-sum-of-three-values
-  - res-codeforces-pair-of-topics
-- note: cs/sorting/binary-search
-  title: Binary Search
-  problems:
-  - res-leetcode-search-insert-position
-  - res-codeforces-can-i-square
-  - res-codeforces-interesting-drink
-  - res-leetcode-find-first-and-last-position-of-element-in-sorted-array
-  - res-codeforces-building-an-aquarium
-  - res-cses-factory-machines
-  - res-codeforces-k-th-not-divisible-by-n
-  - res-leetcode-search-in-rotated-sorted-array
-  - res-cses-array-division
-  - res-codeforces-maximum-median
-- note: cs/data-structures/hashing
-  title: Hashing
-  problems:
-  - res-leetcode-two-sum
-  - res-codeforces-all-distinct
-  - res-codeforces-word-game
-  - res-codeforces-double-strings
-  - res-codeforces-train-and-queries
-  - res-leetcode-group-anagrams
-  - res-codeforces-same-differences
-  - res-codeforces-registration-system
-  - res-leetcode-longest-consecutive-sequence
-  - res-cses-sum-of-four-values
-- note: cs/range-queries/prefix-sums
-  problems:
-  - res-cses-static-range-sum-queries
-  - res-codeforces-odd-queries
-  - res-codeforces-sereja-and-suffixes
-  - res-codeforces-eating-queries
-  - res-leetcode-product-of-array-except-self
-  - res-cses-maximum-subarray-sum
-  - res-cses-forest-queries
-  - res-cses-subarray-sums-ii
-  - res-cses-subarray-divisibility
-  - res-codeforces-karen-and-coffee
-- note: cs/algorithm-patterns/sliding-window
-  problems:
-  - res-codeforces-blank-space
-  - res-codeforces-kefa-and-first-steps
-  - res-codeforces-black-and-white-stripe
-  - res-leetcode-minimum-size-subarray-sum
-  - res-cses-playlist
-  - res-cses-subarray-sums-i
-  - res-leetcode-find-all-anagrams-in-a-string
-  - res-codeforces-two-sort
-  - res-cses-distinct-values-subarrays-ii
-- note: cs/data-structures/stacks-and-queues
-  title: Stacks and Queues
-  problems:
-  - res-leetcode-valid-parentheses
-  - res-codeforces-restoring-the-duration-of-tasks
-  - res-codeforces-move-brackets
-  - res-codeforces-yetnotherrokenkeoard
-  - res-leetcode-evaluate-reverse-polish-notation
-  - res-codeforces-even-positions
-  - res-leetcode-min-stack
-  - res-cses-nearest-smaller-values
-  - res-cses-sliding-window-minimum
-  - res-cses-advertisement
-- note: cs/algorithm-patterns/greedy-algorithms
-  title: Greedy
-  problems:
-  - res-codeforces-one-d-eraser
-  - res-codeforces-twins
-  - res-cses-increasing-array
-  - res-codeforces-taxi
-  - res-codeforces-negatives-and-positives
-  - res-cses-movie-festival
-  - res-cses-tasks-and-deadlines
-  - res-leetcode-jump-game-ii
-  - res-cses-missing-coin-sum
-  - res-codeforces-exams
-- note: cs/algorithm-patterns/backtracking
-  problems:
-  - res-codeforces-system-of-equations
-  - res-codeforces-lucky-division
-  - res-leetcode-subsets
-  - res-cses-creating-strings
-  - res-cses-apple-division
-  - res-leetcode-combination-sum
-  - res-leetcode-generate-parentheses
-  - res-codeforces-preparing-olympiad
-  - res-cses-chessboard-and-queens
-  - res-leetcode-word-search
+goal: 2100
+stages:
+- {id: foundations, title: Foundations, from: 800, to: 1400}
+- {id: search-and-number-theory, title: Search and number theory, from: 1200, to: 1500}
+- {id: dynamic-programming, title: Dynamic programming, from: 1300, to: 1600}
+- {id: graphs-and-greedy, title: Graphs and greedy, from: 1400, to: 1700}
+- {id: counting-and-harder-dp, title: Counting and harder DP, from: 1600, to: 1900}
+- {id: trees-and-ranges, title: Trees and ranges, from: 1700, to: 2000}
+- {id: hard-dp-and-hard-graphs, title: Hard DP and hard graphs, from: 1900, to: 2300}
+- {id: contests, title: Contests, from: 2000, to: 2100}
+- {id: after-the-goal, title: After 2100}
