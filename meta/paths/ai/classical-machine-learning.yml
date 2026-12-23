@@ -1,0 +1,82 @@
+# AI stage 2, the first half of CS229 (meta/SPEC.md §17.17): lecture-note chapters 1-6, 8 and 9 and public problem sets 1-2.
+# Notes in reading order; methods to write by hand in C++. Titles and links of notes and homework are not written here.
+# List approved by the owner 2026-12-23.
+topics:
+- title: Matrix computations
+  read:
+  - math/linear-algebra/systems/elimination
+  - math/linear-algebra/systems/matrix-multiplication
+  - math/linear-algebra/systems/lu-factorization
+  - math/linear-algebra/orthogonality/least-squares
+  - math/numerical/direct-solvers/triangular-systems
+  - math/numerical/direct-solvers/lu-stability
+  - math/numerical/direct-solvers/cholesky-factorization
+  - math/numerical/qr-and-least-squares/householder-qr
+  code:
+  - {id: matrix-multiplication, title: Matrix multiplication, block: def-matrix-product}
+  - {id: back-substitution, title: Back substitution, block: def-back-substitution}
+  - {id: lu-with-partial-pivoting, title: LU with partial pivoting, block: def-partial-pivoting}
+  - {id: cholesky, title: Cholesky, block: def-cholesky-factorization}
+  - {id: householder-qr, title: Householder QR, block: def-householder-qr}
+  - {id: least-squares, title: Least squares, block: thm-least-squares-normal-equations}
+- title: Regression
+  read:
+  - ai/machine-learning/supervised-learning
+  - ai/machine-learning/generalization
+  - ai/linear-models/linear-regression
+  - math/optimization/foundations/gradient-descent
+  - math/linear-algebra/matrix-methods/matrix-derivatives
+  - ai/linear-models/locally-weighted-regression
+  code:
+  - {id: gradient-descent, title: Gradient descent, block: def-gradient-descent}
+  - {id: stochastic-gradient-descent, title: Stochastic gradient descent, block: def-stochastic-gradient-descent}
+  - {id: locally-weighted-regression, title: Locally weighted regression, block: def-locally-weighted-regression}
+- title: Classification
+  read:
+  - ai/linear-models/linear-classification
+  - ai/linear-models/logistic-regression
+  - ai/linear-models/perceptron
+  - ai/linear-models/softmax-regression
+  - math/optimization/descent-newton-interior-point/newtons-method-for-minimization
+  code:
+  - {id: logistic-regression, title: Logistic regression, block: def-logistic-regression}
+  - {id: perceptron, title: Perceptron, block: def-perceptron}
+  - {id: softmax-regression, title: Softmax regression, block: def-softmax}
+  - {id: newtons-method, title: "Newton's method", block: def-damped-newton}
+  optional: [res-stanford-cs221-hw-sentiment]
+- title: GLMs and generative classifiers
+  read:
+  - math/probability/distributions/exponential-family
+  - math/statistics/glm/generalized-linear-models
+  - ai/generative-classifiers/gaussian-discriminant-analysis
+  - ai/bayesian-networks/parameter-learning
+  - ai/generative-classifiers/naive-bayes
+  code:
+  - {id: irls, title: IRLS, block: prp-irls}
+  - {id: gaussian-discriminant-analysis, title: Gaussian discriminant analysis, block: def-gda}
+  - {id: naive-bayes, title: Naive Bayes, block: def-naive-bayes}
+  homework: [res-stanford-cs229-see-hw-ps1]
+- title: Kernels and support vector machines
+  read:
+  - ai/kernel-methods/kernels
+  - math/optimization/duality/lagrange-dual-function
+  - math/optimization/duality/lagrange-dual-problem
+  - math/optimization/duality/kkt-conditions
+  - ai/kernel-methods/support-vector-machines
+  - ai/kernel-methods/soft-margin-svm
+  code:
+  - {id: kernel-regression, title: Kernel regression, block: def-kernel-trick}
+  - {id: smo, title: SMO, block: def-smo}
+- title: Generalization and model selection
+  read:
+  - ai/machine-learning/bias-variance-tradeoff
+  - ai/learning-theory/empirical-risk-minimization
+  - ai/learning-theory/vc-dimension
+  - ai/machine-learning/regularization-and-model-selection
+  - ai/nonparametric-methods/nearest-neighbors
+  - ai/machine-learning/evaluation-metrics
+  code:
+  - {id: cross-validation, title: Cross-validation, block: def-cross-validation}
+  - {id: nearest-neighbors, title: Nearest neighbours, block: def-k-nearest-neighbors}
+  - {id: evaluation-metrics, title: Evaluation metrics, block: def-precision-recall}
+  homework: [res-stanford-cs229-see-hw-ps2]
