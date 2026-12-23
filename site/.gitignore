@@ -5,7 +5,7 @@
 !/_quarto.yml
 !/_assets/
 !/paths/
-# paths/: the pilot is written by hand, the checklists are generated from meta/paths/
+# paths/: the pilot is written by hand, the path pages are generated from meta/paths/
 /paths/*
 !/paths/networks-and-backpropagation.qmd
 **/*.quarto_ipynb

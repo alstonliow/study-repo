@@ -358,6 +358,9 @@ def main(argv: list[str]) -> int:
         [f or ("Topics" if REPO.field_order() else "Contents") for f in REPO.field_order() + [""]
          if any((REPO.part_field.get(p) or "") == f for p in part_rows)] + (["Courses"] if course_rows else []))
         + home) + "\n", encoding="utf-8")
+    for lp in REPO.paths:                               # no page of a stage that is gone (SPEC §17.17)
+        shutil.rmtree(SITE / "paths" / lp.slug, ignore_errors=True)
+        (SITE / "paths" / f"{lp.slug}.qmd").unlink(missing_ok=True)      # the old one-page checklist
     for pg in web.all_pages():                          # generated pages outside the notes
         (SITE / pg.file).parent.mkdir(parents=True, exist_ok=True)       # paths/ (SPEC §17.17)
         (SITE / pg.file).write_text(pg.render(), encoding="utf-8")

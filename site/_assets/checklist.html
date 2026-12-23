@@ -1,69 +1,293 @@
-<!-- A learning path as a checklist (meta/SPEC.md §17.17), on the pages build/web.py path_page writes.
-     A row keeps the problem's usual mark (progress.html): the box sets Learned (solved alone), the arrows
-     set Reviewing (solved with help, or given up). A Reviewing mark is due after seven days (counted as on the home page): the row then also
-     stands at the top, and its box sets Mastered (written again from an empty file). The same button again
-     takes the last change back, during this visit. The marked row is the last problem opened, or else the
-     first one without a mark; its topic is open when the page loads.
-     A topic's note opens over the list, whole, as the note's own page in a frame (sidebar-state.html hides
-     the site's frame around it), so its formulas, animations and marks work; Back or Esc returns to the row. -->
+<!-- The learning paths (meta/SPEC.md §17.17): the overview and the stage pages build/web.py writes.
+     A mark is the problem's usual one (progress.html): Alone sets Learned, With help sets Reviewing, and
+     Alone on a problem that is due again (Reviewing for seven days) sets Mastered. A button never takes a
+     mark back; Undo does, during the visit. The block on the left is the problem to do now: the due ones
+     first (two at most), else the first not started, else the one picked in the list. A topic's note opens
+     over the page, whole, as the note's own page in a frame (sidebar-state.html hides the site's frame
+     around it), so its formulas, animations and marks work; Back or Esc returns to the same place. -->
 <style>
-.cl { max-width: 46rem; margin: 0 auto; font-family: "Source Sans 3", system-ui, -apple-system, sans-serif; }
-body:has(.cl) #title-block-header { max-width: 46rem; margin-inline: auto; }
-.cl-bar { display: flex; align-items: center; gap: 0.9rem; margin: 0 0 1.2rem; color: var(--notec); font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
-.cl-bar span { flex: 1; height: 4px; border-radius: 2px; overflow: hidden; background: var(--rule); }
-.cl-bar i { display: block; height: 100%; background: var(--pg-mastered); transition: width .2s ease; }
-.cl-topic, .cl-due { border: 1px solid var(--rule); border-radius: var(--r-md); background: var(--lc-card); margin: 0 0 0.6rem; }
-.cl-topic > summary, .cl-due > h2 { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.7rem 1rem; border: 0;
-  font: 600 1rem/1.4 "Source Sans 3", system-ui, sans-serif; color: var(--bs-body-color); }
-.cl-topic > summary { cursor: pointer; list-style: none; border-radius: var(--r-md); }
-.cl-topic > summary::-webkit-details-marker { display: none; }
-.cl-topic > summary:hover .cl-name { color: var(--accent); }
-.cl-topic > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.cl-n { margin-left: auto; font-weight: 400; font-size: var(--fs-md); color: var(--notec); font-variant-numeric: tabular-nums; }
-.cl-topic.cl-all .cl-n { color: var(--pg-mastered); font-weight: 600; }
-.cl-due { border-color: color-mix(in srgb, var(--pg-reviewing) 55%, var(--rule)); margin-bottom: 1.2rem; }
-.cl-due > h2 { color: var(--pg-reviewing); }
-.cl-due[hidden] { display: none; }
-.cl ol.cl-rows { list-style: none; margin: 0; padding: 0; }
-.cl .cl-row { display: flex; align-items: center; gap: 0.75rem; margin: 0; padding: 0.35rem 0.6rem 0.35rem 1rem; border-top: 1px solid var(--rule); position: relative; }
-.cl-row.cl-now { background: color-mix(in srgb, var(--accent) 7%, transparent); }
-.cl-row.cl-now::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--accent); }
-.cl-box, .cl-help { flex: none; display: grid; place-items: center; padding: 0; background: none; cursor: pointer; position: relative; }
-.cl-box { width: 1.35rem; height: 1.35rem; border: 1.5px solid var(--pg-new); border-radius: var(--r-sm); color: var(--lc-card); font: 400 1rem/1 "bootstrap-icons"; }
-.cl-box::after { content: ""; position: absolute; inset: -0.65rem; }          /* a finger's width */
-.cl-box:hover { border-color: var(--pg-learned); }
-.cl-row:is([data-state="learned"], [data-state="mastered"]) .cl-box::before { content: "\F26E"; }
-.cl-row[data-state="learned"] .cl-box { background: var(--pg-learned); border-color: var(--pg-learned); }
-.cl-row[data-state="mastered"] .cl-box { background: var(--pg-mastered); border-color: var(--pg-mastered); }
-.cl-help { width: 2.2rem; height: 2.2rem; border: 0; border-radius: 50%; color: var(--notec); font-size: 1.05rem; }
-.cl-help:hover { background: color-mix(in srgb, var(--pg-reviewing) 14%, transparent); color: var(--pg-reviewing); }
-.cl-row[data-state="reviewing"] .cl-help { color: var(--pg-reviewing); background: color-mix(in srgb, var(--pg-reviewing) 16%, transparent); }
-.cl-box:focus-visible, .cl-help:focus-visible, .cl-title:focus-visible, .cl-note:focus-visible, .cl-sheet button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.cl .cl-title { flex: 1; min-width: 0; padding: 0.35rem 0; color: var(--bs-body-color); text-decoration: none; font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
-.cl .cl-title:hover { color: var(--accent); text-decoration: underline; }
-.cl-row:is([data-state="learned"], [data-state="mastered"]) .cl-title { color: var(--notec); }
-.cl-judge { color: var(--notec); font-size: var(--fs-sm); white-space: nowrap; }
-.cl-level { --c: var(--notec); min-width: 3.6rem; text-align: right; font-size: var(--fs-sm); font-weight: 600; color: var(--c); font-variant-numeric: tabular-nums; }
-.cl-level::first-letter { text-transform: uppercase; }
-.cl-row:not(:has(.cl-level)) .cl-judge { margin-right: 4.35rem; }             /* the judges stay in one column */
-.cl-level[data-level="diff:easy"] { --c: var(--lc-easy); } .cl-level[data-level="diff:medium"] { --c: var(--lc-medium); } .cl-level[data-level="diff:hard"] { --c: var(--lc-hard); }
-.cl-level[data-level="cf:1200-1399"] { --c: var(--lv-cf-1200-1399); } .cl-level[data-level="cf:1400-1599"] { --c: var(--lv-cf-1400-1599); }
-.cl-foot { display: flex; gap: 1.4rem; margin: 0; padding: 0.7rem 1rem; border-top: 1px solid var(--rule); font-size: var(--fs-md); }
-.cl .cl-note { display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; }
-.cl .cl-note:hover { text-decoration: underline; }
-@media (max-width: 480px) {
-  .cl .cl-row { flex-wrap: wrap; column-gap: 0.6rem; row-gap: 0; padding-left: 0.8rem; }
-  .cl .cl-title { flex-basis: calc(100% - 6rem); }
-  .cl-help { order: 1; }
-  .cl-judge { order: 2; margin: -0.35rem 0 0.35rem 1.95rem; }
-  .cl-level { order: 3; margin: -0.35rem 0 0.35rem; min-width: 0; }
+.path { --bg: var(--bs-body-bg); --ink: var(--bs-body-color); --sans: "Source Sans 3", system-ui, -apple-system, sans-serif;
+  --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif; max-width: 1320px; margin: 0 auto; padding: 0 40px 120px;
+  font: 1rem/1.5 var(--sans); color: var(--ink); text-align: left; font-variant-numeric: tabular-nums lining-nums; }
+body:has(.path) > #quarto-content > #title-block-header { display: none; }          /* the page has its own heading */
+#quarto-content > .path { padding-top: 0; }                                        /* Quarto pads every child */
+.path a, .path a:hover, .path a:visited { color: inherit; text-decoration: none; }
+.path button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.path :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.path :is(h1, h2) { font-family: var(--serif); margin: 0; padding: 0; border: 0; font-weight: 600; letter-spacing: -.01em; color: var(--ink); opacity: 1; }
+.path :is(ol, ul) { list-style: none; margin: 0; padding: 0; }
+.path li { margin: 0; }
+.path p { margin: 0; }
+.path .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; font-style: normal; }
+.path .lab { font-size: .82rem; font-weight: 600; color: var(--notec); }
+.path .lab.due { color: var(--pg-reviewing); }
+.path .lab.next { color: var(--accent); }
+/* marks: one shape for each state */
+.path .mk { display: inline-block; width: var(--s, 16px); height: var(--s, 16px); flex: none; vertical-align: -.15em; }
+.path .mk svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.path .mk .o { fill: none; stroke: var(--pg-new); stroke-width: 1.5; }
+.path .mk.learned { color: var(--pg-learned); }
+.path .mk.reviewing { color: var(--pg-reviewing); }
+.path .mk.mastered { color: var(--pg-mastered); }
+.path .mk .f { fill: currentColor; }
+.path .mk .l { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.path .mk .t { fill: none; stroke: var(--bg); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* the stages, on top of a stage page */
+.path .spine { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; border-bottom: 1px solid var(--rule); margin-top: 4px; }
+.path .crumb { display: flex; gap: 10px; padding-bottom: 13px; font-size: .95rem; color: var(--notec); }
+.path .crumb a:hover { color: var(--accent); }
+.path .spine ol { display: flex; }
+.path .spine li > * { display: block; padding: 4px 12px 10px; text-align: center; color: var(--notec); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.path .spine li b { display: block; font: 600 1.02rem/1.25 var(--serif); }
+.path .spine li span > span, .path .spine li a > span { font-size: .72rem; line-height: 1.2; display: block; }
+.path .spine li a:hover { color: var(--accent); }
+.path .spine li a[aria-current] { color: var(--ink); border-color: var(--accent); }
+.path .spine li.goal > * > span { color: var(--violet); font-weight: 600; }
+/* a stage: what to do now, then every topic */
+.path .spread { display: grid; grid-template-columns: 348px minmax(0, 1fr); column-gap: 64px; align-items: start; }
+.path .left { position: sticky; top: 0; padding: 36px 0 32px; transition: top .2s; }
+body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top: var(--quarto-nav-top, 3.6rem); }
+.path .left h1 { font-size: 2.7rem; line-height: 1.08; }
+.path .left .range { font: 400 1.2rem/1.4 var(--serif); color: var(--notec); margin-top: 6px; }
+.path .now { margin-top: 34px; border-top: 2px solid var(--ink); padding-top: 12px; }
+.path .now .top { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+.path .quiet { color: var(--notec); font-size: .88rem; min-height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 2px; }
+.path .quiet:hover { color: var(--accent); }
+.path .quiet[hidden] { display: none; }
+.path .now h2 { font-weight: 400; font-size: 1.95rem; line-height: 1.16; margin: 4px 0 6px; overflow-wrap: anywhere; }
+.path .meta { display: flex; gap: 14px; align-items: baseline; color: var(--notec); font-size: 1rem; }
+.path .first { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 12px 0; border-block: 1px solid var(--rule); }
+.path .first i { color: var(--accent); font-size: 1.15rem; }
+.path .first span { font: 600 1.08rem/1.3 var(--serif); }
+.path .first small { display: block; font: 600 .8rem/1.2 var(--sans); color: var(--notec); }
+.path .first > .bi-arrow-right { margin-left: auto; color: var(--notec); font-size: 1rem; }
+.path .first:hover span { color: var(--accent); }
+.path .go, .path .go:visited { display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; margin-top: 20px;
+  border-radius: 8px; background: var(--accent); color: var(--bg); font-weight: 600; font-size: 1.05rem; }
+.path .go:hover { color: var(--bg); background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+.path .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.path .out { display: flex; align-items: center; justify-content: center; gap: 10px; height: 50px; border-radius: 8px; white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--notec) 45%, var(--bg)); background: var(--lc-card); font-weight: 600; font-size: 1rem; }
+.path .out:hover { border-color: var(--ink); }
+.path .out[aria-pressed=true] { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+.path .then { margin-top: 28px; }
+.path .then .lab { font-weight: 400; }
+.path .then ol { margin: 4px 0 0; }
+.path .then li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; text-align: left; border-bottom: 1px solid var(--rule); }
+.path .then li span.nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.path .then li button:hover .nm { color: var(--accent); }
+.path .rt { font-weight: 600; color: var(--c, var(--notec)); }
+/* topics */
+.path .topics { padding-top: 44px; }
+.path .all { display: flex; justify-content: flex-end; height: 0; }
+.path .all button { transform: translateY(-36px); height: 32px; }
+.path .tp { border-top: 1px solid var(--rule); }
+.path .all + .tp { border-top: 2px solid var(--ink); }
+.path .tp:last-child { border-bottom: 1px solid var(--rule); }
+.path .th { font-size: 1rem; }
+.path .hd { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 92px 20px; align-items: center; column-gap: 16px; width: 100%;
+  min-height: 62px; text-align: left; }
+.path .hd .no { font: 400 1.12rem/1 var(--serif); color: var(--notec); }
+.path .hd .tn { font: 600 1.3rem/1.25 var(--serif); }
+.path .hd:hover .tn { color: var(--accent); }
+.path .run { display: flex; gap: 6px; --s: 12px; }
+.path .hd .rg { text-align: right; color: var(--notec); font: 400 .92rem/1.5 var(--sans); letter-spacing: 0; }
+.path .hd .bi { justify-self: end; line-height: 1; display: block; color: var(--notec); font-size: .85rem; transition: transform .2s; }
+.path .hd[aria-expanded=true] .bi { transform: rotate(180deg); }
+.path .bd { display: grid; grid-template-columns: 204px minmax(0, 1fr); column-gap: 32px; padding: 2px 0 34px 52px; }
+.path .bd[hidden] { display: none; }
+.path .mg { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.path .mg a { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; }
+.path .mg a.nt { font: 600 1.05rem/1.25 var(--serif); color: var(--accent); }
+.path .mg a.mr { color: var(--notec); font-size: .95rem; }
+.path .mg a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.path .rw { display: grid; grid-template-columns: 40px minmax(0, 1fr) 46px 64px; align-items: center; min-height: 42px;
+  border-bottom: 1px solid var(--rule); position: relative; scroll-margin: 80px 0 150px; }
+.path .rw .hit { display: grid; place-items: center start; width: 40px; height: 42px; position: relative; z-index: 1; }
+.path .rw a { padding: 8px 0; line-height: 1.3; overflow-wrap: anywhere; position: relative; z-index: 1; justify-self: start; max-width: 100%; }
+.path .rw a:hover { color: var(--accent); }
+.path .rw .jd { font-size: .8rem; color: var(--notec); }
+.path .rw .rt { text-align: right; font-size: .95rem; }
+.path .rw.dn a { color: var(--notec); }
+.path .rw.on::before { content: ""; position: absolute; inset: -1px -12px 0 -14px; background: color-mix(in srgb, var(--accent) 9%, transparent);
+  border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; pointer-events: none; }
+.path .rw.on a { font-weight: 600; color: var(--ink); }
+.path .rw.on a:hover { color: var(--accent); }
+.path .dock { display: none; }
+/* overview: what to do now on each path */
+.path .heads { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; padding-top: 32px; }
+.path .heads .now { margin-top: 0; min-width: 0; }
+.path .heads .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.path .heads .go { margin: 0; height: 46px; padding: 0 22px; }
+.path .heads .out { height: 46px; padding: 0 18px; }
+.path .heads .now > .go { display: inline-flex; margin-top: 16px; height: 46px; padding: 0 22px; }
+.path .sec { margin-top: 40px; }
+.path .sec h2 { font-size: 1.7rem; }
+/* the algorithms stages as steps: each at its ratings, the goal a line across */
+.path .climb { position: relative; display: flex; column-gap: 12px; height: calc(var(--span) * .2px); margin: 4px 0 0 56px; }
+.path .climb .ln { position: absolute; left: -56px; width: 50px; height: 0; bottom: calc((var(--v) - var(--base)) * .2px); }
+.path .climb .ln span { position: absolute; right: 8px; top: -.7em; font-size: .82rem; font-weight: 600; color: var(--notec); line-height: 1.4; }
+.path .climb .ln.base { width: 268px; border-top: 1px solid var(--rule); }
+.path .climb .ln.base span { right: auto; left: 14px; }
+.path .climb .ln.goal { width: auto; right: 0; border-top: 2px solid var(--violet); }
+.path .climb .ln.goal span { color: var(--violet); font: 600 1.15rem/1 var(--serif); right: auto; left: 0; top: -1.35em; }
+.path .sp { position: relative; height: 100%; flex: 1 1 0; min-width: 0; }
+.path .sp.cur { flex: 0 0 212px; }
+.path .sp .box { position: absolute; left: 0; right: 0; bottom: calc((var(--lo) - var(--base)) * .2px); height: calc((var(--hi) - var(--lo)) * .2px);
+  background: color-mix(in srgb, var(--c) 15%, var(--bg)); border-top: 3px solid var(--c); display: block; }
+.path .sp a.box:hover { background: color-mix(in srgb, var(--c) 26%, var(--bg)); }
+.path .sp .nm { position: absolute; left: 0; right: -8px; top: calc(100% + 8px); display: block; line-height: 1.2; }
+.path .sp .nm b { font: 600 1rem/1.2 var(--serif); display: block; }
+.path .sp .nm small { display: block; font-size: .8rem; line-height: 1.3; color: var(--notec); margin-top: 2px; }
+.path .sp.cur .nm { top: auto; bottom: calc(100% + 9px); }
+.path .sp.cur .box { background: none; border-top: 3px solid var(--accent); }
+.path .sp.cur .nm b { color: var(--accent); }
+.path .sp.aft .nm { top: 7px; bottom: auto; padding: 0 8px; }
+.path .sp.aft .box { background: var(--bg); border: 1.5px dashed color-mix(in srgb, var(--notec) 70%, var(--bg)); border-bottom: 0; }
+.path .wall { display: none; }
+.path .sp.cur .wall { position: absolute; inset: 4px 0 0; display: grid; grid-template-columns: repeat(var(--t), 1fr);
+  grid-template-rows: repeat(var(--r), 1fr); gap: 3px 6px; grid-auto-flow: column; }
+.path .wall i { display: block; border: 1px solid color-mix(in srgb, var(--notec) 45%, var(--bg)); border-radius: 2px; }
+.path .wall i.x { visibility: hidden; }
+.path .wall i.learned { background: var(--pg-learned); border-color: var(--pg-learned); }
+.path .wall i.mastered { background: var(--pg-mastered); border-color: var(--pg-mastered); }
+.path .wall i.reviewing { border-color: var(--pg-reviewing); background: linear-gradient(to top, var(--pg-reviewing) 50%, transparent 50%); }
+/* the AI stages as one line */
+.path .sec + .line { margin-top: -10px; }
+.path .sec:has(+ .line) { margin-bottom: 30px; }
+.path .line { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)) 268px 98px; position: relative; }
+.path .sn { position: relative; display: flex; flex-direction: column; }
+.path .sn .stg { height: 112px; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 12px 14px 0; }
+.path .sn b { font: 600 .93rem/1.2 var(--serif); }
+.path .sn small { font-size: .8rem; color: var(--notec); margin-top: 2px; }
+.path .sn a.stg:hover b { color: var(--accent); }
+.path .sn .rail { position: relative; height: 16px; }
+.path .sn .rail::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: color-mix(in srgb, var(--notec) 55%, var(--bg)); }
+.path .sn.end .rail::before { right: auto; width: 8px; }
+.path .sn .dot { position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 2px solid var(--notec); }
+.path .sn.cur .dot { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--accent); }
+.path .sn.cur .stg b { color: var(--accent); }
+.path .sn .und { height: 96px; position: relative; font-size: .95rem; }
+.path .lab-goal { position: absolute; left: 0; top: 14px; color: var(--violet); font: 600 1rem/1.2 var(--serif); white-space: nowrap; }
+.path .lab-goal::before { content: ""; position: absolute; left: -8px; top: -46px; height: 62px; border-left: 2px solid var(--violet); }
+.path .lab-goal.narrow { display: none; }
+.path .ma { position: absolute; left: 7px; top: 0; padding: 30px 0 0 14px; border-left: 2px solid var(--thmc); display: block; width: 180px; }
+.path .ma b { font-size: 1rem; display: block; }
+.path .ma small { display: block; }
+.path a.ma:hover b { color: var(--accent); }
+.path .fork { position: relative; }
+.path .fork svg { position: absolute; left: 0; top: 0; width: 100%; height: 240px; overflow: visible; }
+.path .fork path { fill: none; stroke: color-mix(in srgb, var(--notec) 55%, var(--bg)); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.path .fork .dir { position: absolute; left: 46px; right: 0; transform: translateY(-100%); padding-bottom: 5px; white-space: nowrap; }
+.path .fork .dir b { font: 600 .93rem/1.2 var(--serif); }
+
+@media (max-width: 1180px) {
+  .path { padding-inline: 28px; }
+  .path .spread { grid-template-columns: 300px minmax(0, 1fr); column-gap: 40px; }
+  .path .bd { grid-template-columns: minmax(0, 1fr); padding-left: 52px; }
+  .path .mg { flex-direction: row; gap: 24px; flex-wrap: wrap; }
+  .path .hd { grid-template-columns: 36px minmax(0, 1fr) auto 20px; }
+  .path .hd .rg { display: none; }
+  .path .spine li span > span, .path .spine li a > span { display: none; }
+  .path .climb { column-gap: 8px; }
+  .path .sp.cur { flex-basis: 150px; }
+  .path .sp .nm b, .path .sn b { font-size: .84rem; }
+  .path .line { grid-template-columns: repeat(var(--n), minmax(0, 1fr)) 236px 84px; }
+  .path .sn .stg { height: 124px; }
 }
-/* the note over the list */
+/* the two charts as lists */
+@media (max-width: 1120px) {
+  .path .sec + .line { margin-top: 8px; }
+  .path .sec:has(+ .line) { margin-bottom: 0; }
+  .path .climb { display: block; height: auto; padding: 10px 0 0; margin: 0; }
+  .path .climb .ln { display: none; }
+  .path .sp { height: auto; overflow: hidden; border-top: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 1fr) 38%;
+    align-items: center; min-height: 58px; column-gap: 14px; }
+  .path .sp.goalrow { border-bottom: 2px solid var(--violet); }
+  .path .sp .nm, .path .sp.cur .nm, .path .sp.aft .nm { position: static; padding: 8px 0; }
+  .path .sp .nm b, .path .sn b { font-size: 1.04rem; }
+  .path .sp .box { display: contents; }
+  .path .sp .bar { display: block; position: relative; height: 9px; }
+  .path .sp .bar::before { content: ""; position: absolute; top: 0; bottom: 0; border-radius: 2px; background: var(--c);
+    left: calc((var(--lo) - var(--base)) / var(--span) * 100%); width: calc((var(--hi) - var(--lo)) / var(--span) * 100%); }
+  .path .sp .bar::after { content: ""; position: absolute; top: -70px; bottom: -70px; border-left: 1.5px solid var(--violet);
+    left: calc((var(--goal) - var(--base)) / var(--span) * 100%); }
+  .path .sp.cur .wall { position: relative; inset: auto; grid-column: 1 / -1; height: 112px; margin: 0 0 14px; }
+  .path .sp.cur .bar::after { bottom: -24px; }             /* the goal line stops above the problems */
+  .path .line { display: block; margin-top: 10px; }
+  .path .sn { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: stretch; }
+  .path .sn .stg { grid-column: 2; grid-row: 1; height: auto; min-height: 56px; padding: 9px 0; justify-content: center; }
+  .path .sn .rail { grid-column: 1; grid-row: 1 / 3; height: auto; }
+  .path .sn .rail::before { left: 7px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+  .path .sn.end .rail::before { bottom: auto; height: 28px; width: 2px; }
+  .path .sn .dot { top: 20px; }
+  .path .sn .und { grid-column: 2; grid-row: 2; height: auto; }
+  .path .lab-goal.wide { display: none; }
+  .path .lab-goal, .path .lab-goal.narrow { position: static; display: block; border-top: 2px solid var(--violet); padding: 8px 0 4px; margin: 4px 0; }
+  .path .lab-goal::before { display: none; }
+  .path .ma { position: static; border-left: 0; width: auto; padding: 0 0 9px; }
+  .path .ma b { display: inline; }
+  .path .ma b::before { content: ""; display: inline-block; width: 14px; border-top: 2px solid var(--thmc); vertical-align: .3em; margin-right: 9px; }
+  .path .ma small { display: inline; margin-left: 8px; }
+  .path .fork { padding-left: 30px; }
+  .path .fork svg { display: none; }
+  .path .fork .dir { position: relative; left: auto; top: auto !important; right: auto; transform: none; display: block;
+    padding: 11px 0 11px 18px; border-left: 2px solid var(--rule); white-space: normal; }
+  .path .fork::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: color-mix(in srgb, var(--notec) 55%, var(--bg)); }
+}
+@media (min-width: 1121px) { .path .sp .bar { display: none; } }
+@media (min-width: 600px) and (max-width: 1120px) { .path .sp.cur .wall { max-width: 440px; } }
+@media (max-width: 940px) {
+  .path .now .quiet { min-height: 44px; margin-block: -6px; }   /* a finger's width */
+  .path { padding-inline: 20px; }
+  .path-stage { padding-bottom: 140px; }
+  .path .spread { display: block; }
+  .path .left { position: static; padding: 22px 0 0; }
+  .path .left h1 { font-size: 2.1rem; }
+  .path .left .head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .path .left .range { margin: 0; font-size: 1.05rem; }
+  .path .now { margin-top: 18px; }
+  .path .now h2 { font-size: 1.65rem; }
+  .path .topics { padding-top: 36px; }
+  .path .spine { display: block; margin-top: 0; }
+  .path .crumb { padding-bottom: 4px; }
+  .path .crumb a { min-height: 36px; display: inline-flex; align-items: center; }
+  .path .crumb span { align-self: center; }
+  .path .spine ol { justify-content: space-between; }
+  .path .spine li { flex: 1; }
+  .path .spine li > * { padding: 6px 0 9px; }
+  .path .all { display: none; }
+  .path .hd { grid-template-columns: 22px minmax(0, 1fr) 20px; row-gap: 9px; padding: 14px 0 15px; column-gap: 10px; }
+  .path .hd .run { grid-column: 2; grid-row: 2; }
+  .path .hd .bi { grid-column: 3; grid-row: 1; }
+  .path .bd { padding: 0 0 22px; }
+  .path .mg { padding: 0 0 6px 32px; }
+  .path .rw { grid-template-columns: 32px minmax(0, 1fr) 44px 58px; min-height: 48px; }
+  .path .rw .hit { height: 48px; width: 44px; }
+  .path .rw.on::before { inset: -1px -8px 0 -10px; }
+  .path .dock { display: block; position: fixed; inset: auto 0 0; z-index: 1040; background: color-mix(in srgb, var(--bg) 94%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--rule);
+    padding: 7px 16px calc(9px + env(safe-area-inset-bottom)); transform: translateY(110%); transition: transform .22s, visibility .22s; visibility: hidden; }
+  .path .dock[hidden] { display: none; }
+  .path .dock.up { transform: none; visibility: visible; }
+  .path .dock p { margin: 0 0 6px; display: flex; gap: 10px; font-weight: 600; font-size: .95rem; }
+  .path .dock p span:first-child { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .path .dock div { display: grid; grid-template-columns: 1fr 1.05fr 1.35fr; gap: 8px; }
+  .path .dock .go { margin: 0; height: 46px; font-size: .98rem; }
+  .path .dock .out { height: 46px; font-size: .95rem; gap: 7px; }
+  .path .heads { grid-template-columns: minmax(0, 1fr); row-gap: 34px; padding-top: 14px; }
+  .path .heads .acts { gap: 8px; }
+  .path .heads .acts > * { padding: 0 14px; font-size: .97rem; }
+  .path .sec { margin-top: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .path * { transition: none !important; } }
+/* the note over the page */
 .cl-sheet { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; background: var(--bs-body-bg); }
 .cl-sheet > div { flex: none; display: flex; align-items: center; padding: 0.35rem 0.8rem; border-bottom: 1px solid var(--rule); }
 .cl-sheet button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 0.7rem; border: 0; border-radius: var(--r-md); background: none;
   color: var(--bs-body-color); font: 600 var(--fs-ui)/1 "Source Sans 3", system-ui, sans-serif; cursor: pointer; }
 .cl-sheet button:hover { color: var(--accent); }
+.cl-sheet button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cl-sheet iframe { flex: 1; width: 100%; border: 0; }
 html:has(> body > .cl-sheet) { overflow: hidden; }
 html.in-sheet :is(#quarto-header, #quarto-sidebar, #quarto-sidebar-glass, .quarto-secondary-nav, .page-navigation, .nav-footer) { display: none !important; }
@@ -71,82 +295,23 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
 </style>
 <script>
 (() => {
-  const page = document.querySelector(".cl");
-  if (!page || !window.StudyProgress) return;
-  const P = window.StudyProgress, midnight = t => new Date(t).setHours(0, 0, 0, 0), NOW = "study-path-now:" + page.dataset.path;
-  const topics = [...page.querySelectorAll(".cl-topic")];
-  const rowsOf = el => [...el.querySelectorAll(".cl-row")];
-  const all = topics.flatMap(rowsOf);
-  const solved = id => /^(learned|mastered)$/.test(P.stateOf(id));
+  const root = document.querySelector(".path");
+  if (!root) return;
+  // the navbar entry goes to the overview: keep it lit on the stage pages too
+  for (const a of document.querySelectorAll(".navbar a.nav-link"))
+    if (new URL(a.href, location.href).pathname.endsWith("/paths/index.html")) a.classList.add("active");
+  const $ = (s, el = root) => el.querySelector(s), $$ = (s, el = root) => [...el.querySelectorAll(s)];
 
-  const bar = document.createElement("div");
-  bar.className = "cl-bar";
-  bar.innerHTML = "<span><i></i></span><b></b>";
-  const again = document.createElement("div");
-  again.className = "cl-due";
-  again.innerHTML = '<h2><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Write again</h2><ol class="cl-rows"></ol>';
-  page.prepend(bar, again);
-
-  // ---------- marks ----------
-  const before = new Map();        // item -> its state before the last change of this visit
-  const still = new Set();         // due again because a change was taken back
-  const due = id => {
-    const m = P.markOf(id);
-    return !!m && m.s === "reviewing" && (still.has(id) || Math.round((midnight(Date.now()) - midnight(m.t)) / 864e5) >= 7);
-  };
-  function press(id, help) {
-    const s = P.stateOf(id), d = due(id);
-    if (help ? s === "reviewing" && !d : solved(id)) {                 // the same button again: take it back
-      const b = before.get(id);
-      before.delete(id);
-      if (b && b.d) still.add(id); else still.delete(id);
-      P.set(id, b ? b.s : s === "mastered" ? "reviewing" : "new");
-    } else {
-      before.set(id, { s, d });
-      still.delete(id);
-      P.set(id, help ? "reviewing" : d ? "mastered" : "learned");
-    }
-  }
-
-  // ---------- drawing ----------
-  const last = v => { try { if (v) localStorage.setItem(NOW, v); return localStorage.getItem(NOW); } catch (e) { return null; } };
-  const current = () => {
-    const open = all.filter(r => P.stateOf(r.dataset.item) === "new"), seen = last();
-    return open.find(r => r.dataset.item === seen) || open[0];
-  };
-  function draw() {
-    const now = current(), list = again.querySelector("ol");
-    for (const r of all) {                                             // a due row stays at the top for this visit
-      const id = r.dataset.item;
-      if (due(id) && !list.querySelector(`[data-item="${id}"]`)) list.append(r.cloneNode(true));
-    }
-    again.hidden = !list.children.length;
-    for (const r of rowsOf(page)) {
-      const id = r.dataset.item, s = P.stateOf(id);
-      r.dataset.state = s;
-      r.classList.toggle("cl-now", r === now);
-      r.querySelector(".cl-box").setAttribute("aria-pressed", solved(id));
-      r.querySelector(".cl-help").setAttribute("aria-pressed", s === "reviewing" && !due(id));
-    }
-    for (const t of topics) {
-      const rows = rowsOf(t), n = rows.filter(r => solved(r.dataset.item)).length;
-      t.querySelector(".cl-n").textContent = `${n} / ${rows.length}`;
-      t.classList.toggle("cl-all", n === rows.length);
-    }
-    const n = all.filter(r => solved(r.dataset.item)).length;
-    bar.querySelector("b").textContent = `${n} / ${all.length}`;
-    bar.querySelector("i").style.width = 100 * n / all.length + "%";
-  }
-
-  // ---------- the note over the list ----------
+  // ---------- the note over the page ----------
   let sheet = null, from = null;
   function shut() {
     if (!sheet) return;
     sheet.remove();
     sheet = null;
-    if (from) from.focus({ preventScroll: true });
+    const a = from && (root.contains(from) ? from : from.dataset.f && $(`[data-f="${from.dataset.f}"]`));
+    if (a) a.focus({ preventScroll: true });
   }
-  function back() {                    // to the list, however many notes were opened in the frame
+  function back() {                    // to the page, however many notes were opened in the frame
     const own = history.state && history.state.sheet;
     shut();
     if (own) history.back();
@@ -157,12 +322,12 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
     sheet.className = "cl-sheet";
     sheet.setAttribute("role", "dialog");
     sheet.setAttribute("aria-modal", "true");
-    sheet.setAttribute("aria-label", link.closest(".cl-topic").querySelector(".cl-name").textContent);
+    sheet.setAttribute("aria-label", link.dataset.sheet);
     sheet.innerHTML = '<div><button type="button"><i class="bi bi-arrow-left" aria-hidden="true"></i></button></div><iframe></iframe>';
     const btn = sheet.querySelector("button"), frame = sheet.querySelector("iframe");
-    btn.append(document.querySelector("h1").textContent.trim());
+    btn.append($("h1").textContent.trim());
     btn.onclick = back;
-    frame.title = sheet.getAttribute("aria-label");
+    frame.title = link.dataset.sheet;
     frame.onload = () => frame.contentWindow.addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented) back(); });
     frame.src = link.href;
     document.body.append(sheet);
@@ -170,18 +335,189 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
     btn.focus();
   }
   window.addEventListener("popstate", shut);
-  document.addEventListener("keydown", e => { if (sheet && e.key === "Escape") back(); });
-
-  page.addEventListener("click", e => {
-    const r = e.target.closest(".cl-row"), b = e.target.closest(".cl-box, .cl-help"), a = e.target.closest("a.cl-note");
-    if (b) press(r.dataset.item, b.matches(".cl-help"));
-    else if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); show(a); }
-    else if (e.target.closest(".cl-title")) { last(r.dataset.item); draw(); }
+  root.addEventListener("click", e => {
+    const a = e.target.closest("a[data-sheet]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    show(a);
   });
+
+  // ---------- topics open and close (they need no marks) ----------
+  const bodyOf = k => $(`.tp[data-topic="${k}"] .bd`);
+  function open(k, on) {
+    bodyOf(k).hidden = !on;
+    $(`.tp[data-topic="${k}"] .hd`).setAttribute("aria-expanded", on);
+  }
+  const allBtn = $(".allb");
+  const label = () => { if (allBtn) allBtn.textContent = $$(".bd").some(b => b.hidden) ? "Open all" : "Close all"; };
+  if (allBtn) allBtn.hidden = false;
+  root.addEventListener("click", e => {
+    const hd = e.target.closest(".hd"), all = e.target.closest(".allb");
+    if (hd) { const k = +hd.closest(".tp").dataset.topic; open(k, bodyOf(k).hidden); label(); }
+    else if (all) { const on = $$(".bd").some(b => b.hidden); $$(".tp").forEach(t => open(+t.dataset.topic, on)); label(); }
+  });
+  label();
+
+  // ---------- marks ----------
+  const source = $("script.path-data"), P = window.StudyProgress;
+  if (!source || !P) return;
+  const D = JSON.parse(source.textContent), here = D.here;          // here: this page's stage, null on the overview
+  const byId = new Map(D.problems.map(p => [p.id, p]));
+  const WORD = { new: "Not started", learned: "Solved alone", reviewing: "Needed help", mastered: "Solved again" };
+  const GLYPH = { new: '<circle class="o" cx="8" cy="8" r="6.6"/>',
+    learned: '<circle class="f" cx="8" cy="8" r="7.3"/><path class="t" d="M4.9 8.3l2.1 2.1 4.1-4.5"/>',
+    reviewing: '<circle class="l" cx="8" cy="8" r="6.6"/><path class="f" d="M1.4 8a6.6 6.6 0 0 0 13.2 0z"/>',
+    mastered: '<path class="f" d="M8 0l8 8-8 8-8-8z"/><path class="t" d="M5 8.2l2 2 4-4.2"/>' };
+  const mk = s => `<span class="mk ${s}" aria-hidden="true"><svg viewBox="0 0 16 16">${GLYPH[s]}</svg></span>`;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const rt = p => `<span class="rt"${p.colour ? ` style="--c:var(${p.colour})"` : ""}>${esc(p.level)}</span>`;
+  const arrow = '<i class="bi bi-arrow-up-right" aria-hidden="true"></i>';
+  const midnight = t => new Date(t).setHours(0, 0, 0, 0);
+  const isDue = id => {
+    const m = P.markOf(id);
+    return !!m && m.s === "reviewing" && Math.round((midnight(Date.now()) - midnight(m.since || m.t)) / 864e5) >= 7;
+  };
+
+  const later = new Set(), done = [];        // put off for this visit; what Undo can take back
+  let picked = null;                         // a problem chosen in the list
+  const dues = () => D.problems.filter(p => isDue(p.id) && !later.has(p.id));
+  const fresh = () => D.problems.filter(p => P.stateOf(p.id) === "new" && (here === null || p.stage === here));
+  const lineup = () => [...dues().slice(0, 2), ...fresh()];
+  const current = () => picked || lineup()[0];
+
+  const live = document.createElement("div");
+  live.className = "vh";
+  live.setAttribute("aria-live", "polite");
+  root.append(live);
+  const say = t => { live.textContent = t; };
+
+  // ---------- drawing ----------
+  const now = here === null ? $(".now[data-live]") : $(".now"), dock = $(".dock");
+  function outs(p, s, due) {
+    const pressed = on => on ? ' aria-pressed="true"' : "";
+    return `<button type="button" class="out" data-k="alone" title="A"${pressed(s === "learned" || s === "mastered")}>${mk("learned")}Alone</button>` +
+      `<button type="button" class="out" data-k="help" title="H"${pressed(s === "reviewing" && !due)}>${mk("reviewing")}With help</button>`;
+  }
+  function nowBlock() {
+    const p = current(), line = lineup();
+    const undoButton = done.length ? '<button type="button" class="quiet" data-k="undo" title="Z"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Undo</button>' : "";
+    if (!p) return `<div class="top"><span class="lab">Done</span><span>${undoButton}</span></div><h2>Nothing to solve now</h2>`;
+    const due = isDue(p.id), s = P.stateOf(p.id);
+    const state = due ? ["due", "Due again"] : s === "new" ? ["next", "Next"] : ["", WORD[s]];
+    const side = due ? '<button type="button" class="quiet" data-k="later">Later</button>'
+      : picked && line[0] && picked.id !== line[0].id ? '<button type="button" class="quiet" data-k="back">Back to next</button>' : "";
+    // a topic not touched yet: its note comes first. A due problem does not say which topic it is from
+    const t = D.topics[p.topic];
+    const untouched = !due && s === "new" && D.problems.every(x => x.topic !== p.topic || P.stateOf(x.id) === "new");
+    const first = untouched ? `<a class="first" href="${esc(t.note)}" data-sheet="${esc(t.title)}" data-f="first"><i class="bi bi-book" aria-hidden="true"></i>` +
+      `<span><small>Read first</small>${esc(t.title)}</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a>` : "";
+    const go = `<a class="go" data-k="open" data-open="${esc(p.id)}" href="${esc(p.url)}" target="_blank" rel="noopener" title="Enter">` +
+      `Open${here === null ? "" : ` on ${esc(p.judge)}`} ${arrow}</a>`;
+    const then = here === null ? "" : line.filter(x => x.id !== p.id).slice(0, 2)
+      .map(x => `<li><button type="button" data-sel="${esc(x.id)}">${mk(P.stateOf(x.id))}<span class="nm">${esc(x.title)}</span>${rt(x)}</button></li>`).join("");
+    return `<div class="top"><span class="lab ${state[0]}">${state[1]}</span><span>${side} ${undoButton}</span></div>` +
+      `<h2>${esc(p.title)}</h2><div class="meta"><span>${esc(p.judge)}</span>${rt(p)}</div>${first}` +
+      (here === null ? `<div class="acts">${go}${outs(p, s, due)}</div>`
+        : `${go}<div class="two">${outs(p, s, due)}</div>` + (then ? `<div class="then"><span class="lab">Then</span><ol>${then}</ol></div>` : ""));
+  }
+  function drawStage() {
+    const p = current();
+    for (const tp of $$(".tp")) {
+      const ps = D.problems.filter(x => x.topic === +tp.dataset.topic), run = $(".run", tp);
+      run.innerHTML = ps.map(x => mk(P.stateOf(x.id))).join("");
+      run.setAttribute("role", "img");
+      run.setAttribute("aria-label", `${ps.filter(x => P.stateOf(x.id) !== "new").length} of ${ps.length}`);
+    }
+    for (const r of $$(".rw")) {
+      const q = byId.get(r.dataset.id), s = P.stateOf(q.id), hit = $(".hit", r);
+      r.classList.toggle("dn", s !== "new");
+      r.classList.toggle("on", !!p && q.id === p.id && !isDue(q.id));
+      hit.innerHTML = mk(s);
+      hit.setAttribute("aria-label", `${q.title}: ${WORD[s]}`);
+      hit.title = WORD[s];
+    }
+    dock.hidden = !p;
+    dock.innerHTML = p ? `<p><span>${esc(p.title)}</span>${rt(p)}</p><div><a class="go" data-k="open" data-open="${esc(p.id)}" href="${esc(p.url)}" target="_blank" rel="noopener">Open</a>` +
+      `<button type="button" class="out" data-k="alone">${mk("learned")}Alone</button><button type="button" class="out" data-k="help">${mk("reviewing")}With help</button></div>` : "";
+  }
+  function drawOverview() {
+    for (const i of $$(".wall i[data-id]")) { const st = P.stateOf(i.dataset.id); i.className = st === "new" ? "" : st; }
+    const next = fresh()[0];                   // the wide step is the stage being worked on
+    if (next) $$(".sp").forEach(s => s.classList.toggle("cur", +s.dataset.stage === next.stage));
+  }
+  // draw again without losing the focus
+  function draw() {
+    const a = document.activeElement, held = a && root.contains(a) && a.closest(".now, .dock, .topics");
+    const key = held && ["k", "sel", "f"].map(n => a.dataset[n] && `[data-${n}="${a.dataset[n]}"]`).find(Boolean);
+    now.innerHTML = nowBlock();
+    if (here === null) drawOverview(); else drawStage();
+    if (key && !root.contains(a)) {
+      const to = $(key, held) || $("[data-k=open]", held);
+      if (to) to.focus({ preventScroll: true });
+    }
+  }
+  const reveal = p => { if (here !== null && p && !isDue(p.id) && p.stage === here && bodyOf(p.topic).hidden) { open(p.topic, true); label(); } };
+
+  // ---------- the buttons ----------
+  function press(kind) {
+    const p = current();
+    if (!p) return;
+    const m = P.markOf(p.id), was = m && { ...m };
+    const s = kind === "help" ? "reviewing" : was && (isDue(p.id) || was.s === "mastered") ? "mastered" : "learned";
+    done.push([p, was, picked]);
+    picked = null;
+    P.set(p.id, s);                    // the marks change, so the page draws again
+    reveal(current());
+    say(`${p.title}: ${WORD[s]}`);
+  }
+  function undo() {
+    const last = done.pop();
+    if (!last) return;
+    const [p, was, chosen] = last;
+    picked = chosen;
+    P.restore(p.id, was);
+    const c = current();
+    if (!chosen && (!c || c.id !== p.id)) { picked = p; draw(); }
+    say(`${p.title}: undone`);
+  }
+  function pick(p) { picked = p; draw(); }
+  root.addEventListener("click", e => {
+    const k = e.target.closest("[data-k]"), s = e.target.closest("[data-sel], [data-open]");
+    const what = k && k.dataset.k;
+    if (what === "alone" || what === "help") press(what);
+    else if (what === "undo") undo();
+    else if (what === "later") { later.add(current().id); picked = null; draw(); reveal(current()); }
+    else if (what === "back") { picked = null; draw(); reveal(current()); }
+    else if (s) pick(byId.get(s.dataset.sel || s.dataset.open));
+  });
+  function step(d) {                  // j and k: the next or previous problem among the open topics
+    const shown = D.problems.filter(p => p.stage === here && !bodyOf(p.topic).hidden), c = current();
+    if (!shown.length) return;
+    const i = c ? shown.findIndex(p => p.id === c.id) : -1;
+    pick(shown[i < 0 ? (d > 0 ? 0 : shown.length - 1) : Math.max(0, Math.min(shown.length - 1, i + d))]);
+    $(`.rw[data-id="${picked.id}"]`).scrollIntoView({ block: "nearest" });
+    say(picked.title);
+  }
+  document.addEventListener("keydown", e => {
+    if (sheet) { if (e.key === "Escape") back(); return; }
+    const t = e.target;
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
+    const k = e.key.toLowerCase();
+    if ((k === "a" || k === "h" || k === "z") && e.repeat) return;
+    if (k === "a") press("alone");
+    else if (k === "h") press("help");
+    else if (k === "z") undo();
+    else if (here !== null && (k === "j" || k === "k")) step(k === "j" ? 1 : -1);
+    else if (k === "enter" && t === document.body) { const go = $("[data-k=open]", now); if (go) go.click(); }
+    else return;
+    e.preventDefault();
+  });
+
   document.addEventListener("study-progress-change", draw);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) draw(); });
   draw();
-  const now = current();
-  topics.forEach(t => { t.open = !!now && t.contains(now); });
+  const next = fresh()[0];
+  if (here !== null && next) { open(next.topic, true); label(); }
+  if (dock) new IntersectionObserver(([x]) => dock.classList.toggle("up", !x.isIntersecting && x.boundingClientRect.top < 0)).observe(now);
 })();
 </script>

@@ -1412,43 +1412,241 @@ def practice_page() -> str:
     return "\n".join(out)
 
 
-def path_page(p: LearningPath) -> str:
-    """A learning path as a checklist (SPEC §17.17.5). The links work without scripts; the boxes, the
-    counts, the due rows and the note over the list are site/_assets/checklist.html."""
+# ---------------------------------------------------------------- Learning paths (SPEC §17.17)
+JUDGE_SHORT = {"Codeforces": "CF", "LeetCode": "LC"}      # a judge's title is its short name otherwise (CSES)
+RING = ('<span class="mk new" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" '
+        'stroke="currentColor"><circle class="o" cx="8" cy="8" r="6.6"/></svg></span>')   # the mark of a problem not started
+AFTER_GOAL = 200                       # how far above its goal the chart draws a stage without ratings
+
+
+def path_order() -> list[LearningPath]:
+    """The paths in the order of the overview: those to a rating (steps) before the others (lines)."""
+    return sorted(REPO.paths, key=lambda p: (not isinstance(p.goal, int), p.slug))
+
+
+def path_problem(res, n) -> dict:
+    """What the path pages show of one practice problem."""
+    level, colour = "", ""
+    for group, value, _ in practice_facets(res, n):
+        if group == "diff":
+            level, colour = value.capitalize(), f"--lc-{value}"
+        elif group == "cf":
+            level, colour = str(n.extra.get("cf_rating")), f"--lv-cf-{value}"
+    return {"id": n.id, "title": n.title, "url": str(n.extra.get("url", "")), "judge": res.title,
+            "level": level, "colour": colour}
+
+
+def level_span(d: dict) -> str:
+    style = f' style="--c:var({d["colour"]})"' if d["colour"] else ""
+    return f'<span class="rt"{style}>{html.escape(d["level"])}</span>'
+
+
+def path_course(label: str) -> str:
+    """The page of the public course whose id is the label in lowercase (CS188 -> cs188), or ''."""
+    cid = label.lower()
+    return f"courses/{cid}.html" if any(c.id == cid and c.visibility == "public" for c in REPO.courses) else ""
+
+
+def stage_range(p: LearningPath, st) -> str:
+    """The ratings of a stage, as text; a stage without them comes after the goal."""
+    if st.lo is not None:
+        return f"{st.lo}–{st.hi}"
+    return f"{p.goal}+" if isinstance(p.goal, int) else ""
+
+
+def topic_title(t) -> str:
+    return t.title or REPO.notes[t.note].title
+
+
+def path_data(p: LearningPath, here: int | None, up: str, nodes: dict) -> str:
+    """The problems of a path in order, for the page's script (here: the stage of this page)."""
+    topics: list[dict] = []
+    problems: list[dict] = []
+    for s, st in enumerate(p.stages):
+        for t in st.topics:
+            problems += [{**path_problem(*nodes[x]), "stage": s, "topic": len(topics)} for x in t.problems]
+            topics.append({"title": topic_title(t), "note": up + page_url(t.note)[1:], "stage": s})
+    data = json.dumps({"here": here, "problems": problems, "topics": topics}, ensure_ascii=False, separators=(",", ":"))
+    return '<script type="application/json" class="path-data">' + data.replace("</", "<\\/") + "</script>"
+
+
+def first_block(d: dict, verb: str) -> str:
+    """The "do this now" block as it is before the script fills it: the first problem of the list."""
+    e = html.escape
+    return (f'<div class="top"><span class="lab next">Next</span></div><h2>{e(d["title"])}</h2>'
+            f'<div class="meta"><span>{e(d["judge"])}</span>{level_span(d)}</div>'
+            f'<a class="go" data-k="open" href="{e(d["url"])}" target="_blank" rel="noopener">{verb} '
+            '<i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>')
+
+
+def no_script(up: str) -> str:
+    """The site loads its styles by script (make_site.bundle_assets): without scripts, take them
+    directly and show every topic, so the lists and links still work."""
+    return (f'<noscript><link rel="stylesheet" href="{up}bundle/site.css">'
+            '<style>.path .bd[hidden] { display: grid !important; }</style></noscript>')
+
+
+def path_qmd(title: str, body: list[str], aliases: tuple = ()) -> str:
+    front = ["---", f"title: {json.dumps(title, ensure_ascii=False)}", "page-layout: custom",
+             "sidebar: false", "toc: false", "page-navigation: false",
+             *(["aliases:", *(f"  - {a}" for a in aliases)] if aliases else []), "---", ""]
+    return "\n".join(front + ["```{=html}", *body, "```", ""])
+
+
+def stage_page(p: LearningPath, i: int) -> str:
+    """One stage of a path (SPEC §17.17.5 item 3): paths/<slug>/<stage id>.qmd. The lists and links work
+    without scripts; the marks, the block on the left and the note over the page are
+    site/_assets/checklist.html."""
     e = html.escape
     nodes = {n.id: (res, n) for res, n in practice_nodes()}
+    stage, up = p.stages[i], "../../"
+    spine = []
+    for k, st in enumerate(p.stages):
+        goal = st.hi is not None and st.hi == p.goal
+        inner = f'<b>{k + 1}</b><span>{p.goal if goal else stage_range(p, st)}</span><i class="vh">{e(st.title)}</i>'
+        tag = (f'<a href="{st.id}.html" title="{e(st.title)}"' + (' aria-current="page"' if k == i else "") + f">{inner}</a>"
+               if st.file else f'<span title="{e(st.title)}">{inner}</span>')
+        spine.append(f'<li{" class=goal" if goal else ""}>{tag}</li>')
+    offset = sum(len(st.topics) for st in p.stages[:i])
+    topics = []
+    for k, t in enumerate(stage.topics):
+        probs = [path_problem(*nodes[x]) for x in t.problems]
+        ratings = [int(d["level"]) for d in probs if d["level"].isdigit()]
+        rows = "".join(
+            f'<li class="rw" data-id="{e(d["id"])}">'
+            f'<button type="button" class="hit" data-sel="{e(d["id"])}" aria-label="{e(d["title"])}">{RING}</button>'
+            f'<a href="{e(d["url"])}" target="_blank" rel="noopener" data-open="{e(d["id"])}">{e(d["title"])}</a>'
+            f'<span class="jd" title="{e(d["judge"])}">{e(JUDGE_SHORT.get(d["judge"], d["judge"]))}</span>{level_span(d)}</li>'
+            for d in probs)
+        href, name = up + page_url(t.note)[1:], e(topic_title(t))
+        topics.append(
+            f'<article class="tp" data-topic="{offset + k}"><h2 class="th">'
+            f'<button type="button" class="hd" aria-expanded="false" aria-controls="b{k}" data-f="hd-{k}">'
+            f'<span class="no">{k + 1}</span><span class="tn">{name}</span><span class="run">{RING * len(probs)}</span>'
+            f'<span class="rg">{f"{min(ratings)}–{max(ratings)}" if ratings else ""}</span>'
+            '<i class="bi bi-chevron-down" aria-hidden="true"></i></button></h2>'
+            f'<div class="bd" id="b{k}" hidden><div class="mg">'
+            f'<a class="nt" href="{e(href)}" data-sheet="{name}" data-f="note-{k}"><i class="bi bi-book" aria-hidden="true"></i>{name}</a>'
+            f'<a class="mr" href="{e(href)}#practice" data-sheet="{name}" data-f="more-{k}">More problems</a></div>'
+            f'<ol class="rows">{rows}</ol></div></article>')
+    first = path_problem(*nodes[stage.topics[0].problems[0]])
+    meta = f'<div class="range">{stage.lo} – {stage.hi}</div>' if stage.lo is not None else ""
+    body = [
+        '<div class="path path-stage">',
+        '<nav class="spine" aria-label="Stages"><div class="crumb"><a href="../index.html">Paths</a>'
+        f'<span aria-hidden="true">/</span><span>{e(p.title)}</span></div><ol>{"".join(spine)}</ol></nav>',
+        f'<div class="spread"><div class="left"><div class="head"><h1>{e(stage.title)}</h1>{meta}</div>'
+        f'<div class="now" role="region" aria-label="Now">{first_block(first, "Open on " + e(first["judge"]))}</div></div>',
+        '<div class="topics" role="region" aria-label="Topics"><div class="all"><button type="button" class="quiet allb" data-f="all" hidden>'
+        'Open all</button></div>', *topics, "</div></div>",
+        '<div class="dock" hidden></div>',
+        no_script(up), path_data(p, i, up, nodes), "</div>"]
+    filed = [st for st in p.stages if st.file]
+    old = (f"/paths/{p.slug}.html",) if filed and filed[0] is stage else ()     # the path's old address
+    return path_qmd(stage.title, body, old)
 
-    def row(pid: str) -> str:
-        res, n = nodes[pid]
-        level = next(((g, v) for g, v, _ in practice_facets(res, n) if g in ("diff", "cf")), None)
-        return (f'<li class="cl-row" data-item="{e(pid)}">'
-                '<button type="button" class="cl-box" aria-label="Solved alone" title="Solved alone"></button>'
-                f'<a class="cl-title" href="{e(str(n.extra.get("url", "")))}" target="_blank" rel="noopener">{e(n.title)}</a>'
-                f'<span class="cl-judge">{e(res.title)}</span>'
-                + (f'<span class="cl-level" data-level="{e(":".join(level))}">'
-                   f'{e(str(n.extra.get("cf_rating") or n.extra.get("difficulty")))}</span>' if level else "")
-                + '<button type="button" class="cl-help" aria-label="Solved with help, or gave up" '
-                'title="Solved with help, or gave up"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></button></li>')
 
-    out = [f'<div class="cl" data-path="{e(p.id)}">']
-    for i, t in enumerate(p.topics):
-        href = f"..{page_url(t.note)}"
-        out.append(f'<details class="cl-topic"{" open" if i == 0 else ""}><summary>'
-                   f'<span class="cl-name">{e(t.title or REPO.notes[t.note].title)}</span>'
-                   f'<span class="cl-n">{len(t.problems)}</span></summary>'
-                   f'<ol class="cl-rows">{"".join(row(x) for x in t.problems)}</ol>'
-                   f'<p class="cl-foot"><a class="cl-note" href="{e(href)}"><i class="bi bi-book" aria-hidden="true"></i>Note</a>'
-                   f'<a class="cl-note" href="{e(href)}#practice"><i class="bi bi-list-ul" aria-hidden="true"></i>More problems</a></p>'
-                   '</details>')
-    return "\n".join(["---", f"title: {json.dumps(p.title, ensure_ascii=False)}", "sidebar: false", "toc: false",
-                      "page-navigation: false", "---", "", "```{=html}", *out, "</div>", "```", ""])
+def steps_chart(p: LearningPath, nodes: dict) -> str:
+    """The stages of a path to a rating as steps: each stands at its ratings, under the goal's line."""
+    e = html.escape
+    goal = p.goal
+    assert isinstance(goal, int)
+    base = min((st.lo for st in p.stages if st.lo is not None), default=goal - AFTER_GOAL)
+    top = max(st.hi if st.hi is not None else goal + AFTER_GOAL for st in p.stages)
+    items = [f'<li class="ln{" base" if v == base else ""}" style="--v:{v}" aria-hidden="true"><span>{v}</span></li>'
+             for v in range(base, goal, 400)]
+    items.append(f'<li class="ln goal" style="--v:{goal}" aria-hidden="true"><span>{goal}</span></li>')
+    current = next((k for k, st in enumerate(p.stages) if st.file), 0)
+    for k, st in enumerate(p.stages):
+        lo, hi = (st.lo, st.hi) if st.lo is not None and st.hi is not None else (goal, goal + AFTER_GOAL)
+        band = next(v for limit, v, _ in CF_BANDS if min(hi, goal + 100) - 1 <= limit)     # its top rating's colour
+        cls = " ".join(x for x in ("sp", "cur" if k == current else "", "aft" if st.lo is None else "",
+                                   "goalrow" if st.hi == goal else "") if x)
+        ratings = f"<small>{stage_range(p, st)}</small>" if st.lo is not None else ""
+        inner = f'<span class="nm"><b>{e(st.title)}</b>{ratings}</span><span class="bar"></span>'
+        if st.file:                       # the wall: a cell per problem, a column per topic, first problem at the bottom
+            height = max(len(t.problems) for t in st.topics)
+            cells = "".join(f'<i data-id="{e(t.problems[r])}"></i>' if r < len(t.problems) else '<i class="x"></i>'
+                            for t in st.topics for r in reversed(range(height)))
+            inner += f'<span class="wall" style="--t:{len(st.topics)};--r:{height}" aria-hidden="true">{cells}</span>'
+            box = f'<a class="box" href="{p.slug}/{st.id}.html">{inner}</a>'
+        else:
+            box = f'<div class="box">{inner}</div>'
+        items.append(f'<li class="{cls}" data-stage="{k}" style="--lo:{lo};--hi:{hi};--c:var(--lv-cf-{band})">{box}</li>')
+    return f'<ol class="climb" style="--base:{base};--span:{top - base};--goal:{goal}">{"".join(items)}</ol>'
+
+
+def line_chart(p: LearningPath) -> str:
+    """The stages of a path as one line, with the maths before a stage and the milestone after one
+    under it, then its directions side by side and the goal."""
+    e = html.escape
+
+    def course_box(cls: str, name: str, courses: list[str]) -> str:
+        link = next((u for u in map(path_course, courses) if u), "")
+        inner = f'<b>{e(name)}</b><small>{e(" · ".join(courses))}</small>'
+        return f'<a class="{cls}" href="../{link}">{inner}</a>' if link else f'<span class="{cls}">{inner}</span>'
+
+    items = []
+    for k, st in enumerate(p.stages):
+        courses = f"<small>{e(' · '.join(st.courses))}</small>" if st.courses else ""
+        inner = f"<b>{e(st.title)}</b>{courses}"
+        name = f'<a class="stg" href="{p.slug}/{st.id}.html">{inner}</a>' if st.file else f'<div class="stg">{inner}</div>'
+        under = course_box("ma", st.maths.title, st.maths.courses) if st.maths else ""
+        before = p.stages[k - 1].milestone if k else ""
+        if before:                       # a wide screen: before this stage's dot; a narrow one: after the stage before
+            under += f'<span class="lab-goal wide">{e(before)}</span>'
+        if st.milestone:
+            under += f'<span class="lab-goal {"narrow" if k + 1 < len(p.stages) else ""}">{e(st.milestone)}</span>'
+        items.append(f'<li class="sn{" cur" if k == 0 else ""}">{name}<span class="rail"><span class="dot"></span></span>'
+                     f'<span class="und">{under}</span></li>')
+    if p.directions:
+        ys = [120 + 64 * k - 32 * (len(p.directions) - 1) for k in range(len(p.directions))]
+        curves = "".join("M0 120H268" if y == 120 else f"M0 120C24 120 20 {y} 48 {y}H220C248 {y} 244 120 268 120" for y in ys)
+        branches = "".join(f'<span class="dir" style="top:{y}px"><b>{e(d)}</b></span>' for y, d in zip(ys, p.directions))
+        items.append('<li class="fork"><svg viewBox="0 0 268 240" width="268" height="240" fill="none" stroke="currentColor" '
+                     'preserveAspectRatio="none" aria-hidden="true">'
+                     f'<path d="{curves}"/></svg>{branches}</li>')
+    items.append(f'<li class="sn end"><div class="stg"><b>{e(str(p.goal))}</b></div>'
+                 '<span class="rail"><span class="dot"></span></span><span class="und"></span></li>')
+    return f'<ol class="line" style="--n:{len(p.stages)}">{"".join(items)}</ol>'
+
+
+def paths_page() -> str:
+    """The overview of the paths (SPEC §17.17.5 item 2): paths/index.qmd. The block with the problem to do
+    now and the wall of marks are filled by site/_assets/checklist.html; a path without a list yet links to
+    its first stage's course."""
+    e = html.escape
+    nodes = {n.id: (res, n) for res, n in practice_nodes()}
+    heads, charts, data = [], [], ""
+    for p in path_order():
+        listed = [st for st in p.stages if st.file]
+        label = f'{e(p.title)} now'
+        if listed and not data:
+            first = path_problem(*nodes[listed[0].topics[0].problems[0]])
+            heads.append(f'<div class="now" data-live role="region" aria-label="{label}">{first_block(first, "Open")}</div>')
+            data = path_data(p, None, "../", nodes)
+        else:
+            st = p.stages[0]
+            link = next((u for u in map(path_course, st.courses) if u), "")
+            go = (f'<div class="acts"><a class="go" href="../{link}">Open course <i class="bi bi-arrow-right" '
+                  'aria-hidden="true"></i></a></div>' if link else "")
+            heads.append(f'<div class="now" role="region" aria-label="{label}"><div class="top"><span class="lab next">Next</span></div>'
+                         f'<h2>{e(st.title)}</h2><div class="meta"><span>{e(" · ".join(st.courses))}</span></div>{go}</div>')
+        chart = steps_chart(p, nodes) if isinstance(p.goal, int) else line_chart(p)
+        charts += [f'<div class="sec"><h2>{e(p.title)}</h2></div>', chart]
+    body = ['<div class="path path-all">', '<h1 class="vh">Paths</h1>', f'<div class="heads">{"".join(heads)}</div>',
+            *charts, no_script("../"), data, "</div>"]
+    return path_qmd("Paths", body)
 
 
 def all_pages() -> list[Page]:
-    """The registered pages, with the learning paths after Practice (one navbar entry, to the first path)."""
+    """The registered pages, with the learning paths after Practice: the overview (the one navbar entry)
+    and a page for every stage that has a list."""
     i = [p.file for p in PAGES].index("practice.qmd") + 1
-    return PAGES[:i] + [Page(f"paths/{p.slug}.qmd", "" if k else "Paths", functools.partial(path_page, p))
-                        for k, p in enumerate(REPO.paths)] + PAGES[i:]
+    paths = [Page("paths/index.qmd", "Paths", paths_page)] if REPO.paths else []
+    paths += [Page(f"paths/{p.slug}/{st.id}.qmd", "", functools.partial(stage_page, p, k))
+              for p in path_order() for k, st in enumerate(p.stages) if st.file]
+    return PAGES[:i] + paths + PAGES[i:]
 
 
 @(page("projects.qmd", nav="Projects") if SHOW_PROJECTS else (lambda fn: fn))
