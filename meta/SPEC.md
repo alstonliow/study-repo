@@ -62,5 +62,5 @@ mean the file for §N below. Open only the file a task needs.
 | 17.14 | Private store and private build | [spec/s17-14-private-store-and-private-build.md](spec/s17-14-private-store-and-private-build.md) | 50 |
 | 17.15 | Tutoring courses (UEC) | [spec/s17-15-tutoring-courses.md](spec/s17-15-tutoring-courses.md) | 145 |
 | 17.16 | Paper notes | [spec/s17-16-paper-notes.md](spec/s17-16-paper-notes.md) | 476 |
-| 17.17 | Learning paths | [spec/s17-17-learning-paths.md](spec/s17-17-learning-paths.md) | 157 |
+| 17.17 | Learning paths | [spec/s17-17-learning-paths.md](spec/s17-17-learning-paths.md) | 223 |
 | 18 | Algorithm animations (draft) | [spec/s18-animations.md](spec/s18-animations.md) | 128 |
