@@ -239,6 +239,18 @@ window.STUDY_PROGRESS_CONFIG = {
     push([item]);
   }
 
+  // Undo: the mark as it was before. Its time has to be new, or the sync (the newer mark wins) would bring the
+  // undone one back; `since` keeps the old time in this browser, so an item due again stays due.
+  function restore(item, m) {
+    const t = Date.now();
+    store[item] = m ? { s: m.s, t: t, since: m.since || m.t } : { s: "new", t: t };
+    logAdd(item, store[item].s, t, false);
+    save();
+    saveLog();
+    render();
+    push([item]);
+  }
+
   // ---------- page helpers ----------
   function noteIdOf(href) {
     const m = sitePath(href).match(/^notes\/(.+)\.html$/);
@@ -486,7 +498,7 @@ window.STUDY_PROGRESS_CONFIG = {
     for (const [item, m] of Object.entries(store)) {
       const note = m && DUE[m.s] && !/^(exm|ses)-/.test(item) && noteOf(item);
       if (!note) continue;
-      const own = store[note], t = BLOCK.test(item) && own && own.s !== "new" ? Math.max(m.t, own.t) : m.t;
+      const own = store[note], at = m.since || m.t, t = BLOCK.test(item) && own && own.s !== "new" ? Math.max(at, own.t) : at;
       const days = Math.round((today - midnight(t)) / 864e5);
       if (days >= DUE[m.s]) all.push({ item, note, days, late: days / DUE[m.s] });
     }
@@ -499,6 +511,7 @@ window.STUDY_PROGRESS_CONFIG = {
   // read-only access for other page scripts (summary filters); refresh redraws counts after a filter change
   window.StudyProgress = { stateOf, markOf: item => store[item] || null, due,
     set: (item, s) => { if (STATES.includes(s)) setState(item, s); },   // a learning path; the same state again renews its time
+    restore,
     refresh: () => render(), log: () => log.slice() };
 
   // another tab changed the marks, or the reader did on another page before coming back to this one, kept as it was
