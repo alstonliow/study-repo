@@ -1,0 +1,49 @@
+<!-- A jump to a block of a note (a link ending in #id, followed from anywhere or opened in a checklist's
+     sheet) stays on the block until the reader scrolls, taps or types. Formulas, figures and animations above
+     it are laid out after the jump, and WebKit does not hold the reading position then as Chrome does.
+     anim.html uses window.holdInView for its #<block-id>@<step> links. -->
+<script>
+(() => {
+  const inputs = ["wheel", "touchstart", "pointerdown", "keydown"];
+  let release = () => {};
+
+  // Keeps EL where a jump has put it while the page changes size, until the reader moves. With AT ("start" or
+  // "center") it is first put there, and again after each change: for the jump made as a page loads.
+  window.holdInView = (el, at) => {
+    release();
+    let top, height;                        // where EL is held, and the body's height then
+    const where = () => el.getBoundingClientRect().top;
+    const sizes = new ResizeObserver(() => {
+      if (at) el.scrollIntoView({ block: at, behavior: "instant" });
+      else if (top !== undefined) scrollBy({ top: where() - top, behavior: "instant" });
+      top = where();
+      height = document.body.offsetHeight;
+    });
+    // the scroll bar, or a tap on the iPhone's status bar, scrolls with no input event: the page keeps its
+    // size and EL leaves its place
+    const moved = () => { if (document.body.offsetHeight === height && Math.abs(where() - top) > 2) free(); };
+    const free = () => {
+      sizes.disconnect();
+      removeEventListener("scroll", moved);
+      for (const t of inputs) removeEventListener(t, free, true);
+    };
+    release = free;
+    for (const t of inputs) addEventListener(t, free, { capture: true, passive: true });
+    addEventListener("scroll", moved, { passive: true });
+    sizes.observe(document.body, { box: "border-box" });
+  };
+
+  if (!location.pathname.includes("/notes/")) return;   // other pages place their own #links
+  function jump(onLoad) {
+    release();
+    // an entry seen before (back, forward, reload) restores the reader's place, which is not to be moved
+    if (!location.hash || (history.state && history.state.jumped)) return;
+    history.replaceState({ ...history.state, jumped: true }, "");
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    // a link within the page lands below the header (quarto-nav.js): hold it there, not at the top
+    if (el) window.holdInView(el, onLoad ? "start" : undefined);
+  }
+  jump(true);
+  addEventListener("hashchange", () => jump(false));
+})();
+</script>

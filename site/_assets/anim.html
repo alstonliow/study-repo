@@ -76,6 +76,7 @@ main .anim { margin: 1rem 0 .5rem; }
     const el = m && all.find(a => a.dataset.anim === m[1]);
     if (!el) return;
     el.scrollIntoView({block: 'center'});
+    window.holdInView?.(el);   // not on a page rendered before hash-hold.html
     mount(el).then(c => {
       if (!c) return;
       c.setActive(true);

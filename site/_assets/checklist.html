@@ -391,12 +391,6 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
     b.onclick = () => fold(b.getAttribute("aria-expanded") === "true");
     fold(true);
     block.after(b);
-    // figures above arrive after the jump and push the block away (Safari does not hold it): stay on it
-    // until the reader moves
-    const hold = new ResizeObserver(() => stated.scrollIntoView()), free = () => hold.disconnect();
-    for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(type, free, { once: true, capture: true });
-    hold.observe(document.body);
-    setTimeout(free, 8000);
   }
 
   const root = document.querySelector(".path");

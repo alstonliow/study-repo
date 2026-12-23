@@ -78,7 +78,7 @@ def sidebar_tree(items: list) -> list:
 # The page scripts in site/_assets/, in the order they run. They are served as
 # files (site/bundle/), not inlined into every page: pages are smaller, and a
 # change to a script does not mean rendering the pages again.
-BUNDLE = ["site-data", "sidebar", "toc", "search", "filter", "progress", "home", "activity", "summary", "export-builder", "pseudocode",
+BUNDLE = ["site-data", "hash-hold", "sidebar", "toc", "search", "filter", "progress", "home", "activity", "summary", "export-builder", "pseudocode",
           "widgets", "runnable", "copy-tex", "doc-blocks", "review", "map", "note-graph", "hover-card", "practice", "checklist", "paper-reader", "library", "anim", "quicklook"]
 BLOCK = re.compile(r"<!--.*?-->|<(script|style)\b([^>]*)>(.*?)</\1>", re.S)
 OFFSET = "document.querySelector('meta[name=\"quarto:offset\"]').content"
