@@ -103,7 +103,7 @@ theory:
   read: [math/discrete/graph/directed-graphs, math/discrete/graph/connectivity, cs/graph-algorithms/breadth-first-search, cs/graph-algorithms/depth-first-search, cs/graph-algorithms/topological-sort]
   code:
   - {id: topological-sort, title: Topological sort, block: def-kahn}
-  prove: [thm-bfs, thm-dfs, thm-dfs-topological-sort, thm-dfs-cycle-detection]
+  prove: [thm-bfs, thm-dfs, thm-dfs-topological-sort, thm-dfs-cycle-detection, thm-kahn]
   homework: [prob-mit6006s20-5-q4, prob-mit6006-10-q1, prob-clrs3e-22-q1]
 - title: Quicksort and selection
   read: [cs/algorithms/randomized-algorithms, cs/sorting/quicksort, cs/sorting/selection, cs/sorting/randomized-selection, cs/algorithms/divide-and-conquer, cs/sorting/median-of-medians]

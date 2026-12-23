@@ -1,0 +1,198 @@
+# Algorithms stage 4, 1400-1700 (meta/SPEC.md §17.17). List approved by the owner 2026-12-24.
+# Two lines. `topics`: problems, topics in learning order, problems from easy to hard.
+# `theory`: what to read, write in C++, prove and hand in.
+# Titles, judges, ratings and links are not written here: they come from the notes and resource files.
+topics:
+- title: Union-Find
+  read:
+  - cs/data-structures/union-find
+  - cs/algorithm-patterns/union-find-techniques
+  problems:
+  - res-leetcode-satisfiability-of-equality-equations
+  - res-codeforces-mocha-and-diana-easy-version
+  - res-cses-road-construction
+  - res-codeforces-knight-tournament
+  - res-codeforces-destroying-array
+  - res-codeforces-social-network
+  - res-codeforces-the-number-of-imposters
+  - res-codeforces-peaceful-rooks
+  optional:
+  - res-leetcode-satisfiability-of-equality-equations
+  - res-codeforces-social-network
+  - res-codeforces-peaceful-rooks
+- title: Fast Powers and Inverses
+  read:
+  - math/discrete/number-theory/extended-euclidean-algorithm
+  - math/discrete/number-theory/modular-linear-equations
+  - math/discrete/number-theory/modular-exponentiation
+  problems:
+  - res-cses-exponentiation
+  - res-codeforces-alice-and-the-list-of-presents
+  - res-codeforces-colorful-bricks
+  - res-codeforces-cyclic-permutations
+  - res-cses-exponentiation-ii
+  - res-codeforces-magic-five
+  - res-codeforces-primes-and-multiplication
+  - res-codeforces-line
+  optional:
+  - res-codeforces-colorful-bricks
+  - res-codeforces-cyclic-permutations
+  - res-codeforces-magic-five
+  - res-codeforces-primes-and-multiplication
+- title: Topological Sort
+  read:
+  - cs/graph-algorithms/topological-sort
+  - cs/graph-algorithms/dag-shortest-paths
+  problems:
+  - res-cses-course-schedule
+  - res-codeforces-nastya-and-potions
+  - res-cses-game-routes
+  - res-cses-longest-flight-route
+  - res-codeforces-fox-and-names
+  - res-codeforces-gardener-and-tree
+  - res-codeforces-substring
+  - res-cses-course-schedule-ii
+  optional:
+  - res-codeforces-nastya-and-potions
+  - res-cses-game-routes
+  - res-codeforces-gardener-and-tree
+  - res-cses-course-schedule-ii
+- title: Shortest Paths
+  read:
+  - cs/graph-algorithms/dijkstra
+  - cs/graph-algorithms/bellman-ford
+  - cs/graph-algorithms/bellman-ford-in-place
+  - cs/algorithm-design/floyd-warshall
+  - cs/algorithm-patterns/graph-modelling
+  problems:
+  - res-cses-shortest-routes-i
+  - res-cses-shortest-routes-ii
+  - res-leetcode-cheapest-flights-within-k-stops
+  - res-cses-high-score
+  - res-cses-flight-discount
+  - res-cses-cycle-finding
+  - res-cses-investigation
+  - res-codeforces-planets
+  - res-codeforces-greg-and-graph
+  - res-codeforces-labyrinth
+  optional:
+  - res-leetcode-cheapest-flights-within-k-stops
+  - res-cses-cycle-finding
+  - res-cses-investigation
+  - res-codeforces-labyrinth
+- title: Minimum Spanning Trees
+  read:
+  - cs/graph-algorithms/minimum-spanning-trees
+  - cs/graph-algorithms/kruskal
+  - cs/graph-algorithms/prim
+  problems:
+  - res-cses-road-reparation
+  - res-leetcode-min-cost-to-connect-all-points
+  - res-cses-transfer-speeds-sum
+  - res-cses-mst-edge-check
+  - res-codeforces-road-reform
+  - res-codeforces-maximum-distance
+  - res-codeforces-make-it-connected
+  - res-codeforces-shichikuji-and-power-grid
+  optional:
+  - res-codeforces-road-reform
+  - res-codeforces-maximum-distance
+  - res-codeforces-make-it-connected
+  - res-codeforces-shichikuji-and-power-grid
+- title: Greedy Exchange Arguments
+  read:
+  - cs/algorithm-patterns/greedy-exchange
+  problems:
+  - res-codeforces-ticket-hoarding
+  - res-cses-food-division
+  - res-codeforces-the-child-and-toy
+  - res-cses-movie-festival-ii
+  - res-codeforces-zero-array
+  - res-codeforces-woodcutters
+  - res-codeforces-yet-another-tournament
+  - res-codeforces-the-smallest-string-concatenation
+  - res-cses-programmers-and-artists
+  optional:
+  - res-codeforces-the-child-and-toy
+  - res-codeforces-zero-array
+  - res-codeforces-woodcutters
+  - res-cses-programmers-and-artists
+- title: Two Pointers II
+  read:
+  - cs/algorithm-patterns/two-pointers
+  - cs/algorithm-patterns/sliding-window
+  problems:
+  - res-codeforces-inaccurate-subsequence-search
+  - res-codeforces-kefa-and-company
+  - res-codeforces-maximum-width
+  - res-codeforces-they-are-everywhere
+  - res-leetcode-trapping-rain-water
+  - res-codeforces-an-impassioned-circulation-of-affection
+  - res-codeforces-quiz-master
+  - res-cses-sliding-window-cost
+  optional:
+  - res-codeforces-kefa-and-company
+  - res-codeforces-they-are-everywhere
+  - res-codeforces-an-impassioned-circulation-of-affection
+  - res-cses-sliding-window-cost
+theory:
+- title: Amortization and union-find
+  read:
+  - cs/data-structures/amortized-analysis
+  - cs/data-structures/union-find
+  prove:
+  - prp-union-by-size-lists
+  - lem-rank-size
+  homework:
+  - prob-mit6046s15-4-q1
+  - prob-clrs3e-17-q2
+  - prob-clrs3e-21-q1
+- title: Single-source shortest paths
+  read:
+  - cs/graph-algorithms/dijkstra
+  - cs/graph-algorithms/bellman-ford
+  - cs/graph-algorithms/bellman-ford-in-place
+  prove:
+  - thm-dijkstra
+  - lem-witnesses
+  - thm-bellman-ford
+  - thm-bellman-ford-in-place
+  homework:
+  - prob-mit6006s20-6-q4
+  - prob-mit6006-12-q2
+  - prob-mit6006s20-6-q5
+- title: All-pairs shortest paths
+  read:
+  - cs/graph-algorithms/all-pairs-shortest-paths
+  - cs/algorithm-design/floyd-warshall
+  - cs/graph-algorithms/shortest-paths-by-squaring
+  - cs/graph-algorithms/johnson
+  code:
+  - id: johnson
+    title: Johnson
+    block: def-johnson
+  prove:
+  - thm-floyd-warshall
+  - thm-johnson
+  homework:
+  - prob-mit6046s15-6-q1
+- title: Minimum spanning trees
+  read:
+  - math/discrete/graph/forests-and-spanning-trees
+  - cs/graph-algorithms/minimum-spanning-trees
+  - cs/graph-algorithms/kruskal
+  - cs/graph-algorithms/prim
+  prove:
+  - thm-cut-property
+  - thm-kruskal
+  - thm-prim
+  homework:
+  - prob-mit6046s15-6-q2
+- title: Complexity
+  read:
+  - cs/time-complexity/complexity-classes
+  prove:
+  - prp-p-np-exp
+  - prp-np-complete-consequences
+  homework:
+  - prob-sipser3e-7-q18
