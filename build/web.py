@@ -1416,6 +1416,7 @@ def practice_page() -> str:
 JUDGE_SHORT = {"Codeforces": "CF", "LeetCode": "LC"}      # a judge's title is its short name otherwise (CSES)
 RING = ('<span class="mk new" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" '
         'stroke="currentColor"><circle class="o" cx="8" cy="8" r="6.6"/></svg></span>')   # the mark of a problem not started
+OPT_RING = RING.replace("mk new", "mk new opt")      # something not required: a dashed ring
 AFTER_GOAL = 200                       # how far above its goal the chart draws a stage without ratings
 
 
@@ -1469,7 +1470,8 @@ def path_data(p: LearningPath, here: int | None, up: str, nodes: dict) -> str:
     problems: list[dict] = []
     for s, st in enumerate(p.stages):
         for t in st.topics:
-            problems += [{**path_problem(*nodes[x]), "stage": s, "topic": len(topics)} for x in t.problems]
+            problems += [{**path_problem(*nodes[x]), "stage": s, "topic": len(topics),
+                          **({"opt": True} if x in t.optional else {})} for x in t.problems]
             topics.append({"title": topic_title(t), "note": up + page_url(t.note)[1:], "stage": s})
     return data_script(p, {"kind": "problems", "here": here, "problems": problems, "topics": topics})
 
@@ -1558,7 +1560,7 @@ def course_row(d: dict) -> str:
     e = html.escape
     name = e(d["title"])
     hit = (f'<button type="button" class="hit" data-sel="{e(d["id"])}" aria-label="{name}">'
-           f'{RING.replace("mk new", "mk new opt") if d.get("opt") else RING}</button>')
+           f'{OPT_RING if d.get("opt") else RING}</button>')
     link = item_link(d, f'data-open="{e(d["id"])}" data-f="a-{e(d["id"])}"', name)
     source = ""
     if d.get("src"):
@@ -1624,26 +1626,28 @@ def problem_topics(p: LearningPath, i: int, up: str, nodes: dict) -> tuple[str, 
     offset = sum(len(st.topics) for st in p.stages[:i])
     topics = []
     for k, t in enumerate(stage.topics):
-        probs = [path_problem(*nodes[x]) for x in t.problems]
+        probs = [{**path_problem(*nodes[x]), "opt": x in t.optional} for x in t.problems]
         ratings = [int(d["level"]) for d in probs if d["level"].isdigit()]
+        ring = lambda d: OPT_RING if d["opt"] else RING
         rows = "".join(
             f'<li class="rw" data-id="{e(d["id"])}">'
-            f'<button type="button" class="hit" data-sel="{e(d["id"])}" aria-label="{e(d["title"])}">{RING}</button>'
-            f'<a href="{e(d["url"])}" target="_blank" rel="noopener" data-open="{e(d["id"])}">{e(d["title"])}</a>'
+            f'<button type="button" class="hit" data-sel="{e(d["id"])}" aria-label="{e(d["title"])}">{ring(d)}</button>'
+            f'<a href="{e(d["url"])}" target="_blank" rel="noopener" data-open="{e(d["id"])}">{e(d["title"])}'
+            f'{" <small>optional</small>" if d["opt"] else ""}</a>'
             f'<span class="jd" title="{e(d["judge"])}">{e(JUDGE_SHORT.get(d["judge"], d["judge"]))}</span>{level_span(d)}</li>'
             for d in probs)
         href, name = up + page_url(t.note)[1:], e(topic_title(t))
         topics.append(
             f'<article class="tp" data-topic="{offset + k}"><h2 class="th">'
             f'<button type="button" class="hd" aria-expanded="false" aria-controls="b{k}" data-f="hd-{k}">'
-            f'<span class="no">{k + 1}</span><span class="tn">{name}</span><span class="run">{RING * len(probs)}</span>'
-            f'<span class="rg">{f"{min(ratings)}–{max(ratings)}" if ratings else ""}</span>'
+            f'<span class="no">{k + 1}</span><span class="tn">{name}</span><span class="run">{"".join(map(ring, probs))}</span>'
+            f'<span class="rg">{"–".join(map(str, sorted({min(ratings), max(ratings)}))) if ratings else ""}</span>'
             '<i class="bi bi-chevron-down" aria-hidden="true"></i></button></h2>'
             f'<div class="bd" id="b{k}" hidden><div class="mg">'
             f'<a class="nt" href="{e(href)}" data-sheet="{name}" data-f="note-{k}"><i class="bi bi-book" aria-hidden="true"></i>{name}</a>'
             f'<a class="mr" href="{e(href)}#practice" data-sheet="{name}" data-f="more-{k}">More problems</a></div>'
             f'<ol class="rows">{rows}</ol></div></article>')
-    first = path_problem(*nodes[stage.topics[0].problems[0]])
+    first = path_problem(*nodes[stage.topics[0].required[0]])
     return first_block(first, "Open on " + e(first["judge"])), topics
 
 
@@ -1694,10 +1698,11 @@ def steps_chart(p: LearningPath, nodes: dict) -> str:
                                    "goalrow" if st.hi == goal else "") if x)
         ratings = f"<small>{stage_range(p, st)}</small>" if st.lo is not None else ""
         inner = f'<span class="nm"><b>{e(st.title)}</b>{ratings}</span><span class="bar"></span>'
-        if st.file:                       # the wall: a cell per problem, a column per topic, first problem at the bottom
-            height = max(len(t.problems) for t in st.topics)
-            cells = "".join(f'<i data-id="{e(t.problems[r])}"></i>' if r < len(t.problems) else '<i class="x"></i>'
-                            for t in st.topics for r in reversed(range(height)))
+        if st.file:          # the wall: a cell per required problem, a column per topic, first problem at the bottom
+            columns = [t.required for t in st.topics]
+            height = max(map(len, columns))
+            cells = "".join(f'<i data-id="{e(c[r])}"></i>' if r < len(c) else '<i class="x"></i>'
+                            for c in columns for r in reversed(range(height)))
             inner += f'<span class="wall" style="--t:{len(st.topics)};--r:{height}" aria-hidden="true">{cells}</span>'
             box = f'<a class="box" href="{p.slug}/{st.id}.html">{inner}</a>'
         else:
@@ -1756,7 +1761,7 @@ def paths_page() -> str:
                          '</i></a></div></div>')
             data.append(course_data(p, None, "../"))
         elif listed:
-            first = path_problem(*nodes[listed[0].topics[0].problems[0]])
+            first = path_problem(*nodes[listed[0].topics[0].required[0]])
             heads.append(f'{live}{first_block(first, "Open")}</div>')
             data.append(path_data(p, None, "../", nodes))
         else:

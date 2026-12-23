@@ -112,6 +112,7 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
 .path .rw a:hover { color: var(--accent); }
 .path .rw .jd { font-size: .8rem; color: var(--notec); }
 .path .rw .rt { text-align: right; font-size: .95rem; }
+.path .rw a small { flex: none; margin-left: 8px; font-size: .78rem; font-weight: 400; color: var(--notec); white-space: nowrap; }
 .path .rw.dn a { color: var(--notec); }
 .path .rw.on::before { content: ""; position: absolute; inset: -1px -12px 0 -14px; background: color-mix(in srgb, var(--accent) 9%, transparent);
   border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; pointer-events: none; }
@@ -293,7 +294,7 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
   .path .mg { padding: 0 0 6px 32px; }
   .path .rw { grid-template-columns: 32px minmax(0, 1fr) 44px 58px; min-height: 48px; }
   .path .rw .hit { height: 48px; width: 44px; }
-  .path .rw a { display: flex; align-items: center; min-height: 44px; }
+  .path .rw a { display: flex; align-items: center; min-height: 44px; padding-right: 8px; }
   .path .mg a, .path .then li button { min-height: 44px; }
   .path .ait { padding: 16px 0 20px; }
   .path .kd { grid-template-columns: 76px minmax(0, 1fr); column-gap: 8px; }
@@ -441,7 +442,7 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
     const later = new Set();                 // put off for this visit
     let picked = null;                       // a problem chosen in the list
     const dues = () => D.problems.filter(p => isDue(p.id) && !later.has(p.id));
-    const fresh = () => D.problems.filter(p => P.stateOf(p.id) === "new" && (here === null || p.stage === here));
+    const fresh = () => D.problems.filter(p => !p.opt && P.stateOf(p.id) === "new" && (here === null || p.stage === here));
     const lineup = () => [...dues().slice(0, 2), ...fresh()];
     const current = () => picked || lineup()[0];
     const reveal = p => { if (here !== null && p && !isDue(p.id) && p.stage === here && bodyOf(p.topic).hidden) { open(p.topic, true); label(); } };
@@ -455,7 +456,7 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
       const p = current(), line = lineup();
       if (!p) return `<div class="top"><span class="lab">Done</span><span>${undoButton(self)}</span></div><h2>Nothing to solve now</h2>`;
       const due = isDue(p.id), s = P.stateOf(p.id);
-      const state = due ? ["due", "Due again"] : s === "new" ? ["next", "Next"] : ["", WORD[s]];
+      const state = due ? ["due", "Due again"] : s === "new" ? ["next", p.opt ? "Optional" : "Next"] : ["", WORD[s]];
       const side = due ? '<button type="button" class="quiet" data-k="later">Later</button>'
         : picked && line[0] && picked.id !== line[0].id ? '<button type="button" class="quiet" data-k="back">Back to next</button>' : "";
       // a topic not touched yet: its note comes first. A due problem does not say which topic it is from
@@ -476,7 +477,7 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
       const p = current();
       for (const tp of $$(".tp")) {
         const ps = D.problems.filter(x => x.topic === +tp.dataset.topic), run = $(".run", tp);
-        run.innerHTML = ps.map(x => mk(P.stateOf(x.id))).join("");
+        run.innerHTML = ps.map(x => mk(P.stateOf(x.id), x.opt ? "opt" : "")).join("");
         run.setAttribute("role", "img");
         run.setAttribute("aria-label", `${ps.filter(x => P.stateOf(x.id) !== "new").length} of ${ps.length}`);
       }
@@ -484,7 +485,7 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
         const q = byId.get(r.dataset.id), s = P.stateOf(q.id), hit = $(".hit", r);
         r.classList.toggle("dn", s !== "new");
         r.classList.toggle("on", !!p && q.id === p.id && !isDue(q.id));
-        hit.innerHTML = mk(s);
+        hit.innerHTML = mk(s, q.opt ? "opt" : "");
         hit.setAttribute("aria-label", `${q.title}: ${WORD[s]}`);
         hit.title = WORD[s];
       }
