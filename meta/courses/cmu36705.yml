@@ -95,6 +95,8 @@ exclude:
 - prob-probability-2-05
 - prob-probability-2-06
 - prob-run-of-heads-code
+# Stanford CS229 problem sets (learning path AI stage 2, 2026-12-23): its problem in a shared note
+- prob-cs229hw-2-q5
 
 chapters:
 - num: 1
