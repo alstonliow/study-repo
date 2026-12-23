@@ -376,7 +376,7 @@ nodes:
     at: {web: '1632'}
     url: https://cses.fi/problemset/task/1632
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/algorithm-patterns/greedy-algorithms, cs/algorithm-patterns/greedy-exchange]
   - id: res-cses-maximum-subarray-sum-ii
     kind: problem
     title: Maximum Subarray Sum II
@@ -642,7 +642,7 @@ nodes:
     title: High Score
     at: {web: '1673'}
     url: https://cses.fi/problemset/task/1673
-    practises: [cs/graph-algorithms/bellman-ford]
+    practises: [cs/graph-algorithms/bellman-ford, cs/graph-algorithms/bellman-ford-in-place]
   - id: res-cses-flight-discount
     kind: problem
     title: Flight Discount
@@ -656,7 +656,7 @@ nodes:
     at: {web: '1197'}
     url: https://cses.fi/problemset/task/1197
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/bellman-ford]
+    practises: [cs/graph-algorithms/bellman-ford, cs/graph-algorithms/bellman-ford-in-place]
   - id: res-cses-flight-routes
     kind: problem
     title: Flight Routes
@@ -691,7 +691,7 @@ nodes:
     at: {web: '1681'}
     url: https://cses.fi/problemset/task/1681
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/topological-sort]
+    practises: [cs/graph-algorithms/topological-sort, cs/graph-algorithms/dag-shortest-paths]
   - id: res-cses-investigation
     kind: problem
     title: Investigation
