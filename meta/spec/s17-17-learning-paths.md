@@ -81,6 +81,7 @@ A stage file has one key, `topics`. In a problem stage:
 | `topics[].note` | yes | the one note the topic practises |
 | `topics[].title` | no | a short title for the page |
 | `topics[].problems` | yes | practice problem ids, in the order to solve them |
+| `topics[].optional` | no | those of the `problems` that are not required. They keep their place in the list |
 
 A course stage is one whose topics have `read`:
 
@@ -125,7 +126,9 @@ Problem stages:
 4. A problem is in a path at most once, in one stage.
 5. Within a stage a topic comes after the topics whose notes its own note
    requires.
-6. The owner approves a stage's list before it is added (both kinds).
+6. The owner approves a stage's list before it is added (both kinds). An
+   optional problem counts towards item 1, and a topic has at least one
+   problem that is required.
 
 Course stages:
 
@@ -134,7 +137,8 @@ Course stages:
    comes before a note it requires. Prerequisites outside the stage are not
    listed.
 8. A note, a method, a homework and a project are each in a path at most once.
-9. Optional homework never stands in the line of what to do next.
+9. Optional homework and optional problems never stand in the line of what
+   to do next (an optional problem that is due again does, §17.17.4 item 3).
 
 #### 17.17.4 Marks
 
@@ -159,7 +163,7 @@ In a problem stage:
    and the 7 days count from it.
 3. Due problems come first, at most two in the line, and a due problem hides
    its topic and note until it is marked. Later puts a due problem off for the
-   visit.
+   visit. An optional problem that needed help comes back like any other.
 4. The site cannot see the owner's code. Every mark is the owner's own word.
 
 In a course stage an item is done or not, and Done sets Learned:
@@ -195,7 +199,8 @@ In a course stage an item is done or not, and Done sets Learned:
    Alone, With help, then the next two), on the right every topic with its
    marks, the current one open. A topic holds its problems (mark, title that
    opens the judge's page in a new tab, judge, difficulty), the note and the
-   note's Practice list. On a narrow screen the current problem also stays at
+   note's Practice list. An optional problem has a dashed ring and the word
+   "optional"; it has no brick on the overview. On a narrow screen the current problem also stays at
    the bottom.
 4. **Course stage**: the row of stages; on the left the one item to do now
    (Read, Open the note or Open; Done; then the next three), on the right
@@ -216,8 +221,9 @@ In a course stage an item is done or not, and Done sets Learned:
 `make check` reports an error when a file has an unknown key, a stage file has
 no stage (or a path folder no path file), an id does not resolve, a listed
 node is not a practice problem, a rule of §17.17.3 items 2, 4, 5, 7 or 8 is
-broken, a method's block is in no note its topic reads, a homework node is
-cited by no public exercise, a project or an optional homework has no `url`, or
+broken, a topic's `optional` names something that is not one of its
+`problems` or names them all, a method's block is in no note its topic reads,
+a homework node is cited by no public exercise, a project or an optional homework has no `url`, or
 a private id appears; and a warning when a topic of a problem stage has fewer
 than 8 or more than 10 problems. `build/move_note.py` rewrites the note ids
 (`note`, `read`) in the stage files when a note moves.
