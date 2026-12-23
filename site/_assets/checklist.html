@@ -1,14 +1,16 @@
 <!-- The learning paths (meta/SPEC.md §17.17): the overview and the stage pages build/web.py writes.
-     Problem stages: a mark is the problem's usual one (progress.html): Alone sets Learned, With help sets
-     Reviewing, and Alone on a problem that is due again (Reviewing for seven days) sets Mastered. The block
-     on the left is the problem to do now: the due ones first (two at most), else the first not started, else
-     the one picked in the list.
-     Course stages: Done sets Learned on the marks of an item (a note's own, py:<method> and cpp:<method>, the exercises of a
-     homework, <project>:<question>); the block shows the first item not done. A mark that no other page shows
+     Problem line of a problem stage: a mark is the problem's usual one (progress.html): Alone sets Learned,
+     With help sets Reviewing, and Alone on a problem that is due again (Reviewing for seven days) sets Mastered.
+     Its card is the problem to do now: the due ones first (two at most), else the first not started, else the
+     one picked in the list.
+     Theory line (beside it, under the switch Problems | Theory) and course stages: Done sets Learned on the
+     marks of an item (a note's own, a block's own for a proof, py:<method> and cpp:<method>, the exercises of a
+     homework, <project>:<question>); the card shows the first item not done. A mark that no other page shows
      (method, project question, optional homework) is taken off by its button again; other marks only by Undo,
      during the visit.
      A note opens over the page, whole, as the note's own page in a frame (sidebar-state.html hides the site's
-     frame around it), so its formulas, animations and marks work; Back or Esc returns to the same place. -->
+     frame around it), so its formulas, animations and marks work; Back or Esc returns to the same place. Opened
+     from a Prove item it has that block's proof folded, with a button that shows it. -->
 <style>
 .path { --bg: var(--bs-body-bg); --ink: var(--bs-body-color); --sans: "Source Sans 3", system-ui, -apple-system, sans-serif;
   --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif; max-width: 1320px; margin: 0 auto; padding: 0 40px 120px;
@@ -49,8 +51,9 @@ body:has(.path) > #quarto-content > #title-block-header { display: none; }      
 .path .spine li.goal > * > span { color: var(--violet); font-weight: 600; }
 /* a stage: what to do now, then every topic */
 .path .spread { display: grid; grid-template-columns: 348px minmax(0, 1fr); column-gap: 64px; align-items: start; }
-.path .left { position: sticky; top: 0; padding: 36px 0 32px; transition: top .2s; }
-body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top: var(--quarto-nav-top, 3.6rem); }
+/* a column taller than the window scrolls until its end shows, then stays (--tall is set by the script) */
+.path .left { position: sticky; top: min(0px, calc(100vh - var(--tall, 0px))); padding: 36px 0 32px; transition: top .2s; }
+body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top: min(var(--quarto-nav-top, 3.6rem), calc(100vh - var(--tall, 0px))); }
 .path .left h1 { font-size: 2.7rem; line-height: 1.08; }
 .path .left .range { font: 400 1.2rem/1.4 var(--serif); color: var(--notec); margin-top: 6px; }
 .path .now { margin-top: 34px; border-top: 2px solid var(--ink); padding-top: 12px; }
@@ -83,10 +86,14 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
 .path .rt { font-weight: 600; color: var(--c, var(--notec)); }
 /* topics */
 .path .topics { padding-top: 44px; }
-.path .all { display: flex; justify-content: flex-end; height: 0; }
-.path .all button { transform: translateY(-36px); height: 32px; }
+.path .lines { display: flex; gap: 28px; }
+.path .lines[hidden] { display: none; }
+.path .lines button { min-height: 42px; padding: 0 0 6px; color: var(--notec); font-size: 1.1rem; border-bottom: 3px solid transparent; }
+.path .lines button:hover { color: var(--accent); }
+.path .lines button[aria-selected=true] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+.path .lines button:focus-visible { border-radius: 0; }
 .path .tp { border-top: 1px solid var(--rule); }
-.path .all + .tp { border-top: 2px solid var(--ink); }
+.path .tp:first-child { border-top: 2px solid var(--ink); }
 .path .tp:last-child { border-bottom: 1px solid var(--rule); }
 .path .th { font-size: 1rem; }
 .path .hd { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 92px 20px; align-items: center; column-gap: 16px; width: 100%;
@@ -98,13 +105,8 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
 .path .hd .rg { text-align: right; color: var(--notec); font: 400 .92rem/1.5 var(--sans); letter-spacing: 0; }
 .path .hd .bi { justify-self: end; line-height: 1; display: block; color: var(--notec); font-size: .85rem; transition: transform .2s; }
 .path .hd[aria-expanded=true] .bi { transform: rotate(180deg); }
-.path .bd { display: grid; grid-template-columns: 204px minmax(0, 1fr); column-gap: 32px; padding: 2px 0 34px 52px; }
+.path .bd { display: grid; grid-template-columns: minmax(0, 1fr); padding: 2px 0 34px 52px; }
 .path .bd[hidden] { display: none; }
-.path .mg { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
-.path .mg a { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; }
-.path .mg a.nt { font: 600 1.05rem/1.25 var(--serif); color: var(--accent); }
-.path .mg a.mr { color: var(--notec); font-size: .95rem; }
-.path .mg a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .path .rw { display: grid; grid-template-columns: 40px minmax(0, 1fr) 46px 64px; align-items: center; min-height: 42px;
   border-bottom: 1px solid var(--rule); position: relative; scroll-margin: 80px 0 150px; }
 .path .rw .hit { display: grid; place-items: center start; width: 40px; height: 42px; position: relative; z-index: 1; }
@@ -118,9 +120,19 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
   border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; pointer-events: none; }
 .path .rw.on a { font-weight: 600; color: var(--ink); }
 .path .rw.on a:hover { color: var(--accent); }
+.path .rw.rd { grid-template-columns: 40px minmax(0, 1fr); }
 .path .dock { display: none; }
 /* a course stage: every topic with what to read, write, hand in and program */
 .path .two.one { grid-template-columns: 1fr; }
+/* two cards on a short window: closer together, so their buttons are on or near a laptop's first screen */
+@media (min-width: 941px) and (max-height: 860px) {
+  .path .left:has(.now.theory) { padding: 22px 0 16px; }
+  .path .left:has(.now.theory) h1 { font-size: 2.4rem; }
+  .path .left:has(.now.theory) .now { margin-top: 20px; }
+  .path .left:has(.now.theory) .first { margin-top: 12px; }
+  .path .left:has(.now.theory) .go { height: 46px; margin-top: 14px; }
+  .path .left:has(.now.theory) .out { height: 44px; }
+}
 .path .ait { display: grid; grid-template-columns: 204px minmax(0, 1fr); column-gap: 32px; padding: 20px 0 30px; border-top: 1px solid var(--rule); }
 .path .ait:first-of-type { border-top: 2px solid var(--ink); }
 .path .ait h2 { font-size: 1.3rem; line-height: 1.22; }
@@ -144,6 +156,13 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
 .path .it li.pj > div { min-width: 0; }
 .path .it li.pj > div > a { display: block; padding: 4px 0 9px; font: 600 1.14rem/1.3 var(--serif); position: relative; z-index: 1; }
 .path .it li.pj .src { padding-top: 7px; }
+.path .bd .kd { grid-template-columns: 204px minmax(0, 1fr); column-gap: 32px; }
+.path .bd .kd + .kd { margin-top: 24px; border-top: 0; }
+.path .bd .kd > .lab { padding-top: 12px; color: var(--notec); }
+.path .bd .it { grid-template-columns: minmax(0, 1fr); }
+.path .bd .it li { border-bottom: 1px solid var(--rule); scroll-margin: 80px 0 150px; }
+.path .bd .it .hit { width: 40px; }
+.path .bd .it li.on::before { inset: -1px -12px 0 -14px; }
 .path .parts { display: flex; flex-wrap: wrap; gap: 5px; position: relative; z-index: 1; }
 .path .parts button { width: 28px; height: 28px; border-radius: 5px; border: 1px solid color-mix(in srgb, var(--notec) 60%, var(--bg));
   background: var(--bg); color: var(--notec); font-size: .82rem; font-weight: 600; }
@@ -158,6 +177,9 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
 .path .heads .go { margin: 0; height: 46px; padding: 0 22px; }
 .path .heads .out { height: 46px; padding: 0 18px; }
 .path .heads .now > .go { display: inline-flex; margin-top: 16px; height: 46px; padding: 0 22px; }
+.path .heads > .col { min-width: 0; }
+.path .heads .first { margin-top: 16px; }
+.path .first[hidden] { display: none; }
 .path .sec { margin-top: 40px; }
 .path .sec h2 { font-size: 1.7rem; }
 /* the algorithms stages as steps: each at its ratings, the goal a line across */
@@ -189,6 +211,13 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
 .path .wall i.learned { background: var(--pg-learned); border-color: var(--pg-learned); }
 .path .wall i.mastered { background: var(--pg-mastered); border-color: var(--pg-mastered); }
 .path .wall i.reviewing { border-color: var(--pg-reviewing); background: linear-gradient(to top, var(--pg-reviewing) 50%, transparent 50%); }
+/* a brick for each note of a course, under the steps */
+.path .courses { display: grid; row-gap: 12px; margin-top: 62px; }
+.path .crs { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: start; }
+.path .crs .lab { color: var(--notec); line-height: 16px; }
+.path .bricks { display: flex; flex-wrap: wrap; gap: 4px; }
+.path .bricks i { width: 16px; height: 16px; border: 1px solid color-mix(in srgb, var(--notec) 45%, var(--bg)); border-radius: 2px; }
+.path .bricks i.y { background: var(--pg-learned); border-color: var(--pg-learned); }
 /* the AI stages as one line */
 .path .sec + .line { margin-top: -10px; }
 .path .sec:has(+ .line) { margin-bottom: 30px; }
@@ -217,8 +246,7 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
 @media (max-width: 1180px) {
   .path { padding-inline: 28px; }
   .path .spread { grid-template-columns: 300px minmax(0, 1fr); column-gap: 40px; }
-  .path .bd { grid-template-columns: minmax(0, 1fr); padding-left: 52px; }
-  .path .mg { flex-direction: row; gap: 24px; flex-wrap: wrap; }
+  .path .bd .kd { grid-template-columns: 112px minmax(0, 1fr); column-gap: 16px; }
   .path .hd { grid-template-columns: 36px minmax(0, 1fr) auto 20px; }
   .path .hd .rg { display: none; }
   .path .ait { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
@@ -234,6 +262,7 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
   .path .sec + .line { margin-top: 8px; }
   .path .sec:has(+ .line) { margin-bottom: 0; }
   .path .climb { display: block; height: auto; padding: 10px 0 0; margin: 0; }
+  .path .courses { margin-top: 24px; }
   .path .climb .ln { display: none; }
   .path .sp { height: auto; overflow: hidden; border-top: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 1fr) 38%;
     align-items: center; min-height: 58px; column-gap: 14px; }
@@ -286,18 +315,21 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
   .path .spine ol { justify-content: space-between; }
   .path .spine li { flex: 1; }
   .path .spine li > * { padding: 6px 0 9px; min-height: 44px; }
-  .path .all { display: none; }
+  .path .lines button { min-height: 44px; }
   .path .hd { grid-template-columns: 22px minmax(0, 1fr) 20px; row-gap: 9px; padding: 14px 0 15px; column-gap: 10px; }
   .path .hd .run { grid-column: 2; grid-row: 2; }
   .path .hd .bi { grid-column: 3; grid-row: 1; }
   .path .bd { padding: 0 0 22px; }
-  .path .mg { padding: 0 0 6px 32px; }
+  .path .bd .kd { grid-template-columns: minmax(0, 1fr); }                /* the label above its rows */
+  .path .bd .kd > .lab { padding: 8px 0 2px; }
+  .path .bd .kd + .kd { margin-top: 10px; }
   .path .rw { grid-template-columns: 32px minmax(0, 1fr) 44px 58px; min-height: 48px; }
   .path .rw .hit { height: 48px; width: 44px; }
   .path .rw a { display: flex; align-items: center; min-height: 44px; padding-right: 8px; }
-  .path .mg a, .path .then li button { min-height: 44px; }
+  .path .rw.rd { grid-template-columns: 32px minmax(0, 1fr); }
+  .path .then li button { min-height: 44px; }
   .path .ait { padding: 16px 0 20px; }
-  .path .kd { grid-template-columns: 76px minmax(0, 1fr); column-gap: 8px; }
+  .path .ait .kd { grid-template-columns: 76px minmax(0, 1fr); column-gap: 8px; }
   .path .it { grid-template-columns: minmax(0, 1fr); }
   .path .it li { min-height: 44px; }
   .path .it .hit { width: 36px; height: 44px; }
@@ -305,7 +337,11 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
   .path .it li.pj .hit { height: 52px; }
   .path .it li.pj .src { padding-top: 16px; }
   .path .parts button, .path .now .parts button { width: 44px; height: 44px; }
-  .path .rw.on::before { inset: -1px -8px 0 -10px; }
+  .path .rw.on::before, .path .bd .it li.on::before { inset: -1px -8px 0 -10px; }
+  .path .crs { grid-template-columns: 48px minmax(0, 1fr); }
+  .path .crs .lab { line-height: 12px; }
+  .path .bricks { gap: 3px; }
+  .path .bricks i { width: 12px; height: 12px; }
   .path .dock { display: block; position: fixed; inset: auto 0 0; z-index: 1040; background: color-mix(in srgb, var(--bg) 94%, transparent);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--rule);
     padding: 7px 16px calc(9px + env(safe-area-inset-bottom)); transform: translateY(110%); transition: transform .22s, visibility .22s; visibility: hidden; }
@@ -332,12 +368,37 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
 .cl-sheet button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cl-sheet iframe { flex: 1; width: 100%; border: 0; }
 @media (max-width: 940px) { .cl-sheet button { min-height: 2.75rem; } }
+.cl-proof { display: block; min-height: 2.75rem; margin: 0.6em 0 1.3em; padding: 0 1.1rem; border-radius: var(--r-md); cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--notec) 45%, var(--bs-body-bg)); background: var(--lc-card); color: var(--bs-body-color);
+  font: 600 var(--fs-ui)/1 "Source Sans 3", system-ui, sans-serif; }
+.cl-proof:hover { border-color: var(--bs-body-color); }
 html:has(> body > .cl-sheet) { overflow: hidden; }
 html.in-sheet :is(#quarto-header, #quarto-sidebar, #quarto-sidebar-glass, .quarto-secondary-nav, .page-navigation, .nav-footer) { display: none !important; }
 html.in-sheet body.nav-fixed { padding-top: 0 !important; }
 </style>
 <script>
 (() => {
+  // a note opened from a Prove item: the proof of that block starts folded, so that it can be tried first
+  const folded = window.frameElement && window.frameElement.dataset.fold;
+  const stated = folded && document.getElementById(folded), block = stated && stated.closest("div");
+  const proofs = [];
+  for (let n = block && block.nextElementSibling; n && n.matches(".proof:not(.remark)"); n = n.nextElementSibling) proofs.push(n);
+  if (proofs.length) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "cl-proof";
+    const fold = on => { proofs.forEach(p => p.hidden = on); b.textContent = on ? "Show proof" : "Hide proof"; b.setAttribute("aria-expanded", !on); };
+    b.onclick = () => fold(b.getAttribute("aria-expanded") === "true");
+    fold(true);
+    block.after(b);
+    // figures above arrive after the jump and push the block away (Safari does not hold it): stay on it
+    // until the reader moves
+    const hold = new ResizeObserver(() => stated.scrollIntoView()), free = () => hold.disconnect();
+    for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(type, free, { once: true, capture: true });
+    hold.observe(document.body);
+    setTimeout(free, 8000);
+  }
+
   const root = document.querySelector(".path");
   if (!root) return;
   // the navbar entry goes to the overview: keep it lit on the stage pages too
@@ -371,6 +432,7 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
     btn.append($("h1").textContent.trim());
     btn.onclick = back;
     frame.title = link.dataset.sheet;
+    if (link.dataset.fold) frame.dataset.fold = link.dataset.fold;
     frame.onload = () => frame.contentWindow.addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented) back(); });
     frame.src = link.href;
     document.body.append(sheet);
@@ -386,20 +448,47 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
   });
 
   // ---------- topics open and close (they need no marks) ----------
-  const bodyOf = k => $(`.tp[data-topic="${k}"] .bd`);
-  function open(k, on) {
-    bodyOf(k).hidden = !on;
-    $(`.tp[data-topic="${k}"] .hd`).setAttribute("aria-expanded", on);
+  function open(tp, on) {
+    if (!tp) return;
+    $(".bd", tp).hidden = !on;
+    $(".hd", tp).setAttribute("aria-expanded", on);
   }
-  const allBtn = $(".allb");
-  const label = () => { if (allBtn) allBtn.textContent = $$(".bd").some(b => b.hidden) ? "Open all" : "Close all"; };
-  if (allBtn) allBtn.hidden = false;
   root.addEventListener("click", e => {
-    const hd = e.target.closest(".hd"), all = e.target.closest(".allb");
-    if (hd) { const k = +hd.closest(".tp").dataset.topic; open(k, bodyOf(k).hidden); label(); }
-    else if (all) { const on = $$(".bd").some(b => b.hidden); $$(".tp").forEach(t => open(+t.dataset.topic, on)); label(); }
+    const hd = e.target.closest(".hd");
+    if (hd) { const tp = hd.closest(".tp"); open(tp, $(".bd", tp).hidden); }
   });
-  label();
+
+  // ---------- the two lines of a problem stage: one list at a time, the last choice kept on this device ----------
+  const switcher = $(".lines"), tabs = $$(".lines [role=tab]");
+  let line = "problems", onLine = () => {};
+  function select(name, keep) {
+    line = name;
+    for (const t of tabs) {
+      const on = t.dataset.line === name;
+      t.setAttribute("aria-selected", on);
+      t.tabIndex = on ? 0 : -1;
+      $(`#line-${t.dataset.line}`).hidden = !on;
+    }
+    if (keep) try { localStorage.setItem("path-line", name); } catch (e) { /* private mode */ }
+    onLine();
+  }
+  if (switcher) {
+    const asked = location.hash === "#theory" ? "theory" : "";          // the overview's theory line
+    let kept = "";
+    try { kept = localStorage.getItem("path-line"); } catch (e) { /* private mode */ }
+    select(asked || (kept === "theory" ? "theory" : "problems"), !!asked);
+    if (asked) history.replaceState(history.state, "", location.pathname + location.search);
+    switcher.hidden = false;
+    switcher.addEventListener("click", e => { const t = e.target.closest("[role=tab]"); if (t) select(t.dataset.line, true); });
+    switcher.addEventListener("keydown", e => {
+      const i = tabs.indexOf(e.target), n = tabs.length;
+      const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+      if (i < 0 || to === undefined) return;
+      e.preventDefault();
+      tabs[to].focus();
+      select(tabs[to].dataset.line, true);
+    });
+  }
 
   // ---------- marks ----------
   const sources = $$("script.path-data"), P = window.StudyProgress;
@@ -413,6 +502,10 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const icon = d => `<i class="bi bi-arrow-${d}" aria-hidden="true"></i>`;
   const midnight = t => new Date(t).setHours(0, 0, 0, 0);
+  const site = window.StudySite;
+  const nm = t => site ? site.tex(esc(t)) : esc(t);                         // a title, its formulas for MathJax
+  const bare = t => esc(String(t).replace(/[$\\]/g, ""));                   // ... and for an attribute
+  const math = el => { if (site && el) site.typeset(el).catch(() => {}); };
   const markCopy = id => { const m = P.markOf(id); return m && { ...m }; };
 
   const done = [];                           // what Undo can take back: { by: block, run }
@@ -433,6 +526,7 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
   // ---------- problems to solve (a stage of the algorithms path, and its block on the overview) ----------
   function problemBlock(D, now) {
     const here = D.here;                     // here: this page's stage, null on the overview
+    const list = $("#line-problems") || $(".topics");
     const byId = new Map(D.problems.map(p => [p.id, p]));
     const rt = p => `<span class="rt"${p.colour ? ` style="--c:var(${p.colour})"` : ""}>${esc(p.level)}</span>`;
     const isDue = id => {
@@ -442,10 +536,17 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
     const later = new Set();                 // put off for this visit
     let picked = null;                       // a problem chosen in the list
     const dues = () => D.problems.filter(p => isDue(p.id) && !later.has(p.id));
-    const fresh = () => D.problems.filter(p => !p.opt && P.stateOf(p.id) === "new" && (here === null || p.stage === here));
+    const untried = D.problems.filter(p => !p.opt);
+    const fresh = () => {                    // this stage's; when it has none left, those of the later stages
+      const left = untried.filter(p => P.stateOf(p.id) === "new");
+      if (here === null) return left;
+      const own = left.filter(p => p.stage === here);
+      return own.length ? own : left.filter(p => p.stage > here);
+    };
+    const topicOf = p => $(`.tp[data-topic="${p.topic}"]`, list);
     const lineup = () => [...dues().slice(0, 2), ...fresh()];
     const current = () => picked || lineup()[0];
-    const reveal = p => { if (here !== null && p && !isDue(p.id) && p.stage === here && bodyOf(p.topic).hidden) { open(p.topic, true); label(); } };
+    const reveal = p => { if (here !== null && p && !isDue(p.id) && p.stage === here) open(topicOf(p), true); };
 
     function outs(p, s, due) {
       const pressed = on => on ? ' aria-pressed="true"' : "";
@@ -453,35 +554,38 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
         `<button type="button" class="out" data-k="help" title="H"${pressed(s === "reviewing" && !due)}>${mk("reviewing")}With help</button>`;
     }
     function nowBlock() {
-      const p = current(), line = lineup();
+      const p = current(), queue = lineup();
       if (!p) return `<div class="top"><span class="lab">Done</span><span>${undoButton(self)}</span></div><h2>Nothing to solve now</h2>`;
       const due = isDue(p.id), s = P.stateOf(p.id);
       const state = due ? ["due", "Due again"] : s === "new" ? ["next", p.opt ? "Optional" : "Next"] : ["", WORD[s]];
       const side = due ? '<button type="button" class="quiet" data-k="later">Later</button>'
-        : picked && line[0] && picked.id !== line[0].id ? '<button type="button" class="quiet" data-k="back">Back to next</button>' : "";
-      // a topic not touched yet: its note comes first. A due problem does not say which topic it is from
-      const t = D.topics[p.topic];
-      const untouched = !due && s === "new" && D.problems.every(x => x.topic !== p.topic || P.stateOf(x.id) === "new");
-      const first = untouched ? `<a class="first" href="${esc(t.note)}" data-sheet="${esc(t.title)}" data-f="first"><i class="bi bi-book" aria-hidden="true"></i>` +
-        `<span><small>Read first</small>${esc(t.title)}</span>${icon("right")}</a>` : "";
+        : picked && queue[0] && picked.id !== queue[0].id ? '<button type="button" class="quiet" data-k="back">Back to next</button>' : "";
+      // the first note of the topic not done yet. A due problem does not say which topic it is from
+      const unread = !due && D.topics[p.topic].read.find(n => P.stateOf(n.id) === "new");
+      const first = unread ? `<a class="first" href="${esc(unread.url)}" data-sheet="${bare(unread.title)}" data-f="first"><i class="bi bi-book" aria-hidden="true"></i>` +
+        `<span><small>Read first</small>${nm(unread.title)}</span>${icon("right")}</a>` : "";
       const go = `<a class="go" data-k="open" data-open="${esc(p.id)}" href="${esc(p.url)}" target="_blank" rel="noopener" title="Enter">` +
         `Open${here === null ? "" : ` on ${esc(p.judge)}`} ${icon("up-right")}</a>`;
-      const then = here === null ? "" : line.filter(x => x.id !== p.id).slice(0, 2)
-        .map(x => `<li><button type="button" data-sel="${esc(x.id)}">${mk(P.stateOf(x.id))}<span class="nm">${esc(x.title)}</span>${rt(x)}</button></li>`).join("");
+      const later = here !== null && p.stage !== here && !due ? `<span>${esc(D.stages[p.stage].title)}</span>` : "";
       return `<div class="top"><span class="lab ${state[0]}">${state[1]}</span><span>${side} ${undoButton(self)}</span></div>` +
-        `<h2>${esc(p.title)}</h2><div class="meta"><span>${esc(p.judge)}</span>${rt(p)}</div>${first}` +
-        (here === null ? `<div class="acts">${go}${outs(p, s, due)}</div>`
-          : `${go}<div class="two">${outs(p, s, due)}</div>` + (then ? `<div class="then"><span class="lab">Then</span><ol>${then}</ol></div>` : ""));
+        `<h2>${esc(p.title)}</h2><div class="meta"><span>${esc(p.judge)}</span>${rt(p)}${later}</div>${first}` +
+        (here === null ? `<div class="acts">${go}${outs(p, s, due)}</div>` : `${go}<div class="two">${outs(p, s, due)}</div>`);
     }
     function drawStage() {
       const p = current();
-      for (const tp of $$(".tp")) {
+      for (const tp of $$(".tp", list)) {
         const ps = D.problems.filter(x => x.topic === +tp.dataset.topic), run = $(".run", tp);
         run.innerHTML = ps.map(x => mk(P.stateOf(x.id), x.opt ? "opt" : "")).join("");
         run.setAttribute("role", "img");
         run.setAttribute("aria-label", `${ps.filter(x => P.stateOf(x.id) !== "new").length} of ${ps.length}`);
       }
-      for (const r of $$(".rw")) {
+      for (const r of $$(".rw.rd", list)) {
+        const s = P.stateOf(r.dataset.note), hit = $(".hit", r);
+        r.classList.toggle("dn", s !== "new");
+        hit.innerHTML = mk(s);
+        hit.setAttribute("aria-label", s === "new" ? "Not done" : "Done");
+      }
+      for (const r of $$(".rw[data-id]", list)) {
         const q = byId.get(r.dataset.id), s = P.stateOf(q.id), hit = $(".hit", r);
         r.classList.toggle("dn", s !== "new");
         r.classList.toggle("on", !!p && q.id === p.id && !isDue(q.id));
@@ -489,6 +593,9 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
         hit.setAttribute("aria-label", `${q.title}: ${WORD[s]}`);
         hit.title = WORD[s];
       }
+    }
+    function drawDock() {
+      const p = current();
       dock.hidden = !p;
       dock.innerHTML = p ? `<p><span>${esc(p.title)}</span>${rt(p)}</p><div><a class="go" data-k="open" data-open="${esc(p.id)}" href="${esc(p.url)}" target="_blank" rel="noopener">Open</a>` +
         `<button type="button" class="out" data-k="alone">${mk("learned")}Alone</button><button type="button" class="out" data-k="help">${mk("reviewing")}With help</button></div>` : "";
@@ -516,77 +623,106 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
       say(`${p.title}: ${WORD[s]}`);
     }
     function step(d) {                  // j and k: the next or previous problem among the open topics
-      const shown = D.problems.filter(p => p.stage === here && !bodyOf(p.topic).hidden), c = current();
+      const shown = D.problems.filter(p => p.stage === here && !$(".bd", topicOf(p)).hidden), c = current();
       if (!shown.length) return;
       const i = c ? shown.findIndex(p => p.id === c.id) : -1;
       picked = shown[i < 0 ? (d > 0 ? 0 : shown.length - 1) : Math.max(0, Math.min(shown.length - 1, i + d))];
       redraw();
-      $(`.rw[data-id="${picked.id}"]`).scrollIntoView({ block: "nearest" });
+      $(`.rw[data-id="${picked.id}"]`, list).scrollIntoView({ block: "nearest" });
       say(picked.title);
     }
     const self = {
-      kind: "problems", now, press, step,
-      draw() { now.innerHTML = nowBlock(); if (here === null) drawOverview(); else drawStage(); },
+      kind: "problems", line: "problems", now, list, press, step, drawDock,
+      draw() { now.innerHTML = nowBlock(); math(now); if (here === null) drawOverview(); else drawStage(); },
       click(what, el) {
         if (what === "later") { later.add(current().id); picked = null; redraw(); reveal(current()); }
         else if (what === "back") { picked = null; redraw(); reveal(current()); }
         else if (el) { picked = byId.get(el.dataset.sel || el.dataset.open); redraw(); }
       },
-      start() { const next = fresh()[0]; if (here !== null && next) { open(next.topic, true); label(); } },
+      start() { const next = fresh()[0]; if (here !== null && next && next.stage === here) open(topicOf(next), true); },
     };
     return self;
   }
 
-  // ---------- a course stage: notes, methods, homework and projects ----------
+  // ---------- a course stage, or the theory line of a problem stage: notes, methods, proofs, homework and projects ----------
   function courseBlock(D, now) {
-    const here = D.here;
-    const KIND = { note: "Read", python: "In Python", code: "In C++", homework: "Homework", project: "Project" };
-    const VERB = { note: "Read", python: "Open the note", code: "Open the note", homework: "Open", project: "Open" };
+    const here = D.here, theory = D.kind === "theory";
+    const list = theory ? $("#line-theory") : $(".topics");
+    const KIND = { note: "Read", python: "In Python", code: "In C++", prove: "Prove", homework: "Homework", project: "Project" };
+    const VERB = { note: "Read", python: "Open the note", code: "Open the note", prove: "Open", homework: "Open", project: "Open" };
     const byId = new Map(D.items.map(x => [x.id, x]));
     const marked = m => P.stateOf(m) !== "new";
     const isDone = x => x.marks.every(marked);
     // one mark shows as it is; several show as done, partly done or not started
     const state = x => isDone(x) ? (x.marks.length === 1 ? P.stateOf(x.marks[0]) : "learned") : x.marks.some(marked) ? "reviewing" : "new";
     const told = x => isDone(x) ? "done" : x.marks.some(marked) ? "partly done" : "not done";
-    const todo = () => D.items.filter(x => !x.opt && !isDone(x) && (here === null || x.stage === here));
+    const todo = () => {     // this stage's; a theory line with none left goes on with those of the later stages
+      const left = D.items.filter(x => !x.opt && !isDone(x));
+      if (here === null) return left;
+      const own = left.filter(x => x.stage === here);
+      return own.length || !theory ? own : left.filter(x => x.stage > here);
+    };
     let picked = null;
     const current = () => picked || todo()[0];
     const href = x => x.url || x.urls[Math.max(0, x.marks.findIndex(m => !marked(m)))];   // homework: the first question not done
     const link = (x, text) => `<a class="go" data-k="open" data-f="go" title="Enter" href="${esc(href(x))}" ` +
-      (x.ext ? 'target="_blank" rel="noopener"' : `data-sheet="${esc(x.title)}"`) + `>${text}</a>`;
+      (x.ext ? 'target="_blank" rel="noopener"' : `data-sheet="${bare(x.title)}"`) + (x.fold ? ` data-fold="${esc(x.fold)}"` : "") + `>${text}</a>`;
+    const topicOf = x => { const li = $(`.it li[data-id="${x.id}"]`, list); return li && li.closest(".tp"); };
+    const reveal = x => { if (theory && here !== null && x && x.stage === here) open(topicOf(x), true); };
     const doneButton = x => `<button type="button" class="out" data-k="done" title="D"${isDone(x) ? ' aria-pressed="true"' : ""}>${mk("learned")}Done</button>`;
     const parts = x => x.kind !== "project" ? "" : '<div class="parts">' + x.marks.map((m, i) =>
       `<button type="button" data-part="${esc(m)}" class="${marked(m) ? "y" : ""}" aria-pressed="${marked(m)}" aria-label="${esc(x.title)}, question ${i + 1}">${i + 1}</button>`).join("") + "</div>";
 
     function nowBlock() {
-      const x = current(), line = todo();
+      const x = current(), queue = todo();
+      if (theory && here === null) {         // the overview: one line, a link to the stage of the next item
+        now.hidden = !x;
+        if (!x) return "";
+        now.href = D.stages[x.stage].url;
+        return `<i class="bi bi-book" aria-hidden="true"></i><span><small>Theory · ${KIND[x.kind]}</small>${nm(x.title)}</span>${icon("right")}`;
+      }
       if (!x) return `<div class="top"><span class="lab">Done</span><span>${undoButton(self)}</span></div><h2>Nothing left in this stage</h2>`;
-      const side = picked && line[0] && picked !== line[0] ? '<button type="button" class="quiet" data-k="back">Back to next</button>' : "";
-      const top = `<div class="top"><span class="lab next">${KIND[x.kind]}</span><span>${side} ${undoButton(self)}</span></div><h2>${esc(x.title)}</h2>`;
+      const side = picked && queue[0] && picked !== queue[0] ? '<button type="button" class="quiet" data-k="back">Back to next</button>' : "";
+      const top = `<div class="top"><span class="lab next">${KIND[x.kind]}</span><span>${side} ${undoButton(self)}</span></div><h2>${nm(x.title)}</h2>`;
       if (here === null) {                 // the overview: the item itself opens on its stage page
         const stage = D.stages[x.stage];
         return top + `<div class="meta"><span>${esc(x.src || stage.title)}</span></div>` +
           `<div class="acts"><a class="go" data-k="page" href="${esc(stage.url)}">Open ${icon("right")}</a>${doneButton(x)}</div>`;
       }
-      const then = line.filter(y => y !== x).slice(0, 3).map(y =>
-        `<li><button type="button" data-sel="${esc(y.id)}">${mk(state(y))}<span class="nm">${esc(y.title)}</span><span class="lab">${KIND[y.kind]}</span></button></li>`).join("");
-      return top + (x.src ? `<div class="meta"><span>${esc(x.src)}</span></div>` : "") + parts(x) +
-        link(x, `${VERB[x.kind]} ${icon(x.ext ? "up-right" : "right")}`) + `<div class="two one">${doneButton(x)}</div>` +
+      // what the card says under the title: the course, and the stage when the item is from a later one
+      const about = [x.src, x.stage === here ? "" : D.stages[x.stage].title].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("");
+      const then = theory ? "" : queue.filter(y => y !== x).slice(0, 3).map(y =>
+        `<li><button type="button" data-sel="${esc(y.id)}">${mk(state(y))}<span class="nm">${nm(y.title)}</span><span class="lab">${KIND[y.kind]}</span></button></li>`).join("");
+      return top + (about ? `<div class="meta">${about}</div>` : "") + parts(x) +
+        link(x, `${theory ? "Open" : VERB[x.kind]} ${icon(x.ext ? "up-right" : "right")}`) + `<div class="two one">${doneButton(x)}</div>` +
         (then ? `<div class="then"><span class="lab">Then</span><ol>${then}</ol></div>` : "");
     }
     function drawStage() {
       const x = current();
-      for (const li of $$(".it li[data-id]")) {
+      if (theory) for (const tp of $$(".tp", list)) {
+        const xs = D.items.filter(y => y.topic === +tp.dataset.topic), run = $(".run", tp);
+        run.innerHTML = xs.map(y => mk(state(y))).join("");
+        run.setAttribute("role", "img");
+        run.setAttribute("aria-label", `${xs.filter(isDone).length} of ${xs.length}`);
+      }
+      for (const li of $$(".it li[data-id]", list)) {
         const y = byId.get(li.dataset.id), hit = $(".hit", li);
         li.classList.toggle("dn", isDone(y));
         li.classList.toggle("on", y === x);
         hit.innerHTML = mk(state(y), y.opt ? "opt" : "");
-        hit.setAttribute("aria-label", `${y.title}: ${told(y)}`);
+        hit.setAttribute("aria-label", `${y.title.replace(/[$\\]/g, "")}: ${told(y)}`);
         if (y.urls) $("a[data-open]", li).setAttribute("href", href(y));
       }
-      for (const b of $$(".it [data-part]")) { b.classList.toggle("y", marked(b.dataset.part)); b.setAttribute("aria-pressed", marked(b.dataset.part)); }
+      for (const b of $$(".it [data-part]", list)) { b.classList.toggle("y", marked(b.dataset.part)); b.setAttribute("aria-pressed", marked(b.dataset.part)); }
+    }
+    function drawDock() {
+      const x = current();
       dock.hidden = !x;
-      dock.innerHTML = x ? `<p><span>${esc(x.title)}</span><span class="lab">${KIND[x.kind]}</span></p><div class="pair">${link(x, "Open")}${doneButton(x)}</div>` : "";
+      dock.innerHTML = x ? `<p><span>${nm(x.title)}</span><span class="lab">${KIND[x.kind]}</span></p><div class="pair">${link(x, "Open")}${doneButton(x)}</div>` : "";
+      math(dock);
+    }
+    function drawBricks() {                  // the overview: a note and the proofs asked of it
+      for (const i of $$(".bricks i")) i.classList.toggle("y", i.dataset.need.split(" ").every(marked));
     }
     // set marks, keeping what Undo needs; `then` is what the block shows afterwards
     function apply(x, marks, s, then) {
@@ -596,10 +732,12 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
         was.forEach(([m, old]) => P.restore(m, old));
         const c = current();
         if (!chosen && c !== x) { picked = x; redraw(); }
+        reveal(current());
         say(`${x.title}: undone`);
       } });
       picked = then;
       marks.forEach(m => P.set(m, s));         // each mark set draws the page again
+      reveal(current());
       say(`${x.title}: ${told(x)}`);
     }
     function press(kind) {
@@ -615,40 +753,44 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
       const finished = on && x.marks.every(m => m === mark || marked(m));
       apply(x, [mark], on ? "learned" : "new", finished || here === null ? null : x);
     }
-    function step(d) {                     // j and k: the next or previous item of the list
-      const all = D.items.filter(x => x.stage === here), i = all.indexOf(current());
+    function step(d) {                     // j and k: the next or previous item among the open topics
+      const all = D.items.filter(x => x.stage === here && !(topicOf(x) && $(".bd", topicOf(x)).hidden)), i = all.indexOf(current());
       if (!all.length) return;
       picked = all[i < 0 ? (d > 0 ? 0 : all.length - 1) : Math.max(0, Math.min(all.length - 1, i + d))];
       redraw();
-      $(`.it li[data-id="${picked.id}"]`).scrollIntoView({ block: "nearest" });
+      $(`.it li[data-id="${picked.id}"]`, list).scrollIntoView({ block: "nearest" });
       say(picked.title);
     }
     const self = {
-      kind: "items", now, press, step,
-      draw() { now.innerHTML = nowBlock(); if (here !== null) drawStage(); },
+      kind: D.kind, line: theory ? "theory" : "", now, list, press, step, drawDock,
+      draw() { now.innerHTML = nowBlock(); math(now); if (here !== null) drawStage(); else if (theory) drawBricks(); },
       click(what, el) {
-        if (what === "back") { picked = null; redraw(); }
+        if (what === "back") { picked = null; redraw(); reveal(current()); }
         else if (el && el.dataset.part) part(el.dataset.part);
         else if (el) { picked = byId.get(el.dataset.sel || el.dataset.open); redraw(); }
       },
-      start() {},
+      start() { reveal(current()); },
     };
     return self;
   }
 
   // ---------- the blocks of the page ----------
   const blocks = sources.map(source => {
-    const D = JSON.parse(source.textContent);
-    const now = D.here === null ? $(`.now[data-live="${source.dataset.path}"]`) : $(".now");
-    return (D.kind === "items" ? courseBlock : problemBlock)(D, now);
+    const D = JSON.parse(source.textContent), slug = source.dataset.path;
+    const now = D.here !== null ? $(D.kind === "theory" ? ".now.theory" : ".now")
+      : $(D.kind === "theory" ? `[data-theory="${slug}"]` : `.now[data-live="${slug}"]`);
+    return (D.kind === "problems" ? problemBlock : courseBlock)(D, now);
   });
   const onStage = !root.classList.contains("path-all");
-  const blockOf = el => onStage ? blocks[0] : blocks.find(b => b.now.contains(el));
+  // a stage with two lines: keys, the dock and the list belong to the line shown
+  const active = () => blocks.find(b => b.line === line) || blocks[0];
+  const blockOf = el => blocks.find(b => b.now.contains(el) || (onStage && b.list && b.list.contains(el))) || (onStage ? active() : null);
   // draw again without losing the focus
   function redraw() {
     const a = document.activeElement, held = a && root.contains(a) && a.closest(".now, .dock, .topics");
     const key = held && ["k", "sel", "f", "part"].map(n => a.dataset[n] && `[data-${n}="${a.dataset[n]}"]`).find(Boolean);
     blocks.forEach(b => b.draw());
+    if (dock) active().drawDock();
     if (key && !root.contains(a)) {
       const to = $(key, held) || $("[data-k=open]", held);
       if (to) to.focus({ preventScroll: true });
@@ -669,12 +811,13 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
     const k = e.key.toLowerCase();
     if (["a", "h", "d", "z"].includes(k) && e.repeat) return;
-    const problems = blocks.find(b => b.kind === "problems"), course = blocks.find(b => b.kind === "items");
+    const problems = blocks.find(b => b.kind === "problems");
+    const course = blocks.find(b => b.kind === "items") || (onStage ? blocks.find(b => b.kind === "theory") : null);
     if ((k === "a" || k === "h") && problems) problems.press(k === "a" ? "alone" : "help");
     else if (k === "d" && course) course.press("done");
     else if (k === "z") undo();
-    else if (onStage && (k === "j" || k === "k")) blocks[0].step(k === "j" ? 1 : -1);
-    else if (k === "enter" && t === document.body) { const go = $("[data-k=open], [data-k=page]", blocks[0].now); if (go) go.click(); }
+    else if (onStage && (k === "j" || k === "k")) active().step(k === "j" ? 1 : -1);
+    else if (k === "enter" && t === document.body) { const go = $("[data-k=open], [data-k=page]", active().now); if (go) go.click(); }
     else return;
     e.preventDefault();
   });
@@ -683,6 +826,11 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) redraw(); });
   redraw();
   blocks.forEach(b => b.start());
-  if (dock) new IntersectionObserver(([x]) => dock.classList.toggle("up", !x.isIntersecting && x.boundingClientRect.top < 0)).observe(blocks[0].now);
+  onLine = () => { if (dock) active().drawDock(); };
+  math($(".topics"));
+  const column = $(".left");
+  if (column) new ResizeObserver(() => column.style.setProperty("--tall", `${column.offsetHeight}px`)).observe(column);
+  // the dock comes up when the cards are scrolled away
+  if (dock) new IntersectionObserver(([x]) => dock.classList.toggle("up", !x.isIntersecting && x.boundingClientRect.top < 0)).observe($$(".left .now").pop());
 })();
 </script>
