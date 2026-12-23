@@ -516,6 +516,11 @@ class PathTopic:
     note: str
     title: str                 # '' = the note's own title
     problems: list[str]
+    optional: list[str]        # those of the problems that are not required: never the next thing to do
+
+    @property
+    def required(self) -> list[str]:
+        return [x for x in self.problems if x not in self.optional]
 
 
 @dataclass
@@ -562,7 +567,7 @@ class LearningPath:
 
     KEYS = {"id", "title", "status", "goal", "stages", "directions"}
     STAGE_KEYS = {"id", "title", "from", "to", "courses", "milestone"}
-    TOPIC_KEYS = {"note", "title", "problems"}
+    TOPIC_KEYS = {"note", "title", "problems", "optional"}
     COURSE_TOPIC_KEYS = {"title", "read", "code", "homework", "projects", "optional"}
 
     def __init__(self, path: Path):
@@ -608,7 +613,7 @@ class LearningPath:
                 stage.study = [self._course_topic(f, t) for t in raw]
             else:
                 stage.topics = [PathTopic(str(t.get("note") or ""), str(t.get("title") or ""),
-                                          _texts(t.get("problems"))) for t in raw]
+                                          _texts(t.get("problems")), _texts(t.get("optional"))) for t in raw]
         return stage
 
     def _course_topic(self, f: Path, t: dict) -> CourseTopic:
@@ -1129,6 +1134,11 @@ class Repo:
                     if x in seen:
                         bad(f"{x} is listed twice ({seen[x]}, {t.note})", st.file)
                     seen[x] = t.note
+                for x in t.optional:
+                    if x not in t.problems:
+                        bad(f"{t.note}: optional '{x}' is not one of its problems", st.file)
+                if t.problems and not t.required:
+                    bad(f"{t.note}: every problem is optional", st.file)
                 if not 8 <= len(t.problems) <= 10:
                     bad(f"{t.note}: {len(t.problems)} problems (8 to 10 expected)", st.file, "warning")
         self._course_stage_problems(p, bad)
