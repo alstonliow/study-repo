@@ -1,0 +1,28 @@
+# Stanford CS231n assignment notebooks, Spring 2026 (handouts in github.com/cs231n/cs231n.github.io, an MIT-licensed
+# repository; the starter code states no licence of its own), as a resource (meta/SPEC.md §17.12): the programming side
+# of the assignments, one project per assignment, for the AI learning path (§17.17). Their written questions are the
+# homework nodes of res-stanford-cs231n-assignments. No source keys come from here. DRAFT for owner review.
+# Kept locally in raw/ai/deep-learning/STANFORD_CS231N/cs231n.github.io-master/assignments/2026 (zips).
+# Titles are our own short titles. Node ids are stable.
+id: res-stanford-cs231n-projects
+kind: homework
+title: Stanford CS231n Assignment Notebooks (Spring 2026)
+status: draft
+courses:
+- cs231n
+editions:
+- id: 2026-spring
+  current: true
+nodes:
+- id: res-stanford-cs231n-projects-classification
+  kind: project
+  title: Assignment 1 notebooks
+  url: https://cs231n.github.io/assignments2026/assignment1/
+  at:
+    2026-spring: '1'
+- id: res-stanford-cs231n-projects-networks
+  kind: project
+  title: Assignment 2 notebooks
+  url: https://cs231n.github.io/assignments2026/assignment2/
+  at:
+    2026-spring: '2'
