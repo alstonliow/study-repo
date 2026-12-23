@@ -1,29 +1,46 @@
 ### 17.17 Learning paths
 
-Status: approved by the owner and built (2026-12-22). Owner decisions: the algorithms path is a checklist; CSES,
-LeetCode and Codeforces are mixed in one list; the owner writes C++ in VS Code
-and submits on the judge's own site; a problem solved with help is written
-again after 7 days.
+Status: approved by the owner and built (checklist 2026-12-22; stages, file
+format and page design 2026-12-23). Owner decisions: two paths, algorithms (to
+Codeforces 2100) and AI (to undergraduate research), each cut into stages no
+larger than one university course; the owner sets the pace, so no schedules,
+hours or dates anywhere; CSES, LeetCode and Codeforces are mixed in one list;
+the owner writes C++ in VS Code and submits on the judge's own site; a problem
+solved with help is written again after 7 days.
 
 #### 17.17.1 What a path is
 
 1. A **path** is a file-level entity: an ordered selection of existing
-   content that leads to one goal. It owns no text and no problems. It only
-   names notes and practice problems (§17.12.7 item 6) and their order.
+   content that leads to one goal, cut into **stages**. It owns no text and no
+   problems. It only names notes, courses and practice problems (§17.12.7
+   item 6) and their order.
 2. A path is not a course (§13): it sets no scope and gives no numbers. It is
    public and never names a private entity (§17.9).
-3. This section describes the checklist form, used by the algorithms path.
-   The AI path reads whole notes and needs its own keys; they are added here,
-   with approval, when that path is built.
+3. A stage of the algorithms path is a list of topics, each a note and the
+   problems that practise it. The inside of an AI stage reads whole notes and
+   needs its own keys; they are added here, with approval, when that list is
+   built.
 
-#### 17.17.2 The file
+#### 17.17.2 The files
 
-One file per path, `meta/paths/<slug>.yml`; the id is `path-<slug>`.
+One file for the whole path, `meta/paths/<slug>.yml` (the id is `path-<slug>`),
+and one file per stage that has a list, `meta/paths/<slug>/<stage id>.yml`.
+A stage without its own file appears on the overview and in the row of stages,
+and is not a link.
 
 ```yaml
+# meta/paths/algorithms.yml
 id: path-algorithms
 title: Algorithms
-status: draft
+status: confirmed
+goal: 2100
+stages:
+- {id: foundations, title: Foundations, from: 800, to: 1400}
+- {id: search-and-number-theory, title: Search and number theory, from: 1200, to: 1500}
+```
+
+```yaml
+# meta/paths/algorithms/foundations.yml
 topics:
 - note: cs/sorting/comparison-sorting
   title: Sorting                      # optional short title; default: the note's title
@@ -32,17 +49,44 @@ topics:
   - res-cses-distinct-numbers
 ```
 
+```yaml
+# meta/paths/ai.yml
+id: path-ai
+title: AI
+status: confirmed
+goal: Reproduce a paper
+stages:
+- {id: classical-machine-learning, title: Classical machine learning, courses: [CS229],
+   maths: {title: Probability, courses: [EECS126]}}
+- {id: language-and-attention, title: Language and attention, courses: [CS224N],
+   milestone: Contact a lab}
+directions: [Language models, Reinforcement learning, Vision and generation]
+```
+
 | Key | Required | Meaning |
 |---|---|---|
-| `id`, `title`, `status` | yes | as for every entity; `status` is `draft` until the owner has approved the list, then `confirmed` |
-| `topics` | yes | topics in learning order |
+| `id`, `title`, `status` | yes | as for every entity; `status` is `draft` until the owner has approved the stages and lists, then `confirmed` |
+| `goal` | yes | the end of the path: a Codeforces rating (algorithms) or the last task (AI) |
+| `stages` | yes | the stages in order |
+| `stages[].id`, `title` | yes | the id is lowercase words joined by hyphens (no numbers), unique in the path |
+| `stages[].from`, `to` | no, both or neither | the stage's Codeforces ratings; in a path with a rating goal, a stage without them comes after the goal |
+| `stages[].courses` | no | course numbers shown under the title. Labels, not references: a course need not have a course file |
+| `stages[].milestone` | no | what is done once the stage is finished |
+| `stages[].maths` | no | the maths to study before the stage: `title`, `courses` |
+| `directions` | no | the branches after the last stage, side by side |
+
+A stage file has one key, `topics`:
+
+| Key | Required | Meaning |
+|---|---|---|
 | `topics[].note` | yes | the one note the topic practises |
-| `topics[].title` | no | a short title for the checklist |
+| `topics[].title` | no | a short title for the page |
 | `topics[].problems` | yes | practice problem ids, in the order to solve them |
 
-Titles, judges, ratings and links are never written in the path file: they come
-from the resource files. The remaining problems of a topic are not listed
-either: they are the note's own Practice list.
+Titles, judges, ratings and links of problems are never written in a path
+file: they come from the resource files. The remaining problems of a topic are
+not listed either: they are the note's own Practice list. A course label gets
+a link when a public course has that id in lowercase (`CS188` → `cs188`).
 
 #### 17.17.3 Choosing problems
 
@@ -52,43 +96,62 @@ either: they are the note's own Practice list.
 2. Every problem practises the topic's note (`practises`, any position).
 3. Of problems with nearly the same solution only one is chosen; the others
    stay in the note's Practice list.
-4. A problem is in a path at most once.
-5. A topic comes after the topics whose notes its own note requires.
-6. The owner approves the list before `status` leaves `draft`.
+4. A problem is in a path at most once, in one stage.
+5. Within a stage a topic comes after the topics whose notes its own note
+   requires.
+6. The owner approves a stage's list before it is added.
 
 #### 17.17.4 Marks
 
-A path adds no new kind of record. A row shows and sets the problem's usual
-mark (§17.9.4), so the checklist, the Practice page and the note agree.
+A path adds no new kind of record. A problem's mark is its usual mark
+(§17.9.4), so the path, the Practice page and the note agree.
 
-| On the checklist | Mark | Set by |
+| On the path | Mark | Set by |
 |---|---|---|
-| ☐ open | new | |
-| ☑ solved alone | learned | one click |
-| ↻ solved with help, or given up | reviewing | one click |
-| ↻ due | reviewing, set at least 7 days ago | time |
-| ☑ written again from an empty file | mastered | one click on a due row |
+| Not started (ring) | new | |
+| Solved alone (disc with a tick) | learned | Alone |
+| Needed help (half disc) | reviewing | With help |
+| Due again | reviewing, marked at least 7 days ago | time |
+| Solved again (diamond with a tick) | mastered | Alone on a due problem |
 
-The site cannot see the owner's code. Every mark is the owner's own word.
+1. "Solved again" comes only from a due problem: With help and then Alone at
+   once is just "learned".
+2. The same button again, on a later visit too, never takes a mark back. Only
+   Undo does, during the visit. Because sync keeps the newer mark (§17.9.4),
+   an undone mark gets a new time; the browser keeps the old time as `since`,
+   and the 7 days count from it.
+3. Due problems come first, at most two in the line, and a due problem hides
+   its topic and note until it is marked. Later puts a due problem off for the
+   visit.
+4. The site cannot see the owner's code. Every mark is the owner's own word.
 
-#### 17.17.5 The page
+#### 17.17.5 The pages
 
-1. `site/paths/<slug>.qmd` is generated from the file. It has no site sidebar
-   and one column that reads well at half a screen's width.
-2. Order on the page: the rows that are due, then the topics, each with its
-   count of done problems. The first open row is marked as the next one.
-3. A row holds the mark, the title (opens the judge's page in a new tab), the
-   judge, and the judge's own difficulty where it has one.
-   Two buttons set the mark: a box (solved alone) and arrows (solved with
-   help, or given up). The same button again takes the change back.
-4. Each topic can open its whole note, or the note's Practice list, over the
-   checklist; Back or Esc returns to the same row. Notes are shown whole,
-   never in pieces.
-5. The page has no code editor, no timer and no explanatory text.
+1. `build/web.py` writes `site/paths/index.qmd` (the overview of all paths) and
+   `site/paths/<slug>/<stage id>.qmd` for every stage with a file. The navbar
+   entry "Paths" opens the overview; the old address of a path,
+   `paths/<slug>.html`, redirects to its first stage with a file.
+2. **Overview**: at the top one block per path with the thing to do now, then
+   the algorithms stages as rising steps to the goal and the AI stages as one
+   line with its maths, its milestone and its directions. A block with no list
+   behind it has no mark buttons; it links to the course page, if there is one.
+3. **Stage**: the row of stages; on the left the one problem to do now (Open,
+   Alone, With help, then the next two), on the right every topic with its
+   marks, the current one open. A topic holds its problems (mark, title that
+   opens the judge's page in a new tab, judge, difficulty), the note and the
+   note's Practice list. On a narrow screen the current problem also stays at
+   the bottom.
+4. A note or its Practice list opens over the page, whole; Back or Esc returns
+   to the same place. Keys: Enter open, A alone, H with help, Z undo, j and k
+   move. The page works without scripts as lists with links.
+5. No figures beside topics, no legend, percentages, hours, dates or
+   explanatory text, no code editor, no timer.
 
 #### 17.17.6 Checks
 
-`make check` reports an error when an id does not resolve, a listed node is not
-a practice problem, a rule of §17.17.3 items 2, 4 or 5 is broken, or a private
-id appears; and a warning when a topic has fewer than 8 or more than 10
-problems. `build/move_note.py` rewrites `note` when a note moves.
+`make check` reports an error when a file has an unknown key, a stage file has
+no stage (or a path folder no path file), an id does not resolve, a listed
+node is not a practice problem, a rule of §17.17.3 items 2, 4 or 5 is broken,
+or a private id appears; and a warning when a topic has fewer than 8 or more
+than 10 problems. `build/move_note.py` rewrites `note` in the stage files
+when a note moves.

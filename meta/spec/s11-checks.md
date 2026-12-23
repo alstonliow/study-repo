@@ -25,7 +25,7 @@
    `:::` block or `$$`, a paragraph with an odd number of `$`, a space inside
    `$x $`, LaTeX quotes. The review Worker refuses the first four as well.
 14. Learning paths: note and block ids in `site/paths/` that do not exist, and
-   the checklists of `meta/paths/` (§17.17.6).
+   the path and stage files of `meta/paths/` (§17.17.6).
 
 All checks run on the model built by `build/model.py`, the single parser of
 notes, blocks and course files. `make test` runs the build scripts on a small
