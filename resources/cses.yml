@@ -423,7 +423,7 @@ nodes:
     at: {web: '1633'}
     url: https://cses.fi/problemset/task/1633
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/coin-ways]
+    practises: [cs/algorithm-design/coin-ways, cs/algorithm-design/coin-change]
   - id: res-cses-minimizing-coins
     kind: problem
     title: Minimizing Coins
@@ -444,7 +444,7 @@ nodes:
     at: {web: '1636'}
     url: https://cses.fi/problemset/task/1636
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/coin-ways]
+    practises: [cs/algorithm-design/coin-ways, cs/algorithm-design/coin-change]
   - id: res-cses-grid-paths-i
     kind: problem
     title: Grid Paths I
@@ -478,13 +478,13 @@ nodes:
     at: {web: '1639'}
     url: https://cses.fi/problemset/task/1639
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/edit-distance]
+    practises: [cs/algorithm-design/edit-distance, cs/algorithm-design/subproblem-design]
   - id: res-cses-longest-common-subsequence
     kind: problem
     title: Longest Common Subsequence
     at: {web: '3403'}
     url: https://cses.fi/problemset/task/3403
-    practises: [cs/algorithm-design/lcs]
+    practises: [cs/algorithm-design/lcs, cs/algorithm-design/subproblem-design]
   - id: res-cses-minimal-grid-path
     kind: problem
     title: Minimal Grid Path
@@ -498,7 +498,7 @@ nodes:
     at: {web: '1745'}
     url: https://cses.fi/problemset/task/1745
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/subset-sum, cs/algorithm-design/pseudopolynomial-time]
+    practises: [cs/algorithm-design/subset-sum, cs/algorithm-design/pseudopolynomial-time, cs/algorithm-design/knapsack]
   - id: res-cses-removal-game
     kind: problem
     title: Removal Game
@@ -511,7 +511,7 @@ nodes:
     at: {web: '1093'}
     url: https://cses.fi/problemset/task/1093
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/subset-sum]
+    practises: [cs/algorithm-design/subset-sum, cs/algorithm-design/knapsack]
   - id: res-cses-increasing-subsequence
     kind: problem
     title: Increasing Subsequence
@@ -2311,7 +2311,7 @@ nodes:
     at: {web: '2422'}
     url: https://cses.fi/problemset/task/2422
     lists: [usaco-guide]
-    practises: [cs/sorting/binary-search]
+    practises: [cs/sorting/binary-search, cs/sorting/ternary-search]
   - id: res-cses-bubble-sort-rounds-ii
     kind: problem
     title: Bubble Sort Rounds II

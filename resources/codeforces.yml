@@ -24,6 +24,9 @@
 # (e) Path fill (owner decision, 2026-12-23): 12 problems rated 1100-1500 for topics of stage 2 of the
 # algorithms path (SPEC §17.17), chosen from the official API by tags and title, without reading the
 # statements (the site refuses automated reading); the owner approved the list.
+# (f) Path fill (owner decision, 2026-12-24): 21 problems rated 1200-1700 for topics of stage 3 of the
+# algorithms path, chosen from the official API by title, tags and rating, for some with public
+# write-ups elsewhere; the statements were not read on codeforces.com; the owner approved the list.
 # Each node names the notes it practises (first = primary). Problems of USACO Guide modules that have
 # no note yet were left out (module and number of Codeforces problems skipped): Additional Practice for USACO Bronze (7), Additional Practice for USACO Gold (37), Additional Practice for USACO Silver (51), Basic Complete Search (1), Casework (1), Expected Knowledge (3), Fast Input & Output (1), Rectangle Geometry (2).
 # Node ids are the problem's title slug, never its number (numbers spelled out, a repeat gets -ii, -iii),
@@ -359,6 +362,20 @@ nodes:
   url: https://codeforces.com/problemset/problem/1520/D
   cf_rating: 1200
   practises: [cs/data-structures/hashing, math/combinatorics/foundations/combinations]
+- id: res-codeforces-poisoned-dagger
+  kind: problem
+  title: Poisoned Dagger
+  at: {web: '1613C'}
+  url: https://codeforces.com/problemset/problem/1613/C
+  cf_rating: 1200
+  practises: [cs/sorting/ternary-search]
+- id: res-codeforces-build-permutation
+  kind: problem
+  title: Build Permutation
+  at: {web: '1713C'}
+  url: https://codeforces.com/problemset/problem/1713/C
+  cf_rating: 1200
+  practises: [cs/algorithm-patterns/construction-techniques]
 - id: res-codeforces-playing-in-a-casino
   kind: problem
   title: Playing in a Casino
@@ -374,6 +391,20 @@ nodes:
   url: https://codeforces.com/problemset/problem/1857/C
   cf_rating: 1200
   practises: [cs/algorithm-patterns/greedy-algorithms, cs/sorting/comparison-sorting]
+- id: res-codeforces-yet-another-coin-problem
+  kind: problem
+  title: Yet Another Coin Problem
+  at: {web: '1934B'}
+  url: https://codeforces.com/problemset/problem/1934/B
+  cf_rating: 1200
+  practises: [cs/algorithm-design/coin-change]
+- id: res-codeforces-rudolf-and-the-ball-game
+  kind: problem
+  title: Rudolf and the Ball Game
+  at: {web: '1941D'}
+  url: https://codeforces.com/problemset/problem/1941/D
+  cf_rating: 1200
+  practises: [cs/algorithm-design/knapsack]
 - id: res-codeforces-registration-system
   kind: problem
   title: Registration System
@@ -416,6 +447,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/459/B
   cf_rating: 1300
   practises: [cs/sorting/comparison-sorting, math/combinatorics/foundations/combinations]
+- id: res-codeforces-dreamoon-and-wifi
+  kind: problem
+  title: Dreamoon and WiFi
+  at: {web: '476B'}
+  url: https://codeforces.com/problemset/problem/476/B
+  cf_rating: 1300
+  practises: [math/combinatorics/foundations/combinations]
 - id: res-codeforces-queries-about-less-or-equal-elements
   kind: problem
   title: Queries about less or equal elements
@@ -460,6 +498,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1669/H
   cf_rating: 1300
   practises: [cs/data-representation/bits-and-bit-operations]
+- id: res-codeforces-matching-numbers
+  kind: problem
+  title: Matching Numbers
+  at: {web: '1788C'}
+  url: https://codeforces.com/problemset/problem/1788/C
+  cf_rating: 1300
+  practises: [cs/algorithm-patterns/construction-techniques]
 - id: res-codeforces-divide-and-equalize
   kind: problem
   title: Divide and Equalize
@@ -510,7 +555,7 @@ nodes:
   at: {web: '489C'}
   url: https://codeforces.com/problemset/problem/489/C
   cf_rating: 1400
-  practises: [cs/algorithm-patterns/greedy-algorithms]
+  practises: [cs/algorithm-patterns/greedy-algorithms, cs/algorithm-patterns/construction-techniques]
 - id: res-codeforces-drazil-and-factorial
   kind: problem
   title: Drazil and Factorial
@@ -647,6 +692,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1609/C
   cf_rating: 1400
   practises: [math/discrete/number-theory/sieve-of-eratosthenes]
+- id: res-codeforces-not-assigning
+  kind: problem
+  title: Not Assigning
+  at: {web: '1627C'}
+  url: https://codeforces.com/problemset/problem/1627/C
+  cf_rating: 1400
+  practises: [cs/algorithm-patterns/construction-techniques]
 - id: res-codeforces-two-sort
   kind: problem
   title: "2^Sort"
@@ -661,6 +713,20 @@ nodes:
   url: https://codeforces.com/problemset/problem/1714/E
   cf_rating: 1400
   practises: [math/discrete/number-theory/modular-arithmetic]
+- id: res-codeforces-wooden-toy-festival
+  kind: problem
+  title: Wooden Toy Festival
+  at: {web: '1840D'}
+  url: https://codeforces.com/problemset/problem/1840/D
+  cf_rating: 1400
+  practises: [cs/sorting/ternary-search]
+- id: res-codeforces-row-major
+  kind: problem
+  title: Row Major
+  at: {web: '1844D'}
+  url: https://codeforces.com/problemset/problem/1844/D
+  cf_rating: 1400
+  practises: [cs/algorithm-patterns/construction-techniques]
 - id: res-codeforces-anna-and-the-valentine-s-day-gift
   kind: problem
   title: Anna and the Valentine's Day Gift
@@ -674,7 +740,7 @@ nodes:
   at: {web: '165B'}
   url: https://codeforces.com/problemset/problem/165/B
   cf_rating: 1500
-  practises: [cs/sorting/binary-search]
+  practises: [cs/sorting/binary-search, cs/sorting/ternary-search]
 - id: res-codeforces-tetrahedron
   kind: problem
   title: Tetrahedron
@@ -748,6 +814,13 @@ nodes:
   cf_rating: 1500
   lists: [usaco-guide]
   practises: [cs/sorting/binary-search]
+- id: res-codeforces-sagheer-and-nubian-market
+  kind: problem
+  title: Sagheer and Nubian Market
+  at: {web: '812C'}
+  url: https://codeforces.com/problemset/problem/812/C
+  cf_rating: 1500
+  practises: [cs/sorting/ternary-search]
 - id: res-codeforces-journey
   kind: problem
   title: Journey
@@ -816,6 +889,13 @@ nodes:
   cf_rating: 1500
   lists: [usaco-guide]
   practises: [cs/algorithm-design/subproblem-design]
+- id: res-codeforces-binary-search
+  kind: problem
+  title: Binary Search
+  at: {web: '1436C'}
+  url: https://codeforces.com/problemset/problem/1436/C
+  cf_rating: 1500
+  practises: [math/combinatorics/foundations/combinations]
 - id: res-codeforces-division
   kind: problem
   title: Division
@@ -867,6 +947,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1881/E
   cf_rating: 1500
   practises: [cs/algorithm-design/subproblem-design]
+- id: res-codeforces-expected-median
+  kind: problem
+  title: Expected Median
+  at: {web: '1999F'}
+  url: https://codeforces.com/problemset/problem/1999/F
+  cf_rating: 1500
+  practises: [math/combinatorics/foundations/combinations]
 - id: res-codeforces-alternating-string
   kind: problem
   title: Alternating String
@@ -895,7 +982,7 @@ nodes:
   at: {web: '371C'}
   url: https://codeforces.com/problemset/problem/371/C
   cf_rating: 1600
-  practises: [cs/sorting/binary-search]
+  practises: [cs/sorting/binary-search, cs/sorting/ternary-search]
 - id: res-codeforces-maze
   kind: problem
   title: Maze
@@ -909,7 +996,7 @@ nodes:
   at: {web: '431C'}
   url: https://codeforces.com/problemset/problem/431/C
   cf_rating: 1600
-  practises: [cs/algorithm-design/coin-ways, cs/algorithm-design/subproblem-design]
+  practises: [cs/algorithm-design/coin-ways, cs/algorithm-design/subproblem-design, cs/algorithm-design/coin-change]
 - id: res-codeforces-little-pony-and-expected-maximum
   kind: problem
   title: Little Pony and Expected Maximum
@@ -971,6 +1058,13 @@ nodes:
   cf_rating: 1600
   lists: [usaco-guide]
   practises: [math/discrete/number-theory/divisibility-and-primes, math/discrete/number-theory/sieve-of-eratosthenes]
+- id: res-codeforces-special-permutation
+  kind: problem
+  title: Special Permutation
+  at: {web: '1352G'}
+  url: https://codeforces.com/problemset/problem/1352/G
+  cf_rating: 1600
+  practises: [cs/algorithm-patterns/construction-techniques]
 - id: res-codeforces-constructing-the-array
   kind: problem
   title: Constructing the Array
@@ -985,6 +1079,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1363/C
   cf_rating: 1600
   practises: [math/discrete/graph/games-on-graphs, math/discrete/graph/winning-positions]
+- id: res-codeforces-ehab-and-prefix-mexs
+  kind: problem
+  title: Ehab and Prefix MEXs
+  at: {web: '1364C'}
+  url: https://codeforces.com/problemset/problem/1364/C
+  cf_rating: 1600
+  practises: [cs/algorithm-patterns/construction-techniques]
 - id: res-codeforces-array-walk
   kind: problem
   title: Array Walk
@@ -1007,6 +1108,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1458/A
   cf_rating: 1600
   practises: [math/discrete/number-theory/gcd-and-euclidean-algorithm]
+- id: res-codeforces-advertising-agency
+  kind: problem
+  title: Advertising Agency
+  at: {web: '1475E'}
+  url: https://codeforces.com/problemset/problem/1475/E
+  cf_rating: 1600
+  practises: [math/combinatorics/foundations/combinations]
 - id: res-codeforces-product-one-modulo-n
   kind: problem
   title: Product 1 Modulo N
@@ -1038,6 +1146,20 @@ nodes:
   cf_rating: 1600
   lists: [usaco-guide]
   practises: [cs/algorithm-design/tree-dp]
+- id: res-codeforces-balanced-stone-heaps
+  kind: problem
+  title: Balanced Stone Heaps
+  at: {web: '1623C'}
+  url: https://codeforces.com/problemset/problem/1623/C
+  cf_rating: 1600
+  practises: [cs/sorting/ternary-search]
+- id: res-codeforces-make-them-equal
+  kind: problem
+  title: Make Them Equal
+  at: {web: '1633D'}
+  url: https://codeforces.com/problemset/problem/1633/D
+  cf_rating: 1600
+  practises: [cs/algorithm-design/knapsack]
 - id: res-codeforces-infected-tree
   kind: problem
   title: Infected Tree
@@ -1054,6 +1176,20 @@ nodes:
   cf_rating: 1600
   lists: [usaco-guide]
   practises: [cs/range-queries/prefix-sums]
+- id: res-codeforces-meeting-on-the-line
+  kind: problem
+  title: Meeting on the Line
+  at: {web: '1730B'}
+  url: https://codeforces.com/problemset/problem/1730/B
+  cf_rating: 1600
+  practises: [cs/sorting/ternary-search]
+- id: res-codeforces-tracking-segments
+  kind: problem
+  title: Tracking Segments
+  at: {web: '1843E'}
+  url: https://codeforces.com/problemset/problem/1843/E
+  cf_rating: 1600
+  practises: [cs/sorting/ternary-search]
 - id: res-codeforces-partitioning-the-array
   kind: problem
   title: Partitioning the Array
@@ -1082,6 +1218,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/339/D
   cf_rating: 1700
   practises: [cs/range-queries/segment-trees, cs/data-representation/bits-and-bit-operations]
+- id: res-codeforces-devu-and-his-brother
+  kind: problem
+  title: Devu and his Brother
+  at: {web: '439D'}
+  url: https://codeforces.com/problemset/problem/439/D
+  cf_rating: 1700
+  practises: [cs/sorting/ternary-search]
 - id: res-codeforces-number-of-ways
   kind: problem
   title: Number of Ways
@@ -1207,6 +1350,13 @@ nodes:
   cf_rating: 1700
   lists: [usaco-guide]
   practises: [cs/sorting/comparison-sorting]
+- id: res-codeforces-baby-ehab-partitions-again
+  kind: problem
+  title: Baby Ehab Partitions Again
+  at: {web: '1516C'}
+  url: https://codeforces.com/problemset/problem/1516/C
+  cf_rating: 1700
+  practises: [cs/algorithm-design/knapsack]
 - id: res-codeforces-quiz-master
   kind: problem
   title: Quiz Master
