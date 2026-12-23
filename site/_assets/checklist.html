@@ -1,10 +1,14 @@
 <!-- The learning paths (meta/SPEC.md §17.17): the overview and the stage pages build/web.py writes.
-     A mark is the problem's usual one (progress.html): Alone sets Learned, With help sets Reviewing, and
-     Alone on a problem that is due again (Reviewing for seven days) sets Mastered. A button never takes a
-     mark back; Undo does, during the visit. The block on the left is the problem to do now: the due ones
-     first (two at most), else the first not started, else the one picked in the list. A topic's note opens
-     over the page, whole, as the note's own page in a frame (sidebar-state.html hides the site's frame
-     around it), so its formulas, animations and marks work; Back or Esc returns to the same place. -->
+     Problem stages: a mark is the problem's usual one (progress.html): Alone sets Learned, With help sets
+     Reviewing, and Alone on a problem that is due again (Reviewing for seven days) sets Mastered. The block
+     on the left is the problem to do now: the due ones first (two at most), else the first not started, else
+     the one picked in the list.
+     Course stages: Done sets Learned on the marks of an item (a note's own, cpp:<method>, the exercises of a
+     homework, <project>:<question>); the block shows the first item not done. A mark that no other page shows
+     (method, project question, optional homework) is taken off by its button again; other marks only by Undo,
+     during the visit.
+     A note opens over the page, whole, as the note's own page in a frame (sidebar-state.html hides the site's
+     frame around it), so its formulas, animations and marks work; Back or Esc returns to the same place. -->
 <style>
 .path { --bg: var(--bs-body-bg); --ink: var(--bs-body-color); --sans: "Source Sans 3", system-ui, -apple-system, sans-serif;
   --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif; max-width: 1320px; margin: 0 auto; padding: 0 40px 120px;
@@ -114,6 +118,38 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
 .path .rw.on a { font-weight: 600; color: var(--ink); }
 .path .rw.on a:hover { color: var(--accent); }
 .path .dock { display: none; }
+/* a course stage: every topic with what to read, write, hand in and program */
+.path .two.one { grid-template-columns: 1fr; }
+.path .ait { display: grid; grid-template-columns: 204px minmax(0, 1fr); column-gap: 32px; padding: 20px 0 30px; border-top: 1px solid var(--rule); }
+.path .ait:first-of-type { border-top: 2px solid var(--ink); }
+.path .ait h2 { font-size: 1.3rem; line-height: 1.22; }
+.path .kd { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 12px; align-items: start; }
+.path .kd + .kd { border-top: 1px solid var(--rule); }
+.path .kd > .lab { padding-top: 11px; }
+.path .it { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; }
+.path .kd.wide .it { grid-template-columns: minmax(0, 1fr); }
+.path .it li { position: relative; display: flex; align-items: center; min-height: 42px; min-width: 0; }
+.path .it .hit { display: grid; place-items: center start; width: 32px; height: 42px; flex: none; position: relative; z-index: 1; }
+.path .it li > a { padding: 8px 0; line-height: 1.3; min-width: 0; overflow-wrap: anywhere; position: relative; z-index: 1; }
+.path .it a:hover { color: var(--accent); }
+.path .it .src { margin-left: auto; padding-left: 12px; font-size: .82rem; color: var(--notec); white-space: nowrap; }
+.path .it li.dn a { color: var(--notec); }
+.path .it li.on::before { content: ""; position: absolute; inset: 0 0 0 -11px; background: color-mix(in srgb, var(--accent) 9%, transparent);
+  border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; pointer-events: none; }
+.path .it li.on a { font-weight: 600; color: var(--ink); }
+.path .it li.on a:hover { color: var(--accent); }
+.path .it li.pj { align-items: flex-start; min-height: 84px; padding: 5px 0 14px; }
+.path .it li.pj .hit { height: 32px; }
+.path .it li.pj > div { min-width: 0; }
+.path .it li.pj > div > a { display: block; padding: 4px 0 9px; font: 600 1.14rem/1.3 var(--serif); position: relative; z-index: 1; }
+.path .it li.pj .src { padding-top: 7px; }
+.path .parts { display: flex; flex-wrap: wrap; gap: 5px; position: relative; z-index: 1; }
+.path .parts button { width: 28px; height: 28px; border-radius: 5px; border: 1px solid color-mix(in srgb, var(--notec) 60%, var(--bg));
+  background: var(--bg); color: var(--notec); font-size: .82rem; font-weight: 600; }
+.path .parts button.y { background: var(--pg-learned); border-color: var(--pg-learned); color: var(--bg); }
+.path .now .parts { margin-top: 18px; gap: 7px; }
+.path .now .parts button { width: 36px; height: 36px; }
+.path .mk.opt .o { stroke-dasharray: 2.4 2.2; }
 /* overview: what to do now on each path */
 .path .heads { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; padding-top: 32px; }
 .path .heads .now { margin-top: 0; min-width: 0; }
@@ -167,14 +203,10 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
 .path .sn .dot { position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 2px solid var(--notec); }
 .path .sn.cur .dot { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--accent); }
 .path .sn.cur .stg b { color: var(--accent); }
-.path .sn .und { height: 96px; position: relative; font-size: .95rem; }
+.path .sn .und { height: 72px; position: relative; font-size: .95rem; }
 .path .lab-goal { position: absolute; left: 0; top: 14px; color: var(--violet); font: 600 1rem/1.2 var(--serif); white-space: nowrap; }
 .path .lab-goal::before { content: ""; position: absolute; left: -8px; top: -46px; height: 62px; border-left: 2px solid var(--violet); }
 .path .lab-goal.narrow { display: none; }
-.path .ma { position: absolute; left: 7px; top: 0; padding: 30px 0 0 14px; border-left: 2px solid var(--thmc); display: block; width: 180px; }
-.path .ma b { font-size: 1rem; display: block; }
-.path .ma small { display: block; }
-.path a.ma:hover b { color: var(--accent); }
 .path .fork { position: relative; }
 .path .fork svg { position: absolute; left: 0; top: 0; width: 100%; height: 240px; overflow: visible; }
 .path .fork path { fill: none; stroke: color-mix(in srgb, var(--notec) 55%, var(--bg)); stroke-width: 2; vector-effect: non-scaling-stroke; }
@@ -188,10 +220,11 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
   .path .mg { flex-direction: row; gap: 24px; flex-wrap: wrap; }
   .path .hd { grid-template-columns: 36px minmax(0, 1fr) auto 20px; }
   .path .hd .rg { display: none; }
+  .path .ait { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
   .path .spine li span > span, .path .spine li a > span { display: none; }
   .path .climb { column-gap: 8px; }
   .path .sp.cur { flex-basis: 150px; }
-  .path .sp .nm b, .path .sn b { font-size: .84rem; }
+  .path .sp .nm b, .path .sn b, .path .fork .dir b { font-size: .84rem; }
   .path .line { grid-template-columns: repeat(var(--n), minmax(0, 1fr)) 236px 84px; }
   .path .sn .stg { height: 124px; }
 }
@@ -225,10 +258,6 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
   .path .lab-goal.wide { display: none; }
   .path .lab-goal, .path .lab-goal.narrow { position: static; display: block; border-top: 2px solid var(--violet); padding: 8px 0 4px; margin: 4px 0; }
   .path .lab-goal::before { display: none; }
-  .path .ma { position: static; border-left: 0; width: auto; padding: 0 0 9px; }
-  .path .ma b { display: inline; }
-  .path .ma b::before { content: ""; display: inline-block; width: 14px; border-top: 2px solid var(--thmc); vertical-align: .3em; margin-right: 9px; }
-  .path .ma small { display: inline; margin-left: 8px; }
   .path .fork { padding-left: 30px; }
   .path .fork svg { display: none; }
   .path .fork .dir { position: relative; left: auto; top: auto !important; right: auto; transform: none; display: block;
@@ -251,11 +280,11 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
   .path .topics { padding-top: 36px; }
   .path .spine { display: block; margin-top: 0; }
   .path .crumb { padding-bottom: 4px; }
-  .path .crumb a { min-height: 36px; display: inline-flex; align-items: center; }
+  .path .crumb a { min-height: 44px; display: inline-flex; align-items: center; }
   .path .crumb span { align-self: center; }
   .path .spine ol { justify-content: space-between; }
   .path .spine li { flex: 1; }
-  .path .spine li > * { padding: 6px 0 9px; }
+  .path .spine li > * { padding: 6px 0 9px; min-height: 44px; }
   .path .all { display: none; }
   .path .hd { grid-template-columns: 22px minmax(0, 1fr) 20px; row-gap: 9px; padding: 14px 0 15px; column-gap: 10px; }
   .path .hd .run { grid-column: 2; grid-row: 2; }
@@ -264,6 +293,17 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
   .path .mg { padding: 0 0 6px 32px; }
   .path .rw { grid-template-columns: 32px minmax(0, 1fr) 44px 58px; min-height: 48px; }
   .path .rw .hit { height: 48px; width: 44px; }
+  .path .rw a { display: flex; align-items: center; min-height: 44px; }
+  .path .mg a, .path .then li button { min-height: 44px; }
+  .path .ait { padding: 16px 0 20px; }
+  .path .kd { grid-template-columns: 76px minmax(0, 1fr); column-gap: 8px; }
+  .path .it { grid-template-columns: minmax(0, 1fr); }
+  .path .it li { min-height: 44px; }
+  .path .it .hit { width: 36px; height: 44px; }
+  .path .it li > a, .path .it li.pj > div > a { display: flex; align-items: center; min-height: 44px; padding-block: 4px; }
+  .path .it li.pj .hit { height: 52px; }
+  .path .it li.pj .src { padding-top: 16px; }
+  .path .parts button, .path .now .parts button { width: 44px; height: 44px; }
   .path .rw.on::before { inset: -1px -8px 0 -10px; }
   .path .dock { display: block; position: fixed; inset: auto 0 0; z-index: 1040; background: color-mix(in srgb, var(--bg) 94%, transparent);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--rule);
@@ -273,6 +313,7 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
   .path .dock p { margin: 0 0 6px; display: flex; gap: 10px; font-weight: 600; font-size: .95rem; }
   .path .dock p span:first-child { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .path .dock div { display: grid; grid-template-columns: 1fr 1.05fr 1.35fr; gap: 8px; }
+  .path .dock div.pair { grid-template-columns: 1fr 1fr; }
   .path .dock .go { margin: 0; height: 46px; font-size: .98rem; }
   .path .dock .out { height: 46px; font-size: .95rem; gap: 7px; }
   .path .heads { grid-template-columns: minmax(0, 1fr); row-gap: 34px; padding-top: 14px; }
@@ -289,6 +330,7 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
 .cl-sheet button:hover { color: var(--accent); }
 .cl-sheet button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cl-sheet iframe { flex: 1; width: 100%; border: 0; }
+@media (max-width: 940px) { .cl-sheet button { min-height: 2.75rem; } }
 html:has(> body > .cl-sheet) { overflow: hidden; }
 html.in-sheet :is(#quarto-header, #quarto-sidebar, #quarto-sidebar-glass, .quarto-secondary-nav, .page-navigation, .nav-footer) { display: none !important; }
 html.in-sheet body.nav-fixed { padding-top: 0 !important; }
@@ -359,165 +401,287 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
   label();
 
   // ---------- marks ----------
-  const source = $("script.path-data"), P = window.StudyProgress;
-  if (!source || !P) return;
-  const D = JSON.parse(source.textContent), here = D.here;          // here: this page's stage, null on the overview
-  const byId = new Map(D.problems.map(p => [p.id, p]));
+  const sources = $$("script.path-data"), P = window.StudyProgress;
+  if (!sources.length || !P) return;
   const WORD = { new: "Not started", learned: "Solved alone", reviewing: "Needed help", mastered: "Solved again" };
   const GLYPH = { new: '<circle class="o" cx="8" cy="8" r="6.6"/>',
     learned: '<circle class="f" cx="8" cy="8" r="7.3"/><path class="t" d="M4.9 8.3l2.1 2.1 4.1-4.5"/>',
     reviewing: '<circle class="l" cx="8" cy="8" r="6.6"/><path class="f" d="M1.4 8a6.6 6.6 0 0 0 13.2 0z"/>',
     mastered: '<path class="f" d="M8 0l8 8-8 8-8-8z"/><path class="t" d="M5 8.2l2 2 4-4.2"/>' };
-  const mk = s => `<span class="mk ${s}" aria-hidden="true"><svg viewBox="0 0 16 16">${GLYPH[s]}</svg></span>`;
+  const mk = (s, extra = "") => `<span class="mk ${s} ${extra}" aria-hidden="true"><svg viewBox="0 0 16 16">${GLYPH[s]}</svg></span>`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const rt = p => `<span class="rt"${p.colour ? ` style="--c:var(${p.colour})"` : ""}>${esc(p.level)}</span>`;
-  const arrow = '<i class="bi bi-arrow-up-right" aria-hidden="true"></i>';
+  const icon = d => `<i class="bi bi-arrow-${d}" aria-hidden="true"></i>`;
   const midnight = t => new Date(t).setHours(0, 0, 0, 0);
-  const isDue = id => {
-    const m = P.markOf(id);
-    return !!m && m.s === "reviewing" && Math.round((midnight(Date.now()) - midnight(m.since || m.t)) / 864e5) >= 7;
-  };
+  const markCopy = id => { const m = P.markOf(id); return m && { ...m }; };
 
-  const later = new Set(), done = [];        // put off for this visit; what Undo can take back
-  let picked = null;                         // a problem chosen in the list
-  const dues = () => D.problems.filter(p => isDue(p.id) && !later.has(p.id));
-  const fresh = () => D.problems.filter(p => P.stateOf(p.id) === "new" && (here === null || p.stage === here));
-  const lineup = () => [...dues().slice(0, 2), ...fresh()];
-  const current = () => picked || lineup()[0];
+  const done = [];                           // what Undo can take back: { by: block, run }
+  const undoButton = by => done.some(x => x.by === by)
+    ? '<button type="button" class="quiet" data-k="undo" title="Z"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Undo</button>' : "";
+  function undo(by) {                        // the last action of a block, or the last of all
+    const i = by ? done.map(x => x.by).lastIndexOf(by) : done.length - 1;
+    if (i >= 0) done.splice(i, 1)[0].run();
+  }
 
   const live = document.createElement("div");
   live.className = "vh";
   live.setAttribute("aria-live", "polite");
   root.append(live);
   const say = t => { live.textContent = t; };
+  const dock = $(".dock");
 
-  // ---------- drawing ----------
-  const now = here === null ? $(".now[data-live]") : $(".now"), dock = $(".dock");
-  function outs(p, s, due) {
-    const pressed = on => on ? ' aria-pressed="true"' : "";
-    return `<button type="button" class="out" data-k="alone" title="A"${pressed(s === "learned" || s === "mastered")}>${mk("learned")}Alone</button>` +
-      `<button type="button" class="out" data-k="help" title="H"${pressed(s === "reviewing" && !due)}>${mk("reviewing")}With help</button>`;
-  }
-  function nowBlock() {
-    const p = current(), line = lineup();
-    const undoButton = done.length ? '<button type="button" class="quiet" data-k="undo" title="Z"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Undo</button>' : "";
-    if (!p) return `<div class="top"><span class="lab">Done</span><span>${undoButton}</span></div><h2>Nothing to solve now</h2>`;
-    const due = isDue(p.id), s = P.stateOf(p.id);
-    const state = due ? ["due", "Due again"] : s === "new" ? ["next", "Next"] : ["", WORD[s]];
-    const side = due ? '<button type="button" class="quiet" data-k="later">Later</button>'
-      : picked && line[0] && picked.id !== line[0].id ? '<button type="button" class="quiet" data-k="back">Back to next</button>' : "";
-    // a topic not touched yet: its note comes first. A due problem does not say which topic it is from
-    const t = D.topics[p.topic];
-    const untouched = !due && s === "new" && D.problems.every(x => x.topic !== p.topic || P.stateOf(x.id) === "new");
-    const first = untouched ? `<a class="first" href="${esc(t.note)}" data-sheet="${esc(t.title)}" data-f="first"><i class="bi bi-book" aria-hidden="true"></i>` +
-      `<span><small>Read first</small>${esc(t.title)}</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a>` : "";
-    const go = `<a class="go" data-k="open" data-open="${esc(p.id)}" href="${esc(p.url)}" target="_blank" rel="noopener" title="Enter">` +
-      `Open${here === null ? "" : ` on ${esc(p.judge)}`} ${arrow}</a>`;
-    const then = here === null ? "" : line.filter(x => x.id !== p.id).slice(0, 2)
-      .map(x => `<li><button type="button" data-sel="${esc(x.id)}">${mk(P.stateOf(x.id))}<span class="nm">${esc(x.title)}</span>${rt(x)}</button></li>`).join("");
-    return `<div class="top"><span class="lab ${state[0]}">${state[1]}</span><span>${side} ${undoButton}</span></div>` +
-      `<h2>${esc(p.title)}</h2><div class="meta"><span>${esc(p.judge)}</span>${rt(p)}</div>${first}` +
-      (here === null ? `<div class="acts">${go}${outs(p, s, due)}</div>`
-        : `${go}<div class="two">${outs(p, s, due)}</div>` + (then ? `<div class="then"><span class="lab">Then</span><ol>${then}</ol></div>` : ""));
-  }
-  function drawStage() {
-    const p = current();
-    for (const tp of $$(".tp")) {
-      const ps = D.problems.filter(x => x.topic === +tp.dataset.topic), run = $(".run", tp);
-      run.innerHTML = ps.map(x => mk(P.stateOf(x.id))).join("");
-      run.setAttribute("role", "img");
-      run.setAttribute("aria-label", `${ps.filter(x => P.stateOf(x.id) !== "new").length} of ${ps.length}`);
+  // ---------- problems to solve (a stage of the algorithms path, and its block on the overview) ----------
+  function problemBlock(D, now) {
+    const here = D.here;                     // here: this page's stage, null on the overview
+    const byId = new Map(D.problems.map(p => [p.id, p]));
+    const rt = p => `<span class="rt"${p.colour ? ` style="--c:var(${p.colour})"` : ""}>${esc(p.level)}</span>`;
+    const isDue = id => {
+      const m = P.markOf(id);
+      return !!m && m.s === "reviewing" && Math.round((midnight(Date.now()) - midnight(m.since || m.t)) / 864e5) >= 7;
+    };
+    const later = new Set();                 // put off for this visit
+    let picked = null;                       // a problem chosen in the list
+    const dues = () => D.problems.filter(p => isDue(p.id) && !later.has(p.id));
+    const fresh = () => D.problems.filter(p => P.stateOf(p.id) === "new" && (here === null || p.stage === here));
+    const lineup = () => [...dues().slice(0, 2), ...fresh()];
+    const current = () => picked || lineup()[0];
+    const reveal = p => { if (here !== null && p && !isDue(p.id) && p.stage === here && bodyOf(p.topic).hidden) { open(p.topic, true); label(); } };
+
+    function outs(p, s, due) {
+      const pressed = on => on ? ' aria-pressed="true"' : "";
+      return `<button type="button" class="out" data-k="alone" title="A"${pressed(s === "learned" || s === "mastered")}>${mk("learned")}Alone</button>` +
+        `<button type="button" class="out" data-k="help" title="H"${pressed(s === "reviewing" && !due)}>${mk("reviewing")}With help</button>`;
     }
-    for (const r of $$(".rw")) {
-      const q = byId.get(r.dataset.id), s = P.stateOf(q.id), hit = $(".hit", r);
-      r.classList.toggle("dn", s !== "new");
-      r.classList.toggle("on", !!p && q.id === p.id && !isDue(q.id));
-      hit.innerHTML = mk(s);
-      hit.setAttribute("aria-label", `${q.title}: ${WORD[s]}`);
-      hit.title = WORD[s];
+    function nowBlock() {
+      const p = current(), line = lineup();
+      if (!p) return `<div class="top"><span class="lab">Done</span><span>${undoButton(self)}</span></div><h2>Nothing to solve now</h2>`;
+      const due = isDue(p.id), s = P.stateOf(p.id);
+      const state = due ? ["due", "Due again"] : s === "new" ? ["next", "Next"] : ["", WORD[s]];
+      const side = due ? '<button type="button" class="quiet" data-k="later">Later</button>'
+        : picked && line[0] && picked.id !== line[0].id ? '<button type="button" class="quiet" data-k="back">Back to next</button>' : "";
+      // a topic not touched yet: its note comes first. A due problem does not say which topic it is from
+      const t = D.topics[p.topic];
+      const untouched = !due && s === "new" && D.problems.every(x => x.topic !== p.topic || P.stateOf(x.id) === "new");
+      const first = untouched ? `<a class="first" href="${esc(t.note)}" data-sheet="${esc(t.title)}" data-f="first"><i class="bi bi-book" aria-hidden="true"></i>` +
+        `<span><small>Read first</small>${esc(t.title)}</span>${icon("right")}</a>` : "";
+      const go = `<a class="go" data-k="open" data-open="${esc(p.id)}" href="${esc(p.url)}" target="_blank" rel="noopener" title="Enter">` +
+        `Open${here === null ? "" : ` on ${esc(p.judge)}`} ${icon("up-right")}</a>`;
+      const then = here === null ? "" : line.filter(x => x.id !== p.id).slice(0, 2)
+        .map(x => `<li><button type="button" data-sel="${esc(x.id)}">${mk(P.stateOf(x.id))}<span class="nm">${esc(x.title)}</span>${rt(x)}</button></li>`).join("");
+      return `<div class="top"><span class="lab ${state[0]}">${state[1]}</span><span>${side} ${undoButton(self)}</span></div>` +
+        `<h2>${esc(p.title)}</h2><div class="meta"><span>${esc(p.judge)}</span>${rt(p)}</div>${first}` +
+        (here === null ? `<div class="acts">${go}${outs(p, s, due)}</div>`
+          : `${go}<div class="two">${outs(p, s, due)}</div>` + (then ? `<div class="then"><span class="lab">Then</span><ol>${then}</ol></div>` : ""));
     }
-    dock.hidden = !p;
-    dock.innerHTML = p ? `<p><span>${esc(p.title)}</span>${rt(p)}</p><div><a class="go" data-k="open" data-open="${esc(p.id)}" href="${esc(p.url)}" target="_blank" rel="noopener">Open</a>` +
-      `<button type="button" class="out" data-k="alone">${mk("learned")}Alone</button><button type="button" class="out" data-k="help">${mk("reviewing")}With help</button></div>` : "";
+    function drawStage() {
+      const p = current();
+      for (const tp of $$(".tp")) {
+        const ps = D.problems.filter(x => x.topic === +tp.dataset.topic), run = $(".run", tp);
+        run.innerHTML = ps.map(x => mk(P.stateOf(x.id))).join("");
+        run.setAttribute("role", "img");
+        run.setAttribute("aria-label", `${ps.filter(x => P.stateOf(x.id) !== "new").length} of ${ps.length}`);
+      }
+      for (const r of $$(".rw")) {
+        const q = byId.get(r.dataset.id), s = P.stateOf(q.id), hit = $(".hit", r);
+        r.classList.toggle("dn", s !== "new");
+        r.classList.toggle("on", !!p && q.id === p.id && !isDue(q.id));
+        hit.innerHTML = mk(s);
+        hit.setAttribute("aria-label", `${q.title}: ${WORD[s]}`);
+        hit.title = WORD[s];
+      }
+      dock.hidden = !p;
+      dock.innerHTML = p ? `<p><span>${esc(p.title)}</span>${rt(p)}</p><div><a class="go" data-k="open" data-open="${esc(p.id)}" href="${esc(p.url)}" target="_blank" rel="noopener">Open</a>` +
+        `<button type="button" class="out" data-k="alone">${mk("learned")}Alone</button><button type="button" class="out" data-k="help">${mk("reviewing")}With help</button></div>` : "";
+    }
+    function drawOverview() {
+      for (const i of $$(".wall i[data-id]")) { const st = P.stateOf(i.dataset.id); i.className = st === "new" ? "" : st; }
+      const next = fresh()[0];                   // the wide step is the stage being worked on
+      if (next) $$(".sp").forEach(s => s.classList.toggle("cur", +s.dataset.stage === next.stage));
+    }
+    function press(kind) {
+      const p = current();
+      if (!p || (kind !== "alone" && kind !== "help")) return;
+      const was = markCopy(p.id), chosen = picked;
+      const s = kind === "help" ? "reviewing" : was && (isDue(p.id) || was.s === "mastered") ? "mastered" : "learned";
+      done.push({ by: self, run: () => {
+        picked = chosen;
+        P.restore(p.id, was);
+        const c = current();
+        if (!chosen && (!c || c.id !== p.id)) { picked = p; redraw(); }
+        say(`${p.title}: undone`);
+      } });
+      picked = null;
+      P.set(p.id, s);                    // the marks change, so the page draws again
+      reveal(current());
+      say(`${p.title}: ${WORD[s]}`);
+    }
+    function step(d) {                  // j and k: the next or previous problem among the open topics
+      const shown = D.problems.filter(p => p.stage === here && !bodyOf(p.topic).hidden), c = current();
+      if (!shown.length) return;
+      const i = c ? shown.findIndex(p => p.id === c.id) : -1;
+      picked = shown[i < 0 ? (d > 0 ? 0 : shown.length - 1) : Math.max(0, Math.min(shown.length - 1, i + d))];
+      redraw();
+      $(`.rw[data-id="${picked.id}"]`).scrollIntoView({ block: "nearest" });
+      say(picked.title);
+    }
+    const self = {
+      kind: "problems", now, press, step,
+      draw() { now.innerHTML = nowBlock(); if (here === null) drawOverview(); else drawStage(); },
+      click(what, el) {
+        if (what === "later") { later.add(current().id); picked = null; redraw(); reveal(current()); }
+        else if (what === "back") { picked = null; redraw(); reveal(current()); }
+        else if (el) { picked = byId.get(el.dataset.sel || el.dataset.open); redraw(); }
+      },
+      start() { const next = fresh()[0]; if (here !== null && next) { open(next.topic, true); label(); } },
+    };
+    return self;
   }
-  function drawOverview() {
-    for (const i of $$(".wall i[data-id]")) { const st = P.stateOf(i.dataset.id); i.className = st === "new" ? "" : st; }
-    const next = fresh()[0];                   // the wide step is the stage being worked on
-    if (next) $$(".sp").forEach(s => s.classList.toggle("cur", +s.dataset.stage === next.stage));
+
+  // ---------- a course stage: notes, methods, homework and projects ----------
+  function courseBlock(D, now) {
+    const here = D.here;
+    const KIND = { note: "Read", code: "In C++", homework: "Homework", project: "Project" };
+    const VERB = { note: "Read", code: "Open the note", homework: "Open", project: "Open" };
+    const byId = new Map(D.items.map(x => [x.id, x]));
+    const marked = m => P.stateOf(m) !== "new";
+    const isDone = x => x.marks.every(marked);
+    // one mark shows as it is; several show as done, partly done or not started
+    const state = x => isDone(x) ? (x.marks.length === 1 ? P.stateOf(x.marks[0]) : "learned") : x.marks.some(marked) ? "reviewing" : "new";
+    const told = x => isDone(x) ? "done" : x.marks.some(marked) ? "partly done" : "not done";
+    const todo = () => D.items.filter(x => !x.opt && !isDone(x) && (here === null || x.stage === here));
+    let picked = null;
+    const current = () => picked || todo()[0];
+    const href = x => x.url || x.urls[Math.max(0, x.marks.findIndex(m => !marked(m)))];   // homework: the first question not done
+    const link = (x, text) => `<a class="go" data-k="open" data-f="go" title="Enter" href="${esc(href(x))}" ` +
+      (x.ext ? 'target="_blank" rel="noopener"' : `data-sheet="${esc(x.title)}"`) + `>${text}</a>`;
+    const doneButton = x => `<button type="button" class="out" data-k="done" title="D"${isDone(x) ? ' aria-pressed="true"' : ""}>${mk("learned")}Done</button>`;
+    const parts = x => x.kind !== "project" ? "" : '<div class="parts">' + x.marks.map((m, i) =>
+      `<button type="button" data-part="${esc(m)}" class="${marked(m) ? "y" : ""}" aria-pressed="${marked(m)}" aria-label="${esc(x.title)}, question ${i + 1}">${i + 1}</button>`).join("") + "</div>";
+
+    function nowBlock() {
+      const x = current(), line = todo();
+      if (!x) return `<div class="top"><span class="lab">Done</span><span>${undoButton(self)}</span></div><h2>Nothing left in this stage</h2>`;
+      const side = picked && line[0] && picked !== line[0] ? '<button type="button" class="quiet" data-k="back">Back to next</button>' : "";
+      const top = `<div class="top"><span class="lab next">${KIND[x.kind]}</span><span>${side} ${undoButton(self)}</span></div><h2>${esc(x.title)}</h2>`;
+      if (here === null) {                 // the overview: the item itself opens on its stage page
+        const stage = D.stages[x.stage];
+        return top + `<div class="meta"><span>${esc(x.src || stage.title)}</span></div>` +
+          `<div class="acts"><a class="go" data-k="page" href="${esc(stage.url)}">Open ${icon("right")}</a>${doneButton(x)}</div>`;
+      }
+      const then = line.filter(y => y !== x).slice(0, 3).map(y =>
+        `<li><button type="button" data-sel="${esc(y.id)}">${mk(state(y))}<span class="nm">${esc(y.title)}</span><span class="lab">${KIND[y.kind]}</span></button></li>`).join("");
+      return top + (x.src ? `<div class="meta"><span>${esc(x.src)}</span></div>` : "") + parts(x) +
+        link(x, `${VERB[x.kind]} ${icon(x.ext ? "up-right" : "right")}`) + `<div class="two one">${doneButton(x)}</div>` +
+        (then ? `<div class="then"><span class="lab">Then</span><ol>${then}</ol></div>` : "");
+    }
+    function drawStage() {
+      const x = current();
+      for (const li of $$(".it li[data-id]")) {
+        const y = byId.get(li.dataset.id), hit = $(".hit", li);
+        li.classList.toggle("dn", isDone(y));
+        li.classList.toggle("on", y === x);
+        hit.innerHTML = mk(state(y), y.opt ? "opt" : "");
+        hit.setAttribute("aria-label", `${y.title}: ${told(y)}`);
+        if (y.urls) $("a[data-open]", li).setAttribute("href", href(y));
+      }
+      for (const b of $$(".it [data-part]")) { b.classList.toggle("y", marked(b.dataset.part)); b.setAttribute("aria-pressed", marked(b.dataset.part)); }
+      dock.hidden = !x;
+      dock.innerHTML = x ? `<p><span>${esc(x.title)}</span><span class="lab">${KIND[x.kind]}</span></p><div class="pair">${link(x, "Open")}${doneButton(x)}</div>` : "";
+    }
+    // set marks, keeping what Undo needs; `then` is what the block shows afterwards
+    function apply(x, marks, s, then) {
+      const was = marks.map(m => [m, markCopy(m)]), chosen = picked;
+      done.push({ by: self, run: () => {
+        picked = chosen;
+        was.forEach(([m, old]) => P.restore(m, old));
+        const c = current();
+        if (!chosen && c !== x) { picked = x; redraw(); }
+        say(`${x.title}: undone`);
+      } });
+      picked = then;
+      marks.forEach(m => P.set(m, s));         // each mark set draws the page again
+      say(`${x.title}: ${told(x)}`);
+    }
+    function press(kind) {
+      const x = current();
+      if (kind !== "done" || !x) return;
+      const left = x.marks.filter(m => !marked(m));
+      if (left.length) apply(x, left, "learned", null);
+      else if (x.kind === "code" || x.opt) apply(x, x.marks, "new", x);      // no other page shows these marks
+    }
+    function part(mark) {                  // one question of a project
+      const x = byId.get(mark.slice(0, mark.lastIndexOf(":"))), on = !marked(mark);
+      // the block then shows this project, or what comes next once it is finished
+      const finished = on && x.marks.every(m => m === mark || marked(m));
+      apply(x, [mark], on ? "learned" : "new", finished || here === null ? null : x);
+    }
+    function step(d) {                     // j and k: the next or previous item of the list
+      const all = D.items.filter(x => x.stage === here), i = all.indexOf(current());
+      if (!all.length) return;
+      picked = all[i < 0 ? (d > 0 ? 0 : all.length - 1) : Math.max(0, Math.min(all.length - 1, i + d))];
+      redraw();
+      $(`.it li[data-id="${picked.id}"]`).scrollIntoView({ block: "nearest" });
+      say(picked.title);
+    }
+    const self = {
+      kind: "items", now, press, step,
+      draw() { now.innerHTML = nowBlock(); if (here !== null) drawStage(); },
+      click(what, el) {
+        if (what === "back") { picked = null; redraw(); }
+        else if (el && el.dataset.part) part(el.dataset.part);
+        else if (el) { picked = byId.get(el.dataset.sel || el.dataset.open); redraw(); }
+      },
+      start() {},
+    };
+    return self;
   }
+
+  // ---------- the blocks of the page ----------
+  const blocks = sources.map(source => {
+    const D = JSON.parse(source.textContent);
+    const now = D.here === null ? $(`.now[data-live="${source.dataset.path}"]`) : $(".now");
+    return (D.kind === "items" ? courseBlock : problemBlock)(D, now);
+  });
+  const onStage = !root.classList.contains("path-all");
+  const blockOf = el => onStage ? blocks[0] : blocks.find(b => b.now.contains(el));
   // draw again without losing the focus
-  function draw() {
+  function redraw() {
     const a = document.activeElement, held = a && root.contains(a) && a.closest(".now, .dock, .topics");
-    const key = held && ["k", "sel", "f"].map(n => a.dataset[n] && `[data-${n}="${a.dataset[n]}"]`).find(Boolean);
-    now.innerHTML = nowBlock();
-    if (here === null) drawOverview(); else drawStage();
+    const key = held && ["k", "sel", "f", "part"].map(n => a.dataset[n] && `[data-${n}="${a.dataset[n]}"]`).find(Boolean);
+    blocks.forEach(b => b.draw());
     if (key && !root.contains(a)) {
       const to = $(key, held) || $("[data-k=open]", held);
       if (to) to.focus({ preventScroll: true });
     }
   }
-  const reveal = p => { if (here !== null && p && !isDue(p.id) && p.stage === here && bodyOf(p.topic).hidden) { open(p.topic, true); label(); } };
-
-  // ---------- the buttons ----------
-  function press(kind) {
-    const p = current();
-    if (!p) return;
-    const m = P.markOf(p.id), was = m && { ...m };
-    const s = kind === "help" ? "reviewing" : was && (isDue(p.id) || was.s === "mastered") ? "mastered" : "learned";
-    done.push([p, was, picked]);
-    picked = null;
-    P.set(p.id, s);                    // the marks change, so the page draws again
-    reveal(current());
-    say(`${p.title}: ${WORD[s]}`);
-  }
-  function undo() {
-    const last = done.pop();
-    if (!last) return;
-    const [p, was, chosen] = last;
-    picked = chosen;
-    P.restore(p.id, was);
-    const c = current();
-    if (!chosen && (!c || c.id !== p.id)) { picked = p; draw(); }
-    say(`${p.title}: undone`);
-  }
-  function pick(p) { picked = p; draw(); }
   root.addEventListener("click", e => {
-    const k = e.target.closest("[data-k]"), s = e.target.closest("[data-sel], [data-open]");
+    const block = blockOf(e.target);
+    if (!block) return;
+    const k = e.target.closest("[data-k]"), el = e.target.closest("[data-part], [data-sel], [data-open]");
     const what = k && k.dataset.k;
-    if (what === "alone" || what === "help") press(what);
-    else if (what === "undo") undo();
-    else if (what === "later") { later.add(current().id); picked = null; draw(); reveal(current()); }
-    else if (what === "back") { picked = null; draw(); reveal(current()); }
-    else if (s) pick(byId.get(s.dataset.sel || s.dataset.open));
+    if (what === "alone" || what === "help" || what === "done") block.press(what);
+    else if (what === "undo") undo(block);
+    else block.click(what, el);
   });
-  function step(d) {                  // j and k: the next or previous problem among the open topics
-    const shown = D.problems.filter(p => p.stage === here && !bodyOf(p.topic).hidden), c = current();
-    if (!shown.length) return;
-    const i = c ? shown.findIndex(p => p.id === c.id) : -1;
-    pick(shown[i < 0 ? (d > 0 ? 0 : shown.length - 1) : Math.max(0, Math.min(shown.length - 1, i + d))]);
-    $(`.rw[data-id="${picked.id}"]`).scrollIntoView({ block: "nearest" });
-    say(picked.title);
-  }
   document.addEventListener("keydown", e => {
     if (sheet) { if (e.key === "Escape") back(); return; }
     const t = e.target;
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
     const k = e.key.toLowerCase();
-    if ((k === "a" || k === "h" || k === "z") && e.repeat) return;
-    if (k === "a") press("alone");
-    else if (k === "h") press("help");
+    if (["a", "h", "d", "z"].includes(k) && e.repeat) return;
+    const problems = blocks.find(b => b.kind === "problems"), course = blocks.find(b => b.kind === "items");
+    if ((k === "a" || k === "h") && problems) problems.press(k === "a" ? "alone" : "help");
+    else if (k === "d" && course) course.press("done");
     else if (k === "z") undo();
-    else if (here !== null && (k === "j" || k === "k")) step(k === "j" ? 1 : -1);
-    else if (k === "enter" && t === document.body) { const go = $("[data-k=open]", now); if (go) go.click(); }
+    else if (onStage && (k === "j" || k === "k")) blocks[0].step(k === "j" ? 1 : -1);
+    else if (k === "enter" && t === document.body) { const go = $("[data-k=open], [data-k=page]", blocks[0].now); if (go) go.click(); }
     else return;
     e.preventDefault();
   });
 
-  document.addEventListener("study-progress-change", draw);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) draw(); });
-  draw();
-  const next = fresh()[0];
-  if (here !== null && next) { open(next.topic, true); label(); }
-  if (dock) new IntersectionObserver(([x]) => dock.classList.toggle("up", !x.isIntersecting && x.boundingClientRect.top < 0)).observe(now);
+  document.addEventListener("study-progress-change", redraw);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) redraw(); });
+  redraw();
+  blocks.forEach(b => b.start());
+  if (dock) new IntersectionObserver(([x]) => dock.classList.toggle("up", !x.isIntersecting && x.boundingClientRect.top < 0)).observe(blocks[0].now);
 })();
 </script>
