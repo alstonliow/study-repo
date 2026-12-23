@@ -1,0 +1,68 @@
+# AI stage 1, the first half of CS188 (meta/SPEC.md §17.17). List approved by the owner 2026-12-23.
+# Notes in reading order (CS188 lectures 2-11); methods to write by hand in C++. Titles and links of
+# notes, homework and projects are not written here: they come from the notes and the resource files.
+topics:
+- read:
+  - ai/search/search-problems
+  - ai/search/tree-and-graph-search
+  - ai/search/uniform-cost-search
+  - ai/search/a-star-search
+  code:
+  - {id: graph-search, title: Graph search, block: def-tree-search}
+  - {id: uniform-cost-search, title: Uniform-cost search, block: def-uniform-cost-search}
+  - {id: a-star, title: A*, block: def-a-star-search}
+  homework: [res-ucb-cs188-fa25-hw-ps1]
+  projects:
+  - {id: res-ucb-cs188-projects-tutorial, parts: 3}
+  - {id: res-ucb-cs188-projects-search, parts: 8}
+  optional: [res-stanford-cs221-hw-foundations, res-stanford-cs221-hw-route]
+- read:
+  - ai/constraint-satisfaction/constraint-satisfaction-problems
+  - ai/constraint-satisfaction/backtracking-search
+  - ai/constraint-satisfaction/arc-consistency
+  - ai/constraint-satisfaction/tree-structured-csps
+  - ai/constraint-satisfaction/local-search
+  code:
+  - {id: backtracking, title: Backtracking, block: def-backtracking-search}
+  - {id: ac-3, title: AC-3, block: def-ac3}
+  - {id: tree-structured-csp, title: Tree-structured CSPs, block: def-tree-csp-algorithm}
+  - {id: min-conflicts, title: Min-conflicts, block: def-min-conflicts}
+  - {id: simulated-annealing, title: Simulated annealing, block: def-simulated-annealing}
+  homework: [res-ucb-cs188-fa25-hw-ps2]
+- read:
+  - ai/games/game-trees
+  - ai/games/alpha-beta-pruning
+  - ai/games/game-evaluation-functions
+  - ai/decision-theory/utilities
+  code:
+  - {id: minimax, title: Minimax, block: def-game-recurrences}
+  - {id: expectimax, title: Expectimax, block: def-game-recurrences}
+  - {id: alpha-beta, title: Alpha-beta pruning, block: def-alpha-beta-pruning}
+  homework: [res-ucb-cs188-fa25-hw-ps3]
+  projects:
+  - {id: res-ucb-cs188-projects-multiagent, parts: 5}
+  optional: [res-stanford-cs221-hw-pacman]
+- title: Markov Decision Processes
+  read:
+  - ai/markov-decision-processes/markov-decision-processes
+  - ai/markov-decision-processes/policy-evaluation
+  - ai/markov-decision-processes/value-iteration
+  - ai/markov-decision-processes/policy-iteration
+  code:
+  - {id: policy-evaluation, title: Policy evaluation, block: def-policy-evaluation}
+  - {id: value-iteration, title: Value iteration, block: def-value-iteration}
+  - {id: policy-iteration, title: Policy iteration, block: def-policy-iteration}
+  homework: [res-ucb-cs188-fa25-hw-ps4]
+- read:
+  - ai/reinforcement-learning/model-based-rl
+  - ai/reinforcement-learning/model-free-rl
+  - ai/reinforcement-learning/exploration
+  - ai/reinforcement-learning/function-approximation
+  code:
+  - {id: monte-carlo-values, title: Monte Carlo values, block: def-model-free-monte-carlo}
+  - {id: sarsa, title: SARSA, block: def-sarsa}
+  - {id: q-learning, title: Q-learning, block: def-q-learning}
+  - {id: q-learning-with-function-approximation, title: Q-learning with function approximation, block: def-q-function-approximation}
+  homework: [res-ucb-cs188-fa25-hw-ps5]
+  projects:
+  - {id: res-ucb-cs188-projects-reinforcement, parts: 9}

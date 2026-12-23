@@ -18,21 +18,25 @@ nodes:
 - id: res-ucb-cs188-projects-tutorial
   kind: project
   title: Python tutorial
+  url: https://inst.eecs.berkeley.edu/~cs188/fa25/projects/proj0/
   at:
     2025-fall: '0'
 - id: res-ucb-cs188-projects-search
   kind: project
   title: Search in Pac-Man
+  url: https://inst.eecs.berkeley.edu/~cs188/fa25/projects/proj1/
   at:
     2025-fall: '1'
 - id: res-ucb-cs188-projects-multiagent
   kind: project
   title: Multi-agent Pac-Man
+  url: https://inst.eecs.berkeley.edu/~cs188/fa25/projects/proj2/
   at:
     2025-fall: '2'
 - id: res-ucb-cs188-projects-reinforcement
   kind: project
   title: Reinforcement learning
+  url: https://inst.eecs.berkeley.edu/~cs188/fa25/projects/proj3/
   at:
     2025-fall: '3'
 - id: res-ucb-cs188-projects-tracking
