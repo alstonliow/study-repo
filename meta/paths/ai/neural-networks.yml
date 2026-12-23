@@ -1,0 +1,55 @@
+# AI stage 3, neural networks (meta/SPEC.md §17.17): the CS231n course notes up to recurrent networks, and
+# assignments 1-2 (Spring 2026). Notes in reading order; methods to write by hand in Python, the core ones in C++.
+# Titles and links of notes, homework and projects are not written here. List approved by the owner 2026-12-24.
+topics:
+- title: Losses and backpropagation
+  read:
+  - ai/linear-models/multiclass-svm-loss
+  - ai/deep-learning/tensors
+  - ai/deep-learning/einsum
+  - ai/deep-learning/backpropagation
+  - math/calculus/matrix/computing-derivatives/finite-difference-checks
+  - ai/deep-learning/gradient-checking
+  python:
+  - {id: gradient-checking, title: Gradient checking, block: def-numerical-gradient}
+  code:
+  - {id: backpropagation, title: Backpropagation, block: def-backpropagation}
+- title: Neural networks
+  read:
+  - ai/deep-learning/neural-networks
+  - ai/dl-training/data-preprocessing
+  - ai/dl-training/training-deep-networks
+  code:
+  - {id: multilayer-perceptron, title: Multilayer perceptron, block: def-multi-layer-perceptron}
+- title: Training neural networks
+  read:
+  - ai/dl-training/batch-normalization
+  - ai/dl-training/dropout
+  - ai/dl-training/momentum-and-adaptive-methods
+  - ai/dl-training/training-diagnostics
+  homework: [res-stanford-cs231n-assignments-ps1]
+  projects:
+  - {id: res-stanford-cs231n-projects-classification, parts: 5}
+- title: Convolutional networks
+  read:
+  - ai/convolutional-networks/convolutional-layers
+  - ai/convolutional-networks/pooling-and-cnn-architectures
+  - ai/convolutional-networks/transfer-learning
+  - ai/convolutional-networks/network-visualization
+  - ai/convolutional-networks/adversarial-examples
+  python:
+  - {id: saliency-map, title: Saliency map, block: def-saliency-map}
+  - {id: class-visualization, title: Class visualization, block: def-class-visualization}
+  - {id: fast-gradient-sign-method, title: Fast gradient sign method, block: def-fgsm}
+  code:
+  - {id: convolution, title: Convolution, block: def-convolutional-layer}
+- title: Recurrent networks
+  read:
+  - ai/sequence-models/recurrent-neural-networks
+  - ai/sequence-models/lstm
+  python:
+  - {id: backpropagation-through-time, title: Backpropagation through time, block: def-bptt}
+  - {id: lstm, title: LSTM, block: def-lstm}
+  homework: [res-stanford-cs231n-assignments-ps2]
+  projects:
+  - {id: res-stanford-cs231n-projects-networks, parts: 5}
