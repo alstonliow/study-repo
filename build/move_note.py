@@ -112,7 +112,7 @@ def main(argv: list[str]) -> int:
     for prj in repo.projects.values():                          # applies and @-references (SPEC §17.13)
         edit(prj.path, replace_ids(changes.get(prj.path, prj.path.read_text(encoding="utf-8")), moved))
 
-    for p in repo.paths:                                        # `note` in the stage files (SPEC §17.17)
+    for p in repo.paths:                                        # `note` and `read` in the stage files (SPEC §17.17)
         for file in p.files:
             edit(file, replace_ids(file.read_text(encoding="utf-8"), moved))
 

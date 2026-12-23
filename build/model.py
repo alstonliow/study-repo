@@ -7,6 +7,7 @@ Read-only: never writes files and never runs git.
 
 from __future__ import annotations
 
+import functools
 import os
 import re
 from dataclasses import dataclass, field
@@ -511,17 +512,29 @@ class Point:
 READING = "reading"                       # `kind:` of a reading course (SPEC §17.16.10)
 @dataclass
 class PathTopic:
-    """One topic of a stage of a learning path: a note and the practice problems to solve, in order."""
+    """One topic of a problem stage: a note and the practice problems to solve, in order."""
     note: str
     title: str                 # '' = the note's own title
     problems: list[str]
 
 
 @dataclass
-class PathMaths:
-    """The maths to study before a stage."""
+class PathMethod:
+    """A method to write by hand; its mark is cpp:<id>, so the id never changes."""
+    id: str
     title: str
-    courses: list[str]         # course numbers shown as labels, not references
+    block: str                 # the block that states it
+
+
+@dataclass
+class CourseTopic:
+    """One topic of a course stage: notes to read, methods to write, homework and projects."""
+    title: str                 # '' = the title of the branch of the first note read
+    read: list[str]
+    code: list[PathMethod]
+    homework: list[str]        # homework nodes, done through the exercises that cite them
+    projects: list[tuple[str, int]]      # (project node, number of questions)
+    optional: list[str]        # homework nodes that are not required, each with its own mark
 
 
 @dataclass
@@ -533,9 +546,9 @@ class PathStage:
     hi: int | None
     courses: list[str]
     milestone: str
-    maths: PathMaths | None
     file: Path | None = None
-    topics: list[PathTopic] = field(default_factory=list)
+    topics: list[PathTopic] = field(default_factory=list)      # a problem stage
+    study: list[CourseTopic] = field(default_factory=list)     # a course stage
 
 
 def _texts(v) -> list[str]:
@@ -544,12 +557,13 @@ def _texts(v) -> list[str]:
 
 class LearningPath:
     """A learning path (SPEC §17.17): meta/paths/<slug>.yml, the stages towards one goal, and one file
-    per stage that has a list, meta/paths/<slug>/<stage id>.yml, with its topics of practice problems."""
+    per stage that has a list, meta/paths/<slug>/<stage id>.yml: topics of practice problems (a problem
+    stage), or of notes, methods, homework and projects (a course stage)."""
 
     KEYS = {"id", "title", "status", "goal", "stages", "directions"}
-    STAGE_KEYS = {"id", "title", "from", "to", "courses", "milestone", "maths"}
-    MATHS_KEYS = {"title", "courses"}
+    STAGE_KEYS = {"id", "title", "from", "to", "courses", "milestone"}
     TOPIC_KEYS = {"note", "title", "problems"}
+    COURSE_TOPIC_KEYS = {"title", "read", "code", "homework", "projects", "optional"}
 
     def __init__(self, path: Path):
         self.path = path
@@ -575,28 +589,42 @@ class LearningPath:
         return d
 
     def _stage(self, d: dict) -> PathStage:
-        sid, m = str(d.get("id") or ""), d.get("maths")
+        sid = str(d.get("id") or "")
         self.errors += [(self.path, f"{sid}: unknown key '{k}'") for k in sorted(set(d) - self.STAGE_KEYS)]
-        maths = None
-        if m is not None:
-            if isinstance(m, dict) and set(m) == self.MATHS_KEYS:
-                maths = PathMaths(str(m["title"]), _texts(m["courses"]))
-            else:
-                self.errors.append((self.path, f"{sid}: maths needs a title and courses"))
         lo, hi = d.get("from"), d.get("to")
         if not ((lo is None and hi is None) or (isinstance(lo, int) and isinstance(hi, int) and lo < hi)):
             self.errors.append((self.path, f"{sid}: from and to are two ratings, from the lower one, or neither"))
             lo = hi = None
         stage = PathStage(sid, str(d.get("title") or ""), lo, hi, _texts(d.get("courses")),
-                          str(d.get("milestone") or ""), maths)
+                          str(d.get("milestone") or ""))
         f = self.folder / f"{sid}.yml"
         if sid and f.is_file():
             raw = [t for t in self._read(f, {"topics"}).get("topics") or [] if isinstance(t, dict)]
-            self.errors += [(f, f"unknown key '{k}'") for t in raw for k in sorted(set(t) - self.TOPIC_KEYS)]
+            course = any("read" in t for t in raw)
+            keys = self.COURSE_TOPIC_KEYS if course else self.TOPIC_KEYS
+            self.errors += [(f, f"unknown key '{k}'") for t in raw for k in sorted(set(t) - keys)]
             stage.file = f
-            stage.topics = [PathTopic(str(t.get("note") or ""), str(t.get("title") or ""),
-                                      _texts(t.get("problems"))) for t in raw]
+            if course:
+                stage.study = [self._course_topic(f, t) for t in raw]
+            else:
+                stage.topics = [PathTopic(str(t.get("note") or ""), str(t.get("title") or ""),
+                                          _texts(t.get("problems"))) for t in raw]
         return stage
+
+    def _course_topic(self, f: Path, t: dict) -> CourseTopic:
+        code, projects = [], []
+        for m in t.get("code") or []:
+            if isinstance(m, dict) and set(m) == {"id", "title", "block"}:
+                code.append(PathMethod(str(m["id"]), str(m["title"]), str(m["block"])))
+            else:
+                self.errors.append((f, "a method needs an id, a title and a block"))
+        for x in t.get("projects") or []:
+            if isinstance(x, dict) and set(x) == {"id", "parts"} and type(x["parts"]) is int and x["parts"] > 0:
+                projects.append((str(x["id"]), x["parts"]))
+            else:
+                self.errors.append((f, "a project needs an id and its number of parts"))
+        return CourseTopic(str(t.get("title") or ""), _texts(t.get("read")), code,
+                           _texts(t.get("homework")), projects, _texts(t.get("optional")))
 
     @property
     def slug(self) -> str:
@@ -1037,6 +1065,24 @@ class Repo:
                 stack += self.requires(x)
         return seen
 
+    @functools.cached_property
+    def _homework(self) -> dict[str, list[tuple[int, str, str]]]:
+        """Homework node -> (question number, note id, problem id) of the public exercises citing it."""
+        out: dict[str, list[tuple[int, str, str]]] = {}
+        for n in self.notes.values():
+            if n.visibility != "public":
+                continue
+            for x in n.problems:
+                src = x.attrs.get("source", "")
+                res = self.sources.resolve(src) if src and not x.has("coding") else None
+                if res and x.id:
+                    out.setdefault(res.node, []).append((res.question or 0, n.id, x.id))
+        return out
+
+    def homework_exercises(self, node: str) -> list[tuple[str, str]]:
+        """The questions of a homework as (note id, problem id), by question number (SPEC §17.17.2)."""
+        return [(nid, pid) for _, nid, pid in sorted(self._homework.get(node, []))]
+
     def path_problems(self, p: LearningPath) -> list[tuple[str, Path, str]]:
         """What is wrong with a learning path, as (level, file, message) (SPEC §17.17.6)."""
         out = [("error", f, m) for f, m in p.errors]
@@ -1062,7 +1108,7 @@ class Repo:
             stages.add(st.id)
             if not st.title:
                 bad(f"{st.id}: a stage needs a title")
-            if st.file is None:
+            if st.file is None or st.study:
                 continue
             if not st.topics:
                 bad("a stage file needs topics", st.file)
@@ -1085,7 +1131,63 @@ class Repo:
                     seen[x] = t.note
                 if not 8 <= len(t.problems) <= 10:
                     bad(f"{t.note}: {len(t.problems)} problems (8 to 10 expected)", st.file, "warning")
+        self._course_stage_problems(p, bad)
         return out
+
+    def _course_stage_problems(self, p: LearningPath, bad) -> None:
+        """The course stages of a path (SPEC §17.17.3 items 7 and 8, §17.17.6)."""
+        nodes = {n.id: (r, n) for r in self.resources.values() if r.visibility == "public" for n in r.nodes.values()}
+        listed: dict[str, str] = {}             # note, method, homework or project -> the stage that has it
+        for st in p.stages:
+            if not st.study:
+                continue
+
+            def once(key: str, name: str) -> None:
+                if key in listed:
+                    bad(f"{name} is listed twice ({listed[key]}, {st.id})", st.file)
+                listed[key] = st.id
+
+            order = [nid for t in st.study for nid in t.read]
+            for i, nid in enumerate(order):
+                before = self.ancestors(nid) if nid in self.notes else set()
+                for later in order[i + 1:]:
+                    if later in before:
+                        bad(f"{nid} comes before {later}, which it requires", st.file)
+            for t in st.study:
+                if not t.read:
+                    bad("a topic of a course stage needs notes to read", st.file)
+                blocks: set[str] = set()
+                for nid in t.read:
+                    once(nid, nid)
+                    note = self.notes.get(nid)
+                    if note is None or note.visibility != "public":
+                        bad(f"'{nid}' is not a public note", st.file)
+                    else:
+                        blocks |= set(note.blocks)
+                for m in t.code:
+                    once(f"cpp:{m.id}", f"method '{m.id}'")
+                    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", m.id):
+                        bad(f"method id '{m.id}' must be lowercase words and digits joined by hyphens", st.file)
+                    if not m.title:
+                        bad(f"method '{m.id}' needs a title", st.file)
+                    if m.block not in blocks:
+                        bad(f"{m.id}: block '{m.block}' is in no note its topic reads", st.file)
+                for x in [*t.homework, *t.optional]:
+                    once(x, x)
+                    node = nodes.get(x)
+                    if node is None or node[1].kind != "homework":
+                        bad(f"'{x}' is not a homework node", st.file)
+                    elif x in t.homework and not self.homework_exercises(x):
+                        bad(f"{x}: no public exercise cites it", st.file)
+                    elif x in t.optional and not node[1].extra.get("url"):
+                        bad(f"{x}: an optional homework needs a url", st.file)
+                for x, _ in t.projects:
+                    once(x, x)
+                    node = nodes.get(x)
+                    if node is None or node[1].kind != "project":
+                        bad(f"'{x}' is not a project node", st.file)
+                    elif not node[1].extra.get("url"):
+                        bad(f"{x}: a project needs a url", st.file)
 
     def requires_problems(self) -> list[tuple[str, str]]:
         """(level, message): cycles are errors; prerequisites that come later in
