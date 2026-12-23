@@ -23,4 +23,6 @@ Techniques that recur:
 - *Sieve for number conditions.* For a permutation whose adjacent sums are prime, sort values by parity (sums of an even and an odd number can be prime, two evens or two odds cannot except through $2$), then search the resulting alternating arrangement with a prime sieve.
 - *Brute force to find the pattern.* Print all valid objects for $n\le 8$, look at the lexicographically first one, and conjecture its shape.
 
+Working inwards from both ends is worked in @exm-distinct-differences, and an invariant followed by one pattern for all sizes in @exm-dominoes-two-cells-removed.
+
 Every construction should be checked by a small validator on random sizes before submission.
