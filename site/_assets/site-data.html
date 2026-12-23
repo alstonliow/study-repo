@@ -18,19 +18,21 @@ window.StudySite = (function () {
     .catch(() => null);
 
   // items().then(({ find, blocks }) => …): find(id) says what a progress mark is on, { kind, note, title, sub, href } with
-  // kind note, block, exercise or practice, or undefined when the id is not on the site any more; blocks is blocks.json,
+  // kind note, block, exercise, practice or path, or undefined when the id is not on the site any more; blocks is blocks.json,
   // { note: [[id, label, name], …] }, fetched once and only by the pages that ask
   let found = null;
   const tex = s => s.replace(/(?<!\\)\$(?![\s$])((?:[^$\\]|\\.)*?)(?<![\s\\])\$(?!\d)/g, "\\($1\\)");      // as Pandoc reads $…$
   function items() {
     found = found || Promise.all([data, fetch(new URL("blocks.json", root)).then(r => (r.ok ? r.json() : {})).catch(() => ({}))]).then(([d, blocks]) => {
-      const { titles = {}, branchTitles = {}, notes = {}, exercises = {}, practice = {} } = d || {}, at = new Map();
+      const { titles = {}, branchTitles = {}, notes = {}, exercises = {}, practice = {}, pathMarks = {} } = d || {}, at = new Map();
       const page = note => `notes/${note}.html`;
       for (const [note, title] of Object.entries(titles)) at.set(note, { kind: "note", note, title, branch: branchTitles[note.replace(/\/[^/]+$/, "")] || "", href: page(note) });
       for (const [note, list] of Object.entries(blocks)) for (const [id, label, name] of list) at.set(id, { kind: "block", note, title: label, sub: tex(name), href: `${page(note)}#${id}` });
       for (const [note, list] of Object.entries(notes)) for (const id of list) at.set(id, { kind: "exercise", note, title: exercises[id] || "Exercise", sub: titles[note], href: `${page(note)}#${id}` });
       // an online problem: its own title, "CSES · #1637 · Dynamic Programming", and its card on the Practice page
       for (const [id, [title, judge, n, topic]] of Object.entries(practice)) at.set(id, { kind: "practice", title, sub: [judge, n && "#" + n, topic].filter(Boolean).join(" · "), href: `practice.html#${id}` });
+      // a mark only a learning path sets (a method in C++, a project question, an optional homework): no note, so not in the review list
+      for (const [id, [title, sub, href]] of Object.entries(pathMarks)) at.set(id, { kind: "path", title, sub, href });
       return { find: id => at.get(id), blocks };
     });
     return found;

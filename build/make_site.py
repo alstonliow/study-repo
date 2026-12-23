@@ -87,6 +87,23 @@ OFFSET = "document.querySelector('meta[name=\"quarto:offset\"]').content"
 MARKED_BLOCKS = {"def", "thm", "prp", "lem", "cor", "exm", "cpt", "cmd", "ses"}   # kinds with a progress mark (progress.html)
 
 
+def path_marks(paths: list) -> dict[str, list[str]]:
+    """The marks only a learning path sets (SPEC §17.17.4), for the activity day list: id -> [title, group,
+    page]. The other marks of a course stage are a note's or an exercise's, which have their names already."""
+    out: dict[str, list[str]] = {}
+    for p in paths:
+        for st in p.stages:
+            page = f"paths/{p.slug}/{st.id}.html"
+            for d in (d for _, rows in web.course_items(st, "") for d in rows):
+                if d["kind"] == "code":                                 # the block to write it from
+                    out[d["marks"][0]] = [d["title"], "In C++", d["url"]]
+                elif d["kind"] == "project":                            # ticked on the stage page
+                    out.update({m: [f"{d['title']}, question {k}", "Project", page] for k, m in enumerate(d["marks"], 1)})
+                elif d.get("opt"):
+                    out[d["marks"][0]] = [d["title"], "Homework", page]
+    return out
+
+
 def bundle_assets() -> None:
     """Split each _assets/<name>.html of BUNDLE into bundle/<name>[-k].js (inline
     scripts) and bundle/site.css (all styles, in order); write the loaders that
@@ -334,6 +351,7 @@ def main(argv: list[str]) -> int:
         "practice": {n.id: [n.title, res.title, res.locator(n.id) or "",
                             res.nodes[n.parent].title if n.parent in res.nodes and res.nodes[n.parent].kind == "section" else ""]
                      for res, n in web.practice_nodes()},
+        **({"pathMarks": marks} if (marks := path_marks(REPO.paths)) else {}),   # names of the marks only a path sets
         "aliases": REPO.alias_of,
         **kinds.as_data(),               # block kinds and filter groups (kinds.py)
         # section numbers per outline (numbering.py): topic, and one map per course
