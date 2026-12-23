@@ -1114,11 +1114,12 @@ class TestMove(Repo):
 
     def test_learning_paths_follow(self):
         paths = self.root / "meta/paths"
-        paths.mkdir()
-        (paths / "demo.yml").write_text("id: path-demo\ntopics:\n- note: t/alpha/first\n- note: t/alpha/first-gap\n")
+        (paths / "demo").mkdir(parents=True)
+        (paths / "demo.yml").write_text("id: path-demo\nstages:\n- {id: start, title: Start}\n")
+        (paths / "demo/start.yml").write_text("topics:\n- note: t/alpha/first\n- note: t/alpha/first-gap\n")
         r = run("move_note.py", self.root, "t/alpha/first", "t/beta/first")
         self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertEqual((paths / "demo.yml").read_text(), "id: path-demo\ntopics:\n- note: t/beta/first\n- note: t/alpha/first-gap\n")
+        self.assertEqual((paths / "demo/start.yml").read_text(), "topics:\n- note: t/beta/first\n- note: t/alpha/first-gap\n")
 
     def test_refuses_existing_target(self):
         r = run("move_note.py", self.root, "t/alpha/first", "t/beta/third")
@@ -1880,65 +1881,138 @@ class TestPractice(Repo):
         self.assertIn("res-judge-two-gadgets: a problem of an unrated resource sits under a section node", self.check().stdout)
 
 class TestLearningPaths(Repo):
-    """Checklists of practice problems, meta/paths/<slug>.yml (SPEC §17.17)."""
+    """Paths: meta/paths/<slug>.yml and one file per stage with a list (SPEC §17.17)."""
 
-    def write(self, topics: str, head: str = "id: path-demo\ntitle: Demo\nstatus: draft\n") -> None:
+    HEAD = "id: path-demo\ntitle: Demo\nstatus: draft\ngoal: 2100\n"
+    STAGES = ("stages:\n- {id: start, title: Start, from: 800, to: 1400}\n"
+              "- {id: more, title: More, from: 1400, to: 2100}\n- {id: after, title: After}\n")
+
+    def write(self, topics: str, head: str = HEAD, stages: str = STAGES, more: str | None = None) -> None:
         nodes = "".join(f"- id: res-judge-p{i}\n  kind: problem\n  title: Problem {i} <b>\n  at: {{web: '{i}'}}\n"
                         f"  url: https://judge.example/p/{i}?a=1&b=2\n  difficulty: easy\n  practises: [t/alpha/{n}]\n"
                         for i, n in enumerate(["first"] * 8 + ["second"]))
         (self.root / "resources/judge.yml").write_text(
             "id: res-judge\nkind: problem-set\ntitle: Judge\nurl: https://judge.example/\n"
             f"editions:\n- id: web\n  current: true\nnodes:\n{nodes}", encoding="utf-8")
-        (self.root / "meta/paths").mkdir(exist_ok=True)
-        (self.root / "meta/paths/demo.yml").write_text(f"{head}topics:\n{topics}", encoding="utf-8")
+        folder = self.root / "meta/paths/demo"
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir(parents=True)
+        (self.root / "meta/paths/demo.yml").write_text(head + stages, encoding="utf-8")
+        (folder / "start.yml").write_text(f"topics:\n{topics}", encoding="utf-8")
+        if more is not None:
+            (folder / "more.yml").write_text(f"topics:\n{more}", encoding="utf-8")
 
     @staticmethod
     def topic(note: str, *problems: int, title: str = "") -> str:
         return (f"- note: t/alpha/{note}\n" + (f"  title: {title}\n" if title else "")
                 + f"  problems: [{', '.join(f'res-judge-p{i}' for i in problems)}]\n")
 
-    def test_page(self):
-        self.write(self.topic("first", *range(8), title="Start") + self.topic("second", 8))
+    def test_stage_page(self):
+        self.write(self.topic("first", *range(8), title="Basics") + self.topic("second", 8))
         r = self.check()
         self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertIn("meta/paths/demo.yml: t/alpha/second: 1 problems (8 to 10 expected)", r.stdout)
+        self.assertIn("meta/paths/demo/start.yml: t/alpha/second: 1 problems (8 to 10 expected)", r.stdout)
         self.assertNotIn("t/alpha/first: 8 problems", r.stdout)
         site = generate(self.root)
-        page = (site / "paths/demo.qmd").read_text()
-        self.assertEqual(page.count('<li class="cl-row"'), 9)
-        self.assertIn('<li class="cl-row" data-item="res-judge-p3">', page)
-        self.assertIn('href="https://judge.example/p/3?a=1&amp;b=2" target="_blank" rel="noopener">Problem 3 &lt;b&gt;</a>', page)
-        self.assertIn('<span class="cl-judge">Judge</span><span class="cl-level" data-level="diff:easy">easy</span>', page)
-        self.assertIn('<span class="cl-name">Start</span><span class="cl-n">8</span>', page)
-        self.assertIn('<span class="cl-name">Second note</span>', page)
-        self.assertIn('href="../notes/t/alpha/second.html#practice"', page)
-        nav = (site / "_nav.yml").read_text()
-        self.assertIn("- href: paths/demo.html\n      text: Paths", nav)
+        page = (site / "paths/demo/start.qmd").read_text()
+        self.assertIn('title: "Start"', page)
+        self.assertIn("aliases:\n  - /paths/demo.html", page)          # the path's old address
+        self.assertEqual(page.count('<li class="rw"'), 9)
+        self.assertIn('href="https://judge.example/p/3?a=1&amp;b=2" target="_blank" rel="noopener" data-open="res-judge-p3">'
+                      'Problem 3 &lt;b&gt;</a><span class="jd" title="Judge">Judge</span>'
+                      '<span class="rt" style="--c:var(--lc-easy)">Easy</span></li>', page)
+        self.assertIn('<span class="tn">Basics</span>', page)
+        self.assertIn('<span class="tn">Second note</span>', page)
+        self.assertIn('href="../../notes/t/alpha/second.html#practice"', page)
+        self.assertIn('<li class=goal><span title="More"><b>2</b><span>2100</span>', page)     # no list: not a link
+        self.assertIn('<span>2100+</span><i class="vh">After</i>', page)
+        self.assertIn('"here":0', page)
+        self.assertFalse((site / "paths/demo/more.qmd").exists())
+        self.assertIn("- href: paths/index.html\n      text: Paths", (site / "_nav.yml").read_text())
+
+    def test_overview_of_steps(self):
+        self.write(self.topic("first", *range(8)))
+        page = (generate(self.root) / "paths/index.qmd").read_text()
+        self.assertIn('<a class="box" href="demo/start.html">', page)
+        self.assertEqual(page.count('<a class="box"'), 1)          # a stage without a list is not a link
+        self.assertEqual(page.count('<div class="box">'), 2)
+        self.assertIn('class="sp aft"', page)                     # no ratings: after the goal
+        self.assertIn('class="sp goalrow"', page)
+        self.assertIn('"here":null', page)
+
+    def test_overview_of_a_line(self):
+        (self.root / "meta/paths").mkdir(exist_ok=True)
+        (self.root / "meta/paths/demo.yml").write_text(
+            "id: path-demo\ntitle: Demo\nstatus: confirmed\ngoal: Write it up\nstages:\n"
+            "- {id: one, title: One, courses: [DEMO], milestone: Say hello}\n"
+            "- {id: two, title: Two, courses: [XY1, XY2], maths: {title: Sums, courses: [DEMO]}}\n"
+            "directions: [Left, Right]\n", encoding="utf-8")
+        self.assertEqual(self.check().returncode, 0, self.check().stdout)
+        site = generate(self.root)
+        page = (site / "paths/index.qmd").read_text()
+        self.assertIn('<a class="go" href="../courses/demo.html">Open course', page)
+        self.assertIn('<a class="ma" href="../courses/demo.html"><b>Sums</b>', page)
+        self.assertIn("<small>XY1 · XY2</small>", page)
+        self.assertIn('<span class="lab-goal wide">Say hello</span>', page)
+        self.assertIn('<span class="lab-goal narrow">Say hello</span>', page)
+        self.assertIn('<b>Write it up</b>', page)
+        self.assertEqual(page.count('class="dir"'), 2)
+        self.assertNotIn('href="#"', page)
+        self.assertNotIn("path-data", page)
 
     def test_no_path_no_entry(self):
         site = generate(self.root)
         self.assertFalse((site / "paths").exists())
         self.assertNotIn("Paths", (site / "_nav.yml").read_text())
 
+    def test_no_page_of_a_removed_list(self):
+        self.write(self.topic("first", 0), more=self.topic("second", 8))
+        site = generate(self.root)
+        self.assertTrue((site / "paths/demo/more.qmd").exists())
+        (self.root / "meta/paths/demo/more.yml").unlink()
+        generate(self.root)
+        self.assertFalse((site / "paths/demo/more.qmd").exists())
+
+    def test_order_counts_inside_a_stage(self):
+        self.write(self.topic("second", 8), more=self.topic("first", 0))
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
     def test_errors(self):
+        start, more, path = "demo/start.yml", "demo/more.yml", "demo.yml"
         cases = [
-            (self.topic("gone", 0), "'t/alpha/gone' is not a public note"),
-            (self.topic("first", 0, 99), "t/alpha/first: 'res-judge-p99' is not a practice problem"),
-            (self.topic("first", 0, 8), "res-judge-p8 does not practise t/alpha/first"),
-            (self.topic("first", 0, 1, 0), "res-judge-p0 is listed twice (t/alpha/first, t/alpha/first)"),
-            (self.topic("second", 8) + self.topic("first", 0), "t/alpha/second comes before t/alpha/first, which it requires"),
-            (self.topic("first", 0) + "  hint: x\n", "unknown key 'hint'"),
+            ({"topics": self.topic("gone", 0)}, start, "'t/alpha/gone' is not a public note"),
+            ({"topics": self.topic("first", 0, 99)}, start, "t/alpha/first: 'res-judge-p99' is not a practice problem"),
+            ({"topics": self.topic("first", 0, 8)}, start, "res-judge-p8 does not practise t/alpha/first"),
+            ({"topics": self.topic("first", 0, 1, 0)}, start, "res-judge-p0 is listed twice (t/alpha/first, t/alpha/first)"),
+            ({"topics": self.topic("first", 0), "more": self.topic("first", 0)}, more, "res-judge-p0 is listed twice"),
+            ({"topics": self.topic("second", 8) + self.topic("first", 0)}, start,
+             "t/alpha/second comes before t/alpha/first, which it requires"),
+            ({"topics": self.topic("first", 0) + "  hint: x\n"}, start, "unknown key 'hint'"),
+            ({"topics": self.topic("first", 0), "stages": "stages:\n- {id: start, title: Start, hint: x}\n"}, path,
+             "start: unknown key 'hint'"),
+            ({"topics": self.topic("first", 0), "stages": "stages:\n- {id: start, title: Start, from: 800}\n"}, path,
+             "start: from and to are two ratings"),
+            ({"topics": self.topic("first", 0), "stages": "stages:\n- {id: start, title: Start, maths: {title: Sums}}\n"},
+             path, "start: maths needs a title and courses"),
+            ({"topics": self.topic("first", 0), "stages": "stages:\n- {id: start, title: Start}\n- {id: part-2, title: B}\n"},
+             path, "stage id 'part-2' must be"),
+            ({"topics": self.topic("first", 0), "stages": "stages:\n- {id: other, title: Other}\n"}, start,
+             "no stage 'start' in demo.yml"),
         ]
-        for topics, message in cases:
+        for kw, file, message in cases:
             with self.subTest(message):
-                self.write(topics)
+                self.write(**kw)
                 r = self.check()
                 self.assertEqual(r.returncode, 1, r.stdout)
-                self.assertIn(f"meta/paths/demo.yml: {message}", r.stdout)
+                self.assertIn(f"meta/paths/{file}: {message}", r.stdout)
         self.write(self.topic("first", 0), head="id: path-other\ntitle: Demo\nstatus: done\n")
         out = self.check().stdout
         self.assertIn("id must be path-demo", out)
         self.assertIn("status must be draft or ", out)
+        self.assertIn("goal must be a rating or the name of the last task", out)
+        (self.root / "meta/paths/lost").mkdir()
+        self.assertIn("meta/paths/lost: no path file lost.yml", self.check().stdout)
 
 
 class TestStructure(Repo):
