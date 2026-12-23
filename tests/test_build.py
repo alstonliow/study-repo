@@ -1930,6 +1930,23 @@ class TestLearningPaths(Repo):
         self.assertFalse((site / "paths/demo/more.qmd").exists())
         self.assertIn("- href: paths/index.html\n      text: Paths", (site / "_nav.yml").read_text())
 
+    def test_optional_problem(self):
+        self.write(self.topic("first", *range(8), title="Basics") + "  optional: [res-judge-p0, res-judge-p7]\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertNotIn("problems (8 to 10 expected)", r.stdout)         # optional ones count
+        site = generate(self.root)
+        page = (site / "paths/demo/start.qmd").read_text()
+        self.assertEqual(page.count('<li class="rw"'), 8)
+        self.assertEqual(page.count(" <small>optional</small></a>"), 2)
+        self.assertEqual(page.count('<span class="mk new opt"'), 4)       # in the list and in the topic's run
+        self.assertEqual(page.count('"opt":true'), 2)
+        self.assertIn('<h2>Problem 1 &lt;b&gt;</h2>', page)              # the first required one is next
+        self.assertNotIn("Problem 0", page.split('<div class="now"')[1].split('<div class="topics"')[0])
+        overview = (site / "paths/index.qmd").read_text()
+        self.assertIn('--t:1;--r:6', overview)                           # no brick for an optional one
+        self.assertNotIn('<i data-id="res-judge-p0">', overview)
+
     def test_overview_of_steps(self):
         self.write(self.topic("first", *range(8)))
         page = (generate(self.root) / "paths/index.qmd").read_text()
@@ -1988,6 +2005,10 @@ class TestLearningPaths(Repo):
             ({"topics": self.topic("second", 8) + self.topic("first", 0)}, start,
              "t/alpha/second comes before t/alpha/first, which it requires"),
             ({"topics": self.topic("first", 0) + "  hint: x\n"}, start, "unknown key 'hint'"),
+            ({"topics": self.topic("first", 0, 1) + "  optional: [res-judge-p2]\n"}, start,
+             "t/alpha/first: optional 'res-judge-p2' is not one of its problems"),
+            ({"topics": self.topic("first", 0) + "  optional: [res-judge-p0]\n"}, start,
+             "t/alpha/first: every problem is optional"),
             ({"topics": self.topic("first", 0), "stages": "stages:\n- {id: start, title: Start, hint: x}\n"}, path,
              "start: unknown key 'hint'"),
             ({"topics": self.topic("first", 0), "stages": "stages:\n- {id: start, title: Start, from: 800}\n"}, path,
