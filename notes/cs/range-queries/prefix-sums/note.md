@@ -123,3 +123,68 @@ To compute $B[i]=\prod_{k\ne i}A[k]$ for every $i$ without division (which fails
 
 :::
 
+
+## Two dimensions
+
+<!-- Added 2026-12-24 in our own words (owner decision 2026-12-24: the algorithms path needs two-dimensional prefix sums). No registered source; TODO: add a source if one is integrated later. -->
+
+The same idea answers rectangle queries on a grid, such as how many cells of a rectangle are marked: store the sum of every rectangle that starts in the top left corner.
+
+::: {#def-prefix-sums-grid .definition name="Prefix sums of a grid"}
+
+For a grid $A[1..n][1..m]$ of numbers (row $x$, column $y$), let
+$$
+P[i][j]=\sum_{x=1}^{i}\sum_{y=1}^{j}A[x][y]\qquad(0\le i\le n,\ 0\le j\le m),
+$$
+an empty sum being $0$; so $P[0][j]=P[i][0]=0$.
+
+:::
+
+::: {#prp-prefix-sums-rectangle .proposition name="Rectangle sums"}
+
+For $1\le a\le c\le n$ and $1\le b\le d\le m$,
+$$
+\sum_{x=a}^{c}\sum_{y=b}^{d}A[x][y]=P[c][d]-P[a-1][d]-P[c][b-1]+P[a-1][b-1].
+$$
+Consequently, for $i,j\ge1$,
+$$
+P[i][j]=A[i][j]+P[i-1][j]+P[i][j-1]-P[i-1][j-1],
+$$
+so the table is filled row by row in $O(nm)$ time, and each rectangle sum then takes $O(1)$ time.
+
+:::
+
+::: {.proof}
+
+1. Let $R$ be the set of cells $(x,y)$ with $x\le c$ and $y\le d$, let $T\subseteq R$ be those with $x<a$ and $L\subseteq R$ those with $y<b$, and write $\sigma(S)$ for the sum of $A$ over a set of cells $S$.
+
+2. A cell of $R$ lies in the wanted rectangle exactly when it is in neither $T$ nor $L$, so the wanted sum is $\sigma(R)-\sigma(T\cup L)$.
+
+3. The sum $\sigma(T)+\sigma(L)$ counts the cells of $T\cap L$ twice and the other cells of $T\cup L$ once, so $\sigma(T\cup L)=\sigma(T)+\sigma(L)-\sigma(T\cap L)$, as for sizes of sets (@prp-ie-two-sets).
+
+4. Hence the wanted sum is $\sigma(R)-\sigma(T)-\sigma(L)+\sigma(T\cap L)$.
+
+5. $R$, $T$, $L$ and $T\cap L$ are the rectangles with first cell $(1,1)$ and last cells $(c,d)$, $(a-1,d)$, $(c,b-1)$ and $(a-1,b-1)$, so their sums are the four entries of $P$. If $a=1$ or $b=1$, the set concerned is empty and the entry is $0$.
+
+6. For $a=c=i$ and $b=d=j$ the left side is $A[i][j]$, and solving for $P[i][j]$ gives the recurrence. Its right side uses only the row above and earlier entries of the same row. The $nm$ entries cost $O(1)$ each, and a query reads four.
+
+:::
+
+```{=latex}
+\begin{algorithm}
+\caption{Prefix sums of a grid and a rectangle sum}
+\begin{algorithmic}
+\INPUT Grid $A[1..n][1..m]$, a rectangle with rows $a..c$ and columns $b..d$
+\OUTPUT The sum of $A$ over the rectangle
+\STATE $P[i][0]\gets0$ and $P[0][j]\gets0$ for all $i,j$
+\FOR{$i=1$ to $n$}
+    \FOR{$j=1$ to $m$}
+        \STATE $P[i][j]\gets A[i][j]+P[i-1][j]+P[i][j-1]-P[i-1][j-1]$
+    \ENDFOR
+\ENDFOR
+\RETURN $P[c][d]-P[a-1][d]-P[c][b-1]+P[a-1][b-1]$
+\end{algorithmic}
+\end{algorithm}
+```
+
+@fig-prefix-sums-4 shows both tables for a $3\times4$ grid and one query.
