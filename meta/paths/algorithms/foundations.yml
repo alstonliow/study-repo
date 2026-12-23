@@ -4,7 +4,7 @@
 # Titles, judges, ratings and links are not written here: they come from the notes and resource files.
 topics:
 - title: Sorting
-  read: [cs/sorting/comparison-sorting]
+  read: [cs/algorithm-patterns/sorting-and-sweeping]
   problems:
   - res-codeforces-helpful-maths
   - res-codeforces-remove-smallest

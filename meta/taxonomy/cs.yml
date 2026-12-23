@@ -145,9 +145,12 @@ parts:
         notes:   # topic order on the website
           - greedy-algorithms
           - weighted-interval-scheduling
+          - sorting-and-sweeping
           - two-pointers
           - sliding-window
           - backtracking
+          - graph-modelling
+          - heap-techniques
           - array-techniques
           - boyer-moore-majority
           - next-permutation

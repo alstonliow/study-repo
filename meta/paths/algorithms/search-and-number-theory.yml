@@ -38,7 +38,7 @@ topics:
   - res-codeforces-plus-and-multiply
   optional: [res-codeforces-i-hate-one-thousand-one-hundred-eleven, res-codeforces-divisibility-by-eight]
 - title: Breadth-First Search
-  read: [math/discrete/graph/representing-graphs, cs/graph-algorithms/breadth-first-search]
+  read: [math/discrete/graph/representing-graphs, cs/graph-algorithms/breadth-first-search, cs/algorithm-patterns/graph-modelling]
   problems:
   - res-cses-knight-moves-grid
   - res-cses-message-route
@@ -74,7 +74,7 @@ topics:
   - res-codeforces-agaga-xooorrr
   optional: [res-cses-counting-bits, res-codeforces-powered-addition]
 - title: Binary Heaps
-  read: [cs/data-structures/binary-heaps]
+  read: [cs/data-structures/binary-heaps, cs/algorithm-patterns/heap-techniques]
   problems:
   - res-leetcode-kth-largest-element-in-an-array
   - res-cses-room-allocation

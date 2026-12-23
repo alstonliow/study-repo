@@ -354,7 +354,7 @@ nodes:
   url: https://leetcode.com/problems/find-median-from-data-stream/
   difficulty: hard
   lists: [hot100, top150]
-  practises: [cs/data-structures/binary-heaps]
+  practises: [cs/data-structures/binary-heaps, cs/algorithm-patterns/heap-techniques]
 - id: res-leetcode-top-k-frequent-elements
   kind: problem
   title: "Top K Frequent Elements"
@@ -370,7 +370,7 @@ nodes:
   url: https://leetcode.com/problems/kth-largest-element-in-an-array/
   difficulty: medium
   lists: [hot100, top150]
-  practises: [cs/sorting/randomized-selection, cs/data-structures/binary-heaps]
+  practises: [cs/sorting/randomized-selection, cs/data-structures/binary-heaps, cs/algorithm-patterns/heap-techniques]
 - id: res-leetcode-sort-colors
   kind: problem
   title: "Sort Colors"
@@ -386,7 +386,7 @@ nodes:
   url: https://leetcode.com/problems/merge-intervals/
   difficulty: medium
   lists: [hot100, top150]
-  practises: [cs/sorting/comparison-sorting]
+  practises: [cs/sorting/comparison-sorting, cs/algorithm-patterns/sorting-and-sweeping]
 - id: res-leetcode-rotting-oranges
   kind: problem
   title: "Rotting Oranges"
@@ -394,7 +394,7 @@ nodes:
   url: https://leetcode.com/problems/rotting-oranges/
   difficulty: medium
   lists: [hot100]
-  practises: [cs/graph-algorithms/breadth-first-search]
+  practises: [cs/graph-algorithms/breadth-first-search, cs/algorithm-patterns/graph-modelling]
 - id: res-leetcode-number-of-islands
   kind: problem
   title: "Number of Islands"

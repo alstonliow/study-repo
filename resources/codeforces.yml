@@ -59,7 +59,7 @@ nodes:
   at: {web: '339A'}
   url: https://codeforces.com/problemset/problem/339/A
   cf_rating: 800
-  practises: [cs/sorting/comparison-sorting]
+  practises: [cs/sorting/comparison-sorting, cs/algorithm-patterns/sorting-and-sweeping]
 - id: res-codeforces-sereja-and-dima
   kind: problem
   title: Sereja and Dima
@@ -73,7 +73,7 @@ nodes:
   at: {web: '1399A'}
   url: https://codeforces.com/problemset/problem/1399/A
   cf_rating: 800
-  practises: [cs/sorting/comparison-sorting]
+  practises: [cs/sorting/comparison-sorting, cs/algorithm-patterns/sorting-and-sweeping]
 - id: res-codeforces-restoring-the-duration-of-tasks
   kind: problem
   title: Restoring the Duration of Tasks
@@ -164,7 +164,7 @@ nodes:
   at: {web: '1850D'}
   url: https://codeforces.com/problemset/problem/1850/D
   cf_rating: 900
-  practises: [cs/sorting/comparison-sorting]
+  practises: [cs/sorting/comparison-sorting, cs/algorithm-patterns/sorting-and-sweeping]
 - id: res-codeforces-lucky-division
   kind: problem
   title: Lucky Division
@@ -228,7 +228,7 @@ nodes:
   at: {web: '456A'}
   url: https://codeforces.com/problemset/problem/456/A
   cf_rating: 1100
-  practises: [cs/sorting/comparison-sorting]
+  practises: [cs/sorting/comparison-sorting, cs/algorithm-patterns/sorting-and-sweeping]
 - id: res-codeforces-interesting-drink
   kind: problem
   title: Interesting drink
@@ -277,7 +277,7 @@ nodes:
   at: {web: '1800C2'}
   url: https://codeforces.com/problemset/problem/1800/C2
   cf_rating: 1100
-  practises: [cs/data-structures/binary-heaps]
+  practises: [cs/data-structures/binary-heaps, cs/algorithm-patterns/heap-techniques]
 - id: res-codeforces-building-an-aquarium
   kind: problem
   title: Building an Aquarium
@@ -326,7 +326,7 @@ nodes:
   at: {web: '492B'}
   url: https://codeforces.com/problemset/problem/492/B
   cf_rating: 1200
-  practises: [cs/sorting/comparison-sorting, cs/sorting/binary-search]
+  practises: [cs/sorting/comparison-sorting, cs/sorting/binary-search, cs/algorithm-patterns/sorting-and-sweeping]
 - id: res-codeforces-chewba-ca-and-number
   kind: problem
   title: Chewbaсca and Number
@@ -383,7 +383,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/1808/B
   cf_rating: 1200
   lists: [usaco-guide]
-  practises: [cs/sorting/comparison-sorting]
+  practises: [cs/sorting/comparison-sorting, cs/algorithm-patterns/sorting-and-sweeping]
 - id: res-codeforces-assembly-via-minimums
   kind: problem
   title: Assembly via Minimums
@@ -850,7 +850,7 @@ nodes:
   at: {web: '1106D'}
   url: https://codeforces.com/problemset/problem/1106/D
   cf_rating: 1500
-  practises: [cs/data-structures/binary-heaps]
+  practises: [cs/data-structures/binary-heaps, cs/algorithm-patterns/heap-techniques]
 - id: res-codeforces-the-party-and-sweets
   kind: problem
   title: The Party and Sweets
@@ -916,7 +916,7 @@ nodes:
   at: {web: '1526C1'}
   url: https://codeforces.com/problemset/problem/1526/C1
   cf_rating: 1500
-  practises: [cs/algorithm-patterns/greedy-algorithms, cs/data-structures/binary-heaps]
+  practises: [cs/algorithm-patterns/greedy-algorithms, cs/data-structures/binary-heaps, cs/algorithm-patterns/heap-techniques]
 - id: res-codeforces-diluc-and-kaeya
   kind: problem
   title: Diluc and Kaeya
