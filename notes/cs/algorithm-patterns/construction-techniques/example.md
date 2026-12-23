@@ -11,7 +11,7 @@
 2. Take $1,n,2,n-1,3,n-2,\dots$, that is $a_{2j-1}=j$ and $a_{2j}=n+1-j$. The odd positions hold $1,\dots,\lceil n/2\rceil$ and the even positions $n,n-1,\dots,\lceil n/2\rceil+1$, so every number occurs once.
 
 3. The differences are
-$$a_{2j}-a_{2j-1}=(n+1-j)-j=n-(2j-1),\qquad a_{2j}-a_{2j+1}=(n+1-j)-(j+1)=n-2j,$$
+$$\begin{aligned}a_{2j}-a_{2j-1}&=(n+1-j)-j=n-(2j-1),\\a_{2j}-a_{2j+1}&=(n+1-j)-(j+1)=n-2j,\end{aligned}$$
 so $\lvert a_{i+1}-a_i\rvert=n-i$ for every $i$, all different. For $n=6$ the sequence is $1,6,2,5,3,4$ with differences $5,4,3,2,1$.
 
 :::
