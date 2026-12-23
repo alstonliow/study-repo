@@ -511,32 +511,104 @@ class Point:
 READING = "reading"                       # `kind:` of a reading course (SPEC §17.16.10)
 @dataclass
 class PathTopic:
-    """One topic of a learning path: a note and the practice problems to solve, in order."""
+    """One topic of a stage of a learning path: a note and the practice problems to solve, in order."""
     note: str
     title: str                 # '' = the note's own title
     problems: list[str]
 
 
-class LearningPath:
-    """A learning path meta/paths/<slug>.yml (SPEC §17.17): a checklist of practice problems by topic."""
+@dataclass
+class PathMaths:
+    """The maths to study before a stage."""
+    title: str
+    courses: list[str]         # course numbers shown as labels, not references
 
-    KEYS = {"id", "title", "status", "topics"}
+
+@dataclass
+class PathStage:
+    """One stage of a learning path; `file` is its list, meta/paths/<slug>/<id>.yml, if it has one."""
+    id: str
+    title: str
+    lo: int | None             # `from` and `to`: Codeforces ratings
+    hi: int | None
+    courses: list[str]
+    milestone: str
+    maths: PathMaths | None
+    file: Path | None = None
+    topics: list[PathTopic] = field(default_factory=list)
+
+
+def _texts(v) -> list[str]:
+    return [str(x) for x in v] if isinstance(v, list) else []
+
+
+class LearningPath:
+    """A learning path (SPEC §17.17): meta/paths/<slug>.yml, the stages towards one goal, and one file
+    per stage that has a list, meta/paths/<slug>/<stage id>.yml, with its topics of practice problems."""
+
+    KEYS = {"id", "title", "status", "goal", "stages", "directions"}
+    STAGE_KEYS = {"id", "title", "from", "to", "courses", "milestone", "maths"}
+    MATHS_KEYS = {"title", "courses"}
     TOPIC_KEYS = {"note", "title", "problems"}
 
     def __init__(self, path: Path):
         self.path = path
-        d = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        self.errors: list[tuple[Path, str]] = []      # what is wrong with the files' shape
+        d = self._read(path, self.KEYS)
         self.id = str(d.get("id") or "")
         self.title = str(d.get("title") or "")
         self.status = str(d.get("status") or "")
-        raw = [t for t in d.get("topics") or [] if isinstance(t, dict)]
-        self.topics = [PathTopic(str(t.get("note") or ""), str(t.get("title") or ""),
-                                 [str(x) for x in t.get("problems") or []]) for t in raw]
-        self.unknown = sorted((set(d) - self.KEYS) | {k for t in raw for k in set(t) - self.TOPIC_KEYS})
+        self.goal = d.get("goal")
+        self.directions = _texts(d.get("directions"))
+        self.stages = [self._stage(x) for x in d.get("stages") or [] if isinstance(x, dict)]
+        ids = {s.id for s in self.stages}
+        for f in sorted(self.folder.glob("*.yml")):
+            if f.stem not in ids:
+                self.errors.append((f, f"no stage '{f.stem}' in {path.name}"))
+
+    def _read(self, path: Path, keys: set) -> dict:
+        d = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        if not isinstance(d, dict):
+            self.errors.append((path, "not a mapping"))
+            return {}
+        self.errors += [(path, f"unknown key '{k}'") for k in sorted(set(d) - keys)]
+        return d
+
+    def _stage(self, d: dict) -> PathStage:
+        sid, m = str(d.get("id") or ""), d.get("maths")
+        self.errors += [(self.path, f"{sid}: unknown key '{k}'") for k in sorted(set(d) - self.STAGE_KEYS)]
+        maths = None
+        if m is not None:
+            if isinstance(m, dict) and set(m) == self.MATHS_KEYS:
+                maths = PathMaths(str(m["title"]), _texts(m["courses"]))
+            else:
+                self.errors.append((self.path, f"{sid}: maths needs a title and courses"))
+        lo, hi = d.get("from"), d.get("to")
+        if not ((lo is None and hi is None) or (isinstance(lo, int) and isinstance(hi, int) and lo < hi)):
+            self.errors.append((self.path, f"{sid}: from and to are two ratings, from the lower one, or neither"))
+            lo = hi = None
+        stage = PathStage(sid, str(d.get("title") or ""), lo, hi, _texts(d.get("courses")),
+                          str(d.get("milestone") or ""), maths)
+        f = self.folder / f"{sid}.yml"
+        if sid and f.is_file():
+            raw = [t for t in self._read(f, {"topics"}).get("topics") or [] if isinstance(t, dict)]
+            self.errors += [(f, f"unknown key '{k}'") for t in raw for k in sorted(set(t) - self.TOPIC_KEYS)]
+            stage.file = f
+            stage.topics = [PathTopic(str(t.get("note") or ""), str(t.get("title") or ""),
+                                      _texts(t.get("problems"))) for t in raw]
+        return stage
 
     @property
     def slug(self) -> str:
         return self.path.stem
+
+    @property
+    def folder(self) -> Path:
+        return self.path.with_suffix("")
+
+    @property
+    def files(self) -> list[Path]:
+        return [self.path] + [s.file for s in self.stages if s.file]
 
 
 READING_FIELD = "Reading courses"         # their group in the course filter and on the Courses page
@@ -965,35 +1037,54 @@ class Repo:
                 stack += self.requires(x)
         return seen
 
-    def path_problems(self, p: LearningPath) -> list[tuple[str, str]]:
-        """What is wrong with a learning path, as (level, message) (SPEC §17.17.6)."""
-        out = [("error", f"unknown key '{k}'") for k in p.unknown]
+    def path_problems(self, p: LearningPath) -> list[tuple[str, Path, str]]:
+        """What is wrong with a learning path, as (level, file, message) (SPEC §17.17.6)."""
+        out = [("error", f, m) for f, m in p.errors]
+
+        def bad(msg: str, file: Path = p.path, level: str = "error") -> None:
+            out.append((level, file, msg))
         if p.id != f"path-{p.slug}":
-            out.append(("error", f"id must be path-{p.slug}"))
-        if not p.title or not p.topics:
-            out.append(("error", "a path needs a title and topics"))
+            bad(f"id must be path-{p.slug}")
+        if not p.title or not p.stages:
+            bad("a path needs a title and stages")
         if p.status not in ("draft", "confirmed"):
-            out.append(("error", "status must be draft or confirmed"))
+            bad("status must be draft or confirmed")
+        if not (isinstance(p.goal, int) or (isinstance(p.goal, str) and p.goal)):
+            bad("goal must be a rating or the name of the last task")
         nodes = {n.id: (r, n) for r in self.resources.values() for n in r.nodes.values() if n.kind == "problem"}
-        seen: dict[str, str] = {}
-        for i, t in enumerate(p.topics):
-            note = self.notes.get(t.note)
-            if note is None or note.visibility != "public":
-                out.append(("error", f"'{t.note}' is not a public note"))
+        stages: set[str] = set()
+        seen: dict[str, str] = {}                     # problem -> the note of the topic that has it
+        for st in p.stages:
+            if not re.fullmatch(r"[a-z]+(?:-[a-z]+)*", st.id):
+                bad(f"stage id '{st.id}' must be lowercase words joined by hyphens, without numbers")
+            elif st.id in stages:
+                bad(f"stage {st.id} is listed twice")
+            stages.add(st.id)
+            if not st.title:
+                bad(f"{st.id}: a stage needs a title")
+            if st.file is None:
                 continue
-            before = self.ancestors(t.note)
-            out += [("error", f"{t.note} comes before {u.note}, which it requires")
-                    for u in p.topics[i + 1:] if u.note in before]
-            for x in t.problems:
-                if x not in nodes or nodes[x][0].visibility != "public":
-                    out.append(("error", f"{t.note}: '{x}' is not a practice problem"))
-                elif t.note not in [str(y) for y in nodes[x][1].extra.get("practises") or []]:
-                    out.append(("error", f"{x} does not practise {t.note}"))
-                if x in seen:
-                    out.append(("error", f"{x} is listed twice ({seen[x]}, {t.note})"))
-                seen[x] = t.note
-            if not 8 <= len(t.problems) <= 10:
-                out.append(("warning", f"{t.note}: {len(t.problems)} problems (8 to 10 expected)"))
+            if not st.topics:
+                bad("a stage file needs topics", st.file)
+            for i, t in enumerate(st.topics):
+                note = self.notes.get(t.note)
+                if note is None or note.visibility != "public":
+                    bad(f"'{t.note}' is not a public note", st.file)
+                    continue
+                before = self.ancestors(t.note)
+                for u in st.topics[i + 1:]:
+                    if u.note in before:
+                        bad(f"{t.note} comes before {u.note}, which it requires", st.file)
+                for x in t.problems:
+                    if x not in nodes or nodes[x][0].visibility != "public":
+                        bad(f"{t.note}: '{x}' is not a practice problem", st.file)
+                    elif t.note not in [str(y) for y in nodes[x][1].extra.get("practises") or []]:
+                        bad(f"{x} does not practise {t.note}", st.file)
+                    if x in seen:
+                        bad(f"{x} is listed twice ({seen[x]}, {t.note})", st.file)
+                    seen[x] = t.note
+                if not 8 <= len(t.problems) <= 10:
+                    bad(f"{t.note}: {len(t.problems)} problems (8 to 10 expected)", st.file, "warning")
         return out
 
     def requires_problems(self) -> list[tuple[str, str]]:

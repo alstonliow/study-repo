@@ -21,7 +21,7 @@ from typing import Callable
 
 from kinds import ID_PREFIXES, LAYOUT_CLASSES, NO_ID_CLASSES
 import readme_stats
-from model import MATH, REF, ROOT, load, structure_problems
+from model import MATH, META, REF, ROOT, load, structure_problems
 
 REQUIRED_YAML = ["title", "sources", "requires", "status"]
 ALLOWED = {"status": {"draft", "done"}}
@@ -657,16 +657,19 @@ def check_bank() -> None:
 
 @rule("paths", "learning paths name existing notes and blocks")
 def check_paths() -> None:
-    """The quoted ids in the JSON of site/paths/*.qmd, and the checklists of meta/paths/."""
+    """The quoted ids in the JSON of site/paths/*.qmd, and the path and stage files of meta/paths/."""
     fields = "|".join(sorted({n.id.split("/")[0] for n in REPO.notes.values()}))
     known = set(REPO.notes) | {d.id for n in REPO.all_notes for f in n.files.values() for d in f.divs if d.id}
     quoted = re.compile(rf'"((?:{fields})/[a-z0-9/-]+|(?:{"|".join(ID_PREFIXES)})-[A-Za-z0-9-]+)"')
     for path in sorted((ROOT / "site" / "paths").glob("*.qmd")):
         for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             errors.extend(f"{rel(path)}:{i}: unknown id {x}" for x in quoted.findall(line) if x not in known)
-    for p in REPO.paths:                                    # meta/paths/*.yml (SPEC §17.17.6)
-        for level, msg in REPO.path_problems(p):
-            (errors if level == "error" else warnings).append(f"{rel(p.path)}: {msg}")
+    for p in REPO.paths:                                    # meta/paths/ (SPEC §17.17.6)
+        for level, file, msg in REPO.path_problems(p):
+            (errors if level == "error" else warnings).append(f"{rel(file)}: {msg}")
+    slugs = {p.slug for p in REPO.paths}
+    errors.extend(f"{rel(d)}: no path file {d.name}.yml" for d in sorted((META / "paths").glob("*"))
+                  if d.is_dir() and d.name not in slugs)
 
 
 @rule("taxonomy", "every note listed in meta/taxonomy.yml")

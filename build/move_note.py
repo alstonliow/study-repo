@@ -112,8 +112,9 @@ def main(argv: list[str]) -> int:
     for prj in repo.projects.values():                          # applies and @-references (SPEC §17.13)
         edit(prj.path, replace_ids(changes.get(prj.path, prj.path.read_text(encoding="utf-8")), moved))
 
-    for p in repo.paths:                                        # `note` (SPEC §17.17)
-        edit(p.path, replace_ids(p.path.read_text(encoding="utf-8"), moved))
+    for p in repo.paths:                                        # `note` in the stage files (SPEC §17.17)
+        for file in p.files:
+            edit(file, replace_ids(file.read_text(encoding="utf-8"), moved))
 
     root = NOTES.parent
     for path in [*sorted((root / "resources").glob("*.yml")), root / "anim" / "exempt.yml"]:     # `practises`, `covers`, `note`
