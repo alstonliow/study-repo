@@ -36,6 +36,33 @@ Let $A$ be a set of edges contained in some MST, let $(S,V\setminus S)$ be a cut
 
 :::
 
+The cut property says which edges may be taken. Cycles say which may be left out.
+
+::: {#prp-cycle-property .proposition name="Cycle property"}
+
+Let $e$ be an edge of a cycle $C$ of $G$ such that no edge of $C$ is heavier than $e$. Then some MST does not contain $e$. If every other edge of $C$ is lighter than $e$, no MST contains $e$.
+
+:::
+
+::: {.proof}
+
+1. Let $T$ be an MST that contains $e=\{u,v\}$; if there is none, both claims hold. Removing $e$ from $T$ leaves two trees; let $S$ be the vertex set of the one with $u$.
+
+2. The rest of $C$ is a path from $u$ to $v$, so one of its edges $f$ crosses the cut $(S,V\setminus S)$. The only edge of $T$ that crosses it is $e$, so $f\notin T$.
+
+3. $T'=T-e+f$ joins the two trees again, so it is a spanning tree, and
+$$\begin{aligned}
+w(T')&=w(T)-w(e)+w(f)\\
+&\le w(T).
+\end{aligned}$$
+So $T'$ is an MST without $e$.
+
+4. If $f$ is lighter than $e$, then $w(T')<w(T)$, which is impossible for an MST $T$. So in that case no MST contains $e$.
+
+:::
+
+A heaviest edge of a cycle can therefore be deleted from $G$: what remains is connected and still contains an MST of $G$.
+
 ## The algorithms
 
 Kruskal's algorithm (@sec-cs-graph-algorithms-kruskal) and Prim's algorithm (@sec-cs-graph-algorithms-prim) have their own notes.

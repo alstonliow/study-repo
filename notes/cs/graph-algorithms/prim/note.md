@@ -92,3 +92,5 @@ Prim's algorithm returns an MST. With a binary heap it runs in $O(|E|\log|V|)$ t
 2. The operations are those of Dijkstra's algorithm (@prp-dijkstra-time): $|V|$ `delete_min`s and at most $|E|$ `decrease_key`s.
 
 :::
+
+With a plain array of keys instead of a priority queue, each `delete_min` scans $|V|$ entries and each `decrease_key` writes one, so the time is $O(|V|^2+|E|)=O(|V|^2)$. On dense graphs, with $|E|$ of order $|V|^2$, this beats the binary heap.

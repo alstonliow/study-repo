@@ -108,6 +108,8 @@ exclude:
   - prob-mit18065ps-24-q2
   # Blocks from other courses' material in notes this course covers
   - prob-mit6006s20-6-q6
+  # Path stage 4 additions (2026-12-24): not in the lecture or recitation notes
+  - prp-cycle-property
 
 chapters:
   - num: 1

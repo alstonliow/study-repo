@@ -148,7 +148,7 @@ With union by rank (with or without path compression), a root of rank $r$ has at
 
 :::
 
-So union by rank alone gives $O(\log n)$ per operation. With path compression as well the amortized cost is far smaller.
+So union by rank alone gives $O(\log n)$ per operation. The forest can also be joined by size, the root of the smaller tree going below the other: a vertex then gets one step deeper only when its tree at least doubles, so no depth exceeds $\log_2n$. With path compression as well the amortized cost is far smaller.
 
 ::: {#thm-union-find-ackermann .theorem name="Tarjan's bound"}
 
