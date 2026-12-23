@@ -1,0 +1,86 @@
+# Algorithms stage 2, 1200-1500 (meta/SPEC.md §17.17). List approved by the owner 2026-12-23.
+# Topics in learning order; problems from easy to hard. Titles, judges, ratings and links are not
+# written here: they come from the resource files.
+topics:
+- note: math/discrete/number-theory/divisibility-and-primes
+  problems:
+  - res-cses-trailing-zeros
+  - res-codeforces-buying-shovels
+  - res-codeforces-product-of-three-numbers
+  - res-codeforces-divide-and-equalize
+  - res-codeforces-drazil-and-factorial
+  - res-codeforces-fadi-and-lcm
+  - res-codeforces-number-game
+  - res-codeforces-division
+  optional: [res-codeforces-drazil-and-factorial, res-codeforces-number-game]
+- note: math/discrete/number-theory/sieve-of-eratosthenes
+  problems:
+  - res-cses-counting-divisors
+  - res-codeforces-sherlock-and-his-girlfriend
+  - res-codeforces-t-primes
+  - res-cses-common-divisors
+  - res-codeforces-complex-market-analysis
+  - res-codeforces-vasya-and-petya-s-game
+  - res-cses-next-prime
+  - res-cses-permutation-rounds
+  optional: [res-cses-next-prime, res-cses-permutation-rounds]
+- note: math/discrete/number-theory/modular-arithmetic
+  title: Modular Arithmetic
+  problems:
+  - res-cses-bit-strings
+  - res-codeforces-jzzhu-and-sequences
+  - res-codeforces-divisible-pairs
+  - res-codeforces-zero-remainder-array
+  - res-codeforces-i-hate-one-thousand-one-hundred-eleven
+  - res-codeforces-add-modulo-ten
+  - res-codeforces-divisibility-by-eight
+  - res-codeforces-plus-and-multiply
+  optional: [res-codeforces-i-hate-one-thousand-one-hundred-eleven, res-codeforces-divisibility-by-eight]
+- note: cs/graph-algorithms/breadth-first-search
+  title: Breadth-First Search
+  problems:
+  - res-cses-knight-moves-grid
+  - res-cses-message-route
+  - res-cses-building-teams
+  - res-leetcode-rotting-oranges
+  - res-codeforces-two-buttons
+  - res-cses-monsters
+  - res-cses-swap-game
+  - res-cses-graph-girth
+  optional: [res-cses-swap-game, res-cses-graph-girth]
+- note: cs/graph-algorithms/depth-first-search
+  title: Depth-First Search
+  problems:
+  - res-cses-counting-rooms
+  - res-cses-subordinates
+  - res-cses-round-trip
+  - res-codeforces-news-distribution
+  - res-codeforces-kefa-and-park
+  - res-codeforces-cyclic-components
+  - res-codeforces-journey
+  - res-cses-even-outdegree-edges
+  optional: [res-codeforces-journey, res-cses-even-outdegree-edges]
+- note: cs/data-representation/bits-and-bit-operations
+  title: Bit Operations
+  problems:
+  - res-leetcode-single-number
+  - res-cses-gray-code
+  - res-cses-hamming-distance
+  - res-codeforces-rock-and-lever
+  - res-codeforces-maximal-and
+  - res-cses-counting-bits
+  - res-codeforces-powered-addition
+  - res-codeforces-agaga-xooorrr
+  optional: [res-cses-counting-bits, res-codeforces-powered-addition]
+- note: cs/data-structures/binary-heaps
+  title: Binary Heaps
+  problems:
+  - res-leetcode-kth-largest-element-in-an-array
+  - res-cses-room-allocation
+  - res-codeforces-powering-the-hero-hard-version
+  - res-cses-stick-divisions
+  - res-codeforces-potions-easy-version
+  - res-codeforces-lunar-new-year-and-a-wander
+  - res-cses-bubble-sort-rounds-ii
+  - res-leetcode-find-median-from-data-stream
+  optional: [res-cses-bubble-sort-rounds-ii, res-leetcode-find-median-from-data-stream]
