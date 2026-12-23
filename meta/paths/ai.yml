@@ -1,0 +1,19 @@
+# AI path: its stages up to undergraduate research (meta/SPEC.md §17.17).
+# Stages approved by the owner 2026-12-23. The inside of a stage is not written yet.
+id: path-ai
+title: AI
+status: confirmed
+goal: Reproduce a paper
+stages:
+- {id: search-games-and-decisions, title: "Search, games and decisions", courses: [CS188]}
+- {id: classical-machine-learning, title: Classical machine learning, courses: [CS229],
+   maths: {title: Probability, courses: [EECS126]}}
+- {id: neural-networks, title: Neural networks, courses: [CS231n]}
+- {id: uncertainty-and-inference, title: Uncertainty and inference, courses: [CS188, CS221],
+   maths: {title: Random processes, courses: [EECS126]}}
+- {id: language-and-attention, title: Language and attention, courses: [CS224N],
+   milestone: Contact a lab}
+- {id: clustering-and-trees, title: Clustering and trees, courses: [CS229]}
+- {id: language-model-from-scratch, title: A language model from scratch, courses: [CS336]}
+- {id: reinforcement-learning, title: Reinforcement learning, courses: [CS234, CS221]}
+directions: [Language models, Reinforcement learning, Vision and generation]
