@@ -150,6 +150,8 @@ exclude:
   - prob-mit18s096finps-2-q3
   - prob-mit18s096finps-2-q4
   - prob-mit18s096finps-2-q9
+  # Stanford CS229 problem sets (learning path AI stage 2, 2026-12-23): its problem in a shared note
+  - prob-cs229hw-1-q3
 
 chapters:
   - num: 1

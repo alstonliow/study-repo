@@ -16,6 +16,8 @@ exclude:
   - prob-mit1801f06-3-q5
   # MIT 18.03SC problem added to one-step-methods (scope_excludes.py, 2026-11-24).
   - prob-mit1803ps-3-q1
+  # Stanford CS229 problem sets (learning path AI stage 2, 2026-12-23): its problem in a shared note
+  - prob-cs229hw-1-q1
 
 chapters:
 - num: 1

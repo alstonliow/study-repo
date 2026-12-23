@@ -13,6 +13,8 @@ status: draft  # draft until the owner has reviewed the mapping
 exclude:
   # MIT 6.854J problems and blocks in shared notes (2026-11-26)
   - prob-mit6854ps-4-q4
+  # Stanford CS229 problem sets (learning path AI stage 2, 2026-12-23): its problem in a shared note
+  - prob-cs229hw-1-q1
 chapters:
 - num: 2
   title: Convex sets
