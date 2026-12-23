@@ -49,13 +49,13 @@ nodes:
     title: Bit Strings
     at: {web: '1617'}
     url: https://cses.fi/problemset/task/1617
-    practises: [math/discrete/number-theory/modular-exponentiation]
+    practises: [math/discrete/number-theory/modular-exponentiation, math/discrete/number-theory/modular-arithmetic]
   - id: res-cses-gray-code
     kind: problem
     title: Gray Code
     at: {web: '2205'}
     url: https://cses.fi/problemset/task/2205
-    practises: [math/discrete/graph/euler-and-hamilton, math/discrete/graph/special-graphs]
+    practises: [math/discrete/graph/euler-and-hamilton, math/discrete/graph/special-graphs, cs/data-representation/bits-and-bit-operations]
   - id: res-cses-tower-of-hanoi
     kind: problem
     title: Tower of Hanoi
@@ -1006,7 +1006,7 @@ nodes:
     at: {web: '1674'}
     url: https://cses.fi/problemset/task/1674
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/tree-dp]
+    practises: [cs/algorithm-design/tree-dp, cs/graph-algorithms/depth-first-search]
   - id: res-cses-tree-matching
     kind: problem
     title: Tree Matching
@@ -1616,7 +1616,7 @@ nodes:
     title: Hamming Distance
     at: {web: '2136'}
     url: https://cses.fi/problemset/task/2136
-    practises: [cs/algorithm-patterns/bitset-optimization]
+    practises: [cs/algorithm-patterns/bitset-optimization, cs/data-representation/bits-and-bit-operations]
   - id: res-cses-corner-subgrid-check
     kind: problem
     title: Corner Subgrid Check

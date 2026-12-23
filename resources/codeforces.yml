@@ -21,6 +21,9 @@
 # no official rating, and gym problems, are left out. Nodes are ordered by rating, then contest.
 # Statements, hints and solutions are never copied; from the USACO Guide only the problem references
 # are taken (its difficulty labels, module texts, hints and solutions are not; CC BY-NC-SA).
+# (e) Path fill (owner decision, 2026-12-23): 12 problems rated 1100-1500 for topics of stage 2 of the
+# algorithms path (SPEC §17.17), chosen from the official API by tags and title, without reading the
+# statements (the site refuses automated reading); the owner approved the list.
 # Each node names the notes it practises (first = primary). Problems of USACO Guide modules that have
 # no note yet were left out (module and number of Codeforces problems skipped): Additional Practice for USACO Bronze (7), Additional Practice for USACO Gold (37), Additional Practice for USACO Silver (51), Basic Complete Search (1), Casework (1), Expected Knowledge (3), Fast Input & Output (1), Rectangle Geometry (2).
 # Node ids are the problem's title slug, never its number (numbers spelled out, a repeat gets -ii, -iii),
@@ -265,6 +268,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1791/E
   cf_rating: 1100
   practises: [cs/algorithm-patterns/greedy-algorithms]
+- id: res-codeforces-powering-the-hero-hard-version
+  kind: problem
+  title: Powering the Hero (hard version)
+  at: {web: '1800C2'}
+  url: https://codeforces.com/problemset/problem/1800/C2
+  cf_rating: 1100
+  practises: [cs/data-structures/binary-heaps]
 - id: res-codeforces-building-an-aquarium
   kind: problem
   title: Building an Aquarium
@@ -321,6 +331,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/514/A
   cf_rating: 1200
   practises: [cs/algorithm-patterns/greedy-algorithms]
+- id: res-codeforces-sherlock-and-his-girlfriend
+  kind: problem
+  title: Sherlock and his girlfriend
+  at: {web: '776B'}
+  url: https://codeforces.com/problemset/problem/776/B
+  cf_rating: 1200
+  practises: [math/discrete/number-theory/sieve-of-eratosthenes]
 - id: res-codeforces-k-th-not-divisible-by-n
   kind: problem
   title: K-th Not Divisible by n
@@ -328,6 +345,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1352/C
   cf_rating: 1200
   practises: [cs/sorting/binary-search]
+- id: res-codeforces-rock-and-lever
+  kind: problem
+  title: Rock and Lever
+  at: {web: '1420B'}
+  url: https://codeforces.com/problemset/problem/1420/B
+  cf_rating: 1200
+  practises: [cs/data-representation/bits-and-bit-operations]
 - id: res-codeforces-same-differences
   kind: problem
   title: Same Differences
@@ -371,6 +395,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/230/B
   cf_rating: 1300
   practises: [math/discrete/number-theory/sieve-of-eratosthenes, cs/sorting/binary-search]
+- id: res-codeforces-jzzhu-and-sequences
+  kind: problem
+  title: Jzzhu and Sequences
+  at: {web: '450B'}
+  url: https://codeforces.com/problemset/problem/450/B
+  cf_rating: 1300
+  practises: [math/discrete/number-theory/modular-arithmetic]
 - id: res-codeforces-sort-the-array
   kind: problem
   title: Sort the Array
@@ -422,6 +453,27 @@ nodes:
   url: https://codeforces.com/problemset/problem/1360/D
   cf_rating: 1300
   practises: [math/discrete/number-theory/divisibility-and-primes]
+- id: res-codeforces-maximal-and
+  kind: problem
+  title: Maximal AND
+  at: {web: '1669H'}
+  url: https://codeforces.com/problemset/problem/1669/H
+  cf_rating: 1300
+  practises: [cs/data-representation/bits-and-bit-operations]
+- id: res-codeforces-divide-and-equalize
+  kind: problem
+  title: Divide and Equalize
+  at: {web: '1881D'}
+  url: https://codeforces.com/problemset/problem/1881/D
+  cf_rating: 1300
+  practises: [math/discrete/number-theory/divisibility-and-primes]
+- id: res-codeforces-divisible-pairs
+  kind: problem
+  title: Divisible Pairs
+  at: {web: '1931D'}
+  url: https://codeforces.com/problemset/problem/1931/D
+  cf_rating: 1300
+  practises: [math/discrete/number-theory/modular-arithmetic]
 - id: res-codeforces-books
   kind: problem
   title: Books
@@ -588,6 +640,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1526/B
   cf_rating: 1400
   practises: [cs/algorithm-design/coin-change, math/discrete/number-theory/modular-arithmetic]
+- id: res-codeforces-complex-market-analysis
+  kind: problem
+  title: Complex Market Analysis
+  at: {web: '1609C'}
+  url: https://codeforces.com/problemset/problem/1609/C
+  cf_rating: 1400
+  practises: [math/discrete/number-theory/sieve-of-eratosthenes]
 - id: res-codeforces-two-sort
   kind: problem
   title: "2^Sort"
@@ -595,6 +654,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1692/G
   cf_rating: 1400
   practises: [cs/algorithm-patterns/sliding-window, cs/range-queries/prefix-sums]
+- id: res-codeforces-add-modulo-ten
+  kind: problem
+  title: Add Modulo 10
+  at: {web: '1714E'}
+  url: https://codeforces.com/problemset/problem/1714/E
+  cf_rating: 1400
+  practises: [math/discrete/number-theory/modular-arithmetic]
 - id: res-codeforces-anna-and-the-valentine-s-day-gift
   kind: problem
   title: Anna and the Valentine's Day Gift
@@ -645,6 +711,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/550/C
   cf_rating: 1500
   practises: [cs/algorithm-design/subproblem-design, math/discrete/number-theory/modular-arithmetic]
+- id: res-codeforces-vasya-and-petya-s-game
+  kind: problem
+  title: Vasya and Petya's Game
+  at: {web: '576A'}
+  url: https://codeforces.com/problemset/problem/576/A
+  cf_rating: 1500
+  practises: [math/discrete/number-theory/sieve-of-eratosthenes]
 - id: res-codeforces-kefa-and-company
   kind: problem
   title: Kefa and Company
@@ -698,6 +771,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/977/E
   cf_rating: 1500
   practises: [cs/data-structures/union-find, cs/graph-algorithms/depth-first-search]
+- id: res-codeforces-lunar-new-year-and-a-wander
+  kind: problem
+  title: Lunar New Year and a Wander
+  at: {web: '1106D'}
+  url: https://codeforces.com/problemset/problem/1106/D
+  cf_rating: 1500
+  practises: [cs/data-structures/binary-heaps]
 - id: res-codeforces-the-party-and-sweets
   kind: problem
   title: The Party and Sweets
@@ -736,6 +816,13 @@ nodes:
   cf_rating: 1500
   lists: [usaco-guide]
   practises: [cs/algorithm-design/subproblem-design]
+- id: res-codeforces-division
+  kind: problem
+  title: Division
+  at: {web: '1444A'}
+  url: https://codeforces.com/problemset/problem/1444/A
+  cf_rating: 1500
+  practises: [math/discrete/number-theory/divisibility-and-primes]
 - id: res-codeforces-agaga-xooorrr
   kind: problem
   title: AGAGA XOOORRR
