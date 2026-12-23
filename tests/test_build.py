@@ -1945,13 +1945,12 @@ class TestLearningPaths(Repo):
         (self.root / "meta/paths/demo.yml").write_text(
             "id: path-demo\ntitle: Demo\nstatus: confirmed\ngoal: Write it up\nstages:\n"
             "- {id: one, title: One, courses: [DEMO], milestone: Say hello}\n"
-            "- {id: two, title: Two, courses: [XY1, XY2], maths: {title: Sums, courses: [DEMO]}}\n"
+            "- {id: two, title: Two, courses: [XY1, XY2]}\n"
             "directions: [Left, Right]\n", encoding="utf-8")
         self.assertEqual(self.check().returncode, 0, self.check().stdout)
         site = generate(self.root)
         page = (site / "paths/index.qmd").read_text()
         self.assertIn('<a class="go" href="../courses/demo.html">Open course', page)
-        self.assertIn('<a class="ma" href="../courses/demo.html"><b>Sums</b>', page)
         self.assertIn("<small>XY1 · XY2</small>", page)
         self.assertIn('<span class="lab-goal wide">Say hello</span>', page)
         self.assertIn('<span class="lab-goal narrow">Say hello</span>', page)
@@ -1994,7 +1993,7 @@ class TestLearningPaths(Repo):
             ({"topics": self.topic("first", 0), "stages": "stages:\n- {id: start, title: Start, from: 800}\n"}, path,
              "start: from and to are two ratings"),
             ({"topics": self.topic("first", 0), "stages": "stages:\n- {id: start, title: Start, maths: {title: Sums}}\n"},
-             path, "start: maths needs a title and courses"),
+             path, "start: unknown key 'maths'"),
             ({"topics": self.topic("first", 0), "stages": "stages:\n- {id: start, title: Start}\n- {id: part-2, title: B}\n"},
              path, "stage id 'part-2' must be"),
             ({"topics": self.topic("first", 0), "stages": "stages:\n- {id: other, title: Other}\n"}, start,
@@ -2013,6 +2012,109 @@ class TestLearningPaths(Repo):
         self.assertIn("goal must be a rating or the name of the last task", out)
         (self.root / "meta/paths/lost").mkdir()
         self.assertIn("meta/paths/lost: no path file lost.yml", self.check().stdout)
+
+
+class TestCourseStages(Repo):
+    """Course stages of a path (SPEC §17.17): notes, methods, homework and projects."""
+
+    STAGE = """topics:
+- read: [t/alpha/first, t/alpha/second]
+  code:
+  - {id: widget-check, title: Widget check, block: def-widget}
+  homework: [res-course-one]
+  projects:
+  - {id: res-course-game, parts: 3}
+  optional: [res-course-extra]
+"""
+
+    def setUp(self):
+        super().setUp()
+        (self.root / "resources/course.yml").write_text(
+            "id: res-course\nkind: homework\ntitle: Course\ncourses: [demo]\neditions:\n- id: web\n  current: true\n"
+            "legacy_keys:\n  prefix: chw-\n  edition: web\n  pattern: '^chw-(?P<section>\\d+)(?:-q(?P<n>\\d+))?$'\n"
+            "  label: CHW {section}\n  problem_label: CHW {section} Q{n}\nnodes:\n"
+            "- {id: res-course-one, kind: homework, title: Widgets, at: {web: '1'}}\n"
+            "- {id: res-course-extra, kind: homework, title: 'More: extra widgets', at: {web: '2'}, url: 'https://course.example/2'}\n"
+            "- {id: res-course-game, kind: project, title: Game <of> widgets, at: {web: '3'}, url: 'https://course.example/p'}\n",
+            encoding="utf-8")
+        ex = self.root / "notes/t/alpha/first/exercise.md"
+        ex.write_text(ex.read_text(encoding="utf-8") + "".join(
+            f'\n::: {{.problem #prob-first-hw{k} origin="external" source="chw-1-q{k}"}}\nQuestion {k}.\n:::\n'
+            for k in (2, 1)), encoding="utf-8")
+        folder = self.root / "meta/paths/demo"
+        folder.mkdir(parents=True)
+        (self.root / "meta/paths/demo.yml").write_text(
+            "id: path-demo\ntitle: Demo\nstatus: draft\ngoal: Write it up\nstages:\n"
+            "- {id: start, title: Start, courses: [DEMO, XY1]}\n- {id: more, title: More, courses: [XY2]}\n", encoding="utf-8")
+        self.stage = folder / "start.yml"
+        self.stage.write_text(self.STAGE, encoding="utf-8")
+
+    def test_stage_page(self):
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertNotIn("problems (8 to 10 expected)", r.stdout)
+        page = (generate(self.root) / "paths/demo/start.qmd").read_text()
+        self.assertIn('<div class="range">DEMO · XY1</div>', page)
+        self.assertIn('<span>DEMO</span><i class="vh">Start</i>', page)          # the row of stages: the first course
+        self.assertIn('<span>XY2</span><i class="vh">More</i>', page)
+        self.assertIn("<h2>Alpha</h2>", page)                                   # the topic: its first note's branch
+        self.assertEqual([x for x in ("Read", "In C++", "Homework", "Project") if f'<span class="lab">{x}</span>' in page],
+                         ["Read", "In C++", "Homework", "Project"])
+        self.assertIn('href="../../notes/t/alpha/first.html#def-widget" data-sheet="Widget check">Widget check</a>', page)
+        self.assertIn('href="../../notes/t/alpha/first.html#prob-first-hw1" data-sheet="Homework 1">Homework 1</a>', page)
+        self.assertIn('href="https://course.example/2" target="_blank" rel="noopener">Homework 2: More</a>', page)
+        self.assertIn('<span class="src">optional · DEMO</span>', page)
+        self.assertIn('class="mk new opt"', page)
+        self.assertIn("Game &lt;of&gt; widgets", page)
+        self.assertEqual(page.count("data-part="), 3)
+        self.assertIn('data-part="res-course-game:3"', page)
+        self.assertIn('"marks":["prob-first-hw1","prob-first-hw2"]', page)     # by question number
+        self.assertIn('"marks":["cpp:widget-check"]', page)
+        self.assertIn('<span class="lab next">Read</span></div><h2>First note</h2>', page)
+
+    def test_mark_names(self):
+        marks = json.loads((generate(self.root) / "site-data.json").read_text())["pathMarks"]
+        stage = "paths/demo/start.html"
+        self.assertEqual(marks, {                                # notes and exercises have their names already
+            "cpp:widget-check": ["Widget check", "In C++", "notes/t/alpha/first.html#def-widget"],
+            **{f"res-course-game:{k}": [f"Game <of> widgets, question {k}", "Project", stage] for k in (1, 2, 3)},
+            "res-course-extra": ["Homework 2: More", "Homework", stage]})
+
+    def test_overview(self):
+        page = (generate(self.root) / "paths/index.qmd").read_text()
+        self.assertIn('<div class="now" data-live="demo" role="region" aria-label="Demo now">', page)
+        self.assertIn('<a class="go" href="demo/start.html">Open', page)
+        self.assertIn('<a class="stg" href="demo/start.html">', page)
+        self.assertIn('"url":"demo/start.html"', page)
+        self.assertNotIn("Open course", page)
+
+    def test_move_note(self):
+        r = run("move_note.py", self.root, "t/alpha/first", "t/beta/first")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("- read: [t/beta/first, t/alpha/second]", self.stage.read_text())
+
+    def test_errors(self):
+        cases = [
+            ("read: [t/alpha/first, t/alpha/second]", "read: [t/alpha/second, t/alpha/first]",
+             "t/alpha/second comes before t/alpha/first, which it requires"),
+            ("t/alpha/second]", "t/alpha/gone]", "'t/alpha/gone' is not a public note"),
+            ("t/alpha/second]", "t/alpha/first]", "t/alpha/first is listed twice (start, start)"),
+            ("block: def-widget", "block: def-nowhere", "widget-check: block 'def-nowhere' is in no note its topic reads"),
+            ("id: widget-check", "id: Widget_check", "method id 'Widget_check' must be"),
+            (", title: Widget check", "", "a method needs an id, a title and a block"),
+            ("[res-course-one]", "[res-course-game]", "'res-course-game' is not a homework node"),
+            ("[res-course-one]", "[res-course-extra]", "res-course-extra: no public exercise cites it"),
+            ("[res-course-extra]", "[res-course-one]", "res-course-one: an optional homework needs a url"),
+            ("parts: 3", "parts: 0", "a project needs an id and its number of parts"),
+            ("id: res-course-game", "id: res-course-one", "'res-course-one' is not a project node"),
+            ("  code:", "  hint: x\n  code:", "unknown key 'hint'"),
+        ]
+        for old, new, message in cases:
+            with self.subTest(message):
+                self.stage.write_text(self.STAGE.replace(old, new), encoding="utf-8")
+                r = self.check()
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn(f"meta/paths/demo/start.yml: {message}", r.stdout)
 
 
 class TestStructure(Repo):
