@@ -1,0 +1,76 @@
+# Algorithms stage 3, 1300-1600 (meta/SPEC.md §17.17). List approved by the owner 2026-12-24.
+# Topics in learning order; problems from easy to hard. Titles, judges, ratings and links are not
+# written here: they come from the resource files.
+topics:
+- note: cs/algorithm-design/subproblem-design
+  problems:
+  - res-cses-grid-paths-i
+  - res-codeforces-vacations
+  - res-codeforces-mashmokh-and-acm
+  - res-cses-array-description
+  - res-cses-longest-common-subsequence
+  - res-codeforces-boredom
+  - res-codeforces-mortal-kombat-tower
+  - res-codeforces-block-sequence
+  - res-cses-edit-distance
+  - res-codeforces-array-walk
+  optional: [res-codeforces-mashmokh-and-acm, res-codeforces-mortal-kombat-tower]
+- note: cs/algorithm-design/coin-change
+  problems:
+  - res-cses-minimizing-coins
+  - res-codeforces-yet-another-coin-problem
+  - res-codeforces-cut-ribbon
+  - res-cses-dice-combinations
+  - res-cses-coin-combinations-ii
+  - res-codeforces-k-tree
+- note: cs/algorithm-design/knapsack
+  title: Knapsack
+  problems:
+  - res-cses-money-sums
+  - res-codeforces-rudolf-and-the-ball-game
+  - res-cses-book-shop
+  - res-leetcode-ones-and-zeroes
+  - res-cses-two-sets-ii
+  - res-codeforces-make-them-equal
+  - res-cses-book-shop-ii
+  - res-codeforces-baby-ehab-partitions-again
+  optional: [res-codeforces-rudolf-and-the-ball-game, res-codeforces-baby-ehab-partitions-again]
+- note: math/combinatorics/foundations/combinations
+  title: Combinations
+  problems:
+  - res-codeforces-pashmak-and-flowers
+  - res-codeforces-dreamoon-and-wifi
+  - res-codeforces-ball-in-berland
+  - res-cses-binomial-coefficients
+  - res-codeforces-expected-median
+  - res-codeforces-binary-search
+  - res-codeforces-advertising-agency
+  - res-codeforces-almost-identity-permutations
+  optional: [res-codeforces-binary-search, res-codeforces-almost-identity-permutations]
+- note: cs/sorting/ternary-search
+  title: Binary and Ternary Search
+  problems:
+  - res-codeforces-poisoned-dagger
+  - res-cses-multiplication-table
+  - res-codeforces-wooden-toy-festival
+  - res-codeforces-burning-midnight-oil
+  - res-codeforces-sagheer-and-nubian-market
+  - res-codeforces-hamburgers
+  - res-codeforces-balanced-stone-heaps
+  - res-codeforces-tracking-segments
+  - res-codeforces-meeting-on-the-line
+  - res-codeforces-devu-and-his-brother
+  optional: [res-codeforces-burning-midnight-oil, res-codeforces-hamburgers, res-codeforces-devu-and-his-brother]
+- note: cs/algorithm-patterns/construction-techniques
+  problems:
+  - res-cses-grid-coloring-i
+  - res-codeforces-build-permutation
+  - res-codeforces-matching-numbers
+  - res-codeforces-not-assigning
+  - res-codeforces-given-length-and-sum-of-digits
+  - res-codeforces-row-major
+  - res-cses-permutation-prime-sums
+  - res-codeforces-special-permutation
+  - res-codeforces-ehab-and-prefix-mexs
+  - res-cses-filling-trominos
+  optional: [res-cses-grid-coloring-i, res-codeforces-ehab-and-prefix-mexs, res-cses-filling-trominos]
