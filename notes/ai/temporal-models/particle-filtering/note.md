@@ -7,6 +7,8 @@ status: draft
 
 <!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 19 (particle filtering: representation, elapse time, observe, resample; robot localisation, SLAM), in our own wording; the consistency argument is our addition, reusing the likelihood-weighting proof; the example numbers are our own. -->
 
+<!-- Repaired 2026-12-25 (learning path, AI stage 4). Numbers are our own, computed by a script. -->
+
 The forward algorithm (@thm-forward-algorithm) stores a probability for every state and sums over all predecessors at each step. When the state space is huge or continuous (a robot's position and heading, a ghost on a large grid), that is impossible. Particle filtering keeps a sample of states instead and moves the sample, so that frequent states stay frequent.
 
 ::: {#def-particle-filtering .definition name="Particle filtering"}
@@ -31,8 +33,13 @@ The initial particles are drawn from $P(X_1)$ and then weighted by $e_1$ and res
     \STATE draw $x^{(k)}$ from $P(X'\mid X=x^{(k)})$ \COMMENT{elapse time}
     \STATE $w^{(k)}\gets P(e\mid x^{(k)})$ \COMMENT{observe}
 \ENDFOR
+\IF{$\sum_iw^{(i)}=0$}
+    \RETURN $N$ particles spread uniformly over the states
+\ENDIF
+\STATE $c_j\gets w^{(1)}+\dots+w^{(j)}$ for $j=1,\dots,N$
 \FOR{$k=1$ \textbf{to} $N$}
-    \STATE $y^{(k)}\gets x^{(j)}$ with probability $w^{(j)}/\sum_iw^{(i)}$ \COMMENT{resample}
+    \STATE draw $u$ uniformly from $[0,1)$
+    \STATE $y^{(k)}\gets x^{(j)}$ for the first $j$ with $c_j>u\,c_N$ \COMMENT{resample}
 \ENDFOR
 \RETURN $y^{(1)},\dots,y^{(N)}$
 \end{algorithmic}
@@ -140,8 +147,4 @@ One particle-filter step in @exm-particle-filter-weather (R rain, S sun): after 
 
 :::
 
-::: {#rmk-particle-filtering-practice .remark name="Particles in practice"}
-
-A state with no particle has estimated probability $0$, even if the true belief is not small, and the filter cannot recover it until some particle moves there; with too few particles all may collapse onto a few states (*particle depletion*), so implementations add some random particles or reinitialise when all weights are near $0$. Particle filters are the standard method for *robot localisation*: the state is the robot's pose, the transition model is its noisy motion and the sensor model compares sonar or laser readings with a map; the particle cloud starts spread over the whole map and contracts to the true pose. In *SLAM* (simultaneous localisation and mapping) each particle also carries its own estimate of the map.
-
-:::
+All weights are $0$ when no particle is in a state that can produce $e$; the filter then has nothing to resample from and starts again from particles spread over all states. More generally a state with no particle has estimated probability $0$, and with few particles all may collapse onto a few states (*particle depletion*), so implementations add some random particles. Particle filters are the standard method for *robot localisation* (the state is the robot's pose, the sensor model compares range readings with a map); in *SLAM* each particle also carries its own estimate of the map.
