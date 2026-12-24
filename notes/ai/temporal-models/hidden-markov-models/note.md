@@ -7,18 +7,26 @@ status: draft
 
 <!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 18 (Markov models, the mini-forward algorithm, stationary distributions, hidden Markov models, filtering, passage of time, observation, the forward algorithm) and the first part of Lecture 19, in our own wording; proofs written out in steps; the weather numbers are our own and were computed exactly in Python. Markov chains themselves are in @sec-math-probability-markov-chains-finite-markov-chains. -->
 
+<!-- Repaired 2026-12-25 (learning path, AI stage 4). Numbers are our own, computed by a script. -->
+
 A Markov chain (@def-markov-chain) models a quantity that changes over time, such as the weather or a robot's position. Predicting it forward without observations is the *mini-forward algorithm*, $P(X_{t+1}=x')=\sum_xP(x'\mid x)P(X_t=x)$ (@thm-markov-distribution-at-time-n); for a chain that is irreducible and aperiodic the prediction forgets where it started and tends to the stationary distribution (@thm-markov-convergence). Usually, though, the quantity is not seen directly; only noisy evidence about it is.
 
 ::: {#def-hmm .definition name="Hidden Markov model"}
 
 A *hidden Markov model* (HMM) has hidden states $X_1,X_2,\dots$ forming a Markov chain with initial distribution $P(X_1)$ and transition model $P(X_{t+1}\mid X_t)$ (the same at every $t$), and evidence variables $E_1,E_2,\dots$ with an *emission* (sensor) model $P(E_t\mid X_t)$, also the same at every $t$. As a Bayesian network it has edges $X_t\to X_{t+1}$ and $X_t\to E_t$, so
 $$
-P(x_1,e_1,\dots,x_T,e_T)=P(x_1)P(e_1\mid x_1)\prod_{t=2}^{T}P(x_t\mid x_{t-1})P(e_t\mid x_t).
+\begin{aligned}
+&P(x_1,e_1,\dots,x_T,e_T)\\
+&\quad=P(x_1)P(e_1\mid x_1)\\
+&\quad\cdot\prod_{t=2}^{T}P(x_t\mid x_{t-1})P(e_t\mid x_t).
+\end{aligned}
 $$
 
 :::
 
-Reading d-separation (@def-d-separation) off the graph: given $X_t$, the future states and evidence are independent of the past ones, and each $E_t$ is independent of everything else given $X_t$. Examples are speech recognition (hidden words, observed sound), robot localisation (hidden position, observed sensor readings) and tracking (hidden position of a target, noisy range readings).
+Reading d-separation (@def-d-separation) off the graph: given $X_t$, the future states and evidence are independent of the past ones, and each $E_t$ is independent of everything else given $X_t$. Several sensors read at the same time, independent given $X_t$, simply multiply: $P(e_t\mid x)=\prod_kP(e_t^k\mid x)$. At a time with no observation only the elapse step is made. A Bayesian network that repeats the same small piece at every time step, possibly with several variables in it, is a *dynamic Bayesian network*; the HMM is the simplest one.
+
+Examples are speech recognition (hidden words, observed sound), robot localisation (hidden position, observed sensor readings) and tracking (hidden position of a target, noisy range readings).
 
 ::: {#def-filtering .definition name="Belief, filtering"}
 
@@ -34,7 +42,12 @@ and computing it is *filtering* (or *monitoring*). We also write $B'_{t+1}(x)=P(
 
 In a hidden Markov model, $B_1(x)\propto P(e_1\mid x)P(X_1=x)$ and, for $t\ge1$,
 $$
-B'_{t+1}(x')=\sum_xP(x'\mid x)\,B_t(x)\quad\text{(elapse time)},\qquad B_{t+1}(x')\propto P(e_{t+1}\mid x')\,B'_{t+1}(x')\quad\text{(observe)},
+\begin{gathered}
+\text{elapse time:}\\
+B'_{t+1}(x')=\sum_xP(x'\mid x)\,B_t(x),\\[4pt]
+\text{observe:}\\
+B_{t+1}(x')\propto P(e_{t+1}\mid x')\,B'_{t+1}(x'),
+\end{gathered}
 $$
 where $\propto$ means: normalise over $x'$ so that the values sum to $1$.
 
@@ -56,16 +69,17 @@ Write $e_{1:t}$ for $e_1,\dots,e_t$.
 \begin{algorithmic}
 \INPUT HMM, evidence $e_1,\dots,e_T$
 \OUTPUT Beliefs $B_1,\dots,B_T$
-\STATE $B(x)\gets P(e_1\mid x)P(X_1=x)$ for all $x$; normalise $B$
+\STATE $B_1(x)\gets P(e_1\mid x)P(X_1=x)$ for all $x$; normalise $B_1$
 \FOR{$t=1$ \textbf{to} $T-1$}
-    \STATE $B'(x')\gets\sum_xP(x'\mid x)B(x)$ for all $x'$ \COMMENT{elapse time}
-    \STATE $B(x')\gets P(e_{t+1}\mid x')B'(x')$ for all $x'$; normalise $B$ \COMMENT{observe}
+    \STATE $B'(x')\gets\sum_xP(x'\mid x)B_t(x)$ for all $x'$ \COMMENT{elapse time}
+    \STATE $B_{t+1}(x')\gets P(e_{t+1}\mid x')B'(x')$ for all $x'$; normalise $B_{t+1}$ \COMMENT{observe}
 \ENDFOR
+\RETURN $B_1,\dots,B_T$
 \end{algorithmic}
 \end{algorithm}
 ```
 
-Each step costs $O(|X|^{2})$ for the sum over predecessor states and $O(|X|)$ for the observation, whatever the length of the history, so the belief can be updated online as evidence arrives. Elapsing time spreads the belief out (uncertainty grows as the state moves); observing sharpens it. Normalising may be postponed: the unnormalised values are $P(X_t=x,e_{1:t})$, whose sum is the probability of the evidence.
+Each step costs $O(|X|^{2})$ for the sum over predecessor states and $O(|X|)$ for the observation, whatever the length of the history, so the belief can be updated online as evidence arrives. Elapsing time spreads the belief out (uncertainty grows as the state moves); observing sharpens it. Normalising may be postponed: the unnormalised values are $P(X_t=x,e_{1:t})$, whose sum is the probability of the evidence. A long run should normalise at every step, because these values underflow. If the values to be normalised are all $0$, the evidence is impossible in this model and there is no belief.
 
 ::: {#exm-forward-weather .example name="Rain from umbrellas"}
 
@@ -113,8 +127,31 @@ The forward algorithm on the umbrella example (@exm-forward-weather): for each d
 
 :::
 
-::: {#rmk-hmm-ghostbusters .remark name="Tracking a ghost"}
+In the lecture's Ghostbusters game a ghost moves on a grid by a known random rule and sensors report noisy distances: after each move the probability mass flows to neighbouring cells, after each reading it concentrates on cells consistent with it. With many cells the sum over $x$ in the elapse step is the bottleneck, which motivates particle filtering (@sec-ai-temporal-models-particle-filtering).
 
-In the lecture's Ghostbusters game a ghost moves on a grid by a known random rule and sensors report noisy distances. The belief over the grid is updated by the forward algorithm: after each move the probability mass flows to neighbouring cells, after each reading it concentrates on cells consistent with it. With many states, the sum over $x$ in the elapse step becomes the bottleneck, which motivates particle filtering (@sec-ai-temporal-models-particle-filtering).
+## Smoothing
 
-:::
+*Smoothing* estimates a past state from all the evidence, $P(X_t=x\mid e_{1:T})$ with $t<T$. Let $\beta_t(x)=P(e_{t+1:T}\mid X_t=x)$ be the probability of the later evidence, and $\beta_T(x)=1$. Given $X_t$, the later evidence is independent of $e_{1:t}$, so Bayes' rule gives
+
+$$
+P(X_t=x\mid e_{1:T})\propto B_t(x)\,\beta_t(x).
+$$
+
+The $\beta_t$ are computed backwards from $t=T$, by summing over the next state:
+
+$$
+\begin{aligned}
+\beta_t(x)={}&\sum_{x'}P(x'\mid x)\\
+&\cdot P(e_{t+1}\mid x')\,\beta_{t+1}(x').
+\end{aligned}
+$$
+
+One pass forward for the $B_t$ and one backward for the $\beta_t$ is the *forward–backward algorithm*. Each $\beta_t$ may be divided by its sum against underflow, since the product is normalised in the end. In @exm-forward-weather:
+
+| day | $B_t(\text{rain})$ | $\beta_t(\text{rain})$ | $\beta_t(\text{sun})$ | smoothed rain |
+|---|---|---|---|---|
+| 1 | 0.727 | 0.2455 | 0.1995 | 0.766 |
+| 2 | 0.794 | 0.35 | 0.55 | 0.710 |
+| 3 | 0.316 | 1 | 1 | 0.316 |
+
+The day without an umbrella lowers the belief in rain on day 2 from $0.794$ to $0.710$.
