@@ -5,18 +5,20 @@ requires: [ai/language-models/reward-models]
 status: draft
 ---
 
+<!-- Repaired 2026-12-25 (learning path, AI stage 5): terms glossed, the step from the optimal policy to the loss spelled out, gradient and computation added (our own derivation, checked numerically). -->
+
 <!-- Edited 2026-12-03 (owner decision, merge plan): symbols o_w, o_l, o unified to y_w, y_l, y to match def-rlhf; status draft.
      Added 2026-12-03 from SLP3 (3rd edition draft), section 8.4 (alignment by preference-based learning, the KL-constrained objective, direct preference optimization), in our own wording; SLP3 states the closed form of the optimal policy without proof, the proof, the check at initialisation and the numerical example are our own. The proximal policy optimization stage is "TBD" in SLP3 and is not covered here. -->
 
-The RLHF objective (@def-rlhf) maximises the reward of the model's own samples while staying close to a reference model $\pi_{\text{ref}}$ (the instruction-tuned model), with $\pi_\theta(y\mid x)$ the probability the language model gives the response $y$:
+Can a language model learn from preference pairs directly, with no reward model and without generating text during training? RLHF (@def-rlhf) needs both. Write $\pi_\theta(y\mid x)$ for the probability that the model being trained (the *policy*) gives the whole response $y$ to the prompt $x$, and $\pi_{\text{ref}}$ for a frozen copy of the instruction-tuned model. RLHF wants a high reward on the model's own samples while staying close to $\pi_{\text{ref}}$:
 $$
 \max_{\pi_\theta}\ \mathbb E_{x\sim D,\;y\sim\pi_\theta(\cdot\mid x)}\Bigl[r(x,y)-\beta\log\frac{\pi_\theta(y\mid x)}{\pi_{\text{ref}}(y\mid x)}\Bigr].
 $$
-The expectation of the log-ratio is the relative entropy (@def-relative-entropy) $\mathrm{KL}(\pi_\theta\,\|\,\pi_{\text{ref}})$. Training with it needs sampling from the model being updated and a separate reward model. *Direct preference optimization* (DPO) removes both: the problem has a closed-form solution that expresses the reward through the policy.
+The average of the log-ratio is the relative entropy (@def-relative-entropy) $\mathrm{KL}(\pi_\theta\,\|\,\pi_{\text{ref}})$. *Direct preference optimization* (DPO) rests on the fact that for one prompt the best distribution has a formula, which can be solved for the reward.
 
 ::: {#thm-kl-regularised-optimum .theorem name="Optimal KL-regularised policy"}
 
-Fix a prompt $x$, a reward $r(x,\cdot)$ and $\beta>0$. Among all distributions $\pi$ over outputs, the objective $J(\pi)=\mathbb E_{y\sim\pi}\bigl[r(x,y)\bigr]-\beta\,\mathrm{KL}(\pi\,\|\,\pi_{\text{ref}})$ is maximised exactly by
+Fix a prompt $x$, a reward $r(x,\cdot)$ on finitely many outputs, $\beta>0$ and $\pi_{\text{ref}}(y\mid x)>0$. Among all distributions $\pi$ over these outputs, the objective $J(\pi)=\mathbb E_{y\sim\pi}\bigl[r(x,y)\bigr]-\beta\,\mathrm{KL}(\pi\,\|\,\pi_{\text{ref}})$ is maximised exactly by
 $$
 \pi^*(y\mid x)=\frac{\pi_{\text{ref}}(y\mid x)\,e^{r(x,y)/\beta}}{Z(x)},\qquad Z(x)=\sum_{y}\pi_{\text{ref}}(y\mid x)\,e^{r(x,y)/\beta}.
 $$
@@ -47,7 +49,7 @@ The sum defining $Z(x)$ runs over all possible outputs and cannot be computed, b
 
 ::: {#def-dpo-loss .definition name="Direct preference optimization (DPO) loss"}
 
-Substitute the corollary, with the trainable policy $\pi_\theta$ in place of $\pi^*$, into the Bradley–Terry model (@def-bradley-terry). In the difference $r(x,y_w)-r(x,y_l)$ the terms $\beta\log Z(x)$ cancel, and the negative log-likelihood of the preference data (@def-preference-data) becomes
+Read the corollary backwards: any policy $\pi_\theta$ is the best one for the reward $\beta\log\frac{\pi_\theta}{\pi_{\text{ref}}}+\beta\log Z(x)$. So instead of fitting a reward and then a policy, fit $\pi_\theta$ such that *this* reward explains the preferences: put it into the Bradley–Terry model (@def-bradley-terry). In the difference $r(x,y_w)-r(x,y_l)$ the terms $\beta\log Z(x)$ cancel, and the negative log-likelihood of the preference data (@def-preference-data) becomes
 $$
 \mathcal L_{\text{DPO}}(\theta)=-\mathbb E_{(x,y_w,y_l)\sim D}\Bigl[\log\sigma\Bigl(\beta\log\frac{\pi_\theta(y_w\mid x)}{\pi_{\text{ref}}(y_w\mid x)}-\beta\log\frac{\pi_\theta(y_l\mid x)}{\pi_{\text{ref}}(y_l\mid x)}\Bigr)\Bigr].
 $$
@@ -55,7 +57,7 @@ It is ordinary supervised learning on the preference pairs: no reward model is t
 
 :::
 
-The loss pushes up the probability of the chosen output and down that of the rejected one, relative to the reference; the weight $\beta$ sets how far the policy may move, as in RLHF.
+The loss asks the log-ratio of the chosen output to exceed that of the rejected one. Only the difference enters, so it can fall even while both probabilities fall. A small $\beta$ needs a larger difference for the same value of $\sigma$, so it lets the policy move further, as in RLHF.
 
 ::: {#prp-dpo-initial-loss .proposition name="DPO at initialisation"}
 
@@ -71,9 +73,32 @@ If $\pi_\theta=\pi_{\text{ref}}$, the argument of $\sigma$ in @def-dpo-loss is $
 
 :::
 
+::: {#prp-dpo-gradient .proposition name="Gradient of the DPO loss"}
+
+For one pair let $\rho(y)=\log\frac{\pi_\theta(y\mid x)}{\pi_{\text{ref}}(y\mid x)}$, $\delta=\beta\bigl(\rho(y_w)-\rho(y_l)\bigr)$ and $\ell=-\log\sigma(\delta)$. Then
+$$
+\nabla_\theta\ell=-\beta\bigl(1-\sigma(\delta)\bigr)\bigl[\nabla_\theta\log\pi_\theta(y_w\mid x)-\nabla_\theta\log\pi_\theta(y_l\mid x)\bigr].
+$$
+
+:::
+
+::: {.proof}
+
+1. $\ell=\log(1+e^{-\delta})$ has derivative $-(1-\sigma(\delta))$ in $\delta$.
+2. $\pi_{\text{ref}}$ is frozen, so $\nabla_\theta\delta=\beta\bigl[\nabla_\theta\log\pi_\theta(y_w\mid x)-\nabla_\theta\log\pi_\theta(y_l\mid x)\bigr]$.
+3. The chain rule multiplies the two.
+
+:::
+
+In a program, $\log\pi_\theta(y\mid x)=\sum_j\log P_\theta(y_j\mid x,y_{<j})$ runs over the tokens of the response, its end token included, not over the prompt. One step is then:
+
+1. Run $\pi_{\text{ref}}$ on $(x,y_w)$ and $(x,y_l)$ and keep the two log-probabilities; no gradient is needed, and they can be computed once before training.
+2. Run $\pi_\theta$ on both and form $\delta$ and $\ell$.
+3. At each response token with logits $z_j$, the gradient of $\ell$ with respect to $z_j$ is $\mp\beta(1-\sigma(\delta))\bigl(\mathbf e_{y_j}-\operatorname{softmax}(z_j)\bigr)$, with $-$ for $y_w$ and $+$ for $y_l$. Backpropagate it and update $\theta$.
+
 ::: {#exm-dpo-one-pair .example name="One pair"}
 
-Let $\beta=0.1$. After some training the chosen output has log-ratio $\log\pi_\theta/\pi_{\text{ref}}=+2$ and the rejected one $-1$. The argument of $\sigma$ is $0.1\,(2-(-1))=0.3$, the model's preference probability is $\sigma(0.3)=0.57$, and the loss is $-\log0.57=0.55$, below $\log2=0.69$. The gradient of the loss keeps raising the chosen and lowering the rejected log-ratio until the margin is large.
+Let $\beta=0.1$. After some training the chosen output has log-ratio $\log\pi_\theta/\pi_{\text{ref}}=+2$ and the rejected one $-1$. The argument of $\sigma$ is $0.1\,(2-(-1))=0.3$, the model's preference probability is $\sigma(0.3)=0.57$, and the loss is $-\log0.57=0.55$, below $\log2=0.69$. The derivative of the loss is $-\beta(1-\sigma)=-0.043$ with respect to the chosen log-ratio and $+0.043$ with respect to the rejected one.
 
 :::
 
