@@ -18,7 +18,7 @@ $$
 Y_{c,i,j}=\max_{0\le u,v<F}X_{c,\,iS+u,\,jS+v},
 $$
 
-of shape $C\times H'\times W'$ with $H'=(H-F)/S+1$ and $W'=(W-F)/S+1$. It has no parameters. *Average pooling* takes the mean instead of the maximum; *global average pooling* averages each channel over all positions, giving a vector of length $C$.
+of shape $C\times H'\times W'$ with $H'=(H-F)/S+1$ and $W'=(W-F)/S+1$, the fractions rounded down as in @prp-conv-output-size. It has no parameters. *Average pooling* takes the mean instead of the maximum; *global average pooling* averages each channel over all positions, giving a vector of length $C$.
 
 :::
 
@@ -196,17 +196,18 @@ Three stacked $3$-wide convolutions: one unit of layer $3$ sees $7$ inputs (high
 
 The stack also puts two more non-linearities between input and output, so it is more expressive as well as cheaper.
 
-::: {#rmk-cnn-layer-patterns .remark name="Layer patterns"}
-
-The classical pattern is
+**Layer patterns.** The classical pattern is
 
 $$
-\text{INPUT}\to\bigl[(\text{CONV}\to\text{RELU})\times N\to\text{POOL}\bigr]\times M\to(\text{FC}\to\text{RELU})\times K\to\text{FC},
+\begin{aligned}
+\text{INPUT}&\to\bigl[(\text{CONV}\to\text{RELU})\times N\\
+&\qquad\to\text{POOL}\bigr]\times M\\
+&\to(\text{FC}\to\text{RELU})\times K\\
+&\to\text{FC},
+\end{aligned}
 $$
 
 with $N\le3$, $K<3$, and batch normalization (@def-batch-normalization) after each convolution. Convolutions use $3\times3$ filters, stride $1$ and same padding, so only the pooling layers change the spatial size; input sizes divisible by $2$ many times ($32$, $64$, $224$) avoid fractional sizes. Newer architectures depart from a plain chain: GoogLeNet's modules run several filter sizes in parallel, and residual networks (ResNet) add the skip connections of @def-residual-connection around pairs of convolutional layers and replace the large fully connected layers by global average pooling, which made networks of over $100$ layers trainable. In practice one reuses an architecture that works well on ImageNet, often with pretrained weights (@sec-ai-convolutional-networks-transfer-learning).
-
-:::
 
 ::: {#fig-pooling-and-cnn-architectures-3}
 
@@ -238,12 +239,8 @@ The common pattern: blocks of convolutions with ReLU followed by pooling, repeat
 
 ::: {#exm-vgg-sizes .example name="The size of VGG-16"}
 
-VGG-16 takes a $3\times224\times224$ image through thirteen $3\times3$ convolutional layers (same padding) with $64,64,128,128,256,256,256,512,\dots,512$ channels, a $2\times2$ max pooling after layers $2,4,7,10,13$, and fully connected layers of $4096$, $4096$ and $1000$ units. Counting, it has about $138$ million parameters, of which about $103$ million are in the first fully connected layer ($7\cdot7\cdot512\cdot4096$ weights). The forward pass stores about $15.2$ million activations, about $61$ MB per image in 32-bit floats and about twice that with the gradients of the backward pass; most of them sit in the first two convolutional layers ($2\cdot64\cdot224\cdot224\approx6.4$ million).
+VGG-16 takes a $3\times224\times224$ image through thirteen $3\times3$ convolutional layers (same padding) with $64,64,128,128,256,256,256,512,\dots,512$ channels, a $2\times2$ max pooling after layers $2,4,7,10,13$, and fully connected layers of $4096$, $4096$ and $1000$ units. Counting, it has about $138$ million parameters, of which about $103$ million are in the first fully connected layer ($7\cdot7\cdot512\cdot4096$ weights). The forward pass stores about $15.2$ million activations, about $61$ MB per image in 32-bit floats and about twice that with the gradients of the backward pass; the largest share sits in the first two convolutional layers ($2\cdot64\cdot224\cdot224\approx6.4$ million).
 
 :::
 
-::: {#rmk-cnn-memory .remark name="Memory"}
-
-Training memory has three parts: the activations (and their gradients) of every layer, kept for the backward pass, which dominate and scale with the batch size; the parameters, their gradients and the optimizer's state (Adam keeps two more copies, @def-adam); and miscellaneous buffers such as the im2col matrices of @prp-im2col. When a model does not fit, the batch size is the first thing to reduce.
-
-:::
+**Memory.** Training memory has three parts: the activations (and their gradients) of every layer, kept for the backward pass, which dominate and scale with the batch size; the parameters, their gradients and the optimizer's state (Adam keeps two more copies, @def-adam); and miscellaneous buffers such as the im2col matrices of @prp-im2col. When a model does not fit, the batch size is the first thing to reduce.

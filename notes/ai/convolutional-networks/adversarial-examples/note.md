@@ -6,7 +6,7 @@ aliases: [ai/deep-learning/adversarial-examples]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford CS231n course notes (Adversarial attacks: threat models, FGSM and its iterative form, one-pixel attack, adversarial training, defensive distillation, denoising; Understanding CNNs: fooling ConvNets), in our own wording; the optimality theorem, its proof and the example are our own. -->
+<!-- Added 2026-11-21 from Stanford CS231n course notes (Adversarial attacks: threat models, FGSM and its iterative form, one-pixel attack, adversarial training, defensive distillation, denoising; Understanding CNNs: fooling ConvNets), in our own wording; the optimality theorem, its proof and the example are our own. Repaired 2026-12-25 (path stage 3): PGD named, with random start and both clippings; step and budget called $\alpha$ and $\varepsilon$; the remark written as prose. -->
 
 Classifiers that match human accuracy can be fooled by changes to an input that a human does not notice. An *adversarial example* is an input $\mathbf{x}'=\mathbf{x}+\boldsymbol\delta$ with a small perturbation $\boldsymbol\delta$, typically $\lVert\boldsymbol\delta\rVert_\infty\le\varepsilon$ (no pixel changes by more than $\varepsilon$), that the model misclassifies although it classifies $\mathbf{x}$ correctly.
 
@@ -45,32 +45,40 @@ The threat model: the attacker may move $\mathbf x$ anywhere in the box $\lVert\
 For a model with loss $J(\boldsymbol\theta,\mathbf{x},y)$ (for example the cross entropy loss, @def-cross-entropy-loss) and a budget $\varepsilon>0$, the *fast gradient sign method* (FGSM) produces
 
 $$
-\mathbf{x}'=\mathbf{x}+\varepsilon\,\operatorname{sign}\bigl(\nabla_{\mathbf{x}}J(\boldsymbol\theta,\mathbf{x},y)\bigr)\qquad\text{(untargeted)},\qquad
-\mathbf{x}'=\mathbf{x}-\varepsilon\,\operatorname{sign}\bigl(\nabla_{\mathbf{x}}J(\boldsymbol\theta,\mathbf{x},t)\bigr)\qquad\text{(targeted at }t\text{)}.
+\begin{aligned}
+\mathbf{x}'&=\mathbf{x}+\varepsilon\,\operatorname{sign}\bigl(\nabla_{\mathbf{x}}J(\boldsymbol\theta,\mathbf{x},y)\bigr)\\
+&\qquad\text{(untargeted)},\\
+\mathbf{x}'&=\mathbf{x}-\varepsilon\,\operatorname{sign}\bigl(\nabla_{\mathbf{x}}J(\boldsymbol\theta,\mathbf{x},t)\bigr)\\
+&\qquad\text{(targeted at }t\text{)}.
+\end{aligned}
 $$
 
-The *iterative* version repeats the step with a small $\varepsilon$, clipping $\mathbf{x}'$ back into the allowed set $\lVert\mathbf{x}'-\mathbf{x}\rVert_\infty\le\varepsilon_{\max}$ (and the valid pixel range) after each step, and stops as soon as the prediction changes.
+The *iterative* version repeats a smaller step $\alpha<\varepsilon$, and after each step clips $\mathbf{x}'$ back into the box $\lVert\mathbf{x}'-\mathbf{x}\rVert_\infty\le\varepsilon$ and into the valid pixel range. Started at a random point of the box, this is *projected gradient descent* (PGD) on the negative loss: clipping is the projection onto the box.
 
 :::
 
 ```{=latex}
 \begin{algorithm}
-\caption{Iterative fast gradient sign method (untargeted)}
+\caption{Projected gradient descent (PGD), untargeted}
 \begin{algorithmic}
-\INPUT model loss $J$, input $\mathbf{x}$ with label $y$, step $\varepsilon$, budget $\varepsilon_{\max}$, steps $T$
+\INPUT loss $J$, input $\mathbf{x}$ with label $y$, step $\alpha$, budget $\varepsilon$, steps $T$
 \OUTPUT perturbed input $\mathbf{x}'$
-\STATE $\mathbf{x}'\gets\mathbf{x}$
+\STATE $\mathbf{x}'\gets\mathbf{x}$ plus uniform noise in $[-\varepsilon,\varepsilon]$ per entry
+\STATE clip $\mathbf{x}'$ to the valid pixel range
 \FOR{$t=1$ \TO $T$}
     \IF{the model misclassifies $\mathbf{x}'$}
         \RETURN $\mathbf{x}'$
     \ENDIF
-    \STATE $\mathbf{x}'\gets\mathbf{x}'+\varepsilon\operatorname{sign}\bigl(\nabla_{\mathbf{x}}J(\boldsymbol\theta,\mathbf{x}',y)\bigr)$
-    \STATE clip each entry of $\mathbf{x}'-\mathbf{x}$ to $[-\varepsilon_{\max},\varepsilon_{\max}]$
+    \STATE $\mathbf{x}'\gets\mathbf{x}'+\alpha\operatorname{sign}\bigl(\nabla_{\mathbf{x}}J(\boldsymbol\theta,\mathbf{x}',y)\bigr)$
+    \STATE clip each entry of $\mathbf{x}'-\mathbf{x}$ to $[-\varepsilon,\varepsilon]$
+    \STATE clip $\mathbf{x}'$ to the valid pixel range
 \ENDFOR
 \RETURN $\mathbf{x}'$
 \end{algorithmic}
 \end{algorithm}
 ```
+
+The gradient is taken in the input, as for a saliency map (@def-saliency-map): the model is in evaluation mode and its weights stay fixed. One FGSM step with all numbers is in @exm-adversarial-examples-fgsm.
 
 ::: {#thm-fgsm-optimal .theorem name="FGSM maximizes the linearized loss"}
 
@@ -140,15 +148,11 @@ So adversarial examples need no exotic non-linearity: models that behave almost 
 *Adversarial training* minimizes, instead of the training loss, the loss on perturbed examples,
 
 $$
-\min_{\boldsymbol\theta}\ \frac1N\sum_{i=1}^N\ \max_{\lVert\boldsymbol\delta\rVert_\infty\le\varepsilon}J(\boldsymbol\theta,\mathbf{x}_i+\boldsymbol\delta,y_i),
+\min_{\boldsymbol\theta}\frac1N\sum_{i=1}^N\max_{\lVert\boldsymbol\delta\rVert_\infty\le\varepsilon}J(\boldsymbol\theta,\mathbf{x}_i+\boldsymbol\delta,y_i),
 $$
 
 approximating the inner maximum by FGSM or by a few iterative steps for each minibatch (often mixed with clean examples).
 
 :::
 
-::: {#rmk-adversarial-defences .remark name="Other defences"}
-
-*Defensive distillation* trains a second network on the softened output probabilities (softmax at a high temperature) of a first one, which flattens the input gradients the attacks rely on. *Denoising* defences pass inputs through a learnt denoiser or a reconstruction step before classification. Both were later broken by attacks adapted to them; adversarial training remains the most reliable defence, at the cost of extra training time and some clean accuracy. A defence is credible only if it holds against an adversary who knows it.
-
-:::
+**Other defences.** *Defensive distillation* trains a second network on the softened output probabilities (softmax at a high temperature) of a first one, which flattens the input gradients the attacks rely on. *Denoising* defences pass inputs through a learnt denoiser or a reconstruction step before classification. Both were later broken by attacks adapted to them; adversarial training remains the most reliable defence, at the cost of extra training time and some clean accuracy. A defence is credible only if it holds against an adversary who knows it.

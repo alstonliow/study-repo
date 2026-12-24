@@ -1,12 +1,12 @@
 ---
 title: "Transfer Learning and Fine-Tuning"
-sources: [cs231n-11, cs231na-3]
+sources: [cs231n-11, cs231na-3, res-stanford-cs229-notes-foundation-models-overview]
 requires: [ai/convolutional-networks/pooling-and-cnn-architectures]
 aliases: [ai/deep-learning/transfer-learning]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford CS231n course notes (Transfer learning: feature extraction, fine-tuning, when and how to fine-tune, practical advice) and Assignment 3 (linear probes on pretrained features), in our own wording. -->
+<!-- Added 2026-11-21 from Stanford CS231n course notes (Transfer learning: feature extraction, fine-tuning, when and how to fine-tune, practical advice) and Assignment 3 (linear probes on pretrained features), in our own wording. Repaired 2026-12-25 (path stage 3): the two remarks written as prose; the paragraph on today's practice added (contrastive pretraining as in cs231na-3, LoRA as in @def-lora from the CS229 notes). -->
 
 Few tasks come with a million labelled images. *Transfer learning* reuses a network trained on a large dataset (the *source* task, usually ImageNet classification, or a self-supervised task, @sec-ai-deep-unsupervised-learning-contrastive-learning) for a new *target* task with less data.
 
@@ -46,14 +46,12 @@ Transfer learning: keep the pretrained layers (frozen, or fine-tuned with a smal
 
 Early layers compute generic features (edges, colours, textures) that transfer to almost any image task; later layers are increasingly specific to the source classes. This decides how much to retrain.
 
-::: {#rmk-transfer-learning-cases .remark name="Which variant to use"}
+**Which variant to use.**
 
 | target data | similar to the source | different from the source |
 |---|---|---|
 | small | linear classifier on the last codes; fine-tuning would overfit | linear classifier on codes from an earlier layer |
 | large | fine-tune the whole network | fine-tune the whole network, or train from scratch, still often initialized from the pretrained weights |
-
-:::
 
 ::: {#fig-transfer-learning-2}
 
@@ -80,11 +78,11 @@ What to retrain depends on how much target data there is and how similar it is t
 
 :::
 
-::: {#rmk-transfer-learning-practice .remark name="Practical points"}
+**Practical points.**
 
 1. Fine-tune with a learning rate about ten times smaller than for training from scratch, often with an even smaller one for the backbone than for the new head: the pretrained weights are already good and should move little.
 2. A frequent recipe trains the new head first with the backbone frozen, then unfreezes and fine-tunes everything.
 3. The pretrained architecture constrains the input. Convolutional layers accept larger images (@sec-ai-convolutional-networks-convolutional-layers), but the image statistics (mean subtraction, @def-centring-scaling) must match those used in pretraining.
 4. Linear probe accuracy is the standard way to compare learnt representations: a better backbone gives a better linear classifier on fixed codes.
 
-:::
+**Today.** The backbone is often a large model pretrained without class labels, for example on pairs of images and captions (@sec-ai-deep-unsupervised-learning-contrastive-learning). When fine-tuning all of its weights costs too much, one trains only small low-rank updates added to the frozen weights (*LoRA*, @def-lora).

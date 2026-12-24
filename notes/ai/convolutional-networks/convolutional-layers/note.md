@@ -6,7 +6,7 @@ aliases: [ai/deep-learning/convolutional-layers]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford CS231n course notes (Convolutional neural networks: convolutional layer, local connectivity, spatial arrangement, parameter sharing, im2col, backpropagation, dilated convolutions, converting fully connected layers) and Assignment 2 (convolutional networks), in our own wording; the sizes were computed in Python; the propositions on im2col and the backward pass are written out as our own proofs. -->
+<!-- Added 2026-11-21 from Stanford CS231n course notes (Convolutional neural networks: convolutional layer, local connectivity, spatial arrangement, parameter sharing, im2col, backpropagation, dilated convolutions, converting fully connected layers) and Assignment 2 (convolutional networks), in our own wording; the sizes were computed in Python; the propositions on im2col and the backward pass are written out as our own proofs. Repaired 2026-12-25 (path stage 3): the loop form of both passes added, the one-dimensional backward statement reworded (the filter is not flipped twice), the remark written as prose. -->
 
 A fully connected layer on a $224\times224\times3$ image would give every hidden unit $150{,}528$ weights. Images have local structure, and the same pattern (an edge, a texture) can appear anywhere. A *convolutional layer* uses both facts: each output unit looks at a small window of the input (*local connectivity*), and all units of one output channel use the same weights (*parameter sharing*).
 
@@ -15,7 +15,11 @@ A fully connected layer on a $224\times224\times3$ image would give every hidden
 The input is a tensor $X$ of shape $C\times H\times W$ (channels, height, width). A *convolutional layer* with $K$ *filters* $W^{(k)}$ of shape $C\times F\times F$, biases $b_k$, *stride* $S$ and *zero-padding* $P$ first pads $X$ with $P$ rows and columns of zeros on every side, then outputs the tensor $Y$ of shape $K\times H'\times W'$ with
 
 $$
-Y_{k,i,j}=b_k+\sum_{c=1}^{C}\sum_{u=0}^{F-1}\sum_{v=0}^{F-1}W^{(k)}_{c,u,v}\,X^{\text{pad}}_{c,\,iS+u,\,jS+v},\qquad 0\le i<H',\ 0\le j<W'.
+\begin{aligned}
+Y_{k,i,j}&=b_k+\sum_{c=1}^{C}\sum_{u=0}^{F-1}\sum_{v=0}^{F-1}\\
+&\qquad W^{(k)}_{c,u,v}\,X^{\text{pad}}_{c,\,iS+u,\,jS+v},\\
+&0\le i<H',\quad 0\le j<W'.
+\end{aligned}
 $$
 
 Each output channel $Y_{k,:,:}$ is an *activation map*; the $F\times F$ window of an output unit is its *receptive field* in the layer's input.
@@ -57,10 +61,13 @@ Strictly this is a cross-correlation; a convolution would flip the filter. The n
 The output of @def-convolutional-layer has
 
 $$
-H'=\frac{H-F+2P}{S}+1,\qquad W'=\frac{W-F+2P}{S}+1,
+\begin{aligned}
+H'&=\frac{H-F+2P}{S}+1,\\
+W'&=\frac{W-F+2P}{S}+1,
+\end{aligned}
 $$
 
-provided these are integers (otherwise the windows do not tile the padded input). The layer has $K(CF^2+1)$ parameters, independent of $H$ and $W$; it has $KH'W'$ output units, each with $CF^2$ weights.
+if the divisions come out even. Otherwise programs round the fractions down, and the last rows and columns of the padded input are not used. The layer has $K(CF^2+1)$ parameters, independent of $H$ and $W$; it has $KH'W'$ output units, each with $CF^2$ weights.
 
 :::
 
@@ -257,17 +264,23 @@ im2col: each receptive field is stretched into a column (the highlighted patch b
 
 :::
 
-This *im2col* form runs a convolution as one large, highly optimized matrix product, at the price of memory: overlapping windows copy each input entry up to $F^2/S^2$ times.
+This *im2col* form runs a convolution as one large, highly optimized matrix product, at the price of memory: overlapping windows copy each input entry up to $\lceil F/S\rceil^2$ times.
 
 ::: {#prp-conv-backward .proposition name="Backward pass of a convolutional layer"}
 
 Let $G=\partial L/\partial Y$, reshaped to $G_{\text{row}}$ of shape $K\times H'W'$. Then
 
 $$
-\frac{\partial L}{\partial W_{\text{row}}}=G_{\text{row}}X_{\text{col}}^{\mathsf T},\qquad \frac{\partial L}{\partial b_k}=\sum_{i,j}G_{k,i,j},\qquad \frac{\partial L}{\partial X_{\text{col}}}=W_{\text{row}}^{\mathsf T}G_{\text{row}},
+\begin{aligned}
+\frac{\partial L}{\partial W_{\text{row}}}&=G_{\text{row}}X_{\text{col}}^{\mathsf T},\\
+\frac{\partial L}{\partial b_k}&=\sum_{i,j}G_{k,i,j},\\
+\frac{\partial L}{\partial X_{\text{col}}}&=W_{\text{row}}^{\mathsf T}G_{\text{row}},
+\end{aligned}
 $$
 
-and $\partial L/\partial X^{\text{pad}}$ is obtained by adding each entry of $\partial L/\partial X_{\text{col}}$ to the input position it was copied from. In one dimension with one channel, stride $1$ and no padding, $y_i=\sum_uw_ux_{i+u}$ gives $\partial L/\partial x_m=\sum_ug_{m-u}w_u$ (terms with $m-u$ out of range omitted): a full convolution of $\mathbf{g}$ with the flipped filter.
+and $\partial L/\partial X^{\text{pad}}$ is obtained by adding each entry of $\partial L/\partial X_{\text{col}}$ to the input position it was copied from.
+
+In one dimension with one channel, stride $1$ and no padding, $y_i=\sum_uw_ux_{i+u}$ gives $\partial L/\partial x_m=\sum_uw_u\,g_{m-u}$ (terms with $m-u$ out of range omitted). This is the full convolution of $\mathbf{g}$ with $\mathbf{w}$ itself, `np.convolve(g, w)`: the forward pass slides $\mathbf{w}$ without flipping it, and the backward pass is a true convolution, which flips.
 
 :::
 
@@ -279,12 +292,39 @@ and $\partial L/\partial X^{\text{pad}}$ is obtained by adding each entry of $\p
 
 :::
 
-So the backward pass of a convolution is again a convolution, and costs about as much as the forward pass.
+So the backward pass of a convolution is again a convolution, and costs about as much as the forward pass. Written with loops, for one example, it adds each output's gradient back into the window that produced the output:
 
-::: {#rmk-conv-variants .remark name="One-by-one and dilated convolutions"}
+```{=latex}
+\begin{algorithm}
+\caption{Convolution, forward and backward pass}
+\begin{algorithmic}
+\INPUT $X$, filters $W$, biases $\mathbf{b}$, $S$, $P$, gradient $G=\partial L/\partial Y$
+\OUTPUT $Y$, $dW$, $d\mathbf{b}$, $dX$
+\STATE $\tilde X\gets X$ with $P$ rows and columns of zeros on each side
+\FOR{each filter $k$ and output position $(i,j)$}
+    \STATE $Y_{k,i,j}\gets b_k$
+    \FOR{each $c,u,v$}
+        \STATE $Y_{k,i,j}\gets Y_{k,i,j}+W_{k,c,u,v}\,\tilde X_{c,iS+u,jS+v}$
+    \ENDFOR
+\ENDFOR
+\STATE $dW\gets0$, $d\mathbf{b}\gets0$, $d\tilde X\gets0$ (shape of $\tilde X$)
+\FOR{each filter $k$ and output position $(i,j)$}
+    \STATE $db_k\gets db_k+G_{k,i,j}$
+    \FOR{each $c,u,v$}
+        \STATE $dW_{k,c,u,v}\gets dW_{k,c,u,v}+G_{k,i,j}\,\tilde X_{c,iS+u,jS+v}$
+        \STATE $d\tilde X_{c,iS+u,jS+v}\gets d\tilde X_{c,iS+u,jS+v}+G_{k,i,j}\,W_{k,c,u,v}$
+    \ENDFOR
+\ENDFOR
+\STATE $dX\gets d\tilde X$ without its $P$ outer rows and columns
+\RETURN $Y$, $dW$, $d\mathbf{b}$, $dX$
+\end{algorithmic}
+\end{algorithm}
+```
+
+For a minibatch, $dW$ and $d\mathbf{b}$ add up over the examples, and each example has its own $dX$. A run with all numbers is in @exm-convolutional-layers-one-filter.
+
+**Variants.**
 
 1. A $1\times1$ convolution ($F=1$) applies the same fully connected map to the $C$ channels at every position; it changes the number of channels cheaply.
 2. A *dilated* convolution with dilation $d$ spaces the filter taps $d$ apart, using $X^{\text{pad}}_{c,iS+du,jS+dv}$: a $3\times3$ filter with $d=2$ covers a $5\times5$ window with $9$ weights, so receptive fields grow quickly with depth.
 3. A fully connected layer on an input of shape $C\times H\times W$ is a convolutional layer with $F=H=W$ (one output position per filter). Converting a classifier's fully connected layers this way lets the network slide over a larger image in one pass, sharing the computation of overlapping windows.
-
-:::
