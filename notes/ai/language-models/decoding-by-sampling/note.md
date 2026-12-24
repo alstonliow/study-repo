@@ -7,13 +7,13 @@ status: draft
 
 <!-- Added 2026-12-03 from SLP3 (3rd edition draft), section 7.6 (decoding), in our own wording; the limit statement for the temperature, the numerical example and the nesting of the truncation rules are our own. Beam search is in ai/sequence-models/beam-search. -->
 
-A language model (@def-autoregressive-model) returns a distribution over the next token; *decoding* is the rule that turns it into one chosen token, repeated until an end-of-sequence token appears. Choosing the most likely token every time gives dull, repetitive and deterministic text; sampling from the model verbatim lets the many unlikely tokens of the tail, which together carry a lot of mass, produce incoherent text. The three methods below sit between the two.
+A language model (@def-autoregressive-model) returns a distribution over the next token; *decoding* is the rule that turns it into one chosen token, repeated until an end-of-sequence token appears or a maximum length is reached. Choosing the most likely token every time gives dull, repetitive and deterministic text; sampling from the model verbatim lets the many unlikely tokens of the tail, which together carry a lot of mass, produce incoherent text. The three methods below sit between the two.
 
 ::: {#def-greedy-and-random-decoding .definition name="Greedy and random decoding"}
 
 Let $u\in\mathbb R^{|V|}$ be the logits at one step and $p=\operatorname{softmax}(u)$ (@def-softmax) the next-token distribution $P(w\mid w_{<t})$.
 
-*Greedy decoding* chooses $\hat w_t=\arg\max_{w\in V}p_w$. *Random (multinomial) sampling* draws $w_t\sim p$. Greedy decoding is deterministic: the same context always gives the same text.
+*Greedy decoding* (@def-greedy-decoding) takes the most probable token, $\hat w_t=\arg\max_{w\in V}p_w$; *random (multinomial) sampling* draws $w_t\sim p$ instead, so the same context can give different texts.
 
 :::
 
