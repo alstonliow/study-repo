@@ -5,7 +5,8 @@ requires: [ai/linear-models/softmax-regression, ai/natural-language-processing/c
 status: draft
 ---
 
-<!-- Added 2026-11-29 from Stanford CS224N (Winter 2026), Assignment 2 part 1 (the mathematics of word2vec), in our own wording; the gradient derivation, the numeric example (checked against finite differences in Python) and the negative-sampling remark are our own. -->
+<!-- Added 2026-11-29 from Stanford CS224N (Winter 2026), Assignment 2 part 1 (the mathematics of word2vec), in our own wording; the gradient derivation and the numeric example (checked against finite differences in Python) are our own. -->
+<!-- Added 2026-12-25 (learning path, AI stage 5): negative sampling, its gradients, the training loop and the sampler, after Mikolov, Sutskever, Chen, Corrado and Dean (2013), in our own wording; no course source. -->
 
 Count vectors (@sec-ai-natural-language-processing-co-occurrence-vectors) are computed from the whole corpus at once. Word2vec instead learns vectors by *predicting* context words from a centre word, with gradient descent.
 
@@ -70,7 +71,7 @@ so $\partial J/\partial U=\mathbf{v}_c(\hat{\mathbf{y}}-\mathbf{y})^\top$. The g
 
 3. Since $z_w=\mathbf{u}_w^\top\mathbf{v}_c$, the chain rule gives $\partial J/\partial\mathbf{u}_w=(\hat y_w-y_w)\mathbf{v}_c$ and $\partial J/\partial\mathbf{v}_c=\sum_w(\hat y_w-y_w)\mathbf{u}_w=U(\hat{\mathbf{y}}-\mathbf{y})$.
 
-4. The second factor of $U(\hat{\mathbf{y}}-\mathbf{y})=U\hat{\mathbf{y}}-\mathbf{u}_o$ vanishes when the model's expected outside vector $U\hat{\mathbf{y}}=\sum_w\hat y_w\mathbf{u}_w$ equals the true one $\mathbf{u}_o$.
+4. Since $U\mathbf{y}=\mathbf{u}_o$, the gradient for $\mathbf{v}_c$ is $U\hat{\mathbf{y}}-\mathbf{u}_o$, which is zero exactly when the model's expected outside vector $U\hat{\mathbf{y}}=\sum_w\hat y_w\mathbf{u}_w$ equals $\mathbf{u}_o$.
 
 :::
 
@@ -82,14 +83,74 @@ Let $d=2$, $U=\begin{pmatrix}1&0&1\\0&1&1\end{pmatrix}$, $\mathbf{v}_c=(0.5,-0.5
 
 :::
 
-::: {#rmk-word2vec-negative-sampling .remark name="The cost of the normaliser, and negative sampling"}
+The denominator of $P(o\mid c)$ sums over all of $V$, so the loss and gradients of a single pair cost $O(|V|d)$, for every pair in the corpus. *Negative sampling* replaces the question "which word is it?" by yes-or-no questions: is $(c,w)$ a real pair? With the logistic function $\sigma(z)=1/(1+e^{-z})$, $\sigma(\mathbf{u}_w^\top\mathbf{v}_c)$ is read as the probability of yes, and $\sigma(-z)=1-\sigma(z)$ as that of no. Each real pair comes with only $K$ random words to say no to.
 
-The denominator sums over all of $V$, so one pair costs $O(|V|d)$ for the forward pass and for $\partial J/\partial U$. Word2vec in practice replaces the loss by a binary one: raise $\sigma(\mathbf{u}_o^\top\mathbf{v}_c)$ for the true pair and lower $\sigma(\mathbf{u}_k^\top\mathbf{v}_c)$ for a few randomly sampled words $k$ (*negative sampling*), which touches only a handful of vectors. This remark is background knowledge, not taken from the CS224N files available here, which only mention the variant.
+::: {#def-negative-sampling .definition name="Skip-gram with negative sampling"}
+
+The *noise distribution* raises the word counts to the power $3/4$, which gives rare words a larger share than their frequency:
+$$
+P_n(w)=\frac{\operatorname{count}(w)^{3/4}}{\sum_{x\in V}\operatorname{count}(x)^{3/4}}.
+$$
+For a pair $(c,o)$, draw $K$ *negative words* $w_1,\dots,w_K$ independently from $P_n$; our convention is to draw again whenever the word drawn is $o$. The loss of the pair is
+$$
+J=-\log\sigma(\mathbf{u}_o^\top\mathbf{v}_c)-\sum_{k=1}^{K}\log\sigma(-\mathbf{u}_{w_k}^\top\mathbf{v}_c).
+$$
 
 :::
 
-::: {#rmk-word2vec-two-vectors .remark name="Two vectors per word"}
+::: {#prp-negative-sampling-gradients .proposition name="Gradients with negative sampling"}
 
-The centre and outside vectors are separate parameters so that a word is not forced to be its own most likely neighbour ($\mathbf{v}_w^\top\mathbf{v}_w$ would be large). After training, one usually uses $\mathbf{v}_w$ alone or the average of $\mathbf{v}_w$ and $\mathbf{u}_w$.
+Put $g_o=\sigma(\mathbf{u}_o^\top\mathbf{v}_c)-1$ and $g_k=\sigma(\mathbf{u}_{w_k}^\top\mathbf{v}_c)$. Then
+$$
+\begin{aligned}
+\frac{\partial J}{\partial\mathbf{v}_c}&=g_o\mathbf{u}_o+\sum_{k=1}^{K}g_k\mathbf{u}_{w_k},\\
+\frac{\partial J}{\partial\mathbf{u}_o}&=g_o\mathbf{v}_c,\qquad
+\frac{\partial J}{\partial\mathbf{u}_{w_k}}=g_k\mathbf{v}_c.
+\end{aligned}
+$$
+A word drawn twice gets both contributions. All other vectors have gradient zero.
 
 :::
+
+::: {.proof}
+
+1. Since $\sigma'(z)=\sigma(z)(1-\sigma(z))$, the derivative of $-\log\sigma(z)$ is $\sigma(z)-1$.
+
+2. Similarly, the derivative of $-\log\sigma(-z)=-\log(1-\sigma(z))$ is $\sigma(z)$.
+
+3. In the first term $z=\mathbf{u}_o^\top\mathbf{v}_c$, in the others $z=\mathbf{u}_{w_k}^\top\mathbf{v}_c$. The chain rule multiplies the derivative in $z$ by the other vector of the product.
+
+:::
+
+Training is stochastic gradient descent, one pair at a time. Start the centre vectors small and random and the outside vectors at $\mathbf{0}$: if both start at $\mathbf{0}$, every gradient is zero and nothing ever moves.
+
+```{=latex}
+\begin{algorithm}
+\caption{Skip-gram with negative sampling}
+\begin{algorithmic}
+\INPUT token sequences over $V$ ($|V|\ge2$), window $m$, dimension $d$, $K$, rate $\eta$, epochs $T$
+\OUTPUT vectors $v_w,u_w$ for every $w\in V$
+\STATE count the words; build the table of $P_n$
+\STATE each entry of $v_w\gets$ uniform in $[-0.5/d,0.5/d]$; $u_w\gets0$
+\FOR{epoch $=1$ \textbf{to} $T$}
+    \FOR{each sequence $s_1,\dots,s_n$ and position $t$}
+        \FOR{$j=\max(1,t-m)$ \textbf{to} $\min(n,t+m)$, $j\ne t$}
+            \STATE $c\gets s_t$; $o\gets s_j$; $w_0\gets o$
+            \STATE draw $w_1,\dots,w_K$ from $P_n$, each different from $o$
+            \STATE $g_0\gets\sigma(u_o^\top v_c)-1$
+            \STATE $g_k\gets\sigma(u_{w_k}^\top v_c)$ for $k=1,\dots,K$
+            \STATE $G\gets\sum_{k=0}^{K}g_ku_{w_k}$
+            \FOR{$k=0$ \textbf{to} $K$}
+                \STATE $u_{w_k}\gets u_{w_k}-\eta g_kv_c$
+            \ENDFOR
+            \STATE $v_c\gets v_c-\eta G$
+        \ENDFOR
+    \ENDFOR
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+```
+
+All of $g_0,\dots,g_K$ and $G$ are computed from the old vectors, and $v_c$ changes last. One pair costs $O((K+1)d)$. To draw from $P_n$, store the running sums $C_i$ of $\operatorname{count}(w_i)^{3/4}$ once; then take $r$ uniform in $[0,C_{|V|})$ and find by binary search the first $i$ with $C_i>r$, in $O(\log|V|)$ time. Mikolov et al. (2013) report that $K$ from $5$ to $20$ suits small corpora and $2$ to $5$ large ones, and they also drop many occurrences of very frequent words before training. One step in numbers is in @exm-word2vec-negative-step.
+
+The two vectors per word are separate parameters so that a word is not forced to be its own likely neighbour ($\mathbf{v}_w^\top\mathbf{v}_w$ would be large). After training one uses $\mathbf{v}_w$ alone or the average of $\mathbf{v}_w$ and $\mathbf{u}_w$.
