@@ -44,7 +44,7 @@ The sum inside the logarithm couples all parameters, so count and normalize no l
 \end{algorithm}
 ```
 
-Each iteration does not decrease the likelihood of the observed data, so EM converges, but in general to a local maximum only. It must start from a non-uniform $\theta$ to break the symmetry between the values of $H$, and it can recover the hidden variable only up to renaming its values (drama and comedy may come out swapped). In effect it clusters the data, letting the hidden variable explain it.
+Each iteration does not decrease the likelihood of the observed data, so EM converges, but in general to a local maximum only. That the likelihood never decreases is stated here without proof; the proof is @thm-em-monotone. It must start from a non-uniform $\theta$ to break the symmetry between the values of $H$, and it can recover the hidden variable only up to renaming its values (drama and comedy may come out swapped). In effect it clusters the data, letting the hidden variable explain it.
 
 ::: {#exm-expectation-maximization-1 .example name="Clustering films by two ratings"}
 
