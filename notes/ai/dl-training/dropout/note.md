@@ -15,7 +15,12 @@ Besides the $\ell_2$ and $\ell_1$ penalties of @def-regularization, networks are
 Let $p\in(0,1]$ be the *keep probability*. In training mode, a *dropout* layer maps $\mathbf{h}\in\mathbb{R}^m$ to
 
 $$
-\tilde{\mathbf{h}}=\frac1p\,\mathbf{r}\odot\mathbf{h},\qquad r_1,\dots,r_m\ \text{independent},\ \Pr(r_j=1)=p,\ \Pr(r_j=0)=1-p,
+\begin{gathered}
+\tilde{\mathbf{h}}=\frac1p\,\mathbf{r}\odot\mathbf{h},\\
+r_1,\dots,r_m\ \text{independent},\\
+\Pr(r_j=1)=p,\\
+\Pr(r_j=0)=1-p,
+\end{gathered}
 $$
 
 with a fresh mask $\mathbf{r}$ for every example and every forward pass. In test mode it is the identity. Its backward pass multiplies the upstream gradient by the same $\frac1p\mathbf{r}$.
@@ -164,19 +169,11 @@ Inverted dropout with keep probability $p=\tfrac23$: dropped units become $0$ an
 
 Dividing by $p$ at training time means the test-time network needs no change. Without it, the next layer would see inputs about $1/p$ times larger at test time than during training, and its pre-activations, and the network's predictions, would be systematically off. The older form scales by $p$ at test time instead, which is equivalent but puts work in the deployed model.
 
-::: {#rmk-dropout-ensemble .remark name="Dropout as an ensemble"}
+**Dropout as an ensemble.** Each mask selects a subnetwork, and the subnetworks share their weights; training with dropout trains an exponentially large family of them, one sampled per step. The test-time network approximates the average of their predictions (exactly so for a single linear layer, by @prp-dropout-expectation). Units cannot rely on particular other units being present, which discourages co-adaptation. Typical keep probabilities are $p=0.5$ for hidden layers of fully connected networks, larger for inputs and convolutional layers. A smaller $p$ regularizes more and slows training.
 
-Each mask selects a subnetwork, and the subnetworks share their weights; training with dropout trains an exponentially large family of them, one sampled per step. The test-time network approximates the average of their predictions (exactly so for a single linear layer, by @prp-dropout-expectation). Units cannot rely on particular other units being present, which discourages co-adaptation. Typical keep probabilities are $p=0.5$ for hidden layers of fully connected networks, larger for inputs and convolutional layers. A smaller $p$ regularizes more and slows training.
-
-:::
-
-::: {#rmk-dropout-other-regularizers .remark name="Noise in the forward pass and weight constraints"}
-
-Dropout is one case of a general recipe: make the training forward pass random, and average out the randomness at test time (analytically, or by sampling). Other cases are *DropConnect*, which drops individual weights, data augmentation (random crops and flips), and the batch statistics of batch normalization. Two weight-based regularizers are also used with networks:
+**Other noise and weight constraints.** Dropout is one case of a general recipe: make the training forward pass random, and average out the randomness at test time (analytically, or by sampling). Other cases are *DropConnect*, which drops individual weights, data augmentation (random crops and flips), and the batch statistics of batch normalization. Two weight-based regularizers are also used with networks:
 
 1. *Max-norm constraints*: after each update, project every unit's incoming weight vector onto the ball $\lVert\mathbf{w}\rVert_2\le c$ (typically $c$ is $3$ or $4$). The weights cannot explode even with large learning rates.
 2. *$\ell_1$ regularization*, alone or with $\ell_2$ (the *elastic net*), drives many weights to exactly zero and makes units use a sparse subset of their inputs; plain $\ell_2$ usually works better unless sparsity is wanted.
 
 Biases are usually not regularized. In practice one global $\ell_2$ strength, chosen by validation, is combined with dropout.
-
-:::

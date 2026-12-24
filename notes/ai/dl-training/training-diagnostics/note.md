@@ -10,11 +10,7 @@ status: draft
 
 Training a network well is an experimental process: watch a few quantities during training, adjust the hyperparameters, and repeat. This note collects the standard signals and the standard search procedure.
 
-::: {#rmk-training-diagnostics-loss .remark name="Reading the loss curve"}
-
-Plot the training loss per iteration (or per epoch, the number of passes over the training data). With a learning rate that is too high the loss falls fast and then levels off at a high value, or explodes; too low, and it decreases slowly and almost linearly; a good rate decreases fast and keeps improving. The wiggle around the trend reflects the batch size: smaller minibatches give noisier curves. A loss that becomes NaN usually means a learning rate far too high or a numerical bug (for example $\log0$).
-
-:::
+**Reading the loss curve.** Plot the training loss per iteration or per epoch. With a learning rate that is too high the loss falls fast and then levels off at a high value, or explodes; too low, and it decreases slowly and almost linearly; a good rate decreases fast and keeps improving. The wiggle around the trend reflects the batch size: smaller minibatches give noisier curves. A loss that becomes NaN usually means a learning rate far too high or a numerical bug (for example $\log0$).
 
 ::: {#fig-training-diagnostics-2}
 
@@ -37,11 +33,7 @@ Typical loss curves: too low a learning rate decays slowly, too high a rate drop
 
 :::
 
-::: {#rmk-training-diagnostics-accuracy .remark name="Training versus validation accuracy"}
-
-The gap between training and validation accuracy measures overfitting (@def-overfitting). A large gap that keeps growing calls for stronger regularization (more $\ell_2$, more dropout, more data); no gap at all, with both accuracies low, suggests the model is too small or too regularized. Validation accuracy is checked every epoch, and the parameters with the best validation accuracy are kept (*early stopping*).
-
-:::
+**Training against validation accuracy.** The gap between the two measures overfitting (@def-overfitting). A large gap that keeps growing calls for stronger regularization (more $\ell_2$, more dropout, more data); no gap at all, with both accuracies low, suggests the model is too small or too regularized. Validation accuracy is checked every epoch, and the parameters with the best validation accuracy are kept (*early stopping*).
 
 ::: {#fig-training-diagnostics-3}
 
@@ -63,11 +55,7 @@ A large gap between training and validation accuracy signals overfitting: regula
 
 :::
 
-::: {#rmk-training-diagnostics-ratio .remark name="Update size and activations"}
-
-The ratio of the size of an update to the size of the weights, $\lVert\Delta W\rVert/\lVert W\rVert$, computed per layer, should be around $10^{-3}$: much smaller means the learning rate is too low, much larger that it is too high. Histograms of each layer's activations and gradients reveal saturated units (@prp-sigmoid-saturation), dead ReLUs, or a bad initialization scale; for image models, the first-layer weights should look like smooth, structured filters, not noise.
-
-:::
+**Update size and activations.** The ratio of the size of an update to the size of the weights, $\lVert\Delta W\rVert/\lVert W\rVert$, computed per layer, should be around $10^{-3}$: much smaller means the learning rate is too low, much larger that it is too high. Histograms of each layer's activations and gradients reveal saturated units (@prp-sigmoid-saturation), dead ReLUs, or a bad initialization scale; for image models, the first-layer weights should look like smooth, structured filters, not noise.
 
 ::: {#def-random-hyperparameter-search .definition name="Random hyperparameter search"}
 
@@ -157,7 +145,11 @@ An *ensemble* of models $f_1,\dots,f_M$ predicts with the average $\bar f=\frac1
 For a target $y$ and predictions $f_1,\dots,f_M\in\mathbb{R}$, with $\bar f$ their mean,
 
 $$
-(\bar f-y)^2=\frac1M\sum_{m}(f_m-y)^2-\frac1M\sum_m(f_m-\bar f)^2\ \le\ \frac1M\sum_m(f_m-y)^2 .
+\begin{aligned}
+(\bar f-y)^2&=\frac1M\sum_{m}(f_m-y)^2\\
+&\quad-\frac1M\sum_m(f_m-\bar f)^2\\
+&\le\frac1M\sum_m(f_m-y)^2 .
+\end{aligned}
 $$
 
 :::

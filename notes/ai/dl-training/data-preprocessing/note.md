@@ -12,7 +12,7 @@ Gradient-based training behaves best when the input features are centred at zero
 
 ::: {#def-centring-scaling .definition name="Mean subtraction and normalization"}
 
-*Mean subtraction* replaces every row $\mathbf{x}_i$ by $\mathbf{x}_i-\boldsymbol\mu$, where $\boldsymbol\mu=\frac1N\sum_i\mathbf{x}_i$ is the mean of the training inputs. *Normalization* then divides each coordinate $j$ by its standard deviation $\sigma_j$ over the training inputs, so that every feature has mean $0$ and variance $1$.
+*Mean subtraction* replaces every row $\mathbf{x}_i$ by $\mathbf{x}_i-\boldsymbol\mu$, where $\boldsymbol\mu=\frac1N\sum_i\mathbf{x}_i$ is the mean of the training inputs. *Normalization* then divides each coordinate $j$ by its standard deviation $\sigma_j$ over the training inputs, so that every feature has mean $0$ and variance $1$. A constant feature, for instance a border pixel, has $\sigma_j=0$ and is only centred.
 
 :::
 
@@ -128,6 +128,8 @@ Let $X$ be centred and let its covariance $\Sigma=\frac1NX^{\mathsf T}X$ have th
 
 :::
 
+In code one does not form $\Sigma$: if $X=PSQ^{\mathsf T}$ is the singular value decomposition (@thm-svd) of the centred data, then $\Sigma=Q\,(S^{\mathsf T}S/N)\,Q^{\mathsf T}$, so $U=Q$ and $\lambda_j=s_j^2/N$ with $s_j$ the singular values (`np.linalg.svd`).
+
 ::: {#prp-whitening-covariance .proposition name="Covariance after rotation and whitening"}
 
 With the notation of @def-pca-whitening, $X_{\text{rot}}$ has covariance $\Lambda$, and with $\varepsilon=0$ and all $\lambda_j>0$, $X_{\text{white}}$ has covariance $I$.
@@ -195,21 +197,13 @@ The four points of @exm-whitening-four-points: centred data with the principal d
 \INPUT training inputs $X\in\mathbb{R}^{N\times D}$, number $k$ of components, $\varepsilon>0$
 \OUTPUT whitened training inputs, and $(\boldsymbol\mu,U_k,\Lambda_k)$ to apply to new inputs
 \STATE $\boldsymbol\mu\gets\frac1N\sum_i\mathbf{x}_i$; $X\gets X-\mathbf{1}\boldsymbol\mu^{\mathsf T}$
-\STATE $\Sigma\gets\frac1NX^{\mathsf T}X$; $U\Lambda U^{\mathsf T}\gets$ spectral decomposition of $\Sigma$ (eigenvalues decreasing)
-\STATE $U_k,\Lambda_k\gets$ first $k$ eigenvectors and eigenvalues
+\STATE $PSQ^{\mathsf T}\gets$ singular value decomposition of $X$ (singular values $s_1\ge s_2\ge\cdots$)
+\STATE $U_k\gets$ first $k$ columns of $Q$; $\Lambda_k\gets\operatorname{diag}(s_1^2,\dots,s_k^2)/N$
 \RETURN $XU_k(\Lambda_k+\varepsilon I)^{-1/2}$
 \end{algorithmic}
 \end{algorithm}
 ```
 
-::: {#rmk-data-preprocessing-1 .remark name="Statistics come from the training data only"}
+**Statistics come from the training data only.** The mean, the scales and the PCA basis are computed on the training data, then applied unchanged to validation and test inputs. Computing them on all the data first and splitting afterwards leaks information from the test set into training.
 
-The mean, the scales and the PCA basis are computed on the training data, then applied unchanged to validation and test inputs. Computing them on all the data first and splitting afterwards leaks information from the test set into training.
-
-:::
-
-::: {#rmk-data-preprocessing-2 .remark name="Whitening in practice"}
-
-Whitening amplifies the directions of smallest variance, which in images are mostly noise; $\varepsilon$ limits this. For convolutional networks on images, PCA and whitening are rarely used: centring (and sometimes per-channel scaling) is enough, and batch normalization (@sec-ai-dl-training-batch-normalization) standardizes the inputs of later layers inside the network.
-
-:::
+**Whitening in practice.** Whitening amplifies the directions of smallest variance, which in images are mostly noise; $\varepsilon$ limits this. For convolutional networks on images, PCA and whitening are rarely used: centring (and sometimes per-channel scaling) is enough, and batch normalization (@sec-ai-dl-training-batch-normalization) standardizes the inputs of later layers inside the network.

@@ -15,7 +15,10 @@ Deep networks were long hard to train because signals and gradients shrink or gr
 Let a network of $L$ scalar layers compute $x_\ell=w\,x_{\ell-1}$ with the same weight $w$, so $x_L=w^Lx_0$. Then
 
 $$
-\frac{\partial x_L}{\partial x_0}=w^L,\qquad \frac{\partial x_L}{\partial w}=L\,w^{L-1}x_0 .
+\begin{aligned}
+\frac{\partial x_L}{\partial x_0}&=w^L,\\
+\frac{\partial x_L}{\partial w}&=L\,w^{L-1}x_0 .
+\end{aligned}
 $$
 
 For $\lvert w\rvert<1$ both tend to $0$ geometrically in $L$ (vanishing gradients); for $\lvert w\rvert>1$ they grow geometrically (exploding gradients).
@@ -169,25 +172,17 @@ Let $\mathbf{x}\in\mathbb{R}^d$ be fixed and let the weights $w_1,\dots,w_d$ be 
 
 ::: {#def-xavier-initialization .definition name="Scaled initialization"}
 
-A weight matrix with input dimension $d_{\text{in}}$ is *initialized* with independent entries drawn from a normal distribution with mean $0$ and standard deviation $1/\sqrt{d_{\text{in}}}$, often truncated to $[-3\sigma,3\sigma]$ to rule out rare large weights. Up to a constant factor this is *Xavier* (Glorot) initialization.
+A weight matrix with input dimension $d_{\text{in}}$ is *initialized* with independent entries drawn from a normal distribution with mean $0$ and standard deviation $1/\sqrt{d_{\text{in}}}$, often truncated to $[-3\sigma,3\sigma]$ to rule out rare large weights. For a convolutional layer, $d_{\text{in}}$ is the number of inputs of one output unit, $CF^2$ for $C$ input channels and $F\times F$ filters (@def-convolutional-layer). Up to a constant factor this is *Xavier* (Glorot) initialization.
 
 :::
 
 By @prp-initialization-variance, the outputs of a layer then have about the same size as its inputs, whatever $d_{\text{in}}$, so changing the width of a network does not change the scale of its activations.
 
-::: {#rmk-training-deep-networks-1 .remark name="Minibatches in practice"}
-
-Stochastic gradient descent (@def-stochastic-gradient-descent) is usually run in *epochs*: each epoch shuffles the training examples and takes consecutive chunks of the shuffled order as minibatches, so every example is used once per epoch. Most networks are trained with adaptive optimizers such as Adam rather than plain SGD.
-
-:::
+**Minibatches in practice.** Stochastic gradient descent (@def-stochastic-gradient-descent) is usually run in *epochs*: each epoch shuffles the training examples and takes consecutive chunks of the shuffled order as minibatches, so every example is used once per epoch. Most networks are trained with adaptive optimizers such as Adam rather than plain SGD.
 
 <!-- Added 2026-11-21 from Stanford CS231n course notes (Neural networks part 2: weight initialization), in our own wording; the ReLU variance computation is written out as our own proof. -->
 
-::: {#rmk-zero-initialization .remark name="Why not initialize at zero"}
-
-If all weights of a layer start equal (for example all zero), every unit of the layer computes the same output and receives the same gradient, so the units stay identical for ever. Random initialization breaks this symmetry. Biases may start at zero.
-
-:::
+**Not zero.** If all weights of a layer start equal (for example all zero), every unit of the layer computes the same output and receives the same gradient, so the units stay identical for ever. Random initialization breaks this symmetry. Biases may start at zero.
 
 ::: {#prp-he-initialization .proposition name="Initialization for ReLU layers" related="prp-initialization-variance"}
 

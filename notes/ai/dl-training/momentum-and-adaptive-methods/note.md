@@ -16,7 +16,10 @@ Stochastic gradient descent (@def-stochastic-gradient-descent) uses one learning
 With *velocity* $\mathbf{v}_0=\mathbf 0$, momentum $\mu\in[0,1)$ and learning rate $\eta$, the update
 
 $$
-\mathbf{v}_{t+1}=\mu\mathbf{v}_t-\eta\,\mathbf{g}_t,\qquad \boldsymbol\theta_{t+1}=\boldsymbol\theta_t+\mathbf{v}_{t+1}
+\begin{aligned}
+\mathbf{v}_{t+1}&=\mu\mathbf{v}_t-\eta\,\mathbf{g}_t,\\
+\boldsymbol\theta_{t+1}&=\boldsymbol\theta_t+\mathbf{v}_{t+1}
+\end{aligned}
 $$
 
 is the heavy ball method of @def-heavy-ball-momentum with $s=\eta$ and $\beta=\mu$. If $\mathbf{g}_t=\mathbf{g}$ for all $t$, then $\mathbf{v}_t=-\eta\frac{1-\mu^t}{1-\mu}\mathbf{g}\to-\frac{\eta}{1-\mu}\mathbf{g}$.
@@ -37,7 +40,11 @@ So in a direction where the gradient keeps its sign, momentum $\mu=0.9$ moves up
 With a small $\varepsilon>0$ (say $10^{-8}$), *AdaGrad* keeps the sum of squared gradients and *RMSProp* a moving average of them, with decay rate $\rho$ (say $0.99$):
 
 $$
-\text{AdaGrad: }\ \mathbf{c}_t=\mathbf{c}_{t-1}+\mathbf{g}_t^2,\qquad \text{RMSProp: }\ \mathbf{c}_t=\rho\,\mathbf{c}_{t-1}+(1-\rho)\,\mathbf{g}_t^2,
+\begin{aligned}
+\text{AdaGrad:}\quad\mathbf{c}_t&=\mathbf{c}_{t-1}+\mathbf{g}_t^2,\\
+\text{RMSProp:}\quad\mathbf{c}_t&=\rho\,\mathbf{c}_{t-1}\\
+&\quad+(1-\rho)\,\mathbf{g}_t^2,
+\end{aligned}
 $$
 
 with $\mathbf{c}_0=\mathbf 0$, and both update $\boldsymbol\theta_{t+1}=\boldsymbol\theta_t-\eta\,\mathbf{g}_t/(\sqrt{\mathbf{c}_t}+\varepsilon)$.
@@ -65,11 +72,17 @@ Steep directions (large past gradients) get small steps and flat ones large step
 *Adam* with rates $\beta_1,\beta_2\in[0,1)$ (say $0.9$ and $0.999$), $\mathbf{m}_0=\mathbf{v}_0=\mathbf 0$ and steps $t=1,2,\dots$ computes
 
 $$
-\mathbf{m}_t=\beta_1\mathbf{m}_{t-1}+(1-\beta_1)\mathbf{g}_t,\qquad \mathbf{v}_t=\beta_2\mathbf{v}_{t-1}+(1-\beta_2)\mathbf{g}_t^2,
+\begin{aligned}
+\mathbf{m}_t&=\beta_1\mathbf{m}_{t-1}+(1-\beta_1)\mathbf{g}_t,\\
+\mathbf{v}_t&=\beta_2\mathbf{v}_{t-1}+(1-\beta_2)\mathbf{g}_t^2,
+\end{aligned}
 $$
 
 $$
-\hat{\mathbf{m}}_t=\frac{\mathbf{m}_t}{1-\beta_1^t},\qquad \hat{\mathbf{v}}_t=\frac{\mathbf{v}_t}{1-\beta_2^t},\qquad \boldsymbol\theta_{t+1}=\boldsymbol\theta_t-\eta\,\frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t}+\varepsilon}.
+\begin{aligned}
+\hat{\mathbf{m}}_t&=\frac{\mathbf{m}_t}{1-\beta_1^t},\qquad\hat{\mathbf{v}}_t=\frac{\mathbf{v}_t}{1-\beta_2^t},\\
+\boldsymbol\theta_{t+1}&=\boldsymbol\theta_t-\eta\,\frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t}+\varepsilon}.
+\end{aligned}
 $$
 
 :::
@@ -161,11 +174,7 @@ Twenty-five steps from $(-4,1)$ on the ravine $f(\mathbf w)=\tfrac12(w_1^2+20w_2
 
 Without the correction the first steps would be tiny: with $g=0.5$ and $\beta_1=0.9$, $m_1=0.05$ instead of $0.5$. Adam is momentum (on $\mathbf{m}$) combined with RMSProp (on $\mathbf{v}$); unlike AdaGrad its denominator does not grow without bound, so its steps do not die out. It is a good default; SGD with momentum and a tuned schedule sometimes generalizes slightly better.
 
-::: {#rmk-learning-rate-schedules .remark name="Annealing the learning rate"}
-
-A fixed learning rate makes the iterates bounce around a minimum at a distance set by the gradient noise. Common *schedules* lower it during training: *step decay* (divide by $2$ to $10$ every few epochs, or when the validation error stops improving), *exponential decay* $\eta_t=\eta_0e^{-kt}$, $1/t$ *decay* $\eta_t=\eta_0/(1+kt)$, and *cosine decay* from $\eta_0$ to $0$ over the run, often after a short linear *warm-up*.
-
-:::
+**Annealing the learning rate.** A fixed learning rate makes the iterates bounce around a minimum at a distance set by the gradient noise. Common *schedules* lower it during training: *step decay* (divide by $2$ to $10$ every few epochs, or when the validation error stops improving), *exponential decay* $\eta_t=\eta_0e^{-kt}$, $1/t$ *decay* $\eta_t=\eta_0/(1+kt)$, and *cosine decay* from $\eta_0$ to $0$ over the run, often after a short linear *warm-up*.
 
 ::: {#fig-momentum-and-adaptive-methods-3}
 
@@ -188,8 +197,4 @@ Three learning rate schedules: step decay, cosine decay, and a linear warm-up fo
 
 :::
 
-::: {#rmk-second-order-methods .remark name="Second-order methods"}
-
-Newton's method (@def-newton-step) rescales the gradient by the inverse Hessian and needs no learning rate. With millions of parameters the Hessian cannot even be stored; quasi-Newton methods such as L-BFGS approximate its inverse from recent gradients, but they need exact full-batch gradients and work poorly with minibatch noise. Deep networks are therefore trained by first-order methods; the adaptive methods above can be read as cheap diagonal rescalings.
-
-:::
+**Second-order methods.** Newton's method (@def-newton-step) rescales the gradient by the inverse Hessian and needs no learning rate. With millions of parameters the Hessian cannot even be stored; quasi-Newton methods such as L-BFGS approximate its inverse from recent gradients, but they need exact full-batch gradients and work poorly with minibatch noise. Deep networks are therefore trained by first-order methods; the adaptive methods above can be read as cheap diagonal rescalings.
