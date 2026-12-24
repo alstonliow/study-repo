@@ -25,7 +25,7 @@ Nothing in the model is specific to language, so the same recipe applies to any 
 1. The model factorises the probability of the output sequence into next-token probabilities, each conditioned on the source vector and the tokens already produced (@prp-seq2seq-factorization).
    Training maximises the log-likelihood of the reference translations, with the reference prefix fed to the decoder (@def-teacher-forcing).
 2. Both LSTMs (@def-lstm) are deep: four layers of 1000 cells each, with separate weights for encoder and decoder.
-3. The source sentence is fed in reverse order (@rmk-reverse-source).
+3. The source sentence is fed in reverse order (@sec-ai-sequence-models-encoder-decoder).
    The first source words then sit close to the first target words, which shortens the paths that gradients travel at the start of the sentence.
 4. Translations are decoded with a small left-to-right beam (@def-beam-decoding).
 5. The same model can also rescore the 1000 best candidates of a phrase-based system.
@@ -40,7 +40,7 @@ Nothing in the model is specific to language, so the same recipe applies to any 
 
 ## Limitations
 
-- The whole source is squeezed into one fixed-size vector (@rmk-fixed-vector-bottleneck).
+- The whole source is squeezed into one fixed-size vector (@sec-ai-sequence-models-encoder-decoder).
   Attention removed this bottleneck a few months later (@pap-bahdanau-2015-attention).
 - Reversing the source is a trick for a symptom: it helps the start of a sentence at the cost of the end.
 - The vocabulary is fixed (80 000 target words), so rare and unseen words become an unknown token.
@@ -80,7 +80,7 @@ Worth noticing: a beam of one already works well and a beam of two gives most of
 
 ### @res-sutskever-2014-seq2seq-reversing-the-source
 
-The paper's best-known trick (@rmk-reverse-source): reversing the source sentence lowered test perplexity (@def-perplexity) from 5.8 to 4.7 and raised BLEU from 25.9 to 30.6.
+The paper's best-known trick, reversing the source sentence (@sec-ai-sequence-models-encoder-decoder), lowered test perplexity (@def-perplexity) from 5.8 to 4.7 and raised BLEU from 25.9 to 30.6.
 The authors' explanation is short-term dependencies: the first source words end up close to the first target words.
 
 ### @res-sutskever-2014-seq2seq-training-setup
