@@ -152,7 +152,15 @@ If some states belong to a *chance* player with a known policy $\pi_{\text{coin}
 
 :::
 
-For example, if after the agent picks a bin a fair coin decides whether to move one bin to the left (with wrap-around), the minimax opponent still picks the smaller number, and the expectiminimax value is $\max\bigl(\tfrac{-50-5}{2},\tfrac{1-50}{2},\tfrac{-5+1}{2}\bigr)=-2$, from choosing C. The same recipe handles more players or extra turns: write the recurrence for who controls each state. Games with hidden information (poker), with non-opposed utilities, or with simultaneous moves are not game trees of this kind (@sec-ai-games-simultaneous-games).
+For example, if after the agent picks a bin a fair coin decides whether to move one bin to the left (with wrap-around), the opponent still picks the smaller number: $-50$ in A, $1$ in B, $-5$ in C. The three choices are worth
+$$\begin{aligned}
+\text{A (stay or go to C):}&\quad\tfrac{-50-5}{2}=-27.5,\\
+\text{B (stay or go to A):}&\quad\tfrac{1-50}{2}=-24.5,\\
+\text{C (stay or go to B):}&\quad\tfrac{-5+1}{2}=-2,
+\end{aligned}$$
+so the expectiminimax value is $-2$, from choosing C.
+
+The same recipe handles more players or extra turns: write the recurrence for who controls each state. Games with hidden information (poker), with non-opposed utilities, or with simultaneous moves are not game trees of this kind (@sec-ai-games-simultaneous-games).
 
 ::: {#def-multi-agent-game-tree .definition name="Game trees with several utilities"}
 
