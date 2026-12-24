@@ -1,0 +1,40 @@
+# Stanford CS224N assignments, Winter 2026, the programming side (handouts and starter code are public on the course
+# page; the files state no licence, and no code is copied), as a resource (meta/SPEC.md §17.12): one project per
+# assignment, for the AI learning path (§17.17). Their written questions are the homework nodes of
+# res-stanford-cs224n-assignments. No source keys come from here. DRAFT for owner review.
+# Kept locally in raw/ai/nlp/STANFORD_CS224N/assignments_w26 (assignment 2 without its code; the files of assignment 3 are cut off).
+# Titles are our own short titles. Node ids are stable.
+id: res-stanford-cs224n-projects
+kind: homework
+title: Stanford CS224N Assignment Code (Winter 2026)
+status: draft
+courses:
+- cs224n
+editions:
+- id: 2026-winter
+  current: true
+nodes:
+- id: res-stanford-cs224n-projects-word-vectors
+  kind: project
+  title: Exploring word vectors
+  url: https://web.stanford.edu/class/cs224n/assignments_w26/a1.zip
+  at:
+    2026-winter: '1'
+- id: res-stanford-cs224n-projects-dependency-parser
+  kind: project
+  title: Neural dependency parser
+  url: https://web.stanford.edu/class/cs224n/assignments_w26/a2.zip
+  at:
+    2026-winter: '2'
+- id: res-stanford-cs224n-projects-transformer
+  kind: project
+  title: Transformer from scratch
+  url: https://web.stanford.edu/class/cs224n/assignments_w26/a3.zip
+  at:
+    2026-winter: '3'
+- id: res-stanford-cs224n-projects-evaluation
+  kind: project
+  title: Evaluating language models
+  url: https://web.stanford.edu/class/cs224n/assignments_w26/a4.zip
+  at:
+    2026-winter: '4'
