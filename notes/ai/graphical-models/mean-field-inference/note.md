@@ -7,6 +7,8 @@ status: draft
 
 <!-- Added 2026-12-08 from Stanford CS228 (Ermon's notes), "Variational inference", in our own wording; the two-variable numbers are our own and were computed exactly in Python. -->
 
+<!-- Repaired 2026-12-25 (learning path, AI stage 4): positivity condition, algorithm, a case with two solutions. Numbers are our own, computed by a script. -->
+
 Sampling is exact in the limit but slow, and one never knows when to stop. Variational inference instead searches a tractable family $\mathcal Q$ for the $q$ closest to the intractable $p$, so that convergence is visible and the problem is an optimisation one.
 
 ::: {#def-vi-objective .definition name="Variational objective"}
@@ -47,9 +49,20 @@ $\mathrm{KL}(q\Vert p)$ needs expectations under $q$, which we can compute; $\ma
 
 :::
 
+For a factorised $q$ the sum over all $x$ in $J$ splits into small sums, with $0\log0=0$:
+
+$$
+\begin{aligned}
+J(q)={}&\sum_i\sum_vq_i(v)\log q_i(v)\\
+&-\sum_k\mathbb E_q\bigl[\log\phi_k(x_k)\bigr],
+\end{aligned}
+$$
+
+where the expectation of $\log\phi_k$ runs only over the variables of factor $k$.
+
 ::: {#thm-mean-field-update .theorem name="The mean-field coordinate update"}
 
-With $q_{-j}=\prod_{i\ne j}q_i$ fixed, $J$ is minimised over $q_j$ by
+Let $\tilde p(x)>0$ for all $x$. With $q_{-j}=\prod_{i\ne j}q_i$ fixed, $J$ is minimised over $q_j$ by
 $$
 q_j(x_j)\ \propto\ \exp\bigl(\mathbb E_{q_{-j}}[\log\tilde p(x)]\bigr).
 $$
@@ -67,7 +80,30 @@ Only the factors containing $x_j$ matter, so the expectation is over the Markov 
 
 :::
 
-Every update decreases $J$, that is it raises the ELBO, so the iteration converges (to a local optimum). If the Markov blanket of $x_j$ has $N$ variables with $K$ values and $F$ factors, one update costs $O(KFK^N)$. The resulting $q_j$ are good approximations to the marginals, not equal to them.
+The condition $\tilde p>0$ matters: for $\tilde p(x_1,x_2)=\mathbf 1[x_1=x_2]$ and uniform $q_2$, both values of $x_1$ get $\mathbb E[\log\tilde p]=-\infty$, and the formula gives $0/0$.
+
+```{=latex}
+\begin{algorithm}
+\caption{Mean-field coordinate ascent}
+\begin{algorithmic}
+\INPUT factors $\phi_k>0$, initial $q_1,\dots,q_n$, tolerance $\tau$
+\OUTPUT $q_1,\dots,q_n$
+\REPEAT
+    \STATE $J_{\mathrm{old}}\gets J(q)$
+    \FOR{$j=1,\dots,n$}
+        \FOR{each value $v$ of $x_j$}
+            \STATE $g(v)\gets\sum_{k\ni j}\mathbb E_{q_{-j}}\bigl[\log\phi_k(x_k)\bigr]$ at $x_j=v$
+        \ENDFOR
+        \STATE $q_j(v)\gets\exp\bigl(g(v)-\max_{v'}g(v')\bigr)$
+        \STATE divide $q_j$ by its sum
+    \ENDFOR
+\UNTIL{$J_{\mathrm{old}}-J(q)<\tau$}
+\RETURN $q$
+\end{algorithmic}
+\end{algorithm}
+```
+
+Subtracting the maximum before $\exp$ prevents overflow. *Evidence* is handled by fixing the observed variables in every factor and giving them no $q_j$. No update increases $J$, and $J\ge-\log Z$, so $J$ converges. The limit of the $q$ is a stationary point of $J$ (stated here without proof), which need not be a minimum: see @exm-mean-field-inference-two-starts. If the Markov blanket of $x_j$ has $N$ variables with $K$ values and there are $F$ factors, one update costs $O(KFK^N)$. The $q_j$ approximate the marginals and are not equal to them.
 
 ::: {#exm-mean-field-pair .example name="Two coupled bits"}
 
