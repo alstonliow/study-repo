@@ -2,7 +2,7 @@
      Wraps each block in a cell with a Run / Edit / Reset bar and an output panel.
      Pyodide (pinned) loads from the CDN on the first Run only; each run gets a
      fresh namespace; runs are queued. Ctrl/Cmd+Enter runs while editing.
-     Colours come from the theme variables of styles.css. Hidden bar in print.
+     Colours come from the theme variables of styles.css. Print rules: print.html.
      Coding exercises (SPEC §6.4): a .problem-group[data-kind="code"] gets an
      editor that starts from the starter (the reader's code is kept per exercise
      in localStorage), Run tests (each test passed / failed) and Reset. The
@@ -37,7 +37,6 @@
 .run-out.busy pre { opacity: .65; font-style: italic; }
 .run-out.err { border-left: 3px solid var(--bs-danger); }
 .run-out.err pre { color: var(--bs-danger); }
-@media print { .run-bar, .run-edit, .run-out { display: none !important; } .run-cell { border: 0; } }
 .code-badge { margin-left: 0.6em; font-size: 0.72em; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--accent); border: 1px solid currentColor; border-radius: var(--r-sm); padding: 0 .35em; }
 .coding-cell { margin: .8rem 0; }
@@ -53,9 +52,6 @@
 details.sol-code { margin: .6rem 0 .2rem; }
 details.sol-code > summary { cursor: pointer; font-size: .85em; font-weight: 600; color: var(--accent); margin: .2rem 0 .4rem; }
 details.sol-code .run-cell { margin: .4rem 0 0; }
-@media print { details.sol-code > summary, details.sol-code .run-bar, details.sol-code .run-out { display: none !important; } }
-@media print { .coding-cell .run-bar, .coding-cell .run-edit, .coding-cell .run-out { display: none !important; }
-  .coding-starter { display: block !important; } }
 </style>
 <script>
 (() => {
@@ -338,7 +334,6 @@ json.dumps(out)
     box.append(block, bar, out);
     det.append(box);
   }
-  window.addEventListener("beforeprint", () => document.querySelectorAll("details.sol-code").forEach(d => { d.open = true; }));
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll('.problem-group[data-kind="code"]').forEach(codingCell);
   });
