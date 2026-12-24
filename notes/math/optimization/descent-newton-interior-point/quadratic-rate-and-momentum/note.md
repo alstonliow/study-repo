@@ -6,13 +6,85 @@ aliases: [ai/machine-learning/convex-optimization]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-20 from MIT 18.065 (Spring 2018), Lectures 21–23 (video lectures and problem sets; no written lecture notes), in our own wording; proofs written out in steps. Numbers checked with numpy. -->
+<!-- Added 2026-11-20 from MIT 18.065 (Spring 2018), Lectures 21–23 (video lectures and problem sets; no written lecture notes), in our own wording; proofs written out in steps. Numbers checked with numpy. Repaired 2026-12-25 (path stage 3): the question and the words first, projections moved to the end; the unproved remark on momentum became prp-heavy-ball-quadratic-rate with our own proof. -->
 <!-- Merged 2026-11-21 (owner approval): the definitions def-convex-set and def-convex-function moved to @sec-math-optimization-convex-sets-affine-and-convex-sets and @sec-math-optimization-convex-functions-convex-functions, combined there with the EE364A versions. -->
 <!-- Merged 2026-12-02 (owner approval): prp-convex-second-derivative (with fig-convex-optimization-1) moved to @sec-math-optimization-convex-functions-convex-functions; prp-convex-local-is-global merged into thm-convex-local-global in @sec-math-optimization-convex-problems-optimization-problems (kept the convex-problem version; this note keeps the figure); rmk-convex-optimization-1 (Zigzag) merged into exm-gradient-descent-quadratic in @sec-math-optimization-descent-newton-interior-point-descent-methods. -->
 
-Convex sets (@def-convex-set) and convex functions (@def-convex-function) are defined in the optimization notes. Convex problems are the ones gradient descent solves reliably: every local minimum is global, and projections onto convex constraint sets never push points apart. On a quadratic, the speed of gradient descent is set by the condition number of the Hessian, and a momentum term improves it from $\kappa$ to $\sqrt\kappa$.
+How fast does gradient descent reach the bottom of a quadratic bowl, and what does a momentum term change? On a long narrow bowl gradient descent zigzags across the valley and creeps along it (@exm-gradient-descent-quadratic). Both speeds are set by one number, the *condition number* $\kappa$ of the bowl, and momentum in effect replaces $\kappa$ by $\sqrt\kappa$.
 
-Local minima of a convex function are global (@thm-convex-local-global); this is why descent on a convex function cannot get stuck.
+The words used: a symmetric matrix $S$ is *positive definite* when all its eigenvalues are positive. Then $f(\mathbf{x})=\frac12\mathbf{x}^{\mathsf T}S\mathbf{x}-\mathbf{b}^{\mathsf T}\mathbf{x}$ is a bowl with one lowest point $\mathbf{x}^*=S^{-1}\mathbf{b}$. The eigenvectors of $S$ are the axes of the bowl, the eigenvalues its curvatures along them, and $\kappa$ is the largest eigenvalue divided by the smallest; $\kappa=1$ is a round bowl.
+
+::: {#thm-gradient-descent-quadratic-rate .theorem name="Gradient descent on a quadratic"}
+
+Let $f(\mathbf{x})=\frac12\mathbf{x}^{\mathsf T}S\mathbf{x}-\mathbf{b}^{\mathsf T}\mathbf{x}$ with $S$ positive definite, eigenvalues between $m=\lambda_{\min}$ and $M=\lambda_{\max}$, and minimiser $\mathbf{x}^*=S^{-1}\mathbf{b}$. Gradient descent $\mathbf{x}_{k+1}=\mathbf{x}_k-s\nabla f(\mathbf{x}_k)$ with step $s=2/(m+M)$ satisfies
+$$
+\begin{aligned}
+\lVert\mathbf{x}_{k+1}-\mathbf{x}^*\rVert&\le\frac{M-m}{M+m}\,\lVert\mathbf{x}_k-\mathbf{x}^*\rVert\\
+&=\frac{\kappa-1}{\kappa+1}\,\lVert\mathbf{x}_k-\mathbf{x}^*\rVert,\\
+\kappa&=\frac Mm .
+\end{aligned}
+$$
+
+:::
+
+::: {.proof}
+
+1. $\nabla f(\mathbf{x})=S\mathbf{x}-\mathbf{b}=S(\mathbf{x}-\mathbf{x}^*)$, so the error $\mathbf{e}_k=\mathbf{x}_k-\mathbf{x}^*$ obeys $\mathbf{e}_{k+1}=(I-sS)\mathbf{e}_k$.
+
+2. $I-sS$ is symmetric with eigenvalues $1-s\lambda$ for the eigenvalues $\lambda\in[m,M]$ of $S$, so its spectral norm is $\max_\lambda\lvert1-s\lambda\rvert$ (@thm-matrix-norms-singular-values).
+
+3. With $s=2/(m+M)$, $1-sm=\frac{M-m}{M+m}$ and $1-sM=-\frac{M-m}{M+m}$; every other $1-s\lambda$ lies in between.
+
+4. Any other step makes one of the two ends larger in absolute value, so this $s$ is the best fixed step.
+
+:::
+
+For $\kappa=10$ each step multiplies the error by at most $9/11\approx0.82$. For $\kappa=10^4$ the factor is about $0.9998$, and it takes about $11500$ steps to gain one more digit.
+
+**Momentum** keeps part of the previous step: moves in a steady direction add up, and moves that alternate cancel.
+
+::: {#def-heavy-ball-momentum .definition name="Gradient descent with momentum (heavy ball)"}
+
+Momentum adds a multiple of the previous step:
+$$
+\begin{aligned}
+\mathbf{x}_{k+1}=\mathbf{x}_k&-s\nabla f(\mathbf{x}_k)\\
+&+\beta(\mathbf{x}_k-\mathbf{x}_{k-1}),\\
+&0\le\beta<1 ,
+\end{aligned}
+$$
+with $\mathbf{x}_{-1}=\mathbf{x}_0$, so that the first step is a plain gradient step.
+Nesterov's variant evaluates the gradient at the look-ahead point $\mathbf{x}_k+\beta(\mathbf{x}_k-\mathbf{x}_{k-1})$.
+
+:::
+
+::: {#prp-heavy-ball-quadratic-rate .proposition name="Momentum on a quadratic" related="thm-gradient-descent-quadratic-rate"}
+
+Let $f$, $m=\lambda_{\min}$, $M=\lambda_{\max}$ and $\kappa=M/m$ be as in @thm-gradient-descent-quadratic-rate, and take
+$$
+\begin{aligned}
+s&=\frac{4}{(\sqrt M+\sqrt m)^2},\\
+\beta&=\Bigl(\frac{\sqrt M-\sqrt m}{\sqrt M+\sqrt m}\Bigr)^{2}.
+\end{aligned}
+$$
+Then the errors $\mathbf{e}_k=\mathbf{x}_k-\mathbf{x}^*$ of the heavy ball method satisfy $\lVert\mathbf{e}_k\rVert\le C(k+1)\rho^k$ for a constant $C$, where
+$$\rho=\sqrt\beta=\frac{\sqrt\kappa-1}{\sqrt\kappa+1}.$$
+
+:::
+
+::: {.proof}
+
+1. As for gradient descent, $\mathbf{e}_{k+1}=(I-sS)\mathbf{e}_k+\beta(\mathbf{e}_k-\mathbf{e}_{k-1})$. In an orthonormal eigenbasis of $S$, the coordinate $a_k$ for the eigenvalue $\lambda$ obeys $a_{k+1}=(1+\beta-s\lambda)a_k-\beta a_{k-1}$.
+2. The roots of this linear recurrence are those of $r^2-(1+\beta-s\lambda)r+\beta$.
+3. Here $(1-\sqrt\beta)^2=sm$ and $(1+\sqrt\beta)^2=sM$. So $sm\le s\lambda\le sM$ gives $\lvert1+\beta-s\lambda\rvert\le2\sqrt\beta$.
+4. Hence the discriminant $(1+\beta-s\lambda)^2-4\beta$ is at most $0$: the two roots are equal or complex conjugates, and their product is $\beta$, so both have modulus $\rho=\sqrt\beta$.
+5. A solution of a second-order recurrence with two roots of modulus $\rho$ is at most a constant times $(k+1)\rho^k$ (the factor $k$ is needed for a double root).
+
+:::
+
+For $\kappa=10$ the factor drops from $0.82$ to $0.52$; for $\kappa=10^4$ the number of steps per digit drops from about $11500$ to about $115$. This choice of $s$ and $\beta$ is due to Polyak; it uses $m$ and $M$, which in deep learning are unknown, so there $\beta$ is set to a value such as $0.9$.
+
+**Projections onto convex sets.** This last part is about minimizing under constraints; networks are trained without them. Convex sets (@def-convex-set) and convex functions (@def-convex-function) are defined in the optimization notes. Convex problems are the ones gradient descent solves reliably: every local minimum is global (@thm-convex-local-global), and projections onto convex constraint sets never push points apart.
 
 ::: {#fig-convex-optimization-2}
 
@@ -40,7 +112,12 @@ Left: a non-convex function with several local minima (dots). Right: for a conve
 ::: {#thm-projection-convex-nonexpansive .theorem name="Projection onto a convex set is a contraction"}
 
 Let $K$ be a nonempty closed convex set and $\Pi(\mathbf{x})$ the point of $K$ closest to $\mathbf{x}$. Then $\Pi(\mathbf{x})$ is unique, it is characterised by
-$$(\mathbf{z}-\Pi(\mathbf{x}))^{\mathsf T}(\mathbf{x}-\Pi(\mathbf{x}))\le0\quad\text{for all }\mathbf{z}\in K,$$
+$$
+\begin{gathered}
+(\mathbf{z}-\Pi(\mathbf{x}))^{\mathsf T}(\mathbf{x}-\Pi(\mathbf{x}))\le0\\
+\text{for all }\mathbf{z}\in K,
+\end{gathered}
+$$
 and $\lVert\Pi(\mathbf{x})-\Pi(\mathbf{y})\rVert\le\lVert\mathbf{x}-\mathbf{y}\rVert$.
 
 :::
@@ -80,38 +157,5 @@ and $\lVert\Pi(\mathbf{x})-\Pi(\mathbf{y})\rVert\le\lVert\mathbf{x}-\mathbf{y}\r
 ```
 
 Projection onto a closed convex set $C$ never increases distances: $\lVert P_Cx-P_Cy\rVert\le\lVert x-y\rVert$
-
-:::
-
-::: {#thm-gradient-descent-quadratic-rate .theorem name="Gradient descent on a quadratic"}
-
-Let $f(\mathbf{x})=\frac12\mathbf{x}^{\mathsf T}S\mathbf{x}-\mathbf{b}^{\mathsf T}\mathbf{x}$ with $S$ positive definite, eigenvalues between $m=\lambda_{\min}$ and $M=\lambda_{\max}$, and minimiser $\mathbf{x}^*=S^{-1}\mathbf{b}$. Gradient descent $\mathbf{x}_{k+1}=\mathbf{x}_k-s\nabla f(\mathbf{x}_k)$ with step $s=2/(m+M)$ satisfies
-$$\lVert\mathbf{x}_{k+1}-\mathbf{x}^*\rVert\le\frac{M-m}{M+m}\,\lVert\mathbf{x}_k-\mathbf{x}^*\rVert=\frac{\kappa-1}{\kappa+1}\,\lVert\mathbf{x}_k-\mathbf{x}^*\rVert,\qquad\kappa=\frac Mm .$$
-
-:::
-
-::: {.proof}
-
-1. $\nabla f(\mathbf{x})=S\mathbf{x}-\mathbf{b}=S(\mathbf{x}-\mathbf{x}^*)$, so the error $\mathbf{e}_k=\mathbf{x}_k-\mathbf{x}^*$ obeys $\mathbf{e}_{k+1}=(I-sS)\mathbf{e}_k$.
-
-2. $I-sS$ is symmetric with eigenvalues $1-s\lambda$ for the eigenvalues $\lambda\in[m,M]$ of $S$, so its spectral norm is $\max_\lambda\lvert1-s\lambda\rvert$ (@thm-matrix-norms-singular-values).
-
-3. With $s=2/(m+M)$, $1-sm=\frac{M-m}{M+m}$ and $1-sM=-\frac{M-m}{M+m}$; every other $1-s\lambda$ lies in between.
-
-4. Any other step makes one of the two ends larger in absolute value, so this $s$ is the best fixed step.
-
-:::
-
-::: {#def-heavy-ball-momentum .definition name="Gradient descent with momentum (heavy ball)"}
-
-Momentum adds a multiple of the previous step:
-$$\mathbf{x}_{k+1}=\mathbf{x}_k-s\nabla f(\mathbf{x}_k)+\beta(\mathbf{x}_k-\mathbf{x}_{k-1}),\qquad0\le\beta<1 .$$
-Nesterov's variant evaluates the gradient at the look-ahead point $\mathbf{x}_k+\beta(\mathbf{x}_k-\mathbf{x}_{k-1})$.
-
-:::
-
-::: {#rmk-convex-optimization-2 .remark name="What momentum gains"}
-
-On the quadratic of @thm-gradient-descent-quadratic-rate the heavy ball is a linear recurrence for the pair $(\mathbf{e}_k,\mathbf{e}_{k-1})$. Choosing $s=4/(\sqrt M+\sqrt m)^2$ and $\beta=\big(\frac{\sqrt M-\sqrt m}{\sqrt M+\sqrt m}\big)^2$ makes its eigenvalues have modulus $\frac{\sqrt\kappa-1}{\sqrt\kappa+1}$ (Polyak). For $\kappa=10$ the factor drops from $0.82$ to $0.52$; for $\kappa=10^4$ the number of steps to gain a digit drops from about $11500$ to about $115$.
 
 :::
