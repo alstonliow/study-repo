@@ -7,13 +7,21 @@ status: draft
 
 <!-- Added 2026-11-22 from MIT 18.335 (Spring 2019), Lecture 13 (with the back-substitution analysis used in the course's QR and LU lectures), in our own wording; proofs written out in steps, condition numbers computed with numpy. -->
 
-Every direct method for $A\mathbf{x}=\mathbf{b}$ (LU, Cholesky, QR) ends by solving triangular systems. Back substitution is cheap and backward stable in a strong, entry-by-entry sense; any inaccuracy in its answer comes from the conditioning of the triangular matrix.
+Every direct method for $A\mathbf{x}=\mathbf{b}$ (LU, Cholesky, QR) ends with triangular systems. How are they solved, and how accurate is the answer? Each equation gives one new unknown. Rounding does little harm (the method is *backward stable*: the computed $\tilde{\mathbf x}$ solves exactly a system whose entries differ very slightly from those of $R$), so a large error comes from the matrix itself being ill-conditioned.
 
 ::: {#def-back-substitution .definition name="Back substitution"}
 
 For an invertible upper triangular $R\in\mathbb{C}^{m\times m}$, solve $R\mathbf{x}=\mathbf{b}$ from the last equation upwards:
-$$x_m=\frac{b_m}{r_{mm}},\qquad x_j=\frac{b_j-\sum_{k=j+1}^mr_{jk}x_k}{r_{jj}}\quad(j=m-1,\dots,1).$$
-*Forward substitution* solves a lower triangular system $L\mathbf{y}=\mathbf{b}$ from the top down in the same way.
+$$\begin{gathered}
+x_m=\frac{b_m}{r_{mm}}, \\
+x_j=\frac{b_j-\sum_{k=j+1}^mr_{jk}x_k}{r_{jj}} \\
+(j=m-1,\dots,1).
+\end{gathered}$$
+*Forward substitution* solves a lower triangular system $L\mathbf{y}=\mathbf{b}$ from the top down:
+$$\begin{gathered}
+y_j=\frac{b_j-\sum_{k=1}^{j-1}l_{jk}y_k}{l_{jj}}\\
+(j=1,\dots,m).
+\end{gathered}$$
 
 :::
 
@@ -32,6 +40,8 @@ $$x_m=\frac{b_m}{r_{mm}},\qquad x_j=\frac{b_j-\sum_{k=j+1}^mr_{jk}x_k}{r_{jj}}\q
 \end{algorithmic}
 \end{algorithm}
 ```
+
+A $3\times3$ system is solved with all intermediate numbers in @exm-triangular-systems-back-substitution.
 
 ::: {#fig-triangular-systems-1}
 
@@ -61,8 +71,13 @@ Back substitution on a $5\times5$ system, computing $x_3$: it uses row $3$ of $R
 ::: {#thm-back-substitution-backward-stable .theorem name="Back substitution is backward stable"}
 
 The solution $\tilde{\mathbf{x}}$ computed by back substitution in floating point satisfies
-$$(R+\delta R)\,\tilde{\mathbf{x}}=\mathbf{b}\qquad\text{with}\qquad\lvert\delta r_{jk}\rvert\le m\,\varepsilon_{\text{mach}}\lvert r_{jk}\rvert+O(\varepsilon_{\text{mach}}^2)\ \text{ for all }j,k.$$
-In particular $\lVert\delta R\rVert/\lVert R\rVert=O(\varepsilon_{\text{mach}})$, and by @thm-backward-stable-accuracy and @thm-condition-linear-system the forward error is $O(\kappa(R)\,\varepsilon_{\text{mach}})$.
+$$\begin{gathered}
+(R+\delta R)\,\tilde{\mathbf{x}}=\mathbf{b}\\
+\text{with, for all }j,k,\\
+\lvert\delta r_{jk}\rvert\le m\,\varepsilon_{\text{mach}}\lvert r_{jk}\rvert\\
+{}+O(\varepsilon_{\text{mach}}^2).
+\end{gathered}$$
+In particular $\lVert\delta R\rVert/\lVert R\rVert=O(\varepsilon_{\text{mach}})$, and by @thm-backward-stable-accuracy and @thm-condition-linear-system the forward error is $O(\kappa(R)\,\varepsilon_{\text{mach}})$, where the *condition number* $\kappa(R)$ says how much the solution can magnify relative errors in the data.
 
 :::
 
@@ -71,7 +86,10 @@ In particular $\lVert\delta R\rVert/\lVert R\rVert=O(\varepsilon_{\text{mach}})$
 1. Fix a row $j$. The computed $\tilde x_j$ results from forming the products $r_{jk}\tilde x_k$ for $k>j$, subtracting them one by one from $b_j$, and dividing by $r_{jj}$. Each operation has a factor $(1+\varepsilon)$, $\lvert\varepsilon\rvert\le\varepsilon_{\text{mach}}$ (@def-floating-point-operations).
 
 2. Following the analysis of recursive summation (@thm-naive-summation-backward), the computed value satisfies
-$$\tilde x_j\,r_{jj}(1+\eta_{jj})=b_j-\sum_{k>j}r_{jk}\tilde x_k(1+\eta_{jk}),$$
+$$\begin{aligned}
+&\tilde x_j\,r_{jj}(1+\eta_{jj})\\
+&\quad=b_j-\sum_{k>j}r_{jk}\tilde x_k(1+\eta_{jk}),
+\end{aligned}$$
 where each $1+\eta$ is a product of at most $m$ factors $(1+\varepsilon)^{\pm1}$: one for the product $r_{jk}\tilde x_k$, the subtractions it passes through, and the division moved to the left side. The factors from the subtractions that also touch $b_j$ are divided out and moved onto the other terms, so $b_j$ itself is unperturbed.
 
 3. Hence $\lvert\eta_{jk}\rvert\le m\varepsilon_{\text{mach}}+O(\varepsilon_{\text{mach}}^2)$. Setting $\delta r_{jk}=r_{jk}\eta_{jk}$ for all $k\ge j$ turns the last display into row $j$ of $(R+\delta R)\tilde{\mathbf{x}}=\mathbf{b}$.
@@ -83,7 +101,10 @@ where each $1+\eta$ is a product of at most $m$ factors $(1+\varepsilon)^{\pm1}$
 ::: {#exm-ill-conditioned-triangular .example name="A triangular matrix with exponential condition number"}
 
 Let $R_m$ have ones on the diagonal and $-1$ everywhere above it. Its inverse is upper triangular with entries $(R_m^{-1})_{jk}=2^{k-j-1}$ for $k>j$, so the last column of $R_m^{-1}$ sums to $2^{m-1}$ and
-$$\kappa_1(R_m)=\lVert R_m\rVert_1\lVert R_m^{-1}\rVert_1=m\cdot2^{m-1}.$$
+$$\begin{aligned}
+\kappa_1(R_m)&=\lVert R_m\rVert_1\lVert R_m^{-1}\rVert_1\\
+&=m\cdot2^{m-1}.
+\end{aligned}$$
 For $m=30$ this is $1.6\times10^{10}$ (and $\kappa_2\approx6.5\times10^9$), although every entry of $R_m$ is $0$ or $\pm1$ and its determinant is $1$. Back substitution with $R_{30}$ is still backward stable, but the answer may lose ten digits; small diagonal entries or a determinant near zero are not needed for ill-conditioning.
 
 :::

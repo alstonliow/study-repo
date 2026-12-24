@@ -10,6 +10,8 @@ status: draft
 
 <!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lecture 2 (linear regression), in our own wording. The minimizer is the least squares line of @sec-math-linear-algebra-orthogonality-least-squares and @sec-math-calculus-multivariable-differentiation-least-squares-fitting; this note takes the learning view (loss, gradient) and links those notes instead of repeating them. -->
 
+Given examples whose outputs are numbers, which linear function of the input fits them best? Linear regression scores each candidate by the mean of its squared errors and takes the one with the smallest score.
+
 ::: {#def-linear-predictor .definition name="Linear predictor"}
 
 For inputs $\mathbf{x}\in\mathbb{R}^d$, the parameters $\theta=(\mathbf{w},b)$ consist of a *weight vector* $\mathbf{w}\in\mathbb{R}^d$ and a *bias* $b\in\mathbb{R}$, and the *linear predictor* is
@@ -34,6 +36,14 @@ Linear regression minimizes the training loss built from it, the mean squared re
 
 :::
 
+**Why squares.** Suppose the outputs are a linear function plus noise, $y^{(i)}=\mathbf w\cdot\mathbf x^{(i)}+b+\varepsilon_i$ with independent $\varepsilon_i\sim\mathcal N(0,\sigma^2)$. *Maximum likelihood* chooses the parameters under which the observed outputs have the largest density.
+
+1. The density of the outputs is $\prod_{i=1}^N\frac1{\sqrt{2\pi}\,\sigma}\exp\bigl(-(y^{(i)}-\mathbf w\cdot\mathbf x^{(i)}-b)^2/(2\sigma^2)\bigr)$.
+
+2. Its logarithm is $-N\log(\sqrt{2\pi}\,\sigma)-\frac1{2\sigma^2}\sum_i(y^{(i)}-\mathbf w\cdot\mathbf x^{(i)}-b)^2$.
+
+3. Only the sum depends on $(\mathbf w,b)$, so maximising the likelihood is minimising the sum of squared errors, whatever $\sigma$ is.
+
 ::: {#fig-linear-regression-2}
 
 ```{=latex}
@@ -49,7 +59,7 @@ Linear regression minimizes the training loss built from it, the mean squared re
 \end{center}
 ```
 
-The squared loss as a function of the residual $r=\mathbf w\cdot\phi(x)-y$, scaled by $\tfrac12$, against the absolute loss (faint): the squared loss punishes large residuals much more
+The squared loss as a function of the residual $r=\mathbf w\cdot\mathbf x+b-y$, scaled by $\tfrac12$, against the absolute loss (faint): the squared loss punishes large residuals much more
 
 :::
 
@@ -58,8 +68,12 @@ The squared loss as a function of the residual $r=\mathbf w\cdot\phi(x)-y$, scal
 For one example,
 
 $$
-\nabla_{\mathbf{w}}\text{Loss}(\mathbf{x},y,\theta)=2\,(\mathbf{w}\cdot\mathbf{x}+b-y)\,\mathbf{x},\qquad
-\frac{\partial}{\partial b}\text{Loss}(\mathbf{x},y,\theta)=2\,(\mathbf{w}\cdot\mathbf{x}+b-y),
+\begin{aligned}
+&\nabla_{\mathbf{w}}\text{Loss}(\mathbf{x},y,\theta)\\
+&\quad=2\,(\mathbf{w}\cdot\mathbf{x}+b-y)\,\mathbf{x},\\
+&\frac{\partial}{\partial b}\text{Loss}(\mathbf{x},y,\theta)\\
+&\quad=2\,(\mathbf{w}\cdot\mathbf{x}+b-y),
+\end{aligned}
 $$
 
 and the gradient of the training loss is the average of these over $\mathcal D$.
@@ -83,7 +97,10 @@ and the gradient of the training loss is the average of these over $\mathcal D$.
 Take $d=1$ and the training data $(1,4)$, $(2,6)$, $(4,7)$ (hours studied, score). For $(w,b)=(0,1)$ the residuals are $-3,-5,-6$, so
 
 $$
-\text{TrainLoss}(0,1)=\tfrac{9+25+36}{3}=\tfrac{70}{3}\approx23.33,
+\begin{aligned}
+\text{TrainLoss}(0,1)&=\tfrac{9+25+36}{3}\\
+&=\tfrac{70}{3}\approx23.33,
+\end{aligned}
 $$
 
 and by @thm-squared-loss-gradient the gradient is $\bigl(\tfrac{2}{3}(-3-10-24),\ \tfrac{2}{3}(-3-5-6)\bigr)=\bigl(-\tfrac{74}{3},-\tfrac{28}{3}\bigr)$: both parameters should increase. Setting the gradient to zero gives the minimizer $w=\tfrac{13}{14}\approx0.93$, $b=\tfrac{7}{2}$, with training loss $\tfrac{3}{14}\approx0.21$; it is the least squares line (@thm-least-squares-normal-equations).
@@ -113,8 +130,4 @@ The three training examples of @exm-linear-regression-1, the predictor $w=0$, $b
 
 :::
 
-::: {#rmk-linear-regression-1 .remark name="Closed form versus gradient descent" related="thm-least-squares-normal-equations"}
-
-For the squared loss the minimizer has a closed form, the solution of the normal equations (@sec-math-linear-algebra-orthogonality-least-squares). Learning uses gradient descent (@sec-math-optimization-foundations-gradient-descent) anyway, because it works unchanged for other losses and for hypothesis classes such as neural networks where no closed form exists.
-
-:::
+For the squared loss the minimiser has a closed form, the solution of the normal equations (@sec-math-linear-algebra-orthogonality-least-squares). Gradient descent (@sec-math-optimization-foundations-gradient-descent) is used as well, because it works unchanged for other losses and for hypothesis classes such as neural networks, where there is no closed form.

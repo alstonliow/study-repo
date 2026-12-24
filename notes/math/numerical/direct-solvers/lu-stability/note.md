@@ -12,33 +12,50 @@ Gaussian elimination computes $PA=LU$ (@thm-pa-equals-lu) in $\sim\tfrac23m^3$ f
 ::: {#exm-elimination-without-pivoting .example name="A tiny pivot destroys the answer"}
 
 Let $A=\begin{bmatrix}10^{-20}&1\\1&1\end{bmatrix}$ and $\mathbf{b}=(1,2)$, so $\mathbf{x}\approx(1,1)$; $A$ is well-conditioned ($\kappa\approx2.6$). Elimination without row exchange uses the multiplier $\ell_{21}=10^{20}$ and $u_{22}=1-10^{20}$, which rounds to $-10^{20}$. The computed factors multiply to
-$$\tilde L\tilde U=\begin{bmatrix}1&0\\10^{20}&1\end{bmatrix}\begin{bmatrix}10^{-20}&1\\0&-10^{20}\end{bmatrix}=\begin{bmatrix}10^{-20}&1\\1&0\end{bmatrix},$$
+$$\begin{aligned}
+\tilde L\tilde U &=\begin{bmatrix}1&0\\10^{20}&1\end{bmatrix}\begin{bmatrix}10^{-20}&1\\0&-10^{20}\end{bmatrix} \\
+&=\begin{bmatrix}10^{-20}&1\\1&0\end{bmatrix},
+\end{aligned}$$
 which has lost the entry $a_{22}=1$ entirely, and solving with them gives $\tilde{\mathbf{x}}=(0,1)$. Each rounding was tiny; the damage came from the huge entries of $\tilde L$ and $\tilde U$. Exchanging the rows first gives the multiplier $10^{-20}$ and the correct answer.
 
 :::
 
 ::: {#def-partial-pivoting .definition name="Gaussian elimination with partial pivoting"}
 
-At step $k=1,\dots,m-1$, choose the row $i\ge k$ whose entry in column $k$ has the largest absolute value, swap rows $i$ and $k$ (of the working matrix and of the part of $L$ already computed), then eliminate below the pivot with multipliers $\ell_{jk}=u_{jk}/u_{kk}$ for $j>k$. The result is $PA=LU$ with $P$ the product of the swaps, and every multiplier satisfies $\lvert\ell_{jk}\rvert\le1$.
+At step $k$, choose the row $i\ge k$ whose entry in column $k$ has the largest absolute value (the smallest such $i$ on a tie), swap rows $i$ and $k$ (of the working matrix and of the part of $L$ already computed), then eliminate below the pivot with multipliers $\ell_{jk}=u_{jk}/u_{kk}$ for $j>k$. The result is $PA=LU$ with $P$ the product of the swaps, and every multiplier satisfies $\lvert\ell_{jk}\rvert\le1$. If even the largest entry is zero, or no bigger than rounding noise, stop: $A$ is (numerically) singular.
 
 :::
 
 ```{=latex}
 \begin{algorithm}
-\caption{LU with partial pivoting}
+\caption{Solving $A\mathbf{x}=\mathbf{b}$ by LU with partial pivoting}
 \begin{algorithmic}
-\INPUT $A\in\mathbb{C}^{m\times m}$; set $U\gets A$, $L\gets I$, $P\gets I$
-\FOR{$k=1,\dots,m-1$}
-    \STATE choose $i\ge k$ maximising $\lvert u_{ik}\rvert$
-    \STATE swap rows $k$ and $i$ in $U_{\cdot,\,k:m}$, in $L_{\cdot,\,1:k-1}$ and in $P$
-    \FOR{$j=k+1,\dots,m$}
+\INPUT $A\in\mathbb{R}^{m\times m}$, $\mathbf{b}\in\mathbb{R}^m$
+\OUTPUT $\mathbf{x}$ with $A\mathbf{x}=\mathbf{b}$, or ``singular''
+\STATE $U\gets A$, $L\gets I$, $p\gets(1,2,\dots,m)$, $\tau\gets m\,\varepsilon_{\text{mach}}\max_{i,j}\lvert a_{ij}\rvert$
+\FOR{$k=1$ \TO $m$}
+    \STATE $i\gets$ smallest index $\ge k$ maximising $\lvert u_{ik}\rvert$
+    \IF{$\lvert u_{ik}\rvert\le\tau$}
+        \RETURN singular
+    \ENDIF
+    \STATE swap rows $k,i$ of $U$, rows $k,i$ of columns $1,\dots,k-1$ of $L$, and $p_k,p_i$
+    \FOR{$j=k+1$ \TO $m$}
         \STATE $\ell_{jk}\gets u_{jk}/u_{kk}$
         \STATE $U_{j,\,k:m}\gets U_{j,\,k:m}-\ell_{jk}U_{k,\,k:m}$
     \ENDFOR
 \ENDFOR
+\FOR{$j=1$ \TO $m$}
+    \STATE $y_j\gets b_{p_j}-\sum_{k<j}\ell_{jk}y_k$ \COMMENT{forward substitution, $L\mathbf{y}=P\mathbf{b}$}
+\ENDFOR
+\FOR{$j=m,m-1,\dots,1$}
+    \STATE $x_j\gets\bigl(y_j-\sum_{k>j}u_{jk}x_k\bigr)/u_{jj}$ \COMMENT{back substitution, $U\mathbf{x}=\mathbf{y}$}
+\ENDFOR
+\RETURN $\mathbf{x}$
 \end{algorithmic}
 \end{algorithm}
 ```
+
+The array $p$ stores $P$: row $j$ of $PA$ is row $p_j$ of $A$, so $(P\mathbf b)_j=b_{p_j}$. A $3\times3$ system with two row exchanges is worked out in @exm-lu-stability-solve.
 
 ::: {#fig-lu-stability-1}
 
@@ -141,7 +158,11 @@ and solving $A\mathbf{x}=\mathbf{b}$ with the computed factors by forward and ba
 ::: {.proof}
 
 1. Entry $(i,j)$ of $U$ (for $i\le j$) or of $L$ (for $i>j$) is obtained from $a_{ij}$ by subtracting the products $\ell_{ik}u_{kj}$, $k<\min(i,j)$, one at a time, followed for $L$ by a division. By the same count as in @thm-back-substitution-backward-stable,
-$$\Bigl\lvert a_{ij}-\sum_k\tilde\ell_{ik}\tilde u_{kj}\Bigr\rvert\le m\,\varepsilon_{\text{mach}}\sum_k\lvert\tilde\ell_{ik}\rvert\lvert\tilde u_{kj}\rvert+O(\varepsilon_{\text{mach}}^2),$$
+$$\begin{aligned}
+&\Bigl\lvert a_{ij}-\sum_k\tilde\ell_{ik}\tilde u_{kj}\Bigr\rvert\\
+&\quad\le m\,\varepsilon_{\text{mach}}\sum_k\lvert\tilde\ell_{ik}\rvert\lvert\tilde u_{kj}\rvert\\
+&\qquad+O(\varepsilon_{\text{mach}}^2),
+\end{aligned}$$
 with $A$ replaced by $PA$. In matrix form $\lvert\delta A\rvert\le m\varepsilon_{\text{mach}}\lvert\tilde L\rvert\lvert\tilde U\rvert$ entrywise.
 
 2. With partial pivoting $\lvert\tilde\ell_{ik}\rvert\le1$, and $\lvert\tilde u_{kj}\rvert\le\rho\max\lvert a_{ij}\rvert$ by the definition of $\rho$. So each entry of $\lvert\tilde L\rvert\lvert\tilde U\rvert$ is at most $m\rho\max\lvert a_{ij}\rvert$, and $\lVert\delta A\rVert=O(\rho\,\varepsilon_{\text{mach}})\lVert A\rVert$ with constants depending only on $m$.
@@ -168,11 +189,7 @@ With partial pivoting, $\rho\le2^{m-1}$, and this is attained: the matrix with $
 
 :::
 
-::: {#rmk-lu-stability-1 .remark name="Why partial pivoting works in practice"}
-
-Matrices with large growth are extraordinarily rare in practice. For random matrices with independent Gaussian entries the growth factor grows only like a small power of $m$ (about $m^{1/2}$ or less), and the set of matrices with growth $\rho>m^{\alpha}$ seems to shrink exponentially as $\alpha$ grows; a precise explanation of this behaviour is still incomplete. Partial pivoting is therefore the standard method, "backward stable in practice" though not in the worst case. *Complete pivoting* (choosing the largest entry of the whole trailing block) has a much smaller worst-case growth but costs $O(m^3)$ comparisons; QR is unconditionally backward stable but costs twice as much.
-
-:::
+Matrices with large growth are extraordinarily rare in practice. For random matrices with independent Gaussian entries the growth factor grows only like a small power of $m$ (about $m^{1/2}$ or less), and the set of matrices with growth $\rho>m^{\alpha}$ seems to shrink exponentially as $\alpha$ grows; a precise explanation is still incomplete. Partial pivoting is therefore the standard method, backward stable in practice though not in the worst case. *Complete pivoting* (the largest entry of the whole trailing block) has a much smaller worst-case growth but costs $O(m^3)$ comparisons; QR is always backward stable but costs twice as much.
 
 ::: {#fig-lu-stability-2}
 

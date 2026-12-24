@@ -20,24 +20,26 @@ Compare a classifier's output with the gold labels on a test set. Each example f
 
 The *confusion matrix* is this table of counts. The *accuracy* is the fraction classified correctly,
 $$
-\text{accuracy}=\frac{TP+TN}{TP+FP+FN+TN}.
+\begin{aligned}
+&\text{accuracy}\\
+&\quad=\frac{TP+TN}{TP+FP+FN+TN}.
+\end{aligned}
 $$
 
 :::
 
-::: {#rmk-accuracy-imbalance .remark name="Accuracy hides rare classes"}
-
-Suppose $100$ of $1\,000\,000$ messages are about a product and a classifier answers "not about the product" every time. It has $TN=999\,900$ and $FN=100$, so its accuracy is $99.99\%$, yet it finds nothing. With unbalanced classes the majority-class baseline already has a high accuracy, so accuracy says little about the rare class.
-
-:::
+Accuracy hides rare classes. Suppose $100$ of $1\,000\,000$ messages are about a product and a classifier answers "not about the product" every time. It has $TN=999\,900$ and $FN=100$, so its accuracy is $99.99\%$, yet it finds nothing. With unbalanced classes the majority-class baseline already has a high accuracy, so accuracy says little about the rare class.
 
 ::: {#def-precision-recall .definition name="Precision, recall"}
 
 The *precision* is the fraction of the examples predicted positive that are positive, and the *recall* (also *sensitivity* or *true positive rate*) is the fraction of the positive examples that are found:
 $$
-P=\frac{TP}{TP+FP},\qquad R=\frac{TP}{TP+FN}.
+\begin{gathered}
+P=\frac{TP}{TP+FP},\\
+R=\frac{TP}{TP+FN}.
+\end{gathered}
 $$
-The *false positive rate* is $\mathrm{FPR}=\dfrac{FP}{FP+TN}$, and the *specificity* is $1-\mathrm{FPR}$.
+The *false positive rate* is $\mathrm{FPR}=\dfrac{FP}{FP+TN}$, and the *specificity* is $1-\mathrm{FPR}$. A quotient with denominator $0$ (precision when nothing is predicted positive, recall when there is no positive example) is usually set to $0$; say so when reporting it.
 
 :::
 
@@ -53,6 +55,7 @@ Values $\beta>1$ favour recall and $\beta<1$ favour precision. For $\beta=1$,
 $$
 F_1=\frac{2PR}{P+R}=\frac{2}{1/P+1/R}.
 $$
+In a program use $F_1=2TP/(2TP+FP+FN)$, which needs no division by $P$ or $R$; it is set to $0$ if $TP=FP=FN=0$.
 
 :::
 
@@ -154,7 +157,11 @@ Four positive and four negative items have the scores $0.9^+,0.8^+,0.7^-,0.55^+,
 
 Let the test set have $n_+$ positive and $n_-$ negative items with scores $s$. Then
 $$
-\mathrm{AUC}=\frac{1}{n_+n_-}\sum_{i:\,+}\ \sum_{j:\,-}\Bigl(\mathbf 1\{s_i>s_j\}+\tfrac12\mathbf 1\{s_i=s_j\}\Bigr),
+\begin{aligned}
+\mathrm{AUC}={}&\frac{1}{n_+n_-}\sum_{i:\,+}\ \sum_{j:\,-}\\
+&\Bigl(\mathbf 1\{s_i>s_j\}\\
+&\quad+\tfrac12\mathbf 1\{s_i=s_j\}\Bigr),
+\end{aligned}
 $$
 the probability that a randomly chosen positive item scores higher than a randomly chosen negative one (ties count one half).
 

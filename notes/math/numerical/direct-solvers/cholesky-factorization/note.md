@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-11-22 from MIT 18.335 (Spring 2019), Lecture 14 (Cholesky factorization and other specialized solvers), in our own wording; proofs written out in steps. -->
 
-When $A$ is Hermitian positive definite, symmetric elimination needs no pivoting, half the work and half the storage. The resulting Cholesky factorization is the standard solver for the positive definite systems that arise from energy minimisation, normal equations and covariance matrices.
+When $A$ is Hermitian positive definite (for a real matrix: symmetric with $\mathbf x^{\mathsf T}A\mathbf x>0$, @def-positive-definite, and $^{\mathsf H}$ below is the transpose), symmetric elimination needs no pivoting, half the work and half the storage. The resulting Cholesky factorization is the standard solver for the positive definite systems that arise from energy minimisation, normal equations and covariance matrices.
 
 ::: {#thm-cholesky-existence .theorem name="Existence and uniqueness of the Cholesky factorization" related="prp-symmetric-ldlt"}
 
@@ -22,9 +22,14 @@ with $R$ upper triangular and $r_{jj}>0$ for all $j$.
 1. *Induction on $m$.* For $m=1$, $A=(a_{11})$ with $a_{11}>0$ and $R=(\sqrt{a_{11}})$ is the only choice.
 
 2. Write $A=\begin{bmatrix}a_{11}&\mathbf{w}^{\mathsf H}\\\mathbf{w}&K\end{bmatrix}$. Here $a_{11}=\mathbf{e}_1^{\mathsf H}A\mathbf{e}_1>0$; put $\alpha=\sqrt{a_{11}}$. Then
-$$A=\begin{bmatrix}\alpha&0\\\mathbf{w}/\alpha&I\end{bmatrix}\begin{bmatrix}1&0\\0&K-\mathbf{w}\mathbf{w}^{\mathsf H}/a_{11}\end{bmatrix}\begin{bmatrix}\alpha&\mathbf{w}^{\mathsf H}/\alpha\\0&I\end{bmatrix}=R_1^{\mathsf H}A_1R_1 .$$
+$$\begin{aligned}
+A&=\begin{bmatrix}\alpha&0\\\mathbf{w}/\alpha&I\end{bmatrix}\\
+&\quad\cdot\begin{bmatrix}1&0\\0&K-\mathbf{w}\mathbf{w}^{\mathsf H}/a_{11}\end{bmatrix}\\
+&\quad\cdot\begin{bmatrix}\alpha&\mathbf{w}^{\mathsf H}/\alpha\\0&I\end{bmatrix}\\
+&=R_1^{\mathsf H}A_1R_1.
+\end{aligned}$$
 
-3. The middle matrix is congruent to $A$ via the invertible $R_1$, so it is positive definite (for $\mathbf{y}\ne\mathbf{0}$, $\mathbf{y}^{\mathsf H}A_1\mathbf{y}=\mathbf{z}^{\mathsf H}A\mathbf{z}>0$ with $\mathbf{z}=R_1^{-1}\mathbf{y}$). Its lower block $S=K-\mathbf{w}\mathbf{w}^{\mathsf H}/a_{11}$ is therefore Hermitian positive definite of size $m-1$.
+3. The middle matrix is congruent to $A$ via the invertible $R_1$, so it is positive definite (for $\mathbf{y}\ne\mathbf{0}$, $\mathbf{y}^{\mathsf H}A_1\mathbf{y}=\mathbf{z}^{\mathsf H}A\mathbf{z}>0$ with $\mathbf{z}=R_1^{-1}\mathbf{y}$). Its lower block $S=K-\mathbf{w}\mathbf{w}^{\mathsf H}/a_{11}$, the *Schur complement* of $a_{11}$, is therefore Hermitian positive definite of size $m-1$.
 
 4. By induction $S=\hat R^{\mathsf H}\hat R$, and then $A=R^{\mathsf H}R$ with $R=\begin{bmatrix}\alpha&\mathbf{w}^{\mathsf H}/\alpha\\0&\hat R\end{bmatrix}$.
 
@@ -35,29 +40,48 @@ $$A=\begin{bmatrix}\alpha&0\\\mathbf{w}/\alpha&I\end{bmatrix}\begin{bmatrix}1&0\
 ::: {#def-cholesky-factorization .definition name="Cholesky algorithm"}
 
 The proof is an algorithm: for $k=1,\dots,m$, set $r_{kk}=\sqrt{a_{kk}}$, divide the rest of row $k$ by it, and subtract the outer product of that row from the trailing block (only its upper triangle need be stored and updated). Equivalently, row by row,
-$$r_{kk}=\Bigl(a_{kk}-\sum_{i<k}\lvert r_{ik}\rvert^2\Bigr)^{1/2},\qquad r_{kj}=\frac{a_{kj}-\sum_{i<k}\overline{r_{ik}}\,r_{ij}}{r_{kk}}\quad(j>k).$$
+$$\begin{gathered}
+r_{kk}=\Bigl(a_{kk}-\sum_{i<k}\lvert r_{ik}\rvert^2\Bigr)^{1/2}, \\
+r_{kj}=\frac{a_{kj}-\sum_{i<k}\overline{r_{ik}}\,r_{ij}}{r_{kk}} \\
+(j>k).
+\end{gathered}$$
 It costs $\sim\tfrac13m^3$ flops, half of LU.
 
 :::
 
+In the loop, the current diagonal entry $r_{kk}$ is the pivot $a_{kk}-\sum_{i<k}\lvert r_{ik}\rvert^2$ before its square root is taken. If it is not positive, $A$ is not positive definite and the computation stops. Two triangular solves then give the solution of $A\mathbf x=\mathbf b$.
+
 ```{=latex}
 \begin{algorithm}
-\caption{Cholesky factorization (outer-product form)}
+\caption{Solving $A\mathbf{x}=\mathbf{b}$ by Cholesky factorization}
 \begin{algorithmic}
-\INPUT Hermitian positive definite $A$; $R\gets$ upper triangle of $A$
+\INPUT Hermitian $A\in\mathbb{C}^{m\times m}$, $\mathbf{b}$; $R\gets$ upper triangle of $A$
 \FOR{$k=1,\dots,m$}
+    \IF{$r_{kk}\le0$}
+        \RETURN ``not positive definite''
+    \ENDIF
     \FOR{$j=k+1,\dots,m$}
         \STATE $R_{j,\,j:m}\gets R_{j,\,j:m}-\bigl(\overline{r_{kj}}/r_{kk}\bigr)R_{k,\,j:m}$
     \ENDFOR
     \STATE $R_{k,\,k:m}\gets R_{k,\,k:m}/\sqrt{r_{kk}}$
 \ENDFOR
+\FOR{$i=1,\dots,m$}
+    \STATE $y_i\gets\bigl(b_i-\sum_{l<i}\overline{r_{li}}\,y_l\bigr)/r_{ii}$ \COMMENT{solves $R^{\mathsf H}\mathbf{y}=\mathbf{b}$}
+\ENDFOR
+\FOR{$i=m,m-1,\dots,1$}
+    \STATE $x_i\gets\bigl(y_i-\sum_{l>i}r_{il}\,x_l\bigr)/r_{ii}$ \COMMENT{solves $R\mathbf{x}=\mathbf{y}$}
+\ENDFOR
+\RETURN $\mathbf{x}$
 \end{algorithmic}
 \end{algorithm}
 ```
 
 ::: {#exm-cholesky-three-by-three .example name="A 3 by 3 factorization"}
 
-$$\begin{bmatrix}4&2&2\\2&5&3\\2&3&6\end{bmatrix}=\begin{bmatrix}2&0&0\\1&2&0\\1&1&2\end{bmatrix}\begin{bmatrix}2&1&1\\0&2&1\\0&0&2\end{bmatrix}.$$
+$$\begin{aligned}
+&\begin{bmatrix}4&2&2\\2&5&3\\2&3&6\end{bmatrix}\\
+&=\begin{bmatrix}2&0&0\\1&2&0\\1&1&2\end{bmatrix}\begin{bmatrix}2&1&1\\0&2&1\\0&0&2\end{bmatrix}.
+\end{aligned}$$
 Step 1: $r_{11}=\sqrt4=2$ and the first row is $(2,1,1)$; the trailing block becomes $\begin{bmatrix}5&3\\3&6\end{bmatrix}-\begin{bmatrix}1\\1\end{bmatrix}\begin{bmatrix}1&1\end{bmatrix}=\begin{bmatrix}4&2\\2&5\end{bmatrix}$. Step 2: $r_{22}=2$, $r_{23}=1$, leaving $5-1=4$. Step 3: $r_{33}=2$. Every pivot is positive, as the theorem guarantees.
 
 :::
@@ -114,11 +138,7 @@ For Hermitian positive definite $A$, every entry of the Cholesky factor satisfie
 
 :::
 
-::: {#rmk-cholesky-factorization-1 .remark name="Other specialised solvers"}
-
-Structure beyond symmetry saves more. A *banded* matrix with bandwidth $p$ (zero when $\lvert i-j\rvert>p$) has LU and Cholesky factors with the same band, computed in $O(mp^2)$ flops; for a tridiagonal matrix this is $O(m)$ (the "Thomas algorithm"). Symmetric *indefinite* matrices use $A=PLDL^{\mathsf H}P^{\mathsf T}$ with $1\times1$ and $2\times2$ diagonal blocks and symmetric pivoting (Bunch–Kaufman), at the Cholesky cost. Testing whether a Hermitian matrix is positive definite is best done by attempting Cholesky: it fails exactly when a pivot $a_{kk}-\sum\lvert r_{ik}\rvert^2$ is not positive.
-
-:::
+Structure beyond symmetry saves more. A *banded* matrix with bandwidth $p$ (zero when $\lvert i-j\rvert>p$) has Cholesky and LU factors (the latter without row exchanges) with the same band, computed in $O(mp^2)$ flops; for a tridiagonal matrix this is $O(m)$. Symmetric *indefinite* matrices are factored as $A=PLDL^{\mathsf H}P^{\mathsf T}$ with $1\times1$ and $2\times2$ diagonal blocks, at the cost of Cholesky. And the cheapest test whether a Hermitian matrix is positive definite is to try Cholesky: it fails exactly when a pivot is not positive.
 
 ::: {#fig-cholesky-factorization-2}
 

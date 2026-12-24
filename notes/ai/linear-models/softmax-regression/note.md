@@ -8,14 +8,17 @@ status: draft
 
 <!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lecture 3 (multiclass classification, softmax, cross entropy), in our own wording. Gibbs' inequality, the gradient formula and the two-class reduction are our own additions; proofs written out in steps. -->
 
-For $K$ classes $y\in\{0,\dots,K-1\}$, a linear model computes one logit per class and turns the logits into a probability distribution.
+How can a linear model choose among $K$ classes $y\in\{0,\dots,K-1\}$ and say how sure it is? It computes one logit per class and turns the logits into a probability distribution.
 
 ::: {#def-softmax .definition name="Softmax"}
 
 The *softmax* of a vector of logits $\mathbf{z}=(z_0,\dots,z_{K-1})\in\mathbb{R}^K$ is the probability vector
 
 $$
-\operatorname{softmax}(\mathbf{z})_k=\frac{e^{z_k}}{\sum_{j=0}^{K-1}e^{z_j}},\qquad k=0,\dots,K-1.
+\begin{gathered}
+\operatorname{softmax}(\mathbf{z})_k=\frac{e^{z_k}}{\sum_{j=0}^{K-1}e^{z_j}}, \\
+k=0,\dots,K-1.
+\end{gathered}
 $$
 
 The *multiclass linear model* has a weight vector $\mathbf{w}_k$ and bias $b_k$ for each class, that is, a matrix $W$ with rows $\mathbf{w}_k^{\mathsf T}$ and a vector $\mathbf{b}$, and sets $p_\theta(k\mid\mathbf{x})=\operatorname{softmax}(W\mathbf{x}+\mathbf{b})_k$. It predicts the class of largest logit.
@@ -74,14 +77,17 @@ For every $c\in\mathbb{R}$, $\operatorname{softmax}(\mathbf{z}+c\mathbf{1})=\ope
 
 So binary logistic regression is the case $K=2$ with a single logit $z_1-z_0$. In code the shift is used with $c=-\max_k z_k$, which keeps the exponentials from overflowing.
 
-The cross entropy $H(p,q)$ of a target $p$ and a prediction $q$ (@def-cross-entropy) is smallest when $q=p$ (@thm-gibbs-inequality).
+The *cross entropy* of a prediction $q$ against a target distribution $p$ is $H(p,q)=-\sum_kp_k\log q_k$ (@def-cross-entropy). It is smallest when $q=p$ (@thm-gibbs-inequality).
 
 ::: {#def-cross-entropy-loss .definition name="Cross entropy loss"}
 
 For the multiclass linear model and an example $(\mathbf{x},y)$, take the target to be the one-hot distribution on $y$. Its cross entropy with the prediction is the *cross entropy loss*
 
 $$
-\text{Loss}(\mathbf{x},y,\theta)=-\log\operatorname{softmax}(W\mathbf{x}+\mathbf{b})_y ,
+\begin{aligned}
+&\text{Loss}(\mathbf{x},y,\theta)\\
+&\quad=-\log\operatorname{softmax}(W\mathbf{x}+\mathbf{b})_y ,
+\end{aligned}
 $$
 
 the negative log probability of the correct class. For $K=2$ it is the logistic loss.
@@ -111,9 +117,11 @@ The cross entropy loss $-\log p_y$ as a function of the probability $p_y$ given 
 Let $\mathbf{z}=W\mathbf{x}+\mathbf{b}$, $\mathbf{q}=\operatorname{softmax}(\mathbf{z})$ and $\mathbf{e}_y$ the one-hot vector of $y$. Then
 
 $$
-\nabla_{\mathbf{z}}\text{Loss}=\mathbf{q}-\mathbf{e}_y,\qquad
-\nabla_{W}\text{Loss}=(\mathbf{q}-\mathbf{e}_y)\,\mathbf{x}^{\mathsf T},\qquad
-\nabla_{\mathbf{b}}\text{Loss}=\mathbf{q}-\mathbf{e}_y .
+\begin{gathered}
+\nabla_{\mathbf{z}}\text{Loss}=\mathbf{q}-\mathbf{e}_y, \\
+\nabla_{W}\text{Loss}=(\mathbf{q}-\mathbf{e}_y)\,\mathbf{x}^{\mathsf T}, \\
+\nabla_{\mathbf{b}}\text{Loss}=\mathbf{q}-\mathbf{e}_y.
+\end{gathered}
 $$
 
 :::
@@ -133,3 +141,36 @@ $$
 Logits $\mathbf{z}=(1,2,3)$ give $\operatorname{softmax}(\mathbf{z})\approx(0.090,\,0.245,\,0.665)$, the same as for $(101,102,103)$. If the target is class $0$, the loss is $-\log0.090\approx2.41$, and the gradient with respect to the logits is $\mathbf{q}-\mathbf{e}_0\approx(-0.910,\,0.245,\,0.665)$: gradient descent raises the logit of the target class and lowers the others in proportion to their probabilities.
 
 :::
+
+**Training.** Compute the loss from the logits, without forming small probabilities first: with $M=\max_jz_j$,
+$$\begin{aligned}
+\text{Loss} &=\log\sum_je^{z_j}-z_y \\
+&=M+\log\sum_je^{z_j-M}-z_y.
+\end{aligned}$$
+As for two classes, on separable data the weights grow for ever, so stop on a small gradient or a step limit, and add the penalty $\frac\lambda2\sum_{k,j}W_{kj}^2$.
+
+```{=latex}
+\begin{algorithm}
+\caption{Softmax regression by gradient descent}
+\begin{algorithmic}
+\INPUT $(\mathbf{x}^{(i)},y^{(i)})$, $i=1,\dots,N$, learning rate $\eta$, penalty $\lambda\ge0$, step limit $T$, tolerance $\epsilon$
+\STATE $W\gets0$ ($K\times d$); $\mathbf{b}\gets\mathbf{0}$
+\FOR{$t=1$ \TO $T$}
+    \STATE $G\gets\lambda W$; $\mathbf{g}\gets\mathbf{0}$
+    \FOR{$i=1$ \TO $N$}
+        \STATE $\mathbf{z}\gets W\mathbf{x}^{(i)}+\mathbf{b}$
+        \STATE $\mathbf{q}\gets$ softmax of $\mathbf{z}-\max_jz_j$
+        \STATE $\mathbf{r}\gets\mathbf{q}-\mathbf{e}_{y^{(i)}}$
+        \STATE $G\gets G+\frac1N\,\mathbf{r}\,\mathbf{x}^{(i)\mathsf T}$
+        \STATE $\mathbf{g}\gets\mathbf{g}+\frac1N\,\mathbf{r}$
+    \ENDFOR
+    \IF{$\lVert(G,\mathbf{g})\rVert\le\epsilon$}
+        \RETURN $(W,\mathbf{b})$
+    \ENDIF
+    \STATE $W\gets W-\eta\,G$
+    \STATE $\mathbf{b}\gets\mathbf{b}-\eta\,\mathbf{g}$
+\ENDFOR
+\RETURN $(W,\mathbf{b})$
+\end{algorithmic}
+\end{algorithm}
+```

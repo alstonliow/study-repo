@@ -7,6 +7,8 @@ status: draft
 
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 25 (second half) and Lecture 27, in our own wording; proofs written out in steps. Example numbers checked with sympy. -->
 
+For which symmetric matrices $S$ is the number $\mathbf x^{\mathsf T}S\mathbf x$ positive for every $\mathbf x\ne\mathbf0$? For these a critical point with second derivatives $S$ is a minimum, and Cholesky factorization works on them (@sec-math-numerical-direct-solvers-cholesky-factorization).
+
 ::: {#def-positive-definite .definition name="Positive definite matrix"}
 
 A real symmetric matrix $S$ is *positive definite* if
@@ -44,6 +46,8 @@ For a real symmetric $n\times n$ matrix $S$ the following are equivalent:
 6. **(3)⇒(5).** Take $A=\sqrt D\,L^{\mathsf T}$, which is invertible: $A^{\mathsf T}A=L\sqrt D\sqrt DL^{\mathsf T}=S$.
 
 :::
+
+The same argument as in step 1, with $\ge$, shows that a symmetric $S$ is positive semidefinite exactly when all its eigenvalues are $\ge0$. The pivot and determinant tests do not carry over: for $S=\begin{bmatrix}0&0\\0&-1\end{bmatrix}$ both upper-left determinants are $0$, yet $\mathbf x^{\mathsf T}S\mathbf x=-x_2^2$.
 
 ::: {#fig-positive-definite-matrices-4}
 
@@ -113,7 +117,10 @@ The curves $\mathbf x^{\mathsf T}S\mathbf x=1$ (blue) and $=-1$ (red) for $S=\be
 ::: {#exm-second-difference-positive-definite .example name="The second difference matrix"}
 
 $S=\begin{bmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{bmatrix}$ has upper-left determinants $2,3,4$ and pivots $2,\frac32,\frac43$, all positive. Its eigenvalues are $2-\sqrt2$, $2$, $2+\sqrt2$. Completing squares,
-$$\mathbf{x}^{\mathsf T}S\mathbf{x}=2\big(x_1-\tfrac12x_2\big)^2+\tfrac32\big(x_2-\tfrac23x_3\big)^2+\tfrac43x_3^2,$$
+$$\begin{aligned}
+\mathbf{x}^{\mathsf T}S\mathbf{x}&=2\big(x_1-\tfrac12x_2\big)^2\\
+&\quad+\tfrac32\big(x_2-\tfrac23x_3\big)^2+\tfrac43x_3^2,
+\end{aligned}$$
 with the pivots as coefficients and the multipliers inside the squares.
 
 :::
@@ -178,7 +185,10 @@ If $f:\mathbb{R}^n\to\mathbb{R}$ is twice continuously differentiable, $\nabla f
 This is part 1 of @thm-second-derivative-test-several; the steps are:
 
 1. By Taylor's theorem and $\nabla f(\mathbf{x}_0)=\mathbf{0}$,
-$$f(\mathbf{x}_0+\mathbf{h})-f(\mathbf{x}_0)=\tfrac12\mathbf{h}^{\mathsf T}H\mathbf{h}+o(\lVert\mathbf{h}\rVert^2).$$
+$$\begin{aligned}
+&f(\mathbf{x}_0+\mathbf{h})-f(\mathbf{x}_0)\\
+&\quad=\tfrac12\mathbf{h}^{\mathsf T}H\mathbf{h}+o(\lVert\mathbf{h}\rVert^2).
+\end{aligned}$$
 
 2. The eigenvalues of $H$ are positive (@thm-positive-definite-tests), so with $\mathbf{y}=Q^{\mathsf T}\mathbf{h}$ we get $\mathbf{h}^{\mathsf T}H\mathbf{h}=\sum\lambda_iy_i^2\ge\lambda_{\min}\lVert\mathbf{h}\rVert^2$ with $\lambda_{\min}>0$.
 

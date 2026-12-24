@@ -15,7 +15,10 @@ In *binary classification* the output is one of two labels, written $y\in\{-1,+1
 For parameters $\theta=(\mathbf{w},b)$ with $\mathbf{w}\in\mathbb{R}^d$, $b\in\mathbb{R}$, the *logit* (score) of an input $\mathbf{x}\in\mathbb{R}^d$ is $\mathbf{w}\cdot\mathbf{x}+b$, and the *linear classifier* is
 
 $$
-f_\theta(\mathbf{x})=\operatorname{sign}(\mathbf{w}\cdot\mathbf{x}+b)=\begin{cases}+1&\text{if }\mathbf{w}\cdot\mathbf{x}+b>0,\\-1&\text{otherwise.}\end{cases}
+\begin{aligned}
+f_\theta(\mathbf{x})&=\operatorname{sign}(\mathbf{w}\cdot\mathbf{x}+b)\\
+&=\begin{cases}+1&\text{if }\mathbf{w}\cdot\mathbf{x}+b>0,\\-1&\text{otherwise.}\end{cases}
+\end{aligned}
 $$
 
 Its *decision boundary* is the hyperplane $\{\mathbf{x}:\mathbf{w}\cdot\mathbf{x}+b=0\}$, which separates the inputs classified $+1$ from those classified $-1$.
@@ -29,7 +32,11 @@ The sign of the logit is the prediction and its size a measure of confidence. Th
 The *margin* of $f_\theta$ on an example $(\mathbf{x},y)$ is $y\,(\mathbf{w}\cdot\mathbf{x}+b)$; it is positive exactly when the prediction is correct, and large when it is correct with high confidence. The *zero-one loss* is
 
 $$
-\text{Loss}_{0\text{-}1}(\mathbf{x},y,\theta)=\mathbf{1}\bigl[f_\theta(\mathbf{x})\ne y\bigr]=\mathbf{1}\bigl[y\,(\mathbf{w}\cdot\mathbf{x}+b)\le0\bigr],
+\begin{aligned}
+&\text{Loss}_{0\text{-}1}(\mathbf{x},y,\theta)\\
+&\quad=\mathbf{1}\bigl[f_\theta(\mathbf{x})\ne y\bigr]\\
+&\quad=\mathbf{1}\bigl[y\,(\mathbf{w}\cdot\mathbf{x}+b)\le0\bigr],
+\end{aligned}
 $$
 
 and its training loss is the fraction of training examples classified wrongly (the training *error rate*).

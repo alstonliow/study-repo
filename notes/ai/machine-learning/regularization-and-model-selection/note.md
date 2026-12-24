@@ -114,23 +114,40 @@ The equations $\theta_1+\theta_2=1$ and $\theta_2+\theta_3=2$ have the solutions
 
 :::
 
-::: {#rmk-implicit-regularization .remark name="Implicit regularization"}
-
-When a model can fit the training data in many ways, the optimizer and its settings (initialization, step size, batch size, number of steps) choose which fit is returned. @prp-gd-min-norm is the simplest instance: gradient descent behaves as if it penalized $\lVert\boldsymbol\theta\rVert$ without being told to. In deep networks similar effects are believed to favour solutions that generalize, and stopping early acts like a penalty too.
-
-:::
+**Implicit regularization.** When a model can fit the training data in many ways, the optimizer and its settings (initialization, step size, batch size, number of steps) choose which fit is returned. @prp-gd-min-norm is the simplest instance: gradient descent behaves as if it penalized $\lVert\boldsymbol\theta\rVert$ without being told to. In deep networks similar effects are believed to favour solutions that generalize, and stopping early acts like a penalty too.
 
 ::: {#def-cross-validation .definition name="Cross validation"}
 
 To choose among candidate models $M_1,\dots,M_m$ (different hypothesis classes, or different values of $\lambda$):
 
 1. *Hold-out validation*: split the training data into a training part (say 70%) and a validation part; train each $M_j$ on the first, evaluate it on the second, and pick the best. Optionally retrain the winner on all the data.
-2. *$k$-fold cross validation*: split the data into $k$ disjoint parts of equal size. For each $M_j$ and each part, train on the other $k-1$ parts and measure the error on the held-out part; average the $k$ errors, and pick the model with the smallest average. Then retrain it on all the data.
+2. *$k$-fold cross validation*: shuffle the data and split it into $k$ disjoint parts whose sizes differ by at most one. For each $M_j$ and each part, train on the other $k-1$ parts and measure the error on the held-out part; average the $k$ errors, and pick the model with the smallest average. Then retrain it on all the data.
 3. *Leave-one-out cross validation* is $k$-fold with $k=N$.
 
 Larger $k$ wastes less data on validation but costs $k$ trainings per model; $k=10$ is a common default. The test set (@def-test-error) is never used for this choice.
 
 :::
+
+Everything that is computed from data belongs to the training side of each split: standardise the inputs with the mean and deviation of the $k-1$ training parts only, not of all the data. A run by leave-one-out is in @exm-regularization-and-model-selection-leave-one-out.
+
+```{=latex}
+\begin{algorithm}
+\caption{$k$-fold cross validation}
+\begin{algorithmic}
+\INPUT $N$ examples, candidates $M_1,\dots,M_m$, number of folds $k$
+\STATE shuffle the examples; example number $t$ goes to part $(t \bmod k)+1$
+\FOR{$j=1$ \TO $m$}
+    \STATE $e_j\gets0$
+    \FOR{$f=1$ \TO $k$}
+        \STATE fit the preprocessing and $M_j$ on all parts except part $f$
+        \STATE $e_j\gets e_j+{}$(mean loss on part $f$)$/k$
+    \ENDFOR
+\ENDFOR
+\STATE $j^\ast\gets$ the first $j$ with the smallest $e_j$
+\RETURN $M_{j^\ast}$ fitted on all $N$ examples
+\end{algorithmic}
+\end{algorithm}
+```
 
 ::: {#fig-regularization-and-model-selection-3}
 
@@ -178,7 +195,7 @@ Five-fold cross validation: each round trains on four folds and validates on the
 
 ::: {#prp-map-ridge .proposition name="Ridge regression is a MAP estimate"}
 
-Assume $y^{(i)}=\boldsymbol\theta^{\mathsf T}\mathbf{x}^{(i)}+\xi^{(i)}$ with independent noise $\xi^{(i)}\sim N(0,\sigma^2)$ and the prior $\boldsymbol\theta\sim N(\mathbf{0},\tau^2I)$. Then the MAP estimate (@def-map-lms-estimates) of $\boldsymbol\theta$ is the ridge solution of @prp-ridge-closed-form with $\lambda=\sigma^2/\tau^2$.
+Assume $y^{(i)}=\boldsymbol\theta^{\mathsf T}\mathbf{x}^{(i)}+\xi^{(i)}$ with independent noise $\xi^{(i)}\sim N(0,\sigma^2)$ and the prior $\boldsymbol\theta\sim N(\mathbf{0},\tau^2I)$. Then the *MAP estimate* of $\boldsymbol\theta$, the value of largest posterior density (@def-map-lms-estimates), is the ridge solution of @prp-ridge-closed-form with $\lambda=\sigma^2/\tau^2$.
 
 :::
 
@@ -187,15 +204,15 @@ Assume $y^{(i)}=\boldsymbol\theta^{\mathsf T}\mathbf{x}^{(i)}+\xi^{(i)}$ with in
 1. The posterior is proportional to likelihood times prior, so the MAP estimate maximizes
 
    $$
-   \sum_i\log p(y^{(i)}\mid\mathbf{x}^{(i)},\boldsymbol\theta)+\log p(\boldsymbol\theta)=-\frac1{2\sigma^2}\sum_i\bigl(y^{(i)}-\boldsymbol\theta^{\mathsf T}\mathbf{x}^{(i)}\bigr)^2-\frac1{2\tau^2}\lVert\boldsymbol\theta\rVert^2+\text{const}.
+   \begin{aligned}
+   &\sum_i\log p(y^{(i)}\mid\mathbf{x}^{(i)},\boldsymbol\theta)+\log p(\boldsymbol\theta)\\
+   &\quad=-\frac1{2\sigma^2}\sum_i\bigl(y^{(i)}-\boldsymbol\theta^{\mathsf T}\mathbf{x}^{(i)}\bigr)^2\\
+   &\qquad-\frac1{2\tau^2}\lVert\boldsymbol\theta\rVert^2+\text{const}.
+   \end{aligned}
    $$
 
 2. Multiplying by $-\sigma^2$ turns this into minimizing $\tfrac12\lVert X\boldsymbol\theta-\mathbf{y}\rVert^2+\tfrac{\sigma^2}{2\tau^2}\lVert\boldsymbol\theta\rVert^2$, the ridge objective with $\lambda=\sigma^2/\tau^2$.
 
 :::
 
-::: {#rmk-regularization-bayes .remark name="Frequentist and Bayesian views"}
-
-Maximum likelihood treats $\boldsymbol\theta$ as an unknown constant; the Bayesian view treats it as random with a prior (@sec-math-statistics-foundations-classical-estimation). A strong prior (small $\tau$) means a large $\lambda$. A Laplace prior gives $\ell_1$ regularization in the same way. The fully Bayesian prediction averages over the posterior, $p(y\mid\mathbf{x},S)=\int p(y\mid\mathbf{x},\boldsymbol\theta)\,p(\boldsymbol\theta\mid S)\,d\boldsymbol\theta$, which is usually intractable; MAP replaces the posterior by its mode.
-
-:::
+**Frequentist and Bayesian views.** Maximum likelihood treats $\boldsymbol\theta$ as an unknown constant; the Bayesian view treats it as random with a prior (@sec-math-statistics-foundations-classical-estimation). A strong prior (small $\tau$) means a large $\lambda$, and a Laplace prior gives $\ell_1$ regularization in the same way. The fully Bayesian prediction averages over the posterior, $p(y\mid\mathbf{x},S)=\int p(y\mid\mathbf{x},\boldsymbol\theta)\,p(\boldsymbol\theta\mid S)\,d\boldsymbol\theta$, which is usually intractable; MAP replaces the posterior by its most probable point.

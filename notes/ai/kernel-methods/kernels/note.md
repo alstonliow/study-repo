@@ -7,14 +7,17 @@ status: draft
 
 <!-- Added 2026-11-21 from Stanford CS229 lecture notes (version of 23 August 2026), Chapter 5 (feature maps, LMS with features, the kernel trick, properties of kernels and the positive semidefinite characterization), in our own wording. The proof of the characterization (the feature space spanned by the functions K(., x)) and the closure proof are our own; proofs written out in steps. -->
 
-A linear model on a feature map $\phi(\mathbf{x})$ (@def-feature-map) can fit curved patterns, but $\phi(\mathbf{x})$ may be huge or infinite-dimensional. Often the learning algorithm needs only the inner products $\langle\phi(\mathbf{x}),\phi(\mathbf{z})\rangle$, and these can be cheap to compute directly.
+How can a linear method fit curved patterns without ever building the long list of features it works with? A linear model on a feature map $\phi$ (a function that turns an input into a longer vector of computed features, @def-feature-map) can fit curves, but $\phi(\mathbf{x})$ may be huge or infinite-dimensional. Often the learning algorithm needs only the inner products $\langle\phi(\mathbf{x}),\phi(\mathbf{z})\rangle$, and these can be cheap to compute directly.
 
 ::: {#def-kernel-function .definition name="Kernel"}
 
 A function $K:\mathcal X\times\mathcal X\to\mathbb{R}$ on an input set $\mathcal X$ is a *kernel* if there are a real inner product space $\mathcal H$ (possibly infinite-dimensional) and a map $\phi:\mathcal X\to\mathcal H$ with
 
 $$
-K(\mathbf{x},\mathbf{z})=\langle\phi(\mathbf{x}),\phi(\mathbf{z})\rangle\qquad\text{for all }\mathbf{x},\mathbf{z}\in\mathcal X.
+\begin{gathered}
+K(\mathbf{x},\mathbf{z})=\langle\phi(\mathbf{x}),\phi(\mathbf{z})\rangle\\
+\text{for all }\mathbf{x},\mathbf{z}\in\mathcal X.
+\end{gathered}
 $$
 
 For points $\mathbf{x}^{(1)},\dots,\mathbf{x}^{(N)}$, the $N\times N$ matrix with entries $K_{ij}=K(\mathbf{x}^{(i)},\mathbf{x}^{(j)})$ is their *kernel matrix* (Gram matrix).
@@ -27,9 +30,74 @@ For points $\mathbf{x}^{(1)},\dots,\mathbf{x}^{(N)}$, the $N\times N$ matrix wit
 
 2. More generally $K(\mathbf{x},\mathbf{z})=(\mathbf{x}^{\mathsf T}\mathbf{z}+c)^k$ with $c\ge0$ is a kernel whose features are all monomials of degree at most $k$, about $\binom{d+k}{k}$ of them, but it still costs $O(d)$.
 
-3. The *Gaussian kernel* $K(\mathbf{x},\mathbf{z})=\exp\bigl(-\lVert\mathbf{x}-\mathbf{z}\rVert^2/(2\tau^2)\bigr)$ is a kernel (@prp-kernel-closure) with an infinite-dimensional feature space.
+3. The *Gaussian kernel* $K(\mathbf{x},\mathbf{z})=\exp\bigl(-\lVert\mathbf{x}-\mathbf{z}\rVert^2/(2\tau^2)\bigr)$ is a kernel (shown below, @prp-kernel-closure) with an infinite-dimensional feature space.
 
 :::
+
+::: {#def-kernel-trick .definition name="The kernel trick for least squares"}
+
+Gradient descent on the squared loss with features $\phi$ (batch version, step size $\alpha$) updates
+
+$$
+\begin{aligned}
+\boldsymbol\theta\leftarrow\boldsymbol\theta&+\alpha\sum_{i=1}^N\bigl(y^{(i)}\\
+&\quad-\langle\boldsymbol\theta,\phi(\mathbf{x}^{(i)})\rangle\bigr)\phi(\mathbf{x}^{(i)}).
+\end{aligned}
+$$
+
+The *kernelized* version keeps coefficients $\boldsymbol\beta\in\mathbb{R}^N$ instead, starting from $\boldsymbol\beta=\mathbf{0}$, and updates
+
+$$
+\begin{gathered}
+\beta_i\leftarrow\beta_i+\alpha\Bigl(y^{(i)}\\
+-\sum_{j=1}^N\beta_jK(\mathbf{x}^{(i)},\mathbf{x}^{(j)})\Bigr)\\
+(i=1,\dots,N),\\
+\text{that is,}\\
+\boldsymbol\beta\leftarrow\boldsymbol\beta+\alpha(\mathbf{y}-K\boldsymbol\beta),
+\end{gathered}
+$$
+
+and predicts $\sum_i\beta_iK(\mathbf{x}^{(i)},\mathbf{x})$ at a new input $\mathbf{x}$.
+
+:::
+
+::: {#prp-kernel-trick .proposition name="The kernelized updates are the same algorithm"}
+
+If gradient descent of @def-kernel-trick starts at $\boldsymbol\theta=\mathbf{0}$, then after every step $\boldsymbol\theta=\sum_i\beta_i\phi(\mathbf{x}^{(i)})$, where $\boldsymbol\beta$ follows the kernelized updates, and the two versions make the same predictions. Each kernelized step costs $O(N^2)$ kernel-matrix operations (after computing $K$ once), independent of the dimension of $\phi$.
+
+:::
+
+::: {.proof}
+
+1. At the start both $\boldsymbol\theta$ and $\sum_i\beta_i\phi(\mathbf{x}^{(i)})$ are $\mathbf{0}$.
+
+2. Suppose $\boldsymbol\theta=\sum_j\beta_j\phi(\mathbf{x}^{(j)})$ before a step. Then $\langle\boldsymbol\theta,\phi(\mathbf{x}^{(i)})\rangle=\sum_j\beta_jK(\mathbf{x}^{(j)},\mathbf{x}^{(i)})$, so the update adds $\sum_i\alpha\bigl(y^{(i)}-\sum_j\beta_jK_{ij}\bigr)\phi(\mathbf{x}^{(i)})$ to $\boldsymbol\theta$: exactly $\sum_i(\text{change in }\beta_i)\,\phi(\mathbf{x}^{(i)})$. By induction the relation holds after every step.
+
+3. The prediction $\langle\boldsymbol\theta,\phi(\mathbf{x})\rangle=\sum_i\beta_iK(\mathbf{x}^{(i)},\mathbf{x})$ needs only kernel values.
+
+:::
+
+The step size must be small enough. The residual $\mathbf r=\mathbf y-K\boldsymbol\beta$ becomes $(I-\alpha K)\,\mathbf r$ after each update, so the part of $\mathbf r$ along an eigenvector of $K$ with eigenvalue $\lambda$ is multiplied by $1-\alpha\lambda$. It shrinks for every $\lambda>0$ exactly when $0<\alpha<2/\lambda_{\max}(K)$. A safe choice needs no eigenvalues: $\alpha=1/\max_i\sum_j\lvert K_{ij}\rvert$, because $\lambda_{\max}$ is at most the largest row sum. If $K$ is singular, a part of $\mathbf y$ may not be fitted, and then only the step limit ends the loop; the predictions still settle. Three points are run in numbers in @exm-kernels-regression.
+
+```{=latex}
+\begin{algorithm}
+\caption{Kernel regression}
+\begin{algorithmic}
+\INPUT $(\mathbf{x}^{(i)},y^{(i)})$, $i=1,\dots,N$, kernel $K$, tolerance $\epsilon$, step limit $T$
+\STATE $K_{ij}\gets K(\mathbf{x}^{(i)},\mathbf{x}^{(j)})$
+\STATE $\alpha\gets1/\max_i\sum_j\lvert K_{ij}\rvert$
+\STATE $\boldsymbol\beta\gets\mathbf 0$
+\FOR{$t=1$ \TO $T$}
+    \STATE $\mathbf r\gets\mathbf y-K\boldsymbol\beta$
+    \IF{$\max_i\lvert r_i\rvert<\epsilon$}
+        \RETURN $\boldsymbol\beta$
+    \ENDIF
+    \STATE $\boldsymbol\beta\gets\boldsymbol\beta+\alpha\,\mathbf r$
+\ENDFOR
+\RETURN $\boldsymbol\beta$ \COMMENT{predict $\sum_i\beta_iK(\mathbf{x}^{(i)},\mathbf{x})$}
+\end{algorithmic}
+\end{algorithm}
+```
 
 ::: {#thm-kernel-psd .theorem name="Kernels are exactly the positive semidefinite functions"}
 
@@ -56,7 +124,10 @@ A function $K:\mathcal X\times\mathcal X\to\mathbb{R}$ is a kernel if and only i
 4. This does not depend on how $f$ and $g$ are written. Using the symmetry of $K$, $f(\mathbf{z})=\sum_ia_iK(\mathbf{x}^{(i)},\mathbf{z})$, so
 
    $$
-   \langle f,g\rangle=\sum_jb_j\sum_ia_iK(\mathbf{x}^{(i)},\mathbf{z}^{(j)})=\sum_jb_jf(\mathbf{z}^{(j)}),
+   \begin{aligned}
+   \langle f,g\rangle &=\sum_jb_j\sum_ia_iK(\mathbf{x}^{(i)},\mathbf{z}^{(j)}) \\
+   &=\sum_jb_jf(\mathbf{z}^{(j)}),
+   \end{aligned}
    $$
 
    which depends on $f$ only as a function; in the same way $\langle f,g\rangle=\sum_ia_ig(\mathbf{x}^{(i)})$ depends on $g$ only as a function. In particular $\langle f,k_{\mathbf{z}}\rangle=f(\mathbf{z})$.
@@ -84,7 +155,11 @@ By @thm-kernel-psd it is enough to check that every kernel matrix is positive se
 2. *Product.* Write $B=\sum_k\lambda_k\mathbf{u}_k\mathbf{u}_k^{\mathsf T}$ with $\lambda_k\ge0$ (spectral theorem). The kernel matrix of $K_1K_2$ has entries $A_{ij}B_{ij}$, so for $\mathbf{c}\in\mathbb{R}^N$,
 
    $$
-   \sum_{i,j}c_ic_jA_{ij}B_{ij}=\sum_k\lambda_k\sum_{i,j}(c_iu_{k,i})A_{ij}(c_ju_{k,j})\ge0,
+   \begin{aligned}
+   &\sum_{i,j}c_ic_jA_{ij}B_{ij}\\
+   &\quad=\sum_k\lambda_k\sum_{i,j}(c_iu_{k,i})A_{ij}(c_ju_{k,j})\\
+   &\quad\ge0,
+   \end{aligned}
    $$
 
    since each inner sum is $\mathbf{v}^{\mathsf T}A\mathbf{v}$ with $v_i=c_iu_{k,i}$.
@@ -96,49 +171,15 @@ By @thm-kernel-psd it is enough to check that every kernel matrix is positive se
 5. *Consequences.* $\mathbf{x}^{\mathsf T}\mathbf{z}$ is a kernel ($\phi=\mathrm{id}$) and so is the constant $c\ge0$, so $(\mathbf{x}^{\mathsf T}\mathbf{z}+c)^k$ is a kernel by steps 1 and 2. For the Gaussian kernel,
 
    $$
-   e^{-\lVert\mathbf{x}-\mathbf{z}\rVert^2/(2\tau^2)}=e^{-\lVert\mathbf{x}\rVert^2/(2\tau^2)}\,e^{\mathbf{x}^{\mathsf T}\mathbf{z}/\tau^2}\,e^{-\lVert\mathbf{z}\rVert^2/(2\tau^2)},
+   \begin{aligned}
+   &e^{-\lVert\mathbf{x}-\mathbf{z}\rVert^2/(2\tau^2)}\\
+   &\quad=e^{-\lVert\mathbf{x}\rVert^2/(2\tau^2)}\,e^{\mathbf{x}^{\mathsf T}\mathbf{z}/\tau^2}\,\\
+   &\qquad\cdot e^{-\lVert\mathbf{z}\rVert^2/(2\tau^2)},
+   \end{aligned}
    $$
 
    which is step 4 applied to the kernel $\exp(\mathbf{x}^{\mathsf T}\mathbf{z}/\tau^2)$ of step 3.
 
 :::
 
-::: {#def-kernel-trick .definition name="The kernel trick for least squares"}
-
-Gradient descent on the squared loss with features $\phi$ (batch version, step size $\alpha$) updates
-
-$$
-\boldsymbol\theta\leftarrow\boldsymbol\theta+\alpha\sum_{i=1}^N\bigl(y^{(i)}-\langle\boldsymbol\theta,\phi(\mathbf{x}^{(i)})\rangle\bigr)\phi(\mathbf{x}^{(i)}).
-$$
-
-The *kernelized* version keeps coefficients $\boldsymbol\beta\in\mathbb{R}^N$ instead, starting from $\boldsymbol\beta=\mathbf{0}$, and updates
-
-$$
-\beta_i\leftarrow\beta_i+\alpha\Bigl(y^{(i)}-\sum_{j=1}^N\beta_jK(\mathbf{x}^{(i)},\mathbf{x}^{(j)})\Bigr)\quad(i=1,\dots,N),\qquad\text{that is,}\quad\boldsymbol\beta\leftarrow\boldsymbol\beta+\alpha(\mathbf{y}-K\boldsymbol\beta),
-$$
-
-and predicts $\sum_i\beta_iK(\mathbf{x}^{(i)},\mathbf{x})$ at a new input $\mathbf{x}$.
-
-:::
-
-::: {#prp-kernel-trick .proposition name="The kernelized updates are the same algorithm"}
-
-If gradient descent of @def-kernel-trick starts at $\boldsymbol\theta=\mathbf{0}$, then after every step $\boldsymbol\theta=\sum_i\beta_i\phi(\mathbf{x}^{(i)})$, where $\boldsymbol\beta$ follows the kernelized updates, and the two versions make the same predictions. Each kernelized step costs $O(N^2)$ kernel-matrix operations (after computing $K$ once), independent of the dimension of $\phi$.
-
-:::
-
-::: {.proof}
-
-1. At the start both $\boldsymbol\theta$ and $\sum_i\beta_i\phi(\mathbf{x}^{(i)})$ are $\mathbf{0}$.
-
-2. Suppose $\boldsymbol\theta=\sum_j\beta_j\phi(\mathbf{x}^{(j)})$ before a step. Then $\langle\boldsymbol\theta,\phi(\mathbf{x}^{(i)})\rangle=\sum_j\beta_jK(\mathbf{x}^{(j)},\mathbf{x}^{(i)})$, so the update adds $\sum_i\alpha\bigl(y^{(i)}-\sum_j\beta_jK_{ij}\bigr)\phi(\mathbf{x}^{(i)})$ to $\boldsymbol\theta$: exactly $\sum_i(\text{change in }\beta_i)\,\phi(\mathbf{x}^{(i)})$. By induction the relation holds after every step.
-
-3. The prediction $\langle\boldsymbol\theta,\phi(\mathbf{x})\rangle=\sum_i\beta_iK(\mathbf{x}^{(i)},\mathbf{x})$ needs only kernel values.
-
-:::
-
-::: {#rmk-kernels-1 .remark name="Kernels as similarity" editor="No figure: kernelized least squares on a small example draws the same fitted curve as least squares on the explicit features, so a picture would not show the trick, which is about cost."}
-
-$K(\mathbf{x},\mathbf{z})$ is large when $\phi(\mathbf{x})$ and $\phi(\mathbf{z})$ point the same way, so a kernel can be designed as a measure of similarity (between strings, graphs or images) without writing $\phi$ down; @thm-kernel-psd says which similarity measures are allowed. Any algorithm that touches the inputs only through inner products can be kernelized this way, the support vector machine (@sec-ai-kernel-methods-support-vector-machines) being the main example. The price is that predictions cost $O(N)$ kernel evaluations each, like the non-parametric method of @def-locally-weighted-regression.
-
-:::
+**Kernels as similarity.** $K(\mathbf{x},\mathbf{z})$ is large when $\phi(\mathbf{x})$ and $\phi(\mathbf{z})$ point the same way, so a kernel can be designed as a measure of similarity (between strings, graphs or images) without writing $\phi$ down; @thm-kernel-psd says which similarity measures are allowed. Any algorithm that touches the inputs only through inner products can be kernelized in this way, the support vector machine (@sec-ai-kernel-methods-support-vector-machines) being the main example. The price is that each prediction costs $N$ kernel evaluations, as for the non-parametric method of @def-locally-weighted-regression.

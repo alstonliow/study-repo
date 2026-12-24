@@ -279,7 +279,7 @@ chapters:
   points:
   - id: '25.1'
     title: SGD
-    covers: [def-stochastic-gradient-descent, rmk-gradient-descent-2]
+    covers: [def-stochastic-gradient-descent]
 - num: 26
   title: Structure of neural nets
   points:

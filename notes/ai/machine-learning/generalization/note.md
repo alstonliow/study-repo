@@ -138,14 +138,6 @@ Least squares polynomials of degree $1$, $3$ and $9$ fitted to ten noisy samples
 
 Training error always decreases as the hypothesis class grows; the risk first decreases and then increases. Ways to control overfitting all limit how closely the training data is followed: fewer or simpler features, a smaller hypothesis class, smoothing of estimated probabilities (@def-laplace-smoothing), regularisation (penalising large parameters), stopping iterative training early, and more training data, which makes accidents rarer.
 
-::: {#rmk-tuning .remark name="Tuning hyperparameters"}
+**Tuning.** To choose a hyperparameter, train one predictor for each candidate value on the training data, measure each on the held-out data and keep the value with the lowest held-out error; often one then retrains with that value on the training and held-out data together. With little data, *cross-validation* (@def-cross-validation) takes turns as to which part is held out and averages the errors.
 
-To tune a hyperparameter, train one predictor per candidate value on the training data, measure each on the held-out data, and keep the value with the lowest held-out error; then, often, retrain on training and held-out data together with that value. With little data, *cross-validation* rotates which part is held out and averages the errors.
-
-:::
-
-::: {#rmk-baselines-confidence .remark name="Baselines and confidences"}
-
-A test accuracy means little without a *baseline*: the simplest sensible predictor, such as always predicting the most frequent label, or a published simple method. If $90\%$ of emails are ham, a filter with $90\%$ accuracy has learnt nothing. Many classifiers also report a *confidence*, such as $P(y\mid x)$ from naive Bayes (@def-naive-bayes) or logistic regression (@def-logistic-regression). A classifier is *calibrated* if, among the predictions made with confidence about $p$, a fraction about $p$ is correct; naive Bayes tends to be overconfident, because it counts correlated features as independent evidence. When errors occur, inspecting them usually suggests better features, which help more than tuning.
-
-:::
+**Reading the result.** A test accuracy means little without a *baseline*, the simplest sensible predictor, such as always predicting the most frequent label. If $90\%$ of emails are wanted mail, a filter with $90\%$ accuracy has learnt nothing. Many classifiers also report a *confidence* $P(y\mid x)$, as naive Bayes (@def-naive-bayes) and logistic regression (@def-logistic-regression) do. A classifier is *calibrated* if, among the predictions made with confidence about $p$, a fraction of about $p$ is correct; naive Bayes tends to be too confident, because it counts correlated features as independent evidence. Looking at the wrong predictions one by one usually suggests better features, which helps more than further tuning.

@@ -8,7 +8,7 @@ status: draft
 
 <!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lecture 3 (logistic function, logistic loss, gradient descent), in our own wording. The convexity proposition is our own addition; proofs written out in steps. -->
 
-To get useful gradients, the classifier outputs a probability for each label instead of a hard label, and the loss rewards giving the correct label high probability.
+How can a linear classifier be fitted by gradient descent, when the zero-one loss gives no direction (@prp-zero-one-loss-gradient)? Let the classifier output a probability for each label instead of a hard label, and let the loss reward a high probability for the correct one.
 
 ::: {#def-logistic-function .definition name="Logistic function"}
 
@@ -65,22 +65,24 @@ The logistic function $\sigma(z)=1/(1+e^{-z})$ squashes any real score into $(0,
 The *logistic regression* model for labels $y\in\{-1,+1\}$ turns the logit into probabilities
 
 $$
-p_\theta(y=+1\mid\mathbf{x})=\sigma(\mathbf{w}\cdot\mathbf{x}+b),\qquad p_\theta(y=-1\mid\mathbf{x})=\sigma\bigl(-(\mathbf{w}\cdot\mathbf{x}+b)\bigr),
+\begin{gathered}
+p_\theta(y=+1\mid\mathbf{x})=\sigma(\mathbf{w}\cdot\mathbf{x}+b), \\
+p_\theta(y=-1\mid\mathbf{x})=\sigma\bigl(-(\mathbf{w}\cdot\mathbf{x}+b)\bigr),
+\end{gathered}
 $$
 
 that is, $p_\theta(y\mid\mathbf{x})=\sigma\bigl(y\,(\mathbf{w}\cdot\mathbf{x}+b)\bigr)$, a function of the margin $m=y\,(\mathbf{w}\cdot\mathbf{x}+b)$. Its loss is the *logistic loss*
 
 $$
-\text{Loss}(\mathbf{x},y,\theta)=-\log\sigma(m)=\log\bigl(1+e^{-m}\bigr).
+\begin{aligned}
+\text{Loss}(\mathbf{x},y,\theta)&=-\log\sigma(m)\\
+&=\log\bigl(1+e^{-m}\bigr).
+\end{aligned}
 $$
 
 :::
 
-::: {#rmk-logistic-regression-1 .remark name="Maximum likelihood"}
-
-The loss comes from the *maximum likelihood* principle: choose $\theta$ so that the model gives the observed training labels the highest probability. Treating examples as independent, that probability is $\prod_{(\mathbf{x},y)\in\mathcal D}p_\theta(y\mid\mathbf{x})$. Maximizing it is the same as maximizing the sum of logarithms, and negating that sum (and dividing by $\lvert\mathcal D\rvert$) gives the training logistic loss. The logistic loss decreases smoothly in the margin and tends to $0$ as the margin grows, whereas the zero-one loss jumps at margin $0$ (@fig-logistic-regression-1).
-
-:::
+The loss comes from *maximum likelihood*: choose $\theta$ so that the model gives the observed training labels the highest probability. Treating examples as independent, that probability is $\prod_{(\mathbf{x},y)\in\mathcal D}p_\theta(y\mid\mathbf{x})$. Taking the logarithm, changing the sign and dividing by $\lvert\mathcal D\rvert$ gives the training logistic loss. Unlike the zero-one loss, it decreases smoothly as the margin grows (@fig-logistic-regression-1).
 
 ::: {#fig-logistic-regression-1}
 
@@ -110,8 +112,10 @@ Zero-one loss and logistic loss as functions of the margin. The zero-one loss is
 With margin $m=y\,(\mathbf{w}\cdot\mathbf{x}+b)$,
 
 $$
-\nabla_{\mathbf{w}}\text{Loss}(\mathbf{x},y,\theta)=-\sigma(-m)\,y\,\mathbf{x},\qquad
-\frac{\partial}{\partial b}\text{Loss}(\mathbf{x},y,\theta)=-\sigma(-m)\,y .
+\begin{gathered}
+\nabla_{\mathbf{w}}\text{Loss}(\mathbf{x},y,\theta)=-\sigma(-m)\,y\,\mathbf{x}, \\
+\frac{\partial}{\partial b}\text{Loss}(\mathbf{x},y,\theta)=-\sigma(-m)\,y.
+\end{gathered}
 $$
 
 :::
@@ -120,7 +124,11 @@ $$
 
 1. As a function of $m$, $\text{Loss}=-\log\sigma(m)$, so by @prp-logistic-function (part 4)
 $$
-\frac{d\,\text{Loss}}{dm}=-\frac{\sigma'(m)}{\sigma(m)}=-\frac{\sigma(m)\sigma(-m)}{\sigma(m)}=-\sigma(-m).
+\begin{aligned}
+\frac{d\,\text{Loss}}{dm} &=-\frac{\sigma'(m)}{\sigma(m)} \\
+&=-\frac{\sigma(m)\sigma(-m)}{\sigma(m)} \\
+&=-\sigma(-m).
+\end{aligned}
 $$
 
 2. The margin is linear in the parameters, with $\nabla_{\mathbf{w}}m=y\,\mathbf{x}$ and $\partial m/\partial b=y$.
@@ -147,16 +155,31 @@ For every example, $\theta\mapsto\text{Loss}(\mathbf{x},y,\theta)$ is convex, an
 
 :::
 
+**Computing it safely.** For a large negative margin $e^{-m}$ overflows. Use
+$$\begin{aligned}
+&\log(1+e^{-m})\\
+&\quad=\max(0,-m)+\operatorname{log1p}\bigl(e^{-\lvert m\rvert}\bigr),
+\end{aligned}$$
+where $\operatorname{log1p}(u)=\log(1+u)$ is the library function, and $\sigma(z)=e^z/(1+e^z)$ when $z<0$.
+
+**When to stop, and a penalty.** If the training data is separable, the loss has no minimum: scaling up a separating $(\mathbf w,b)$ always lowers it, so the weights grow for ever. Stop when the gradient is small or after $T$ steps, and add the *$L_2$ penalty* $\frac\lambda2\lVert\mathbf w\rVert^2$ to the training loss, which adds $\lambda\mathbf w$ to the gradient. With $\lambda>0$ and both labels present a minimum exists, since the penalty grows with $\mathbf w$ and an example of one of the labels punishes a large $\lvert b\rvert$.
+
 ```{=latex}
 \begin{algorithm}
 \caption{Logistic regression by gradient descent}
 \begin{algorithmic}
-\INPUT Training data $\mathcal D$ with labels $\pm1$, learning rate $\eta$, number of steps $T$
+\INPUT Training data $\mathcal D$ with labels $\pm1$, learning rate $\eta$, penalty $\lambda\ge0$, step limit $T$, tolerance $\epsilon$
 \OUTPUT Parameters $(\mathbf{w},b)$
 \STATE $\mathbf{w}\gets\mathbf{0}$; $b\gets0$
 \FOR{$t=1$ \TO $T$}
     \STATE $c(\mathbf{x},y)\gets-\sigma\bigl(-y(\mathbf{w}\cdot\mathbf{x}+b)\bigr)\,y$ for each $(\mathbf{x},y)\in\mathcal D$
-    \STATE $\mathbf{w}\gets\mathbf{w}-\eta\,\frac{1}{\lvert\mathcal D\rvert}\sum_{(\mathbf{x},y)}c(\mathbf{x},y)\,\mathbf{x}$; \quad $b\gets b-\eta\,\frac{1}{\lvert\mathcal D\rvert}\sum_{(\mathbf{x},y)}c(\mathbf{x},y)$
+    \STATE $\mathbf{g}\gets\frac{1}{\lvert\mathcal D\rvert}\sum_{(\mathbf{x},y)}c(\mathbf{x},y)\,\mathbf{x}+\lambda\mathbf{w}$
+    \STATE $g_b\gets\frac{1}{\lvert\mathcal D\rvert}\sum_{(\mathbf{x},y)}c(\mathbf{x},y)$
+    \IF{$\lVert(\mathbf{g},g_b)\rVert\le\epsilon$}
+        \RETURN $(\mathbf{w},b)$
+    \ENDIF
+    \STATE $\mathbf{w}\gets\mathbf{w}-\eta\,\mathbf{g}$
+    \STATE $b\gets b-\eta\,g_b$
 \ENDFOR
 \RETURN $(\mathbf{w},b)$
 \end{algorithmic}
@@ -189,3 +212,15 @@ On the data of @exm-linear-classification-1, gradient descent from $\mathbf{w}=\
 Decision boundaries during the run of @exm-logistic-regression-1 after $1$, $5$ and $20$ steps (filled point label $+1$, hollow points $-1$). The boundary settles between the classes as gradient descent increases the margins.
 
 :::
+
+**Labels $0$ and $1$.** The CS229 problem sets write $y\in\{0,1\}$, put a constant $1$ into $\mathbf x$ for the bias and set $h_i=\sigma(\boldsymbol\theta^{\mathsf T}\mathbf x^{(i)})$. The log-likelihood is $\ell(\boldsymbol\theta)=\sum_i\bigl[y^{(i)}\log h_i+(1-y^{(i)})\log(1-h_i)\bigr]$, to be maximised.
+
+1. With $z=\boldsymbol\theta^{\mathsf T}\mathbf x^{(i)}$, the derivative of the $i$th term in $z$ is $y^{(i)}(1-h_i)-(1-y^{(i)})h_i=y^{(i)}-h_i$.
+
+2. Hence $\nabla\ell=X^{\mathsf T}(\mathbf y-\mathbf h)$, where $X$ has the rows $\mathbf x^{(i)\mathsf T}$.
+
+3. Differentiating $y^{(i)}-h_i$ once more gives $-h_i(1-h_i)$, so $\nabla^2\ell=-X^{\mathsf T}SX$ with $S=\operatorname{diag}\bigl(h_i(1-h_i)\bigr)$.
+
+A *Newton step* (@sec-math-optimization-descent-newton-interior-point-newtons-method-for-minimization) is therefore
+$$\boldsymbol\theta\gets\boldsymbol\theta+(X^{\mathsf T}SX)^{-1}X^{\mathsf T}(\mathbf y-\mathbf h),$$
+computed by solving $(X^{\mathsf T}SX)\,\Delta=X^{\mathsf T}(\mathbf y-\mathbf h)$ by Cholesky (@def-cholesky-factorization), not by forming the inverse. A problem with training examples weighted around a query point is @prob-cs229hw-1-q2.

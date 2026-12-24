@@ -69,15 +69,32 @@ $$
 
 :::
 
+**In floating point.** For a small $\tau$ the exponentials underflow: with $\tau=0.01$ and nearest point $0.5$ away, every weight is $e^{-1250}$, stored as $0$. Multiplying all weights by one constant does not change $\boldsymbol\theta$, so subtract the smallest squared distance in the exponent; the nearest example then has weight $1$. If the points with non-negligible weight are still too few to fix a line, $X^{\mathsf T}WX$ is singular: add $\lambda I$ with a small $\lambda$. (With a penalty on $\boldsymbol\theta$, as in @prob-cs229hw-1-q2, rescaling the weights does change the answer.)
+
+```{=latex}
+\begin{algorithm}
+\caption{Locally weighted regression: one prediction}
+\begin{algorithmic}
+\INPUT examples $(\mathbf{x}^{(i)},y^{(i)})$, query $\mathbf{x}$, bandwidth $\tau$, small $\lambda>0$
+\STATE $d_i\gets\lVert\mathbf{x}^{(i)}-\mathbf{x}\rVert^2$
+\STATE $w^{(i)}\gets\exp\bigl(-(d_i-\min_jd_j)/(2\tau^2)\bigr)$
+\STATE $A\gets\sum_iw^{(i)}\mathbf{x}^{(i)}\mathbf{x}^{(i)\mathsf T}$
+\STATE $\mathbf{c}\gets\sum_iw^{(i)}y^{(i)}\mathbf{x}^{(i)}$
+\STATE solve $A\boldsymbol\theta=\mathbf{c}$ by Cholesky; if it fails, solve $(A+\lambda I)\boldsymbol\theta=\mathbf{c}$
+\RETURN $\boldsymbol\theta^{\mathsf T}\mathbf{x}$
+\end{algorithmic}
+\end{algorithm}
+```
+
 ::: {#exm-locally-weighted-regression-1 .example name="Points on a parabola"}
 
 Take the four points $(0,0),(1,1),(2,4),(3,9)$ on $y=x^2$ and the query $x=1.5$, where the true value is $2.25$.
 
-| bandwidth $\tau$ | weights of $x=0,1,2,3$ | fitted line | prediction at $1.5$ |
+| bandwidth $\tau$ | weights at *x* = 0, 1, 2, 3 | fitted line | prediction at 1.5 |
 |---|---|---|---|
-| $0.5$ | $0.011,\ 0.607,\ 0.607,\ 0.011$ | $-1.964+3x$ | $2.536$ |
-| $1$ | $0.325,\ 0.883,\ 0.883,\ 0.325$ | $-1.462+3x$ | $3.038$ |
-| $100$ | all about $1$ | $-1+3x$ | $3.5$ |
+| 0.5 | 0.011, 0.607, 0.607, 0.011 | −1.964 + 3*x* | 2.536 |
+| 1 | 0.325, 0.882, 0.882, 0.325 | −1.462 + 3*x* | 3.038 |
+| 100 | all about 1 | −1 + 3*x* | 3.5 |
 
 As $\tau\to\infty$ every weight tends to $1$ and the method becomes ordinary least squares. A small bandwidth listens mainly to the two nearest points, whose chord passes closer to the curve. (The slope is $3$ in every row because the weights are symmetric about $1.5$.)
 
@@ -107,8 +124,4 @@ The four points of @exm-locally-weighted-regression-1 on $y=x^2$ (faint), the le
 
 :::
 
-::: {#rmk-locally-weighted-regression-1 .remark name="Parametric and non-parametric"}
-
-Ordinary linear regression is *parametric*: after training, the fixed vector $\boldsymbol\theta$ is all that is kept. Locally weighted regression is *non-parametric*: every prediction needs the whole training set, so the amount of stored information grows with $N$. The bandwidth plays the role of a hyperparameter: too small and the fit follows the noise, too large and it misses the curvature (@def-overfitting).
-
-:::
+Ordinary linear regression is *parametric*: after training, the fixed vector $\boldsymbol\theta$ is all that is kept. Locally weighted regression is *non-parametric*: every prediction needs the whole training set, so what must be stored grows with $N$. The bandwidth is a hyperparameter: too small and the fit follows the noise, too large and it misses the curvature (@def-overfitting). The same weights can be put on the log-likelihood of logistic regression (@sec-ai-linear-models-logistic-regression), which is what @prob-cs229hw-1-q2 asks for.

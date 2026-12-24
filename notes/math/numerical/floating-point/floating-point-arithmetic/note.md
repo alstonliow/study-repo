@@ -14,7 +14,12 @@ A computer stores a real number with a fixed number of significant digits and a 
 ::: {#def-floating-point-system .definition name="Floating-point numbers"}
 
 Fix a base $\beta\ge2$, a precision $t\ge1$ and an exponent range $e_{\min}\le e\le e_{\max}$. The *floating-point numbers* are $0$ and
-$$x=\pm\,\frac{m}{\beta^{t}}\,\beta^{e},\qquad m\in\mathbb{Z},\quad \beta^{t-1}\le m<\beta^{t},\quad e_{\min}\le e\le e_{\max}.$$
+$$\begin{gathered}
+x=\pm\,\frac{m}{\beta^{t}}\,\beta^{e}, \\
+m\in\mathbb{Z}, \\
+\beta^{t-1}\le m<\beta^{t}, \\
+e_{\min}\le e\le e_{\max}.
+\end{gathered}$$
 The integer $m$ is the *significand* (it has exactly $t$ digits in base $\beta$) and $e$ the *exponent*. The *unit roundoff* or *machine epsilon* is
 $$\varepsilon_{\text{mach}}=\tfrac12\,\beta^{1-t}.$$
 
@@ -38,14 +43,17 @@ Between $\beta^{e-1}$ and $\beta^{e}$ the numbers are equally spaced with gap $\
 \end{center}
 ```
 
-The positive numbers of the toy system $\beta=2$, $t=3$, $-1\le e\le3$: significands $m=4,5,6,7$ give $x=\tfrac m8\,2^{e}$. Each binade $[2^{e-1},2^{e})$ (marked at the thick ticks) holds four equally spaced numbers, and the spacing doubles from one binade to the next.
+The positive numbers of the toy system $\beta=2$, $t=3$, $-1\le e\le3$: significands $m=4,5,6,7$ give $x=\tfrac m8\,2^{e}$. Each interval $[2^{e-1},2^{e})$ (between thick ticks) holds four equally spaced numbers, and the spacing doubles from one interval to the next.
 
 :::
 
 ::: {#thm-rounding-relative-error .theorem name="Rounding has relative error at most $\varepsilon_{\text{mach}}$"}
 
 Let $\operatorname{fl}(x)$ be a nearest floating-point number to a real $x$ with $\beta^{e_{\min}-1}\le\lvert x\rvert\le\beta^{e_{\max}}(1-\beta^{-t})$ (no underflow or overflow). Then
-$$\operatorname{fl}(x)=x(1+\delta)\qquad\text{for some }\lvert\delta\rvert\le\varepsilon_{\text{mach}}.$$
+$$\begin{gathered}
+\operatorname{fl}(x)=x(1+\delta)\\
+\text{for some }\lvert\delta\rvert\le\varepsilon_{\text{mach}}.
+\end{gathered}$$
 
 :::
 
@@ -64,7 +72,10 @@ $$\operatorname{fl}(x)=x(1+\delta)\qquad\text{for some }\lvert\delta\rvert\le\va
 ::: {#def-floating-point-operations .definition name="Floating-point operations"}
 
 For floating-point $x,y$ and an operation $*\in\{+,-,\times,\div\}$, the computed result is $x\circledast y=\operatorname{fl}(x*y)$: the exact result, correctly rounded. Combined with @thm-rounding-relative-error this gives the *fundamental axiom of floating-point arithmetic*:
-$$x\circledast y=(x*y)(1+\delta),\qquad \lvert\delta\rvert\le\varepsilon_{\text{mach}},$$
+$$\begin{gathered}
+x\circledast y=(x*y)(1+\delta),\\
+\lvert\delta\rvert\le\varepsilon_{\text{mach}},
+\end{gathered}$$
 whenever $x*y$ neither overflows nor underflows. The IEEE 754 standard requires this for $+,-,\times,\div$ and $\sqrt{\ }$.
 
 :::
@@ -134,8 +145,4 @@ Error of the forward difference for $f(x)=e^x$ at $x=1$ in double precision, $h=
 
 :::
 
-::: {#rmk-floating-point-arithmetic-1 .remark name="Floating point is not random noise"}
-
-Floating-point results are deterministic and often exact: sums and products of small integers, multiplication by powers of two, and $x-y$ when $y/2\le x\le2y$ (Sterbenz) incur no error at all. What is lost is *associativity*: $(x\oplus y)\oplus z$ and $x\oplus(y\oplus z)$ can differ, so reordering a computation changes its rounding errors. Error analysis therefore asks how errors propagate through a particular algorithm, which is the subject of @sec-math-numerical-floating-point-stability-and-backward-error.
-
-:::
+Floating-point errors are not random noise: the results are deterministic and often exact. Sums and products of small integers, multiplication by powers of two, and $x-y$ with $y/2\le x\le2y$ (Sterbenz) have no error at all. What is lost is *associativity*: $(x\oplus y)\oplus z$ and $x\oplus(y\oplus z)$ can differ, so reordering a computation changes its rounding errors. How they propagate through a particular algorithm is the subject of @sec-math-numerical-floating-point-stability-and-backward-error.

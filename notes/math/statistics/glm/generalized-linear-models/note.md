@@ -8,6 +8,8 @@ status: draft
 
 <!-- Added 2026-11-21 from Stanford CS229 lecture notes (version of 23 August 2026), Chapter 3 (constructing GLMs; least squares and logistic regression as GLMs) and Chapter 2.4 (Newton's method for the log-likelihood), in our own wording. The general gradient and Hessian, the Poisson example and the Newton step for any GLM are our own; proofs written out in steps. -->
 
+<!-- Added 2026-12-24: the canonical-link IRLS loop with start, stop rule and the separable case (standard practice, in our own words). -->
+
 Linear regression and logistic regression look like separate inventions, but both arise from one recipe: choose an exponential family for the label, let its natural parameter be linear in the input, and fit by maximum likelihood.
 
 ::: {#def-glm .definition name="Generalized linear model"}
@@ -43,7 +45,12 @@ $$
 has gradient and Hessian
 
 $$
-\nabla\ell(\boldsymbol\theta)=\sum_{i=1}^N\bigl(y^{(i)}-h_{\boldsymbol\theta}(\mathbf{x}^{(i)})\bigr)\mathbf{x}^{(i)},\qquad \nabla^2\ell(\boldsymbol\theta)=-\sum_{i=1}^Na''\bigl(\boldsymbol\theta^{\mathsf T}\mathbf{x}^{(i)}\bigr)\,\mathbf{x}^{(i)}\mathbf{x}^{(i)\mathsf T}.
+\begin{aligned}
+&\nabla\ell(\boldsymbol\theta)\\
+&\quad=\sum_{i=1}^N\bigl(y^{(i)}-h_{\boldsymbol\theta}(\mathbf{x}^{(i)})\bigr)\mathbf{x}^{(i)},\\
+&\nabla^2\ell(\boldsymbol\theta)\\
+&\quad=-\sum_{i=1}^Na''\bigl(\boldsymbol\theta^{\mathsf T}\mathbf{x}^{(i)}\bigr)\,\mathbf{x}^{(i)}\mathbf{x}^{(i)\mathsf T}.
+\end{aligned}
 $$
 
 The Hessian is negative semidefinite, so $\ell$ is concave.
@@ -62,17 +69,13 @@ The Hessian is negative semidefinite, so $\ell$ is concave.
 
 :::
 
-::: {#rmk-glm-1 .remark name="One update rule for all GLMs"}
-
 By @thm-glm-likelihood, stochastic gradient ascent on the log-likelihood uses the same rule for every GLM,
 
 $$
 \boldsymbol\theta\leftarrow\boldsymbol\theta+\alpha\bigl(y^{(i)}-h_{\boldsymbol\theta}(\mathbf{x}^{(i)})\bigr)\mathbf{x}^{(i)},
 $$
 
-"prediction error times input"; only $h_{\boldsymbol\theta}$ changes. For least squares this is the LMS (Widrow–Hoff) rule, the stochastic gradient step on the squared loss (@def-stochastic-gradient-descent). Concavity means there are no spurious local maxima.
-
-:::
+"prediction error times input"; only $h_{\boldsymbol\theta}$ changes. For least squares this is the LMS (Widrow–Hoff) rule, the stochastic gradient step on the squared loss (@def-stochastic-gradient-descent), up to a factor $2$ in $\alpha$.
 
 ::: {#prp-glm-newton-step .proposition name="Newton's method for a GLM"}
 
@@ -98,11 +101,33 @@ For logistic regression $S=\operatorname{diag}\bigl(h_i(1-h_i)\bigr)$. For least
 
 :::
 
-::: {#rmk-glm-2 .remark name="Softmax as a GLM" editor="The Newton iterates of a small logistic regression are drawn in the IRLS example below (IRLS is Newton's method for the canonical link); the general Newton picture is in the convex optimization notes."}
+The same step is a weighted least squares fit of the values $\mathbf z=X\boldsymbol\theta+S^{-1}(\mathbf y-\mathbf h)$ with weights $S$, so the loop is also called *iteratively reweighted least squares* (IRLS). Start at $\boldsymbol\theta=\mathbf 0$ and stop when the step is tiny. On separable binary data there is no maximum, the weights $h_i(1-h_i)$ go to $0$ and $\boldsymbol\theta$ grows without end: the step limit or a penalty $\frac\lambda2\lVert\boldsymbol\theta\rVert^2$, which adds $-\lambda\boldsymbol\theta$ to the gradient and $\lambda I$ to $X^{\mathsf T}SX$, ends this.
 
-The categorical distribution on $K$ classes is also an exponential family: take $T(y)$ to be the one-hot vector of $y$ without its last entry and $\eta_k=\log(\phi_k/\phi_{K-1})$. Its canonical response is the softmax, and making each $\eta_k$ linear in $\mathbf{x}$ gives the multiclass linear model of @def-softmax. Newton's method on logistic regression is usually much faster than gradient ascent in iterations (quadratic convergence near the optimum, @thm-newton-classical-convergence), but each step solves a $d\times d$ system, so it is preferred when $d$ is small.
+```{=latex}
+\begin{algorithm}
+\caption{IRLS for a GLM with the canonical link}
+\begin{algorithmic}
+\INPUT $X$, $\mathbf y$, mean function $g=a'$, variance $a''$, penalty $\lambda\ge0$
+\STATE $\boldsymbol\theta\gets\mathbf 0$
+\FOR{$k=1$ \TO $50$}
+    \STATE $h_i\gets g(\boldsymbol\theta^{\mathsf T}\mathbf x^{(i)})$
+    \STATE $s_i\gets a''(\boldsymbol\theta^{\mathsf T}\mathbf x^{(i)})$
+    \STATE solve $(X^{\mathsf T}SX+\lambda I)\,\Delta=X^{\mathsf T}(\mathbf y-\mathbf h)-\lambda\boldsymbol\theta$ by Cholesky
+    \STATE $\boldsymbol\theta\gets\boldsymbol\theta+\Delta$
+    \IF{$\max_j\lvert\Delta_j\rvert<10^{-8}$}
+        \RETURN $\boldsymbol\theta$
+    \ENDIF
+\ENDFOR
+\RETURN $\boldsymbol\theta$
+\end{algorithmic}
+\end{algorithm}
+```
 
-:::
+Compared with gradient ascent, Newton's method on logistic regression usually needs far fewer iterations (it converges quadratically near the optimum, @thm-newton-classical-convergence), but each step solves a $d\times d$ system, so it suits a small $d$.
+
+**Softmax as a GLM.** The categorical distribution on $K$ classes is also an exponential family: take $T(y)$ to be the one-hot vector of $y$ without its last entry and $\eta_k=\log(\phi_k/\phi_{K-1})$. Its canonical response is the softmax, and making each $\eta_k$ linear in $\mathbf{x}$ gives the multiclass linear model of @def-softmax.
+
+The rest of this note treats other link functions and a dispersion parameter. CS229 does not use them, so a first reading may stop here.
 
 <!-- Added 2026-11-21 from MIT 18.650 (Fall 2016), Chapter 10 (GLMs with a dispersion parameter and an arbitrary link: link functions, canonical link, log-likelihood, Fisher scoring, iteratively reweighted least squares), in our own wording; derivations written out in steps, the numerical example is our own. Overlap with def-glm, thm-glm-likelihood and prp-glm-newton-step (the canonical case): owner approved 2026-11-21 to keep both levels, linked by generalizes, since CS229 covers only the canonical blocks; the canonical link points to def-glm instead of being defined twice. -->
 
@@ -110,8 +135,12 @@ The model of @def-glm ties the natural parameter to the input directly, $\eta=\b
 
 ::: {#def-link-function .definition name="Link function, canonical link" generalizes="def-glm"}
 
-A *link function* is a strictly increasing, differentiable function $g$ from the range of the mean to $\mathbb{R}$; the GLM with link $g$ assumes
-$$g(\mu_i)=X_i^{\mathsf T}\beta,\qquad\text{that is}\qquad \mu_i=g^{-1}(X_i^{\mathsf T}\beta).$$
+A *link function* is a strictly monotone, twice differentiable function $g$ with $g'\ne0$ from the range of the mean to $\mathbb{R}$; the GLM with link $g$ assumes
+$$\begin{gathered}
+g(\mu_i)=X_i^{\mathsf T}\beta, \\
+\text{that is} \\
+\mu_i=g^{-1}(X_i^{\mathsf T}\beta).
+\end{gathered}$$
 The *canonical link* is $g=(b')^{-1}$, the link for which $\theta_i=X_i^{\mathsf T}\beta$, which is the model of @def-glm (there with $\phi=1$); it is strictly increasing because $b''>0$. In general $\theta_i=h(X_i^{\mathsf T}\beta)$ with $h=(b')^{-1}\circ g^{-1}=(g\circ b')^{-1}$, and $h$ is the identity exactly for the canonical link.
 
 :::
@@ -169,11 +198,19 @@ Inverse links of three canonical GLMs: identity (normal, $\mu\in\mathbb R$, resc
 ::: {#thm-glm-score-information .theorem name="Score and Fisher information of a GLM" generalizes="thm-glm-likelihood"}
 
 Let $Y_1,\dots,Y_n$ be independent given the fixed covariates, following the GLM with link $g$. Write $\eta_i=X_i^{\mathsf T}\beta$, $\mu_i=g^{-1}(\eta_i)$ and
-$$W_i=\frac1{\phi\,V_i\,g'(\mu_i)^2},\qquad W=\operatorname{diag}(W_1,\dots,W_n).$$
+$$\begin{gathered}
+W_i=\frac1{\phi\,V_i\,g'(\mu_i)^2}, \\
+W=\operatorname{diag}(W_1,\dots,W_n).
+\end{gathered}$$
 The log-likelihood $\ell_n(\beta)=\sum_i\bigl(Y_i\theta_i-b(\theta_i)\bigr)/\phi+\text{const}$, with $\theta_i=h(\eta_i)$, has score and Fisher information
 
 $$
-\nabla\ell_n(\beta)=\sum_{i=1}^nW_i\,g'(\mu_i)\,(Y_i-\mu_i)\,X_i,\qquad I(\beta)=-E\bigl[\nabla^2\ell_n(\beta)\bigr]=\mathbb X^{\mathsf T}W\mathbb X,
+\begin{aligned}
+&\nabla\ell_n(\beta)\\
+&\quad=\sum_{i=1}^nW_i\,g'(\mu_i)\,(Y_i-\mu_i)\,X_i,\\
+&I(\beta)=-E\bigl[\nabla^2\ell_n(\beta)\bigr]\\
+&\quad=\mathbb X^{\mathsf T}W\mathbb X,
+\end{aligned}
 $$
 
 where $\mathbb X$ has rows $X_i^{\mathsf T}$. For the canonical link the Hessian itself equals $-\mathbb X^{\mathsf T}W\mathbb X$ and does not involve the $Y_i$.
@@ -187,7 +224,10 @@ where $\mathbb X$ has rows $X_i^{\mathsf T}$. For the canonical link the Hessian
 2. *Score.* The $i$th term $\ell_i=(Y_i\theta_i-b(\theta_i))/\phi$ has $\partial\ell_i/\partial\theta_i=(Y_i-b'(\theta_i))/\phi=(Y_i-\mu_i)/\phi$, and $\nabla_\beta\theta_i=h'(\eta_i)X_i$. So $\nabla\ell_i=(Y_i-\mu_i)h'(\eta_i)X_i/\phi$, and by step 1, $h'(\eta_i)/\phi=1/(\phi V_ig'(\mu_i))=W_ig'(\mu_i)$.
 
 3. *Hessian.* Differentiate $\nabla\ell_i=(Y_i-\mu_i)h'(\eta_i)X_i/\phi$ again. Using $\nabla_\beta\mu_i=b''(\theta_i)h'(\eta_i)X_i$,
-   $$\nabla^2\ell_i=\frac1\phi\Bigl[(Y_i-\mu_i)h''(\eta_i)-V_i\,h'(\eta_i)^2\Bigr]X_iX_i^{\mathsf T}.$$
+   $$\begin{aligned}
+   \nabla^2\ell_i=\frac1\phi\Bigl[&(Y_i-\mu_i)h''(\eta_i)\\
+   &-V_i\,h'(\eta_i)^2\Bigr]X_iX_i^{\mathsf T}.
+   \end{aligned}$$
 
 4. *Information.* $E[Y_i]=\mu_i$ removes the first term, so $-E[\nabla^2\ell_i]=V_ih'(\eta_i)^2X_iX_i^{\mathsf T}/\phi$. By step 1, $V_ih'(\eta_i)^2/\phi=1/(\phi V_ig'(\mu_i)^2)=W_i$. Summing gives $\mathbb X^{\mathsf T}W\mathbb X$.
 
@@ -200,7 +240,10 @@ With the canonical link the log-likelihood is therefore concave (strictly so if 
 ::: {#def-fisher-scoring .definition name="Fisher scoring"}
 
 *Fisher scoring* maximises a log-likelihood $\ell_n$ by Newton's method with the Hessian replaced by its expectation $-I(\beta)$:
-$$\beta^{(k+1)}=\beta^{(k)}+I\bigl(\beta^{(k)}\bigr)^{-1}\nabla\ell_n\bigl(\beta^{(k)}\bigr).$$
+$$\begin{aligned}
+&\beta^{(k+1)}\\
+&\quad=\beta^{(k)}+I\bigl(\beta^{(k)}\bigr)^{-1}\nabla\ell_n\bigl(\beta^{(k)}\bigr).
+\end{aligned}$$
 
 :::
 
@@ -211,7 +254,10 @@ The information matrix is positive semidefinite, often easier to compute than th
 For a GLM, with $\mu_i,W_i$ evaluated at $\beta^{(k)}$ and $\mathbb X^{\mathsf T}W\mathbb X$ invertible, the Fisher scoring step is
 
 $$
-\beta^{(k+1)}=(\mathbb X^{\mathsf T}W\mathbb X)^{-1}\mathbb X^{\mathsf T}W\mathbf Z,\qquad Z_i=X_i^{\mathsf T}\beta^{(k)}+g'(\mu_i)\,(Y_i-\mu_i),
+\begin{gathered}
+\beta^{(k+1)}=(\mathbb X^{\mathsf T}W\mathbb X)^{-1}\mathbb X^{\mathsf T}W\mathbf Z, \\
+Z_i=X_i^{\mathsf T}\beta^{(k)}+g'(\mu_i)\,(Y_i-\mu_i),
+\end{gathered}
 $$
 
 the weighted least squares fit (@def-generalized-least-squares) of the *adjusted responses* $Z_i$ on $\mathbb X$ with weights $W_i$.
@@ -233,13 +279,18 @@ the weighted least squares fit (@def-generalized-least-squares) of the *adjusted
 \caption{Iteratively reweighted least squares (IRLS) for a GLM}
 \begin{algorithmic}
 \INPUT design $\mathbb X$ with rows $X_i^{\mathsf T}$; responses $Y_i$; link $g$; variance function $V(\mu)$; dispersion $\phi$
-\STATE choose a start $\beta^{(0)}$ \COMMENT{for example from $\mu_i=Y_i$, adjusted away from the boundary}
-\FOR{$k=0,1,2,\dots$ until $\beta^{(k)}$ stops changing}
-    \STATE $\eta_i\gets X_i^{\mathsf T}\beta^{(k)}$, \quad $\mu_i\gets g^{-1}(\eta_i)$
-    \STATE $Z_i\gets\eta_i+g'(\mu_i)(Y_i-\mu_i)$, \quad $W_i\gets1/\bigl(\phi\,V(\mu_i)\,g'(\mu_i)^2\bigr)$
+\STATE $\beta^{(0)}\gets0$ \COMMENT{if $g^{-1}(0)$ is undefined, take in the first round $\mu_i=Y_i$ moved off the boundary, $\eta_i=g(\mu_i)$}
+\FOR{$k=0,1,\dots,49$}
+    \STATE $\eta_i\gets X_i^{\mathsf T}\beta^{(k)}$
+    \STATE $\mu_i\gets g^{-1}(\eta_i)$
+    \STATE $Z_i\gets\eta_i+g'(\mu_i)(Y_i-\mu_i)$
+    \STATE $W_i\gets1/\bigl(\phi\,V(\mu_i)\,g'(\mu_i)^2\bigr)$
     \STATE $\beta^{(k+1)}\gets\operatorname{argmin}_t\sum_iW_i(Z_i-X_i^{\mathsf T}t)^2$
+    \IF{$\max_j\lvert\beta^{(k+1)}_j-\beta^{(k)}_j\rvert<10^{-8}$}
+        \RETURN $\beta^{(k+1)}$
+    \ENDIF
 \ENDFOR
-\STATE \textbf{return} $\beta^{(k)}$
+\RETURN $\beta^{(50)}$
 \end{algorithmic}
 \end{algorithm}
 ```
@@ -250,11 +301,11 @@ IRLS needs only the link $g$ and the variance function, and each step is a weigh
 
 Fit the logistic model $\operatorname{logit}\mu_i=\beta_1+\beta_2x_i$ to $x=-2,-1,0,1,2,3$ with responses $Y=0,0,1,0,1,1$. Here $\phi=1$, $V(\mu)=\mu(1-\mu)$ and $g'(\mu)=1/(\mu(1-\mu))$, so $W_i=\mu_i(1-\mu_i)$ and $Z_i=\eta_i+(Y_i-\mu_i)/(\mu_i(1-\mu_i))$. Starting from $\beta^{(0)}=(0,0)$, every $\mu_i=1/2$, $W_i=1/4$ and $Z_i=\pm2$, and the iterates are
 
-| $k$ | $0$ | $1$ | $2$ | $3$ | $4$ |
+| $k$ | 0 | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|---|
-| $\beta_1^{(k)}$ | $0$ | $-0.400$ | $-0.555$ | $-0.603$ | $-0.607$ |
-| $\beta_2^{(k)}$ | $0$ | $0.800$ | $1.110$ | $1.206$ | $1.214$ |
-| $\ell_n(\beta^{(k)})$ | $-4.159$ | $-2.607$ | $-2.485$ | $-2.478$ | $-2.478$ |
+| $\beta_1^{(k)}$ | 0 | −0.400 | −0.555 | −0.603 | −0.607 |
+| $\beta_2^{(k)}$ | 0 | 0.800 | 1.110 | 1.206 | 1.214 |
+| $\ell_n(\beta^{(k)})$ | −4.159 | −2.606 | −2.485 | −2.478 | −2.478 |
 
 After four steps the estimate is stable to three decimals, as expected from Newton's quadratic convergence (the link is canonical, so IRLS is Newton's method here).
 

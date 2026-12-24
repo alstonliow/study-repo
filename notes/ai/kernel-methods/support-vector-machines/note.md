@@ -42,8 +42,9 @@ For a linearly separable training set (@def-separable), the *optimal margin clas
 
 $$
 \begin{aligned}
-\min_{\mathbf{w},b}\quad&\tfrac12\lVert\mathbf{w}\rVert^2\\
-\text{subject to}\quad&y^{(i)}(\mathbf{w}^{\mathsf T}\mathbf{x}^{(i)}+b)\ge1,\quad i=1,\dots,N.
+&\min_{\mathbf{w},b}\quad\tfrac12\lVert\mathbf{w}\rVert^2\quad\text{subject to}\\
+&y^{(i)}(\mathbf{w}^{\mathsf T}\mathbf{x}^{(i)}+b)\ge1,\\
+&\qquad i=1,\dots,N.
 \end{aligned}
 $$
 
@@ -55,8 +56,10 @@ The dual of the problem in @def-optimal-margin-classifier is
 
 $$
 \begin{aligned}
-\max_{\boldsymbol\alpha}\quad&W(\boldsymbol\alpha)=\sum_{i=1}^N\alpha_i-\frac12\sum_{i,j=1}^Ny^{(i)}y^{(j)}\alpha_i\alpha_j\langle\mathbf{x}^{(i)},\mathbf{x}^{(j)}\rangle\\
-\text{subject to}\quad&\alpha_i\ge0,\quad\sum_{i=1}^N\alpha_iy^{(i)}=0.
+&\max_{\boldsymbol\alpha}\quad W(\boldsymbol\alpha)=\sum_{i=1}^N\alpha_i\\
+&\quad-\frac12\sum_{i,j=1}^Ny^{(i)}y^{(j)}\alpha_i\alpha_j\langle\mathbf{x}^{(i)},\mathbf{x}^{(j)}\rangle\\
+&\text{subject to}\quad\alpha_i\ge0,\\
+&\qquad\sum_{i=1}^N\alpha_iy^{(i)}=0.
 \end{aligned}
 $$
 
@@ -75,7 +78,11 @@ with $\alpha_i^\star>0$ only for points on the margin, $y^{(i)}(\mathbf{w}^{\sta
 1. The Lagrangian (@def-lagrangian), with a multiplier $\alpha_i\ge0$ for each constraint $1-y^{(i)}(\mathbf{w}^{\mathsf T}\mathbf{x}^{(i)}+b)\le0$, is
 
    $$
-   L(\mathbf{w},b,\boldsymbol\alpha)=\tfrac12\lVert\mathbf{w}\rVert^2-\sum_i\alpha_i\bigl(y^{(i)}(\mathbf{w}^{\mathsf T}\mathbf{x}^{(i)}+b)-1\bigr).
+   \begin{aligned}
+   &L(\mathbf{w},b,\boldsymbol\alpha)\\
+   &\quad=\tfrac12\lVert\mathbf{w}\rVert^2\\
+   &\quad-\sum_i\alpha_i\bigl(y^{(i)}(\mathbf{w}^{\mathsf T}\mathbf{x}^{(i)}+b)-1\bigr).
+   \end{aligned}
    $$
 
 2. The dual function is $\inf_{\mathbf{w},b}L$. $L$ is linear in $b$ with coefficient $-\sum_i\alpha_iy^{(i)}$, so the infimum is $-\infty$ unless $\sum_i\alpha_iy^{(i)}=0$.
@@ -103,10 +110,18 @@ The training points with $\alpha_i^\star>0$ are the *support vectors*. They lie 
 Take positive points $\mathbf{x}^{(1)}=(2,2)$, $\mathbf{x}^{(2)}=(3,0)$ and a negative point $\mathbf{x}^{(3)}=(0,0)$. The dual solution is
 
 $$
-\alpha_1^\star=\tfrac16,\quad\alpha_2^\star=\tfrac19,\quad\alpha_3^\star=\tfrac5{18}
+\alpha_1^\star=\tfrac16,\quad\alpha_2^\star=\tfrac19,\quad\alpha_3^\star=\tfrac5{18}.
 $$
 
-(check: $\alpha_1+\alpha_2=\alpha_3$), so $\mathbf{w}^\star=\tfrac16(2,2)+\tfrac19(3,0)=\bigl(\tfrac23,\tfrac13\bigr)$ and, from the negative point, $b^\star=-1-0=-1$. All three functional margins equal $1$: $\tfrac43+\tfrac23-1$, $2-1$ and $-(0-1)$. All three points are support vectors, the boundary is $2x_1+x_2=3$, and the geometric margin is $1/\lVert\mathbf{w}^\star\rVert=3/\sqrt5\approx1.342$. The primal and dual values agree: $\tfrac12\lVert\mathbf{w}^\star\rVert^2=\tfrac5{18}=\sum_i\alpha_i^\star-\tfrac12\lVert\mathbf{w}^\star\rVert^2$.
+It is found as follows.
+
+1. Guess that all three constraints are tight: $2w_1+2w_2+b=1$, $3w_1+b=1$ and $-b=1$. So $b=-1$, $w_1=\tfrac23$ and $w_2=\tfrac13$.
+
+2. Stationarity asks for $\mathbf w=\sum_i\alpha_iy^{(i)}\mathbf x^{(i)}=\alpha_1(2,2)+\alpha_2(3,0)$ and $\sum_i\alpha_iy^{(i)}=\alpha_1+\alpha_2-\alpha_3=0$. The second coordinate gives $2\alpha_1=\tfrac13$, the first $2\alpha_1+3\alpha_2=\tfrac23$.
+
+3. So $\alpha_1=\tfrac16$, $\alpha_2=\tfrac19$, $\alpha_3=\tfrac5{18}$. All are $\ge0$, so the KKT conditions hold and the guess is optimal (@thm-kkt).
+
+Hence $\mathbf w^\star=(\tfrac23,\tfrac13)$ and $b^\star=-1$. All three points are support vectors, the boundary is $2x_1+x_2=3$, and the geometric margin is $1/\lVert\mathbf{w}^\star\rVert=3/\sqrt5\approx1.342$. The primal and dual values agree: $\tfrac12\lVert\mathbf{w}^\star\rVert^2=\tfrac5{18}=\sum_i\alpha_i^\star-\tfrac12\lVert\mathbf{w}^\star\rVert^2$.
 
 :::
 
@@ -135,14 +150,6 @@ The optimal margin classifier of @exm-svm-three-points (filled: $+1$, hollow: $-
 
 :::
 
-::: {#rmk-svm-kernelized .remark name="Kernelized SVMs"}
-
-Both the dual objective and the prediction
-
-$$
-\mathbf{w}^{\star\mathsf T}\mathbf{x}+b^\star=\sum_{i=1}^N\alpha_i^\star y^{(i)}\langle\mathbf{x}^{(i)},\mathbf{x}\rangle+b^\star
-$$
-
-use the inputs only through inner products. Replacing every $\langle\mathbf{x},\mathbf{z}\rangle$ by a kernel $K(\mathbf{x},\mathbf{z})$ (@def-kernel-function) trains the optimal margin classifier in the feature space of $K$, which may be infinite-dimensional, while solving a problem with only $N$ variables; prediction sums over the support vectors only. With the Gaussian kernel the boundary in input space can be any smooth curve. Data that are not separable need the soft margin of @sec-ai-kernel-methods-soft-margin-svm.
-
-:::
+**Kernelized SVMs.** Both the dual objective and the prediction
+$$\mathbf{w}^{\star\mathsf T}\mathbf{x}+b^\star=\sum_{i=1}^N\alpha_i^\star y^{(i)}\langle\mathbf{x}^{(i)},\mathbf{x}\rangle+b^\star$$
+use the inputs only through inner products. Replacing every $\langle\mathbf{x},\mathbf{z}\rangle$ by a kernel $K(\mathbf{x},\mathbf{z})$ (@def-kernel-function) trains the optimal margin classifier in the feature space of $K$, which may be infinite-dimensional, while solving a problem with only $N$ variables; prediction sums over the support vectors only. With the Gaussian kernel the boundary in input space can be strongly curved. Data that are not separable need the soft margin of @sec-ai-kernel-methods-soft-margin-svm.

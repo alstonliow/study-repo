@@ -16,13 +16,21 @@ Many learning objectives are scalar functions of a vector or a matrix of paramet
 For $f:\mathbb{R}^{m\times n}\to\mathbb{R}$, the *gradient* of $f$ at $A$ is the $m\times n$ matrix of partial derivatives
 
 $$
-\nabla_A f(A)=\begin{bmatrix}\dfrac{\partial f}{\partial A_{11}}&\cdots&\dfrac{\partial f}{\partial A_{1n}}\\ \vdots&\ddots&\vdots\\ \dfrac{\partial f}{\partial A_{m1}}&\cdots&\dfrac{\partial f}{\partial A_{mn}}\end{bmatrix},\qquad \bigl(\nabla_A f(A)\bigr)_{ij}=\frac{\partial f}{\partial A_{ij}}.
+\begin{gathered}
+\nabla_A f(A)=\\
+\begin{bmatrix}\dfrac{\partial f}{\partial A_{11}}&\cdots&\dfrac{\partial f}{\partial A_{1n}}\\ \vdots&\ddots&\vdots\\ \dfrac{\partial f}{\partial A_{m1}}&\cdots&\dfrac{\partial f}{\partial A_{mn}}\end{bmatrix},\\
+\bigl(\nabla_A f(A)\bigr)_{ij}=\frac{\partial f}{\partial A_{ij}}.
+\end{gathered}
 $$
 
 For $n=1$ this is the usual gradient of a function of a vector. If $f$ is differentiable, then for a small change $\Delta$,
 
 $$
-f(A+\Delta)=f(A)+\operatorname{tr}\bigl(\nabla_A f(A)^{\mathsf T}\Delta\bigr)+o(\lVert\Delta\rVert),
+\begin{aligned}
+&f(A+\Delta)\\
+&\quad=f(A)+\operatorname{tr}\bigl(\nabla_A f(A)^{\mathsf T}\Delta\bigr)\\
+&\qquad+o(\lVert\Delta\rVert),
+\end{aligned}
 $$
 
 since $\operatorname{tr}(G^{\mathsf T}\Delta)=\sum_{i,j}G_{ij}\Delta_{ij}$.
@@ -104,10 +112,22 @@ The gradient with respect to a matrix has the shape of the matrix: entry $(i,j)$
 2. For $\mathbf{x}\in\mathbb{R}^n$ and a fixed $\mathbf{b}\in\mathbb{R}^n$ and $B\in\mathbb{R}^{n\times n}$,
 
    $$
-   \nabla_{\mathbf{x}}\,\mathbf{b}^{\mathsf T}\mathbf{x}=\mathbf{b},\qquad \nabla_{\mathbf{x}}\,\mathbf{x}^{\mathsf T}B\mathbf{x}=(B+B^{\mathsf T})\mathbf{x},
+   \begin{gathered}
+   \nabla_{\mathbf{x}}\,\mathbf{b}^{\mathsf T}\mathbf{x}=\mathbf{b},\\
+   \nabla_{\mathbf{x}}\,\mathbf{x}^{\mathsf T}B\mathbf{x}=(B+B^{\mathsf T})\mathbf{x},
+   \end{gathered}
    $$
 
    which is $2B\mathbf{x}$ when $B$ is symmetric.
+
+3. For $\Theta\in\mathbb{R}^{m\times k}$ and a fixed $M\in\mathbb{R}^{m\times m}$,
+
+   $$
+   \begin{aligned}
+   &\nabla_\Theta\operatorname{tr}(\Theta^{\mathsf T}M\Theta)\\
+   &\quad=(M+M^{\mathsf T})\,\Theta .
+   \end{aligned}
+   $$
 
 :::
 
@@ -117,16 +137,23 @@ The gradient with respect to a matrix has the shape of the matrix: entry $(i,j)$
 
 2. $\mathbf{b}^{\mathsf T}\mathbf{x}=\sum_kb_kx_k$ has $\partial/\partial x_i$ equal to $b_i$. For the quadratic form, $\mathbf{x}^{\mathsf T}B\mathbf{x}=\sum_{k,l}x_kB_{kl}x_l$; differentiating in $x_i$ picks the terms with $k=i$ and those with $l=i$, giving $\sum_lB_{il}x_l+\sum_kx_kB_{ki}=(B\mathbf{x})_i+(B^{\mathsf T}\mathbf{x})_i$.
 
+3. $\operatorname{tr}(\Theta^{\mathsf T}M\Theta)=\sum_{i,l,j}\Theta_{ij}M_{il}\Theta_{lj}$. Differentiating in $\Theta_{pq}$ picks the terms in which the first factor or the last one is $\Theta_{pq}$, giving $\sum_lM_{pl}\Theta_{lq}+\sum_i\Theta_{iq}M_{ip}=(M\Theta)_{pq}+(M^{\mathsf T}\Theta)_{pq}$.
+
 :::
 
-The gradient of $\log\lvert\det A\rvert$ is $(A^{-1})^{\mathsf T}$ (@cor-log-det-differential).
+One more rule, for an invertible square matrix $A$, is proved at @cor-log-det-differential:
+$$\nabla_A\log\lvert\det A\rvert=(A^{-1})^{\mathsf T}.$$
 
 ::: {#exm-matrix-derivatives-normal-equations .example name="The normal equations by differentiation"}
 
 Stack $N$ training inputs as the rows of $X\in\mathbb{R}^{N\times d}$ and their targets in $\mathbf{y}\in\mathbb{R}^N$, and let
 
 $$
-J(\boldsymbol\theta)=\tfrac12\lVert X\boldsymbol\theta-\mathbf{y}\rVert^2=\tfrac12\bigl(\boldsymbol\theta^{\mathsf T}X^{\mathsf T}X\boldsymbol\theta-2\,(X^{\mathsf T}\mathbf{y})^{\mathsf T}\boldsymbol\theta+\mathbf{y}^{\mathsf T}\mathbf{y}\bigr).
+\begin{aligned}
+J(\boldsymbol\theta)&=\tfrac12\lVert X\boldsymbol\theta-\mathbf{y}\rVert^2\\
+&=\tfrac12\bigl(\boldsymbol\theta^{\mathsf T}X^{\mathsf T}X\boldsymbol\theta\\
+&\qquad-2\,(X^{\mathsf T}\mathbf{y})^{\mathsf T}\boldsymbol\theta+\mathbf{y}^{\mathsf T}\mathbf{y}\bigr).
+\end{aligned}
 $$
 
 By part 2 of @prp-matrix-gradient-rules with the symmetric matrix $X^{\mathsf T}X$,
@@ -161,8 +188,12 @@ Level curves of the least squares cost $J(\boldsymbol\theta)$, a quadratic bowl.
 
 :::
 
-::: {#rmk-matrix-derivatives-1 .remark name="The trace trick"}
+**The trace trick.** A number equals its own trace, and $\operatorname{tr}(ABC)=\operatorname{tr}(CAB)=\operatorname{tr}(BCA)$. So $\mathbf{x}^{\mathsf T}\Sigma^{-1}\mathbf{x}=\operatorname{tr}(\Sigma^{-1}\mathbf{x}\mathbf{x}^{\mathsf T})$, which is linear in $\Sigma^{-1}$, and part 1 of @prp-matrix-gradient-rules differentiates it. With the log-determinant gradient this is how the maximum likelihood estimate of a Gaussian covariance is found (@thm-gda-mle).
 
-A scalar equals its own trace, and $\operatorname{tr}(ABC)=\operatorname{tr}(CAB)=\operatorname{tr}(BCA)$. So a quadratic expression such as $\mathbf{x}^{\mathsf T}\Sigma^{-1}\mathbf{x}$ can be rewritten as $\operatorname{tr}(\Sigma^{-1}\mathbf{x}\mathbf{x}^{\mathsf T})$, which is linear in $\Sigma^{-1}$; part 1 of @prp-matrix-gradient-rules then differentiates it. Together with part 3 this is how the maximum likelihood estimate of a Gaussian covariance is found (@thm-gda-mle).
-
-:::
+**Second derivatives.** The *Hessian* of $f:\mathbb{R}^d\to\mathbb{R}$ is the $d\times d$ matrix $\nabla^2f$ with entries $\partial^2f/\partial\theta_i\,\partial\theta_j$ (@def-hessian-matrix). When these are continuous it is symmetric, and near $\boldsymbol\theta$
+$$\begin{aligned}
+f(\boldsymbol\theta+\Delta)&=f(\boldsymbol\theta)+\nabla f(\boldsymbol\theta)^{\mathsf T}\Delta\\
+&\quad+\tfrac12\,\Delta^{\mathsf T}\,\nabla^2f(\boldsymbol\theta)\,\Delta\\
+&\quad+o(\lVert\Delta\rVert^2)
+\end{aligned}$$
+(proved at @prp-quadratic-approximation). For the least squares cost above, differentiating $\nabla J=X^{\mathsf T}X\boldsymbol\theta-X^{\mathsf T}\mathbf y$ once more gives $\nabla^2J=X^{\mathsf T}X$: the same matrix at every point, and positive semidefinite since $\mathbf v^{\mathsf T}X^{\mathsf T}X\mathbf v=\lVert X\mathbf v\rVert^2\ge0$.

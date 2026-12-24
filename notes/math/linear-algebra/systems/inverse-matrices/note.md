@@ -7,6 +7,8 @@ status: draft
 
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 3, in our own wording; proofs written out in steps. Example numbers checked with sympy. -->
 
+If some matrix undoes $A$, then $A\mathbf x=\mathbf b$ is solved by applying it to $\mathbf b$. Which square matrices have such an inverse, and how is it computed?
+
 ::: {#def-inverse-matrix .definition name="Inverse matrix"}
 
 A square matrix $A$ is *invertible* (nonsingular) if there is a matrix $A^{-1}$ with
@@ -159,11 +161,16 @@ If Gauss–Jordan turns $[A\ I]$ into $[I\ X]$, then $X=A^{-1}$.
 
 ::: {#exm-gauss-jordan-two-by-two .example name="Gauss–Jordan on a 2 by 2 matrix"}
 
-$$\left[\begin{array}{cc|cc}1&3&1&0\\2&7&0&1\end{array}\right]
-\to\left[\begin{array}{cc|cc}1&3&1&0\\0&1&-2&1\end{array}\right]
-\to\left[\begin{array}{cc|cc}1&0&7&-3\\0&1&-2&1\end{array}\right],$$
+$$\begin{aligned}
+&\left[\begin{array}{cc|cc}1&3&1&0\\2&7&0&1\end{array}\right]\\
+&\to\left[\begin{array}{cc|cc}1&3&1&0\\0&1&-2&1\end{array}\right]\\
+&\to\left[\begin{array}{cc|cc}1&0&7&-3\\0&1&-2&1\end{array}\right],
+\end{aligned}$$
 so $\begin{bmatrix}1&3\\2&7\end{bmatrix}^{-1}=\begin{bmatrix}7&-3\\-2&1\end{bmatrix}$. In general
-$$\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1}=\frac1{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}\qquad(ad-bc\neq0).$$
+$$\begin{gathered}
+\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1}=\frac1{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix} \\
+(ad-bc\neq0).
+\end{gathered}$$
 
 :::
 
@@ -235,8 +242,4 @@ $$\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1}=\frac1{ad-bc}\begin{bmatrix}d&-b\\-c
 
 :::
 
-::: {#rmk-inverse-matrices-1 .remark name="Do not compute inverses to solve equations"}
-
-To solve $A\mathbf{x}=\mathbf{b}$ one never needs $A^{-1}$: elimination and back substitution cost about a third as much as computing the inverse, and are more accurate.
-
-:::
+To solve $A\mathbf{x}=\mathbf{b}$ a program never forms $A^{-1}$: computing the inverse costs about $n^3$ operations, three times the cost of elimination and back substitution, and the result is less accurate (@sec-math-linear-algebra-systems-lu-factorization).

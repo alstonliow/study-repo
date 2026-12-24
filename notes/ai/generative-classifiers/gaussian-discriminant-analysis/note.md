@@ -8,14 +8,18 @@ status: draft
 
 <!-- Added 2026-11-21 from Stanford CS229 lecture notes (version of 23 August 2026), Chapter 4.1 (generative and discriminative models, the GDA model, its maximum likelihood estimates, GDA versus logistic regression), in our own wording. The derivations of the estimates and of the logistic posterior are written out in steps; the one-dimensional example is our own. -->
 
-Logistic regression models $p(y\mid\mathbf{x})$ directly. A *generative* classifier instead models how each class produces its inputs, and then uses Bayes' rule to classify.
+Can a classifier be built by describing what the inputs of each class look like? Logistic regression models $p(y\mid\mathbf{x})$ directly; a *generative* classifier instead models how each class produces its inputs, and then uses Bayes' rule to classify.
 
 ::: {#def-generative-classifier .definition name="Discriminative and generative models"}
 
 A *discriminative* model specifies $p(y\mid\mathbf{x})$ (or a direct map from $\mathbf{x}$ to labels). A *generative* model specifies the class prior $p(y)$ and the class-conditional distributions $p(\mathbf{x}\mid y)$. It classifies by Bayes' rule,
 
 $$
-\hat y(\mathbf{x})=\operatorname*{arg\,max}_yp(y\mid\mathbf{x})=\operatorname*{arg\,max}_y\frac{p(\mathbf{x}\mid y)\,p(y)}{p(\mathbf{x})}=\operatorname*{arg\,max}_yp(\mathbf{x}\mid y)\,p(y),
+\begin{aligned}
+\hat y(\mathbf{x}) &=\operatorname*{arg\,max}_yp(y\mid\mathbf{x}) \\
+&=\operatorname*{arg\,max}_y\frac{p(\mathbf{x}\mid y)\,p(y)}{p(\mathbf{x})} \\
+&=\operatorname*{arg\,max}_yp(\mathbf{x}\mid y)\,p(y),
+\end{aligned}
 $$
 
 since $p(\mathbf{x})$ does not depend on $y$. Naive Bayes (@def-naive-bayes) is a generative model with discrete features.
@@ -27,7 +31,11 @@ since $p(\mathbf{x})$ does not depend on $y$. Naive Bayes (@def-naive-bayes) is 
 The *Gaussian discriminant analysis* (GDA) model for inputs $\mathbf{x}\in\mathbb{R}^d$ and labels $y\in\{0,1\}$ has parameters $\phi\in(0,1)$, $\boldsymbol\mu_0,\boldsymbol\mu_1\in\mathbb{R}^d$ and a positive definite $\Sigma$, and assumes
 
 $$
-y\sim\operatorname{Bernoulli}(\phi),\qquad \mathbf{x}\mid y=0\sim N(\boldsymbol\mu_0,\Sigma),\qquad \mathbf{x}\mid y=1\sim N(\boldsymbol\mu_1,\Sigma),
+\begin{gathered}
+y\sim\operatorname{Bernoulli}(\phi), \\
+\mathbf{x}\mid y=0\sim N(\boldsymbol\mu_0,\Sigma), \\
+\mathbf{x}\mid y=1\sim N(\boldsymbol\mu_1,\Sigma),
+\end{gathered}
 $$
 
 with the Gaussian density of @thm-jointly-gaussian-properties. The two classes share one covariance matrix.
@@ -63,7 +71,12 @@ GDA in two dimensions: each class is a Gaussian with its own mean and a shared c
 Given examples $(\mathbf{x}^{(i)},y^{(i)})$, $i=1,\dots,N$, containing both classes, let $N_k$ be the number with $y^{(i)}=k$. The joint log-likelihood $\ell=\sum_i\log p(\mathbf{x}^{(i)},y^{(i)})$ is maximized by
 
 $$
-\phi=\frac{N_1}{N},\qquad \boldsymbol\mu_k=\frac1{N_k}\sum_{i:\,y^{(i)}=k}\mathbf{x}^{(i)},\qquad \Sigma=\frac1N\sum_{i=1}^N\bigl(\mathbf{x}^{(i)}-\boldsymbol\mu_{y^{(i)}}\bigr)\bigl(\mathbf{x}^{(i)}-\boldsymbol\mu_{y^{(i)}}\bigr)^{\mathsf T},
+\begin{gathered}
+\phi=\frac{N_1}{N},\\
+\boldsymbol\mu_k=\frac1{N_k}\sum_{i:\,y^{(i)}=k}\mathbf{x}^{(i)},\\
+\Sigma=\frac1N\sum_{i=1}^N\bigl(\mathbf{x}^{(i)}-\boldsymbol\mu_{y^{(i)}}\bigr)\\
+\cdot\bigl(\mathbf{x}^{(i)}-\boldsymbol\mu_{y^{(i)}}\bigr)^{\mathsf T},
+\end{gathered}
 $$
 
 provided this $\Sigma$ is invertible: the class frequency, the class means and the pooled covariance about the class means.
@@ -75,7 +88,14 @@ provided this $\Sigma$ is invertible: the class frequency, the class means and t
 1. Since $p(\mathbf{x},y)=p(y)\,p(\mathbf{x}\mid y)$,
 
    $$
-   \ell=\sum_i\bigl(y^{(i)}\log\phi+(1-y^{(i)})\log(1-\phi)\bigr)-\frac N2\log\det\Sigma-\frac12\sum_i\bigl(\mathbf{x}^{(i)}-\boldsymbol\mu_{y^{(i)}}\bigr)^{\mathsf T}\Sigma^{-1}\bigl(\mathbf{x}^{(i)}-\boldsymbol\mu_{y^{(i)}}\bigr)+\text{const}.
+   \begin{aligned}
+   \ell={}&\sum_i\bigl(y^{(i)}\log\phi\\
+   &\quad+(1-y^{(i)})\log(1-\phi)\bigr)\\
+   &-\frac N2\log\det\Sigma\\
+   &-\frac12\sum_i\bigl(\mathbf{x}^{(i)}-\boldsymbol\mu_{y^{(i)}}\bigr)^{\mathsf T}\Sigma^{-1}\\
+   &\qquad\cdot\bigl(\mathbf{x}^{(i)}-\boldsymbol\mu_{y^{(i)}}\bigr)\\
+   &+\text{const}.
+   \end{aligned}
    $$
 
    The first sum involves only $\phi$, so $\phi$ can be maximized separately.
@@ -101,7 +121,14 @@ provided this $\Sigma$ is invertible: the class frequency, the class means and t
 Under the GDA model,
 
 $$
-p(y=1\mid\mathbf{x})=\sigma\bigl(\boldsymbol\theta^{\mathsf T}\mathbf{x}+\theta_0\bigr),\qquad \boldsymbol\theta=\Sigma^{-1}(\boldsymbol\mu_1-\boldsymbol\mu_0),\qquad \theta_0=-\tfrac12\bigl(\boldsymbol\mu_1^{\mathsf T}\Sigma^{-1}\boldsymbol\mu_1-\boldsymbol\mu_0^{\mathsf T}\Sigma^{-1}\boldsymbol\mu_0\bigr)+\log\frac{\phi}{1-\phi},
+\begin{gathered}
+p(y=1\mid\mathbf{x})=\sigma\bigl(\boldsymbol\theta^{\mathsf T}\mathbf{x}+\theta_0\bigr),\\
+\boldsymbol\theta=\Sigma^{-1}(\boldsymbol\mu_1-\boldsymbol\mu_0),\\
+\begin{aligned}
+\theta_0&=-\tfrac12\bigl(\boldsymbol\mu_1^{\mathsf T}\Sigma^{-1}\boldsymbol\mu_1-\boldsymbol\mu_0^{\mathsf T}\Sigma^{-1}\boldsymbol\mu_0\bigr)\\
+&\quad+\log\frac{\phi}{1-\phi},
+\end{aligned}
+\end{gathered}
 $$
 
 where $\sigma$ is the logistic function. So GDA classifies with a linear decision boundary $\boldsymbol\theta^{\mathsf T}\mathbf{x}+\theta_0=0$.
@@ -115,12 +142,36 @@ where $\sigma$ is the logistic function. So GDA classifies with a linear decisio
 2. The normalizing constants of the two Gaussians are equal because $\Sigma$ is shared, so they cancel and
 
    $$
-   r(\mathbf{x})=-\tfrac12(\mathbf{x}-\boldsymbol\mu_1)^{\mathsf T}\Sigma^{-1}(\mathbf{x}-\boldsymbol\mu_1)+\tfrac12(\mathbf{x}-\boldsymbol\mu_0)^{\mathsf T}\Sigma^{-1}(\mathbf{x}-\boldsymbol\mu_0)+\log\frac{\phi}{1-\phi}.
+   \begin{aligned}
+   r(\mathbf{x})={}&-\tfrac12(\mathbf{x}-\boldsymbol\mu_1)^{\mathsf T}\\
+   &\qquad\cdot\Sigma^{-1}(\mathbf{x}-\boldsymbol\mu_1)\\
+   &+\tfrac12(\mathbf{x}-\boldsymbol\mu_0)^{\mathsf T}\\
+   &\qquad\cdot\Sigma^{-1}(\mathbf{x}-\boldsymbol\mu_0)\\
+   &+\log\frac{\phi}{1-\phi}.
+   \end{aligned}
    $$
 
 3. Expanding, the terms $\mathbf{x}^{\mathsf T}\Sigma^{-1}\mathbf{x}$ cancel. Since $\Sigma^{-1}$ is symmetric, the cross terms give $(\boldsymbol\mu_1-\boldsymbol\mu_0)^{\mathsf T}\Sigma^{-1}\mathbf{x}=\boldsymbol\theta^{\mathsf T}\mathbf{x}$, and the remaining constants are $\theta_0$.
 
 :::
+
+A program fits the model by counting and averaging and solves one linear system instead of inverting $\Sigma$.
+
+```{=latex}
+\begin{algorithm}
+\caption{Gaussian discriminant analysis}
+\begin{algorithmic}
+\INPUT examples $(\mathbf x^{(i)},y^{(i)})$ with $y\in\{0,1\}$, both present; a query $\mathbf x$
+\STATE $N_k\gets$ number of examples with $y^{(i)}=k$
+\STATE $\phi\gets N_1/N$
+\STATE $\boldsymbol\mu_k\gets$ mean of the $\mathbf x^{(i)}$ with $y^{(i)}=k$
+\STATE $\Sigma\gets\frac1N\sum_i(\mathbf x^{(i)}-\boldsymbol\mu_{y^{(i)}})(\mathbf x^{(i)}-\boldsymbol\mu_{y^{(i)}})^{\mathsf T}$
+\STATE solve $\Sigma\boldsymbol\theta=\boldsymbol\mu_1-\boldsymbol\mu_0$ by Cholesky; if it fails, use $\Sigma+\lambda I$ with a small $\lambda$
+\STATE $\theta_0\gets-\frac12\boldsymbol\theta^{\mathsf T}(\boldsymbol\mu_0+\boldsymbol\mu_1)+\log\bigl(\phi/(1-\phi)\bigr)$
+\RETURN $1$ if $\boldsymbol\theta^{\mathsf T}\mathbf x+\theta_0>0$, else $0$
+\end{algorithmic}
+\end{algorithm}
+```
 
 ::: {#fig-gaussian-discriminant-analysis-2}
 
@@ -146,7 +197,10 @@ With shared variance the GDA posterior $\Pr(y=1\mid x)$ is a logistic function o
 Class $0$ has inputs $0,1,2$ and class $1$ has inputs $3,4,5$. By @thm-gda-mle, $\phi=\tfrac12$, $\mu_0=1$, $\mu_1=4$ and $\sigma^2=\tfrac16(1+0+1+1+0+1)=\tfrac23$. By @thm-gda-logistic-posterior,
 
 $$
-\theta=\frac{\mu_1-\mu_0}{\sigma^2}=4.5,\qquad \theta_0=-\frac{\mu_1^2-\mu_0^2}{2\sigma^2}=-11.25,
+\begin{gathered}
+\theta=\frac{\mu_1-\mu_0}{\sigma^2}=4.5, \\
+\theta_0=-\frac{\mu_1^2-\mu_0^2}{2\sigma^2}=-11.25,
+\end{gathered}
 $$
 
 so $p(y=1\mid x)=\sigma(4.5x-11.25)$ and the boundary is $x=2.5$, halfway between the means, as equal priors and a shared variance require. At $x=3$ the model gives $\sigma(2.25)\approx0.905$.
@@ -177,8 +231,4 @@ so $p(y=1\mid x)=\sigma(4.5x-11.25)$ and the boundary is $x=2.5$, halfway betwee
 
 :::
 
-::: {#rmk-gda-vs-logistic .remark name="GDA or logistic regression?"}
-
-@thm-gda-logistic-posterior shows that GDA's assumptions imply a logistic posterior, but not conversely: Poisson class conditionals, for example, also give a logistic posterior. So GDA makes the stronger assumption. When the inputs really are Gaussian with a shared covariance, GDA uses the data more efficiently (it is asymptotically the best classifier and needs fewer examples). When they are not, logistic regression, which assumes only the form of $p(y\mid\mathbf{x})$, is more robust and is usually preferred with plenty of data. Giving each class its own covariance $\Sigma_k$ makes the boundary quadratic.
-
-:::
+**GDA or logistic regression?** @thm-gda-logistic-posterior shows that GDA's assumptions imply a logistic posterior, but not conversely: Poisson class conditionals, for example, also give a logistic posterior. So GDA makes the stronger assumption. When the inputs really are Gaussian with a shared covariance, GDA uses the data more efficiently and needs fewer examples (not proved here). When they are not, logistic regression, which assumes only the form of $p(y\mid\mathbf{x})$, is more robust and is usually preferred with plenty of data. Giving each class its own covariance $\Sigma_k$ makes the boundary quadratic.

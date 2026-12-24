@@ -33,7 +33,7 @@ chapters:
     covers: [ai/nonparametric-methods/nearest-neighbors]
   - id: '1.2'
     title: Validation and cross validation
-    covers: [def-test-error, rmk-tuning, def-cross-validation]
+    covers: [def-test-error, def-cross-validation]
 - num: 2
   title: Linear classification
   points:

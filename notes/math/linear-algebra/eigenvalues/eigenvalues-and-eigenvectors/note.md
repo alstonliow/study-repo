@@ -25,14 +25,18 @@ An eigenvector stays on its line through the origin; the eigenvalue says how it 
 
 **The characteristic equation.** In $A\mathbf x=\lambda\mathbf x$ both $\lambda$ and $\mathbf x$ are unknown. Write it as $(A-\lambda I)\mathbf x=\mathbf0$: a nonzero solution $\mathbf x$ exists exactly when $A-\lambda I$ is singular. So $\lambda$ is an eigenvalue of $A$ if and only if
 $$\det(A-\lambda I)=0.$$
-The left side is the *characteristic polynomial*. It has degree $n$, so $A$ has $n$ eigenvalues in $\mathbb{C}$, counted with multiplicity (see also @prp-eigenvalue-iff-root). For each $\lambda$, elimination on $A-\lambda I$ then gives the eigenvectors.
+(For a $2\times2$ matrix, $\det\begin{bmatrix}a&b\\c&d\end{bmatrix}=ad-bc$.) The left side is the *characteristic polynomial*. It has degree $n$, so $A$ has $n$ eigenvalues in $\mathbb{C}$, counted with multiplicity (see also @prp-eigenvalue-iff-root). For each $\lambda$, elimination on $A-\lambda I$ then gives the eigenvectors.
 
 The sum and the product of the eigenvalues can be read off $A$ without solving this equation.
 
 ::: {#thm-trace-determinant-eigenvalues .theorem name="Trace and determinant"}
 
 If $A$ has eigenvalues $\lambda_1,\dots,\lambda_n$ (with multiplicity), then
-$$\lambda_1+\dots+\lambda_n=\operatorname{tr}A=a_{11}+\dots+a_{nn},\qquad \lambda_1\lambda_2\cdots\lambda_n=\det A.$$
+$$\begin{gathered}
+\lambda_1+\dots+\lambda_n=\operatorname{tr}A\\
+=a_{11}+\dots+a_{nn},\\
+\lambda_1\lambda_2\cdots\lambda_n=\det A.
+\end{gathered}$$
 
 :::
 
@@ -51,7 +55,11 @@ For a $2\times2$ matrix this gives the whole polynomial: $\det(A-\lambda I)=\lam
 ::: {#exm-eigenvalues-two-by-two .example name="A 2 by 2 example"}
 
 For $A=\begin{bmatrix}4&1\\2&3\end{bmatrix}$:
-$$\det(A-\lambda I)=(4-\lambda)(3-\lambda)-2=\lambda^2-7\lambda+10=(\lambda-5)(\lambda-2).$$
+$$\begin{aligned}
+\det(A-\lambda I) &=(4-\lambda)(3-\lambda)-2 \\
+&=\lambda^2-7\lambda+10 \\
+&=(\lambda-5)(\lambda-2).
+\end{aligned}$$
 So $\lambda_1=5$, $\lambda_2=2$; check: $5+2=7=\operatorname{tr}A$ and $5\cdot2=10=\det A$. The eigenvectors solve $(A-\lambda I)\mathbf{x}=\mathbf{0}$: $\mathbf{x}_1=(1,1)$ and $\mathbf{x}_2=(1,-2)$.
 
 :::

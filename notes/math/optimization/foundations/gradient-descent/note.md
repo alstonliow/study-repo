@@ -10,6 +10,8 @@ status: draft
 
 <!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lectures 2 and 3 (gradient descent), in our own wording. The descent lemma and its corollary are our own addition, to make the remark "converges for small enough learning rates" precise; proofs written out in steps. -->
 
+<!-- Added 2026-12-24: stopping rule, standardised inputs, epochs and a decreasing step (standard practice, in our own words); the runs in example.md are our own. -->
+
 The gradient $\nabla\text{TrainLoss}(\theta)$ points in the direction in which the training loss increases fastest (@sec-math-calculus-multivariable-differentiation-gradient). Gradient descent repeatedly takes a small step the other way.
 
 ::: {#def-gradient-descent .definition name="Gradient descent"}
@@ -17,10 +19,13 @@ The gradient $\nabla\text{TrainLoss}(\theta)$ points in the direction in which t
 Given a differentiable function $F:\mathbb{R}^p\to\mathbb{R}$ (here $F=\text{TrainLoss}$), an initial point $\theta_0$ and a *learning rate* (step size) $\eta>0$, *gradient descent* produces
 
 $$
-\theta_{t+1}=\theta_t-\eta\,\nabla F(\theta_t),\qquad t=0,1,2,\dots
+\begin{gathered}
+\theta_{t+1}=\theta_t-\eta\,\nabla F(\theta_t),\\
+t=0,1,2,\dots
+\end{gathered}
 $$
 
-and stops after a fixed number $T$ of steps, or when the gradient is small.
+and stops when the gradient is small, $\lVert\nabla F(\theta_t)\rVert\le\epsilon$, or after a fixed number $T$ of steps.
 
 :::
 
@@ -28,10 +33,13 @@ and stops after a fixed number $T$ of steps, or when the gradient is small.
 \begin{algorithm}
 \caption{Gradient descent}
 \begin{algorithmic}
-\INPUT Training data $\mathcal D$, initial parameters $\theta$, learning rate $\eta$, number of steps $T$
+\INPUT Training data $\mathcal D$, initial parameters $\theta$, learning rate $\eta$, step limit $T$, tolerance $\epsilon$
 \OUTPUT Parameters $\theta$
 \FOR{$t=1$ \TO $T$}
     \STATE $\mathbf{g}\gets\frac{1}{\lvert\mathcal D\rvert}\sum_{(x,y)\in\mathcal D}\nabla_\theta\text{Loss}(x,y,\theta)$
+    \IF{$\lVert\mathbf{g}\rVert\le\epsilon$}
+        \RETURN $\theta$
+    \ENDIF
     \STATE $\theta\gets\theta-\eta\,\mathbf{g}$
 \ENDFOR
 \RETURN $\theta$
@@ -58,14 +66,21 @@ Learning curve of gradient descent on the data of @exm-linear-regression-1, from
 
 :::
 
-The learning rate trades speed against stability: a small $\eta$ makes slow progress, and a large one overshoots, so that the loss oscillates or diverges. The next theorem says how small is small enough.
+The learning rate trades speed against stability: a small $\eta$ makes slow progress, and a large one overshoots, so that the loss oscillates or grows. If the loss grows from one step to the next, make $\eta$ smaller and start again. All three cases are run in numbers in @exm-gradient-descent-run.
+
+**Standardise the inputs.** If one input is measured in thousands and another in units, the loss is a long narrow valley, and a step that is safe in the steep direction is very slow in the flat one. Compute the mean $\mu_j$ and standard deviation $s_j$ of each input $j$ on the training data, replace $x_j$ by $(x_j-\mu_j)/s_j$ (drop an input with $s_j=0$), and transform new inputs with the same $\mu_j$ and $s_j$.
+
+The next theorem says how small a learning rate is small enough.
 
 ::: {#thm-descent-lemma .theorem name="Descent lemma"}
 
 Suppose $\nabla F$ is $L$-Lipschitz: $\lVert\nabla F(\mathbf{u})-\nabla F(\mathbf{v})\rVert\le L\lVert\mathbf{u}-\mathbf{v}\rVert$ for all $\mathbf{u},\mathbf{v}$. If $0<\eta\le1/L$, then one step of gradient descent satisfies
 
 $$
-F(\theta-\eta\nabla F(\theta))\ \le\ F(\theta)-\frac{\eta}{2}\,\lVert\nabla F(\theta)\rVert^2 .
+\begin{aligned}
+&F(\theta-\eta\nabla F(\theta))\\
+&\quad\le F(\theta)-\frac{\eta}{2}\,\lVert\nabla F(\theta)\rVert^2 .
+\end{aligned}
 $$
 
 :::
@@ -74,14 +89,21 @@ $$
 
 1. Write $\mathbf{g}=\nabla F(\theta)$ and $\mathbf{d}=-\eta\mathbf{g}$. The function $\phi(s)=F(\theta+s\mathbf{d})$ has $\phi'(s)=\nabla F(\theta+s\mathbf{d})\cdot\mathbf{d}$, so
 $$
-F(\theta+\mathbf{d})-F(\theta)=\int_0^1\nabla F(\theta+s\mathbf{d})\cdot\mathbf{d}\,ds .
+\begin{aligned}
+&F(\theta+\mathbf{d})-F(\theta)\\
+&\quad=\int_0^1\nabla F(\theta+s\mathbf{d})\cdot\mathbf{d}\,ds .
+\end{aligned}
 $$
 
 2. Split the integrand as $\mathbf{g}\cdot\mathbf{d}+\bigl(\nabla F(\theta+s\mathbf{d})-\mathbf{g}\bigr)\cdot\mathbf{d}$. By the Cauchy–Schwarz inequality and the Lipschitz condition, the second term is at most $Ls\lVert\mathbf{d}\rVert^2$.
 
 3. Integrating over $s\in[0,1]$,
 $$
-F(\theta+\mathbf{d})-F(\theta)\le\mathbf{g}\cdot\mathbf{d}+\frac{L}{2}\lVert\mathbf{d}\rVert^2=-\eta\lVert\mathbf{g}\rVert^2+\frac{L\eta^2}{2}\lVert\mathbf{g}\rVert^2 .
+\begin{aligned}
+&F(\theta+\mathbf{d})-F(\theta)\\
+&\quad\le\mathbf{g}\cdot\mathbf{d}+\frac{L}{2}\lVert\mathbf{d}\rVert^2\\
+&\quad=-\eta\lVert\mathbf{g}\rVert^2+\frac{L\eta^2}{2}\lVert\mathbf{g}\rVert^2.
+\end{aligned}
 $$
 
 4. Since $L\eta\le1$, the right side is at most $-\eta\lVert\mathbf{g}\rVert^2+\frac{\eta}{2}\lVert\mathbf{g}\rVert^2=-\frac{\eta}{2}\lVert\mathbf{g}\rVert^2$.
@@ -113,7 +135,10 @@ The descent lemma: a function with $L$-Lipschitz gradient lies below the parabol
 Under the hypotheses of @thm-descent-lemma, if $F$ is bounded below by $F^*$, then the iterates of gradient descent satisfy
 
 $$
-\min_{0\le t<T}\lVert\nabla F(\theta_t)\rVert^2\ \le\ \frac{2\,\bigl(F(\theta_0)-F^*\bigr)}{\eta\,T}.
+\begin{aligned}
+&\min_{0\le t<T}\lVert\nabla F(\theta_t)\rVert^2\\
+&\quad\le\frac{2\,\bigl(F(\theta_0)-F^*\bigr)}{\eta\,T}.
+\end{aligned}
 $$
 
 :::
@@ -128,33 +153,37 @@ $$
 
 :::
 
-::: {#rmk-gradient-descent-1 .remark name="Convex and non-convex losses"}
-
-The corollary only promises a point where the gradient is nearly zero. For a convex training loss, such as the squared loss of linear regression or the logistic loss, every such point is nearly a global minimum, so gradient descent with a small enough learning rate converges to the minimum value. For neural networks the training loss is not convex and there is no such guarantee, although gradient descent works well in practice. On the data of @exm-linear-regression-1 the gradient of the training loss is Lipschitz with $L\approx15.6$ (the largest eigenvalue of its constant Hessian), so any $\eta\le0.064$ is safe.
-
-:::
+The corollary only promises a point where the gradient is nearly zero. For a convex training loss, such as the squared loss of linear regression or the logistic loss, a point with zero gradient is a global minimum, and with $\eta\le1/L$ the loss converges to the minimum value if a minimum is attained (not proved here). The training loss of a neural network is not convex, and there is no such guarantee, although gradient descent works well in practice. On the data of @exm-linear-regression-1 the Hessian (@def-hessian-matrix) is the constant matrix $\begin{bmatrix}14&14/3\\14/3&2\end{bmatrix}$, whose largest eigenvalue gives $L\approx15.6$, so any $\eta\le0.064$ is safe.
 
 ::: {#def-stochastic-gradient-descent .definition name="Stochastic gradient descent"}
 
 *Stochastic gradient descent* (SGD) replaces the full gradient in each step by the average gradient over a *minibatch* $B\subseteq\mathcal D$ drawn at random (in the extreme, a single example):
 
 $$
-\theta\gets\theta-\eta\,\frac{1}{\lvert B\rvert}\sum_{(x,y)\in B}\nabla_\theta\text{Loss}(x,y,\theta).
+\begin{aligned}
+&\theta\gets\theta-\\
+&\quad\eta\,\frac{1}{\lvert B\rvert}\sum_{(x,y)\in B}\nabla_\theta\text{Loss}(x,y,\theta).
+\end{aligned}
 $$
 
 The minibatch gradient is an unbiased estimate of $\nabla\text{TrainLoss}(\theta)$ and costs $\lvert B\rvert$ instead of $\lvert\mathcal D\rvert$ gradient evaluations.
 
 :::
 
+A program usually goes through the data in *epochs*: it shuffles the examples and takes the batches in that order, so each example is used once per epoch. With a fixed $\eta$ the iterates keep jumping around the minimum, so $\eta$ is made smaller from epoch to epoch, for example $\eta_e=\eta_0/(1+e)$ in epoch $e=0,1,\dots$ It stops after a set number of epochs, or when the loss on held-out data no longer falls (@def-test-error).
+
 ```{=latex}
 \begin{algorithm}
 \caption{Stochastic gradient descent}
 \begin{algorithmic}
-\INPUT Training data $\mathcal D$, initial parameters $\theta$, learning rate $\eta$, batch size $m$, number of steps $T$
+\INPUT Training data $\mathcal D$, initial parameters $\theta$, first learning rate $\eta_0$, batch size $m$, number of epochs $E$
 \OUTPUT Parameters $\theta$
-\FOR{$t=1$ \TO $T$}
-    \STATE $B\gets$ $m$ examples drawn at random from $\mathcal D$
-    \STATE $\theta\gets\theta-\eta\,\frac{1}{m}\sum_{(x,y)\in B}\nabla_\theta\text{Loss}(x,y,\theta)$
+\FOR{$e=0,1,\dots,E-1$}
+    \STATE shuffle $\mathcal D$
+    \STATE $\eta\gets\eta_0/(1+e)$
+    \FOR{each next block $B$ of at most $m$ examples of $\mathcal D$}
+        \STATE $\theta\gets\theta-\eta\,\frac{1}{\lvert B\rvert}\sum_{(x,y)\in B}\nabla_\theta\text{Loss}(x,y,\theta)$
+    \ENDFOR
 \ENDFOR
 \RETURN $\theta$
 \end{algorithmic}
@@ -184,8 +213,4 @@ Thirty steps in parameter space on the data of @exm-linear-regression-1 from $(w
 
 :::
 
-::: {#rmk-gradient-descent-2 .remark name="Other optimizers"}
-
-Deep learning mostly uses refinements of SGD that adapt the step for each parameter, such as Adam, or that orthogonalize the update of each weight matrix, such as Muon. They share the outline above: estimate a gradient on a minibatch, then step against it.
-
-:::
+Deep learning mostly uses refinements of SGD that adapt the step for each parameter, such as Adam, or that orthogonalize the update of each weight matrix, such as Muon. They keep the outline above: estimate a gradient on a minibatch, then step against it.

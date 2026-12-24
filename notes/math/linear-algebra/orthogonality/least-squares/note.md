@@ -82,8 +82,12 @@ Least squares as projection. When $\mathbf b$ is not in the column space, the cl
 ::: {#exm-least-squares-line .example name="Fitting a straight line"}
 
 Fit $b=C+Dt$ to the points $(t,b)=(0,1),(1,3),(2,4),(3,4)$. The four equations $C+Dt_i=b_i$ are
-$$A=\begin{bmatrix}1&0\\1&1\\1&2\\1&3\end{bmatrix},\qquad \mathbf{b}=\begin{bmatrix}1\\3\\4\\4\end{bmatrix},\qquad
-A^{\mathsf T}A=\begin{bmatrix}4&6\\6&14\end{bmatrix},\qquad A^{\mathsf T}\mathbf{b}=\begin{bmatrix}12\\23\end{bmatrix}.$$
+$$\begin{gathered}
+A=\begin{bmatrix}1&0\\1&1\\1&2\\1&3\end{bmatrix}, \\
+\mathbf{b}=\begin{bmatrix}1\\3\\4\\4\end{bmatrix}, \\
+A^{\mathsf T}A=\begin{bmatrix}4&6\\6&14\end{bmatrix}, \\
+A^{\mathsf T}\mathbf{b}=\begin{bmatrix}12\\23\end{bmatrix}.
+\end{gathered}$$
 The normal equations give $\hat C=\frac32$, $\hat D=1$: the best line is $b=\frac32+t$. Its values at the four points are $\mathbf{p}=(\frac32,\frac52,\frac72,\frac92)$ and the errors are $\mathbf{e}=\mathbf{b}-\mathbf{p}=(-\frac12,\frac12,\frac12,-\frac12)$. As predicted, $\mathbf{e}$ is perpendicular to both columns of $A$: its entries sum to $0$, and $\sum_i t_ie_i=0+\frac12+1-\frac32=0$.
 
 :::
@@ -120,11 +124,9 @@ The best line $b=\frac32+t$ and the vertical errors $e_i=b_i-p_i$, which sum to 
 
 :::
 
-::: {#rmk-least-squares-1 .remark name="Calculus gives the same equations"}
+Calculus gives the same equations: setting the partial derivatives of $E(C,D)=\sum_i(C+Dt_i-b_i)^2$ to zero gives $\sum_i(C+Dt_i-b_i)=0$ and $\sum_it_i(C+Dt_i-b_i)=0$, which are the two normal equations. Fitting a parabola $C+Dt+Et^2$ adds a column $t_i^2$ to $A$; the method is unchanged.
 
-Setting the partial derivatives of $E(C,D)=\sum_i(C+Dt_i-b_i)^2$ to zero gives $\sum_i(C+Dt_i-b_i)=0$ and $\sum_it_i(C+Dt_i-b_i)=0$, which are the two normal equations. Fitting a parabola $C+Dt+Et^2$ adds a column $t_i^2$ to $A$; the method is unchanged.
-
-:::
+In floating point a program does not form $A^{\mathsf T}A$, because that loses digits; it applies reflections to $A$ and $\mathbf b$ instead (@sec-math-numerical-qr-and-least-squares-householder-qr).
 
 ::: {#fig-least-squares-3}
 
@@ -150,6 +152,6 @@ Setting the partial derivatives of $E(C,D)=\sum_i(C+Dt_i-b_i)^2$ to zero gives $
 \end{center}
 ```
 
-What is minimised in @exm-least-squares-line: the total area of the squares on the vertical errors. Setting the derivatives of $\sum_i(C+Dt_i-b_i)^2$ in $C$ and $D$ to zero gives the normal equations again.
+What is minimised in @exm-least-squares-line: the total area of the squares on the vertical errors.
 
 :::

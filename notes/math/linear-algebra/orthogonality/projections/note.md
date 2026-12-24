@@ -7,6 +7,8 @@ status: draft
 
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lectures 15 and 16, in our own wording; proofs written out in steps. Example numbers checked with sympy. -->
 
+Which point of a line, or of a subspace, is closest to a given vector $\mathbf b$? One condition finds it: the error from the point to $\mathbf b$ is perpendicular to the line or the subspace. This answer is what solves a system that has no solution (@sec-math-linear-algebra-orthogonality-least-squares).
+
 ## Projection onto a line
 
 ::: {#thm-projection-onto-line .theorem name="Projection onto a line"}
@@ -144,11 +146,7 @@ Projecting twice is the same as projecting once. The error $\mathbf e=(I-P)\math
 
 :::
 
-::: {#rmk-projections-1 .remark name="Two extreme cases"}
-
-If $\mathbf{b}\in C(A)$ then $P\mathbf{b}=\mathbf{b}$; if $\mathbf{b}\perp C(A)$ then $P\mathbf{b}=\mathbf{0}$. When $A$ is square and invertible, $C(A)=\mathbb{R}^m$ and the formula collapses to $P=AA^{-1}(A^{\mathsf T})^{-1}A^{\mathsf T}=I$; the formula cannot be split like that when $A$ is rectangular.
-
-:::
+Two extreme cases check the formula. If $\mathbf{b}\in C(A)$ then $P\mathbf{b}=\mathbf{b}$; if $\mathbf{b}\perp C(A)$ then $P\mathbf{b}=\mathbf{0}$. When $A$ is square and invertible, $C(A)=\mathbb{R}^m$ and $P=AA^{-1}(A^{\mathsf T})^{-1}A^{\mathsf T}=I$; for a rectangular $A$ the inverse of $A^{\mathsf T}A$ cannot be split like this.
 
 ::: {#fig-projections-4}
 

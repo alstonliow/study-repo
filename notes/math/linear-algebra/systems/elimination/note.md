@@ -19,59 +19,18 @@ This makes every entry below the pivot zero. The result is an upper triangular m
 
 :::
 
-::: {#fig-elimination-5}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[cell frame] (0.000,1.100) rectangle (0.550,1.650);
-\node[lab] at (0.275,1.375) {$1$};
-\draw[cell frame] (0.550,1.100) rectangle (1.100,1.650);
-\node[lab] at (0.825,1.375) {$1$};
-\draw[cell frame] (1.100,1.100) rectangle (1.650,1.650);
-\node[lab] at (1.375,1.375) {$1$};
-\draw[cell frame] (0.000,0.550) rectangle (0.550,1.100);
-\node[lab] at (0.275,0.825) {$0$};
-\draw[cell frame] (0.550,0.550) rectangle (1.100,1.100);
-\node[lab] at (0.825,0.825) {$1$};
-\draw[cell frame] (1.100,0.550) rectangle (1.650,1.100);
-\node[lab] at (1.375,0.825) {$3$};
-\draw[cell frame] (0.000,-0.000) rectangle (0.550,0.550);
-\node[lab] at (0.275,0.275) {$0$};
-\draw[cell frame] (0.550,-0.000) rectangle (1.100,0.550);
-\node[lab] at (0.825,0.275) {$0$};
-\draw[hl cell] (1.100,-0.000) rectangle (1.650,0.550);
-\node[lab] at (1.375,0.275) {$13$};
-\node[lab] at (1.85,0.825) {$\mathbf x$};
-\node[lab] at (2.2,0.825) {$=$};
-\draw[cell frame] (2.500,1.100) rectangle (3.050,1.650);
-\node[lab] at (2.775,1.375) {$6$};
-\draw[cell frame] (2.500,0.550) rectangle (3.050,1.100);
-\node[lab] at (2.775,0.825) {$11$};
-\draw[cell frame] (2.500,-0.000) rectangle (3.050,0.550);
-\node[lab] at (2.775,0.275) {$39$};
-\node[lab, anchor=west] (s3) at (3.6,0.275) {\textcircled{1} $13z=39\ \Rightarrow\ z=3$};
-\node[lab, anchor=west] (s2) at (3.6,0.825) {\textcircled{2} $y+3\cdot3=11\ \Rightarrow\ y=2$};
-\node[lab, anchor=west] (s1) at (3.6,1.375) {\textcircled{3} $x+2+3=6\ \Rightarrow\ x=1$};
-\draw[->, emph, accent] (8.4,0.275) -- (8.4,1.375) node[midway, right, lab, note] {upwards};
-\end{tikzpicture}
-\end{center}
-```
-
-Back substitution on the triangular system $U\mathbf x=\mathbf c$ of @exm-elimination-three-by-three. The last row has one unknown; each row above it has one new unknown once the lower ones are known.
-
-:::
-
 Pivots are never zero by definition. If a zero appears in a pivot position, exchange with a lower row that has a nonzero entry there. If no such row exists, elimination *breaks down*: the matrix has fewer than $n$ pivots and is not invertible (@sec-math-linear-algebra-systems-inverse-matrices).
 
 ::: {#exm-elimination-three-by-three .example name="Elimination on a 3 by 3 system"}
 
 Solve $x+y+z=6$, $2x+3y+5z=23$, $4x+5z=19$. Work on the augmented matrix $[A\ \mathbf{b}]$:
-$$\begin{bmatrix}1&1&1&6\\2&3&5&23\\4&0&5&19\end{bmatrix}
-\xrightarrow{\ \ell_{21}=2,\ \ell_{31}=4\ }
-\begin{bmatrix}1&1&1&6\\0&1&3&11\\0&-4&1&-5\end{bmatrix}
-\xrightarrow{\ \ell_{32}=-4\ }
-\begin{bmatrix}1&1&1&6\\0&1&3&11\\0&0&13&39\end{bmatrix}.$$
+$$\begin{aligned}
+&\begin{bmatrix}1&1&1&6\\2&3&5&23\\4&0&5&19\end{bmatrix} \\
+&\quad \xrightarrow{\ \ell_{21}=2,\ \ell_{31}=4\ }
+\begin{bmatrix}1&1&1&6\\0&1&3&11\\0&-4&1&-5\end{bmatrix} \\
+&\quad \xrightarrow{\ \ell_{32}=-4\ }
+\begin{bmatrix}1&1&1&6\\0&1&3&11\\0&0&13&39\end{bmatrix}.
+\end{aligned}$$
 The pivots are $1,1,13$. Back substitution: $13z=39$ gives $z=3$; $y+3z=11$ gives $y=2$; $x+y+z=6$ gives $x=1$.
 
 :::
@@ -166,6 +125,49 @@ Elimination column by column; the highlighted entry is the pivot used in the nex
 
 :::
 
+::: {#fig-elimination-5}
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+\draw[cell frame] (0.000,1.100) rectangle (0.550,1.650);
+\node[lab] at (0.275,1.375) {$1$};
+\draw[cell frame] (0.550,1.100) rectangle (1.100,1.650);
+\node[lab] at (0.825,1.375) {$1$};
+\draw[cell frame] (1.100,1.100) rectangle (1.650,1.650);
+\node[lab] at (1.375,1.375) {$1$};
+\draw[cell frame] (0.000,0.550) rectangle (0.550,1.100);
+\node[lab] at (0.275,0.825) {$0$};
+\draw[cell frame] (0.550,0.550) rectangle (1.100,1.100);
+\node[lab] at (0.825,0.825) {$1$};
+\draw[cell frame] (1.100,0.550) rectangle (1.650,1.100);
+\node[lab] at (1.375,0.825) {$3$};
+\draw[cell frame] (0.000,-0.000) rectangle (0.550,0.550);
+\node[lab] at (0.275,0.275) {$0$};
+\draw[cell frame] (0.550,-0.000) rectangle (1.100,0.550);
+\node[lab] at (0.825,0.275) {$0$};
+\draw[hl cell] (1.100,-0.000) rectangle (1.650,0.550);
+\node[lab] at (1.375,0.275) {$13$};
+\node[lab] at (1.85,0.825) {$\mathbf x$};
+\node[lab] at (2.2,0.825) {$=$};
+\draw[cell frame] (2.500,1.100) rectangle (3.050,1.650);
+\node[lab] at (2.775,1.375) {$6$};
+\draw[cell frame] (2.500,0.550) rectangle (3.050,1.100);
+\node[lab] at (2.775,0.825) {$11$};
+\draw[cell frame] (2.500,-0.000) rectangle (3.050,0.550);
+\node[lab] at (2.775,0.275) {$39$};
+\node[lab, anchor=west] (s3) at (3.6,0.275) {\textcircled{1} $13z=39\ \Rightarrow\ z=3$};
+\node[lab, anchor=west] (s2) at (3.6,0.825) {\textcircled{2} $y+3\cdot3=11\ \Rightarrow\ y=2$};
+\node[lab, anchor=west] (s1) at (3.6,1.375) {\textcircled{3} $x+2+3=6\ \Rightarrow\ x=1$};
+\draw[->, emph, accent] (8.4,0.275) -- (8.4,1.375) node[midway, right, lab, note] {upwards};
+\end{tikzpicture}
+\end{center}
+```
+
+Back substitution on the triangular system $U\mathbf x=\mathbf c$ of @exm-elimination-three-by-three. The last row has one unknown; each row above it has one new unknown once the lower ones are known.
+
+:::
+
 ## Elimination matrices
 
 Each step of elimination is a multiplication on the left by a simple matrix.
@@ -200,7 +202,12 @@ What elimination does, in matrix language. Going straight from $A\mathbf x=\math
 ::: {#prp-row-operations-are-left-multiplication .proposition name="Row operations are multiplication on the left"}
 
 For any matrix $M$ with $n$ columns and any $A$ with $n$ rows, row $i$ of $MA$ is the combination
-$$\operatorname{row}_i(MA)=\sum_{j=1}^n m_{ij}\operatorname{row}_j(A)=m_{i1}\,(\text{row }1\text{ of }A)+\dots+m_{in}\,(\text{row }n\text{ of }A).$$ In particular $E_{ij}$ acts as described in @def-elimination-matrix.
+$$\begin{aligned}
+\operatorname{row}_i(MA)&=\sum_{j=1}^n m_{ij}\operatorname{row}_j(A)\\
+&=m_{i1}\,(\text{row }1\text{ of }A)\\
+&\quad+\dots\\
+&\quad+m_{in}\,(\text{row }n\text{ of }A).
+\end{aligned}$$ In particular $E_{ij}$ acts as described in @def-elimination-matrix.
 
 :::
 
@@ -287,10 +294,14 @@ $E_{21}$ is the identity with $-\ell_{21}=-2$ in position $(2,1)$. Row $2$ of $E
 
 :::
 
+A matrix on the left of $A$ combines its rows, and a matrix on the right combines its columns. Elimination uses only row operations, so its matrices always stand on the left.
+
 In @exm-elimination-three-by-three, $E_{32}E_{31}E_{21}A=U$ with
-$$E_{21}=\begin{bmatrix}1&0&0\\-2&1&0\\0&0&1\end{bmatrix},\quad
-E_{31}=\begin{bmatrix}1&0&0\\0&1&0\\-4&0&1\end{bmatrix},\quad
-E_{32}=\begin{bmatrix}1&0&0\\0&1&0\\0&4&1\end{bmatrix}.$$
+$$\begin{gathered}
+E_{21}=\begin{bmatrix}1&0&0\\-2&1&0\\0&0&1\end{bmatrix}, \\
+E_{31}=\begin{bmatrix}1&0&0\\0&1&0\\-4&0&1\end{bmatrix}, \\
+E_{32}=\begin{bmatrix}1&0&0\\0&1&0\\0&4&1\end{bmatrix}.
+\end{gathered}$$
 
 ::: {#def-permutation-matrix-row-exchange .definition name="Row exchange matrix"}
 
@@ -367,12 +378,6 @@ The matrix $P_{ij}$ obtained from $I$ by exchanging rows $i$ and $j$ is a *row e
 ```
 
 A zero in a pivot position does not stop elimination if a lower row can help. Here after column $1$ the $(2,2)$ entry is $0$, but row $3$ has a nonzero entry in column $2$; the row exchange $P_{23}$ swaps the two rows and the elimination is finished, with pivots $1,2,3$.
-
-:::
-
-::: {#rmk-elimination-1 .remark name="Rows on the left, columns on the right"}
-
-Multiplying by a matrix on the left combines rows; multiplying on the right combines columns. Elimination uses only row operations, so the elimination matrices always stand on the left of $A$.
 
 :::
 

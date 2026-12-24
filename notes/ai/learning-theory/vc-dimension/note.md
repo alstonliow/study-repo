@@ -69,12 +69,18 @@ The linear classifiers $h(\mathbf{x})=\mathbf 1\{\mathbf{w}^{\mathsf T}\mathbf{x
 There is a universal constant $c$ such that, if $\operatorname{VC}(\mathcal H)=D<\infty$, then for every $\delta\in(0,1)$, with probability at least $1-\delta$ over a training set of size $N\ge D$,
 
 $$
-\lvert\varepsilon(h)-\hat\varepsilon(h)\rvert\le c\sqrt{\frac DN\log\frac ND+\frac1N\log\frac1\delta}\qquad\text{for all }h\in\mathcal H,
+\begin{gathered}
+\lvert\varepsilon(h)-\hat\varepsilon(h)\rvert\\
+\le c\sqrt{\frac DN\log\frac{eN}D+\frac1N\log\frac1\delta}\\
+\text{for all }h\in\mathcal H,
+\end{gathered}
 $$
 
-and consequently $\varepsilon(\hat h)\le\varepsilon(h^\star)+2c\sqrt{\frac DN\log\frac ND+\frac1N\log\frac1\delta}$ for the ERM classifier $\hat h$.
+and consequently $\varepsilon(\hat h)\le\varepsilon(h^\star)+2c\sqrt{\frac DN\log\frac{eN}D+\frac1N\log\frac1\delta}$ for the ERM classifier $\hat h$.
 
 :::
+
+This theorem is stated without proof.
 
 <!-- The proof (symmetrization and the Sauer–Shelah lemma) is not given in the source and is not written out here; TODO if a learning theory course (STATS 214) supplies it. -->
 
@@ -86,14 +92,10 @@ For fixed accuracy $\gamma$ and confidence $1-\delta$, ERM over $\mathcal H$ ach
 
 ::: {.proof}
 
-1. In @thm-vc-uniform-convergence put $N=sD$ with $s\ge1$. The bound becomes $c\sqrt{\frac{\log s}s+\frac{\log(1/\delta)}{sD}}\le c\sqrt{\frac{\log s+\log(1/\delta)}s}$.
+1. In @thm-vc-uniform-convergence put $N=sD$ with $s\ge1$. The bound becomes $c\sqrt{\frac{\log(es)}s+\frac{\log(1/\delta)}{sD}}\le c\sqrt{\frac{\log(es)+\log(1/\delta)}s}$.
 
 2. The right-hand side tends to $0$ as $s\to\infty$ and does not involve $D$, so some $s_0$ depending only on $\gamma$, $\delta$ and $c$ makes it at most $\gamma$. Then $N=s_0D$ examples suffice.
 
 :::
 
-::: {#rmk-vc-dimension-1 .remark name="Parameters and VC dimension"}
-
-For linear classifiers the VC dimension $d+1$ equals the number of parameters, and for many classes the two are roughly proportional, matching the discretization argument of @sec-ai-learning-theory-empirical-risk-minimization. The match is not exact (a one-parameter class like $\mathbf 1\{\sin(a x)\ge0\}$ has infinite VC dimension), and VC bounds are worst-case over distributions, so they say little about heavily over-parametrized networks that generalize well (@sec-ai-machine-learning-bias-variance-tradeoff).
-
-:::
+For linear classifiers the VC dimension $d+1$ equals the number of parameters, and for many classes the two are roughly proportional, matching the discretization argument of @sec-ai-learning-theory-empirical-risk-minimization. The match is not exact (the one-parameter class $\mathbf 1\{\sin(ax)\ge0\}$ has infinite VC dimension), and VC bounds are worst-case over distributions, so they say little about heavily over-parametrized networks that generalize well (@sec-ai-machine-learning-bias-variance-tradeoff).

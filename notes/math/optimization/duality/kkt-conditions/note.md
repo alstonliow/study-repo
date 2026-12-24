@@ -22,7 +22,14 @@ So $\lambda_i^\star>0$ implies $f_i(x^\star)=0$, and $f_i(x^\star)<0$ implies $\
 ::: {.proof}
 
 1. Chain the inequalities:
-$$f_0(x^\star)=g(\lambda^\star,\nu^\star)=\inf_xL(x,\lambda^\star,\nu^\star)\le L(x^\star,\lambda^\star,\nu^\star)=f_0(x^\star)+\sum_i\lambda_i^\star f_i(x^\star)+\sum_i\nu_i^\star h_i(x^\star)\le f_0(x^\star).$$
+$$\begin{aligned}
+f_0(x^\star)&=g(\lambda^\star,\nu^\star)\\
+&=\inf_xL(x,\lambda^\star,\nu^\star)\\
+&\le L(x^\star,\lambda^\star,\nu^\star)\\
+&=f_0(x^\star)+\sum_i\lambda_i^\star f_i(x^\star)\\
+&\quad+\sum_i\nu_i^\star h_i(x^\star)\\
+&\le f_0(x^\star).
+\end{aligned}$$
 
 2. The last step uses $h_i(x^\star)=0$ and $\lambda_i^\star f_i(x^\star)\le0$. Since the two ends agree, every inequality is an equality.
 
@@ -56,7 +63,17 @@ Complementary slackness: the optimum $x^\star$ lies on the circle $f_1=0$ but no
 ::: {#def-kkt-conditions .definition name="Karush–Kuhn–Tucker conditions"}
 
 For differentiable $f_i,h_i$, the *KKT conditions* at $(x,\lambda,\nu)$ are
-$$\begin{aligned}&f_i(x)\le0,\quad h_i(x)=0&&\text{(primal feasibility)}\\&\lambda\succeq0&&\text{(dual feasibility)}\\&\lambda_if_i(x)=0&&\text{(complementary slackness)}\\&\nabla f_0(x)+\sum_i\lambda_i\nabla f_i(x)+\sum_i\nu_i\nabla h_i(x)=0&&\text{(stationarity of the Lagrangian).}\end{aligned}$$
+$$\begin{aligned}
+&\textit{primal feasibility:}\\
+&\quad f_i(x)\le0,\quad h_i(x)=0\\
+&\textit{dual feasibility:}\\
+&\quad\lambda\succeq0\\
+&\textit{complementary slackness:}\\
+&\quad\lambda_if_i(x)=0\\
+&\textit{stationarity of the Lagrangian:}\\
+&\quad\nabla f_0(x)+\sum_i\lambda_i\nabla f_i(x)\\
+&\qquad+\sum_i\nu_i\nabla h_i(x)=0.
+\end{aligned}$$
 
 :::
 
@@ -75,7 +92,13 @@ $$\begin{aligned}&f_i(x)\le0,\quad h_i(x)=0&&\text{(primal feasibility)}\\&\lamb
 1. Necessity: feasibility holds by assumption; complementary slackness and minimization of the Lagrangian come from @prp-complementary-slackness, and a minimizer of a differentiable function has zero gradient.
 
 2. Sufficiency: as $\tilde\lambda\succeq0$, $L(x,\tilde\lambda,\tilde\nu)$ is convex in $x$, and its gradient vanishes at $\tilde x$, so $\tilde x$ minimizes it (@cor-convex-stationary-global). Hence
-$$g(\tilde\lambda,\tilde\nu)=L(\tilde x,\tilde\lambda,\tilde\nu)=f_0(\tilde x)+\sum_i\tilde\lambda_if_i(\tilde x)+\sum_i\tilde\nu_ih_i(\tilde x)=f_0(\tilde x),$$
+$$\begin{aligned}
+&g(\tilde\lambda,\tilde\nu)\\
+&\quad=L(\tilde x,\tilde\lambda,\tilde\nu)\\
+&\quad=f_0(\tilde x)+\sum_i\tilde\lambda_if_i(\tilde x)\\
+&\qquad+\sum_i\tilde\nu_ih_i(\tilde x)\\
+&\quad=f_0(\tilde x),
+\end{aligned}$$
 using complementary slackness and $h_i(\tilde x)=0$.
 
 3. So a feasible point and a dual feasible point have equal values; by weak duality (@thm-weak-strong-duality) both are optimal.
@@ -138,8 +161,4 @@ Water-filling for $\alpha=(0.5,1,2)$: channels 1 and 2 are filled up to the leve
 
 :::
 
-::: {#rmk-kkt-conditions-1 .remark name="Relation to Lagrange multipliers"}
-
-With equality constraints only, the KKT conditions are the Lagrange multiplier rule of calculus (@thm-lagrange-multipliers). Inequalities add the sign condition $\lambda\succeq0$ and complementary slackness: an inactive constraint has zero multiplier.
-
-:::
+With equality constraints only, the KKT conditions are the Lagrange multiplier rule of calculus (@thm-lagrange-multipliers). Inequalities add the sign condition $\lambda\succeq0$ and complementary slackness: an inactive constraint has multiplier $0$.

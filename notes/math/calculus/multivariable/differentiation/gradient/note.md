@@ -7,6 +7,8 @@ status: draft
 
 <!-- Added 2026-11-18 from MIT 18.02 (Fall 2007), Lecture 12, in our own wording. Numbers checked in Python. -->
 
+Which way should the inputs of a function move so that its value grows fastest, and how fast does it then grow? One vector made of the partial derivatives answers both questions.
+
 ::: {#def-gradient .definition name="Gradient"}
 
 The **gradient** of $w=f(x,y,z)$ is the vector of its partial derivatives,
@@ -15,6 +17,8 @@ It depends on the point where it is evaluated (it is a vector field). With it th
 $$\frac{dw}{dt}=\nabla w\cdot\frac{d\mathbf{r}}{dt}.$$
 
 :::
+
+For a function of $n$ variables the gradient is the vector $\nabla f=(\partial f/\partial x_1,\dots,\partial f/\partial x_n)$, and everything below holds for it in the same way.
 
 ::: {#fig-gradient-1}
 
@@ -119,7 +123,7 @@ where $\theta$ is the angle between $\nabla w$ and $\hat{\mathbf{u}}$. Hence $\n
 \end{center}
 ```
 
-$D_{\hat{\mathbf u}}f=\nabla f\cdot\hat{\mathbf u}=\lvert\nabla f\rvert\cos\theta$. Marking $D_{\hat{\mathbf u}}f$ along each direction traces the thick circle through $P$: largest ($\lvert\nabla f\rvert$) along $\nabla f$, zero perpendicular to it (along the level curve), negative in the backward half.
+The directional derivative is $\nabla f\cdot\hat{\mathbf u}=\lvert\nabla f\rvert\cos\theta$. Marking its value along each direction traces the thick circle through $P$: largest ($\lvert\nabla f\rvert$) along $\nabla f$, zero perpendicular to it (along the level curve), negative in the backward half.
 
 :::
 

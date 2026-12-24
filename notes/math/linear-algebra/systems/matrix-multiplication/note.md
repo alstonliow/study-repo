@@ -7,13 +7,40 @@ status: draft
 
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 3, in our own wording; proofs written out in steps. -->
 
+The product $AB$ is what applying $B$ and then $A$ does in one step. One entry of it is a dot product; the same numbers can also be read column by column, row by row, or as a sum of simpler matrices.
+
 ::: {#def-matrix-product .definition name="Matrix product"}
 
 If $A$ is $m\times n$ and $B$ is $n\times p$, the product $AB$ is the $m\times p$ matrix with entries
-$$(AB)_{ij}=\sum_{k=1}^n a_{ik}b_{kj}=(\text{row }i\text{ of }A)\cdot(\text{column }j\text{ of }B).$$
+$$\begin{aligned}
+(AB)_{ij}&=\sum_{k=1}^n a_{ik}b_{kj}\\
+&=(\text{row }i\text{ of }A)\\
+&\quad\cdot(\text{column }j\text{ of }B).
+\end{aligned}$$
 The number of columns of $A$ must equal the number of rows of $B$.
 
 :::
+
+```{=latex}
+\begin{algorithm}
+\caption{Matrix product}
+\begin{algorithmic}
+\INPUT $A\in\mathbb{R}^{m\times n}$, $B\in\mathbb{R}^{n\times p}$
+\OUTPUT $C=AB\in\mathbb{R}^{m\times p}$
+\STATE $C\gets0$
+\FOR{$i=1$ \TO $m$}
+    \FOR{$k=1$ \TO $n$}
+        \FOR{$j=1$ \TO $p$}
+            \STATE $c_{ij}\gets c_{ij}+a_{ik}b_{kj}$
+        \ENDFOR
+    \ENDFOR
+\ENDFOR
+\RETURN $C$
+\end{algorithmic}
+\end{algorithm}
+```
+
+The loops do $mnp$ multiplications. In the order $i,k,j$ the inner loop walks along a row of $B$ and a row of $C$, which is fast in a language such as C++ that stores a matrix row by row.
 
 ::: {#fig-matrix-multiplication-2}
 
@@ -160,7 +187,11 @@ Ways 2 and 3 of @thm-four-ways-to-multiply on the matrices of @exm-columns-times
 ::: {#prp-matrix-product-laws .proposition name="Laws of matrix multiplication"}
 
 Whenever the sizes match,
-$$(AB)C=A(BC),\qquad A(B+C)=AB+AC,\qquad (A+B)C=AC+BC.$$
+$$\begin{gathered}
+(AB)C=A(BC), \\
+A(B+C)=AB+AC, \\
+(A+B)C=AC+BC.
+\end{gathered}$$
 In general $AB\neq BA$.
 
 :::
@@ -180,9 +211,15 @@ Associativity is what lets us collect elimination steps: $E_{32}(E_{31}(E_{21}A)
 ::: {#prp-block-multiplication .proposition name="Block multiplication"}
 
 If $A$ and $B$ are cut into blocks whose sizes are compatible, for example
-$$A=\begin{bmatrix}A_1&A_2\\A_3&A_4\end{bmatrix},\qquad B=\begin{bmatrix}B_1&B_2\\B_3&B_4\end{bmatrix},$$
+$$\begin{gathered}
+A=\begin{bmatrix}A_1&A_2\\A_3&A_4\end{bmatrix},\\
+B=\begin{bmatrix}B_1&B_2\\B_3&B_4\end{bmatrix},
+\end{gathered}$$
 then $AB$ is computed by the usual rule with blocks in place of numbers:
-$$AB=\begin{bmatrix}A_1B_1+A_2B_3&A_1B_2+A_2B_4\\A_3B_1+A_4B_3&A_3B_2+A_4B_4\end{bmatrix}.$$
+$$\begin{gathered}
+AB=\\
+\begin{bmatrix}A_1B_1+A_2B_3&A_1B_2+A_2B_4\\A_3B_1+A_4B_3&A_3B_2+A_4B_4\end{bmatrix}.
+\end{gathered}$$
 
 :::
 
@@ -230,10 +267,12 @@ Block multiplication follows the entry rule: the top-left block of $AB$ is the f
 
 ::: {#exm-columns-times-rows .example name="Columns times rows"}
 
-$$\begin{bmatrix}1&2\\3&4\end{bmatrix}\begin{bmatrix}5&6\\7&8\end{bmatrix}
-=\begin{bmatrix}1\\3\end{bmatrix}\begin{bmatrix}5&6\end{bmatrix}+\begin{bmatrix}2\\4\end{bmatrix}\begin{bmatrix}7&8\end{bmatrix}
-=\begin{bmatrix}5&6\\15&18\end{bmatrix}+\begin{bmatrix}14&16\\28&32\end{bmatrix}
-=\begin{bmatrix}19&22\\43&50\end{bmatrix}.$$
+$$\begin{aligned}
+&\begin{bmatrix}1&2\\3&4\end{bmatrix}\begin{bmatrix}5&6\\7&8\end{bmatrix}\\
+&=\begin{bmatrix}1\\3\end{bmatrix}\begin{bmatrix}5&6\end{bmatrix}+\begin{bmatrix}2\\4\end{bmatrix}\begin{bmatrix}7&8\end{bmatrix}\\
+&=\begin{bmatrix}5&6\\15&18\end{bmatrix}+\begin{bmatrix}14&16\\28&32\end{bmatrix}\\
+&=\begin{bmatrix}19&22\\43&50\end{bmatrix}.
+\end{aligned}$$
 
 :::
 

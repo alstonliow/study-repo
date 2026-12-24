@@ -39,7 +39,7 @@ Supervised learning in two stages: a learner turns the training data into a pred
 
 ::: {#def-hypothesis-class .definition name="Parameters, hypothesis class"}
 
-A *parametrized family* of predictors assigns a predictor $f_\theta$ to each parameter value $\theta$ in a set $\Theta$ (in practice $\theta$ is a collection of tensors). The *hypothesis class* is
+A *parametrized family* of predictors assigns a predictor $f_\theta$ to each parameter value $\theta$ in a set $\Theta$ (in practice $\theta$ is a collection of arrays of numbers). The *hypothesis class* is
 
 $$
 \mathcal F=\{f_\theta:\theta\in\Theta\}.
@@ -76,7 +76,10 @@ The hypothesis class $\mathcal F$ is the set the learner searches. If the best p
 A *loss function* $\text{Loss}(x,y,\theta)\ge0$ measures how badly the predictor $f_\theta$ does on the example $(x,y)$. The *training loss* is its average over the training data,
 
 $$
-\text{TrainLoss}(\theta)=\frac{1}{\lvert\mathcal D\rvert}\sum_{(x,y)\in\mathcal D}\text{Loss}(x,y,\theta).
+\begin{aligned}
+&\text{TrainLoss}(\theta)\\
+&\quad=\frac{1}{\lvert\mathcal D\rvert}\sum_{(x,y)\in\mathcal D}\text{Loss}(x,y,\theta).
+\end{aligned}
 $$
 
 Learning then means solving the optimization problem $\min_{\theta\in\Theta}\text{TrainLoss}(\theta)$.
@@ -115,8 +118,4 @@ The training loss averages the loss of the predictor (line) over the training ex
 
 :::
 
-::: {#rmk-supervised-learning-1 .remark name="Three design questions"}
-
-Every learning method answers three questions: which predictors are possible (the hypothesis class), how good a predictor is (the loss function), and how to find the best one (the optimization algorithm, usually @sec-math-optimization-foundations-gradient-descent). Linear regression (@sec-ai-linear-models-linear-regression) and linear classification (@sec-ai-linear-models-linear-classification) answer the first question in the same way and differ in the second.
-
-:::
+Every learning method therefore answers three questions: which predictors are possible (the hypothesis class), how good a predictor is (the loss), and how to find the best one (the optimization algorithm, often @sec-math-optimization-foundations-gradient-descent). Linear regression (@sec-ai-linear-models-linear-regression) and linear classification (@sec-ai-linear-models-linear-classification) answer the first question in the same way and differ in the second.

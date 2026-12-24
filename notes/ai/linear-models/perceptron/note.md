@@ -16,7 +16,7 @@ The *perceptron* for labels $y\in\{-1,+1\}$ starts with $\mathbf w=\mathbf 0$ an
 $$
 \mathbf w\gets\mathbf w+y\,\mathbf f(x).
 $$
-It stops after a pass with no mistakes.
+It stops after a pass with no mistakes, or after a fixed number of passes, since on data that no line separates there is always another mistake.
 
 :::
 
@@ -43,27 +43,31 @@ A perceptron update on a mistake with $y=+1$: adding $\mathbf f(x)$ turns $\math
 \begin{algorithm}
 \caption{Binary perceptron}
 \begin{algorithmic}
-\INPUT Training examples $(x_1,y_1),\dots,(x_m,y_m)$, $y_i\in\{-1,+1\}$
+\INPUT Training examples $(x_1,y_1),\dots,(x_m,y_m)$, $y_i\in\{-1,+1\}$, pass limit $P$
 \OUTPUT Weights $\mathbf w$
 \STATE $\mathbf w\gets\mathbf 0$
-\REPEAT
+\FOR{$p=1$ \TO $P$}
     \STATE $\mathit{mistakes}\gets0$
-    \FOR{$i=1$ \textbf{to} $m$}
-        \IF{$y_i\,\mathbf w\cdot\mathbf f(x_i)\le0$}
+    \FOR{$i=1$ \TO $m$}
+        \STATE $\hat y\gets+1$ if $\mathbf w\cdot\mathbf f(x_i)>0$, else $-1$
+        \IF{$\hat y\ne y_i$}
             \STATE $\mathbf w\gets\mathbf w+y_i\,\mathbf f(x_i)$; $\mathit{mistakes}\gets\mathit{mistakes}+1$
         \ENDIF
     \ENDFOR
-\UNTIL{$\mathit{mistakes}=0$}
+    \IF{$\mathit{mistakes}=0$}
+        \RETURN $\mathbf w$
+    \ENDIF
+\ENDFOR
 \RETURN $\mathbf w$
 \end{algorithmic}
 \end{algorithm}
 ```
 
-After an update on a mistake, the score of that example changes by $y\,\|\mathbf f(x)\|^{2}$, in the right direction: the update moves the decision boundary towards classifying it correctly, though one update may not be enough. A mistake is the margin (@def-margin) being $\le0$, so the perceptron is stochastic gradient descent (@def-stochastic-gradient-descent) with step size $1$ on the loss $\max(0,-y\,\mathbf w\cdot\mathbf f(x))$.
+After an update on a mistake, the score of that example changes by $y\,\|\mathbf f(x)\|^{2}$, in the right direction: the update moves the decision boundary towards classifying it correctly, though one update may not be enough. A mistake is a negative margin (@def-margin), or a margin of $0$ on an example labelled $+1$. So the perceptron is stochastic gradient descent (@def-stochastic-gradient-descent) with step size $1$ on the loss $\max(0,-y\,\mathbf w\cdot\mathbf f(x))$. At margin $0$ this loss has a kink where either slope may be used: the perceptron takes $-y\,\mathbf f(x)$ for $y=+1$ and $0$ for $y=-1$.
 
 ::: {#exm-perceptron-trace .example name="Four points"}
 
-With feature vectors $(1,a,b)$ for points $(a,b)$, let the examples, in this order, be $(1,2)$ labelled $+1$, $(2,0)$ labelled $-1$, $(0,1)$ labelled $+1$ and $(3,2)$ labelled $-1$. The first pass makes three mistakes: on $(1,2)$, giving $\mathbf w=(1,1,2)$; on $(2,0)$, giving $(0,-1,2)$; and on $(3,2)$, whose score is $-2+4=2>0$, giving $(-1,-4,0)$. The second pass makes one mistake, on $(1,2)$, giving $\mathbf w=(0,-3,2)$, which classifies all four points correctly (scores $1,-6,2,-5$); the third pass makes no mistakes and the perceptron stops.
+With feature vectors $(1,a,b)$ for points $(a,b)$, let the examples, in this order, be $(1,2)$ labelled $+1$, $(2,0)$ labelled $-1$, $(0,1)$ labelled $+1$ and $(3,2)$ labelled $-1$. The first pass makes three mistakes: on $(1,2)$, giving $\mathbf w=(1,1,2)$; on $(2,0)$, giving $(0,-1,2)$; and on $(3,2)$, whose score is $-3+4=1>0$, giving $(-1,-4,0)$. The second pass makes one mistake, on $(1,2)$, giving $\mathbf w=(0,-3,2)$, which classifies all four points correctly (scores $1,-6,2,-5$); the third pass makes no mistakes and the perceptron stops.
 
 :::
 
@@ -145,15 +149,14 @@ The quantities in @thm-perceptron-convergence: all examples lie in a ball of rad
 
 For labels $y$ in a finite set, the *multiclass perceptron* keeps one weight vector $\mathbf w_y$ per label, predicts $\hat y=\operatorname{arg\,max}_y\mathbf w_y\cdot\mathbf f(x)$, and on a mistake ($\hat y\ne y$) updates
 $$
-\mathbf w_y\gets\mathbf w_y+\mathbf f(x),\qquad\mathbf w_{\hat y}\gets\mathbf w_{\hat y}-\mathbf f(x).
+\begin{gathered}
+\mathbf w_y\gets\mathbf w_y+\mathbf f(x),\\
+\mathbf w_{\hat y}\gets\mathbf w_{\hat y}-\mathbf f(x).
+\end{gathered}
 $$
 
 :::
 
 The update raises the score of the right label and lowers the score of the wrongly predicted one. With two labels and $\mathbf w=\mathbf w_{+1}-\mathbf w_{-1}$ it is the binary perceptron, with every step doubled.
 
-::: {#rmk-perceptron-problems .remark name="Problems with the perceptron"}
-
-If the data is not separable, the perceptron never stops and its weights keep jumping; averaging the weights over all steps (the *averaged perceptron*) gives a steadier and usually better classifier. On separable data it stops at the first separating weights it reaches, which may barely separate the data and so generalise poorly (@def-overfitting). And it outputs a decision but no confidence. Logistic regression (@def-logistic-regression) and its multiclass version, softmax regression (@def-softmax), address the last two: they turn scores into probabilities and choose the weights that make the training labels most probable, which prefers boundaries far from the data.
-
-:::
+**Limits.** If the data is not separable, the weights keep jumping until the pass limit; averaging the weights over all steps (the *averaged perceptron*) gives a steadier and usually better classifier. On separable data the perceptron stops at the first separating weights it reaches, which may barely separate the data and so generalise poorly (@def-overfitting). And it gives a decision but no confidence. Logistic regression (@def-logistic-regression) and softmax regression (@def-softmax) answer the last two: they turn scores into probabilities and choose the weights that make the training labels most probable.

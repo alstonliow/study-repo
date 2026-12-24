@@ -7,13 +7,17 @@ status: draft
 
 <!-- Added 2026-11-19 from UC Berkeley EECS126 (Fall 2021), Homeworks 12–13 and Discussions 12–13, in our own wording; proofs written out in steps. Merge with Cambridge II Probability and Measure prp-gaussian-vector-characteristic-function (owner approved 2026-11-21): both blocks kept at their own level, the proof of part 1 points to the characteristic-function proof. -->
 
-Gaussian vectors are the setting in which linear estimation is optimal and uncorrelated means independent.
+One normal variable is fixed by its mean and variance. What is the right notion of a normal *vector*, and what is its density? Gaussian vectors are also the setting in which linear estimation is optimal and uncorrelated means independent.
+
+For a random vector $X$, the *mean vector* $\mu=E[X]$ has the entries $E[X_i]$, and the *covariance matrix* is $\Sigma=E[(X-\mu)(X-\mu)^{\mathsf T}]$, with the entries $\operatorname{Cov}(X_i,X_j)$.
 
 ::: {#def-jointly-gaussian .definition name="Jointly Gaussian"}
 
-A random vector $X=(X_1,\dots,X_n)$ is *jointly Gaussian* if every linear combination $a^{\mathsf T}X=\sum_ia_iX_i$ is a (possibly degenerate) normal random variable. Equivalently, $X=\mu+AZ$ for a vector $\mu$, a matrix $A$, and $Z$ a vector of independent $N(0,1)$ variables. We write $X\sim N(\mu,\Sigma)$ with mean $\mu$ and covariance $\Sigma=AA^{\mathsf T}$.
+A random vector $X=(X_1,\dots,X_n)$ is *jointly Gaussian* if every linear combination $a^{\mathsf T}X=\sum_ia_iX_i$ is a (possibly degenerate) normal random variable. Equivalently (shown below), $X=\mu+AZ$ for a vector $\mu$, a matrix $A$, and $Z$ a vector of independent $N(0,1)$ variables. We write $X\sim N(\mu,\Sigma)$ with mean $\mu$ and covariance $\Sigma=AA^{\mathsf T}$.
 
 :::
+
+The two descriptions agree. If $X=\mu+AZ$, then $a^{\mathsf T}X=a^{\mathsf T}\mu+(A^{\mathsf T}a)^{\mathsf T}Z$ is a sum of independent normal variables, hence normal. Conversely, if every $a^{\mathsf T}X$ is normal, part 1 below shows that $X$ has the same moment generating function as $\mu+\Sigma^{1/2}Z$, hence the same distribution.
 
 ::: {#thm-jointly-gaussian-properties .theorem name="Properties of jointly Gaussian vectors"}
 
@@ -47,7 +51,12 @@ Let $X\sim N(0,1)$, let $S=\pm1$ be a fair sign independent of $X$, and $Y=SX$. 
 ::: {#thm-jointly-gaussian-conditional .theorem name="Conditioning a Gaussian vector"}
 
 If $(X,Y)$ is jointly Gaussian and $\Sigma_Y$ is invertible, then given $Y=y$, $X$ is Gaussian with
-$$E[X\mid Y=y]=\mu_X+\Sigma_{XY}\Sigma_Y^{-1}(y-\mu_Y),\qquad\operatorname{Cov}(X\mid Y)=\Sigma_X-\Sigma_{XY}\Sigma_Y^{-1}\Sigma_{YX}.$$
+$$\begin{aligned}
+&E[X\mid Y=y]\\
+&\quad=\mu_X+\Sigma_{XY}\Sigma_Y^{-1}(y-\mu_Y),\\
+&\operatorname{Cov}(X\mid Y)\\
+&\quad=\Sigma_X-\Sigma_{XY}\Sigma_Y^{-1}\Sigma_{YX}.
+\end{aligned}$$
 In particular $E[X\mid Y]=L[X\mid Y]$: for jointly Gaussian variables the MMSE estimate is linear.
 
 :::

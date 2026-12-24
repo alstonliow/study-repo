@@ -9,12 +9,16 @@ status: draft
 <!-- Merged 2026-11-21 (owner approval): def-convex-function moved here from @sec-math-optimization-descent-newton-interior-point-quadratic-rate-and-momentum (MIT 18.065, Lecture 21) and combined with the EE364A definition (domain, extended-value extension), which replaces def-extended-value-extension; chord wording and strict convexity from 18.065, domain and extension from EE364A. -->
 <!-- Moved 2026-12-02 (owner approval): prp-convex-second-derivative and fig-convex-optimization-1 (MIT 18.065, Lecture 21) moved here from @sec-math-optimization-descent-newton-interior-point-quadratic-rate-and-momentum; block ids unchanged. -->
 
-A convex function lies below its chords. In optimization a function comes with its domain, convexity can be checked on lines, by the gradient or by the Hessian, and it is equivalent to convexity of the epigraph.
+When does a method that only goes downhill find the lowest point? It does for *convex* functions, whose graph lies below every chord: wherever their gradient vanishes, they have a global minimum. This note gives the definition and the tests that show a function is convex, by its tangent planes or by its Hessian.
 
 ::: {#def-convex-function .definition name="Convex function"}
 
-A function $f:\mathbb{R}^n\to\mathbb{R}$ is *convex* if $\operatorname{dom}f$ is convex and
-$$f(\theta x+(1-\theta)y)\le\theta f(x)+(1-\theta)f(y)\qquad\text{for } x,y\in\operatorname{dom}f,\ 0\le\theta\le1,$$
+A function $f:\mathbb{R}^n\to\mathbb{R}$ is *convex* if $\operatorname{dom}f$ is convex (it contains the segment between any two of its points) and
+$$\begin{gathered}
+f(\theta x+(1-\theta)y)\\
+\le\theta f(x)+(1-\theta)f(y)\\
+\text{for } x,y\in\operatorname{dom}f,\ 0\le\theta\le1,
+\end{gathered}$$
 that is, the graph lies below every chord. It is *strictly convex* if the inequality is strict for $x\ne y$ and $0<\theta<1$, and *concave* if $-f$ is convex. Its *extended-value extension* is $\tilde f(x)=f(x)$ on $\operatorname{dom}f$ and $+\infty$ elsewhere; with the rule $\theta\cdot\infty=\infty$ the inequality above then holds for all $x,y\in\mathbb{R}^n$ exactly when $f$ is convex.
 
 :::
@@ -60,18 +64,13 @@ $f$ is convex if and only if, for every $x\in\operatorname{dom}f$ and $v$, the f
 
 :::
 
-::: {#exm-log-det-concave .example name="$\log\det$ is concave"}
-
-Let $f(X)=\log\det X$ on $\mathbb S^n_{++}$, $X\succ0$ and $V\in\mathbb S^n$. With $X^{1/2}$ the positive square root and $\lambda_i$ the eigenvalues of $X^{-1/2}VX^{-1/2}$,
-$$g(t)=\log\det(X+tV)=\log\det X+\log\det\big(I+tX^{-1/2}VX^{-1/2}\big)=\log\det X+\sum_i\log(1+t\lambda_i),$$
-a sum of concave functions of $t$. By @prp-convex-restriction-to-line, $f$ is concave.
-
-:::
-
 ::: {#thm-first-order-convexity .theorem name="First-order condition"}
 
 Let $f$ be differentiable with open convex domain. Then $f$ is convex if and only if
-$$f(y)\ge f(x)+\nabla f(x)^{\mathsf T}(y-x)\qquad\text{for all }x,y\in\operatorname{dom}f.$$
+$$\begin{gathered}
+f(y)\ge f(x)+\nabla f(x)^{\mathsf T}(y-x) \\
+\text{for all }x,y\in\operatorname{dom}f.
+\end{gathered}$$
 The first-order Taylor approximation is a global underestimator.
 
 :::
@@ -151,11 +150,7 @@ A function with $f''\ge0$ is convex: every chord lies on or above the graph
 
 :::
 
-::: {#rmk-convex-functions-1 .remark name="Second-order condition"}
-
-For twice differentiable $f$ with open convex domain, $f$ is convex iff $\nabla^2f(x)\succeq0$ on $\operatorname{dom}f$ (@prp-convex-second-derivative). If $\nabla^2f(x)\succ0$ everywhere then $f$ is strictly convex, but not conversely: $x^4$ is strictly convex with $f''(0)=0$.
-
-:::
+Write $M\succeq0$ when a symmetric matrix $M$ is positive semidefinite and $M\succ0$ when it is positive definite (@def-positive-definite). So a twice differentiable $f$ with open convex domain is convex exactly when $\nabla^2f(x)\succeq0$ everywhere. If $\nabla^2f(x)\succ0$ everywhere then $f$ is strictly convex, but not conversely: $x^4$ is strictly convex and its second derivative at $0$ is $0$.
 
 ::: {#exm-convex-by-hessian .example name="Quadratic-over-linear and log-sum-exp"}
 
@@ -167,10 +162,26 @@ For twice differentiable $f$ with open convex domain, $f$ is convex iff $\nabla^
 
 :::
 
+::: {#exm-log-det-concave .example name="$\log\det$ is concave"}
+
+Write $\mathbb S^n$ for the symmetric $n\times n$ matrices and $\mathbb S^n_{++}$ for the positive definite ones. Let $f(X)=\log\det X$ on $\mathbb S^n_{++}$, $X\in\mathbb S^n_{++}$ and $V\in\mathbb S^n$. With $X^{1/2}$ the positive square root and $\lambda_i$ the eigenvalues of $X^{-1/2}VX^{-1/2}$,
+$$\begin{aligned}
+&g(t)=\log\det(X+tV)\\
+&=\log\det X\\
+&\quad+\log\det\big(I+tX^{-1/2}VX^{-1/2}\big)\\
+&=\log\det X+\sum_i\log(1+t\lambda_i),
+\end{aligned}$$
+a sum of concave functions of $t$. By @prp-convex-restriction-to-line, $f$ is concave.
+
+:::
+
 ::: {#def-epigraph-sublevel-set .definition name="Sublevel set, epigraph"}
 
 The *$\alpha$-sublevel set* of $f$ is $C_\alpha=\{x\in\operatorname{dom}f\mid f(x)\le\alpha\}$, and the *epigraph* is
-$$\operatorname{epi}f=\{(x,t)\in\mathbb{R}^{n+1}\mid x\in\operatorname{dom}f,\ f(x)\le t\}.$$
+$$\begin{aligned}
+\operatorname{epi}f=\{&(x,t)\in\mathbb{R}^{n+1}\mid\\
+&x\in\operatorname{dom}f,\ f(x)\le t\}.
+\end{aligned}$$
 
 :::
 
@@ -233,7 +244,10 @@ More generally $f(\operatorname{E}z)\le\operatorname{E}f(z)$ for any random vari
 ::: {#exm-jensen-am-gm .example name="Arithmetic–geometric mean inequality"}
 
 Jensen for the concave function $\log$ with weights $\theta,1-\theta$ gives $\log(\theta a+(1-\theta)b)\ge\theta\log a+(1-\theta)\log b$, that is,
-$$a^\theta b^{1-\theta}\le\theta a+(1-\theta)b\qquad(a,b\ge0,\ 0\le\theta\le1).$$
+$$\begin{gathered}
+a^\theta b^{1-\theta}\le\theta a+(1-\theta)b \\
+(a,b\ge0,\ 0\le\theta\le1).
+\end{gathered}$$
 With $\theta=\tfrac12$: $\sqrt{ab}\le\tfrac{a+b}{2}$.
 
 :::

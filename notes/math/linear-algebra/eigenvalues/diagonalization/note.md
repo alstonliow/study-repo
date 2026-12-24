@@ -14,7 +14,10 @@ Along an eigenvector, applying $A$ is multiplication by a number. If the eigenve
 ::: {#thm-diagonalization .theorem name="Diagonalization"}
 
 Suppose the $n\times n$ matrix $A$ has $n$ independent eigenvectors $\mathbf{x}_1,\dots,\mathbf{x}_n$ with eigenvalues $\lambda_1,\dots,\lambda_n$. Put them as the columns of the *eigenvector matrix* $S$ and let $\Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$. Then
-$$AS=S\Lambda,\qquad A=S\Lambda S^{-1},\qquad A^k=S\Lambda^kS^{-1}.$$
+$$\begin{gathered}
+AS=S\Lambda,\qquad A=S\Lambda S^{-1},\\
+A^k=S\Lambda^kS^{-1}.
+\end{gathered}$$
 
 :::
 
@@ -61,7 +64,10 @@ A *difference equation* $\mathbf{u}_{k+1}=A\mathbf{u}_k$ describes a state that 
 ::: {#cor-powers-and-difference-equations .corollary name="Difference equations"}
 
 If $A$ is diagonalizable and $\mathbf{u}_{k+1}=A\mathbf{u}_k$, write $\mathbf{u}_0=c_1\mathbf{x}_1+\dots+c_n\mathbf{x}_n$ (that is, $\mathbf{c}=S^{-1}\mathbf{u}_0$). Then
-$$\mathbf{u}_k=A^k\mathbf{u}_0=c_1\lambda_1^k\mathbf{x}_1+\dots+c_n\lambda_n^k\mathbf{x}_n.$$
+$$\begin{aligned}
+\mathbf{u}_k&=A^k\mathbf{u}_0\\
+&=c_1\lambda_1^k\mathbf{x}_1+\dots+c_n\lambda_n^k\mathbf{x}_n.
+\end{aligned}$$
 Hence $A^k\to0$ as $k\to\infty$ exactly when every $\lvert\lambda_i\rvert<1$.
 
 :::
@@ -85,7 +91,10 @@ The Fibonacci rule uses two earlier numbers, not one. Putting two consecutive nu
 ::: {#exm-fibonacci-by-eigenvalues .example name="Fibonacci numbers"}
 
 The rule $F_{k+2}=F_{k+1}+F_k$ becomes $\mathbf{u}_{k+1}=A\mathbf{u}_k$ with $\mathbf{u}_k=(F_{k+1},F_k)$ and $A=\begin{bmatrix}1&1\\1&0\end{bmatrix}$. The eigenvalues solve $\lambda^2-\lambda-1=0$:
-$$\lambda_1=\frac{1+\sqrt5}2\approx1.618,\qquad\lambda_2=\frac{1-\sqrt5}2\approx-0.618,$$
+$$\begin{gathered}
+\lambda_1=\frac{1+\sqrt5}2\approx1.618,\\
+\lambda_2=\frac{1-\sqrt5}2\approx-0.618,
+\end{gathered}$$
 with eigenvectors $(\lambda_i,1)$. From $\mathbf{u}_0=(1,0)=\frac{1}{\lambda_1-\lambda_2}\big((\lambda_1,1)-(\lambda_2,1)\big)$,
 $$F_k=\frac{\lambda_1^k-\lambda_2^k}{\sqrt5}.$$
 Since $\lvert\lambda_2^k/\sqrt5\rvert<\frac12$, $F_k$ is the integer nearest to $\lambda_1^k/\sqrt5$, and $F_{k+1}/F_k\to\lambda_1$. For example $F_{10}=55$ and $\lambda_1^{10}/\sqrt5\approx55.004$.

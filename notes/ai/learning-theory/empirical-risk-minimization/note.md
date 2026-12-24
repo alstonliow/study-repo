@@ -14,7 +14,10 @@ How many training examples are enough for the training error to be a trustworthy
 Let examples $(\mathbf{x},y)$ with $y\in\{0,1\}$ come from a distribution $\mathcal D$, and let the training set $S$ consist of $N$ independent draws from $\mathcal D$. For a classifier $h$,
 
 $$
-\varepsilon(h)=P_{(\mathbf{x},y)\sim\mathcal D}\bigl(h(\mathbf{x})\ne y\bigr),\qquad \hat\varepsilon(h)=\frac1N\sum_{i=1}^N\mathbf 1\{h(\mathbf{x}^{(i)})\ne y^{(i)}\}
+\begin{gathered}
+\varepsilon(h)=P_{(\mathbf{x},y)\sim\mathcal D}\bigl(h(\mathbf{x})\ne y\bigr), \\
+\hat\varepsilon(h)=\frac1N\sum_{i=1}^N\mathbf 1\{h(\mathbf{x}^{(i)})\ne y^{(i)}\}
+\end{gathered}
 $$
 
 are its *generalization error* and its *training error* (empirical risk). Given a hypothesis class $\mathcal H$, *empirical risk minimization* (ERM) returns
@@ -34,7 +37,10 @@ Logistic regression and SVMs can be viewed as convex surrogates of ERM with the 
 Let $\lvert\mathcal H\rvert=k$ and $\gamma>0$. With probability at least $1-2k\,e^{-2\gamma^2N}$ over the training set,
 
 $$
-\lvert\varepsilon(h)-\hat\varepsilon(h)\rvert\le\gamma\qquad\text{for every }h\in\mathcal H.
+\begin{gathered}
+\lvert\varepsilon(h)-\hat\varepsilon(h)\rvert\le\gamma\\
+\text{for every }h\in\mathcal H.
+\end{gathered}
 $$
 
 :::
@@ -57,7 +63,10 @@ Let $\lvert\mathcal H\rvert=k$ and $\delta\in(0,1)$.
 2. *Error bound.* With probability at least $1-\delta$,
 
    $$
-   \varepsilon(\hat h)\le\varepsilon(h^\star)+2\sqrt{\frac1{2N}\log\frac{2k}\delta}.
+   \begin{aligned}
+   &\varepsilon(\hat h)\\
+   &\quad\le\varepsilon(h^\star)+2\sqrt{\frac1{2N}\log\frac{2k}\delta}.
+   \end{aligned}
    $$
 
 :::
@@ -79,15 +88,15 @@ Let $\lvert\mathcal H\rvert=k$ and $\delta\in(0,1)$.
 For $k=1000$ classifiers, confidence $1-\delta=0.95$ and accuracy $\gamma=0.05$, part 1 of @cor-erm-finite asks for
 
 $$
-N\ge\frac1{2\cdot0.05^2}\log\frac{2000}{0.05}=200\log40000\approx2119.3,
+\begin{aligned}
+N &\ge\frac1{2\cdot0.05^2}\log\frac{2000}{0.05} \\
+&=200\log40000 \\
+&\approx2119.3,
+\end{aligned}
 $$
 
 so $2120$ examples suffice. Multiplying the class size by $1000$ adds only $200\log1000\approx1382$ examples: the dependence on $k$ is logarithmic.
 
 :::
 
-::: {#rmk-erm-tradeoff .remark name="The tradeoff again"}
-
-In part 2 of @cor-erm-finite, a larger class $\mathcal H$ can only lower $\varepsilon(h^\star)$ (the bias-like term) but raises $\log k$ (the variance-like term), the same tradeoff as in @thm-bias-variance-decomposition. A class described by $d$ real parameters stored as $64$-bit numbers has $k=2^{64d}$ members, so $\log k$ is proportional to $d$ and the number of examples needed grows linearly in the number of parameters; @sec-ai-learning-theory-vc-dimension makes this precise without discretization.
-
-:::
+In part 2 of @cor-erm-finite, a larger class $\mathcal H$ can only lower $\varepsilon(h^\star)$ (the bias-like term) but raises $\log k$ (the variance-like term): the same tradeoff as in @thm-bias-variance-decomposition. A class described by $d$ real parameters stored as $64$-bit numbers has at most $k=2^{64d}$ members, so $\log k$ is at most proportional to $d$, and a number of examples linear in the number of parameters is enough; @sec-ai-learning-theory-vc-dimension makes a statement of this kind without discretization.

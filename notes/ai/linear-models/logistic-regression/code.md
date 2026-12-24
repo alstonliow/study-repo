@@ -9,7 +9,7 @@ import numpy as np
 
 X = np.array([[1.0, 2.0], [2.0, 0.0], [0.0, 0.0]])
 y = np.array([-1.0, 1.0, -1.0])
-sigma = lambda z: 1 / (1 + np.exp(-z))
+sigma = lambda z: np.exp(-np.logaddexp(0, -z))        # no overflow
 
 w, b, eta = np.zeros(2), 0.0, 1.0
 for step in range(20):
@@ -18,7 +18,7 @@ for step in range(20):
     w, b = w - eta * (c @ X) / len(y), b - eta * c.mean()
 m = y * (X @ w + b)
 print(np.round(w, 2), round(b, 2))
-print("logistic loss", round(np.mean(np.log(1 + np.exp(-m))), 3), "zero-one loss", np.mean(m <= 0))
+print("logistic loss", round(np.mean(np.maximum(0, -m) + np.log1p(np.exp(-np.abs(m)))), 3), "zero-one loss", np.mean(m <= 0))
 ```
 
 ```text

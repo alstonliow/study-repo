@@ -8,12 +8,16 @@ status: draft
 
 <!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on unconstrained minimization, in our own wording; proofs written out in steps. Newton's method for root finding in one variable is in @sec-math-calculus-single-variable-applications-of-derivatives-newtons-method. Iterates in the example computed in Python. -->
 
-Newton's method minimizes the second-order Taylor model at each step. It is affine invariant, and near the minimum it converges quadratically; far away, a line search keeps it safe.
+Gradient descent uses only the slope and can crawl along a narrow valley. Can the curvature be used as well? At each point Newton's method minimises the quadratic that has the same value, gradient and Hessian as $f$, and moves towards that minimiser. Near a minimum the number of correct digits then doubles at every step; far from it, shortening the step keeps the method safe.
 
 ::: {#def-newton-step .definition name="Newton step and Newton decrement" related="def-newtons-method"}
 
-For $f$ with $\nabla^2f(x)\succ0$, the *Newton step* and *Newton decrement* are
-$$\Delta x_{\rm nt}=-\nabla^2f(x)^{-1}\nabla f(x),\qquad\lambda(x)=\big(\nabla f(x)^{\mathsf T}\nabla^2f(x)^{-1}\nabla f(x)\big)^{1/2}.$$
+For $f$ with positive definite Hessian, written $\nabla^2f(x)\succ0$ (@def-positive-definite), the *Newton step* and *Newton decrement* are
+$$\begin{gathered}
+\Delta x_{\rm nt}=-\nabla^2f(x)^{-1}\nabla f(x),\\
+\lambda(x)=\\
+\big(\nabla f(x)^{\mathsf T}\nabla^2f(x)^{-1}\nabla f(x)\big)^{1/2}.
+\end{gathered}$$
 $x+\Delta x_{\rm nt}$ minimizes the second-order approximation $\hat f(x+v)=f(x)+\nabla f(x)^{\mathsf T}v+\frac12v^{\mathsf T}\nabla^2f(x)v$, and $f(x)-\inf_v\hat f(x+v)=\frac12\lambda(x)^2$. Also $\nabla f(x)^{\mathsf T}\Delta x_{\rm nt}=-\lambda(x)^2$, so $\Delta x_{\rm nt}$ is a descent direction.
 
 :::
@@ -53,21 +57,37 @@ The Newton step minimizes the second-order model $\hat f$ (dashed) of $f$ at $x$
 
 ::: {#def-damped-newton .definition name="Newton's method"}
 
-Given $x\in\operatorname{dom}f$ and tolerance $\epsilon>0$, repeat: compute $\Delta x_{\rm nt}$ and $\lambda^2$; stop if $\lambda^2/2\le\epsilon$; choose $t$ by backtracking line search (@def-descent-method); set $x:=x+t\Delta x_{\rm nt}$.
+Given $x\in\operatorname{dom}f$ and a tolerance $\epsilon>0$, repeat: compute $\Delta x_{\rm nt}$ and $\lambda^2$; stop if $\lambda^2/2\le\epsilon$; choose a step length $t$ by *backtracking line search*; set $x:=x+t\Delta x_{\rm nt}$. The line search starts at $t=1$ and replaces $t$ by $\beta t$ while
+$$\begin{aligned}
+&f(x+t\Delta x_{\rm nt})\\
+&\quad>f(x)+\alpha t\,\nabla f(x)^{\mathsf T}\Delta x_{\rm nt},
+\end{aligned}$$
+with $\alpha=0.25$ and $\beta=0.5$, and with $f=+\infty$ outside $\operatorname{dom}f$, so that a step leaving the domain is cut back (@def-descent-method).
 
 :::
+
+A program also needs a limit on the number of steps, and an answer when $\nabla^2f(x)$ is not positive definite, so that its Cholesky factorization fails: add a multiple of the identity and try again.
 
 ```{=latex}
 \begin{algorithm}
 \caption{Newton's method}
 \begin{algorithmic}
-\INPUT starting point $x\in\operatorname{dom}f$, tolerance $\epsilon>0$
-\STATE $\Delta x_{\rm nt}\gets-\nabla^2f(x)^{-1}\nabla f(x)$; $\lambda^2\gets-\nabla f(x)^{\mathsf T}\Delta x_{\rm nt}$
-\WHILE{$\lambda^2/2>\epsilon$}
-  \STATE choose $t$ by backtracking line search
-  \STATE $x\gets x+t\Delta x_{\rm nt}$
-  \STATE $\Delta x_{\rm nt}\gets-\nabla^2f(x)^{-1}\nabla f(x)$; $\lambda^2\gets-\nabla f(x)^{\mathsf T}\Delta x_{\rm nt}$
-\ENDWHILE
+\INPUT starting point $x\in\operatorname{dom}f$, tolerance $\epsilon>0$, step limit $K$ (say $50$)
+\FOR{$k=1$ \TO $K$}
+  \STATE $\mathbf g\gets\nabla f(x)$; $H\gets\nabla^2f(x)$; $\tau\gets0$
+  \WHILE{Cholesky factorization of $H+\tau I$ fails}
+    \STATE $\tau\gets\max(10\tau,10^{-6})$
+  \ENDWHILE
+  \STATE solve $(H+\tau I)\,\Delta=-\mathbf g$ with the factor; $\lambda^2\gets-\mathbf g^{\mathsf T}\Delta$
+  \IF{$\lambda^2/2\le\epsilon$}
+    \RETURN $x$
+  \ENDIF
+  \STATE $t\gets1$
+  \WHILE{$f(x+t\Delta)>f(x)+0.25\,t\,\mathbf g^{\mathsf T}\Delta$ \AND $t>10^{-12}$}
+    \STATE $t\gets t/2$
+  \ENDWHILE
+  \STATE $x\gets x+t\Delta$
+\ENDFOR
 \RETURN $x$
 \end{algorithmic}
 \end{algorithm}
@@ -111,12 +131,15 @@ On the badly conditioned quadratic $\tfrac12(x_1^2+6x_2^2)$, the negative gradie
 
 ::: {#thm-newton-classical-convergence .theorem name="Classical convergence analysis"}
 
-Assume $mI\preceq\nabla^2f\preceq MI$ on the initial sublevel set and $\nabla^2f$ is Lipschitz there with constant $L$: $\lVert\nabla^2f(x)-\nabla^2f(y)\rVert_2\le L\lVert x-y\rVert_2$. There are $\eta\in(0,m^2/L]$ and $\gamma>0$ such that
+Write $A\preceq B$ when $B-A$ is positive semidefinite, $p^\star=\inf f$, and $x^+$ for the iterate after $x$. Assume $mI\preceq\nabla^2f\preceq MI$ with $m>0$ on the initial sublevel set $\{x\in\operatorname{dom}f:f(x)\le f(x^{(0)})\}$ and $\nabla^2f$ is Lipschitz there with constant $L$: $\lVert\nabla^2f(x)-\nabla^2f(y)\rVert_2\le L\lVert x-y\rVert_2$. There are $\eta\in(0,m^2/L]$ and $\gamma>0$ such that
 
 1. (damped phase) if $\lVert\nabla f(x)\rVert_2\ge\eta$, then $f(x^+)-f(x)\le-\gamma$;
 
 2. (quadratic phase) if $\lVert\nabla f(x)\rVert_2<\eta$, then the line search takes $t=1$ and
-$$\frac{L}{2m^2}\lVert\nabla f(x^+)\rVert_2\le\Big(\frac L{2m^2}\lVert\nabla f(x)\rVert_2\Big)^2.$$
+$$\begin{aligned}
+&\frac{L}{2m^2}\lVert\nabla f(x^+)\rVert_2\\
+&\quad\le\Big(\frac L{2m^2}\lVert\nabla f(x)\rVert_2\Big)^2.
+\end{aligned}$$
 
 Consequently the number of iterations until $f(x)-p^\star\le\epsilon$ is at most $\frac{f(x^{(0)})-p^\star}{\gamma}+\log_2\log_2(\epsilon_0/\epsilon)$, with $\epsilon_0=2m^3/L^2$.
 
@@ -127,7 +150,11 @@ Consequently the number of iterations until $f(x)-p^\star\le\epsilon$ is at most
 We prove the quadratic phase bound for a full step $t=1$; the damped phase constant and the claim that $t=1$ is accepted are stated without proof.
 
 1. Write $H=\nabla^2f(x)$, $g=\nabla f(x)$, $\Delta=\Delta x_{\rm nt}=-H^{-1}g$. Then
-$$\nabla f(x+\Delta)=\nabla f(x+\Delta)-g-H\Delta=\int_0^1\big(\nabla^2f(x+s\Delta)-H\big)\Delta\,ds.$$
+$$\begin{aligned}
+&\nabla f(x+\Delta)\\
+&\quad=\nabla f(x+\Delta)-g-H\Delta\\
+&\quad=\int_0^1\big(\nabla^2f(x+s\Delta)-H\big)\Delta\,ds.
+\end{aligned}$$
 
 2. The Lipschitz condition bounds the integrand by $Ls\lVert\Delta\rVert_2^2$, so $\lVert\nabla f(x^+)\rVert_2\le\frac L2\lVert\Delta\rVert_2^2$.
 
@@ -173,14 +200,6 @@ Correct digits $-\log_{10}(1-x^{(k)})$ for Newton's method on $x-\log x$ from $x
 
 :::
 
-::: {#rmk-newtons-method-for-minimization-1 .remark name="Cost per step"}
+Each step solves $\nabla^2f(x)\,\Delta x=-\nabla f(x)$, which costs $\frac13n^3$ flops by Cholesky for a dense Hessian, and far less when the Hessian is sparse or banded (@sec-math-optimization-descent-newton-interior-point-structured-linear-equations). Gradient descent steps are cheap but many; Newton steps are expensive but few.
 
-Each step solves $\nabla^2f(x)\,\Delta x=-\nabla f(x)$, which costs $\frac13n^3$ flops by Cholesky for dense Hessians, and far less when the Hessian is sparse or banded (@sec-math-optimization-descent-newton-interior-point-structured-linear-equations). Gradient descent steps are cheap but many; Newton steps are expensive but few.
-
-:::
-
-::: {#rmk-newtons-method-for-minimization-2 .remark}
-
-On a convex quadratic the second-order model is exact, so a single full Newton step from any point lands on the minimizer; this is the extreme case of affine invariance.
-
-:::
+On a convex quadratic the second-order model is exact, so one full Newton step from any point lands on the minimiser; this is the extreme case of affine invariance.

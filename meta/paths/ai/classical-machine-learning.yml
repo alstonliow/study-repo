@@ -1,31 +1,42 @@
 # AI stage 2, the first half of CS229 (meta/SPEC.md §17.17): lecture-note chapters 1-6, 8 and 9 and public problem sets 1-2.
 # Notes in reading order; methods to write by hand in C++. Titles and links of notes and homework are not written here.
-# List approved by the owner 2026-12-23.
+# List approved by the owner 2026-12-23; maths notes added and reordered 2026-12-24 (content repair, approved by the owner).
 topics:
-- title: Matrix computations
+- title: Linear algebra
   read:
   - math/linear-algebra/systems/elimination
   - math/linear-algebra/systems/matrix-multiplication
+  - math/linear-algebra/systems/inverse-matrices
   - math/linear-algebra/systems/lu-factorization
+  - math/linear-algebra/orthogonality/projections
   - math/linear-algebra/orthogonality/least-squares
+  - math/linear-algebra/eigenvalues/eigenvalues-and-eigenvectors
+  - math/linear-algebra/eigenvalues/diagonalization
+  - math/linear-algebra/eigenvalues/symmetric-matrices
+  - math/linear-algebra/positive-definite/positive-definite-matrices
+  code:
+  - {id: matrix-multiplication, title: Matrix multiplication, block: def-matrix-product}
+  - {id: least-squares, title: Least squares, block: thm-least-squares-normal-equations}
+- title: Matrix algorithms in floating point
+  read:
+  - math/numerical/floating-point/floating-point-arithmetic
   - math/numerical/direct-solvers/triangular-systems
   - math/numerical/direct-solvers/lu-stability
   - math/numerical/direct-solvers/cholesky-factorization
   - math/numerical/qr-and-least-squares/householder-qr
   code:
-  - {id: matrix-multiplication, title: Matrix multiplication, block: def-matrix-product}
   - {id: back-substitution, title: Back substitution, block: def-back-substitution}
   - {id: lu-with-partial-pivoting, title: LU with partial pivoting, block: def-partial-pivoting}
   - {id: cholesky, title: Cholesky, block: def-cholesky-factorization}
   - {id: householder-qr, title: Householder QR, block: def-householder-qr}
-  - {id: least-squares, title: Least squares, block: thm-least-squares-normal-equations}
 - title: Regression
   read:
   - ai/machine-learning/supervised-learning
   - ai/machine-learning/generalization
+  - math/calculus/multivariable/differentiation/gradient
   - ai/linear-models/linear-regression
-  - math/optimization/foundations/gradient-descent
   - math/linear-algebra/matrix-methods/matrix-derivatives
+  - math/optimization/foundations/gradient-descent
   - ai/linear-models/locally-weighted-regression
   code:
   - {id: gradient-descent, title: Gradient descent, block: def-gradient-descent}
@@ -34,6 +45,7 @@ topics:
 - title: Classification
   read:
   - ai/linear-models/linear-classification
+  - math/optimization/convex-functions/convex-functions
   - ai/linear-models/logistic-regression
   - ai/linear-models/perceptron
   - ai/linear-models/softmax-regression
@@ -46,13 +58,14 @@ topics:
   optional: [res-stanford-cs221-hw-sentiment]
 - title: GLMs and generative classifiers
   read:
+  - math/probability/estimation/jointly-gaussian
   - math/probability/distributions/exponential-family
   - math/statistics/glm/generalized-linear-models
   - ai/generative-classifiers/gaussian-discriminant-analysis
   - ai/bayesian-networks/parameter-learning
   - ai/generative-classifiers/naive-bayes
   code:
-  - {id: irls, title: IRLS, block: prp-irls}
+  - {id: irls, title: IRLS, block: prp-glm-newton-step}
   - {id: gaussian-discriminant-analysis, title: Gaussian discriminant analysis, block: def-gda}
   - {id: naive-bayes, title: Naive Bayes, block: def-naive-bayes}
   homework: [res-stanford-cs229-see-hw-ps1]
