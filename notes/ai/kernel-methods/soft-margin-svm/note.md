@@ -141,7 +141,7 @@ Coordinate ascent cannot be applied to the SVM dual directly: the constraint $\s
 
 ::: {#def-smo .definition name="Sequential minimal optimization (SMO)"}
 
-Write $f(\mathbf{x})=\sum_k\alpha_ky^{(k)}K(\mathbf{x}^{(k)},\mathbf{x})+b$ for the current classifier, $E_k=f(\mathbf{x}^{(k)})-y^{(k)}$ for its error on example $k$, and $F_k=E_k-b=\sum_l\alpha_ly^{(l)}K_{kl}-y^{(k)}$, which does not involve $b$. Let
+Write $f(\mathbf{x})=\sum_k\alpha_ky^{(k)}K(\mathbf{x}^{(k)},\mathbf{x})+b$ for the current classifier and $F_k=\sum_l\alpha_ly^{(l)}K_{kl}-y^{(k)}$ for its error $f(\mathbf{x}^{(k)})-y^{(k)}$ on example $k$ without the term $b$. Let
 
 - $I_{\rm up}$ be the indices with $\alpha_k<C,\ y^{(k)}=1$ or $\alpha_k>0,\ y^{(k)}=-1$,
 - $I_{\rm low}$ those with $\alpha_k<C,\ y^{(k)}=-1$ or $\alpha_k>0,\ y^{(k)}=1$.
@@ -150,14 +150,14 @@ Start from $\boldsymbol\alpha=\mathbf{0}$, so $F_k=-y^{(k)}$, and repeat:
 
 1. Take $i\in I_{\rm up}$ with the smallest $F_i$ and $j\in I_{\rm low}$ with the largest $F_j$, the *maximal violating pair*. Stop if $F_j-F_i\le\epsilon$.
 2. Put $s=y^{(i)}y^{(j)}$ and $\eta=K_{ii}+K_{jj}-2K_{ij}\ge0$. The ends of the feasible segment are, if $s=-1$, $L=\max(0,\alpha_j-\alpha_i)$ and $H=\min(C,C+\alpha_j-\alpha_i)$; if $s=1$, $L=\max(0,\alpha_i+\alpha_j-C)$ and $H=\min(C,\alpha_i+\alpha_j)$.
-3. Set $\alpha_j^{\text{new}}=\alpha_j+y^{(j)}(F_i-F_j)/\eta$, clipped to $[L,H]$ (here $F_i-F_j=E_i-E_j$). If $\eta=0$, $W$ is linear along the segment: take $H$ when $y^{(j)}(F_i-F_j)>0$, else $L$.
+3. Set $\alpha_j^{\text{new}}=\alpha_j+y^{(j)}(F_i-F_j)/\eta$, clipped to $[L,H]$. If $\eta=0$, $W$ is linear along the segment: take $H$ when $y^{(j)}(F_i-F_j)>0$, else $L$.
 4. Set $\alpha_i^{\text{new}}=\alpha_i+s\,(\alpha_j-\alpha_j^{\text{new}})$ and update every $F_k$.
 
 :::
 
 **Why this pair.** Since $y^{(k)}f(\mathbf x^{(k)})-1=y^{(k)}(F_k+b)$, the three conditions of @thm-soft-margin-dual say that $F_k+b\ge0$ for $k\in I_{\rm up}$ and $F_k+b\le0$ for $k\in I_{\rm low}$. Some $b$ satisfies all of them exactly when $\max_{I_{\rm low}}F\le\min_{I_{\rm up}}F$. So the pair of step 1 violates the conditions most, and $F_j-F_i\le\epsilon$ is the KKT conditions up to $\epsilon$. At the end $-b$ is the mean of $F_k$ over the $k$ with $0<\alpha_k<C$; if there is none, take $b=-(F_i+F_j)/2$.
 
-In floating point, set an $\alpha$ that is within $10^{-12}$ of $0$ or $C$ to that value, or it stays in a set it has left; and count values of $F$ that differ by less than $10^{-12}$ as equal, taking the smallest index among them.
+In floating point, set an $\alpha$ that is within $10^{-12}$ of $0$ or $C$ to that value. Otherwise it stays in a set it should have left, and the loop may never end. Count values of $F$ that differ by less than $10^{-12}$ as equal and take the smallest index among them; the runs below do the same.
 
 ```{=latex}
 \begin{algorithm}
@@ -182,6 +182,7 @@ In floating point, set an $\alpha$ that is within $10^{-12}$ of $0$ or $C$ to th
     \STATE $\delta_j\gets a-\alpha_j$
     \STATE $\alpha_i\gets\alpha_i+\delta_i$
     \STATE $\alpha_j\gets a$
+    \STATE set $\alpha_i$, $\alpha_j$ to $0$ or $C$ where they are within $10^{-12}$ of it
     \STATE $F_k\gets F_k+\delta_i\,y^{(i)}K_{ik}+\delta_j\,y^{(j)}K_{jk}$ for all $k$
     \STATE choose $i$ and $j$ again as above
 \ENDWHILE
@@ -206,15 +207,15 @@ With all coordinates except $\alpha_i,\alpha_j$ fixed, the SMO step of @def-smo 
    $$
    \begin{aligned}
    &1-s+y^{(j)}\bigl(f(\mathbf{x}^{(i)})-f(\mathbf{x}^{(j)})\bigr) \\
-   &\quad =y^{(j)}(E_i-E_j),
+   &\quad =y^{(j)}(F_i-F_j),
    \end{aligned}
    $$
 
-   using $y^{(j)}\bigl(y^{(j)}-y^{(i)}\bigr)=1-s$.
+   using $F_i-F_j=f(\mathbf{x}^{(i)})-f(\mathbf{x}^{(j)})+y^{(j)}-y^{(i)}$ and $y^{(j)}\bigl(y^{(j)}-y^{(i)}\bigr)=1-s$.
 
 3. The Hessian of $W$ is $-Q$ with $Q_{kl}=y^{(k)}y^{(l)}K_{kl}$. The direction of the line is $(-s,1)$ in $(\alpha_i,\alpha_j)$, so $w''=-(Q_{ii}-2sQ_{ij}+Q_{jj})=-(K_{ii}+K_{jj}-2K_{ij})=-\eta$.
 
-4. A quadratic with $w'=y^{(j)}(E_i-E_j)$ at the current point and $w''=-\eta<0$ is maximized at $\alpha_j+y^{(j)}(E_i-E_j)/\eta$. (For $\eta=0$ it is linear with that slope, and an end of the interval is a maximiser.)
+4. A quadratic with $w'=y^{(j)}(F_i-F_j)$ at the current point and $w''=-\eta<0$ is maximized at $\alpha_j+y^{(j)}(F_i-F_j)/\eta$. (For $\eta=0$ it is linear with that slope, and an end of the interval is a maximiser.)
 
 5. A concave function of one variable restricted to an interval is maximized at the unconstrained maximizer clipped to the interval. Step 4 of @def-smo then restores the equality constraint.
 

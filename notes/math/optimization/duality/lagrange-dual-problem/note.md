@@ -88,6 +88,8 @@ then strong duality holds, and if $p^\star>-\infty$ the dual optimum is attained
 
 :::
 
+Support vector machines need only the case $\mathcal D=\mathbb R^n$ with affine inequalities and a point at which all of them are strict.
+
 ::: {.proof}
 
 We prove the case $\operatorname{int}\mathcal D\ni\tilde x$ with $A$ of full row rank and $p^\star$ finite, all inequalities strict at $\tilde x$.
