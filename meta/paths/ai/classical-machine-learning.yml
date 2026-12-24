@@ -2,20 +2,31 @@
 # Notes in reading order; methods to write by hand in C++. Titles and links of notes and homework are not written here.
 # List approved by the owner 2026-12-23; maths notes added and reordered 2026-12-24 (content repair, approved by the owner).
 topics:
-- title: Linear algebra
+- title: Linear systems and subspaces
   read:
   - math/linear-algebra/systems/elimination
   - math/linear-algebra/systems/matrix-multiplication
   - math/linear-algebra/systems/inverse-matrices
   - math/linear-algebra/systems/lu-factorization
+  - math/linear-algebra/systems/transposes-and-permutations
+  - math/linear-algebra/vector-spaces/vector-spaces-and-subspaces
+  - math/linear-algebra/vector-spaces/nullspace
+  - math/linear-algebra/vector-spaces/independence-basis-dimension
+  - math/linear-algebra/vector-spaces/four-fundamental-subspaces
+  code:
+  - {id: matrix-multiplication, title: Matrix multiplication, block: def-matrix-product}
+- title: Least squares and eigenvalues
+  read:
+  - math/linear-algebra/orthogonality/orthogonal-subspaces
   - math/linear-algebra/orthogonality/projections
   - math/linear-algebra/orthogonality/least-squares
+  - math/linear-algebra/orthogonality/orthonormal-bases-and-gram-schmidt
+  - math/linear-algebra/determinants/properties-of-determinants
   - math/linear-algebra/eigenvalues/eigenvalues-and-eigenvectors
   - math/linear-algebra/eigenvalues/diagonalization
   - math/linear-algebra/eigenvalues/symmetric-matrices
   - math/linear-algebra/positive-definite/positive-definite-matrices
   code:
-  - {id: matrix-multiplication, title: Matrix multiplication, block: def-matrix-product}
   - {id: least-squares, title: Least squares, block: thm-least-squares-normal-equations}
 - title: Matrix algorithms in floating point
   read:
