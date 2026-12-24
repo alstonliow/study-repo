@@ -42,7 +42,7 @@ nodes:
   url: https://leetcode.com/problems/search-in-rotated-sorted-array/
   difficulty: medium
   lists: [hot100, top150]
-  practises: [cs/sorting/binary-search]
+  practises: [cs/sorting/binary-search, cs/algorithm-patterns/binary-search-on-the-answer]
 - id: res-leetcode-find-first-and-last-position-of-element-in-sorted-array
   kind: problem
   title: "Find First and Last Position of Element in Sorted Array"
@@ -74,7 +74,7 @@ nodes:
   url: https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/
   difficulty: medium
   lists: [hot100, top150]
-  practises: [cs/sorting/binary-search]
+  practises: [cs/sorting/binary-search, cs/algorithm-patterns/binary-search-on-the-answer]
 - id: res-leetcode-binary-tree-inorder-traversal
   kind: problem
   title: "Binary Tree Inorder Traversal"
@@ -322,7 +322,7 @@ nodes:
   url: https://leetcode.com/problems/two-sum/
   difficulty: easy
   lists: [hot100, top150]
-  practises: [cs/data-structures/hashing]
+  practises: [cs/algorithm-patterns/hashing-techniques]
 - id: res-leetcode-group-anagrams
   kind: problem
   title: "Group Anagrams"
@@ -330,7 +330,7 @@ nodes:
   url: https://leetcode.com/problems/group-anagrams/
   difficulty: medium
   lists: [hot100, top150]
-  practises: [cs/data-structures/hashing]
+  practises: [cs/algorithm-patterns/hashing-techniques]
 - id: res-leetcode-longest-consecutive-sequence
   kind: problem
   title: "Longest Consecutive Sequence"
@@ -338,7 +338,7 @@ nodes:
   url: https://leetcode.com/problems/longest-consecutive-sequence/
   difficulty: medium
   lists: [hot100, top150]
-  practises: [cs/data-structures/hashing]
+  practises: [cs/algorithm-patterns/hashing-techniques]
 - id: res-leetcode-subarray-sum-equals-k
   kind: problem
   title: "Subarray Sum Equals K"
@@ -771,14 +771,14 @@ nodes:
   at: {web: '1044'}
   url: https://leetcode.com/problems/longest-duplicate-substring/
   difficulty: hard
-  practises: [cs/strings/rabin-karp]
+  practises: [cs/strings/rabin-karp, cs/algorithm-patterns/string-hashing]
 - id: res-leetcode-distinct-echo-substrings
   kind: problem
   title: "Distinct Echo Substrings"
   at: {web: '1316'}
   url: https://leetcode.com/problems/distinct-echo-substrings/
   difficulty: hard
-  practises: [cs/strings/rabin-karp]
+  practises: [cs/strings/rabin-karp, cs/algorithm-patterns/string-hashing]
 - id: res-leetcode-letter-combinations-of-a-phone-number
   kind: problem
   title: "Letter Combinations of a Phone Number"

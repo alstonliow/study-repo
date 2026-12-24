@@ -7,6 +7,8 @@ status: draft
 
 <!-- Added 2026-11-26 in our own words (owner decision 2026-11-26: new notes for the LeetCode Hot 100 problems without a fitting note). No single source; TODO: add a source if one is integrated later. The examples and figures are our own. -->
 
+Which contiguous block of an array is the longest, or the shortest, with a given property, and how many such blocks are there? Trying all blocks takes at least $\Theta(n^2)$ time; often one pass is enough.
+
 A *sliding window* is a two-pointer scan in which both pointers move right and the elements between them, the window $A[\ell..r]$, are summarised by a small state (a count, a sum, a table of character counts) that is updated in $O(1)$ when an element enters or leaves.
 
 ## Variable-width windows
@@ -88,6 +90,14 @@ The same scan finds the *shortest* window that has a property closed under *grow
 To find the shortest substring of $s$ that contains every character of $t$ with multiplicity, keep a table $\mathit{need}[a]$ (count in $t$ minus count in the window) and the number $m$ of characters $a$ with $\mathit{need}[a]>0$. Adding or removing a character changes one entry of $\mathit{need}$ and possibly $m$, in $O(1)$. The window covers $t$ exactly when $m=0$, a property closed under growing. The total time is $O(|s|+|t|)$.
 
 :::
+
+## Counting windows
+
+The scan of @thm-sliding-window also counts. After step $r$, $\ell$ is the smallest start of a good window ending at $r$. By closure under shrinking, the starts $\ell,\ell+1,\dots,r$ are all good, so exactly $r-\ell+1$ good windows end at $r$. Add this number at every step instead of taking the maximum.
+
+For "at most $k$ distinct values", keep a table of counts and the number of entries that are not $0$. On $A=[1,2,1,3]$ with $k=2$ the steps add $1,2,3,2$, so $8$ of the $10$ windows are good. The windows with *exactly* $k$ distinct values are those with at most $k$ minus those with at most $k-1$. The count can reach $n(n+1)/2$, which needs `long long` from about $n=65\,000$ on.
+
+If all entries are *positive*, "the sum is at most $t$" is closed under shrinking, and a longer window ending at $r$ has a larger sum. So at most one window ending at $r$ has sum exactly $t$, and it is the longest one with sum at most $t$: after each step, check whether the window's sum equals $t$. With zero or negative entries this fails; then count with prefix sums (@prp-prefix-sums-count).
 
 ## Fixed-width windows
 

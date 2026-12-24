@@ -8,7 +8,7 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 9, in our own wording; proofs written out in steps. Split from cs/data-structures/augmented-search-trees on 2026-11-25 (one data structure per note, SPEC §8.6). -->
 
-A *range query* asks for the keys in an interval $[a,b]$, or for their number.
+A *range query* asks for the stored keys in an interval $[a,b]$, or only for their number. For points in the plane it asks for those in a rectangle. How fast can a search tree answer?
 
 ::: {#prp-one-d-range .proposition name="One-dimensional range queries"}
 
@@ -20,9 +20,9 @@ In a balanced binary search tree augmented with subtree sizes, the number of key
 
 1. Search for $a$ and for $b$; the two paths agree down to a *split node* and then separate.
 
-2. Every key in $[a,b]$ is a node on the two paths or lies in a subtree hanging off the inner side of a path (to the right of the path to $a$ or to the left of the path to $b$). There are $O(\log n)$ such nodes and subtrees, and each whole subtree lies inside $[a,b]$.
+2. Consider the split node and everything below it. A subtree that hangs to the *right* of the path to $a$, below the split node, has only keys that are larger than $a$ and smaller than the split node, so it lies inside $[a,b]$. The same holds for a subtree to the *left* of the path to $b$. The other subtrees hang on the outer sides, or above the split node, and contain no key of $[a,b]$.
 
-3. Counting adds the stored sizes of these subtrees, $O(\log n)$ work; listing visits each subtree in $O(\text{its size})$ time.
+3. So the keys in $[a,b]$ are some of the $O(\log n)$ nodes on the two paths, which are tested one by one, and $O(\log n)$ whole subtrees. For counting, add the stored sizes of these subtrees. For listing, visit each of them in time proportional to its size.
 
 :::
 
@@ -105,10 +105,54 @@ A search tree augmented with subtree sizes (small numbers). The keys in $[5,12]$
 
 :::
 
+To list the keys, walk through the tree in order, but go to the left child of $X$ only if $X.\mathrm{key}>a$ and to the right child only if $X.\mathrm{key}<b$.
+
 ::: {#def-range-tree .definition name="Two-dimensional range tree"}
 
 For points in the plane, a *range tree* is a balanced search tree on the $x$-coordinates in which every node also stores a one-dimensional tree of the $y$-coordinates of the points in its subtree.
 
 :::
 
-A query for the rectangle $[a,b]\times[c,d]$ finds the $O(\log n)$ subtrees covering $[a,b]$ in $x$ as in @prp-one-d-range, and runs a one-dimensional query in $y$ on each: $O(\log^2n)$ time to count, plus $O(k)$ to list. Each point lies in the secondary trees of its $O(\log n)$ ancestors, so the space is $O(n\log n)$. In $d$ dimensions the same idea gives $O(\log^dn)$ queries.
+If the points never change, a sorted array of the $y$-coordinates can take the place of the second tree. This version is the one to write first. Order the points by $x$, and points with equal $x$ by $y$.
+
+```{=latex}
+\begin{algorithm}
+\caption{Range tree for a fixed set of points}
+\begin{algorithmic}
+\PROCEDURE{Build}{$P$}
+    \STATE if $P$ is empty, \textbf{return} none
+    \STATE $X\gets$ a new node with the middle point of $P$
+    \STATE $X.\mathrm{left}\gets$ Build$(\text{points before it})$; $X.\mathrm{right}\gets$ Build$(\text{points after it})$
+    \STATE $X.\mathrm{lo},X.\mathrm{hi}\gets$ the least and the largest $x$ in $P$
+    \STATE $X.Y\gets$ merge the arrays $Y$ of both children and the $y$ of $X$
+    \RETURN $X$
+\ENDPROCEDURE
+\PROCEDURE{Count}{$X$} \COMMENT{for the rectangle $[a,b]\times[c,d]$}
+    \STATE if $X$ is none or $X.\mathrm{hi}<a$ or $X.\mathrm{lo}>b$, \textbf{return} $0$
+    \STATE if $a\le X.\mathrm{lo}$ and $X.\mathrm{hi}\le b$, \textbf{return} the number of entries of $X.Y$ in $[c,d]$
+    \STATE $t\gets1$ if the point of $X$ is in $[a,b]\times[c,d]$, else $0$
+    \RETURN $t+$ Count$(X.\mathrm{left})\,+$ Count$(X.\mathrm{right})$
+\ENDPROCEDURE
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#prp-range-tree-query .proposition name="Rectangles in a range tree"}
+
+For $n$ points sorted by $x$, `Build` takes $O(n\log n)$ time and space. `Count` with the root finds the number of points in $[a,b]\times[c,d]$ in $O(\log^2n)$ time. The $k$ points themselves are listed in $O(\log^2n+k)$ time.
+
+:::
+
+::: {.proof}
+
+1. *Building.* The middle point halves the set, so the height is $O(\log n)$. Every point is in the array $Y$ of each of its ancestors, one per level. So the arrays of one level have at most $n$ entries together, and merging them takes $O(n)$ time.
+
+2. *Correctness.* If the $x$-range of a subtree lies outside $[a,b]$, it has no point in the rectangle. If it lies inside, only $y$ matters. Otherwise the point of $X$ and the two subtrees are counted separately.
+
+3. *Number of calls.* Only a call whose range $[X.\mathrm{lo},X.\mathrm{hi}]$ is partly inside $[a,b]$ makes further calls. Then $X.\mathrm{lo}<a\le X.\mathrm{hi}$ or $X.\mathrm{lo}\le b<X.\mathrm{hi}$. The subtrees of one level have ranges that follow each other, so each of the two cases occurs for at most one node per level. So there are at most two such nodes per level, and $O(\log n)$ calls in all.
+
+4. *Time.* Two binary searches in $X.Y$ count the entries in $[c,d]$ in $O(\log n)$ time. To list the points, store them along with their $y$ and read on from the first one, which costs $O(1)$ per point.
+
+:::
+
+In $d$ dimensions each node stores a range tree for the other $d-1$ coordinates, and every dimension multiplies the time of a query by $O(\log n)$: $O(\log^dn)$ in all.

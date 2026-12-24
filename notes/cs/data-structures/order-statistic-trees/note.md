@@ -18,10 +18,10 @@ An *order-statistic tree* is a balanced binary search tree augmented with subtre
 
 ::: {#prp-rank-select .proposition name="Rank and select in $O(\log n)$"}
 
-1. `select(i)` from the root: with $n_L$ the size of the left subtree, return the root if $i=n_L$, go left if $i<n_L$, and go right with $i-n_L-1$ if $i>n_L$.
+1. `select(i)` for $0\le i<n$, from the root: with $n_L$ the size of the left subtree, return the root if $i=n_L$, go left if $i<n_L$, and go right with $i-n_L-1$ if $i>n_L$.
 2. `rank(x)` for a node $x$: start with $r$ = size of $x$'s left subtree, and walk up to the root; whenever the step goes from a right child $c$ up to its parent $p$, add the size of $p$'s left subtree plus $1$.
 
-Both take $O(\log n)$ time.
+Both take $O(\log n)$ time. An empty subtree has size $0$.
 
 :::
 
@@ -29,7 +29,13 @@ Both take $O(\log n)$ time.
 
 1. `select` is @prp-subtree-at with the sorted order as traversal order.
 
-2. For `rank`, the keys smaller than $x$ are those in $x$'s left subtree and, for each ancestor $p$ that has $x$ in its right subtree, $p$ itself and $p$'s left subtree; these are exactly the terms added. Both walks follow one root-to-node path, $O(\log n)$ long.
+2. For `rank`, let $y\ne x$ be a node and $p$ the lowest node whose subtree contains both.
+   - If $p=x$, then $y$ is below $x$, and $y$ is smaller exactly if it is in the left subtree of $x$.
+   - Otherwise $x$ is in the left or in the right subtree of $p$. If it is in the left one, $y$ is $p$ or in the right subtree of $p$, so $y$ is larger. If it is in the right one, $y$ is $p$ or in the left subtree of $p$, so $y$ is smaller.
+
+   So the smaller keys are the left subtree of $x$ and, for every ancestor $p$ with $x$ in its right subtree, $p$ and its left subtree. These are the terms that the walk adds.
+
+3. Both walks follow one path between the root and a node, and the height of a balanced tree is $O(\log n)$.
 
 :::
 
@@ -122,7 +128,7 @@ Select rank $16$ and compute the rank of $38$ in the tree of @exm-os-tree-twenty
 \end{center}
 ```
 
-Select and rank in the tree of @fig-augmented-search-trees-1 (small numbers are subtree sizes). `select(5)` walks down (highlighted edges) comparing $i$ with left subtree sizes. `rank(11)` walks up (dashed edges) and adds the left subtree size plus $1$ each time it steps up from a right child: ten keys, $1,\dots,10$, are smaller than $11$.
+Select and rank in a search tree with $n$ keys (small numbers are subtree sizes). `select(5)` walks down (highlighted edges) comparing $i$ with left subtree sizes. `rank(11)` walks up (dashed edges) and adds the left subtree size plus $1$ each time it steps up from a right child: ten keys, $1,\dots,10$, are smaller than $11$.
 
 :::
 

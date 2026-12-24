@@ -24,10 +24,6 @@
   algorithm: Johnson's algorithm
   reason: a composition of Bellman–Ford and n runs of Dijkstra, both animated on their own; its reweighting is a formula, not a process.
 
-- note: cs/algorithm-design/floyd-warshall
-  algorithm: Bellman–Ford as a dynamic program
-  reason: the same relaxations as Bellman–Ford, reread as a recurrence; the note's table says it better than motion.
-
 - note: cs/algorithm-design/recursive-algorithms
   algorithm: Shortest paths in a DAG, bottom up
   reason: the same run as DAG relaxation, which is animated in its own note.
@@ -35,3 +31,15 @@
 - note: cs/graph-algorithms/depth-first-search
   algorithm: Connected components
   reason: a loop of DFS calls; the DFS animation shows the search, and the components are its trees.
+
+- note: cs/algorithm-design/interval-subproblems
+  algorithm: Merging piles
+  reason: a table filled by increasing length with a split point, the same run as the optimal search tree, which is animated in its own note.
+
+- note: cs/data-structures/two-three-trees
+  algorithm: Delete from a 2-3 tree
+  reason: insertion is animated in this note; deletion runs the same steps backwards, and the borrow and the merge are drawn in the figures of the B-tree note.
+
+- note: cs/range-queries/range-trees
+  algorithm: Range tree for a fixed set of points
+  reason: the walk down the tree is the one-dimensional count, which is animated in this note.

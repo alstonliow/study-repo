@@ -98,6 +98,6 @@ Any comparison sorting algorithm makes $\Omega(n\log n)$ comparisons in the wors
 
 :::
 
-So merge sort (@thm-merge-sort) is optimal among comparison sorts, and binary search (@prp-binary-search) is optimal among comparison searches. (Stirling's formula, @thm-stirling, gives the sharper $\log_2n!=n\log_2n-\Theta(n)$.)
+So merge sort (@thm-merge-sort) is optimal among comparison sorts, and binary search (@prp-binary-search) is optimal among comparison searches, both up to a constant factor. A test with three outcomes ($<$, $=$, $>$) does not change this: with $b=3$ in @lem-binary-tree-leaves the height is still at least $\lceil\log_3L\rceil$, and $\log_3L=\log_2L/\log_23$. (Stirling's formula, @thm-stirling, gives the sharper $\log_2n!=n\log_2n-\Theta(n)$.)
 
 The bounds hold only for algorithms that compare. In the word-RAM, using a key as an *array index* gives an operation with up to $n$ outcomes instead of two, and @lem-binary-tree-leaves with large $b$ allows much shallower trees. This is how hashing finds keys in $O(1)$ expected time (@sec-cs-data-structures-hashing) and how counting and radix sort sort integers in linear time (@sec-cs-sorting-linear-sorting).

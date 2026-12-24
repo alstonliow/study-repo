@@ -8,15 +8,15 @@ status: draft
 
 <!-- Migrated from 1058note 08-counting-combinatorics.tex, §8.8. -->
 
-::: {#prp-binomial-formula .proposition}
+How many ways are there to choose $r$ of $n$ objects if the order does not matter? This number is $\binom nr$, the number of $r$-subsets of an $n$-set (@sec-math-discrete-sets-power-set).
+
+::: {#prp-binomial-formula .proposition name="Factorial formula"}
 $$
 \binom{n}{r} = \frac{n!}{(n-r)!\,r!} = \frac{(n)_r}{r!}.
 $$
 :::
 
-::: {#rmk-combinations-1 .remark name="Dividing out the order"}
-Already @sec-math-discrete-sets-power-set; each $r$-subset corresponds to $r!$ ordered sequences (@sec-math-combinatorics-foundations-selection), collapsed by dividing.
-:::
+The formula divides out the order: each $r$-subset corresponds to $r!$ ordered sequences (@sec-math-combinatorics-foundations-selection). This step is a general rule.
 
 ::: {#thm-division-rule .theorem name='Division rule ("Second Rule of Counting") (extra)'}
 Let $A,B$ be finite and let $f:A\to B$ be *$m$-to-one*, i.e. every $b\in B$ has exactly $m$ preimages. Then
@@ -32,9 +32,7 @@ $$
 $$
 :::
 
-::: {#rmk-combinations-2 .remark name="The hypothesis is essential"}
 Every $b$ must have the *same* number $m$ of preimages. @sec-math-combinatorics-foundations-stars-and-bars shows a natural situation where this fails.
-:::
 
 ::: {#exm-poker-hands .example name="Poker hands"}
 Let $A$ be the set of ordered $5$-card deals, $B$ the set of $5$-card hands, and let $f$ send a deal to its set of cards. Each hand arises from exactly $5!$ deals, so $f$ is $5!$-to-one and
@@ -88,13 +86,9 @@ $$
 $$
 :::
 
-::: {#rmk-combinations-3 .remark name="Why $n\ge1$"}
-The hypothesis $n\ge1$ is needed: for $n=0$ the sum is $\binom00=1$. This corollary drives the combinatorial proof of inclusion--exclusion in @sec-math-combinatorics-foundations-inclusion-exclusion.
-:::
+The hypothesis $n\ge1$ is needed: for $n=0$ the sum is $\binom00=1$.
 
-::: {#rmk-combinations-4 .remark name="Combinatorial proofs"}
 To prove an identity combinatorially, show that both sides count the same set. Either count one set in two ways (*double counting*), or exhibit a bijection between the sets counted by the two sides (@thm-bijection-rule). Pascal's identity above is a double-counting proof, and so is the next one.
-:::
 
 ::: {#prp-hockey-stick .proposition name="Hockey-stick identity (extra)"}
 For $0\le k<n$,
@@ -121,9 +115,7 @@ $$
 $n=5$, $k=1$: $\binom52=10$, and $\binom41+\binom31+\binom21+\binom11=4+3+2+1=10$. The $2$-subsets of $\{1,\dots,5\}$ with minimum $1,2,3,4$ number $4,3,2,1$ respectively.
 :::
 
-::: {#rmk-combinations-5 .remark name="Name"}
 In Pascal's triangle the summands lie along a diagonal, and the left-hand side sits just off the end of that diagonal, giving a hockey-stick shape.
-:::
 
 ::: {#fig-combinations-1}
 
@@ -202,3 +194,8 @@ Filling a table row by row with $\binom{n}{0}=\binom{n}{n}=1$ and Pascal's ident
 
 For example row $6$ is $1,6,15,20,15,6,1$. The formula $n!/(r!(n-r)!)$ is worse in practice: the factorials overflow long before the result does, and modulo $m$ it needs inverses of $r!$ and $(n-r)!$, which exist only when they are coprime to $m$ (for a prime $m>n$, by @thm-inverse).
 
+In a program, first return $0$ if $r<0$ or $r>n$, since the formula would read outside its tables. For many values modulo a large prime use @prp-binomial-mod-prime. Compute the number $\binom n2$ of pairs in `long long`: the product $n(n-1)$ no longer fits into `int` from $n=46\,342$ on.
+
+Often the objects that *break* a condition are easier to count than those that satisfy it. Then count all and subtract. For example, the pairs $i<j$ with $a_i\ne a_j$ number
+$$\binom n2-\sum_v\binom{c_v}2,$$
+where $c_v$ is how often the value $v$ occurs. For $2,2,3,2,5$ this is $10-3=7$. If an object can break the condition in two ways, those that break it in both have been subtracted twice and are added back (@prp-ie-two-sets).

@@ -11,7 +11,10 @@
 2. *Bounds.* For $n=4$: $4!=24$, and $2^4=16<24\le32=2^5$, so $h\ge5$. For $n=5$: $120$, and $2^6=64<120\le128=2^7$, so $h\ge7$. For $n=6$: $720$, and $2^9=512<720\le1024=2^{10}$, so $h\ge10$. For $n=10$: $3628800$, and $2^{21}=2097152<3628800\le4194304=2^{22}$, so $h\ge22$.
 
 3. *Merge sort.* Merging lists of lengths $s$ and $t$ takes at most $s+t-1$ comparisons, since each comparison places one item and the last item is placed free. With $W(1)=0$ the worst case satisfies $W(n)=W(\lceil n/2\rceil)+W(\lfloor n/2\rfloor)+n-1$:
-   $$W(2)=1,\quad W(3)=1+0+2=3,\quad W(4)=1+1+3=5,\quad W(5)=3+1+4=8,\quad W(6)=3+3+5=11,$$
+   $$\begin{aligned}
+   W(2)&=1, & W(3)&=1+0+2=3, & W(4)&=1+1+3=5,\\
+   W(5)&=3+1+4=8, & W(6)&=3+3+5=11, & &
+   \end{aligned}$$
    and $W(10)=W(5)+W(5)+9=25$.
 
 4. *Compare.*

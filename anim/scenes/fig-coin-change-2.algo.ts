@@ -1,4 +1,4 @@
-// note-source: 40d3c918
+// note-source: 27df489e
 // Fewest coins (notes/cs/algorithm-design/coin-change): the table m(s) for the note's example exm-coin-change-1, coins 1, 3, 4
 // and the target 6, filled from 0 up, then the walk back from 6 that reads one best set of coins off.
 import {defineAlgorithm} from '../src/lib/algo.ts';

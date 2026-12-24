@@ -24,13 +24,15 @@ So $p\bmod q$ and all of $t_0\bmod q,\dots,t_{n-m}\bmod q$ can be computed in $O
 
 ::: {.proof}
 
-1. $t_s=\sum_{j=1}^{m}T[s+j]\,d^{m-j}$. Removing the leading digit gives $t_s-T[s+1]d^{m-1}$; multiplying by $d$ shifts every digit up one place, and adding $T[s+m+1]$ appends the new last digit. The result is $t_{s+1}$.
+1. In base $d$, $t_s=\sum_{j=1}^{m}T[s+j]\,d^{m-j}$. Removing the leading digit gives $t_s-T[s+1]d^{m-1}$; multiplying by $d$ shifts every digit up one place, and adding $T[s+m+1]$ appends the new last digit. The result is $t_{s+1}$.
 
 2. Reduce everything modulo $q$ (@sec-math-discrete-number-theory-modular-arithmetic), using $d^{m-1}\equiv h$.
 
-3. $p\bmod q$ and $t_0\bmod q$ take $O(m)$ steps by Horner's rule; each later window takes $O(1)$.
+3. $p\bmod q$ and $t_0\bmod q$ take $O(m)$ steps by Horner's rule: start with $0$, and for each digit multiply by $d$ and add the digit, modulo $q$. Each later window takes $O(1)$.
 
 :::
+
+In C++ take $d=256$ for characters, a prime $q$ near $10^9$ and `long long`. The difference $t_s-T[s+1]\,h$ can be negative, and then `%` gives a negative remainder: reduce the product first and add $q$ to the difference. Do not roll beyond the last window $s=n-m$.
 
 A window with $t_s\equiv p\pmod q$ is a *hit*. A hit may be *spurious* ($t_s\ne p$), so every hit is checked character by character.
 

@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 16 and Recitation 16, and (stacking blocks) MIT 6.046 (Spring 2015), Recitation 5, in our own wording; examples our own (checked by computation). Split from cs/algorithm-design/subproblem-design on 2026-11-25, with stacking blocks from cs/algorithm-design/interval-subproblems as a variant (one problem per note, SPEC §8.6; owner decision 2026-11-25). -->
 
-When the natural suffix subproblem does not combine, *constrain* it: ask for the best solution that starts at a given element.
+How long is the longest increasing subsequence of a sequence? The natural suffix subproblem does not combine, so we *constrain* it: we ask for the best solution that starts at a given item.
 
 ::: {#exm-lis .example name="Longest increasing subsequence"}
 
@@ -21,9 +21,11 @@ The natural subproblem "a longest increasing subsequence of $A[i:]$" does not co
    where $1$ is the case that $A[i]$ is the last element.
 3. *Order:* decreasing $i$. 4. *Base:* none needed (the option $1$ covers the end).
 5. *Original:* $\max_ix(i)$ (guess the first element), with parent pointers to recover a subsequence.
-6. *Time:* $|A|$ subproblems with $O(|A|)$ work each: $O(|A|^2)$. (With an augmented balanced search tree the work per subproblem drops to $O(\log|A|)$.)
+6. *Time:* $|A|$ subproblems with $O(|A|)$ work each: $O(|A|^2)$.
 
 :::
+
+The relation is right by @prp-dp-relation: an increasing subsequence that starts with $A[i]$ is $A[i]$ alone, or $A[i]$ followed by an increasing subsequence that starts with a larger item further right.
 
 ```{=latex}
 \begin{algorithm}
@@ -89,6 +91,54 @@ The longest increasing subsequence of $5,2,8,6,3,6,9,7$: each entry looks at the
 Longest increasing subsequence of $5,2,8,6,3,6,9,7$. Under each item is $x(i)$, the length of a longest increasing subsequence starting there, computed from right to left. The maximum, $4$, is at $2$, and following the choices (arrows) gives $2,3,6,9$.
 
 :::
+
+## Only the last items matter
+
+<!-- Added 2026-12-24 in our own words; not in the 6.006 notes. TODO: add a source if one is integrated later. -->
+
+For $10^5$ items $O(n^2)$ is too slow. Go through the sequence from the left instead. Of two increasing subsequences of the same length, the one with the smaller last item is at least as easy to extend. So for each length only the smallest last item is kept.
+
+::: {#thm-lis-tails .theorem name="Smallest last items"}
+
+For the items read so far let $T(\ell)$ be the smallest last item of an increasing subsequence of length $\ell$, for every length $\ell$ that occurs. Then $T(1)<T(2)<\cdots$. When a new item $a$ is read, let $\ell^*$ be the least $\ell$ with $T(\ell)\ge a$, or a new length after the last one if there is none. Setting $T(\ell^*)\gets a$ is the only change needed. So the length of a longest increasing subsequence is found in $O(n\log n)$ time.
+
+:::
+
+::: {.proof}
+
+1. *$T$ increases.* Take an increasing subsequence of length $\ell+1$ that ends in $T(\ell+1)$. Without its last item it has length $\ell$ and ends in a smaller item. So $T(\ell)<T(\ell+1)$.
+
+2. *Which lengths can end in $a$.* An increasing subsequence of length $\ell\ge2$ can end in $a$ exactly when one of length $\ell-1$ ends in an item below $a$, that is, when $T(\ell-1)<a$. By step 1 these are the lengths $\ell\le\ell^*$ (length $1$ is always possible).
+
+3. *What changes.* For $\ell<\ell^*$ the value $T(\ell)$ is already below $a$ and stays. For $\ell=\ell^*$ the old value was at least $a$ or did not exist, so $T(\ell^*)$ becomes $a$. Longer subsequences cannot end in $a$.
+
+4. *Time.* $T$ is sorted, so $\ell^*$ is found by binary search (@sec-cs-sorting-binary-search) in $O(\log n)$.
+
+:::
+
+```{=latex}
+\begin{algorithm}
+\caption{Length of a longest increasing subsequence}
+\begin{algorithmic}
+\INPUT A sequence $A$ of length $n$
+\OUTPUT The length of a longest increasing subsequence
+\STATE $T\gets$ an empty array
+\FOR{$i=0$ to $n-1$}
+    \STATE $\ell^*\gets$ the least $\ell$ with $T(\ell)\ge A[i]$, or $|T|+1$ if there is none
+    \STATE $T(\ell^*)\gets A[i]$ \COMMENT{appends if $\ell^*=|T|+1$}
+\ENDFOR
+\RETURN $|T|$
+\end{algorithmic}
+\end{algorithm}
+```
+
+For $5,2,8,6,3,6,9,7$ the array $T$ is, item by item,
+$$(5),\ (2),\ (2,8),\ (2,6),\ (2,3),\ (2,3,6),\ (2,3,6,9),\ (2,3,6,7),$$
+so the length is $4$. In general $T$ is not itself a subsequence: after $2,5,1$ it is $(1,5)$. To recover a subsequence, keep for every entry of $T$ the position of its item. When an item is written to $T(\ell^*)$, store with it the position kept for $T(\ell^*-1)$. At the end walk back along these positions from the item in the last entry of $T$, which need not be the last item read.
+
+In C++ $\ell^*$ is found by `std::lower_bound`. For the longest *non-decreasing* subsequence equal items may follow each other, so look for the least $\ell$ with $T(\ell)>a$: `std::upper_bound`.
+
+The same steps solve a second problem: divide the sequence into as few *non-increasing* subsequences as possible. Think of $T(\ell)$ as the top of pile $\ell$ and put each item on the pile whose top it replaces. No item is larger than the one it covers, so every pile is non-increasing. Fewer piles are impossible, because the items of an increasing subsequence all lie on different piles. With `std::upper_bound` the piles are strictly decreasing.
 
 ## Stacking blocks
 

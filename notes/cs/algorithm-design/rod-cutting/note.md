@@ -7,9 +7,7 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 18 and Recitation 18, in our own wording; examples our own (checked by computation); proofs written out in steps. Split from cs/algorithm-design/pseudopolynomial-time on 2026-11-25 (one problem per note, SPEC §8.6). -->
 
-Integer subproblems: one for each length up to the given one.
-
-A larger price table, with every best revenue computed, is worked in @exm-rod-cutting-price-table.
+Into which pieces should a rod be cut so that they sell for the most? One subproblem for each length up to the given one is enough.
 
 ::: {#exm-rod-cutting .example name="Rod cutting"}
 
@@ -22,6 +20,8 @@ A rod of integer length $L$ is to be cut into pieces of integer lengths; a piece
 6. *Time:* $L+1$ subproblems with $O(L)$ work: $O(L^2)$.
 
 :::
+
+The relation is right by @prp-dp-relation: a first piece $p\le\ell$ followed by any way to cut the remaining length $\ell-p$ is a way to cut $\ell$, and every way to cut $\ell\ge1$ has a first piece. A larger price table, with every best revenue computed, is worked in @exm-rod-cutting-price-table.
 
 ```{=latex}
 \begin{algorithm}

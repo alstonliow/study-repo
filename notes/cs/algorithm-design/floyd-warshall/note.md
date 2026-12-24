@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 17 and Recitation 17, in our own wording; examples our own (checked by computation); proofs written out in steps. Split from cs/algorithm-design/more-dynamic-programs on 2026-11-25 (one problem per note, SPEC §8.6). -->
 
-Shortest paths in general graphs, single-source (Bellman–Ford) and all-pairs (Floyd–Warshall), as dynamic programs. Bellman–Ford (@sec-cs-graph-algorithms-bellman-ford) and the other all-pairs algorithms (@sec-cs-graph-algorithms-all-pairs-shortest-paths) have their own notes.
+What is the shortest distance between every two vertices, if edges may have negative weights? Floyd–Warshall answers this with three nested loops. The other all-pairs algorithms are compared in @sec-cs-graph-algorithms-all-pairs-shortest-paths.
 
 A five-vertex graph is worked through in @exm-floyd-warshall-five-vertices.
 
@@ -24,26 +24,6 @@ Shortest paths in a graph with cycles do not form an acyclic family of subproble
 This is exactly Bellman–Ford (@thm-bellman-ford), computed in a different order.
 
 :::
-
-```{=latex}
-\begin{algorithm}
-\caption{Bellman–Ford as a dynamic program}
-\begin{algorithmic}
-\INPUT Weighted digraph $G=(V,E,w)$, source $s$
-\OUTPUT $\delta_k(s,v)$ for all $v\in V$ and $0\le k\le|V|$
-\STATE $\delta_0(s,s)\gets0$; $\delta_0(s,v)\gets\infty$ for every $v\ne s$
-\FOR{$k=1$ to $|V|$}
-    \FOR{$v\in V$}
-        \STATE $\delta_k(s,v)\gets\delta_{k-1}(s,v)$
-        \FOR{$u\in\operatorname{Adj}^-(v)$}
-            \STATE $\delta_k(s,v)\gets\min\{\delta_k(s,v),\ \delta_{k-1}(s,u)+w(u,v)\}$
-        \ENDFOR
-    \ENDFOR
-\ENDFOR
-\RETURN all $\delta_k(s,v)$ \COMMENT{witnesses then give the vertices with $\delta(s,v)=-\infty$}
-\end{algorithmic}
-\end{algorithm}
-```
 
 For all pairs, the same idea costs $|V|$ times as much, $O(|V|^2|E|)$. A cleverer choice of subproblems has constant branching.
 
@@ -85,7 +65,7 @@ Computing all $d(u,v,k)$ in order of increasing $k$ gives $\delta(u,v)=d(u,v,|V|
         \ENDFOR
     \ENDFOR
 \ENDFOR
-\RETURN $d$ \COMMENT{one table suffices: row and column $k$ do not change in round $k$}
+\RETURN $d$
 \end{algorithmic}
 \end{algorithm}
 ```
@@ -114,4 +94,48 @@ The Floyd–Warshall relation. A lightest path from $u$ to $v$ with intermediate
 
 :::
 
-This matches Johnson's algorithm (@thm-johnson) on dense graphs and is much simpler to implement. A negative entry $d(u,u,|V|)<0$ reveals a negative-weight cycle.
+This matches Johnson's algorithm (@thm-johnson) on dense graphs and is much simpler to implement.
+
+## One table, and negative cycles
+
+The theorem uses one table for every $k$, the algorithm only one in all.
+
+::: {#prp-floyd-warshall-one-table .proposition name="One table is enough"}
+
+If $G$ has no negative-weight cycle, then after round $k$ the entry $d(u,v)$ of the algorithm equals $d(u,v,k)$.
+
+:::
+
+::: {.proof}
+
+Let this hold after round $k-1$. Without a negative-weight cycle $d(k,k)=0$. So in round $k$ the entries of column $k$ do not change:
+$$\min\{d(u,k),\ d(u,k)+d(k,k)\}=d(u,k),$$
+and in the same way those of row $k$ do not change. Every update of round $k$ reads $d(u,k)$ and $d(k,v)$, so it reads values of round $k-1$, as the relation demands.
+
+:::
+
+::: {#prp-floyd-warshall-negative-cycle .proposition name="Finding a negative cycle"}
+
+Run the algorithm on any weighted digraph, with $d(u,u)$ starting at the smaller of $0$ and the weight of a loop at $u$. At the end $d(u,u)<0$ for some $u$ if and only if $G$ has a negative-weight cycle.
+
+:::
+
+::: {.proof}
+
+1. Every finite entry $d(u,v)$ is the weight of some walk from $u$ to $v$: this holds at the start, and an update joins two walks. So $d(u,u)<0$ gives a closed walk of negative weight, which contains a negative-weight cycle.
+
+2. After round $k$, $d(u,v)$ is at most the weight of every path from $u$ to $v$ with intermediate vertices in $\{1,\dots,k\}$. This follows by induction as in @thm-floyd-warshall, because entries only go down: a path through $k$ splits into two paths whose weights bound $d(u,k)$ and $d(k,v)$.
+
+3. Let $C$ be a negative-weight cycle. A loop is seen at the start. Otherwise let $k$ be the largest vertex of $C$ and $u$ another one. The two parts of $C$ from $u$ to $k$ and from $k$ to $u$ have intermediate vertices below $k$. By step 2, round $k$ makes $d(u,u)\le d(u,k)+d(k,u)\le w(C)<0$.
+
+:::
+
+## Writing it
+
+1. The loop over $k$ is the *outer* one. With $k$ innermost the single edges $1\to2$, $2\to4$, $4\to3$ already give a wrong result: $d(1,3)$ is computed before $d(1,4)$ and stays $\infty$.
+2. Start with $d(u,u)=0$, and take the smallest weight if several edges join the same two vertices.
+3. Skip the update if $d(u,k)$ or $d(k,v)$ is `INF`. Otherwise `INF` plus a negative weight looks like a distance.
+4. With negative cycles the entries can grow in size exponentially with $k$ and overflow. Replace entries below $-$`INF` by $-$`INF`.
+5. *Paths.* Keep a matrix of predecessors: $\Pi(u,v)$ is the vertex before $v$ on the path found, $u$ for a single edge $(u,v)$ and none for $u=v$. Whenever $d(u,v)$ is lowered through $k$, set $\Pi(u,v)\gets\Pi(k,v)$.
+
+The vertices may be numbered in any way. So they can be allowed as intermediate vertices one after another in any order, and after the rounds for a set $S$ the table holds the least weights of paths whose intermediate vertices lie in $S$.

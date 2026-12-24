@@ -21,6 +21,8 @@ Coins with values $v_0,\dots,v_{n-1}$ lie in a row. Two players alternately take
 3. *Order:* increasing $j-i$. 4. *Base:* $x(i,i)=v_i$. 5. *Original:* $x(0,n-1)$.
 6. *Time:* $\Theta(n^2)$ subproblems; with all sums $\sum_{k=i}^jv_k$ precomputed from prefix sums, $O(1)$ work each, $\Theta(n^2)$ in total.
 
+The relation is right by induction on the number of coins. One coin goes to the mover. For more coins let $S$ be their sum, and suppose the mover takes coin $i$. Now the opponent is the mover on $i+1,\dots,j$. By induction the opponent can secure $x(i+1,j)$ there, and the other player can hold the opponent to that amount. So after taking coin $i$ the first mover gets exactly $S-x(i+1,j)$ if both play well, and in the same way $S-x(i,j-1)$ after taking coin $j$. The mover takes the better of the two.
+
 *Second solution*, by *expanding* the subproblems with whose turn it is.
 
 1. *Subproblems:* $x(i,j,p)$, the most that *I* can guarantee from coins $i,\dots,j$ when player $p\in\{\text{me},\text{you}\}$ moves next.

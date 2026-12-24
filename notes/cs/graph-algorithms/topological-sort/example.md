@@ -6,7 +6,7 @@
 
 *Solution:*
 
-1. Run Full-DFS, with the outer loop trying shirt, watch, undershorts, socks in this order, and counting one step at every start and every finish.
+1. Run Full-DFS, with the outer loop trying shirt, watch, undershorts, socks in this order, and counting one step at every start and every finish. Take the lists $\operatorname{Adj}(\textit{shirt})=(\textit{tie},\textit{belt})$, $\operatorname{Adj}(\textit{undershorts})=(\textit{pants},\textit{shoes})$ and $\operatorname{Adj}(\textit{pants})=(\textit{belt},\textit{shoes})$.
 
 2. Start at shirt ($1$). Its first edge leads to tie ($2$), whose edge leads to jacket ($3$). Jacket has no outgoing edge: it finishes at $4$. Tie finishes at $5$.
 
@@ -18,9 +18,17 @@
 
 6. The last start is socks ($17$); its edge to shoes finds it done, so socks finishes at $18$.
 
-| vertex | shirt | tie | jacket | belt | watch | undershorts | pants | shoes | socks |
-|---|---|---|---|---|---|---|---|---|---|
-| finish | 8 | 5 | 4 | 7 | 10 | 16 | 15 | 14 | 18 |
+| vertex | finish |
+|---|---|
+| shirt | 8 |
+| tie | 5 |
+| jacket | 4 |
+| belt | 7 |
+| watch | 10 |
+| undershorts | 16 |
+| pants | 15 |
+| shoes | 14 |
+| socks | 18 |
 
 7. List the vertices by decreasing finish time: socks, undershorts, pants, shoes, watch, shirt, belt, tie, jacket.
 

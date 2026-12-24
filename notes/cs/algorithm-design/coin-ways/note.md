@@ -118,3 +118,5 @@ The table $u_j(s)$ of the unordered combinations for the coins 1, 3 and 4 up to 
 
 
 The ordered count and the combination count differ only in the loop order. Looping over $s$ outside and coins inside counts sequences (every order of the same coins is counted); looping over coins outside and sums inside counts multisets, because each coin value is introduced once, in a fixed order. This is the same pattern as unbounded knapsack (@sec-cs-algorithm-design-knapsack) with all values equal to $1$.
+
+For the combinations one array $u$ is enough. Let $s$ run upwards. When $u(s)$ is updated it still holds $u_{j-1}(s)$, while $u(s-c_j)$ already holds $u_j(s-c_j)$, and the relation needs just these two. In C++ the step is `u[s] = (u[s] + u[s - c]) % M`, with the coins in the outer loop. The full table for $100$ coins and $x=10^6$ would take $400$ MB.

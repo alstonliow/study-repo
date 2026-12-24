@@ -1,31 +1,13 @@
 ---
-title: "Binary Search on the Answer and Ternary Search"
+title: "Ternary Search"
 sources: [cs97si-9]
 requires: [cs/sorting/binary-search]
 status: draft
 ---
 
-<!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 9 (notes on binary and ternary search), in our own wording; proofs written out in steps. The example is our own. -->
+<!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 9 (notes on binary and ternary search), in our own wording; proofs written out in steps. The example is our own. Binary search on a predicate moved to cs/algorithm-patterns/binary-search-on-the-answer on 2026-12-24. -->
 
-Binary search (@prp-binary-search) works on any monotone yes/no question, not only on sorted arrays; ternary search finds the minimum of a function that decreases and then increases.
-
-::: {#prp-binary-search-predicate .proposition name="Binary search on a monotone predicate"}
-
-Let $P$ be a predicate on the integers $l,\dots,h$ with $P(l)$ false, $P(h)$ true and $P$ monotone ($P(x)$ implies $P(x+1)$). Repeating "$m\gets\lfloor(l+h)/2\rfloor$; if $P(m)$ then $h\gets m$ else $l\gets m$" until $h=l+1$ ends with $h$ the smallest $x$ such that $P(x)$ holds, after $\lceil\log_2(h-l)\rceil$ evaluations of $P$.
-
-:::
-
-::: {.proof}
-
-1. *Invariant:* $P(l)$ is false and $P(h)$ is true. It holds at the start, and each step replaces $h$ by an $m$ with $P(m)$ true or $l$ by an $m$ with $P(m)$ false.
-
-2. While $h\ge l+2$, the midpoint satisfies $l<m<h$, so $h-l$ drops to at most $\lceil(h-l)/2\rceil$ and the loop stops after $\lceil\log_2(h-l)\rceil$ steps.
-
-3. At the end $h=l+1$ with $P(l)$ false and $P(h)$ true; by monotonicity every $x\le l$ is false, so $h$ is the smallest true point.
-
-:::
-
-Many optimisation problems are solved this way: "can it be done with cost at most $x$?" is monotone in $x$, so binary search on $x$ turns a decision procedure into an optimiser ("binary search on the answer"). On real numbers, run a fixed number of halvings instead of testing $h=l+1$.
+How do we find the minimum of a function that first decreases and then increases? One value does not tell on which side the minimum lies, but two values do: the part beyond the larger one can be dropped.
 
 ::: {#def-ternary-search .definition name="Ternary search"}
 
@@ -101,4 +83,6 @@ The first round of @exm-ternary-search-1: $f(m_1)<f(m_2)$, so the minimum cannot
 
 :::
 
-If $f$ may be constant on a stretch, equal values no longer say which side to drop and ternary search can fail; then binary search on the sign of $f(x+1)-f(x)$ (for integers) or of the derivative is safer. On integers, stop when $h-l\le2$ and check the remaining points directly.
+In a program take a fixed number of rounds: $100$ rounds shrink the interval by a factor of about $2.5\cdot10^{-18}$. On integers, stop when $h-l\le2$ and check the remaining points directly.
+
+If $f$ is constant on a stretch of a slope, equal values no longer say which side to drop, and ternary search can fail. For a *convex* $f$ this cannot happen, because a convex function is constant only where it is smallest. Then ternary search still keeps a minimiser in $[l,h]$. On integers binary search works as well (@prp-binary-search-predicate): the condition $f(x+1)-f(x)\ge0$ is false up to some point and true from there on, and the first $x$ where it holds is a minimiser. Sums and maxima of convex functions are convex, which is how such an $f$ is usually recognised.

@@ -9,6 +9,34 @@ status: draft
 
 Inserting the items one by one costs $\sum_i\Theta(\log i)=\Theta(\log n!)=\Theta(n\log n)$ in the worst case: most nodes are deep, and heapify up pays for depth. Heapifying down pays for height instead, which is small for most nodes, and that builds the heap in linear time.
 
+::: {#lem-heapify-down-subtree .lemma name="Heapify down inside a tree"}
+
+If both subtrees of node $i$ are max-heaps, then heapifying down from $i$ makes the subtree of $i$ a max-heap. This takes $O(1+k)$ time, where $k$ is the height of $i$.
+
+:::
+
+::: {.proof}
+
+Only the pairs of $i$ and its children can be wrong. This is the situation at the start of step 2 in the proof of @prp-heap-insert-delete, with $i$ as the root, so the same argument applies. The item goes down at most $k$ levels.
+
+:::
+
+::: {#lem-heap-height-count .lemma name="Nodes of a given height"}
+
+A heap of $n$ nodes has at most $\lceil n/2^{k+1}\rceil$ nodes of height $k$.
+
+:::
+
+::: {.proof}
+
+By induction on $k$.
+
+1. *Leaves, $k=0$.* Node $i$ has a child exactly when $2i+1\le n-1$, that is, for $i=0,\dots,\lfloor n/2\rfloor-1$. The other $\lceil n/2\rceil$ nodes are leaves.
+
+2. *Step to $k\ge1$.* Remove all leaves. The nodes $0,\dots,\lfloor n/2\rfloor-1$ remain and again form a heap shape, and the height of each has dropped by exactly $1$. So the nodes of height $k$ are the nodes of height $k-1$ in a heap of $\lfloor n/2\rfloor$ nodes. By induction there are at most $\lceil\lfloor n/2\rfloor/2^k\rceil\le\lceil n/2^{k+1}\rceil$.
+
+:::
+
 ::: {#thm-build-heap .theorem name="Building a heap in $O(n)$ time"}
 
 Heapifying down at every index $i=n-1,n-2,\dots,0$ (from the leaves up) turns any array into a max-heap in $O(n)$ time.
@@ -17,11 +45,11 @@ Heapifying down at every index $i=n-1,n-2,\dots,0$ (from the leaves up) turns an
 
 ::: {.proof}
 
-1. *Correctness*, by induction on the number of indices processed: after processing $i$, the subtree of every processed index is a max-heap. When $i$ is processed its children's subtrees are already heaps, so the only possible violation is at $i$, and heapifying down from $i$ fixes it (@prp-heap-insert-delete).
+1. *Correctness*, by induction on the number of indices processed: after processing $i$, the subtree of every processed index is a max-heap. When $i$ is processed, its children's subtrees are already heaps, and @lem-heapify-down-subtree applies.
 
-2. *Time.* Heapifying down from a node of height $k$ costs $O(1+k)$. At most $\lceil n/2^{k+1}\rceil$ nodes have height $k$. So the total is
-   $$O\Bigl(\sum_{k\ge0}\frac n{2^{k+1}}(1+k)\Bigr)=O\Bigl(n\sum_{k\ge0}\frac{k+1}{2^{k+1}}\Bigr)=O(2n)=O(n),$$
-   using $\sum_{k\ge1}k/2^k=2$.
+2. *Time.* Heapifying down from a node of height $k$ costs $O(1+k)$, and at most $\lceil n/2^{k+1}\rceil$ nodes have height $k$ (@lem-heap-height-count). Every height satisfies $2^k\le n$, so $n/2^{k+1}\ge\frac12$ and $\lceil n/2^{k+1}\rceil\le n/2^k$. The total is
+   $$O\Bigl(\sum_{k\ge0}\frac n{2^k}(1+k)\Bigr)=O\Bigl(n\sum_{k\ge0}\frac{k+1}{2^k}\Bigr)=O(4n)=O(n),$$
+   using $\sum_{k\ge0}k/2^k=2$ and $\sum_{k\ge0}1/2^k=2$.
 
 :::
 
@@ -39,7 +67,7 @@ Heapifying down at every index $i=n-1,n-2,\dots,0$ (from the leaves up) turns an
 ```
 
 ::: {#fig-build-heap-1 .animation}
-Build a max-heap from the array $2,9,4,7,1,8,6,\dots$ of the figure, repairing from the last parent back to the root.
+Build a max-heap from the array $2,9,4,7,1,8,6,3$, repairing from the last parent back to the root.
 :::
 
 ::: {#fig-binary-heaps-3}

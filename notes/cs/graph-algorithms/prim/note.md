@@ -40,6 +40,8 @@ Grow one tree from a start vertex $s$. Keep every vertex $v$ not yet in the tree
 \end{algorithm}
 ```
 
+With a `std::priority_queue`, which has no `decrease_key`, push a new pair whenever a key drops, and mark a vertex when it joins the tree. Skip a popped vertex that is marked, and never change $d$ or $P$ of a marked vertex. Comparing the popped key with $d(v)$, as in Dijkstra's algorithm, is not enough: with the edges $\{s,a\}$ of weight $5$ and $\{a,b\}$ of weight $1$, the vertex $b$ would lower the key of $a$ again and set $P(a)=b$ while $P(b)=a$.
+
 ::: {#fig-prim-2 .animation}
 Prim's algorithm from $a$ on the graph of @fig-minimum-spanning-trees-1, one vertex at a time.
 :::
@@ -87,10 +89,14 @@ Prim's algorithm returns an MST. With a binary heap it runs in $O(|E|\log|V|)$ t
 
 ::: {.proof}
 
-1. At each step, the cut $(T,V\setminus T)$ between the tree's vertices and the rest respects the edges chosen so far, and the edge added is a lightest edge crossing it (that is what the keys record). By @thm-cut-property and induction, the chosen edges always lie in some MST, and after $|V|-1$ steps they form one.
+1. *The keys.* For every $v$ still in the queue, $d(v)$ is the least weight of an edge from $v$ to the tree. This holds at the start, when the tree is empty and every key except that of $s$ is $\infty$. When $u$ joins the tree, the only new edge from $v$ to the tree is $\{u,v\}$, and $d(v)$ is lowered to its weight if that is smaller. (The key of $s$ only makes $s$ the first vertex.)
 
-2. The operations are those of Dijkstra's algorithm (@prp-dijkstra-time): $|V|$ `delete_min`s and at most $|E|$ `decrease_key`s.
+2. *The choice.* Let $T$ be the set of vertices in the tree. The cut $(T,V\setminus T)$ respects the edges chosen so far. The vertex with the smallest key comes with a lightest edge that crosses this cut. By @thm-cut-property and induction the chosen edges always lie in some MST, and after $|V|-1$ steps they form one.
+
+3. *Time.* The operations are those of Dijkstra's algorithm (@prp-dijkstra-time): $|V|$ `delete_min`s and at most $|E|$ `decrease_key`s.
 
 :::
+
+The key is the weight of one edge, not a distance from $s$ as in Dijkstra's algorithm. In a triangle with $w(s,a)=w(s,b)=2$ and $w(a,b)=1$, Prim's algorithm returns a tree of weight $3$, while the shortest paths from $s$ form a tree of weight $4$.
 
 With a plain array of keys instead of a priority queue, each `delete_min` scans $|V|$ entries and each `decrease_key` writes one, so the time is $O(|V|^2+|E|)=O(|V|^2)$. On dense graphs, with $|E|$ of order $|V|^2$, this beats the binary heap.

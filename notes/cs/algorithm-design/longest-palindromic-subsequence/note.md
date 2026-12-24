@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 10, in our own wording; examples our own (checked by computation); proofs written out in steps. Split from cs/algorithm-design/interval-subproblems on 2026-11-25 (one problem per note, SPEC §8.6). -->
 
-Substring subproblems that shrink from both ends.
+What is the longest palindrome that is left when some characters of a string are deleted? The subproblems are the contiguous pieces, and each step decides about their two ends.
 
 ::: {#exm-longest-palindromic-subsequence .example name="Longest palindromic subsequence"}
 
@@ -20,7 +20,10 @@ A *palindrome* reads the same forwards and backwards. Given a string $X=x_1\cdot
 5. *Original:* $L(1,n)$; parent pointers give the palindrome.
 6. *Time:* $O(n^2)$ subproblems with $O(1)$ work: $O(n^2)$.
 
-The relation is right by the same exchange argument as for LCS (@lem-lcs-relation): if the two ends are equal, some longest palindrome uses them as its outer letters.
+The relation is right for the following reasons.
+
+- *Equal ends.* Take a longest palindrome $Q$ in $x_i\cdots x_j$. If $Q$ uses neither end, adding both makes it longer, a contradiction. If $Q$ uses only one end, say $x_i$, its last letter equals $x_i$ and stands before position $j$: use $x_j$ for it instead. So some longest palindrome uses both ends, and the rest of it is a palindrome in $x_{i+1}\cdots x_{j-1}$.
+- *Different ends.* No palindrome can use both, since they would be its first and last letter. So one end is unused.
 
 :::
 

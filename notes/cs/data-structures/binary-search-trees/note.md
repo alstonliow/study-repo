@@ -77,6 +77,33 @@ To `find(k)` in a binary search tree, start at the root: if $k$ is smaller than 
 Find $11$ and then $12$ in a search tree on the keys $2,4,6,7,8,10,11,13,15$: the key walks down the path; the second search ends at a missing child.
 :::
 
+An insertion walks down in the same way, until it falls off the tree, and puts the new node there. A deletion first moves the item down to a leaf, by swapping it with its neighbour in traversal order, and then removes the leaf.
+
+```{=latex}
+\begin{algorithm}
+\caption{Insert and delete in a binary search tree}
+\begin{algorithmic}
+\STATE \textbf{insert}$(k)$:
+\STATE $P\gets$ none; $Y\gets$ the root
+\WHILE{$Y$ is not none}
+    \IF{$k=Y.\mathrm{key}$}
+        \RETURN $Y$ \COMMENT{already present}
+    \ENDIF
+    \STATE $P\gets Y$; $Y\gets Y.\mathrm{left}$ if $k<Y.\mathrm{key}$, else $Y.\mathrm{right}$
+\ENDWHILE
+\STATE make a new leaf with key $k$ and parent $P$, on the side of $P$ where the walk ended \COMMENT{the root if $P$ is none}
+\STATE \textbf{delete}$(X)$:
+\WHILE{$X$ has a child}
+    \STATE $Y\gets$ the last node of $X$'s left subtree, or, if that is empty, the first node of its right subtree
+    \STATE swap the items of $X$ and $Y$; $X\gets Y$
+\ENDWHILE
+\STATE remove the leaf $X$ from its parent \COMMENT{the tree is empty now if $X$ was the root}
+\end{algorithmic}
+\end{algorithm}
+```
+
+The node $Y$ comes directly before or after $X$ in traversal order. So a swap changes only the position of the item to be deleted, and once it is removed the keys are in increasing order again. Each swap moves the item further down, so both operations take $O(h)$ time.
+
 To use a tree as a *sequence*, let the traversal order be the sequence order. To reach the $i$-th node quickly, every node stores the size of its subtree.
 
 ::: {#prp-subtree-at .proposition name="The $i$-th node"}
@@ -115,6 +142,6 @@ The traversal order of $X$'s subtree is the $n_L$ nodes of the left subtree, the
 The node of index $5$ in the same search tree, found with the subtree sizes.
 :::
 
-Sizes are kept correct by adding $1$ (or $-1$) to the size of every ancestor when a leaf is added (or removed), in $O(h)$ time. With this, `get_at`, `set_at`, `insert_at` and `delete_at` all take $O(h)$ time.
+Sizes are kept correct by adding $1$ (or $-1$) to the size of every ancestor when a leaf is added (or removed), in $O(h)$ time. So `get_at` and `set_at` take $O(h)$ time. So do `insert_at` and `delete_at`: find the node at the given position, then insert next to it or delete it as in @prp-binary-tree-insert-delete.
 
-A sequence tree can be built from an array in $O(n)$ time: make the middle item the root and build its two subtrees recursively from the two halves, which gives height $\lceil\log_2(n+1)\rceil-1$. A binary search tree can be built by sorting first, in $O(n\log n)$. So far all dynamic operations cost $O(h)$, and repeated insertions can make $h=n-1$ (a path). The next note keeps $h=O(\log n)$.
+A sequence tree can be built from an array in $O(n)$ time: make the middle item the root and build its two subtrees recursively from the two halves, which gives height $\lceil\log_2(n+1)\rceil-1$. A binary search tree can be built by sorting first, in $O(n\log n)$. So far all dynamic operations cost $O(h)$, and repeated insertions can make $h=n-1$ (a path). AVL trees (@sec-cs-data-structures-avl-trees) keep $h=O(\log n)$. A rotation there can put another node at the top, so a program must update its pointer to the root.

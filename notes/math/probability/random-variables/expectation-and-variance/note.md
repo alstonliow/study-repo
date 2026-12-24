@@ -8,7 +8,7 @@ status: draft
 
 <!-- Rewritten 2026-12-06 in review after CS 70 (Fall 2020) Note 15 §4 in our own words; median and mode kept from FIT1058 §10.4–10.5; FIT1058-only examples removed with the owner's approval; remarks turned into prose. -->
 
-A distribution holds all there is to know about a random variable, but it is often impossible to compute (the fixed points of a random permutation of $20$ items would mean examining $20!$ outcomes) and too detailed to be useful. So we summarise it by a few numbers, above all its average.
+A distribution holds all there is to know about a random variable, but it is often impossible to compute (for the number of items that stay in place when $20$ items are shuffled, there are $20!$ outcomes to examine) and too detailed to be useful. So we summarise it by a few numbers, above all its average.
 
 ## Expectation
 

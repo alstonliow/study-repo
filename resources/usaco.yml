@@ -36,7 +36,7 @@ nodes:
     at: {web: '592'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=592
     lists: [usaco-guide]
-    practises: [cs/sorting/ternary-search, cs/sorting/comparison-sorting]
+    practises: [cs/algorithm-patterns/binary-search-on-the-answer, cs/sorting/comparison-sorting]
   - id: res-usaco-don-t-be-last
     kind: problem
     title: Don't Be Last!
@@ -85,7 +85,7 @@ nodes:
     at: {web: '832'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=832
     lists: [usaco-guide]
-    practises: [cs/sorting/ternary-search, cs/graph-algorithms/topological-sort]
+    practises: [cs/algorithm-patterns/binary-search-on-the-answer, cs/graph-algorithms/topological-sort]
   - id: res-usaco-family-tree
     kind: problem
     title: Family Tree
@@ -390,7 +390,7 @@ nodes:
     at: {web: '690'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=690
     lists: [usaco-guide]
-    practises: [cs/sorting/ternary-search]
+    practises: [cs/algorithm-patterns/binary-search-on-the-answer]
   - id: res-usaco-hoof-paper-scissors
     kind: problem
     title: Hoof, Paper, Scissors
@@ -502,7 +502,7 @@ nodes:
     at: {web: '858'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=858
     lists: [usaco-guide]
-    practises: [cs/sorting/binary-search]
+    practises: [cs/algorithm-patterns/binary-search-on-the-answer]
   - id: res-usaco-convention-ii
     kind: problem
     title: Convention II
@@ -593,7 +593,7 @@ nodes:
     at: {web: '991'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=991
     lists: [usaco-guide]
-    practises: [cs/sorting/ternary-search]
+    practises: [cs/algorithm-patterns/binary-search-on-the-answer]
   - id: res-usaco-wormhole-sort
     kind: problem
     title: Wormhole Sort
@@ -621,7 +621,7 @@ nodes:
     at: {web: '1038'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1038
     lists: [usaco-guide]
-    practises: [cs/sorting/binary-search]
+    practises: [cs/algorithm-patterns/binary-search-on-the-answer]
   - id: res-usaco-cowntagion
     kind: problem
     title: Cowntagion
@@ -705,7 +705,7 @@ nodes:
     at: {web: '1302'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1302
     lists: [usaco-guide]
-    practises: [cs/sorting/binary-search]
+    practises: [cs/algorithm-patterns/binary-search-on-the-answer]
   - id: res-usaco-cow-libi
     kind: problem
     title: Cow-libi

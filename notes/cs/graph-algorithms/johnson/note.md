@@ -101,7 +101,7 @@ We want $h$ with $w'(u,v)\ge0$, that is $h(v)\le h(u)+w(u,v)$ for every edge. Th
 
 ::: {#thm-johnson .theorem name="Johnson's algorithm"}
 
-Johnson's algorithm solves APSP in $O(|V|^2\log|V|+|V|\cdot|E|)$ time.
+Johnson's algorithm solves APSP in $O(|V|^2\log|V|+|V|\cdot|E|)$ time if Dijkstra's algorithm uses a Fibonacci heap, and in $O(|V|(|V|+|E|)\log|V|)$ time with a binary heap.
 
 :::
 
@@ -111,7 +111,7 @@ Johnson's algorithm solves APSP in $O(|V|^2\log|V|+|V|\cdot|E|)$ time.
 
 2. Otherwise all $h(v)$ are finite, and $w'(u,v)=w(u,v)+\delta(x,u)-\delta(x,v)\ge0$ by the triangle inequality. So Dijkstra is correct for $w'$ (@thm-dijkstra), and @lem-reweighting converts $\delta'$ back to $\delta$.
 
-3. *Time.* Bellman–Ford on the graph with $|V|+1$ vertices and $|E|+|V|$ edges takes $O(|V|(|V|+|E|))$. Reweighting takes $O(|E|)$. The $|V|$ runs of Dijkstra take $O(|V|(|V|\log|V|+|E|))$, and the conversion $O(|V|^2)$. The Dijkstra runs dominate.
+3. *Time.* Bellman–Ford on the graph with $|V|+1$ vertices and $|E|+|V|$ edges takes $O(|V|(|V|+|E|))$. Reweighting takes $O(|E|)$. The $|V|$ runs of Dijkstra take $O(|V|(|V|\log|V|+|E|))$ with a Fibonacci heap and $O(|V|(|V|+|E|)\log|V|)$ with a binary heap (@prp-dijkstra-time), and the conversion $O(|V|^2)$. The Dijkstra runs dominate.
 
 :::
 

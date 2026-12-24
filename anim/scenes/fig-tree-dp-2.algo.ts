@@ -1,4 +1,4 @@
-// note-source: 41dd466a
+// note-source: 675a6d65
 // Maximum independent set in a tree (notes/cs/algorithm-design/tree-dp): the tree of the note's figure fig-tree-dp-1,
 // B(v) = best set with v, W(v) = best set without v, filled from the leaves up by the recursive solve(v, parent).
 import {defineAlgorithm} from '../src/lib/algo.ts';

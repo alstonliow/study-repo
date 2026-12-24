@@ -34,6 +34,6 @@
 
 5. For $r=20$: $d=2$ (as $2\cdot20=40\ge32$) but the counters now cost as much as the keys, $2(2^{20}+2^{20})=4194304$.
 
-6. The best of the four is $r=16$. Smaller digits mean more passes, larger digits mean more counters than keys. The choice $2^r\approx n$ is the balance, which is the base $n$ of @thm-radix-sort: with $n=2^{20}$ and keys below $2^{32}=n^{1.6}$ one needs $\lceil32/20\rceil=2$ passes, giving $O(n)$ as the theorem says for $u\le n^c$.
+6. The best of the four is $r=16$. Smaller digits mean more passes, larger digits mean more counters than keys. Two passes need $r\ge16$, and among these $r=16$ has the fewest counters. The base $n$ of @thm-radix-sort is $r=20$ here. It also needs two passes and is $O(n)$, as the theorem says for $u=2^{32}=n^{1.6}$, but it costs almost twice as much as $r=16$.
 
 :::

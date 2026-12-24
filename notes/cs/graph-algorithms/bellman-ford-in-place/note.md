@@ -51,6 +51,7 @@ Run rounds as above, with any order of the edges in each round.
 2. If no negative-weight cycle is reachable from $s$, then after $|V|-1$ rounds
 $$d(v)=\delta(s,v)\qquad(v\in V).$$
 3. Round $|V|$ lowers some estimate if and only if a negative-weight cycle is reachable from $s$.
+4. $\delta(s,v)=-\infty$ exactly for the vertices $v$ that can be reached from a vertex whose estimate round $|V|$ lowers.
 
 With the edges in a list, the $|V|$ rounds take $O(|V|\cdot|E|+|V|)$ time.
 
@@ -74,7 +75,13 @@ d(v)&\le d(u)+w(u,v)\\
 $$\sum_{i=1}^md(x_i)\le\sum_{i=1}^md(x_{i-1})+w(C).$$
 Both sums run over the same vertices, so $w(C)\ge0$: no reachable cycle has negative weight.
 
+6. *Part 4, lowered vertices.* Let $\delta(s,x)>-\infty$. Then no walk from $s$ to $x$ contains a closed walk of negative weight, so as in step 3 $\delta_{|V|-1}(s,x)=\delta(s,x)$, and after $|V|-1$ rounds $d(x)=\delta(s,x)$. Round $|V|$ cannot lower it. So a lowered vertex has $\delta(s,x)=-\infty$, and so has every vertex reachable from it.
+
+7. *Part 4, the converse.* Let $\delta(s,v)=-\infty$. Some walk from $s$ to $v$ meets a negative-weight cycle $C$. If round $|V|$ lowered no vertex of $C$, step 5 applied to $C$ would give $w(C)\ge0$. So some vertex of $C$ is lowered, and $v$ can be reached from it.
+
 :::
+
+In a program $\infty$ is a large number, so skip the edge $(u,v)$ while `d[u] == INF`: otherwise a negative edge would make $v$ look reachable. To find all vertices with $\delta(s,v)=-\infty$, run round $|V|$ to its end, collect the vertices it lowers, and search the graph from them (@sec-cs-graph-algorithms-breadth-first-search).
 
 A round that lowers nothing also ends the work early: every edge then satisfies $d(y)\le d(x)+w(x,y)$, so no later round changes anything.
 

@@ -7,6 +7,8 @@ status: draft
 
 <!-- Added 2026-11-26 in our own words (owner decision 2026-11-26: new notes for the LeetCode Hot 100 problems without a fitting note). No single source; TODO: add a source if one is integrated later. The examples and figures are our own. -->
 
+How can a program go through all subsets, all orders or all ways to fill a board, without listing hopeless cases?
+
 *Backtracking* enumerates the solutions of a search problem by building a candidate one choice at a time, recursing on each choice and undoing it afterwards. It explores a tree of partial candidates depth first, and abandons a subtree as soon as its root cannot be extended to a solution.
 
 ::: {#def-state-space-tree .definition name="State-space tree"}
@@ -73,7 +75,13 @@ The state-space tree for the subsets of $\{1,2,3\}$: at depth $k$ the left branc
 
 :::
 
-To list multisets of values from a list $v_1,\dots,v_m$ (each usable many times) with a given sum, make the choices nondecreasing in index: a node whose last choice was $v_i$ may only extend by $v_i,\dots,v_m$. Then each multiset is built in exactly one order. With the values sorted, a branch can stop as soon as the remaining target is negative. Listing all strings obtained by choosing one letter per digit is the simplest case: the tree is a product of independent choices.
+*Repeated items.* If some items are equal, the search for permutations reports the same arrangement several times. Sort the items and add one rule: skip item $i$ if it equals item $i-1$ and item $i-1$ is not in use. Then equal items are always used from left to right, so each arrangement is built exactly once. For $a,a,b$ this gives $aab$, $aba$ and $baa$ instead of six results.
+
+*Subsets without recursion.* A subset of $n$ items is a number $\mathit{mask}$ from $0$ to $2^n-1$: item $i$ (counted from $0$) is in the subset exactly when bit $i$ of $\mathit{mask}$ is $1$. In C++ the loop runs `mask` from `0` to `(1 << n) - 1`, and the test is `mask >> i & 1`. Computing something for every subset takes $O(n2^n)$ time, about $2\cdot10^7$ steps for $n=20$. This form is shorter when nothing can be pruned.
+
+*Multisets with a given sum.* To list the multisets of positive values from a list $v_1,\dots,v_m$ (each usable many times) with a given sum, make the choices nondecreasing in index: a node whose last choice was $v_i$ may only extend by $v_i,\dots,v_m$. Then each multiset is built in exactly one order. With the values sorted, a branch can stop as soon as the remaining target is negative.
+
+*Independent choices.* The simplest search tree arises when the choices do not affect each other, as in listing all words that a sequence of phone keys can spell, with one letter for each key. The level $j$ of the tree offers the letters of key $j$, and nothing is ever undone or skipped.
 
 ## Pruning
 

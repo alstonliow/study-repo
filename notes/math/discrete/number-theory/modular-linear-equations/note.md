@@ -68,3 +68,28 @@ If $\gcd(a,n)=1$, then $ax\equiv b\pmod n$ has exactly one solution modulo $n$, 
 :::
 
 The cost is $O(\log n)$ arithmetic operations for the Euclidean algorithm plus $O(d)$ to list the solutions, so $O(\log n+d)$ in total.
+
+## Two unknowns
+
+<!-- Added 2026-12-24 in our own words. TODO: add a source if one is integrated later. -->
+
+The same facts solve one equation in two unknown integers, with coefficients of any sign.
+
+::: {#prp-linear-equation-two-unknowns .proposition name="The equation $ax+by=c$"}
+
+Let $a,b,c$ be integers, $a$ and $b$ not both $0$, and $d=\gcd(|a|,|b|)$. The equation $ax+by=c$ has integer solutions if and only if $d\mid c$. If $ax'+by'=d$ and $(x_0,y_0)=(x'\frac cd,\,y'\frac cd)$, then the solutions are exactly
+$$\Bigl(x_0+t\,\frac bd,\ y_0-t\,\frac ad\Bigr),\qquad t\in\mathbb Z.$$
+
+:::
+
+::: {.proof}
+
+1. $d$ divides $ax+by$ for all integers $x,y$, so a solution needs $d\mid c$. If $d\mid c$, multiplying $ax'+by'=d$ by $\frac cd$ shows that $(x_0,y_0)$ is a solution. Adding $t\frac bd$ and $-t\frac ad$ changes $ax+by$ by $t\frac{ab}d-t\frac{ab}d=0$.
+
+2. Let $(x,y)$ be any solution and, say, $b\ne0$ (otherwise exchange the unknowns). Subtracting the two equations and dividing by $d$ gives
+$$\frac ad(x-x_0)=-\frac bd(y-y_0).$$
+Since $\frac ad$ and $\frac bd$ are coprime, $\frac bd$ divides $x-x_0$ (@prp-coprimedivides). With $x-x_0=t\frac bd$ the equation gives $y-y_0=-t\frac ad$.
+
+:::
+
+To find $x',y'$, run the extended Euclidean algorithm on $|a|$ and $|b|$, and change the sign of $x'$ if $a<0$ and of $y'$ if $b<0$. If $b=0$, then $d=|a|$, with $y'=0$ and $x'=1$ or $-1$.

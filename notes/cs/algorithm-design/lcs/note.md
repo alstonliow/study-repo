@@ -7,9 +7,7 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 16 and Recitation 16, in our own wording; examples our own (checked by computation); proofs written out in steps. Split from cs/algorithm-design/subproblem-design on 2026-11-25 (one problem per note, SPEC §8.6). -->
 
-Two sequences give subproblems that are pairs of suffixes, one of each.
-
-A *subsequence* of a string keeps some of its characters in order, not necessarily next to each other.
+What is the longest string that can be found inside both of two given strings, if characters may be left out? A *subsequence* of a string keeps some of its characters in order, not necessarily next to each other. With two strings the subproblems are pairs of suffixes, one of each.
 
 The strings ABCBDAB and BDCABA, with three different longest common subsequences, are worked in @exm-lcs-abcbdab.
 

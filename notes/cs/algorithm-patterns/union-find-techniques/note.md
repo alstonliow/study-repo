@@ -7,7 +7,35 @@ status: draft
 
 <!-- Added 2026-12-24 in our own words (stage 4 of the algorithms path, approved by the owner; technique notes, owner decision 2026-12-24). No registered source; TODO: add a source if one is integrated later. -->
 
-Union–find (@def-union-find) answers whether two elements are in the same set. What can it do when a fact also says how two elements differ, or when things are removed instead of joined?
+Union–find (@def-union-find) answers whether two elements are in the same set. What else can be kept with the sets, and what can it do when a fact also says how two elements differ, or when things are removed instead of joined?
+
+## Numbers kept with the sets
+
+*Sizes and the number of sets.* Store at every root the size of its set, and join the smaller tree under the larger one, which replaces the rank. Start a counter at $n$ and lower it by $1$ whenever two different roots are joined: it is the number of sets. In C++ the function cannot be called `union`, which is a keyword.
+
+*Pairs that become connected.* When two sets with $s$ and $t$ elements are joined, exactly $s\cdot t$ pairs of elements become connected for the first time. Suppose the edges of a graph are added in order of increasing weight and the joining edge has weight $w$. Then $w$ is the smallest possible largest weight on a path between the two elements of such a pair: a path with only smaller weights would have connected them before. So a sum over all pairs is collected edge by edge, in `long long`.
+
+## The next free element
+
+Positions $1,\dots,n$ are used up one after another, and we want the first free position from $i$ on. Scanning over used positions again and again takes $O(n^2)$ time.
+
+::: {#prp-next-free .proposition name="The next free position"}
+
+Use a forest on $1,\dots,n+1$ in which every element starts as a root. When a free position $i$ is used up, make it a child of `find(i+1)`. Then `find(i)` is the smallest free position from $i$ on, or $n+1$ if there is none. With path compression, $m$ operations take $O(m\log n)$ time.
+
+:::
+
+::: {.proof}
+
+1. A position is a root exactly as long as it is free, and $n+1$ is always a root.
+
+2. Every used position points to a later one, and all positions that it jumps over are used. This holds when $i$ is used up, because `find(i+1)` is the first free position after $i$. Path compression replaces a pointer by one that ends where a chain of such pointers ends, so it holds then too.
+
+3. So `find(i)` stops at the first free position from $i$ on. Using up a position is one `find` and makes one root the child of another, so the time is that of @prp-path-compression.
+
+:::
+
+To use up all free positions in $[l,r]$, start with $i=$ `find(l)`, and while $i\le r$ use up $i$ and continue with `find(i)`. Every position is used up at most once, however many intervals there are.
 
 ## Facts about two kinds
 

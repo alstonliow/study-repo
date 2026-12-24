@@ -9,6 +9,18 @@ status: draft
 
 A binary tree is *balanced* if its height stays $O(\log n)$ under insertions and deletions. AVL trees (Adelson-Velsky and Landis, 1962) were the first balancing scheme; red-black trees, splay trees and 2-3 trees are others.
 
+## Stored heights
+
+To find nodes that are out of balance quickly, every node will store its height. This is an instance of a general technique.
+
+::: {#def-subtree-augmentation .definition name="Subtree augmentation"}
+
+A binary tree is *augmented* with a subtree property $P$ if every node $X$ stores $P(X)$, a value that depends only on $X$'s subtree and can be computed in $O(1)$ time from $X$'s item and the stored values of its children. Examples are the height ($1+\max$ of the children's heights) and the size ($1+$ the sum of the children's sizes).
+
+:::
+
+An augmentation is kept correct at no extra asymptotic cost: after a constant number of nodes has been relinked, as in the rotations below, recompute it for these nodes, from the bottom up; after adding or removing a leaf, recompute it for the ancestors of the leaf.
+
 ## Rotations
 
 ::: {#def-rotation .definition name="Rotation"}
@@ -57,7 +69,7 @@ An AVL tree with $n$ nodes has height $h<2\log_2(n+1)$. So $h=O(\log n)$.
 
 2. For $h\ge2$, the root has a subtree of height $h-1$, and by height balance the other subtree has height at least $h-2$. Both subtrees are AVL trees, so $F(h)\ge1+F(h-1)+F(h-2)$.
 
-3. $F$ is increasing, so $F(h)>2F(h-2)$, and by induction $F(h)\ge2^{h/2}$ (true for $h=0,1$).
+3. An AVL tree of height $h\ge1$ contains one of height $h-1$, the taller subtree of its root, which has fewer nodes. So $F(h)>F(h-1)$. Hence $F(h)>2F(h-2)$, and by induction $F(h)\ge2^{h/2}$ (true for $h=0,1$).
 
 4. So $n\ge2^{h/2}$, that is, $h\le2\log_2n<2\log_2(n+1)$.
 
@@ -204,7 +216,7 @@ After adding or removing a leaf in an AVL tree, the tree can be made an AVL tree
 
 1. Only ancestors of the changed leaf change height, and there are at most $h+1=O(\log n)$ of them (@thm-avl-height). Let $X$ be the lowest one that is not height-balanced; its subtree is otherwise balanced, so @lem-avl-local-rebalance applies, with at most two rotations.
 
-2. *Insertion.* The new leaf is in the subtree of the heavy child of $X$ and made that child one taller. A balanced node whose height just grew because of one new leaf below it has skew $\pm1$, not $0$. So the heavy child has skew $1$ or $-1$, and in both cases the lemma reduces the height of $X$'s subtree by one, back to its height before the insertion, so no ancestor of $X$ changes height or skew: one repair suffices.
+2. *Insertion.* The new leaf is in the subtree of the heavy child of $X$ and made that child one taller. The heavy child is not the leaf itself, since its height is at least $1$. Its own height grew, so the subtree that received the leaf was at least as tall as the other one before and is taller now. So the heavy child has skew $1$ or $-1$, not $0$, and in both cases the lemma reduces the height of $X$'s subtree by one, back to its height before the insertion, so no ancestor of $X$ changes height or skew: one repair suffices.
 
 3. *Deletion.* The repair can lower the height of $X$'s subtree by one, which may unbalance an ancestor. Repeat at the next unbalanced ancestor; each repair costs $O(1)$ rotations, and there are $O(\log n)$ ancestors.
 
@@ -231,15 +243,7 @@ After adding or removing a leaf in an AVL tree, the tree can be made an AVL tree
 Insert $1,2,3,4,5,6,7$ one after another into an empty AVL tree and watch heights, skews and rotations.
 :::
 
-To find unbalanced nodes quickly, every node stores its height. This is an instance of a general technique.
-
-::: {#def-subtree-augmentation .definition name="Subtree augmentation"}
-
-A binary tree is *augmented* with a subtree property $P$ if every node $X$ stores $P(X)$, a value that depends only on $X$'s subtree and can be computed in $O(1)$ time from $X$'s item and the stored values of its children. Examples are the height ($1+\max$ of the children's heights) and the size ($1+$ the sum of the children's sizes).
-
-:::
-
-An augmentation is kept correct at no extra asymptotic cost: after a rotation, recompute it for the $O(1)$ relinked nodes, from the bottom up; after adding or removing a leaf, recompute it for the $O(\log n)$ ancestors.
+The smallest double rotation: insert $3$, $1$, $2$. The root $3$ gets skew $-2$, and its left child $1$ has skew $1$. A left rotation at $1$ and a right rotation at $3$ put $2$ on top.
 
 ::: {#thm-avl-operations .theorem name="AVL trees as sets and sequences"}
 
@@ -250,8 +254,10 @@ An augmentation is kept correct at no extra asymptotic cost: after a rotation, r
 
 ::: {.proof}
 
-Each operation of @sec-cs-data-structures-binary-trees takes $O(h)$ time and changes at most one leaf, after which rebalancing takes $O(\log n)$ rotations and augmentation updates (@thm-avl-global-rebalance). With $h=O(\log n)$ (@thm-avl-height) all of these are $O(\log n)$. The sequence build splits at the middle, which gives a tree whose skews are all in $\{-1,0,1\}$, in $O(n)$ time.
+Each operation of @sec-cs-data-structures-binary-trees takes $O(h)$ time and changes at most one leaf, after which rebalancing takes $O(\log n)$ rotations and augmentation updates (@thm-avl-global-rebalance). With $h=O(\log n)$ (@thm-avl-height) all of these are $O(\log n)$. The sequence build splits at the middle, in $O(n)$ time. Its two halves differ by at most one item. A tree built in this way from $m$ items has height $\lceil\log_2(m+1)\rceil-1$, which grows by at most $1$ when $m$ grows by $1$. So every skew is $-1$, $0$ or $1$.
 
 :::
+
+In C++, `std::set` and `std::map` are balanced search trees with the operations of part 1. To find the first key that is at least $x$, call `s.lower_bound(x)`. The general `std::lower_bound(s.begin(), s.end(), x)` also works on a set, but takes $\Theta(n)$ steps, because it cannot jump to the middle.
 
 Any set data structure gives a sorting algorithm: build it, then list the items in order. With a set AVL tree this is *AVL sort*, another $O(n\log n)$ comparison sort (optimal by @thm-comparison-sort-lower-bound).

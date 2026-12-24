@@ -2,7 +2,7 @@
 
 ::: {#exm-recursion-tree-overlap .example name="Overlapping subproblems in a recursive matrix chain" level="medium"}
 
-*Problem:* The least cost $m(i,j)$ of multiplying a chain of matrices $A_i\cdots A_j$ satisfies $m(i,i)=0$ and $m(i,j)=\min_{i\le k<j}\{m(i,k)+m(k+1,j)+\text{(cost of the last product)}\}$. Draw the calls made by a plain recursive evaluation of $m(1,4)$ and count how many times each subproblem is solved, then compare with remembering results. The subproblem graph is described in the first section of this note.
+*Problem:* A product of matrices $A_i\cdots A_j$ can be computed in different orders, for example $(A_1A_2)A_3$ or $A_1(A_2A_3)$. Multiplying a $p\times q$ matrix by a $q\times r$ matrix costs $pqr$ multiplications of numbers, so the orders have different costs. If the last product joins $A_i\cdots A_k$ and $A_{k+1}\cdots A_j$, both parts must be computed first. So the least cost $m(i,j)$ satisfies $m(i,i)=0$ and $m(i,j)=\min_{i\le k<j}\{m(i,k)+m(k+1,j)+\text{(cost of the last product)}\}$. Draw the calls made by a plain recursive evaluation of $m(1,4)$ and count how many times each subproblem is solved, then compare with remembering results.
 
 *Solution:*
 

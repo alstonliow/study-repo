@@ -34,9 +34,9 @@ export function* coinChangeScene(view: View2D) {
       return {
         lines: {
           base: '$m(0)\\gets0$',
-          cell: 'min\\{m(s-c_i)',
+          cell: '1+m(s-c_i):',
           walk: ['choose $c_i\\le s$', 'add $c_i$ to $S$'],
-          done: '^return',
+          done: 'return $m(x)$',
         },
         say: {
           base: () => 'Base case: m(0) = 0.',

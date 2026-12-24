@@ -34,13 +34,13 @@ Hence $(x_1,\dots,x_k)$ is losing exactly when $g(x_1)\oplus\dots\oplus g(x_k)=0
 
 1. *Part 1.* A position with no moves has $g=\operatorname{mex}\emptyset=0$. If $g(x)=0$, no move reaches a position of Grundy number $0$; if $g(x)>0$, some move reaches one (as $0$ is in the set). This is the labelling of @thm-winning-positions with "L" read as $g=0$, so by induction the two agree.
 
-2. *Part 2, setup.* Let $s=g(x_1)\oplus\dots\oplus g(x_k)$. By the definition of $g$ it suffices to show, by induction along the game, that no move of the sum reaches a position whose value is $s$, and that for every $t<s$ some move reaches value $t$.
+2. *Part 2, setup.* Call $g(x_1)\oplus\dots\oplus g(x_k)$ the *value* of the position $(x_1,\dots,x_k)$ of the sum, and let $s$ be this number. By the definition of $g$ it suffices to show, by induction along the game, that no move of the sum reaches a position whose value is $s$, and that for every $t<s$ some move reaches value $t$.
 
 3. *No move keeps $s$.* A move changes one component $x_i$ to $y$ with $g(y)\ne g(x_i)$ (since $g(x_i)$ is the mex of a set containing $g(y)$). By induction the new value is $s\oplus g(x_i)\oplus g(y)\ne s$.
 
 4. *Every $t<s$ is reached.* Let $d=s\oplus t$ and let $2^j$ be its highest set bit. Since $t<s$, bit $j$ is set in $s$ and not in $t$, so some $g(x_i)$ has bit $j$ set, and $g(x_i)\oplus d<g(x_i)$ as in @thm-bouton. By the definition of mex, some move $x_i\to y$ has $g(y)=g(x_i)\oplus d$. The new value is $s\oplus g(x_i)\oplus g(y)=s\oplus d=t$.
 
-5. So the value of the sum is the mex of a set containing every $t<s$ but not $s$, which is $s$.
+5. So the Grundy number of $(x_1,\dots,x_k)$ is the mex of a set that contains every $t<s$ but not $s$, and this mex is $s$.
 
 :::
 
@@ -52,7 +52,7 @@ $$
 0,1,0,1,2,3,2,0,1,0,1,2,3,2,0,
 $$
 
-with period $7$; the zeros are the losing positions found there. With two piles of $5$ and $6$ stones (a move removes $1$, $3$ or $4$ from one pile), the value is $g(5)\oplus g(6)=3\oplus2=1\ne0$, so the first player wins. A winning move must bring the first pile to Grundy number $2$: remove $1$ stone, leaving $(4,6)$ with $2\oplus2=0$.
+with period $7$; the zeros are the losing positions found there. With two piles of $5$ and $6$ stones (a move removes $1$, $3$ or $4$ from one pile), the value is $g(5)\oplus g(6)=3\oplus2=1\ne0$, so the first player wins. One winning move brings the first pile to Grundy number $2$: remove $1$ stone, leaving $(4,6)$ with $2\oplus2=0$. Another one removes $1$ stone from the second pile, leaving $(5,5)$.
 
 :::
 
@@ -78,8 +78,10 @@ Grundy numbers of @exm-sprague-grundy-1 (zeros shaded). From $5$ the moves reach
 
 :::
 
-::: {#rmk-sprague-grundy-1 .remark name="Using it"}
+To use the theorem, split the game into independent parts, compute the Grundy numbers of each part from the definition, with memoization, and combine them with $\oplus$. A Nim pile of size $a$ has Grundy number $a$, so @thm-bouton is the special case in which every part is a single pile.
 
-Split the game into independent parts, compute each part's Grundy numbers by the mex recursion (memoised over positions), and combine with $\oplus$. A Nim pile of size $a$ has Grundy number $a$, so Bouton's theorem is the special case where every component is a single pile. Tables of Grundy numbers are often periodic or follow a simple pattern, which can be found by computing small cases.
+*Moves that split a position.* A move may turn a position into several independent ones, for example one pile into two. By part 2 such an option, with the parts $y$ and $z$, has the Grundy number $g(y)\oplus g(z)$, and $g(x)$ is the mex over all options as before. Suppose a move divides a pile into two non-empty piles. Then
+$$g(1)=0,\quad g(2)=\operatorname{mex}\{0\oplus0\}=1,\quad g(3)=\operatorname{mex}\{0\oplus1\}=0,$$
+and by induction $g(n)$ is $0$ for odd and $1$ for even $n$.
 
-:::
+*Large positions.* If the sizes are too large for a table, print the Grundy numbers of small positions first. Look for a pattern, such as a period, and test it on more values or prove it before using it.

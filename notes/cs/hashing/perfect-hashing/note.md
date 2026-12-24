@@ -8,6 +8,8 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 8, in our own wording; proofs written out in steps. Universal families and chaining are in @sec-cs-data-structures-hashing. -->
 
+A chained hash table is fast only on average. If the keys are known in advance and never change, can *every* search take constant time? Two levels of hashing achieve it, with functions from a universal family (@def-universal-hash-family). Besides the family of @thm-universal-hash-family there is a second simple one.
+
 ## A dot-product universal family
 
 ::: {#thm-dot-product-hash .theorem name="Dot-product hashing is universal"}
@@ -36,10 +38,10 @@ For a *static* set of $n$ keys (built once, then only searched), we can get $O(1
 
 ::: {#def-perfect-hashing .definition name="Two-level (FKS) perfect hashing"}
 
-1. *Level 1:* hash the $n$ keys into $m=n$ slots with a function $h_1$ from a universal family; let $n_j$ be the number of keys in slot $j$. If $\sum_jn_j^2>cn$ for a fixed constant $c$ (for example $c=4$), choose a new $h_1$ and repeat.
-2. *Level 2:* for each slot $j$, hash its $n_j$ keys into a table of size $m_j=n_j^2$ with a function $h_{2,j}$ from a universal family; if two of them collide, choose a new $h_{2,j}$ and repeat.
+1. *Level 1:* hash the $n$ keys into $m=n$ slots with a function $h_1$ from a universal family; let $n_j$ be the number of keys in slot $j$. If $\sum_jn_j^2>cn$ for a fixed constant $c\ge4$, choose a new $h_1$ and repeat.
+2. *Level 2:* for each slot $j$ with $n_j>0$, hash its $n_j$ keys into a table of size $m_j=n_j^2$ with a function $h_{2,j}$ from a universal family; if two of them collide, choose a new $h_{2,j}$ and repeat.
 
-A search computes $j=h_1(x)$, then looks in slot $h_{2,j}(x)$ of table $j$: two hash evaluations, $O(1)$ in the worst case.
+A search computes $j=h_1(x)$. If slot $j$ is empty, $x$ is not stored. Otherwise it compares $x$ with the key in slot $h_{2,j}(x)$ of table $j$: two hash evaluations, $O(1)$ in the worst case.
 
 :::
 
@@ -47,21 +49,24 @@ A search computes $j=h_1(x)$, then looks in slot $h_{2,j}(x)$ of table $j$: two 
 \begin{algorithm}
 \caption{Two-level perfect hashing}
 \begin{algorithmic}
-\STATE \textbf{build}$(S)$, for a set $S$ of $n$ keys:
-\STATE draw $h_1$ from a universal family into $n$ slots; $n_j\gets|\{x\in S:h_1(x)=j\}|$
-\WHILE{$\sum_jn_j^2>cn$}
-    \STATE draw a new $h_1$ and recount the $n_j$
-\ENDWHILE
-\FOR{$j=0$ to $n-1$}
-    \STATE draw $h_{2,j}$ from a universal family into $n_j^2$ slots
-    \WHILE{two keys of slot $j$ collide under $h_{2,j}$}
-        \STATE draw a new $h_{2,j}$
+\PROCEDURE{Build}{$S$}
+    \STATE $n\gets|S|$; draw $h_1$ from a universal family into $n$ slots
+    \STATE $n_j\gets|\{x\in S:h_1(x)=j\}|$ for every $j$
+    \WHILE{$\sum_jn_j^2>cn$}
+        \STATE draw a new $h_1$ and count the $n_j$ again
     \ENDWHILE
-    \STATE store each key $x$ of slot $j$ at $T_j[h_{2,j}(x)]$
-\ENDFOR
-\STATE \textbf{search}$(x)$:
-\STATE $j\gets h_1(x)$
-\RETURN whether $T_j[h_{2,j}(x)]=x$
+    \FOR{every $j$ with $n_j>0$}
+        \STATE draw $h_{2,j}$ from a universal family into $n_j^2$ slots
+        \WHILE{two keys of slot $j$ collide under $h_{2,j}$}
+            \STATE draw a new $h_{2,j}$
+        \ENDWHILE
+        \STATE store each key $x$ of slot $j$ at $T_j[h_{2,j}(x)]$
+    \ENDFOR
+\ENDPROCEDURE
+\PROCEDURE{Search}{$x$}
+    \STATE $j\gets h_1(x)$; if $n_j=0$, \textbf{return} no
+    \RETURN whether $T_j[h_{2,j}(x)]=x$
+\ENDPROCEDURE
 \end{algorithmic}
 \end{algorithm}
 ```
@@ -123,7 +128,7 @@ A search computes $j=h_1(x)$, then looks in slot $h_{2,j}(x)$ of table $j$: two 
 \end{center}
 ```
 
-Two-level perfect hashing of nine keys. Level $1$ uses $h_1(k)=k\bmod9$; a slot with $n_j$ keys gets its own collision-free table of size $n_j^2$ (here $h_2(k)=k\bmod n_j^2$). Here the level-2 tables have $\sum_jn_j^2=15$ slots in all, linear in $n$.
+Two-level perfect hashing of nine keys. Level $1$ uses $h_1(k)=k\bmod9$; a slot with $n_j$ keys gets its own collision-free table of size $n_j^2$ (here $h_2(k)=k\bmod n_j^2$). These functions are only for the picture: they do not come from a universal family. Here the level-2 tables have $\sum_jn_j^2=15$ slots in all, linear in $n$.
 
 :::
 
@@ -159,7 +164,6 @@ With $h_1$ universal into $n$ slots, $E\bigl[\sum_jn_j^2\bigr]<2n$. So $\sum_jn_
 
 The two-level scheme stores $n$ keys in $O(n)$ space, answers searches in $O(1)$ worst-case time, and is built in $O(n)$ expected time.
 
-A two-level table for nine keys is worked in @exm-perfect-hashing-nine-keys.
 
 :::
 
@@ -167,12 +171,14 @@ A two-level table for nine keys is worked in @exm-perfect-hashing-nine-keys.
 
 1. *Space:* level 1 has $n$ slots and level 2 has $\sum_jn_j^2\le cn$ slots, plus $O(1)$ words per hash function.
 
-2. *Build time:* each attempt at level 1 costs $O(n)$ and succeeds with probability at least $\frac12$, so the expected number of attempts is at most $2$ (a geometric random variable, @def-geometric-distribution). Each level-2 table $j$ costs $O(n_j^2)$ per attempt and also needs at most $2$ attempts in expectation, so level 2 costs $O(\sum_jn_j^2)=O(n)$ expected.
+2. *Build time:* each attempt at level 1 costs $O(n)$ and succeeds with probability at least $\frac12$, so the expected number of attempts is at most $2$ (a geometric random variable, @def-geometric-distribution). By @lem-birthday-perfect each level-2 table $j$ also needs at most $2$ attempts in expectation. An attempt clears the $n_j^2$ slots and hashes $n_j$ keys, which takes $O(n_j^2)$ time. So level 2 takes $O(\sum_jn_j^2)=O(n)$ expected time.
+
+3. *Search time:* two hash functions are evaluated and one key is compared.
 
 :::
 
-::: {#rmk-perfect-hashing-why .remark name="Why two levels"}
+@exm-perfect-hashing-nine-keys builds a table for nine keys step by step.
 
-Hashing all $n$ keys into $n^2$ slots directly would also avoid collisions with probability $\frac12$, but would use $\Theta(n^2)$ space. Spreading the keys first, and paying quadratic space only inside each small slot, keeps the total linear.
+Why two levels? Hashing all $n$ keys into $n^2$ slots would also avoid collisions with probability at least $\frac12$, but it needs $\Theta(n^2)$ space. Here the first level spreads the keys, and only the small groups pay the square of their size.
 
-:::
+In C++ use @thm-universal-hash-family with a prime $p$ above the largest key. For keys up to $10^9$, $p=10^9+7$ is enough and $ak+b$ fits into `long long`. Draw $a$ and $b$ anew for every function.

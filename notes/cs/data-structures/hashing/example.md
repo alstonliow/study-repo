@@ -34,7 +34,7 @@
 
 ::: {#exm-open-addressing-probes .example name="Probe counts for open addressing" level="easy"}
 
-*Problem:* In an open-addressing table with $n$ keys in $m$ slots (load factor $\alpha=n/m<1$) and uniform hashing, an unsuccessful search makes at most $\frac1{1-\alpha}$ probes in expectation, and a successful one at most $\frac1\alpha\ln\frac1{1-\alpha}$. Evaluate both for $\alpha=0.5$ and $\alpha=0.9$.
+*Problem:* In *open addressing* all items stand in the table itself, at most one per slot. Each key has its own order in which the slots are tried; looking at one slot is a *probe*. A search follows this order until it finds the key or an empty slot. *Uniform hashing* is the assumption that the order of a key is equally likely to be any of the $m!$ orders of the slots. In an open-addressing table with $n$ keys in $m$ slots (load factor $\alpha=n/m<1$) and uniform hashing, an unsuccessful search makes (these bounds are not proved here) at most $\frac1{1-\alpha}$ probes in expectation, and a successful one at most $\frac1\alpha\ln\frac1{1-\alpha}$. Evaluate both for $\alpha=0.5$ and $\alpha=0.9$.
 
 *Solution:*
 

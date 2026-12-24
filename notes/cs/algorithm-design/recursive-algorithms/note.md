@@ -39,7 +39,7 @@ For example, merge sort (@def-merge-sort) has subproblems $S(i,j)$, the sorted v
 
 ## Reusing subproblems
 
-The overlap of subproblems in a recursive matrix-chain evaluation is counted in @exm-recursion-tree-overlap.
+A plain recursion can solve the same subproblem again and again.
 
 ::: {#exm-fibonacci-memo .example name="Fibonacci numbers"}
 
@@ -136,7 +136,7 @@ Computing $F_5$. Left: plain recursion makes $15$ calls, solving $F_3$ twice and
 
 ::: {#def-dynamic-programming .definition name="Dynamic programming, memoization"}
 
-*Dynamic programming* is recursion in which subproblems are shared (the subproblem graph is a DAG in which some vertices have in-degree more than $1$), and each subproblem is solved only once. It is implemented
+*Dynamic programming* is recursion in which subproblems are shared (in the subproblem graph some vertices have edges to more than one other vertex), and each subproblem is solved only once. It is implemented
 
 1. *top down*: recurse as usual, but store each solution in a *memo* (a dictionary keyed by the subproblem) and look it up before recomputing (*memoization*); or
 2. *bottom up*: solve all subproblems in a topological order, usually with loops, storing the solutions in a table.
@@ -155,7 +155,7 @@ Each subproblem is solved at most once: the first call stores its solution, and 
 
 :::
 
-Richard Bellman chose the name in the 1950s, "programming" meaning planning or scheduling. Two slogans describe the method: *recurse but reuse* (top down) and *careful brute force* (bottom up: try everything, but organised so that each piece is tried once). It suits counting and optimisation problems, whose recurrences are often almost obviously correct. That a problem has a recursive solution built from optimal solutions of subproblems is called *optimal substructure*.
+Richard Bellman chose the name in the 1950s, "programming" meaning planning or scheduling. Two slogans describe the method: *recurse but reuse* (top down) and *careful brute force* (bottom up: try everything, but organised so that each piece is tried once). It suits counting and optimisation problems. That an optimal solution is built from optimal solutions of subproblems is called *optimal substructure*; @prp-dp-relation says how to check it. For the cheapest order of multiplying matrices, the calls that a plain recursion repeats are counted in @exm-recursion-tree-overlap.
 
 ## A first dynamic program
 
@@ -183,6 +183,37 @@ Subproblems $\delta(s,v)$ for $v\in V$; relation $\delta(s,v)=\min\bigl(\{\delta
 \end{algorithm}
 ```
 
-Bowling (@sec-cs-algorithm-design-bowling) is a first dynamic program designed from scratch with this framework.
+## Finding a relation and proving it
 
-Ask a question about the optimal solution whose answer would reduce the subproblem to smaller ones ("what happens to the first pin?" in bowling, @exm-bowling), then *locally brute-force* the question: try every answer and take the best. The algorithm is efficient when each question has only polynomially many answers; usually the work per subproblem is the number of answers.
+To find a relation, ask a question about the solution whose answer would reduce the subproblem to smaller ones. For shortest paths the question was "what is the last edge?". Then *locally brute-force* the question: try every answer and take the best. The algorithm is efficient when each question has only polynomially many answers, and usually the work per subproblem is the number of answers.
+
+Whether the relation is right depends on two conditions.
+
+::: {#prp-dp-relation .proposition name="When a relation is right"}
+
+Let $\mathcal S(x)$ be the finite set of solutions of the subproblem $x$, each with a value, and let $m(x)$ be the largest value in $\mathcal S(x)$ ($-\infty$ if the set is empty). For every $x$ that is not a base case let there be finitely many *choices* $a$, where choice $a$ has a gain $g(x,a)$ and leaves a subproblem $x_a$. Suppose:
+
+1. *Every choice works.* Choice $a$ together with any solution of $x_a$ is a solution of $x$, and its value is $g(x,a)$ plus the value of that solution of $x_a$.
+2. *Nothing is missing.* Every solution of $x$ arises in this way from some choice $a$ and some solution of $x_a$.
+
+Then
+$$m(x)=\max_a\bigl\{g(x,a)+m(x_a)\bigr\}.$$
+The same holds for smallest values, with $\min$ and $\infty$. If moreover every solution of $x$ arises in exactly one way, then $|\mathcal S(x)|=\sum_a|\mathcal S(x_a)|$.
+
+:::
+
+::: {.proof}
+
+1. *At least.* Let $\mathcal S(x_a)\ne\emptyset$. By the first condition, choice $a$ with a best solution of $x_a$ is a solution of $x$ of value $g(x,a)+m(x_a)$. So $m(x)\ge g(x,a)+m(x_a)$ for every $a$.
+
+2. *At most.* By the second condition, a best solution of $x$ arises from some choice $a$ and some solution $t$ of $x_a$. The value of $t$ is at most $m(x_a)$, so $m(x)\le g(x,a)+m(x_a)$. (Hence $t$ is itself a best solution of $x_a$: a better one could be pasted in.)
+
+3. *Counting.* By both conditions and uniqueness, the solutions of $x$ correspond one to one to the pairs of a choice $a$ and a solution of $x_a$.
+
+:::
+
+By induction along the topological order, a program that starts from right base cases then computes $m(x)$ for every $x$.
+
+In @exm-dag-shortest-paths-dp the solutions for $v\ne s$ are the paths from $s$ to $v$, and the choice is the last edge $(u,v)$. A path to $u$ followed by $(u,v)$ is a path to $v$, because a DAG has no cycle, and every path to $v\ne s$ has a last edge. Both conditions hold, so the relation is right.
+
+Bowling (@sec-cs-algorithm-design-bowling) is a first dynamic program designed from scratch in this way.

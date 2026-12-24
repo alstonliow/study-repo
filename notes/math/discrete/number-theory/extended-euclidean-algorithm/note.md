@@ -60,7 +60,7 @@ Since $nm-mn=0$, adding $k$ times $(n,-m)$ to a solution gives another: $(x+kn)m
 
 To find $\gcd(m,n)$ together with $x,y$ such that $\gcd(m,n)=xm+yn$:
 
-1.  Input $m,n\in\mathbb{N}$; if $m<n$, swap them so that $m\ge n$.
+1.  Input $m,n\in\mathbb{N}$. If $m<n$, the first round has $q=0$ and only exchanges the two triples.
 
 2.  Initialise the triples $(a,x,y):=(m,1,0)$ and $(b,z,w):=(n,0,1)$.
 

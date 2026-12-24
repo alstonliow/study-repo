@@ -17,7 +17,7 @@ A *priority queue* stores items with keys (priorities) and supports `build(X)`, 
 
 Priority queues schedule processes in an operating system, decide which packet a router sends next, find the next event in a simulation, and drive graph algorithms such as Dijkstra's (@sec-cs-graph-algorithms-dijkstra).
 
-Any priority queue sorts: insert all $n$ items, then call `delete_max` $n$ times to get the items in decreasing order. The time is at most $n\cdot T_{\text{insert}}+n\cdot T_{\text{delete\_max}}$. With an unsorted dynamic array as the queue this is selection sort; with a sorted dynamic array it is insertion sort; with a set AVL tree it is AVL sort, $O(n\log n)$ but not in place. A binary heap gives an $O(n\log n)$ sort that *is* in place.
+Any priority queue sorts: insert all $n$ items, then call `delete_max` $n$ times to get the items in decreasing order. The time is at most $n\cdot T_{\text{insert}}+n\cdot T_{\text{delete\_max}}$. With an unsorted dynamic array as the queue this is selection sort; with a sorted dynamic array it is insertion sort; with a set AVL tree it is AVL sort, $O(n\log n)$ but not in place. A binary heap gives an $O(n\log n)$ sort that *is* in place, heap sort (@sec-cs-sorting-heap-sort).
 
 ## Complete binary trees stored in arrays
 
@@ -62,9 +62,23 @@ Both keep the max-heap property and take $O(\log n)$ time (amortized, because of
 
 ::: {.proof}
 
-1. *Heapify up.* Invariant: the heap property holds everywhere except possibly between $x$ and its parent. Initially only that pair can be wrong. If $x$ is larger than its parent $p$, swap them. Now $x$ is larger than its new children (the old $p$, and $p$'s other child, which was at most $p$), and the items below the old $p$ were at most $p$, which is at most $x$. The old $p$ in $x$'s former place is larger than the children it inherits, which were in its subtree. So again only the pair ($x$, new parent) can be wrong. When the loop stops, the heap is valid.
+1. *Heapify up.* Invariant: (a) the heap property holds everywhere except possibly between $x$ and its parent; (b) the parent of $x$ is at least each child of $x$. At the start $x$ is a leaf, so (b) says nothing and only the pair in (a) can be wrong.
 
-2. *Heapify down* is symmetric. Invariant: the property holds everywhere except possibly between the current item $y$ and its children. If $y$ is smaller than a child, swapping with the *larger* child $c$ puts $c$ above $y$ and above its sibling, which were both at most $c$; only the pair ($y$, its new children) can now be wrong.
+   Suppose $x$ is larger than its parent $p$, and swap them.
+   - Below $x$ now stand $p$ and the other child of $p$, which is at most $p$. Both are smaller than $x$.
+   - Below $p$ now stand the former children of $x$. They are at most $p$ by (b).
+   - Let $g$ be the new parent of $x$, if there is one. It was the parent of $p$, so $g\ge p$, and $p$ is at least its other child. So $g$ is at least both children of $x$, and (b) holds again.
+
+   Only the pair $(x,g)$ can be wrong now, which is (a). When the loop stops, no pair is wrong.
+
+2. *Heapify down.* Invariant: (a) the heap property holds everywhere except possibly between $y$ and its children; (b) the parent of $y$ is at least each child of $y$. At the start $y$ is the root, so (b) says nothing.
+
+   Suppose $y$ is smaller than a child, and swap it with its *larger* child $c$.
+   - Below $c$ now stand $y$ and the other child, both at most $c$.
+   - The parent of $c$ is the former parent of $y$, which is at least $c$ by (b).
+   - The new children of $y$ are the former children of $c$, and $c$ is the new parent of $y$. So (b) holds again.
+
+   Only the pairs of $y$ and its new children can be wrong now, which is (a).
 
 3. Each swap moves one level, and the height is $\lfloor\log_2n\rfloor$, so $O(\log n)$ swaps.
 
@@ -219,7 +233,7 @@ Inserting $10$ into the max-heap $9,7,8,3,5,6,2,1,0$: append it at index $9$, th
 
 :::
 
-The binary heap builds in $O(n)$ time (@sec-cs-data-structures-build-heap), and the table compares the priority queues.
+The binary heap builds in $O(n)$ time (@sec-cs-data-structures-build-heap), and the table below compares the priority queues; its entries are orders of growth, and (a) means amortized.
 
 Heapifying down from a bad node and raising a key are traced in @exm-heapify-down-trace and @exm-heap-increase-key.
 

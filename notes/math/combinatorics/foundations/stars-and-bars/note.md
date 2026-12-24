@@ -12,9 +12,7 @@ status: draft
 A *multiset* is a collection in which elements may repeat and order is irrelevant, e.g. $\{1,1,3,5\}$. A size-$r$ multiset drawn from $\{1,\dots,n\}$ is determined by its multiplicities $x_1,\dots,x_n\ge0$, where $x_1+\cdots+x_n=r$.
 :::
 
-::: {#rmk-stars-and-bars-1 .remark name="Multisets and stars and bars"}
-Hence the number of size-$r$ multisets from an $n$-set equals the stars-and-bars count below. This is exactly "unordered selection with replacement".
-:::
+So the size-$r$ multisets from an $n$-element set are the solutions counted in @thm-stars-and-bars below: they are the unordered selections with replacement.
 
 ::: {#exm-division-rule-fails .example name="Why the division rule fails here"}
 Choose $r=5$ pieces of fruit from $n=3$ kinds (apple $=1$, banana $=2$, orange $=3$). There are $3^5=243$ ordered selections (@sec-math-combinatorics-foundations-selection). Grouping them by the resulting multiset:
@@ -36,15 +34,6 @@ $$
 :::
 
 ::: {.proof}
-Substitute $y_i=x_i+1\ge1$, so $\sum y_i = r+n$. Represent $r+n$ as $r+n$ ones in a row; the values $y_1,\dots,y_n$ correspond to $n-1$ barrier positions splitting them into $n$ groups, each barrier placed in one of the $r+n-1$ gaps *between* consecutive ones (no barrier before the first or after the last, since each $y_i\ge1$), with at most one barrier per gap (since each $y_i\ge1$, not $\ge0$).
-
-This is exactly choosing $n-1$ of the $r+n-1$ gap-positions, without replacement, unordered (@sec-math-combinatorics-foundations-combinations):
-$$
-\binom{r+n-1}{n-1}.
-$$
-:::
-
-::: {.proof name="Alternative proof: $0/1$ strings"}
 Encode $(x_1,\dots,x_n)$ as the string
 $$
 \underbrace{0\cdots0}_{x_1}\;1\;\underbrace{0\cdots0}_{x_2}\;1\;\cdots\;1\;\underbrace{0\cdots0}_{x_n}:
@@ -95,6 +84,4 @@ The string $00110110$ as stars ($0$) and bars ($1$): the four bars cut the stars
 $n=3$, $r=5$: there are $\binom{3+5-1}{5}=\binom75=21$ possible salads.
 :::
 
-::: {#rmk-stars-and-bars-2 .remark name="Four different counts"}
-All four answer "choose $r$ from $n$" differing only in order-matters and replacement-allowed -- yet the formulas look structurally unrelated at first glance. The stars-and-bars bijection above is what connects the fourth case back to ordinary binomial coefficients.
-:::
+If every $x_i$ must be at least $1$, give each of the $n$ places one unit first. The remaining $r-n$ units are distributed freely, so there are $\binom{r-1}{n-1}$ solutions.

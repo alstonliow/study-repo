@@ -158,13 +158,11 @@ exclude:
   - rmk-remainders-and-parity-2
   - exm-checking-a-product-mod-9
   - prp-gcdsub
-  - rmk-gcd-and-euclidean-algorithm-2
   - fig-gcd-and-euclidean-algorithm-1
   - prp-gcdlcm
   - exm-worst-case-of-the-ea
   - thm-euler
   - cor-expred
-  - rmk-modular-exponentiation-2
   - exm-exponent-reduction
   - prob-graph-1-01
   - prob-graph-1-03
@@ -315,7 +313,6 @@ exclude:
   - rmk-selection-2                                  # Counting injections
   - prp-pascal-identity                              # Pascal's identity
   - cor-ie-dual                                      # Dual form of inclusion-exclusion
-  - rmk-stars-and-bars-2                             # Four different counts (summary)
   # probability: FIT1058 material that CS70 Notes 13-19 do not have
   - def-median                                       # Median
   - def-mode                                         # Mode

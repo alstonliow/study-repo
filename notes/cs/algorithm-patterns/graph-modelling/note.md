@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-12-24 in our own words (owner decision 2026-12-24: techniques that many problems use get their own notes). No registered source; TODO: add a source if one is integrated later. -->
 
-How is a board or a maze searched as a graph, and how does one search give the distance to the nearest of several starting points? The first applies when each position has a few neighbours that can be computed from the position itself; the second when every one of the starting points counts as distance $0$. Two more cases follow: the allowed moves depend on what was done before, or some moves cost nothing.
+Breadth-first search needs only vertices and edges, and both may be computed on the way instead of being given. The art is to choose the vertices. This note treats boards and mazes, several starting points at once, moves that depend on what was done before, whole puzzle positions, and moves that cost nothing.
 
 ## A grid as a graph
 
@@ -19,6 +19,8 @@ $$\{(i,j),(i',j')\}\in E\iff\lvert i-i'\rvert+\lvert j-j'\rvert=1.$$
 :::
 
 No adjacency lists need to be stored: the neighbours of $(i,j)$ are those cells $(i+a,j+b)$ with $(a,b)\in\{(-1,0),(1,0),(0,-1),(0,1)\}$ that lie inside the grid and are free. There are at most $nm$ vertices and $4nm$ pairs (cell, offset), so a breadth-first search (@def-bfs) takes $O(nm)$ time (@thm-bfs). Another rule of movement changes only the set of offsets; if the set does not contain $(-a,-b)$ together with $(a,b)$, the edges are directed.
+
+In a program keep the offsets in an array and loop over them. If the path is asked for as a string of moves such as `U`, `D`, `L`, `R`, store for each cell the offset by which it was entered. Then go back from the target by subtracting these offsets, and reverse the string.
 
 ## Several sources at once
 
@@ -94,6 +96,26 @@ Typical traps:
 - Set $d(v)$ when $v$ is appended to the queue, not when it is removed; otherwise a vertex can be appended many times.
 - Put all sources in the queue before the first removal. One search per source costs $|S|$ times as much, and running them one after another on the same array $d$, each visiting only unreached vertices, gives distances to the first source that reached a vertex, not to the nearest.
 
+## Ahead of a wave
+
+A fire starts in several cells and spreads by one step per minute, while someone tries to escape. Two searches answer whether this is possible: one for the fire, one for the person.
+
+::: {#prp-bfs-ahead-of-wave .proposition name="Staying ahead of a wave"}
+
+Let $t(v)$ be the distance from the nearest source of the wave to $v$. Someone starts at $s$ at time $0$, where $t(s)>0$, moves along at most one edge per step, and may be at $v$ at time $c$ only if $c<t(v)$. Run BFS from $s$, but enter a vertex $v$ only if the new distance satisfies $d(v)<t(v)$. It reaches exactly the vertices that can be reached safely, each one as early as possible.
+
+:::
+
+::: {.proof}
+
+1. The parents of a reached vertex give a walk that is at $v$ at time $d(v)<t(v)$, so it is safe.
+
+2. Conversely, take a safe walk that is at $u_0=s,u_1,\dots,u_k$ at the times $0,1,\dots,k$, where waiting means $u_{j+1}=u_j$. We show $d(u_j)\le j$ by induction on $j$. It holds for $j=0$. If $u_{j+1}=u_j$, then $d(u_{j+1})\le j$. Otherwise $d(u_j)+1\le j+1<t(u_{j+1})$. So when $u_j$ is removed from the queue, $u_{j+1}$ is entered with the distance $d(u_j)+1$, unless it was reached before with a distance that is not larger.
+
+:::
+
+Compute $t$ first, by one search from all sources of the wave.
+
 ## A state as a vertex
 
 Where one stands may not decide which moves are allowed: it can also matter what was done before, say whether a blocked cell has already been walked through. Then make that part of the vertex.
@@ -110,7 +132,15 @@ A walk in the state graph is a walk of $G$ with a state noted at every vertex, c
 
 *One wall may be crossed.* Let $G$ be the grid with all its cells and $Q=\{0,1\}$ the number of blocked cells entered so far: a step into a free cell keeps $q$, a step into a blocked cell turns $0$ into $1$ and is not allowed from $1$. The answer is the smaller of the distances to $(t,0)$ and $(t,1)$.
 
-*One coupon.* Each road has a price, and one coupon halves a single price. The vertex is a city together with "coupon used or not": a road from $u$ to $v$ of price $c$ leads from $(u,\text{unused})$ to $(v,\text{unused})$ at price $c$ and to $(v,\text{used})$ at price $\lfloor c/2\rfloor$, and from $(u,\text{used})$ to $(v,\text{used})$ at price $c$. A cheapest walk from $(s,\text{unused})$ to either copy of $t$ is a cheapest trip with at most one coupon.
+*One coupon.* Each road has a price, and one coupon halves a single price. The vertex is a city together with "coupon used or not": a road from $u$ to $v$ of price $c$ leads from $(u,\text{unused})$ to $(v,\text{unused})$ at price $c$ and to $(v,\text{used})$ at price $\lfloor c/2\rfloor$, and from $(u,\text{used})$ to $(v,\text{used})$ at price $c$. A cheapest walk from $(s,\text{unused})$ to either copy of $t$ is a cheapest trip with at most one coupon. How to find cheapest walks is the subject of Dijkstra's algorithm (@sec-cs-graph-algorithms-dijkstra).
+
+## A whole position as a vertex
+
+In a puzzle the vertex is the position of all pieces, and an edge is one move. No adjacency lists are stored: the neighbours of a position are found by making every allowed move.
+
+Write a position as a string or a tuple, and keep $d$ in a hash map from positions to distances. A position is unreached as long as it is not in the map. On a $2\times2$ board write `2134` for the rows $2\,1$ and $3\,4$, and let a move swap two pieces that share a side. The four moves from `2134` lead to `1234`, `2143`, `3124` and `2431`.
+
+Count the positions before you program. A $3\times3$ board with nine different pieces has $9!=362880$ positions, which is fine. A $4\times4$ board has $16!\approx2\cdot10^{13}$, which is hopeless. If a position contains a number that could grow without bound, first show that values above some limit never help, and do not enter them.
 
 ## Weights 0 and 1
 
@@ -148,3 +178,9 @@ in $O(|V|+|E|)$ time.
 6. At most $|E|+1$ entries are added, one at the start and at most one for each examined edge, and each is removed once.
 
 :::
+
+## Peeling leaves
+
+In a tree, remove all leaves at once, then all leaves of what remains, and so on. In which round does each vertex disappear? Keep the degree of every vertex in an array and start a queue with all vertices of degree at most $1$, in round $1$. When $v$ is taken from the queue, lower the degree of each of its neighbours. A neighbour whose degree becomes $1$ is a leaf of what remains: it enters the queue with the round of $v$ plus $1$.
+
+Every tree with at least two vertices has a leaf, so all vertices are removed, in $O(|V|)$ time. This is Kahn's algorithm (@def-kahn) for an undirected graph. In a graph with cycles the queue runs empty early, and the vertices left over are those on a cycle or on a path between cycles.

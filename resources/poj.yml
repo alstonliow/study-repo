@@ -390,7 +390,7 @@ nodes:
   url: http://poj.org/problem?id=2112
   rating: 4
   lists: [cs97si]
-  practises: [cs/graph-optimization/ford-fulkerson, cs/sorting/ternary-search, cs/algorithm-design/floyd-warshall]
+  practises: [cs/graph-optimization/ford-fulkerson, cs/algorithm-patterns/binary-search-on-the-answer, cs/algorithm-design/floyd-warshall]
 - id: res-poj-going-home
   kind: problem
   title: 'Going Home'
@@ -414,7 +414,7 @@ nodes:
   url: http://poj.org/problem?id=2391
   rating: 8
   lists: [cs97si, cs97si-challenge]
-  practises: [cs/graph-optimization/ford-fulkerson, cs/sorting/ternary-search, cs/algorithm-design/floyd-warshall]
+  practises: [cs/graph-optimization/ford-fulkerson, cs/algorithm-patterns/binary-search-on-the-answer, cs/algorithm-design/floyd-warshall]
 - id: res-poj-secret-milking-machine
   kind: problem
   title: 'Secret Milking Machine'
@@ -422,7 +422,7 @@ nodes:
   url: http://poj.org/problem?id=2455
   rating: 7
   lists: [cs97si]
-  practises: [cs/graph-optimization/ford-fulkerson, cs/sorting/ternary-search]
+  practises: [cs/graph-optimization/ford-fulkerson, cs/algorithm-patterns/binary-search-on-the-answer]
 - id: res-poj-minimum-cost
   kind: problem
   title: 'Minimum Cost'
@@ -502,7 +502,7 @@ nodes:
   url: http://poj.org/problem?id=1905
   rating: 2
   lists: [cs97si]
-  practises: [cs/sorting/ternary-search]
+  practises: [cs/algorithm-patterns/binary-search-on-the-answer]
 - id: res-poj-line-of-sight
   kind: problem
   title: 'Line of Sight'
@@ -542,7 +542,7 @@ nodes:
   url: http://poj.org/problem?id=3525
   rating: 8
   lists: [cs97si, cs97si-challenge]
-  practises: [cs/computational-geometry/half-plane-intersection, cs/sorting/ternary-search]
+  practises: [cs/computational-geometry/half-plane-intersection, cs/algorithm-patterns/binary-search-on-the-answer]
 - id: res-poj-all-in-all
   kind: problem
   title: 'All in All'

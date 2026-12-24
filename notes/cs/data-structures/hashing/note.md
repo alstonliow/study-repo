@@ -7,6 +7,8 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 4 and Recitation 4, in our own wording; the universality proof is written out in steps (the lecture states the result without proof). Complements the probabilistic view in @sec-math-probability-limit-theorems-hashing-and-load-balancing. -->
 
+How can a computer find one of $n$ stored items in constant time, when any search by comparisons needs $\Omega(\log n)$ of them? It uses the key itself to compute where the item is stored.
+
 ## Direct access arrays
 
 ::: {#def-direct-access-array .definition name="Direct access array"}
@@ -106,9 +108,9 @@ Then $\mathcal H=\{h_{ab}\}$ is universal.
 
 1. Fix keys $k\ne l$ in $\{0,\dots,u-1\}$ and let $r=(ak+b)\bmod p$ and $s=(al+b)\bmod p$. Then $r-s\equiv a(k-l)\pmod p$. Since $p$ is prime and neither $a$ nor $k-l$ is divisible by $p$ (as $0<|k-l|<p$), $r\ne s$.
 
-2. The map $(a,b)\mapsto(r,s)$ is a bijection from the $p(p-1)$ choices of $(a,b)$ to the $p(p-1)$ pairs $(r,s)$ with $r\ne s$: given $(r,s)$, the congruences force $a\equiv(r-s)(k-l)^{-1}$ and $b\equiv r-ak\pmod p$, where the inverse exists by @thm-inverse. So for random $(a,b)$, the pair $(r,s)$ is uniform over all pairs with $r\ne s$.
+2. The map $(a,b)\mapsto(r,s)$ is a bijection from the $p(p-1)$ choices of $(a,b)$ to the $p(p-1)$ pairs $(r,s)$ with $r\ne s$: given $(r,s)$, the congruences force $a\equiv(r-s)(k-l)^{-1}$ and $b\equiv r-ak\pmod p$, where the inverse exists by @thm-inverse, and $a\ne0$ because $r\ne s$. So for random $(a,b)$, the pair $(r,s)$ is uniform over all pairs with $r\ne s$.
 
-3. $h_{ab}(k)=h_{ab}(l)$ exactly when $r\equiv s\pmod m$. For fixed $r$, the values $s\in\{0,\dots,p-1\}$ with $s\equiv r\pmod m$ number at most $\lceil p/m\rceil$, one of which is $r$ itself. So at most $\lceil p/m\rceil-1\le\frac{p-1}m$ values of $s\ne r$ collide with $r$.
+3. $h_{ab}(k)=h_{ab}(l)$ exactly when $r\equiv s\pmod m$. For fixed $r$, the values $s\in\{0,\dots,p-1\}$ with $s\equiv r\pmod m$ number at most $\lceil p/m\rceil$, one of which is $r$ itself. Since $\lceil p/m\rceil\le\frac{p+m-1}m$, at most $\lceil p/m\rceil-1\le\frac{p-1}m$ values of $s\ne r$ collide with $r$.
 
 4. Given $r$, $s$ is uniform over the $p-1$ values $\ne r$, so the collision probability is at most $\frac{(p-1)/m}{p-1}=\frac1m$.
 
@@ -133,7 +135,7 @@ Store $n$ keys in a hash table of size $m$ with a hash function drawn from a uni
 
 As items are inserted and deleted, $n$ drifts away from $m$. When $n/m$ leaves a fixed range, build a new table of size $\Theta(n)$ with a freshly drawn hash function and reinsert everything in $O(n)$ expected time. The same argument as for dynamic arrays (@prp-dynamic-array-shrink) shows that the rebuilds cost $O(1)$ amortized per operation, so a hash table supports dictionary operations in *expected amortized* $O(1)$ time. The expectation is over the random choice of hash function only; no assumption about the input keys is needed.
 
-The simple *division method* $h(k)=k\bmod m$ is a heuristic that works when keys are spread evenly; a prime $m$ far from powers of $2$ and $10$ avoids common patterns in keys. Python's `dict` and `set` are hash tables (using *open addressing*, which stores colliding items in other slots of the same array instead of in chains). A hash table gives no help with order operations such as `find_min` or `find_next`, which take $\Theta(n)$ time.
+The simple *division method* $h(k)=k\bmod m$ is a heuristic that works when keys are spread evenly; a prime $m$ far from powers of $2$ and $10$ avoids common patterns in keys. Python's `dict` and `set` are hash tables (using *open addressing*, which stores colliding items in other slots of the same array instead of in chains). How to use hash tables in problems, and what to watch in C++, is in @sec-cs-algorithm-patterns-hashing-techniques. A hash table gives no help with order operations such as `find_min` or `find_next`, which take $\Theta(n)$ time.
 
 The multiplication method, a member of the universal family and probe counts for open addressing are worked in @exm-multiplication-method, @exm-universal-member and @exm-open-addressing-probes.
 

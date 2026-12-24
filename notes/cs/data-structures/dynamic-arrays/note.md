@@ -51,9 +51,9 @@ Starting from an empty dynamic array, any sequence of $k$ `insert_last` operatio
 
 ::: {.proof}
 
-1. Each operation does $O(1)$ work besides copying. Copying happens only when the array is full, at sizes $n=1,2,4,\dots,2^j$ with $2^j<k$, and copying $n$ items costs $O(n)$.
+1. An operation that finds a free slot does $O(1)$ work. The array is full only at sizes $n=0,1,2,4,\dots,2^j$ with $2^j<k$. At $n=0$ it allocates one slot, in $O(1)$ time; at $n\ge1$, allocating length $2n$ and copying $n$ items costs $O(n)$ (@def-static-array).
 
-2. The total copying cost is at most a constant times $1+2+4+\dots+2^j=2^{j+1}-1<2k$ (geometric sum, @exm-well-ordering-geometric-sum).
+2. The total cost of these reallocations at $n\ge1$ is at most a constant times $1+2+4+\dots+2^j=2^{j+1}-1<2k$ (geometric sum, @exm-well-ordering-geometric-sum).
 
 3. So the $k$ operations cost $O(k)+O(2k)=O(k)$ in total.
 
@@ -117,11 +117,13 @@ Let a dynamic array double when full and, after a deletion, reallocate to length
 
 ::: {.proof}
 
-1. Right after any reallocation, and before the item that triggered a growth is written, the array is exactly half full: $n=m/2$.
+Reallocations to length $0$ or $1$ cost $O(1)$ and are paid by the operation that causes them. The steps below concern the others.
+
+1. Right after a reallocation, and before the item that triggered a growth is written, the array is exactly half full: $n=m/2$.
 
 2. The next reallocation happens when $n$ reaches $m$ or drops below $m/4$, so at least $m/4$ operations happen between two reallocations.
 
-3. That reallocation copies at most $m$ items, which is $O(m/4)$, so it can be charged at $O(1)$ to each of the at least $m/4$ operations since the previous one. Every operation is charged by at most one reallocation, so $k$ operations cost $O(k)$ in total.
+3. That reallocation allocates at most $2m$ slots and copies at most $m$ items, which costs $O(m)$, so it can be charged at $O(1)$ to each of the at least $m/4$ operations since the previous one. Every operation is charged by at most one reallocation, so $k$ operations cost $O(k)$ in total.
 
 4. Between reallocations $m/4\le n\le m$, so $m\le4n$.
 

@@ -7,6 +7,8 @@ status: draft
 
 <!-- Migrated from 1058note notes/chapters/07-number-theory.tex: Fast exponentiation; Modular exponentiation. -->
 
+How is $a^m$ computed when $m$ has many digits? Multiplying $m$ times is hopeless, but squaring doubles the exponent in one step.
+
 ## Fast exponentiation
 
 ::: {#def-binary-square-and-multiply-exponentiation .definition name="Binary (square-and-multiply) exponentiation"}
@@ -32,6 +34,26 @@ Producing $a^2,a^4,\dots,a^{2^{\lfloor\log_2m\rfloor}}$ takes $\lfloor\log_2m\rf
 Compute $3^{36}$. Since $36=100100_2=2^5+2^2$, we have $3^{36}=3^{32}\cdot3^4$. Squaring repeatedly gives $3^2=9$, $3^4=81$, $3^8=6561$, $3^{16}=43046721$, $3^{32}=1853020188851841$, and one final multiplication by $3^4=81$ gives $3^{36}$. That is six multiplications, versus $35$ for the naive method.
 
 :::
+
+```{=latex}
+\begin{algorithm}
+\caption{Power modulo $n$}
+\begin{algorithmic}
+\INPUT An integer $a$, an exponent $m\ge0$, a modulus $n\ge1$
+\OUTPUT $a^m\bmod n$
+\STATE $r\gets1\bmod n$; $b\gets a\bmod n$; $e\gets m$
+\WHILE{$e>0$}
+    \IF{$e$ is odd}
+        \STATE $r\gets r\cdot b\bmod n$
+    \ENDIF
+    \STATE $b\gets b\cdot b\bmod n$; $e\gets\lfloor e/2\rfloor$
+\ENDWHILE
+\RETURN $r$
+\end{algorithmic}
+\end{algorithm}
+```
+
+It is right because $r\,b^e\equiv a^m\pmod n$ holds before and after every round. At the start $r=1$ and $e=m$. In a round, $b^e=b\cdot(b^2)^{(e-1)/2}$ if $e$ is odd, and $b^e=(b^2)^{e/2}$ if $e$ is even. At the end $e=0$, so $r\equiv a^m$. In C++ the products need `long long`: for $n$ near $10^9$ they reach $10^{18}$.
 
 A modular run reading the exponent bits from the top, with a Carmichael number as modulus, is worked in @exm-modexp-7-560-561.
 
@@ -59,11 +81,7 @@ Square-and-multiply for $3^{36}$, where $36=100100_2$: square repeatedly, then m
 
 ## Modular exponentiation
 
-::: {#rmk-modular-exponentiation-1 .remark name="Two savings"}
-
-Modular exponentiation is exponentiation in $\mathbb{Z}_n$. Two separate savings apply: reduce each intermediate product mod $n$ (@thm-congarith), and, when $\gcd(a,n)=1$, reduce the *exponent* mod $\varphi(n)$ (@cor-expred below).
-
-:::
+Modular exponentiation is exponentiation in $\mathbb{Z}_n$. Two separate savings apply. Each intermediate product is reduced modulo $n$ (@thm-congarith). And when $\gcd(a,n)=1$, the *exponent* may be reduced modulo $\varphi(n)$ (@cor-expred below), where $\varphi(n)$ is the number of integers in $\{1,\dots,n\}$ that are coprime to $n$ (@def-totient).
 
 ::: {#thm-euler .theorem name="Euler"}
 
@@ -101,6 +119,8 @@ Take $n=p$ in @thm-euler, and use $\varphi(p)=p-1$ (@prp-totientpp).
 
 :::
 
+This gives inverses modulo a prime without the Euclidean algorithm: $x\cdot x^{p-2}\equiv1$, so $x^{-1}\equiv x^{p-2}\pmod p$ for $p\nmid x$.
+
 ::: {#cor-expred .corollary name="Exponent reduction"}
 
 If $\gcd(a,n)=1$ and $x\equiv y\pmod{\varphi(n)}$ with $x,y\ge0$, then $a^x\equiv a^y\pmod n$.
@@ -113,11 +133,7 @@ Taking $x\ge y$, write $x=y+k\varphi(n)$. Then $a^x=a^y\bigl(a^{\varphi(n)}\bigr
 
 :::
 
-::: {#rmk-modular-exponentiation-2 .remark name="The coprimality hypothesis is essential"}
-
-For $n=4$: $\varphi(4)=2$ and $3\equiv1\pmod2$, yet $2^3=8\equiv0$ while $2^1=2\pmod4$.
-
-:::
+The hypothesis $\gcd(a,n)=1$ is needed. For $n=4$, $\varphi(4)=2$ and $3\equiv1\pmod2$, yet $2^3=8\equiv0$ while $2^1=2\pmod4$. Modulo a prime $p$ the only exception is $a\equiv0$: then $a^m\equiv0$ for every $m\ge1$, but an exponent reduced to $0$ would give $1$.
 
 ::: {#exm-modular-exponentiation-1 .example}
 

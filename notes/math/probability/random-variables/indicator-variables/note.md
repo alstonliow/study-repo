@@ -68,7 +68,7 @@ Let $X_n$ be the number of fixed points (@def-fixed-point) of a permutation of $
 \end{center}
 ```
 
-A permutation of $5$ items with one fixed point (highlighted). The indicator $I_i$ is $1$ when item $i$ is sent to itself, which happens with probability $\frac1n$; adding the $n$ indicators gives an expected number of fixed points of $1$.
+A permutation of $5$ items with one fixed point (highlighted). The indicator $I_i$ is $1$ when item $i$ is sent to itself, which happens with probability $\frac1n$.
 
 :::
 

@@ -7,15 +7,17 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 18 and Recitation 18, in our own wording; examples our own (checked by computation); proofs written out in steps. Split from cs/algorithm-design/pseudopolynomial-time on 2026-11-25 (one problem per note, SPEC §8.6). -->
 
-Subset sum with values: the same subproblems, maximising instead of deciding.
+Which items are worth the most if only a limited total size fits? The subproblems are those of subset sum (@exm-subset-sum), with a maximum in place of yes or no.
 
 ::: {#exm-knapsack .example name="0-1 knapsack"}
 
 Items $i=0,\dots,n-1$ have integer sizes $s_i$ and values $v_i$, and a knapsack has capacity $S$. Choose items of total size at most $S$ and largest total value. With subproblems $x(i,c)$, the best value from items $i,\dots,n-1$ with capacity $c$:
-$$x(i,c)=\max\bigl\{x(i+1,c),\ v_i+x(i+1,c-s_i)\ \text{(if }s_i\le c)\bigr\},\qquad x(n,c)=0,$$
-and the answer $x(0,S)$, in $O(nS)$ time. Rod cutting is the *unbounded* version, where each piece length may be used any number of times (relation $x(c)=\max_i\{v_i+x(c-s_i)\}$), and subset sum is the case $v_i=s_i$ with the question whether the value $S$ is reached.
+$$x(i,c)=\max\bigl\{x(i+1,c),\ v_i+x(i+1,c-s_i)\ \text{(if }s_i\le c)\bigr\},$$
+with $x(n,c)=0$. The answer is $x(0,S)$, in $O(nS)$ time. Rod cutting is the *unbounded* version, where each piece length may be used any number of times (relation $x(c)=\max(\{0\}\cup\{v_i+x(c-s_i):s_i\le c\})$, where $0$ stands for using nothing), and subset sum is the case $v_i=s_i$ with the question whether the value $S$ is reached.
 
 :::
+
+The relation is right by @prp-dp-relation. A choice from the items $i,\dots,n-1$ of total size at most $c$ leaves item $i$ out, or it contains item $i$, and then its other items have total size at most $c-s_i$. Conversely, each of these smaller choices gives a choice for $(i,c)$.
 
 ```{=latex}
 \begin{algorithm}
@@ -173,3 +175,27 @@ $$\begin{aligned}y(c)&=\max\Bigl\{y_0(c),\ v_i+\max_{k\ge0}\bigl(y_0(c-s_i-ks_i)
 :::
 
 One row gives the value only. To list the chosen items keep the table, or one bit per pair $(i,c)$ telling whether item $i$ was taken.
+
+With two limits, such as size and weight, the array has two indices $y(c,d)$, and both run downwards. A capacity above the total size of all items can be lowered to that total before the loops start.
+
+## Limited copies
+
+If item $i$ may be used up to $k_i$ times, writing it down $k_i$ times takes $O(S\sum_ik_i)$ time. Bundles of $1,2,4,\dots$ copies do the same with far fewer items.
+
+::: {#prp-knapsack-bounded .proposition name="Copies in bundles"}
+
+An item of size $s$ and value $v$ may be used at most $k\ge1$ times. Let $r$ be the largest integer with $2^r-1\le k$. Replace the item by bundles of $1,2,4,\dots,2^{r-1}$ copies and one bundle of $q=k-(2^r-1)$ copies (none if $q=0$). A bundle of $b$ copies is one item of size $bs$ and value $bv$, used at most once. The best value for every capacity stays the same, and there are at most $1+\log_2(k+1)$ bundles.
+
+:::
+
+::: {.proof}
+
+1. *Not more than allowed.* All bundles together contain $2^r-1+q=k$ copies.
+
+2. *Every number is possible.* The first $r$ bundles give every number of copies from $0$ to $2^r-1$, by binary representation. Together with the last bundle they give every number from $q$ to $k$. By the choice of $r$, $k<2^{r+1}-1$, so $q<2^r$. Hence the two ranges leave no gap between $0$ and $k$.
+
+3. *Number of bundles.* It is at most $r+1$, and $2^r\le k+1$.
+
+:::
+
+For $k=13$ the bundles have $1,2,4$ and $6$ copies. With one row per bundle the time is $O(S\sum_i\log(k_i+1))$.

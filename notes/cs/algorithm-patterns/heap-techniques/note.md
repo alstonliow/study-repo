@@ -7,7 +7,15 @@ status: draft
 
 <!-- Added 2026-12-24 in our own words (owner decision 2026-12-24: techniques that many problems use get their own notes). No registered source; TODO: add a source if one is integrated later. -->
 
-How is a heap used from C++ when a program keeps asking for the largest or the smallest item of a changing collection, and how is the middle item of such a collection kept? A heap applies when only an extreme item is ever read or removed.
+A heap helps when a collection keeps changing and only its largest or smallest item is ever read or removed. Five situations come up again and again.
+
+| situation | heap |
+|---|---|
+| the $k$ largest items of a long list | a min-heap of $k$ items |
+| the best candidate among those available so far | a heap of candidates, filled while sweeping |
+| take everything, and undo the worst choice when a limit is broken | a heap of the choices made |
+| combine the two smallest items until one is left | a min-heap |
+| the middle item | two heaps |
 
 ## `std::priority_queue`
 
@@ -22,7 +30,18 @@ How is a heap used from C++ when a program keeps asking for the largest or the s
 
 No other item can be searched for, changed or removed. Building the queue from a range takes $O(n)$ time (@sec-cs-data-structures-build-heap). Calling `top()` or `pop()` on an empty queue is undefined behaviour.
 
-**Trap 1: the maximum comes first.** The third template argument is the comparator, and `top()` is an item that `std::sort` with the same comparator would put last. So the default `std::less<T>` gives the maximum, and `std::priority_queue<T, std::vector<T>, std::greater<T>>` the minimum. A comparator of your own must be a strict weak order (@def-strict-weak-order).
+**Trap 1: the maximum comes first.** The third template argument is the comparator, and `top()` is an item that `std::sort` with the same comparator would put last. So the default `std::less<T>` gives the maximum, and `std::priority_queue<T, std::vector<T>, std::greater<T>>` the minimum. A comparator of your own must be a strict weak order (@def-strict-weak-order). For pairs of a key and an item with the smallest key on top:
+
+```cpp
+using Entry = std::pair<long long, int>;  // key, item
+std::priority_queue<Entry, std::vector<Entry>,
+                    std::greater<Entry>> q;
+q.push({5, 2});
+auto [key, item] = q.top();  // read first,
+q.pop();                     // then remove
+```
+
+Without the last two template arguments the same lines compile and return the *largest* key.
 
 **Trap 2: there is no decrease-key.** A changed key cannot be moved inside the queue. Push the new pair and leave the old one where it is, to be thrown away when it reaches the top.
 
@@ -43,6 +62,36 @@ Let items $v$ have keys $key(v)$ that change. Keep each current key in an array,
 :::
 
 For a minimum, use a min-heap. Without the test $k=key(v)$, an old pair with a better key is taken for the current one.
+
+## The largest, the best and the worst
+
+*The $k$ largest.* Push each item onto a min-heap, and pop once whenever the heap holds more than $k$ items. The popped item is smaller than or equal to $k$ others, so it may be dropped. At the end the heap holds the $k$ largest items, with the $k$-th largest on top, after $O(n\log k)$ time and with $O(k)$ memory.
+
+*The best candidate so far.* Often an item becomes available at a certain moment, and at certain moments the best available item is needed. Sort the moments and go through them in order. Push every item that has become available, then pop the best. For example, guests arrive in order of time and each needs a free room: a min-heap of the end times of the occupied rooms tells which room is free first.
+
+*Undo the worst.* Sometimes a choice made early turns out to be bad only later. Then take every item at first, and give back the worst one when necessary.
+
+::: {#prp-heap-undo-worst .proposition name="Take everything, undo the worst"}
+
+Integers $a_1,\dots,a_n$ arrive in order, and each may be taken or skipped. The sum of the taken numbers must never be negative. Take each $a_i$; if the sum becomes negative, give back the smallest number taken so far. This takes as many numbers as possible, in $O(n\log n)$ time.
+
+:::
+
+::: {.proof}
+
+1. *The rule is allowed.* When the sum becomes negative, it was at least $0$ before $a_i$ came. Giving back the smallest number, which is at most $a_i$ and negative, makes the sum at least as large as before $a_i$. Removing a negative number raises every sum after its position and leaves the earlier ones as they were, so none becomes negative.
+
+2. *Claim:* let $T_i$ be the set taken after $a_i$, and let $U$ be any allowed choice of $m$ numbers among $a_1,\dots,a_i$. Then $m\le|T_i|$, and the sum of $U$ is at most the sum of the $m$ largest numbers of $T_i$. For $i=0$ this is clear. Let it hold for $i-1$, and let $T$ be $T_{i-1}$ together with $a_i$.
+
+3. The sum of $U$ is at most the sum of the $m$ largest numbers of $T$, and $m\le|T|$. If $U$ does not contain $a_i$, this is the claim for $i-1$. If it does, apply the claim to the other $m-1$ numbers and add $a_i$.
+
+4. If the rule gives nothing back, $T_i=T$ and we are done. Otherwise the sum of $T$ is negative, so $m=|T|$ is impossible for an allowed $U$. Hence $m\le|T|-1=|T_i|$, and the $m$ largest numbers of $T$ are still in $T_i$, since only the smallest was given back.
+
+:::
+
+For $4,-3,-2,1,-2$ the sums are $4,1$, then $-1$: give back $-3$, sum $2$. Then $3$ and $1$. Four numbers are taken: $4,-2,1,-2$.
+
+*Combine the two smallest.* If joining two parts costs their total size, join the two smallest parts each time and push the result back. The total cost is then as small as possible; this is Huffman's algorithm (@def-huffman-code, with the proof in @thm-huffman-optimal). For the sizes $2,3,4,6$ the joins cost $5,9,15$, in total $29$ (the parts are $2+3$, then $4+5$, then $6+9$).
 
 ## Two heaps for the middle item
 

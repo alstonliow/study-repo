@@ -29,54 +29,6 @@ Two simple sorts that solve the sorting problem (@def-sorting-problem) in quadra
 \end{algorithm}
 ```
 
-::: {#fig-elementary-sorts-1 .animation}
-Selection sort on the array of @fig-comparison-sorting-2: the largest item of the unsorted prefix is found and swapped to its end.
-:::
-
-::: {#def-insertion-sort .definition name="Insertion sort"}
-
-*Insertion sort* of $A[0..i]$: if $i>0$, insertion sort $A[0..i-1]$, then *insert* $A[i]$: while it is smaller than its left neighbour, swap it with that neighbour.
-
-:::
-
-```{=latex}
-\begin{algorithm}
-\caption{Insertion sort}
-\begin{algorithmic}
-\INPUT Array $A[0..n-1]$
-\OUTPUT $A$ sorted in place
-\FOR{$i=1$ to $n-1$}
-    \STATE $j\gets i$
-    \WHILE{$j>0$ and $A[j]<A[j-1]$}
-        \STATE swap $A[j]$ and $A[j-1]$; $j\gets j-1$
-    \ENDWHILE
-\ENDFOR
-\end{algorithmic}
-\end{algorithm}
-```
-
-::: {#fig-elementary-sorts-2 .animation}
-Insertion sort on the array of @exm-insertion-sort-six-numbers, one comparison and one swap at a time.
-:::
-
-::: {#thm-selection-insertion-sort .theorem name="Selection and insertion sort"}
-
-Both algorithms sort $A$ in place, in $\Theta(n^2)$ time in the worst case. Insertion sort is stable.
-
-:::
-
-::: {.proof}
-
-1. *Selection sort is correct*, by induction on $i$. One item is sorted. For $i>0$, the item moved to position $i$ is a largest one, which is a correct last item of a sorted order of $A[0..i]$, and $A[0..i-1]$ is then sorted by induction.
-
-2. *Insertion sort is correct*, by induction on $i$. After $A[0..i-1]$ is sorted, the swaps move $A[i]$ left past exactly the items larger than it and stop at the first item that is not larger, so $A[0..i]$ is sorted. Equal items are never swapped past each other, so the sort is stable.
-
-3. *Time.* Finding a largest item of $A[0..i]$ takes $\Theta(i)$ comparisons, and inserting $A[i]$ takes up to $i$ swaps (exactly $i$ when the input is in decreasing order). Both satisfy $T(n)=T(n-1)+\Theta(n)$, so $T(n)=\Theta\bigl(\sum_{i=1}^ni\bigr)=\Theta(n^2)$.
-
-4. Both use only a constant number of extra words (written as loops instead of recursion), so they are in place.
-
-:::
-
 ::: {#fig-comparison-sorting-2}
 
 ```{=latex}
@@ -193,6 +145,72 @@ Both algorithms sort $A$ in place, in $\Theta(n^2)$ time in the worst case. Inse
 ```
 
 Both sorts on $7,3,5,1,4$, one row per step. Selection sort (left) swaps a largest remaining item into the last unsorted position (highlighted), growing a sorted suffix. Insertion sort (right) moves the next item left into its place (highlighted) in the sorted prefix.
+
+:::
+
+::: {#fig-elementary-sorts-1 .animation}
+Selection sort on the array of @fig-comparison-sorting-2: the largest item of the unsorted prefix is found and swapped to its end.
+:::
+
+::: {#def-insertion-sort .definition name="Insertion sort"}
+
+*Insertion sort* of $A[0..i]$: if $i>0$, insertion sort $A[0..i-1]$, then *insert* $A[i]$: while it is smaller than its left neighbour, swap it with that neighbour.
+
+:::
+
+```{=latex}
+\begin{algorithm}
+\caption{Insertion sort}
+\begin{algorithmic}
+\INPUT Array $A[0..n-1]$
+\OUTPUT $A$ sorted in place
+\FOR{$i=1$ to $n-1$}
+    \STATE $j\gets i$
+    \WHILE{$j>0$ and $A[j]<A[j-1]$}
+        \STATE swap $A[j]$ and $A[j-1]$; $j\gets j-1$
+    \ENDWHILE
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#fig-elementary-sorts-2 .animation}
+Insertion sort on the array of @exm-insertion-sort-six-numbers, one comparison and one swap at a time.
+:::
+
+To prove that a loop is correct, find a *loop invariant*: a statement that is true before every round. Three things have to be checked.
+
+- *Initialisation:* it is true before the first round.
+- *Maintenance:* if it is true before a round, it is true before the next one.
+- *Termination:* the loop ends, and the invariant at that moment gives the result.
+
+This is induction on the number of rounds. For a sorting algorithm the result has two parts: the output is in order, and it is a *permutation* of the input, so that no item is lost or repeated.
+
+::: {#thm-selection-insertion-sort .theorem name="Selection and insertion sort"}
+
+Both algorithms sort $A$ in place, in $\Theta(n^2)$ time in the worst case. Insertion sort is stable.
+
+:::
+
+::: {.proof}
+
+1. *Permutation.* Both algorithms change $A$ only by swaps, so $A$ always holds the input items in some order.
+
+2. *Selection sort.* Invariant: before the round with index $i$, the part $A[i+1..n-1]$ is sorted, and none of its items is smaller than an item of $A[0..i]$.
+   - *Initialisation:* for $i=n-1$ the part is empty.
+   - *Maintenance:* the round puts a largest item of $A[0..i]$ at position $i$. It is at least every item of $A[0..i-1]$ and, by the invariant, at most every item of $A[i+1..n-1]$. So the invariant holds for $i-1$.
+   - *Termination:* after the round $i=1$, the part $A[1..n-1]$ is sorted and $A[0]$ is at most each of its items, so $A$ is sorted.
+
+3. *Insertion sort.* Invariant: before the round with index $i$, the part $A[0..i-1]$ is sorted.
+   - *Initialisation:* for $i=1$ it is one item.
+   - *Maintenance:* the larger items of $A[0..i-1]$ stand at its right end. The swaps move $A[i]$ left past exactly these and stop at the first item that is not larger, so $A[0..i]$ is sorted.
+   - *Termination:* after the round $i=n-1$, all of $A$ is sorted.
+
+   An item is swapped only past a strictly larger one, so equal items keep their order: the sort is stable.
+
+4. *Time.* Finding a largest item of $A[0..i]$ takes $\Theta(i)$ comparisons, and inserting $A[i]$ takes up to $i$ swaps (exactly $i$ when the input is in decreasing order). So in the worst case both take $\Theta\bigl(\sum_{i=1}^{n-1}i\bigr)=\Theta(n^2)$ time.
+
+5. Both use only a constant number of extra words, so they are in place.
 
 :::
 

@@ -20,7 +20,7 @@ A problem is *decidable* if some program (of constant size, independent of the i
 
 ::: {#prp-most-problems-undecidable .proposition name="Most decision problems are undecidable"}
 
-There are only countably many programs but uncountably many decision problems. So most decision problems are not solved by any program.
+There are only *countably* many programs, which means that they can be listed one after another. The decision problems are *uncountably* many: no list contains them all. So most decision problems are not solved by any program.
 
 :::
 
@@ -101,9 +101,11 @@ Whether $\mathrm P=\mathrm{NP}$ is open; most researchers believe $\mathrm P\ne\
 
 ::: {#def-polynomial-reduction .definition name="Polynomial reduction, NP-hard, NP-complete" related="def-np-hard-np-complete-extra"}
 
-A *reduction* from problem $A$ to problem $B$ converts any instance of $A$ into an instance of $B$, in polynomial time, so that the answer for $B$ gives the answer for $A$ (compare @def-reduction). Then $B$ is at least as hard as $A$, written $A\le B$. A problem $B$ is *NP-hard* if $A\le B$ for every $A\in\mathrm{NP}$, and *NP-complete* if moreover $B\in\mathrm{NP}$.
+A *reduction* from problem $A$ to problem $B$ converts any instance of $A$ into an instance of $B$, in polynomial time, so that both instances have the same answer: YES to YES and NO to NO (compare @def-reduction). Then $B$ is at least as hard as $A$, written $A\le B$. A problem $B$ is *NP-hard* if $A\le B$ for every $A\in\mathrm{NP}$, and *NP-complete* if moreover $B\in\mathrm{NP}$.
 
 :::
+
+Decision problems are often written as *languages*. Fix a finite alphabet $\Sigma$, and let $\Sigma^*$ be the set of all strings over $\Sigma$. The language of a problem is the set of the strings in $\Sigma^*$ that encode its YES instances.
 
 Reductions are also how we usually *solve* problems: unweighted shortest paths reduce to weighted ones (weight $1$ everywhere), shortest paths with small positive integer weights reduce to unweighted ones (subdivide each edge), and longest paths in a DAG reduce to shortest paths (negate the weights).
 

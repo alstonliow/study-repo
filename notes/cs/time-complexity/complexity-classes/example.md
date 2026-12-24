@@ -28,7 +28,11 @@
 
 2. Instead, give every wire its own variable $x_1,\dots,x_{10}$, and write one small clause per gate saying that the gate's output variable equals its function of the input variables:
 $$
-\varphi=x_{10}\land(x_4\leftrightarrow\lnot x_3)\land(x_5\leftrightarrow x_1\lor x_2)\land(x_6\leftrightarrow\lnot x_4)\land(x_7\leftrightarrow x_1\land x_2\land x_4)\land(x_8\leftrightarrow x_5\lor x_6)\land(x_9\leftrightarrow x_6\lor x_7)\land(x_{10}\leftrightarrow x_7\land x_8\land x_9).
+\begin{aligned}
+\varphi={}&x_{10}\land(x_4\leftrightarrow\lnot x_3)\land(x_5\leftrightarrow x_1\lor x_2)\land(x_6\leftrightarrow\lnot x_4)\\
+&\land(x_7\leftrightarrow x_1\land x_2\land x_4)\land(x_8\leftrightarrow x_5\lor x_6)\\
+&\land(x_9\leftrightarrow x_6\lor x_7)\land(x_{10}\leftrightarrow x_7\land x_8\land x_9).
+\end{aligned}
 $$
 The first conjunct $x_{10}$ demands that the output is $1$.
 

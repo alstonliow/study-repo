@@ -49,6 +49,8 @@ A *changeable priority queue* stores items with keys and distinct ids, and suppo
 \end{algorithm}
 ```
 
+In C++ `std::priority_queue` has no `decrease_key`. Use a min-heap of pairs $(d(v),v)$ and leave old pairs in it (@prp-lazy-deletion): push $(0,s)$, push a new pair whenever $d(v)$ drops, and skip a popped pair $(k,v)$ with $k\ne d(v)$. Without this test the distances still come out right, but vertices are scanned again and again. Distances need `long long`. To print a shortest path, also set $P(v)\gets u$ whenever $d(v)$ drops, and walk back from the target.
+
 ::: {#thm-dijkstra .theorem name="Dijkstra's algorithm"}
 
 If all weights are non-negative, Dijkstra's algorithm ends with $d(v)=\delta(s,v)$ for every vertex $v$.
@@ -156,7 +158,7 @@ With a changeable priority queue on $n$ items whose `build`, `delete_min` and `d
 
 :::
 
-For dense graphs ($|E|=\Theta(|V|^2)$) the array version, $O(|V|^2)$, is optimal; for sparse graphs ($|E|=O(|V|)$) the heap version, $O(|V|\log|V|)$, is better. In theory one quotes $O(|E|+|V|\log|V|)$. With a negative weight the algorithm can fail: take edges $s\to a$ of weight $1$, $s\to b$ of weight $2$, $b\to a$ of weight $-2$ and $a\to c$ of weight $1$. It removes $a$ (with $d(a)=1$) before $b$ and sets $d(c)=2$; when $b$ is removed later, $d(a)$ drops to $0$, but $a$ is not processed again, so $d(c)$ stays $2$ although $\delta(s,c)=1$.
+For dense graphs ($|E|=\Theta(|V|^2)$) the array version, $O(|V|^2)$, is optimal; for sparse graphs ($|E|=O(|V|)$) the heap version, $O(|V|\log|V|)$, is better. In theory one quotes $O(|E|+|V|\log|V|)$. With a negative weight the algorithm can fail: take edges $s\to a$ of weight $1$, $s\to b$ of weight $2$, $b\to a$ of weight $-2$ and $a\to c$ of weight $1$. It removes $a$ (with $d(a)=1$) before $b$ and sets $d(c)=2$; when $b$ is removed later, $d(a)$ drops to $0$, but $a$ is no longer in $Q$ and is not processed again, so $d(c)$ stays $2$ although $\delta(s,c)=1$.
 
 | graph | weights | single-source algorithm | time $O(\cdot)$ |
 |---|---|---|---|
@@ -164,3 +166,32 @@ For dense graphs ($|E|=\Theta(|V|^2)$) the array version, $O(|V|^2)$, is optimal
 | DAG | any | DAG relaxation | $\lvert V\rvert+\lvert E\rvert$ |
 | general | non-negative | Dijkstra | $\lvert V\rvert\log\lvert V\rvert+\lvert E\rvert$ |
 | general | any | Bellman–Ford | $\lvert V\rvert\cdot\lvert E\rvert$ |
+
+## Counting shortest paths
+
+<!-- Added 2026-12-24 in our own words; not in the 6.006 notes. TODO: add a source if one is integrated later. -->
+
+How many shortest paths lead from $s$ to $v$? The count can be kept while the distances are found.
+
+::: {#prp-count-shortest-paths .proposition name="Counting shortest paths"}
+
+Let all weights be *positive*. Keep a number $N(v)$ for every vertex, with $N(s)=1$. When the edge $(u,v)$ is relaxed,
+
+1. if $d(v)>d(u)+w(u,v)$, lower $d(v)$ and set $N(v)\gets N(u)$;
+2. if $d(v)=d(u)+w(u,v)$, set $N(v)\gets N(v)+N(u)$.
+
+At the end $N(v)$ is the number of shortest paths from $s$ to $v$, for every reachable $v$.
+
+:::
+
+::: {.proof}
+
+1. A shortest path to $v\ne s$ consists of a shortest path to some $u$ and a last edge $(u,v)$ with $\delta(s,u)+w(u,v)=\delta(s,v)$, and every such pair gives a shortest path to $v$. So the number sought is the sum over these $u$ of the numbers for $u$.
+
+2. For such $u$, $\delta(s,u)<\delta(s,v)$ because $w(u,v)>0$. So $u$ is removed from $Q$ before $v$, with $d(u)=\delta(s,u)$ (@thm-dijkstra), and by induction on the order of removal $N(u)$ is already final.
+
+3. The first of these $u$ sets $d(v)=\delta(s,v)$ and $N(v)=N(u)$, and each later one adds its $N(u)$. An edge from any other vertex leads to a larger value and changes nothing afterwards.
+
+:::
+
+Other facts about the shortest paths, such as the smallest or largest number of edges, are kept in the same way: start again on a strict improvement, combine on equality. The counts grow quickly and are usually asked for modulo a prime.

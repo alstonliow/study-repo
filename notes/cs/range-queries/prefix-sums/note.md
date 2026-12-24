@@ -8,7 +8,7 @@ status: draft
 
 <!-- Added 2026-11-26 in our own words (owner decision 2026-11-26: new notes for the LeetCode Hot 100 problems without a fitting note). No single source; TODO: add a source if one is integrated later. The examples and figures are our own. -->
 
-Precomputing running totals turns every range sum into a difference of two numbers.
+How can we answer many questions about sums of ranges without adding up each range again? Precompute the running totals once; every range sum is then a difference of two of them.
 
 ::: {#def-prefix-sums .definition name="Prefix sums"}
 
@@ -111,9 +111,31 @@ The number of pairs $i\le j$ with $\sum_{k=i}^{j}A[k]=t$ can be computed in $O(n
 Counting the subarrays of @exm-prefix-sums-count-five with sum $5$: the second row holds the prefix sums seen so far.
 :::
 
+The same table counts the subarrays whose sum is divisible by $m$. The sum of $A[i..j]$ is divisible by $m$ exactly when $S_{i-1}$ and $S_j$ leave the same remainder, so store remainders instead of sums, and at step $j$ add the count of $S_j\bmod m$. In C++, `%` gives a negative result for a negative sum; `((s % m) + m) % m` is the remainder in $\{0,\dots,m-1\}$.
+
+Watch the size of the numbers: with $n=2\cdot10^5$ entries up to $10^9$ the sums reach $2\cdot10^{14}$, and the count itself can reach $n(n+1)/2\approx2\cdot10^{10}$. Both need `long long`.
+
 Negative entries rule out a sliding window here, because a window sum is then not monotone in its width; the prefix-sum method does not need monotonicity.
 
-The same counting works for downward paths in a rooted tree with weighted nodes. During a depth-first search, the prefix sum of a node is the total weight on the path from the root to it, and the hash table holds the prefix sums of the current node's ancestors only: add a node's prefix sum on entering it, and remove it on leaving. A downward path ending at $v$ has sum $t$ exactly when an ancestor's prefix sum equals $S_v-t$.
+The same counting works for downward paths in a rooted tree with weighted nodes. During a depth-first search, the prefix sum of a node is the total weight on the path from the root to it, and the hash table holds the prefix sums of the current node's ancestors only: add a node's prefix sum on entering it, and remove it on leaving. Start the table with $\{0\mapsto1\}$, for the paths that begin at the root. On entering $v$, before adding $S_v$, look up $S_v-t$: its count is the number of downward paths that end at $v$ and have sum $t$.
+
+## Adding to whole ranges
+
+Now the opposite task: many updates "add $v$ to every entry of $A[l..r]$", and the array is read only after all of them. It is enough to mark where each update starts and where it stops.
+
+::: {#prp-prefix-sums-difference .proposition name="Difference array"}
+
+Start with $D[1..n+1]=0$. For each update $(l,r,v)$ add $v$ to $D[l]$ and subtract $v$ from $D[r+1]$. At the end, the total added to $A[k]$ is $\sum_{i=1}^kD[i]$. So $q$ updates on an array of length $n$ take $O(n+q)$ time.
+
+:::
+
+::: {.proof}
+
+One update changes $\sum_{i=1}^kD[i]$ by $v$ if $l\le k$, and by a further $-v$ if $r+1\le k$. So it contributes $v$ for $l\le k\le r$ and $0$ for every other $k$. The contributions of all updates add up.
+
+:::
+
+Adding $5$ to $A[2..4]$ for $n=5$ gives $D[1..5]=0,5,0,0,-5$, with prefix sums $0,5,5,5,0$. With $v=1$ for every update, the prefix sums count how many of the ranges $[l,r]$ contain each point $k$.
 
 ## Prefix and suffix products
 

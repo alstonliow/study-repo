@@ -30,3 +30,27 @@
 5. The actual total is $1+1+1+1+1+3+1+3=12$ and the amortized total is $2\cdot6=12$. They agree here because the stack ends empty, so $\Phi(D_8)-\Phi(D_0)=0$ in the telescoping sum of @thm-potential-method.
 
 :::
+
+::: {#exm-table-nine-inserts-potential .example name="The potential of a doubling table" level="medium"}
+
+*Problem:* The nine insertions of @exm-table-nine-inserts cost $1,2,3,1,5,1,1,1,9$. Find their amortized costs with the potential $\Phi=2n-m$, where $n$ is the number of items and $m$ the capacity.
+
+*Solution:*
+
+1. The empty array has $\Phi_0=0$, and afterwards $\Phi\ge0$, since the array is always at least half full.
+
+2. *Without expansion* an insertion costs $1$ and changes $n$ by $1$, so $\hat c=1+2=3$.
+
+3. *With expansion*, $n=m$ items are copied and one is written, at cost $n+1$. Now $n+1$ items stand in capacity $2n$, so $\Phi$ goes from $2n-n=n$ to $2(n+1)-2n=2$, and $\hat c=(n+1)+(2-n)=3$.
+
+4. The first insertion costs $1$ and raises $\Phi$ from $0$ to $2-1=1$, so $\hat c=2$.
+
+| insertion $i$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| cost $c_i$ | 1 | 2 | 3 | 1 | 5 | 1 | 1 | 1 | 9 |
+| $\Phi$ after | 1 | 2 | 2 | 4 | 2 | 4 | 6 | 8 | 2 |
+| $\hat c_i=c_i+\Delta\Phi$ | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 |
+
+5. The amortized total is $2+8\cdot3=26$, and the actual total $24=26-\Phi_9$ is below it.
+
+:::

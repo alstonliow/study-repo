@@ -8,11 +8,11 @@ status: draft
 
 <!-- Added 2026-11-23 from CLRS (3rd edition), Chapter 18, in our own wording; proofs written out in steps. Merged 2026-11-24 (owner): the definition def-b-tree comes from MIT 6.046 Recitation 2 and was moved here from cs/data-structures/two-three-trees; its parameter B is CLRS's minimum degree t. The rest of the note, from CLRS, adds the height bound, the disk-access view and the one-pass updates. The example trees are our own. -->
 
-A B-tree is a 2-3 tree (@def-two-three-tree) with wide nodes: every node other than the root has between $B$ and $2B$ children. B-trees are made for data on disk or in any memory that moves whole blocks at a time. One node fills one block, $B$ is in the hundreds, and the tree is so shallow that a search reads only a handful of blocks.
+A B-tree follows the idea of 2-3 trees (@def-two-three-tree) with wide nodes: an internal node other than the root has between $B$ and $2B$ children. B-trees are made for data on disk or in any memory that moves whole blocks at a time. One node fills one block, $B$ is in the hundreds, and the tree is so shallow that a search reads only a handful of blocks.
 
 ::: {#def-b-tree .definition name="B-tree"}
 
-A *B-tree* with branching parameter $B\ge2$ generalises 2-3 trees: every internal node other than the root has between $B$ and $2B$ children (and one key fewer than children), the root has between $2$ and $2B$ children, and all leaves are at the same depth. Insertion splits overfull nodes and deletion borrows or merges, as in 2-3 trees (@prp-two-three-insert).
+A *B-tree* with branching parameter $B\ge2$, also called its *minimum degree*, is a search tree with several keys per node: every internal node other than the root has between $B$ and $2B$ children (and one key fewer than children), the root has between $2$ and $2B$ children, and all leaves are at the same depth. Insertion splits overfull nodes and deletion borrows or merges, as in 2-3 trees (@prp-two-three-insert).
 
 :::
 
@@ -104,7 +104,7 @@ The 2-3 tree insertion (@prp-two-three-insert) goes down to a leaf and then spli
 
 ::: {#def-b-tree-split .definition name="Splitting a full child"}
 
-Let $y$ be a full child of a non-full node $x$, with keys $y_1<\dots<y_{2B-1}$. To *split* $y$, move the median key $y_B$ up into $x$, between the keys of $x$ that bracket it, and replace $y$ by two nodes: one with $y_1,\dots,y_{B-1}$ and the first $B$ children of $y$, the other with $y_{B+1},\dots,y_{2B-1}$ and the last $B$ children.
+Let $y$ be a full child of a non-full node $x$, with keys $y_1<\dots<y_{2B-1}$. To *split* $y$, move the median key $y_B$ up into $x$, between the keys of $x$ that bracket it, and replace $y$ by two nodes: one with $y_1,\dots,y_{B-1}$, the other with $y_{B+1},\dots,y_{2B-1}$. If $y$ is not a leaf, the first one gets the first $B$ children of $y$ and the second one the last $B$.
 
 :::
 
@@ -219,8 +219,4 @@ Before deleting $35$, the search must enter the leaf $35,40$, which has only $B-
 
 :::
 
-::: {#rmk-b-trees-1 .remark name="Variants"}
-
-Databases and file systems mostly use *B+ trees*, which keep all items in the leaves, link the leaves in order for fast range scans, and store only routing keys in internal nodes, so that internal nodes branch more widely. With $B=2$ the B-tree is a 2-3-4 tree, which red-black trees encode as binary trees (@sec-cs-data-structures-red-black-trees).
-
-:::
+Databases and file systems mostly use *B+ trees*. They keep all items in the leaves and link the leaves in order, so that a range is read quickly. Internal nodes hold only keys that show the way, so more of them fit into a block. With $B=2$ a node has $2$ to $4$ children: this is a 2-3-4 tree, which red-black trees represent as a binary tree (@sec-cs-data-structures-red-black-trees).

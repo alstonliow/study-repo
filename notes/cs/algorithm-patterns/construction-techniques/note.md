@@ -11,16 +11,16 @@ A *construction* problem asks for any object satisfying conditions. The usual wo
 
 ::: {#prp-construction-induction .proposition name="Build from $n$ to $n+1$ or $n+2$"}
 
-Solve the base cases by hand or brute force, then give a rule that extends a valid object of size $n$ to size $n+1$ (or $n+2$). If the rule needs a different case for each residue of $n$ modulo $c$, the base cases are the first $c$ sizes. Impossibility is shown by an invariant, a parity or colouring argument, so check it before searching for a construction.
+Solve the base cases by hand or brute force, then give a rule that builds a valid object of size $n$ from a valid object of a smaller size, often $n-1$ or $n-2$. If the rule goes from size $n-c$ to size $n$, the base cases are the first $c$ sizes. Impossibility is shown by an invariant, a parity or colouring argument, so check it before searching for a construction.
 
 :::
 
 Techniques that recur:
 
-- *Local pattern repeated.* A block of $2\times2$ or $3\times3$ cells tiled across the grid, with the corner cases handled separately. Tromino fillings and checkerboard colourings are of this kind.
+- *Local pattern repeated.* A small block is tiled across the grid: $2\times2$ blocks for a checkerboard colouring, $2\times3$ blocks of two L-shaped trominoes for a tromino filling. Sizes that the block does not divide need a second block, found by brute force.
 - *Sort and pair.* Pair the $i$-th smallest with the $i$-th largest to balance sums, or place elements alternately from both ends.
-- *Greedy with a feasibility check.* Fill positions left to right with the smallest value that still leaves the rest completable, as in lexicographically smallest permutations such as the $k$-th permutation with a property.
-- *Sieve for number conditions.* For a permutation whose adjacent sums are prime, sort values by parity (sums of an even and an odd number can be prime, two evens or two odds cannot except through $2$), then search the resulting alternating arrangement with a prime sieve.
+- *Greedy with a feasibility check.* Fill positions left to right with the smallest value that still leaves the rest completable, as in finding the lexicographically smallest permutation with a given property.
+- *Use up the largest items.* Find a rule that places a whole block of the largest items at once, so that the same problem with fewer items remains. A number fact can supply the block: for every $n\ge1$ there is a prime $p$ with $n<p\le2n$ (Bertrand's postulate, not proved here).
 - *Brute force to find the pattern.* Print all valid objects for $n\le 8$, look at the lexicographically first one, and conjecture its shape.
 
 Working inwards from both ends is worked in @exm-distinct-differences, and an invariant followed by one pattern for all sizes in @exm-dominoes-two-cells-removed.

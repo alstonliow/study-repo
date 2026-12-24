@@ -35,6 +35,8 @@ A run for the sixth smallest item and the worst case are worked in @exm-rselect-
 \end{algorithm}
 ```
 
+If items may be equal, let $E$ be the items equal to $x$. Return $x$ if $|L|<i\le|L|+|E|$; otherwise continue in $L$ with rank $i$, or in $G$ with rank $i-|L|-|E|$.
+
 ::: {#fig-randomized-selection-1 .animation}
 rselect on @exm-rselect-sixth: the sixth smallest item, with the pivots of the example.
 :::

@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 5 (Nim), in our own wording; proofs written out in steps. The example and figure are our own. -->
 
-Nim is the impartial game (@def-impartial-game) that all others reduce to (@sec-math-discrete-graph-sprague-grundy). Its losing positions have a closed form in terms of the bitwise exclusive or, written $\oplus$: binary addition without carries.
+There are several piles of stones, and a move takes any number of stones from one pile. Who wins? The answer can be read off from the binary digits of the pile sizes, by the bitwise exclusive or, written $\oplus$: binary addition without carries. Many other impartial games (@def-impartial-game) turn out to be Nim in disguise.
 
 ::: {#def-nim .definition name="Nim, nim-sum"}
 
@@ -65,8 +65,23 @@ In binary $3=011$, $4=100$, $5=101$, so the nim-sum is $011\oplus100\oplus101=01
 
 :::
 
-::: {#rmk-nim-1 .remark name="Misère Nim"}
+::: {#prp-staircase-nim .proposition name="Nim on a staircase"}
 
-If instead the player who takes the last stone *loses*, the answer changes only at the end: play as in normal Nim unless the move would leave only piles of size $1$; then leave an odd number of them. Equivalently, a position is losing exactly when the nim-sum is $0$ and some pile exceeds $1$, or the nim-sum is $1$ and all piles are at most $1$.
+Coins lie on the steps $0,1,\dots,n$ of a staircase, $x_i$ of them on step $i$. A move takes one or more coins from a step $i\ge1$ and puts them on step $i-1$. Whoever cannot move loses. The position is losing if and only if
+$$x_1\oplus x_3\oplus x_5\oplus\dots=0.$$
 
 :::
+
+::: {.proof}
+
+1. When no move is possible, all coins are on step $0$, and the nim-sum is $0$.
+
+2. Every move changes exactly *one* of the numbers $x_1,x_3,\dots$: the coins either leave an odd step or arrive on one. So a nim-sum of $0$ becomes different from $0$, as in @thm-bouton.
+
+3. If the nim-sum is not $0$, @thm-bouton gives an odd step $i$ from which some coins can be taken so that it becomes $0$. Put them on step $i-1$, which is even and does not count.
+
+:::
+
+The coins on even steps do not matter: they only pass through. Look for this in games where a move carries something one place further.
+
+*The last stone loses.* If the player who takes the last stone loses, play as in ordinary Nim until a move would leave only piles of size $1$, and then leave an odd number of them. So a position is losing exactly when the nim-sum is $0$ and some pile exceeds $1$, or the nim-sum is $1$ and no pile exceeds $1$. This is not proved here.

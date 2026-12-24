@@ -12,6 +12,10 @@ outline_from: Stanford CS 97SI Introduction to Programming Contests (Jaehyun Par
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Path stage 5 additions (2026-12-24): not in this course's material
+  - prp-tree-dp-sum-of-distances
+  - prp-fenwick-kth
+  - prp-staircase-nim
   # CLRS 3e problems in shared notes (2026-12-09)
   - prob-clrs3e-15-q6
   - prob-clrs3e-22-q3
@@ -166,7 +170,7 @@ chapters:
     covers: [cs/computational-geometry/half-plane-intersection]
   - id: '9.5'
     title: Ternary search
-    covers: [cs/sorting/ternary-search]
+    covers: [cs/sorting/ternary-search, prp-binary-search-predicate]
 - num: 10
   title: String algorithms
   points:

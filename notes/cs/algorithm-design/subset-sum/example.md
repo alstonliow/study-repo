@@ -18,7 +18,7 @@
 
 6. The answer is the largest value in $L_4$, namely $302$. It is a genuine subset sum: $302=101+201$.
 
-7. The true optimum is $307=104+102+101$, which trimming removed at step 3 when $104$ was dropped in favour of $102$ and $206$ was dropped in favour of $201$. The ratio is $307/302\approx1.017$, so the result is within about $2\%$ of the optimum, much closer than the guaranteed $40\%$ of the parameter $\varepsilon=0.40$ used for $\delta=\varepsilon/(2n)=0.05$.
+7. The true optimum is $307=104+102+101$, which trimming lost at step 4: $L_2$ still contains $206=104+102$, but then $206$ is dropped in favour of $201$, and $206+101$ is never formed. The ratio is $307/302\approx1.017$, so the result is within about $2\%$ of the optimum, much closer than the guaranteed $40\%$ of the parameter $\varepsilon=0.40$ used for $\delta=\varepsilon/(2n)=0.05$.
 
 8. The lists never held more than $8$ values before trimming and $5$ after, while the exact table of @exm-subset-sum would have $5\cdot309$ cells. Trimming leaves only values that differ by a factor above $1+\delta$, so a list holds $O(\log T/\delta)$ values, independent of $T$.
 

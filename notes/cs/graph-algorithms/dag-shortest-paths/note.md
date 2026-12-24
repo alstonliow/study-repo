@@ -36,6 +36,8 @@ A six-vertex DAG with negative weights is worked in @exm-dag-relaxation-six-vert
 DAG relaxation from $s$ on the DAG of @fig-weighted-shortest-paths-1, one vertex at a time.
 :::
 
+In a program $\infty$ is a large number, and then a negative edge out of an unreachable vertex $u$ would give its head an estimate below $\infty$, as if it could be reached. So skip such vertices with `if (d[u] == INF) continue;`. Use `long long`: $2\cdot10^5$ edges of weight $10^9$ add up to $2\cdot10^{14}$.
+
 ::: {#thm-dag-relaxation .theorem name="DAG relaxation"}
 
 In a weighted DAG, DAG relaxation computes $d(v)=\delta(s,v)$ for every vertex $v$, in $O(|V|+|E|)$ time.

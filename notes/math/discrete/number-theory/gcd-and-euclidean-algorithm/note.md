@@ -7,6 +7,8 @@ status: draft
 
 <!-- Migrated from 1058note notes/chapters/07-number-theory.tex: The greatest common divisor; The Euclidean algorithm. -->
 
+What is the largest number that divides both $a$ and $b$, and how is it found quickly, without the factorisations of $a$ and $b$?
+
 ## The greatest common divisor
 
 ::: {#def-gcd-lcm .definition name="gcd, lcm"}
@@ -21,11 +23,7 @@ The positive divisors of $12$ are $1,2,3,4,6,12$ and those of $20$ are $1,2,4,5,
 
 :::
 
-::: {#rmk-gcd-and-euclidean-algorithm-1 .remark name="Why the gcd exists"}
-
-The set of common divisors contains $1$, and is bounded above because $d\mid n\ne0$ implies $d\le|n|$; so it has a greatest element. If $a=b=0$, every integer is a common divisor, which is why $\gcd(0,0)$ is undefined.
-
-:::
+The gcd exists because the set of common divisors contains $1$ and is bounded above: $d\mid n\ne0$ implies $d\le|n|$. If $a=b=0$, every nonzero integer is a common divisor, which is why $\gcd(0,0)$ is undefined here. (In C++, `std::gcd(0, 0)` returns $0$, and `std::gcd(a, 0)` returns $|a|$.)
 
 ::: {#prp-gcdsub .proposition name="Subtraction invariance"}
 
@@ -41,11 +39,7 @@ If $d\mid a$ and $d\mid b$, then $d\mid(a-b)$ by @prp-divlinear, so $d$ is a com
 
 :::
 
-::: {#rmk-gcd-and-euclidean-algorithm-2 .remark name="Repeated subtraction"}
-
-Applying @prp-gcdsub repeatedly, always subtracting the smaller number from the larger, computes the gcd: $\gcd(20,12)=\gcd(12,8)=\gcd(8,4)=\gcd(4,4)=\gcd(4,0)=4$. The Euclidean algorithm (@sec-math-discrete-number-theory-gcd-and-euclidean-algorithm) speeds this up.
-
-:::
+Applying @prp-gcdsub repeatedly, always subtracting the smaller number from the larger, computes the gcd: $\gcd(20,12)=\gcd(12,8)=\gcd(8,4)=\gcd(4,4)=\gcd(4,0)=4$. The Euclidean algorithm below does the same with far fewer steps.
 
 ::: {#fig-gcd-and-euclidean-algorithm-1}
 
@@ -73,7 +67,7 @@ For $a,b\in\mathbb{N}$,  $\gcd(a,b)\cdot\operatorname{lcm}(a,b)=ab$.
 
 ::: {.proof}
 
-Write $a=\prod_i p_i^{e_i}$ and $b=\prod_i p_i^{f_i}$ over a common list of primes (@thm-fta). Then $\gcd(a,b)=\prod_i p_i^{\min(e_i,f_i)}$ and $\operatorname{lcm}(a,b)=\prod_i p_i^{\max(e_i,f_i)}$, and $\min(e_i,f_i)+\max(e_i,f_i)=e_i+f_i$ for each $i$.
+Write $a=\prod_i p_i^{e_i}$ and $b=\prod_i p_i^{f_i}$ over a common list of primes (@thm-fta, proved later). Then $\gcd(a,b)=\prod_i p_i^{\min(e_i,f_i)}$ and $\operatorname{lcm}(a,b)=\prod_i p_i^{\max(e_i,f_i)}$, and $\min(e_i,f_i)+\max(e_i,f_i)=e_i+f_i$ for each $i$.
 
 :::
 
@@ -119,11 +113,7 @@ To find $\gcd(a,b)$:
 
 :::
 
-::: {#rmk-gcd-and-euclidean-algorithm-3 .remark name="Division replaces repeated subtraction"}
-
 Subtracting $b$ from $a$ until the result drops below $b$ is exactly division with remainder. So one EA step does in one go what @prp-gcdsub would do with many subtractions.
-
-:::
 
 ::: {#exm-gcd-and-euclidean-algorithm-1-2 .example}
 
@@ -135,10 +125,10 @@ Two more runs, on $(30,21)$ and on $(99,78)$ with a step count, are worked in @e
 
 ::: {#exm-worst-case-of-the-ea .example name="Worst case of the EA"}
 
-Consecutive Fibonacci numbers are the worst case: every quotient is $1$, so each remainder is only the previous Fibonacci number. For $(55,34)$:
+Consecutive Fibonacci numbers are the worst case: every quotient except the last is $1$, so each remainder is only the previous Fibonacci number. For $(55,34)$:
 $$55=1\cdot34+21,\quad 34=1\cdot21+13,\quad 21=1\cdot13+8,\quad 13=1\cdot8+5,$$
 $$8=1\cdot5+3,\quad 5=1\cdot3+2,\quad 3=1\cdot2+1,\quad 2=2\cdot1.$$
-So $\gcd(55,34)=1$. In the same way, consecutive Fibonacci numbers are always coprime (Exercise 7.12).
+So $\gcd(55,34)=1$. In the same way, consecutive Fibonacci numbers are always coprime; the proof is an exercise.
 
 :::
 

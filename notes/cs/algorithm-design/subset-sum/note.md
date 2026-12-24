@@ -7,14 +7,14 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 18 and Recitation 18, in our own wording; examples our own (checked by computation); proofs written out in steps. Split from cs/algorithm-design/pseudopolynomial-time on 2026-11-25 (one problem per note, SPEC §8.6). -->
 
-Suffixes of the items paired with integer targets: a pseudopolynomial dynamic program (@def-pseudopolynomial).
+Do some of the given numbers add up to a given target? The subproblems pair a suffix of the numbers with a smaller target, which gives a pseudopolynomial dynamic program (@def-pseudopolynomial).
 
 ::: {#exm-subset-sum .example name="Subset sum"}
 
 Given positive integers $a_0,\dots,a_{n-1}$ and a target $T$, is there a subset with sum exactly $T$? This is a *decision problem*: the answer is yes or no. For $2,5,9,14$ the target $16=2+14$ is reachable, while $10$ is not.
 
 1. *Subproblems:* $x(i,t)$: does some subset of $a_i,\dots,a_{n-1}$ sum to $t$? For $0\le i\le n$, $0\le t\le T$.
-2. *Relation:* $a_i$ is used or not: $x(i,t)=x(i+1,t)\ \text{or}\ \bigl(t\ge a_i\ \text{and}\ x(i+1,t-a_i)\bigr)$.
+2. *Relation:* a subset leaves $a_i$ out, or contains it and then the rest sums to $t-a_i$: $x(i,t)=x(i+1,t)\ \text{or}\ \bigl(t\ge a_i\ \text{and}\ x(i+1,t-a_i)\bigr)$.
 3. *Order:* decreasing $i$. 4. *Base:* $x(i,0)=$ yes; $x(n,t)=$ no for $t\ge1$.
 5. *Original:* $x(0,T)$. 6. *Time:* $O(nT)$ subproblems with $O(1)$ work: $O(nT)$.
 
@@ -166,3 +166,27 @@ The subset sum table for $2,5,9,14$ and the target 16: a cell is true when the i
 The subset sum table for $2,5,9,14$: row $i$, column $t$ is shaded when some subset of $a_i,\dots,a_{n-1}$ sums to $t$. Rows are filled from the bottom ($i=n$: only $t=0$). The framed cell $x(0,16)$ is shaded ($16=2+14$), while $x(0,10)$ is not. The table has $(n+1)(T+1)$ cells, which grows with the value $T$, not just with $n$.
 
 :::
+
+## Counting subsets, in one row
+
+<!-- Added 2026-12-24 in our own words; not in the 6.006 notes. TODO: add a source if one is integrated later. -->
+
+How many subsets have the sum $t$? Every subset leaves $a_i$ out or contains it, never both. So the same relation counts, with a sum in place of "or", and one row of the table is enough.
+
+::: {#prp-subset-sum-count .proposition name="Counting subsets by their sum"}
+
+Keep an array $z(0),\dots,z(T)$ with $z(0)=1$ and all other entries $0$. For each item $a$ in turn set
+$$z(t)\gets z(t)+z(t-a)\qquad\text{for }t=T,T-1,\dots,a.$$
+At the end $z(t)$ is the number of subsets of the items with sum $t$, in $O(nT)$ time and $O(T)$ space.
+
+:::
+
+::: {.proof}
+
+1. Suppose that before item $a$ every $z(t)$ counts the subsets of the earlier items with sum $t$. For no items this is right: only the empty subset, with sum $0$.
+
+2. Since $t$ runs downwards and $t-a<t$, the entry $z(t-a)$ has not been changed for item $a$ yet. So $z(t)$ becomes the number of subsets without $a$ plus the number of subsets with $a$, whose other items sum to $t-a$. For $t<a$ no subset with sum $t$ contains $a$.
+
+:::
+
+For $2,5,9,14$ this gives $z(16)=2$, from $2+14$ and $2+5+9$. If $t$ ran upwards, $z(t-a)$ could already contain $a$, and the item would be used several times, as in @thm-coin-ways. To decide only whether a sum is reachable, use yes and no with "or" in place of the sum.

@@ -23,6 +23,6 @@ Run the rule of @def-earliest-finish and find a largest compatible set (@def-int
 
 5. This is largest: checking all subsets of the eleven requests by computer finds no compatible set of size $5$, as @thm-earliest-finish guarantees.
 
-6. The optimal set is not unique. The set $\{2,4,9,11\}$ is also compatible, with intervals $[3,5),[5,7),[8,12),[12,16)$ (an interval ending at $5$ and one starting at $5$ do not overlap, since the intervals are half-open), and has the same size $4$. The theorem promises only that some optimal set contains the greedy first choice, and it does not say that every optimal set does.
+6. The optimal set is not unique. The set $\{2,4,9,11\}$ is also compatible, with intervals $[3,5),[5,7),[8,12),[12,16)$ (an interval ending at $5$ and one starting at $5$ do not overlap, since the intervals are half-open), and has the same size $4$. The theorem says that the greedy set is a largest one, not that it is the only one.
 
 :::

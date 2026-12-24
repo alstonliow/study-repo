@@ -2,7 +2,7 @@
 
 ::: {#exm-optimal-bst-misses .example name="Five keys with search misses" level="hard"}
 
-*Problem:* Five keys $k_1<\dots<k_5$ are searched with probabilities $0.15,\,0.10,\,0.05,\,0.10,\,0.20$. A search may also miss: it falls strictly between neighbouring keys, into one of six gaps $d_0,\dots,d_5$ ($d_0$ before $k_1$, $d_5$ after $k_5$), with probabilities $0.05,\,0.10,\,0.05,\,0.05,\,0.05,\,0.10$. A miss in a gap costs the number of key nodes passed, and the gap hangs below a key as an empty child. Find the tree with the least expected number of key comparisons, extending @exm-optimal-bst to misses.
+*Problem:* Five keys $k_1<\dots<k_5$ are searched with probabilities $0.15,\,0.10,\,0.05,\,0.10,\,0.20$. A search may also miss: it falls strictly between neighbouring keys, into one of six gaps $d_0,\dots,d_5$ ($d_0$ before $k_1$, $d_5$ after $k_5$), with probabilities $0.05,\,0.10,\,0.05,\,0.05,\,0.05,\,0.10$. A miss in a gap costs one more than the number of key nodes passed (the empty place where it ends counts as a node), and the gap hangs below a key as an empty child. Find the tree with the least expected number of nodes visited, extending @exm-optimal-bst to misses.
 
 *Solution:*
 
@@ -24,6 +24,6 @@
    $e(1,0)+e(2,5)=5+200=205$ for $k_1$; $e(1,1)+e(3,5)=45+130=175$ for $k_2$; $e(1,2)+e(4,5)=90+90=180$ for $k_3$; $e(1,3)+e(5,5)=125+50=175$ for $k_4$; $e(1,4)+e(6,5)=175+10=185$ for $k_5$.
    The least is $175$, so $e(1,5)=100+175=275$, an expected cost of $2.75$, with root $k_2$ (root $k_4$ ties).
 
-8. Tree for root $k_2$: its left subtree is $k_1$ alone; its right subtree is the optimal tree on $k_3,k_4,k_5$, whose root is $k_5$ (cost $130$) with left child $k_4$ and, below $k_4$, left child $k_3$. The expected cost $2.75$ beats the tree rooted at the most likely key $k_1$, whose best tree costs $\frac{100+205}{100}=3.05$.
+8. Tree for root $k_2$: its left subtree is $k_1$ alone; its right subtree is the optimal tree on $k_3,k_4,k_5$, whose root is $k_5$ (cost $130$) with left child $k_4$ and, below $k_4$, left child $k_3$. The expected cost $2.75$ beats the best tree rooted at the most likely key $k_5$, which costs $\frac{100+185}{100}=2.85$.
 
 :::

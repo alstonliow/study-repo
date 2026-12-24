@@ -38,7 +38,7 @@ and $C_0=1$, $C_{n+1}=\sum_{i=0}^{n}C_iC_{n-i}$. More generally, the number of p
 
 5. *Recurrence.* Split a nonempty balanced sequence at the bracket closing the first "(": it has the form $(A)B$ with $A$ balanced of $i$ pairs and $B$ balanced of $n-i$ pairs. This is a bijection onto pairs $(A,B)$, so $C_{n+1}=\sum_i C_iC_{n-i}$.
 
-6. *General case.* The same reflection argument applied to paths ending at height $h$ gives the stated difference of binomial coefficients.
+6. *General case.* A path from $(0,0)$ to $(m,h)$ has $\frac{m+h}2$ up steps. The bad ones correspond by the same reflection to the paths from $(0,-2)$ to $(m,h)$, which have $\frac{m+h}2+1$ up steps. The difference of the two binomial coefficients is the number of good paths.
 
 :::
 
@@ -67,8 +67,10 @@ $C_3=\binom63-\binom64=20-15=5$: the balanced sequences are $((()))$, $(()())$, 
 
 :::
 
-::: {#rmk-catalan-numbers-1 .remark name="Counting modulo a prime"}
+*Computing.* For large $n$ compute $\binom{2n}{n}-\binom{2n}{n+1}$ modulo a prime $p>2n$ from tables of factorials (@prp-binomial-mod-prime).
 
-For large $n$ compute $\binom{2n}{n}-\binom{2n}{n+1}$ modulo a prime $p>2n$ from factorial tables and modular inverses. If the first $k$ brackets are already fixed and leave balance $h\ge0$ (never negative so far), the remaining $m=2n-k$ steps form a path from height $h$ to $0$ that stays $\ge0$. Reflecting at $y=-1$ as in the proof gives $\binom{m}{(m-h)/2}-\binom{m}{(m-h)/2-1}$ such completions. Other objects counted by $C_n$: binary trees with $n$ nodes, triangulations of a convex $(n+2)$-gon, and monotone lattice paths below the diagonal.
+*A given beginning.* Suppose the first $k$ of the $2n$ brackets are fixed. If a closing bracket is ever one too many, there is no completion. Otherwise let $h\ge0$ be the number of open brackets that are left. The other $m=2n-k$ steps form a path from height $h$ down to $0$ that stays at or above $0$. Read backwards it is a path from $0$ up to $h$, so by @thm-catalan there are
+$$\binom m{(m+h)/2}-\binom m{(m+h)/2+1}$$
+completions, and none if $h>m$ or if $2n$ is odd.
 
-:::
+*Other objects.* $C_n$ also counts the binary trees with $n$ nodes, the triangulations of a convex polygon with $n+2$ corners, and the lattice paths that stay on one side of the diagonal (@sec-math-combinatorics-foundations-catalan-interpretations).

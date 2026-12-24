@@ -7,9 +7,7 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 17 and Recitation 17, in our own wording; examples our own (checked by computation); proofs written out in steps. Split from cs/algorithm-design/more-dynamic-programs on 2026-11-25 (one problem per note, SPEC §8.6). -->
 
-Substring subproblems, expanded with two goals: the largest and the smallest value.
-
-The same interval recurrence, for the cheapest order of multiplying six matrices, is worked in @exm-matrix-chain-table.
+How should parentheses be placed so that an expression becomes as large as possible? The subproblems are substrings, with two goals for each: its largest and its smallest value.
 
 ::: {#exm-arithmetic-parenthesization .example name="Arithmetic parenthesization"}
 
@@ -19,15 +17,20 @@ Maximising each part is not enough: $(-3)\times(-3)>(-2)\times(-2)$, so a large 
 
 1. *Subproblems:* $x(i,j,\mathrm{opt})$, the minimum ($\mathrm{opt}=\min$) or maximum ($\mathrm{opt}=\max$) value of $a_i\ast_{i+1}\cdots\ast_{j-1}a_{j-1}$ over all parenthesizations, for $0\le i<j\le n$.
 2. *Relation:* guess the operation $\ast_k$ evaluated last, and the extreme of each side:
-   $$x(i,j,\mathrm{opt})=\mathrm{opt}\bigl\{x(i,k,\mathrm{opt}')\ast_kx(k,j,\mathrm{opt}''):i<k<j;\ \mathrm{opt}',\mathrm{opt}''\in\{\min,\max\}\bigr\}.$$
+   $$\begin{aligned}
+   x(i,j,\mathrm{opt})=\mathrm{opt}\bigl\{&x(i,k,\mathrm{opt}')\ast_kx(k,j,\mathrm{opt}''):\\
+   &i<k<j,\ \ \mathrm{opt}',\mathrm{opt}''\in\{\min,\max\}\bigr\}.
+   \end{aligned}$$
    This is right because the left side ranges over values in $[x(i,k,\min),x(i,k,\max)]$ and the right side over $[x(k,j,\min),x(k,j,\max)]$, and $l+r$ and $l\times r$ are linear in each argument separately, so their extremes over such a rectangle are reached at its corners.
 3. *Order:* increasing $j-i$. 4. *Base:* $x(i,i+1,\mathrm{opt})=a_i$.
 5. *Original:* $x(0,n,\max)$; parent pointers (two per subproblem) give the parenthesization as a binary tree.
-6. *Time:* $O(n^2)$ subproblems with $O(n)$ work each: $O(n^3)$.
+6. *Time:* $O(n^2)$ subproblems with $O(n)$ work each: $O(n^3)$, if an operation on two numbers counts as $O(1)$. The values can be huge: a product of nineteen factors $10$ no longer fits into 64 bits.
 
 In the example, $x(0,4,\min)=-14$, from $2\times\bigl(-3+1\times(-4)\bigr)$.
 
 :::
+
+A recurrence of the same form, for the cheapest order of multiplying six matrices, is worked in @exm-matrix-chain-table.
 
 ```{=latex}
 \begin{algorithm}

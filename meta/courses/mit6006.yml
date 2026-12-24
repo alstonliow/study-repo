@@ -24,7 +24,6 @@ exclude:
   - prob-clrs3e-8-q1
   - prob-clrs3e-8-q2
   - prob-clrs3e-8-q3
-  - prob-clrs3e-8-q4
   - prob-clrs3e-8-q5
   - prob-clrs3e-8-q6
   - prob-clrs3e-8-q7
@@ -77,6 +76,15 @@ exclude:
   - prp-negative-cycle-parents
   - prp-dag-longest-paths
   - prp-dag-count-paths
+  - prp-dp-relation
+  - prp-subproblem-state-test
+  - exm-subproblem-state-two-days
+  - prp-subset-sum-count
+  - prp-knapsack-bounded
+  - thm-lis-tails
+  - prp-count-shortest-paths
+  - prp-floyd-warshall-one-table
+  - prp-floyd-warshall-negative-cycle
 
 chapters:
   - num: 1

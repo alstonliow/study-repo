@@ -49,7 +49,7 @@ nodes:
     title: Bit Strings
     at: {web: '1617'}
     url: https://cses.fi/problemset/task/1617
-    practises: [math/discrete/number-theory/modular-exponentiation, math/discrete/number-theory/modular-arithmetic]
+    practises: [math/discrete/number-theory/modular-exponentiation, math/discrete/number-theory/modular-arithmetic, cs/algorithm-patterns/working-with-remainders]
   - id: res-cses-gray-code
     kind: problem
     title: Gray Code
@@ -135,7 +135,7 @@ nodes:
     title: Trailing Zeros
     at: {web: '1618'}
     url: https://cses.fi/problemset/task/1618
-    practises: [math/discrete/number-theory/divisibility-and-primes]
+    practises: [math/discrete/number-theory/divisibility-and-primes, cs/algorithm-patterns/divisors-and-factorisation]
   - id: res-cses-coin-piles
     kind: problem
     title: Coin Piles
@@ -306,7 +306,7 @@ nodes:
     at: {web: '1620'}
     url: https://cses.fi/problemset/task/1620
     lists: [usaco-guide]
-    practises: [cs/sorting/binary-search]
+    practises: [cs/algorithm-patterns/binary-search-on-the-answer]
   - id: res-cses-tasks-and-deadlines
     kind: problem
     title: Tasks and Deadlines
@@ -327,7 +327,7 @@ nodes:
     at: {web: '1642'}
     url: https://cses.fi/problemset/task/1642
     lists: [usaco-guide]
-    practises: [cs/data-structures/hashing]
+    practises: [cs/algorithm-patterns/hashing-techniques]
   - id: res-cses-nearest-smaller-values
     kind: problem
     title: Nearest Smaller Values
@@ -369,7 +369,7 @@ nodes:
     at: {web: '1085'}
     url: https://cses.fi/problemset/task/1085
     lists: [usaco-guide]
-    practises: [cs/sorting/binary-search]
+    practises: [cs/algorithm-patterns/binary-search-on-the-answer]
   - id: res-cses-movie-festival-ii
     kind: problem
     title: Movie Festival II
@@ -451,7 +451,7 @@ nodes:
     at: {web: '1638'}
     url: https://cses.fi/problemset/task/1638
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/subproblem-design]
+    practises: [cs/algorithm-design/subproblem-design, cs/algorithm-patterns/dynamic-programming-techniques]
   - id: res-cses-book-shop
     kind: problem
     title: Book Shop
@@ -465,7 +465,7 @@ nodes:
     at: {web: '1746'}
     url: https://cses.fi/problemset/task/1746
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/subproblem-design]
+    practises: [cs/algorithm-design/subproblem-design, cs/algorithm-patterns/dynamic-programming-techniques]
   - id: res-cses-counting-towers
     kind: problem
     title: Counting Towers
@@ -889,7 +889,7 @@ nodes:
     at: {web: '1749'}
     url: https://cses.fi/problemset/task/1749
     lists: [usaco-guide]
-    practises: [cs/data-structures/order-statistic-trees, cs/data-structures/augmented-search-trees]
+    practises: [cs/data-structures/order-statistic-trees, cs/data-structures/augmented-search-trees, cs/range-queries/fenwick-trees]
   - id: res-cses-salary-queries
     kind: problem
     title: Salary Queries
@@ -1163,7 +1163,7 @@ nodes:
     at: {web: '2185'}
     url: https://cses.fi/problemset/task/2185
     lists: [usaco-guide]
-    practises: [math/combinatorics/foundations/inclusion-exclusion]
+    practises: [math/combinatorics/foundations/inclusion-exclusion, cs/algorithm-patterns/counting-techniques]
   - id: res-cses-counting-coprime-pairs
     kind: problem
     title: Counting Coprime Pairs
@@ -1176,7 +1176,7 @@ nodes:
     title: Next Prime
     at: {web: '3396'}
     url: https://cses.fi/problemset/task/3396
-    practises: [math/discrete/number-theory/sieve-of-eratosthenes]
+    practises: [math/discrete/number-theory/sieve-of-eratosthenes, cs/algorithm-patterns/divisors-and-factorisation]
   - id: res-cses-binomial-coefficients
     kind: problem
     title: Binomial Coefficients
@@ -1190,7 +1190,7 @@ nodes:
     at: {web: '1715'}
     url: https://cses.fi/problemset/task/1715
     lists: [usaco-guide]
-    practises: [math/combinatorics/foundations/combinations, math/combinatorics/foundations/selection]
+    practises: [math/combinatorics/foundations/combinations, math/combinatorics/foundations/selection, cs/algorithm-patterns/counting-techniques]
   - id: res-cses-distributing-apples
     kind: problem
     title: Distributing Apples
@@ -1216,7 +1216,7 @@ nodes:
     at: {web: '3398'}
     url: https://cses.fi/problemset/task/3398
     lists: [usaco-guide]
-    practises: [math/discrete/number-theory/divisibility-and-primes, math/discrete/number-theory/sieve-of-eratosthenes, math/combinatorics/permutations-and-statistics/permutations]
+    practises: [math/discrete/number-theory/divisibility-and-primes, math/discrete/number-theory/sieve-of-eratosthenes, math/combinatorics/permutations-and-statistics/permutations, cs/algorithm-patterns/divisors-and-factorisation]
   - id: res-cses-bracket-sequences-i
     kind: problem
     title: Bracket Sequences I
@@ -1281,7 +1281,7 @@ nodes:
     title: Moving Robots
     at: {web: '1726'}
     url: https://cses.fi/problemset/task/1726
-    practises: [math/probability/random-variables/indicator-variables, math/probability/random-variables/expectation-and-variance, math/probability/markov-chains/finite-markov-chains]
+    practises: [math/probability/random-variables/indicator-variables, math/probability/random-variables/expectation-and-variance, math/probability/markov-chains/finite-markov-chains, cs/algorithm-patterns/expected-values]
   - id: res-cses-candy-lottery
     kind: problem
     title: Candy Lottery
@@ -1294,13 +1294,13 @@ nodes:
     title: Dice Probability
     at: {web: '1725'}
     url: https://cses.fi/problemset/task/1725
-    practises: [math/probability/foundations/sample-spaces, math/probability/foundations/events]
+    practises: [math/probability/foundations/sample-spaces, math/probability/foundations/events, cs/algorithm-patterns/expected-values]
   - id: res-cses-inversion-probability
     kind: problem
     title: Inversion Probability
     at: {web: '1728'}
     url: https://cses.fi/problemset/task/1728
-    practises: [math/probability/random-variables/expectation-and-variance]
+    practises: [math/probability/random-variables/expectation-and-variance, cs/algorithm-patterns/expected-values]
   - id: res-cses-stick-game
     kind: problem
     title: Stick Game
@@ -1373,7 +1373,7 @@ nodes:
     at: {web: '1753'}
     url: https://cses.fi/problemset/task/1753
     lists: [usaco-guide]
-    practises: [cs/strings/knuth-morris-pratt, cs/strings/rabin-karp]
+    practises: [cs/strings/knuth-morris-pratt, cs/strings/rabin-karp, cs/algorithm-patterns/string-hashing]
   - id: res-cses-finding-borders
     kind: problem
     title: Finding Borders
@@ -1418,7 +1418,7 @@ nodes:
     title: Palindrome Queries
     at: {web: '2420'}
     url: https://cses.fi/problemset/task/2420
-    practises: [cs/strings/rabin-karp, cs/range-queries/fenwick-trees]
+    practises: [cs/strings/rabin-karp, cs/range-queries/fenwick-trees, cs/algorithm-patterns/string-hashing]
   - id: res-cses-finding-patterns
     kind: problem
     title: Finding Patterns
@@ -1616,7 +1616,7 @@ nodes:
     title: Hamming Distance
     at: {web: '2136'}
     url: https://cses.fi/problemset/task/2136
-    practises: [cs/algorithm-patterns/bitset-optimization, cs/data-representation/bits-and-bit-operations]
+    practises: [cs/algorithm-patterns/bitset-optimization, cs/data-representation/bits-and-bit-operations, cs/algorithm-patterns/bit-techniques]
   - id: res-cses-corner-subgrid-check
     kind: problem
     title: Corner Subgrid Check
@@ -1882,7 +1882,7 @@ nodes:
     title: Counting Bits
     at: {web: '1146'}
     url: https://cses.fi/problemset/task/1146
-    practises: [cs/algorithm-design/digit-dp, cs/data-representation/bits-and-bit-operations]
+    practises: [cs/algorithm-design/digit-dp, cs/data-representation/bits-and-bit-operations, cs/algorithm-patterns/bit-techniques]
   - id: res-cses-maximum-xor-subarray
     kind: problem
     title: Maximum Xor Subarray
@@ -2208,7 +2208,7 @@ nodes:
     title: Grid Paths II
     at: {web: '1078'}
     url: https://cses.fi/problemset/task/1078
-    practises: [math/combinatorics/foundations/combinations, math/combinatorics/foundations/inclusion-exclusion]
+    practises: [math/combinatorics/foundations/combinations, math/combinatorics/foundations/inclusion-exclusion, cs/algorithm-patterns/counting-techniques]
   - id: res-cses-counting-permutations
     kind: problem
     title: Counting Permutations
@@ -2297,7 +2297,7 @@ nodes:
     at: {web: '1670'}
     url: https://cses.fi/problemset/task/1670
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/breadth-first-search]
+    practises: [cs/graph-algorithms/breadth-first-search, cs/algorithm-patterns/graph-modelling]
   - id: res-cses-beautiful-permutation-ii
     kind: problem
     title: Beautiful Permutation II
@@ -2311,7 +2311,7 @@ nodes:
     at: {web: '2422'}
     url: https://cses.fi/problemset/task/2422
     lists: [usaco-guide]
-    practises: [cs/sorting/binary-search, cs/sorting/ternary-search]
+    practises: [cs/algorithm-patterns/binary-search-on-the-answer]
   - id: res-cses-bubble-sort-rounds-ii
     kind: problem
     title: Bubble Sort Rounds II
@@ -2370,7 +2370,7 @@ nodes:
     title: Writing Numbers
     at: {web: '1086'}
     url: https://cses.fi/problemset/task/1086
-    practises: [cs/sorting/binary-search]
+    practises: [cs/algorithm-patterns/binary-search-on-the-answer]
   - id: res-cses-maximum-building-i
     kind: problem
     title: Maximum Building I

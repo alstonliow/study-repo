@@ -7,6 +7,8 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 10 and Recitation 10, in our own wording; proofs written out in steps. -->
 
+How do we explore a graph with as little bookkeeping as possible? Follow edges to new vertices as long as there are any, and go one step back when there are none. A recursive function does exactly this.
+
 ## Depth-first search
 
 ::: {#def-dfs .definition name="Depth-first search"}
@@ -14,8 +16,6 @@ status: draft
 *Depth-first search* (DFS) from $s$: set $P(s)$ empty and call $\mathrm{visit}(s)$, where $\mathrm{visit}(u)$ does the following: for each $v\in\operatorname{Adj}(u)$ that has no parent yet (and is not $s$), set $P(v)=u$ and call $\mathrm{visit}(v)$. When the loop ends, the visit of $u$ *finishes*.
 
 :::
-
-Start and finish times and the kinds of edges are worked in @exm-dfs-six-vertices.
 
 ```{=latex}
 \begin{algorithm}
@@ -38,6 +38,8 @@ Start and finish times and the kinds of edges are worked in @exm-dfs-six-vertice
 One visit from $u$ on the digraph of @exm-dfs-six-vertices, edge by edge.
 :::
 
+In a program, "unset" and "none" must be two different values, for example $-2$ and $-1$. Otherwise $s$ counts as unvisited and is visited again.
+
 DFS follows a walk as far as it can, then backs up to the most recent vertex with an unexplored edge. Unlike BFS its parent tree need not consist of shortest paths, but it reaches the same vertices.
 
 ::: {#thm-dfs .theorem name="Depth-first search"}
@@ -55,6 +57,8 @@ DFS from $s$ visits exactly the vertices reachable from $s$, and for each such $
 3. *Time.* Each vertex is visited at most once, because it gets a parent before its visit. A visit of $u$ does $O(1)$ work per out-neighbour, so the total is $O\bigl(\sum_u\deg(u)\bigr)=O(|E|)$ (plus $O(1)$ for $s$).
 
 :::
+
+*Recursion depth.* On a path of $n$ vertices the calls are nested $n$ deep. For $n$ of $10^5$ and more this can exceed the call stack of a program, which then crashes. The remedy is a stack of your own that holds, for every open visit, the vertex $u$ and the position reached in $\operatorname{Adj}(u)$. Look at the top entry: if its list has a next neighbour, advance the position and push the neighbour if it is new; if not, $u$ finishes and is popped.
 
 ## Exploring the whole graph
 
@@ -80,6 +84,50 @@ To explore every vertex, not only those reachable from one source, use *Full-DFS
 ::: {#fig-depth-first-search-4 .animation also="visit"}
 Full-DFS on the digraph of @exm-dfs-six-vertices: a run from $u$, then a run from $w$.
 :::
+
+## Start and finish times
+
+Let a clock advance by $1$ whenever a visit starts or finishes, and let $d(u)$ and $f(u)$ be the times at which the visit of $u$ starts and finishes. A *descendant* of $u$ is a vertex from which the parent pointers lead to $u$; then $u$ is its *ancestor*. The times of a graph with six vertices are worked in @exm-dfs-six-vertices.
+
+::: {#prp-dfs-intervals .proposition name="Nested intervals"}
+
+Let $d(u)<d(v)$ in a Full-DFS. Either $f(u)<d(v)$, and $v$ is not a descendant of $u$; or $d(u)<d(v)<f(v)<f(u)$, and $v$ is a descendant of $u$.
+
+:::
+
+::: {.proof}
+
+1. If the visit of $u$ is over when $v$ starts, then $f(u)<d(v)$. All descendants of $u$ are visited by calls made during the visit of $u$, so $v$ is not one.
+
+2. Otherwise $v$ starts while $\mathrm{visit}(u)$ is running. Then $\mathrm{visit}(v)$ was called by $\mathrm{visit}(u)$, directly or through other calls, so $v$ is a descendant. An inner call ends before the outer one, so $f(v)<f(u)$.
+
+:::
+
+::: {#def-dfs-edge-kinds .definition name="Kinds of edges"}
+
+After a Full-DFS of a digraph, an edge $(u,v)$ is
+
+1. a *tree edge* if $v$ was visited along it, so that $P(v)=u$;
+2. a *back edge* if $v$ is $u$ or an ancestor of $u$;
+3. a *forward edge* if $v$ is a descendant of $u$ but the edge is not a tree edge;
+4. a *cross edge* otherwise.
+
+:::
+
+The times tell the kinds apart. For tree and forward edges $d(u)<d(v)<f(v)<f(u)$, and for back edges $d(v)\le d(u)<f(u)\le f(v)$. For cross edges $f(v)<d(u)$. Indeed, a neighbour $v$ that is unvisited when $u$ starts is visited before $u$ finishes, and so becomes a descendant. So a cross edge has $d(v)<d(u)$. Since $u$ is not a descendant of $v$, @prp-dfs-intervals gives $f(v)<d(u)$.
+
+In an undirected graph every edge is examined from both ends. Classify it when it is examined for the first time. Then there are only tree and back edges: the end that is visited first is an ancestor of the other (step 2 in the proof of @thm-dfs-undirected-cycle), and if the other end is not reached along this edge, it examines the edge first.
+
+## Values on a rooted tree
+
+On a tree, DFS from the root can compute a value for every vertex in $O(|V|)$ time, in two ways.
+
+- *On the way back*, from the children: when $u$ finishes, the values of all its children are known. The number of vertices below and including $u$ is $1$ plus the sum of these numbers over its children.
+- *On the way down*, from the parent: the depth of a child is the depth of $u$ plus $1$. Pass such a value as an argument of $\mathrm{visit}$.
+
+For the tree with root $1$, children $2,3$ of $1$ and children $4,5$ of $3$, the sizes of the vertices $1,\dots,5$ are $5,1,3,1,1$ and the depths $0,1,1,2,2$.
+
+## Connected components
 
 ::: {#prp-connected-components-algorithm .proposition name="Connected components in linear time"}
 
@@ -147,6 +195,8 @@ Connected components by Full-DFS, starting runs in alphabetical order. Each run 
 
 <!-- Added 2026-12-24 in our own words (owner decision 2026-12-24); not in the 6.006 notes. TODO: add a source if one is integrated later. -->
 
+## Cycles in undirected graphs
+
 In an undirected graph a search sees every tree edge again from its other end, which is not a cycle.
 
 ::: {#thm-dfs-undirected-cycle .theorem name="Cycles in undirected graphs"}
@@ -166,5 +216,7 @@ An undirected graph $G$ has a cycle if and only if some visit of Full-DFS, at a 
 4. So $v$ is an ancestor of $u$ other than $P(u)$, at least two parent steps above $u$: the tree path and the edge form a cycle. Full-DFS takes $O(|V|+|E|)$ time and reading the path $O(|V|)$.
 
 :::
+
+The same search counts the connected regions of a grid (@def-grid-graph), where the neighbours of a cell are computed instead of stored.
 
 The finishing order of Full-DFS also gives a topological order of a DAG and detects directed cycles (@sec-cs-graph-algorithms-topological-sort).

@@ -51,11 +51,13 @@ Kruskal's algorithm returns an MST in $O(|E|\log|V|)$ time.
 
 1. When an edge $e=\{u,v\}$ is added, let $S$ be the component of $u$ in the forest built so far. The cut $(S,V\setminus S)$ respects the chosen edges, and $e$ crosses it. Every lighter edge was already examined and either added or skipped, and neither kind crosses this cut (added edges lie inside components; a skipped edge joined two vertices of one component). So $e$ is a lightest crossing edge, and @thm-cut-property applies.
 
-2. By induction the chosen edges always lie in some MST; at the end they connect $G$, so they form an MST.
+2. By induction the chosen edges always lie in some MST. At the end the two ends of every edge of $G$ are in one component: the edge was added, or it was skipped because they already were. Since $G$ is connected, so is the forest, and it is an MST.
 
 3. Sorting takes $O(|E|\log|E|)=O(|E|\log|V|)$, and the $O(|E|)$ union-find operations take $O(|E|\,\alpha(|V|))$ (@thm-union-find-ackermann).
 
 :::
+
+If fewer than $|V|-1$ edges have been added at the end, $G$ is not connected and has no spanning tree. The total weight needs `long long`.
 
 ::: {#fig-minimum-spanning-trees-1}
 

@@ -14,6 +14,9 @@ outline_from: "MIT 6.046J Design and Analysis of Algorithms, Spring 2015, Lectur
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Path stage 5 additions (2026-12-24): not in this course's material
+  - exm-interval-merging-piles
+  - prp-interval-split
   # CLRS 3e problems in shared notes (2026-12-09)
   - prob-clrs3e-4-q5
   - prob-clrs3e-4-q6
@@ -24,6 +27,7 @@ exclude:
   - prob-clrs3e-7-q4
   - prob-clrs3e-7-q5
   - prob-clrs3e-7-q6
+  - prob-clrs3e-8-q4
   - prob-clrs3e-9-q1
   - prob-clrs3e-9-q2
   - prob-clrs3e-9-q3
@@ -110,6 +114,8 @@ exclude:
   - prob-mit6006s20-6-q6
   # Path stage 4 additions (2026-12-24): not in the lecture or recitation notes
   - prp-cycle-property
+  - prp-mst-edge-test
+  - prp-mst-bottleneck
 
 chapters:
   - num: 1

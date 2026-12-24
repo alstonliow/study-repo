@@ -53,7 +53,10 @@ Each group of four bits, counted from the least significant end, is one hexadeci
 ::: {#def-bitwise-operations .definition name="Bitwise operations"}
 
 For bit vectors $x,y$ of equal width, C's operators `&`, `|`, `^` and `~` act bit by bit:
-$$(x\,\&\,y)_i=x_i\wedge y_i,\quad (x\mid y)_i=x_i\vee y_i,\quad (x\,\hat{}\,y)_i=x_i\oplus y_i,\quad (\mathord{\sim}x)_i=\neg x_i .$$
+$$\begin{aligned}
+(x\,\&\,y)_i&=x_i\wedge y_i, & (x\mid y)_i&=x_i\vee y_i,\\
+(x\,\hat{}\,y)_i&=x_i\oplus y_i, & (\mathord{\sim}x)_i&=\neg x_i .
+\end{aligned}$$
 
 :::
 
@@ -178,8 +181,6 @@ Shifting the byte $10100010$: the shaded cells are the bits filled in. A logical
 
 :::
 
-::: {#rmk-bits-and-bit-operations-1 name="Why large shift amounts are undefined"}
+*Why large shift amounts are undefined.* On x86-64 the shift instructions use only the low $5$ bits of the count for 32-bit operands (low $6$ bits for 64-bit operands), so `x << 32` on a 32-bit `int` may compile to a shift by $0$. Other machines behave differently, so the C standard leaves the result undefined; portable code keeps $0\le k<w$.
 
-On x86-64 the shift instructions use only the low $5$ bits of the count for 32-bit operands (low $6$ bits for 64-bit operands), so `x << 32` on a 32-bit `int` may compile to a shift by $0$. Other machines behave differently, so the C standard leaves the result undefined; portable code keeps $0\le k<w$.
-
-:::
+Reading and changing single bits, and techniques for problems about them, are in @sec-cs-algorithm-patterns-bit-techniques.

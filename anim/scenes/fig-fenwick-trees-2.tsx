@@ -26,8 +26,8 @@ export default makeScene2D(function* (view) {
       const slow = (e: FenEvent) => keys.has(e);
       return {
         lines: {
-          build: '^Input', call: e => (e.op === 'prefix' ? '#1' : '#7'), init: '#2', test: e => (e.op === 'prefix' ? '#3' : '#8'),
-          take: '#4', bump: '#9', return: '#6', done: '#10',
+          build: '^Input', call: e => (e.op === 'prefix' ? '#1' : '#8'), init: '#2', test: e => (e.op === 'prefix' ? '#3' : '#9'),
+          take: '#4', bump: '#10', return: '#6', done: '#11',
         },
         key: {build: key, call: key, take: key, bump: key, return: key, done: key},
         slow: {build: slow, call: slow, take: slow, bump: slow, return: slow, done: slow},

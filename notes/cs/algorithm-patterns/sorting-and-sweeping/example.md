@@ -24,7 +24,7 @@
 
 2. $M_1,\dots,M_5=-\infty,4,4,8,9$. By @prp-left-end-sweep, interval $j$ meets no earlier one exactly when $l_j>M_j$: this holds for $[1,4]$, $[6,8]$ and $[11,12]$.
 
-3. A later interval $k$ has $l_k\ge l_j$, so it meets interval $j$ exactly when $l_k\le r_j$. The smallest later left end is $l_{j+1}$, so it is enough to check $l_{j+1}\le r_j$. This holds for $[1,4]$ ($2\le4$) and $[6,8]$ ($7\le8$), and $[11,12]$ is last.
+3. A later interval $k$ has $l_k\ge l_j$, so it meets interval $j$ exactly when $l_k\le r_j$. The smallest later left end is $l_{j+1}$, so it is enough to check $l_{j+1}\le r_j$. So $[1,4]$ ($2\le4$) and $[6,8]$ ($7\le8$) meet a later interval, and $[11,12]$ is last.
 
 4. Only $[11,12]$ meets no other interval. The whole computation is one sort and one pass, $O(n\log n)$.
 

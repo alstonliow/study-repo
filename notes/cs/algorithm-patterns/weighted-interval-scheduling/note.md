@@ -8,7 +8,7 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 1 and Recitation 1, in our own wording; examples our own (checked by computation); proofs written out in steps. Split from cs/algorithm-design/interval-subproblems on 2026-11-25 (one problem per note, SPEC §8.6). -->
 
-With weights on the requests, no greedy rule is optimal for interval scheduling (@def-interval-scheduling), but a dynamic program on suffixes is.
+Which compatible requests have the largest total weight? The greedy rule of @thm-earliest-finish ignores weights: from $[0,2)$ of weight $1$ and $[1,3)$ of weight $5$ it takes the first. Taking the heaviest request first fails too: $[0,3)$ of weight $3$ blocks $[0,1),[1,2),[2,3)$ of weight $2$ each. A dynamic program on suffixes solves the problem.
 
 ::: {#exm-weighted-interval-scheduling .example name="Weighted interval scheduling"}
 
@@ -20,6 +20,8 @@ Requests $[s(i),f(i))$ have weights $w(i)$; choose compatible requests of larges
 6. *Time:* sorting and the binary searches take $O(n\log n)$, and the $n$ subproblems $O(1)$ each.
 
 :::
+
+The relation is right by @prp-dp-relation. A compatible choice from $i,\dots,n$ leaves request $i$ out, or it contains request $i$. In the second case the requests $i+1,\dots,\mathrm{next}(i)-1$ cannot be used: each starts at or after $s(i)$ and before $f(i)$, so it overlaps request $i$. The requests from $\mathrm{next}(i)$ on all start at $f(i)$ or later, so any compatible choice of them can be added.
 
 ```{=latex}
 \begin{algorithm}

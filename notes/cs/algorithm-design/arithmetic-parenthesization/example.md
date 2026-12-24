@@ -7,7 +7,8 @@
 *Solution:*
 
 1. Let $m(i,j)$ be the least cost of computing $A_i\cdots A_j$. The last product splits the interval at some $k$ with $i\le k<j$: the left factor is a $d_{i-1}\times d_k$ matrix and the right one is $d_k\times d_j$, so
-   $$m(i,j)=\min_{i\le k<j}\bigl\{m(i,k)+m(k+1,j)+d_{i-1}d_kd_j\bigr\},\qquad m(i,i)=0.$$
+   $$m(i,j)=\min_{i\le k<j}\bigl\{m(i,k)+m(k+1,j)+d_{i-1}d_kd_j\bigr\}\quad(i<j),$$
+   with $m(i,i)=0$.
 
 2. Length $2$: $m(1,2)=30\cdot35\cdot15=15750$, $m(2,3)=35\cdot15\cdot5=2625$, $m(3,4)=15\cdot5\cdot10=750$, $m(4,5)=5\cdot10\cdot20=1000$, $m(5,6)=10\cdot20\cdot25=5000$.
 

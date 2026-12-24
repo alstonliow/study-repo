@@ -7,13 +7,15 @@ status: draft
 
 <!-- Migrated from 1058note notes/chapters/07-number-theory.tex: Multiples and divisors; Prime numbers. -->
 
+When does one whole number divide another, and which numbers cannot be divided any further?
+
 ## Multiples and divisors
 
 ::: {#def-divisibility .definition name="Divisibility"}
 
 For $d\in\mathbb{Z}\setminus\{0\}$ and $n\in\mathbb{Z}$, $d$ *divides* $n$, written $d\mid n$, if $n=qd$ for some $q\in\mathbb{Z}$. Then $d$ is a *divisor* (or *factor*) of $n$, and $n$ is a *multiple* of $d$; otherwise we write $d\nmid n$. The set of all multiples of $d$ is
 $$d\mathbb{Z}=\{kd : k\in\mathbb{Z}\}.$$
-A divisor of $n$ is *proper* if it is neither $1$ nor $n$.
+For $n\ge1$, a divisor $d$ of $n$ is *proper* if $1<d<n$.
 
 :::
 
@@ -23,13 +25,7 @@ $2\mathbb{Z}$ is the set of even integers, and $10\mathbb{Z}=\{\dots,-20,-10,0,1
 
 :::
 
-Factoring $6000$ and counting its divisors, and trial division on $561$, are worked in @exm-factor-6000 and @exm-trial-division-561.
-
-::: {#rmk-divisibility-and-primes-1 .remark name="Zero is a special case"}
-
 Every $d\ne0$ divides $0$, since $0=0\cdot d$. So whenever divisors are involved, $0$ often needs separate treatment.
-
-:::
 
 ::: {#prp-divlinear .proposition name="Linearity of divisibility"}
 
@@ -45,13 +41,7 @@ Write $m=q_1d$ and $n=q_2d$. Then $xm+yn=(xq_1+yq_2)d$, and $xq_1+yq_2\in\mathbb
 
 :::
 
-::: {#rmk-divisibility-and-primes-2 .remark name="The converse fails"}
-
-$2\mid(3+5)$, but $2\nmid3$ and $2\nmid5$. Knowing that $d$ divides a sum tells you nothing about the individual terms.
-
-:::
-
-::: {#rmk-divisibility-and-primes-3 .remark name="Divisibility tests from the last digits"}
+The converse fails: $2\mid(3+5)$, but $2\nmid3$ and $2\nmid5$. Knowing that $d$ divides a sum tells you nothing about the individual terms.
 
 Some divisors can be detected from the decimal representation alone:
 
@@ -63,9 +53,7 @@ Some divisors can be detected from the decimal representation alone:
 
 - $4\mid n$ iff the last two digits of $n$ form a multiple of $4$.
 
-Only a fixed number of digits at the end matter, however large $n$ is (Exercise 7.9).
-
-:::
+Only a fixed number of digits at the end matter, however large $n$ is. For $4$, write $n=100h+t$, where $t$ is the number formed by the last two digits. Since $4\mid100h$, we have $4\mid n$ iff $4\mid t$. The other three follow in the same way from $n=10h+t$.
 
 ## Prime numbers
 
@@ -75,11 +63,7 @@ An integer $p>1$ is *prime* if it has no proper divisors. An integer $n>1$ that 
 
 :::
 
-::: {#rmk-divisibility-and-primes-4 .remark name="$1$ is neither"}
-
 $1$ is neither prime nor composite. Excluding it is what makes prime factorisations unique (@thm-fta): otherwise $6=2\cdot3=1\cdot2\cdot3=1\cdot1\cdot2\cdot3=\cdots$.
-
-:::
 
 ::: {#thm-primefactexists .theorem name="Existence of prime factorisation"}
 
@@ -125,19 +109,13 @@ Write $n=ab$ with $1<a\le b<n$. Then $a^2\le ab=n$, so $a\le\sqrt n$. By @thm-pr
 
 :::
 
-::: {#rmk-divisibility-and-primes-5 .remark name="Using the bound"}
-
 To test whether $n$ is prime, it is enough to try dividing by the primes up to $\sqrt n$. For example, $97$ is prime because none of $2,3,5,7$ divides it, and $11^2=121>97$.
 
-:::
+Factoring $6000$ and counting its divisors, and trial division on $561$, are worked in @exm-factor-6000 and @exm-trial-division-561. The algorithms for a program are in @sec-cs-algorithm-patterns-divisors-and-factorisation.
 
 <!-- Shortened 2026-11-17 (SPEC §7.8): the statement of the Prime Number Theorem is kept once, in @thm-prime-number-theorem (CS70 Note 7). -->
 
-::: {#rmk-divisibility-and-primes-6 .remark name="Density of primes (extra)"}
-
 Primes thin out, but only slowly: by the Prime Number Theorem (@thm-prime-number-theorem), an integer near $x$ is prime with probability about $1/\ln x$. This is why searching randomly for large primes (as needed in @sec-math-discrete-number-theory-diffie-hellman) is practical.
-
-:::
 
 ::: {#fig-divisibility-and-primes-1}
 

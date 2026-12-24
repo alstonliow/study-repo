@@ -8,12 +8,14 @@ status: draft
 
 <!-- Migrated from 1058note 08-counting-combinatorics.tex, §8.4. -->
 
-::: {#def-derangement .definition name="Derangement"}
-A *derangement* of $\{1,\dots,n\}$ is a permutation $\sigma$ with $\sigma(i)\neq i$ for every $i$ (no fixed points).
-:::
+If $n$ people take their hats at random, how likely is it that nobody gets their own?
 
 ::: {#def-fixed-point .definition name="Fixed point"}
-For a permutation $\sigma$ of $\{1,\dots,n\}$, $i$ is a *fixed point* if $\sigma(i)=i$. A derangement is a permutation with no fixed points.
+For a permutation $\sigma$ of $\{1,\dots,n\}$, $i$ is a *fixed point* if $\sigma(i)=i$.
+:::
+
+::: {#def-derangement .definition name="Derangement"}
+A *derangement* of $\{1,\dots,n\}$ is a permutation $\sigma$ with $\sigma(i)\neq i$ for every $i$ (no fixed points).
 :::
 
 ::: {#exm-permutations-of-three .example name="Permutations of $\{1,2,3\}$"}
@@ -92,7 +94,7 @@ Fix $j$. Positions $1,\dots,n-1$ must be filled with the values $\{1,\dots,n\}\s
 
 **Case 1** ($\sigma(j)=n$): Then $j$ and $n$ are swapped. The other $n-2$ elements $\{1,\dots,n\}\setminus\{j,n\}$ must fill their own positions with no fixed point: $D_{n-2}$ ways.
 
-**Case 2** ($\sigma(j)\ne n$): The constraints on positions $1,\dots,n-1$ are
+**Case 2** ($\sigma(j)\ne n$): The idea is to give the value $n$ the new name $j$. What remains is then a derangement of $n-1$ elements. The constraints on positions $1,\dots,n-1$ are
 $$
 \sigma(i)\ne i\quad (i\ne j), \qquad \sigma(j)\ne n,
 $$
@@ -148,6 +150,4 @@ $$
 the $n$-th partial sum of the Taylor series $e^{-1}=\sum_{k=0}^\infty \dfrac{(-1)^k}{k!}$ (this partial sum converges to $e^{-1}$ as $n\to\infty$).
 :::
 
-::: {#rmk-derangements-1 .remark name="Interpretation"}
-The fraction of permutations with *no* fixed point converges rapidly to $1/e\approx0.368$ -- already accurate to $4$ decimal places by $n=7$. This underlies the classic "hat-check problem": the probability nobody gets their own hat back, for $n$ people with hats mixed uniformly at random, is $D_n/n!\to1/e$, essentially independent of $n$ once $n$ is even moderately large.
-:::
+This answers the question at the beginning. The probability that nobody gets their own hat is $D_n/n!$, which is almost $1/e\approx0.368$ whether there are ten people or a thousand. From $n=7$ on the first four decimal places are right.

@@ -14,7 +14,7 @@
 
 3. The item $4$ is at index $8$, whose children would be indices $17$ and $18$. These do not exist, so stop.
 
-4. Check: $16\ge14,10$; $14\ge8,7$; $10\ge9,3$; $8\ge2,4$; $7\ge1$ at index $4$, whose only child is index $9$. The array is a max-heap. The item $4$ moved down two levels, and swapping with the *larger* child is what keeps $14$ above $10$ and $7$ in step 1.
+4. Check: $16\ge14,10$; $14\ge8,7$; $10\ge9,3$; $8\ge2,4$; $7\ge1$ at index $4$, whose only child is index $9$. The array is a max-heap. The item $4$ moved down two levels, and swapping with the *larger* child is what puts $14$ above both $4$ and $7$ in step 1.
 
 :::
 

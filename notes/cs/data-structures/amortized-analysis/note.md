@@ -181,19 +181,20 @@ The potential is the credit of the accounting method, stored in the whole struct
 
 ::: {#prp-table-doubling-halving .proposition name="Doubling and halving tables"}
 
-Let a table of size $m$ holding $n$ items double when an insertion finds it full and halve when a deletion leaves it a quarter full. With $\Phi=|2n-m|$ (and copying $n$ items costing $n$), insertions and deletions cost $O(1)$ amortized.
+Let a table of size $m$ holding $n$ items double when an insertion finds it full and halve when a deletion leaves it a quarter full. Start with an empty table of size $0$, whose first insertion makes a table of size $1$, and let storing, removing or copying one item cost $1$. With $\Phi=|2n-m|$ every insertion and deletion costs at most $3$ amortized.
 
 :::
 
 ::: {.proof}
 
-1. Right after a resize, $n=m/2$, so $\Phi=0$.
+1. *No resize.* The actual cost is $1$, and $n$ changes by $1$, so $\Phi$ changes by at most $2$: at most $3$ in all.
 
-2. An insertion or deletion without resizing has actual cost $1$ and changes $\Phi$ by at most $2$: amortized cost at most $3$.
+2. *Doubling.* Before the insertion $n=m\ge1$, so $\Phi=m$. Copying $m$ items and storing the new one costs $m+1$. Afterwards $m+1$ items are in a table of size $2m$, so $\Phi=2$. The amortized cost is $(m+1)+(2-m)=3$. The first insertion of all costs $1$ and raises $\Phi$ from $0$ to $1$.
 
-3. A doubling happens when $n=m$, so $\Phi=m$ before it; it costs $m$ to copy, after which $\Phi$ is about $0$. The release of potential pays for the copy, so the amortized cost is $O(1)$.
+3. *Halving.* After every operation a table of size $m\ge2$ holds more than $m/4$ items, since otherwise it would have been halved. So a halving with $m\ge4$ happens when $n$ drops from $m/4+1$ to $m/4$. Before it $\Phi=m/2-2$. Removing one item and copying $m/4$ costs $m/4+1$. Afterwards $m/4$ items are in a table of size $m/2$, so $\Phi=0$. The amortized cost is
+$$\Bigl(\frac m4+1\Bigr)-\Bigl(\frac m2-2\Bigr)=3-\frac m4\le2.$$
 
-4. A halving happens when $n=m/4$, so $\Phi=|m/2-m|=m/2$; copying $m/4$ items is paid by the drop of $\Phi$ to about $0$.
+4. For $m=2$ the last item is removed, nothing is copied, and $\Phi$ goes from $0$ to $1$: the amortized cost is $2$.
 
 :::
 
@@ -221,4 +222,4 @@ A table of size 4 grows to 8 when an insertion finds it full, and shrinks back t
 
 ## The charging method
 
-Another view is to *charge* the cost of an expensive operation to earlier cheap operations, and to show that no operation is charged more than a constant number of times. For the table, a doubling to size $2m$ is charged to the $m/2$ insertions since the previous resize, each paying $O(1)$, and these insertions are never charged again. Amortization is how the bounds for 2-3 trees, union-find (@sec-cs-data-structures-union-find) and dynamic arrays are proved.
+Another view is to *charge* the cost of an expensive operation to earlier cheap operations, and to show that no operation is charged more than a constant number of times. For the table, a doubling to size $2m$ is charged to the $m/2$ insertions since the previous resize, each paying $O(1)$, and these insertions are never charged again. Amortization is how the bounds for union-find (@sec-cs-data-structures-union-find) and dynamic arrays (@sec-cs-data-structures-dynamic-arrays) are proved.

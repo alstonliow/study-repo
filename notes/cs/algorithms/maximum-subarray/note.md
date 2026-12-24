@@ -1,11 +1,11 @@
 ---
-title: "Maximum Subarray by Divide and Conquer"
+title: "Maximum Subarray"
 sources: [clrs3e-4.1, mit6006r-16]
 requires: [cs/algorithms/divide-and-conquer]
 status: draft
 ---
 
-<!-- Added 2026-12-09 after CLRS 3e, Section 4.1, in our own words; proofs written out in steps. -->
+<!-- Added 2026-12-09 after CLRS 3e, Section 4.1, in our own words; proofs written out in steps. Order changed on 2026-12-24: the linear scan first. -->
 
 Given the price of a stock on each of $n$ days, find a day to buy and a later day to sell that maximise the profit. The best pair is not always (lowest price, highest price): with prices $10,11,7,10,6$ the best profit is $3$, from buying at $7$ and selling at $10$, while the lowest price $6$ comes last and the highest price $11$ comes before the low one.
 
@@ -22,6 +22,84 @@ is as large as possible.
 :::
 
 A maximum subarray need not be unique, so we speak of "a" maximum subarray. The problem has content only when some entries are negative: if all are nonnegative, the whole array is a maximum subarray. Trying every pair $(i,j)$ takes $\Theta(n^2)$ time, since the $\binom n2+n$ sums can each be obtained from an earlier one in constant time.
+
+## The linear scan
+
+<!-- Added 2026-12-24 after MIT 6.006 (Spring 2020), Recitation 16, in our own words; the proof written out in steps, the witness block and the all-negative case are ours. -->
+
+A maximum subarray must end somewhere, so it is enough to know, for each position $j$, the best sum of a block ending at $j$. Each of these follows from the one before in constant time.
+
+::: {#thm-maximum-subarray-scan .theorem name="Maximum subarray in linear time"}
+
+For $1\le j\le n$ let $E_j=\max_{1\le i\le j}\sum_{k=i}^{j}A_k$, the largest sum of a block ending at $j$. Then
+$$E_1=A_1,\qquad E_j=A_j+\max(E_{j-1},0)\quad(2\le j\le n),$$
+and the largest sum of a block of $A[1..n]$ is $\max_{1\le j\le n}E_j$. A maximum subarray is found in $\Theta(n)$ time with $O(1)$ extra space.
+
+:::
+
+::: {.proof}
+
+1. Only $A[1..1]$ ends at position $1$, so $E_1=A_1$.
+
+2. Let $j\ge2$. The blocks ending at $j$ are $A[j..j]$, with sum $A_j$, and the blocks $A[i..j]$ with $i<j$, with sum
+$$\sum_{k=i}^{j}A_k=\Bigl(\sum_{k=i}^{j-1}A_k\Bigr)+A_j.$$
+
+3. The term $A_j$ is the same for every $i<j$, and $A[i..j-1]$ with $i<j$ runs over exactly the blocks ending at $j-1$. So the largest sum with $i<j$ is $E_{j-1}+A_j$.
+
+4. Hence $E_j=\max(A_j,\,E_{j-1}+A_j)=A_j+\max(0,E_{j-1})$.
+
+5. Every block ends at exactly one position, so the largest block sum is $\max_jE_j$.
+
+6. In the algorithm below, after position $j$ the variable $e$ equals $E_j$, the block $A[s..j]$ has sum $e$, and $best=\max_{k\le j}E_k$ is the sum of $A[i^*..j^*]$. By induction on $j$: this holds for $j=1$ by step 1. From $j-1$ to $j$: if $e>0$, then $A[s..j]$ extends a best block ending at $j-1$, otherwise $s=j$; in both cases $e$ becomes $E_j$ by step 4, and $best$ and its block are replaced exactly when $E_j$ is larger.
+
+7. Each of the $n$ positions costs $O(1)$, and only a constant number of variables is kept.
+
+:::
+
+```{=latex}
+\begin{algorithm}
+\caption{Maximum subarray by one scan}
+\begin{algorithmic}
+\INPUT Array $A[1..n]$, $n\ge1$
+\OUTPUT Indices $(i^*,j^*)$ of a maximum subarray and its sum
+\STATE $e\gets A_1$; $s\gets1$; $best\gets A_1$; $(i^*,j^*)\gets(1,1)$
+\FOR{$j=2$ to $n$}
+    \IF{$e>0$}
+        \STATE $e\gets e+A_j$
+    \ELSE
+        \STATE $e\gets A_j$; $s\gets j$
+    \ENDIF
+    \IF{$e>best$}
+        \STATE $best\gets e$; $(i^*,j^*)\gets(s,j)$
+    \ENDIF
+\ENDFOR
+\RETURN $(i^*,j^*,best)$
+\end{algorithmic}
+\end{algorithm}
+```
+
+If every entry is negative, then $E_{j-1}<0$ for all $j\ge2$, so $E_j=A_j$ and the answer is the largest entry (@exm-maximum-subarray-negative). This is why $best$ starts at $A_1$: a scan that starts it at $0$ returns $0$ here, the sum of the empty block, which @def-maximum-subarray does not allow. In a program, sums of $2\cdot10^5$ entries of size up to $10^9$ need `long long`.
+
+::: {#fig-maximum-subarray-2}
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[x=0.68cm,y=0.68cm]
+\node[lab] at (-0.6,0.5) {$A_j$}; \node[lab] at (-0.6,-0.5) {$E_j$};
+\foreach \v/\e [count=\i] in {13/13, -3/10, -25/-15, 20/20, -3/17, -16/1, -23/-22, 18/18, 20/38, -7/31, 12/43, -5/38, -22/16, 15/31, -4/27, 7/34} {
+  \draw[cell frame] (\i-1,0) rectangle (\i,1); \draw[cell frame] (\i-1,-1) rectangle (\i,0);
+  \node[lab,tick] at (\i-0.5,0.5) {$\v$}; \node[lab,tick] at (\i-0.5,-0.5) {$\e$};
+  \node[lab,tick] at (\i-0.5,1.35) {$\i$};
+}
+\fill[overlapB] (7,0) rectangle (11,1); \draw[hl] (7,0) rectangle (11,1);
+\fill[overlapB] (10,-1) rectangle (11,0); \draw[hl] (10,-1) rectangle (11,0);
+\end{tikzpicture}
+\end{center}
+```
+
+One scan of the changes of @exm-maximum-subarray-prices. The largest entry of the second row is $E_{11}=43$, attained by the highlighted block $A[8..11]$; after a negative $E_{j-1}$ the next entry restarts at $E_j=A_j$.
+
+:::
 
 ## Divide and conquer
 
@@ -84,84 +162,6 @@ $$T(1)=\Theta(1),\qquad T(n)=2T(n/2)+\Theta(n).$$
 
 :::
 
-This matches merge sort and beats the $\Theta(n^2)$ brute force. The linear scan below (@thm-maximum-subarray-scan) is faster still.
+This beats the $\Theta(n^2)$ brute force, but not the linear scan (@thm-maximum-subarray-scan). It is worth knowing as a pattern: solve both halves, then handle what crosses the middle.
 
 A full run on the 16 daily price changes of a stock is in @exm-maximum-subarray-prices.
-
-## The linear scan
-
-<!-- Added 2026-12-24 after MIT 6.006 (Spring 2020), Recitation 16, in our own words; the proof written out in steps, the witness block and the all-negative case are ours. -->
-
-A maximum subarray must end somewhere, so it is enough to know, for each position $j$, the best sum of a block ending at $j$. Each of these follows from the one before in constant time.
-
-::: {#thm-maximum-subarray-scan .theorem name="Maximum subarray in linear time"}
-
-For $1\le j\le n$ let $E_j=\max_{1\le i\le j}\sum_{k=i}^{j}A_k$, the largest sum of a block ending at $j$. Then
-$$E_1=A_1,\qquad E_j=A_j+\max(E_{j-1},0)\quad(2\le j\le n),$$
-and the largest sum of a block of $A[1..n]$ is $\max_{1\le j\le n}E_j$. A maximum subarray is found in $\Theta(n)$ time with $O(1)$ extra space.
-
-:::
-
-::: {.proof}
-
-1. Only $A[1..1]$ ends at position $1$, so $E_1=A_1$.
-
-2. Let $j\ge2$. The blocks ending at $j$ are $A[j..j]$, with sum $A_j$, and the blocks $A[i..j]$ with $i<j$, with sum
-$$\sum_{k=i}^{j}A_k=\Bigl(\sum_{k=i}^{j-1}A_k\Bigr)+A_j.$$
-
-3. The term $A_j$ is the same for every $i<j$, and $A[i..j-1]$ with $i<j$ runs over exactly the blocks ending at $j-1$. So the largest sum with $i<j$ is $E_{j-1}+A_j$.
-
-4. Hence $E_j=\max(A_j,\,E_{j-1}+A_j)=A_j+\max(0,E_{j-1})$.
-
-5. Every block ends at exactly one position, so the largest block sum is $\max_jE_j$.
-
-6. In the algorithm below, after position $j$ the variable $e$ equals $E_j$, the block $A[s..j]$ has sum $e$, and $best=\max_{k\le j}E_k$ is the sum of $A[i^*..j^*]$. By induction on $j$: this holds for $j=1$ by step 1. From $j-1$ to $j$: if $e>0$, then $A[s..j]$ extends a best block ending at $j-1$, otherwise $s=j$; in both cases $e$ becomes $E_j$ by step 4, and $best$ and its block are replaced exactly when $E_j$ is larger.
-
-7. Each of the $n$ positions costs $O(1)$, and only a constant number of variables is kept.
-
-:::
-
-```{=latex}
-\begin{algorithm}
-\caption{Maximum subarray by one scan}
-\begin{algorithmic}
-\INPUT Array $A[1..n]$, $n\ge1$
-\OUTPUT Indices $(i^*,j^*)$ of a maximum subarray and its sum
-\STATE $e\gets A_1$; $s\gets1$; $best\gets A_1$; $(i^*,j^*)\gets(1,1)$
-\FOR{$j=2$ to $n$}
-    \IF{$e>0$}
-        \STATE $e\gets e+A_j$
-    \ELSE
-        \STATE $e\gets A_j$; $s\gets j$
-    \ENDIF
-    \IF{$e>best$}
-        \STATE $best\gets e$; $(i^*,j^*)\gets(s,j)$
-    \ENDIF
-\ENDFOR
-\RETURN $(i^*,j^*,best)$
-\end{algorithmic}
-\end{algorithm}
-```
-
-If every entry is negative, then $E_{j-1}<0$ for all $j\ge2$, so $E_j=A_j$ and the answer is the largest entry (@exm-maximum-subarray-negative). This is why $best$ starts at $A_1$: a scan that starts it at $0$ returns $0$ here, the sum of the empty block, which @def-maximum-subarray does not allow.
-
-::: {#fig-maximum-subarray-2}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=0.68cm,y=0.68cm]
-\node[lab] at (-0.6,0.5) {$A_j$}; \node[lab] at (-0.6,-0.5) {$E_j$};
-\foreach \v/\e [count=\i] in {13/13, -3/10, -25/-15, 20/20, -3/17, -16/1, -23/-22, 18/18, 20/38, -7/31, 12/43, -5/38, -22/16, 15/31, -4/27, 7/34} {
-  \draw[cell frame] (\i-1,0) rectangle (\i,1); \draw[cell frame] (\i-1,-1) rectangle (\i,0);
-  \node[lab,tick] at (\i-0.5,0.5) {$\v$}; \node[lab,tick] at (\i-0.5,-0.5) {$\e$};
-  \node[lab,tick] at (\i-0.5,1.35) {$\i$};
-}
-\fill[overlapB] (7,0) rectangle (11,1); \draw[hl] (7,0) rectangle (11,1);
-\fill[overlapB] (10,-1) rectangle (11,0); \draw[hl] (10,-1) rectangle (11,0);
-\end{tikzpicture}
-\end{center}
-```
-
-One scan of the changes of @exm-maximum-subarray-prices. The largest entry of the second row is $E_{11}=43$, attained by the highlighted block $A[8..11]$; after a negative $E_{j-1}$ the next entry restarts at $E_j=A_j$.
-
-:::

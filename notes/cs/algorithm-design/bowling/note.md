@@ -24,6 +24,8 @@ For values $3,-2,4,4,-1,2$ the best score is $21$: hit $3$ alone, skip $-2$, hit
 
 :::
 
+The relation is right by @prp-dp-relation. Among the pins $i,\dots,n-1$ either no throw hits pin $i$, or one throw hits it alone, or one throw hits it with pin $i+1$. What remains is a set of throws at the pins from $i+1$ or $i+2$ on, and any such set can be completed in this way.
+
 ```{=latex}
 \begin{algorithm}
 \caption{Bowling}
@@ -81,6 +83,6 @@ The best score for the pins $3,-2,4,4,-1,2$, filled from the last pin: each suff
 \end{center}
 ```
 
-The subproblem DAG of bowling for pin values $3,-2,4,4,-1,2$. A straight edge $B_i\to B_{i+1}$ handles pin $i$ alone (worth $\max\{v_i,0\}$: hit it or skip it); a curved edge $B_i\to B_{i+2}$ hits pins $i,i+1$ together (worth $v_iv_{i+1}$). The numbers under the vertices are $B(i)$, and the highlighted heaviest path from $B_0$ to $B_6$ has weight $21$.
+The subproblem DAG of bowling for pin values $3,-2,4,4,-1,2$, with every edge drawn from a subproblem to one that it uses. A straight edge $B_i\to B_{i+1}$ handles pin $i$ alone (worth $\max\{v_i,0\}$: hit it or skip it); a curved edge $B_i\to B_{i+2}$ hits pins $i,i+1$ together (worth $v_iv_{i+1}$). The numbers under the vertices are $B(i)$, and the highlighted heaviest path from $B_0$ to $B_6$ has weight $21$.
 
 :::

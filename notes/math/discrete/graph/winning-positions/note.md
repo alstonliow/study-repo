@@ -73,8 +73,4 @@ so the losing positions appear to be $n\equiv0,2\pmod 7$. Proof by induction on 
 
 :::
 
-::: {#rmk-winning-positions-1 .remark name="In practice"}
-
-Compute the table for small $n$, guess a pattern (often periodic), and prove it by the same induction, or keep the table if $n$ is small enough. For games with scores rather than win/lose, the same recursion over positions is minimax (@def-game-recurrences), memoised over the positions; for sums of independent games, see @sec-math-discrete-graph-sprague-grundy.
-
-:::
+In practice compute the table for small $n$, guess a pattern, which is often periodic, and prove it by the same induction. If $n$ is small enough, the table itself is the solution. For games with scores instead of winning and losing, the same recursion over positions is minimax (@def-game-recurrences). Sums of independent games are treated in @sec-math-discrete-graph-sprague-grundy.

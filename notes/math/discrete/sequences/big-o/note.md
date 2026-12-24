@@ -6,6 +6,9 @@ status: draft
 ---
 
 <!-- Migrated from 1058note notes/chapters/06-sequences-series.tex: Big-O notation. -->
+<!-- Order changed on 2026-12-24 (sections; remarks turned into prose); block ids unchanged. -->
+
+How do we compare the running times of two algorithms without counting every operation? For large inputs only the growth matters: a constant factor changes with the machine, the growth does not.
 
 ::: {#def-big-o .definition name="Big-O"}
 
@@ -14,11 +17,7 @@ $$a_n = O(f(n)) \iff \exists c,N\ \forall n\ge N\quad a_n \le c\cdot f(n).$$
 
 :::
 
-::: {#rmk-big-o-1 .remark name="Meaning"}
-
-$a_n=O(f(n))$ says that, from some point on, $a_n$ is at most a constant multiple of $f(n)$: $f$ is an upper bound on the growth of $(a_n)$, ignoring constant factors and small $n$. This is the Big-O Game of Exercise 6.11.
-
-:::
+So from some point on, $a_n$ is at most a constant multiple of $f(n)$: $f$ is an upper bound on the growth, ignoring constant factors and small $n$. To prove such a bound, name a pair $c,N$ and check the inequality.
 
 ::: {#exm-big-o-1 .example}
 
@@ -28,17 +27,11 @@ Let $t_n = 100n+10n^2+2n+\log n$. For $n\ge10$, each of $100n$, $10n^2$, $2n$, $
 
 Finding the constants of a tight bound, and a function that is not $O(n^2)$, are worked in @exm-theta-constants and @exm-not-big-o.
 
-::: {#rmk-big-o-2 .remark name="Constant factors don't matter"}
+*Constant factors do not matter.* $t_n=O(2^n)$, $t_n=O(4\cdot2^n)$ and $t_n=O(0.001\cdot2^n)$ all say the same, since $c$ can absorb any constant factor. So we just write $O(2^n)$.
 
-$t_n=O(2^n)$, $t_n=O(4\cdot2^n)$ and $t_n=O(0.001\cdot2^n)$ are all true, since the constant $c$ can absorb any constant factor. So we just write $O(2^n)$.
+*The base of an exponential does matter.* $t_n=O(3^n)$ is also true but looser. However $2^n=O(1.9^n)$ is *false*: $2^n/1.9^n=(2/1.9)^n\to\infty$, so no constant $c$ works.
 
-:::
-
-::: {#rmk-big-o-3 .remark name="Exponential bases do matter"}
-
-$t_n=O(3^n)$ is also true but looser. However $2^n=O(1.9^n)$ is *false*: $2^n/1.9^n=(2/1.9)^n\to\infty$, so no constant $c$ works. Unlike constant factors, different exponential bases are not interchangeable.
-
-:::
+## Lower and tight bounds
 
 ::: {#def-big-omega-big-theta-extra .definition name="Big-Omega, Big-Theta (extra)"}
 
@@ -46,11 +39,13 @@ $f(n)=\Omega(g(n))$ if $\exists c>0,N\ \forall n\ge N\ f(n)\ge c\,g(n)$ (a lower
 
 :::
 
-::: {#rmk-big-o-4 .remark name="Tight bounds (extra)"}
+$O$ alone gives only an upper bound: $n=O(n^2)$ is true but loose. $\Theta$ fixes the growth up to constants: $t_n=\Theta(n^2)$ in the example above, but $t_n$ is not $\Theta(2^n)$.
 
-$O$ alone only gives an upper bound: $n=O(n^2)$ is true but loose. $\Theta$ pins down the growth rate up to constants: $t_n=\Theta(n^2)$, but $t_n$ is not $\Theta(2^n)$.
+The functions met most often grow in this order, each strictly slower than the next:
+$$1,\quad\log n,\quad\sqrt n,\quad n,\quad n\log n,\quad n^2,\quad n^3,\quad2^n,\quad n!$$
+Every power of a logarithm grows more slowly than every positive power of $n$, and every power of $n$ more slowly than every exponential with base above $1$ (@thm-growth-hierarchy).
 
-:::
+## Running times
 
 ::: {#def-time-complexity-of-an-algorithm .definition name="Time complexity of an algorithm (extra)"}
 
@@ -76,17 +71,19 @@ At $10^9$ operations per second and $n=100$, an $n^3$ algorithm ($10^6$ operatio
 
 :::
 
+In a contest the same estimate tells which algorithm is fast enough. A C++ program does very roughly $10^8$ simple steps per second. For $n=2\cdot10^5$ and one second, $n\log_2n\approx3.5\cdot10^6$ steps are no problem, and $n^2=4\cdot10^{10}$ steps are far too many.
+
+## P and NP
+
+This section looks ahead; sorting, searching and the data structures do not use it.
+
 ::: {#def-classes-p-and-np-extra .definition name="Classes P and NP (extra)"}
 
 $P$ is the class of decision problems solvable by a polynomial-time algorithm. $NP$ is the class of decision problems whose “yes” answers have a certificate that can be *checked* in polynomial time, even if a certificate may be hard to *find*.
 
 :::
 
-::: {#rmk-big-o-5 .remark name="P vs.\ NP (extra)"}
-
-$P\subseteq NP$, since a polynomial-time solver can also check answers. Whether $P=NP$, i.e. whether every problem whose solutions are easy to check is also easy to solve, is the most famous open problem in computer science. For example, SAT (@sec-math-discrete-logic-propositional-representing-statements) is in $NP$: a proposed truth assignment is checked quickly by evaluating the formula, but no polynomial-time algorithm is known for finding one.
-
-:::
+$P\subseteq NP$, since a polynomial-time solver can also check answers. Whether $P=NP$, that is, whether every problem whose solutions are easy to check is also easy to solve, is the most famous open problem in computer science. For example, SAT (@sec-math-discrete-logic-propositional-representing-statements) is in $NP$: a proposed truth assignment is checked quickly by evaluating the formula, but no polynomial-time algorithm is known for finding one.
 
 ::: {#def-np-hard-np-complete-extra .definition name="NP-hard, NP-complete (extra)"}
 
@@ -94,11 +91,7 @@ A problem $H$ is *NP-hard* if every $L\in NP$ is polynomial-time reducible to $H
 
 :::
 
-::: {#rmk-big-o-6 .remark name="Why NP-complete problems matter (extra)"}
-
-If any one NP-complete problem had a polynomial-time algorithm, then composing it with the reductions would solve every problem in $NP$ in polynomial time, so $P=NP$. SAT was the first problem shown NP-complete (Cook–Levin, 1971); further problems are shown NP-complete by reducing a known NP-complete problem to them. Examples include $3$-SAT, Hamiltonian cycle, graph colouring, subset sum, and the decision version of TSP.
-
-:::
+If any one NP-complete problem had a polynomial-time algorithm, then composing it with the reductions would solve every problem in $NP$ in polynomial time, so $P=NP$. SAT was the first problem shown NP-complete (Cook–Levin, 1971; not proved here). Further problems are shown NP-complete by reducing a known NP-complete problem to them: $3$-SAT, Hamiltonian cycle, graph colouring, subset sum and the decision version of TSP are examples.
 
 ::: {#fig-big-o-1}
 

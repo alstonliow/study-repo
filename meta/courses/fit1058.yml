@@ -119,7 +119,6 @@ exclude:
   - def-matching
   - rmk-bipartite-graphs-hall
   - exm-platonic-solids
-  - rmk-solving-recurrences-akra-bazzi
   - exm-nontransitive-dice
   - exm-simpsons-paradox
   # CS70 homework problems (CS70 material, not in CN)
@@ -238,7 +237,6 @@ exclude:
   - exm-monty-hall                                   # Monty Hall (CS70, not in CN)
   # the owner's "(extra)" material, and remarks that belong to it
   - thm-division-rule                                # Division rule ("Second Rule of Counting") (extra)
-  - rmk-combinations-2                               # remark on the block above
   - prp-hockey-stick                                 # Hockey-stick identity (extra)
   - rmk-degree-3                                     # Directed graphs (extra)
   - thm-route-inspection-chinese-postman-extra       # Route inspection / Chinese postman (extra)
@@ -250,25 +248,20 @@ exclude:
   - prp-mmt                                          # Incidence matrix and adjacency matrix (extra)
   - thm-walks                                        # Counting walks via matrix powers (extra)
   - rmk-walks-paths-cycles-4                         # remark on the block above
-  - rmk-divisibility-and-primes-6                    # Density of primes (extra)
   - prp-gcdlcm                                       # gcd–lcm identity (extra)
   - exm-bernoulli-s-inequality-extra                 # Bernoulli's inequality (extra)
   - rmk-induction-examples-1                         # remark on the block above
   - exm-ramanujan-s-taxicab-number-extra             # Ramanujan's taxicab number (extra)
   - rmk-techniques-4                                 # remark on the block above
   - def-big-omega-big-theta-extra                    # Big-Omega, Big-Theta (extra)
-  - rmk-big-o-4                                      # Tight bounds (extra)
   - def-time-complexity-of-an-algorithm              # Time complexity of an algorithm (extra)
   - exm-linear-search-extra                          # Linear search (extra)
   - def-polynomial-time-extra                        # Polynomial time (extra)
   - exm-why-the-distinction-matters-extra            # Why the distinction matters (extra)
   - def-classes-p-and-np-extra                       # Classes P and NP (extra)
-  - rmk-big-o-5                                      # P vs.\ NP (extra)
   - def-np-hard-np-complete-extra                    # NP-hard, NP-complete (extra)
-  - rmk-big-o-6                                      # Why NP-complete problems matter (extra)
   - exm-tower-of-hanoi-extra                         # Tower of Hanoi (extra)
   - def-linear-homogeneous-recurrence-with-constant  # Linear homogeneous recurrence with constant coefficients (extra)
-  - rmk-solving-recurrences-2                        # Why the characteristic equation (extra)
   - thm-distinct-roots                               # Distinct roots case (extra)
   - exm-solving-a-second-order-recurrence            # Solving a second-order recurrence (extra)
   - def-linear-nonhomogeneous-recurrence-extra       # Linear nonhomogeneous recurrence (extra)
@@ -278,7 +271,6 @@ exclude:
   - exm-merge-sort-extra                             # Merge sort (extra)
   - thm-master-theorem-special-case-extra            # Master theorem, special case $g(n)=cn^d$ (extra)
   - def-generating-function-extra                    # Generating function (extra)
-  - rmk-solving-recurrences-3                        # Solving recurrences with generating functions (extra)
   # other material that is not in the Course Notes (checked against the text)
   - prp-derangement-recurrence                       # Derangement recurrence
   - exm-derangement-cases                            # example for the recurrence proof above
@@ -301,7 +293,6 @@ exclude:
   - def-zero-one-matrix-of-a                         # Zero-one matrix of a relation
   - rmk-binary-relations-5                           # Boolean matrix product computes composition
   - prp-sqrtbound                                    # Trial division bound
-  - rmk-divisibility-and-primes-5                    # Using the bound
   - prp-euler-and-hamilton-1                         # Number of Hamiltonian cycles of K_n
   - rmk-euler-and-hamilton-5                         # Why TSP is hard
   - def-asymmetric                                   # Asymmetric relation (CN only names it)

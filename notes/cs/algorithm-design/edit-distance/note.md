@@ -20,7 +20,10 @@ For strings $A=a_1\dots a_m$ and $B=b_1\dots b_n$, an *edit* is the insertion of
 $D(i,0)=i$, $D(0,j)=j$, and for $i,j\ge1$
 
 $$
-D(i,j)=\min\bigl\{D(i-1,j)+1,\; D(i,j-1)+1,\; D(i-1,j-1)+[a_i\ne b_j]\bigr\}.
+\begin{aligned}
+D(i,j)=\min\bigl\{&D(i-1,j)+1,\ \ D(i,j-1)+1,\\
+&D(i-1,j-1)+[a_i\ne b_j]\bigr\}.
+\end{aligned}
 $$
 
 The table is filled in $O(mn)$ time and $d(A,B)=D(m,n)$.

@@ -8,6 +8,8 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Recitation 3, in our own wording; proofs written out in steps. -->
 
+How do we keep track of groups that only ever merge, and answer quickly whether two elements are in the same group?
+
 ::: {#def-union-find .definition name="Union-find (disjoint sets)"}
 
 A *union-find* structure maintains a collection of pairwise disjoint sets, each with a *representative* element, under the operations
@@ -24,7 +26,7 @@ Seven edges on ten vertices are processed with a forest in @exm-union-find-compo
 
 ## Linked lists with union by size
 
-Store each set as a linked list in which every element points to the head (the representative), and keep the size of each list. `find` follows one pointer, $O(1)$. `union` appends the *smaller* list to the larger one and updates the head pointers of the smaller list.
+Store each set as a linked list in which every element points to the head (the representative), and keep the size of each list and a pointer to its last element. `find` follows one pointer, $O(1)$. `union` appends the *smaller* list to the larger one and updates the head pointers of the smaller list.
 
 ```{=latex}
 \begin{algorithm}
@@ -149,6 +151,32 @@ With union by rank (with or without path compression), a root of rank $r$ has at
 :::
 
 So union by rank alone gives $O(\log n)$ per operation. The forest can also be joined by size, the root of the smaller tree going below the other: a vertex then gets one step deeper only when its tree at least doubles, so no depth exceeds $\log_2n$. With path compression as well the amortized cost is far smaller.
+
+Path compression alone, with the roots joined in any way, already gives a logarithmic amortized bound.
+
+::: {#prp-path-compression .proposition name="Path compression alone"}
+
+In a forest with path compression, whichever root becomes the child in a `union`, any sequence of $m$ operations on $n$ elements takes $O(m\log n)$ time (for $n\ge2$).
+
+:::
+
+::: {.proof}
+
+1. *Potential.* Let $s(x)$ be the number of elements in the subtree of $x$, with $x$ itself, and
+$$\Phi=\sum_x\log_2s(x).$$
+Every term is at least $0$, and $\Phi=0$ at the start. A `make_set` adds the term $\log_21=0$.
+
+2. *Joining two roots* changes $s$ only for the new root, and $s\le n$. So $\Phi$ rises by at most $\log_2n$.
+
+3. *A `find`* walks along $v_0,v_1,\dots,v_k$ to the root $v_k$, which costs $k+1$. Then every $v_i$ with $i<k$ hangs directly under the root. For $1\le i<k$ the subtree of $v_i$ has lost that of $v_{i-1}$, so its new size is $s(v_i)-s(v_{i-1})$. All other sizes stay.
+
+4. Call $i$ (with $1\le i<k$) *cheap* if $s(v_{i-1})\ge s(v_i)/2$. Then the size of $v_i$ at least halves, and its term drops by at least $1$. If $i$ is not cheap, then $s(v_i)>2s(v_{i-1})$. This happens at most $\log_2n$ times along the path, since the sizes grow from at least $1$ to at most $n$.
+
+5. So at least $k-1-\log_2n$ indices are cheap, and the amortized cost of a `find` is at most
+$$(k+1)-(k-1-\log_2n)=2+\log_2n.$$
+A `union` is two `find`s and one joining, so it costs $O(\log n)$ amortized as well.
+
+:::
 
 ::: {#thm-union-find-ackermann .theorem name="Tarjan's bound"}
 

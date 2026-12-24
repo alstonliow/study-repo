@@ -1,4 +1,4 @@
-// note-source: a7545d36
+// note-source: c061a4ad
 // Fenwick tree operations (notes/cs/range-queries/fenwick-trees): the example of exm-fenwick-tree-1, prefix(7), then add(3, δ)
 // with δ = 4 (the animation's own choice).
 import {defineAlgorithm} from '../src/lib/algo.ts';

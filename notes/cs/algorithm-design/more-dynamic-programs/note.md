@@ -6,7 +6,7 @@ aliases: [cs/dynamic-programming/more-dynamic-programs]   # old ids (moved)
 status: draft
 ---
 
-When the natural subproblems do not carry enough information, *expanding* them with an extra parameter often helps (@sec-cs-algorithm-design-subproblem-design). Three more examples show the kinds of expansion.
+When the natural subproblems do not carry enough information, *expanding* them with an extra parameter often helps (@sec-cs-algorithm-design-subproblem-design). Four examples show the kinds of expansion.
 
 ## The problems
 

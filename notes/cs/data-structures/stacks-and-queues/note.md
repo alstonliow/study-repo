@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-11-26 in our own words (owner decision 2026-11-26: new notes for the LeetCode Hot 100 problems without a fitting note). No single source; TODO: add a source if one is integrated later. The examples and figures are our own. -->
 
-A stack, a queue and a deque are restricted sequences (@def-sequence-interface): they allow changes only at the ends. The restriction is what makes them fast and what makes them useful as invariants.
+A stack, a queue and a deque are restricted sequences (@def-sequence-interface): they allow changes only at the ends. The restriction makes them fast, and it makes the order in which items leave predictable.
 
 ::: {#def-stack-queue-deque .definition name="Stack, queue, deque"}
 
@@ -15,7 +15,9 @@ A *stack* supports `push` (insert at the top), `pop` (remove the top) and `top`:
 
 :::
 
-All three can be stored in a dynamic array used as a circular buffer, with the slot $\mathit{head}$ of the first item and the number $n$ of items, indices taken modulo the capacity, or in a doubly linked list. Either way each operation takes $O(1)$ time (amortized for the array, because of resizing).
+All three can be stored in a doubly linked list or in an array used as a *circular buffer*. The buffer keeps the slot $\mathit{head}$ of the first item and the number $n$ of items; after the last slot comes slot $0$ again, so indices are taken modulo the capacity. Either way each operation takes $O(1)$ time.
+
+The pseudocode below uses a buffer of fixed capacity. When a growing buffer is full, copy the items in order into one twice as large and set $\mathit{head}=0$; then the operations take $O(1)$ amortized time, as for dynamic arrays (@thm-dynamic-array-append).
 
 ```{=latex}
 \begin{algorithm}
@@ -127,9 +129,11 @@ A deque in a buffer of 6 slots: push_front moves the head back past slot 0 to sl
 A linked queue: enqueue links a node after the tail, dequeue unlinks the head, and the last dequeue returns the tail to none.
 :::
 
-A stack is the natural memory for nested structure. To check that a string of brackets is balanced, push each opening bracket and, at each closing bracket, pop and check that the two match; the string is balanced exactly when no check fails and the stack ends empty. The same idea decodes nested repetitions such as $3[a2[c]]$: on `[` push the current string and count, on `]` pop them and append the repeated inner string.
+A stack is the natural memory for nested structure. To check that a string of brackets is balanced, push each opening bracket and, at each closing bracket, pop and check that the two match; the string is balanced exactly when no check fails and the stack ends empty. The same idea decodes nested repetitions such as $3[a2[c]]$: on `[` push the current string and count, on `]` pop them and append the repeated inner string. An expression in postfix form, such as $3\ 4\ {+}\ 2\ {\times}$ for $(3+4)\times2$, is evaluated in the same way: push each number; at an operator pop the right operand, then the left one, and push the result.
 
 ## Monotonic stacks
+
+For each item of an array, which is the first later item that is at least as large? Checking every pair takes $\Theta(n^2)$ time. A stack answers the question for all items in one pass.
 
 ::: {#def-monotonic-stack .definition name="Monotonic stack"}
 
@@ -201,11 +205,55 @@ A monotonic stack on daily temperatures. When index $6$ (value $72$) arrives, th
 
 :::
 
-::: {#exm-stacks-and-queues-histogram .example name="Largest rectangle in a histogram"}
+The same pass also answers the question to the left: what is the nearest earlier item that is smaller?
 
-For bars of heights $h[1..n]$, the largest rectangle that uses bar $j$ at full height spans from just after the previous lower bar to just before the next lower bar. One pass of an increasing monotonic stack finds both: when $j$ is popped by $i$ (so $h[i]<h[j]$), the right limit is $i-1$ and the left limit is one more than the index below $j$ on the stack. With equal heights only the last of them gets its full width, which is enough for the maximum. So the largest rectangle is found in $O(n)$ time. A decreasing stack counts trapped rain water the same way: each pop of $j$ fills the layer above $h[j]$ between its two neighbours on the stack.
+::: {#prp-monotonic-stack-previous .proposition name="Nearest smaller item to the left"}
+
+Keep a stack of indices, and before pushing $i$ pop every index $j$ on top with $A[j]\ge A[i]$. Then the top of the stack is the largest $p<i$ with $A[p]<A[i]$. If the stack is empty, there is no such $p$.
 
 :::
+
+::: {.proof}
+
+1. Suppose such a $p$ exists. Every index $k$ with $p<k<i$ has $A[k]\ge A[i]>A[p]$, so none of them popped $p$, and $p$ is on the stack when $i$ arrives.
+
+2. The indices above $p$ on the stack lie between $p$ and $i$, so their values are at least $A[i]$ and they are popped. $p$ itself is not, so it is on top.
+
+3. If no such $p$ exists, all items before $i$ are at least $A[i]$, so every index still on the stack is popped.
+
+:::
+
+::: {#exm-stacks-and-queues-histogram .example name="Largest rectangle in a histogram"}
+
+For bars of heights $h[1..n]$, the largest rectangle that uses bar $j$ at full height spans from just after the previous lower bar to just before the next lower bar. One pass finds both limits with the stack of @prp-monotonic-stack-previous.
+
+When $j$ is popped by $i$, we have $h[i]\le h[j]$. The rectangle of $j$ ends at $i-1$ and starts just after the index below $j$ on the stack, or at $1$ if there is none. With equal heights only the last of them gets its full width, which is enough for the maximum.
+
+Bars still on the stack after the last step have no lower bar to their right. A bar of height $0$ added at position $n+1$ pops them all. For $h=(2,4,4,1)$ the pops give the areas $4$, $8$, $6$ and, at the added bar, $4$; the largest is $8$, from the two bars of height $4$.
+
+:::
+
+```{=latex}
+\begin{algorithm}
+\caption{Largest rectangle in a histogram}
+\begin{algorithmic}
+\INPUT Heights $h[1..n]$, all at least $0$
+\OUTPUT The largest area of a rectangle under the bars
+\STATE $S\gets$ empty stack; $best\gets0$; $h[n+1]\gets0$
+\FOR{$i=1$ to $n+1$}
+    \WHILE{$S$ is not empty and $h[\mathrm{top}(S)]\ge h[i]$}
+        \STATE $j\gets$ pop from $S$
+        \STATE $p\gets\mathrm{top}(S)$, or $0$ if $S$ is empty
+        \STATE $best\gets\max\bigl(best,\ h[j]\cdot(i-p-1)\bigr)$
+    \ENDWHILE
+    \STATE push $i$ onto $S$
+\ENDFOR
+\RETURN $best$
+\end{algorithmic}
+\end{algorithm}
+```
+
+Each index is pushed and popped once, so the time is $O(n)$. A decreasing stack counts trapped rain water in a similar way: each pop of $j$ fills the layer above $h[j]$ between its two neighbours on the stack.
 
 ## Monotonic queues
 

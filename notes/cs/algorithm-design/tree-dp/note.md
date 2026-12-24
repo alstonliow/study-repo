@@ -31,13 +31,14 @@ Given a tree with $n$ vertices, find the size of a largest independent set. Root
 \begin{algorithmic}
 \INPUT A tree as adjacency lists, a root $r$
 \OUTPUT The size of a maximum independent set
-\STATE \textbf{function} $\mathrm{solve}(v,\mathit{parent})$
-\STATE \quad $B(v)\gets1$; $W(v)\gets0$
-\FOR{$u\in\operatorname{Adj}(v)$ with $u\ne\mathit{parent}$}
-    \STATE $\mathrm{solve}(u,v)$
-    \STATE $B(v)\gets B(v)+W(u)$; $W(v)\gets W(v)+\max\{B(u),W(u)\}$
-\ENDFOR
-\STATE $\mathrm{solve}(r,\text{none})$
+\PROCEDURE{Solve}{$v,\mathit{parent}$}
+    \STATE $B(v)\gets1$; $W(v)\gets0$
+    \FOR{$u\in\operatorname{Adj}(v)$ with $u\ne\mathit{parent}$}
+        \STATE Solve$(u,v)$
+        \STATE $B(v)\gets B(v)+W(u)$; $W(v)\gets W(v)+\max\{B(u),W(u)\}$
+    \ENDFOR
+\ENDPROCEDURE
+\STATE Solve$(r,\text{none})$
 \RETURN $\max\{B(r),W(r)\}$
 \end{algorithmic}
 \end{algorithm}
@@ -87,4 +88,46 @@ $B(v)$ and $W(v)$ as given by the relation are the sizes of the largest independ
 
 :::
 
-The same shape solves minimum vertex cover and minimum dominating set on trees (more states per vertex), subtree sizes and sums of distances (a second pass from the root down, "rerooting"), and knapsack-like choices on trees (the children are merged one by one, like the items of a knapsack). Deep trees can overflow the call stack; an explicit stack or processing vertices in reverse BFS order avoids recursion.
+Other problems need other states. In a matching, for example, $v$ can be matched with at most *one* child. Add up the ordinary values of all children. Then compute for each child $u$ how much the total grows if $v$ is matched with $u$, and add the largest growth if it is positive.
+
+A path with $10^5$ vertices makes the recursion $10^5$ calls deep, which can overflow the call stack. To avoid recursion, list the vertices in BFS order from the root, with their parents, and go through the list backwards.
+
+## One child after another
+
+Many questions are about paths that run *through* $v$ and use two different children, or about ways to divide something among all children. Then go through the children one at a time and keep a summary of those already seen. For each new child, first combine it with the summary, and only then add it to the summary.
+
+*Longest path.* Let $h(v)$ be the length of the longest path from $v$ down, starting at $0$. For each child $u$, first compare the best length so far with $h(v)+h(u)+1$, then set $h(v)\gets\max\{h(v),h(u)+1\}$. Every path has a highest vertex, so it is considered there.
+
+*Pairs at distance $k$.* Let $c_v(d)$ be the number of vertices at depth $d$ below $v$ in its subtree, starting with $c_v(0)=1$. For each child $u$, first add
+$$\sum_{d=0}^{k-1}c_v(d)\,c_u(k-1-d)$$
+to the number of pairs, then add $c_u(d)$ to $c_v(d+1)$ for every $d<k$. This takes $O(nk)$ time. For a star with $3$ leaves and $k=2$ the three children add $0$, $1$ and $2$ pairs.
+
+*Knapsack on a tree.* If $f_v(c)$ is the best value in the subtree of $v$ with $c$ items, start with the values for $v$ alone. For each child $u$ build a new array $g(c)=\max_i\{f_v(c-i)+f_u(i)\}$ and only then copy it to $f_v$, so that $u$ is not used twice.
+
+## An answer for every vertex
+
+Suppose the answer is wanted for *every* vertex as the root. A new run from each vertex takes $O(n^2)$ time. Two passes are enough: one from the leaves up, and one from the root down that moves the root along each edge. This is called *rerooting*.
+
+::: {#prp-tree-dp-sum-of-distances .proposition name="Sums of distances"}
+
+Let $D(v)$ be the sum of the distances from $v$ to all $n$ vertices of the tree, and $\operatorname{size}(u)$ the number of vertices in the subtree of $u$. If $u$ is a child of $v$, then
+$$D(u)=D(v)+n-2\operatorname{size}(u).$$
+
+:::
+
+::: {.proof}
+
+Moving from $v$ to $u$ brings the $\operatorname{size}(u)$ vertices below $u$ closer by $1$, and takes the other $n-\operatorname{size}(u)$ vertices farther away by $1$.
+
+:::
+
+The first pass finds all sizes and $D(r)$, the sum of all depths. The second pass goes through the vertices from the root down and applies the formula. On a path of three vertices with the root at one end, $D(r)=3$, and the others get $3+3-4=2$ and $2+3-2=3$.
+
+In general the second pass gives each child $u$ of $v$ the result of everything *outside* its subtree: what came to $v$ from above, combined with $v$ itself and the *other* children of $v$. So the contribution of $u$ must be taken out of the result of $v$.
+
+- *Sums:* subtract it.
+- *Maxima:* a maximum cannot be undone. Store the two largest contributions of the children, and use the second one for the child that supplied the first.
+
+For the distance to the farthest vertex, let $h(v)$ be as above and let $g(v)$ be the length of the longest path from $v$ that starts towards its parent, with $g(r)=0$. Then for a child $u$ of $v$
+$$g(u)=1+\max\bigl\{g(v),\ h(w)+1\text{ for the children }w\ne u\text{ of }v\bigr\},$$
+and the farthest vertex from $v$ is at distance $\max\{h(v),g(v)\}$.

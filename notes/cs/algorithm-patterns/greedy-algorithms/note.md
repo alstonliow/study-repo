@@ -18,9 +18,15 @@ Requests $1,\dots,n$ each ask for a resource during $[s(i),f(i))$, with $s(i)<f(
 
 :::
 
-Natural greedy rules fail: choosing the shortest interval first, or the one with the fewest conflicts first, or the earliest start first, each has small counterexamples. The right rule is to finish as early as possible.
+Several natural greedy rules fail:
 
-The rule is run on an eleven-request instance in @exm-earliest-finish-eleven.
+| rule | requests | the rule finds | largest |
+|---|---|---|---|
+| shortest first | $[0,5),[4,7),[6,11)$ | $[4,7)$: $1$ | $2$ |
+| earliest start first | $[0,10),[1,2),[3,4)$ | $[0,10)$: $1$ | $2$ |
+| fewest conflicts first | $[0,2),[2,4),[4,6),[6,8),[3,5)$ and three copies each of $[1,3)$ and $[5,7)$ | $[3,5)$ first: $3$ | $4$ |
+
+The right rule is to finish as early as possible, because this leaves the most time for the others.
 
 ::: {#def-earliest-finish .definition name="Earliest-finish-time-first"}
 
@@ -49,6 +55,8 @@ Repeat: choose the request with the earliest finishing time, add it to the sched
 ::: {#fig-greedy-algorithms-2 .animation}
 The eight requests of @fig-greedy-algorithms-1, sorted by finishing time; each request in turn is taken if it starts at or after the last finishing time, and skipped otherwise.
 :::
+
+The rule is run on an eleven-request instance in @exm-earliest-finish-eleven.
 
 ::: {#thm-earliest-finish .theorem name="Earliest finish is optimal"}
 
@@ -85,6 +93,48 @@ Earliest-finish-time-first returns a largest set of compatible requests.
 Eight requests drawn as intervals in time. Earliest finish first picks $[1,4)$, then the earliest-finishing request starting at or after $4$, namely $[4,7)$, then $[8,11)$ (highlighted): three requests, which is the maximum.
 
 :::
+
+## Covering from the left
+
+::: {#prp-greedy-covering .proposition name="Covering points by intervals of one length"}
+
+Points $x_1\le\dots\le x_n$ on a line are to be covered by as few closed intervals of length $L$ as possible. Repeatedly placing an interval with its left end at the leftmost uncovered point is optimal.
+
+:::
+
+::: {.proof}
+
+1. Let greedy place intervals starting at $g_1<g_2<\dots<g_k$. Each $g_r$ is one of the points, and $g_{r+1}>g_r+L$, since $g_{r+1}$ was not covered.
+
+2. So no interval of length $L$ contains two of the points $g_1,\dots,g_k$, and every cover needs at least $k$ intervals.
+
+:::
+
+The same idea works when the reach changes from place to place. In the *jump game* one stands at position $0$ of an array $a_0,\dots,a_{n-1}$ of numbers $\ge0$. From position $i$ one may jump to any of $i+1,\dots,i+a_i$. What is the fewest jumps to the last position?
+
+Let $R_j$ be the farthest position reachable with at most $j$ jumps, so $R_0=0$. All positions before $R_j$ are reachable with at most $j$ jumps too, because a jump may always be shortened. One more jump may start at any of them, so
+$$R_{j+1}=\max_{0\le i\le R_j}(i+a_i),$$
+and one pass over the array computes all $R_j$. The answer is the first $j$ with $R_j\ge n-1$. If $R_{j+1}\le R_j<n-1$, the last position cannot be reached.
+
+For $a=2,3,1,1,4$ we get $R_1=0+2=2$ and $R_2=\max(0+2,1+3,2+1)=4=n-1$: two jumps, by way of position $1$.
+
+::: {#prp-greedy-reachable-sums .proposition name="Smallest sum that cannot be made"}
+
+Take positive integers $c_1\le\dots\le c_n$ in this order, with $R=0$ at the start. While the next number satisfies $c_i\le R+1$, add it to $R$. At the end, $R+1$ is the smallest positive integer that is not a sum of some of the numbers, each used at most once.
+
+:::
+
+::: {.proof}
+
+1. *Invariant:* the sums of the numbers used so far are exactly $0,1,\dots,R$. This holds at the start.
+
+2. If $c_i\le R+1$, the sums that use $c_i$ are $c_i,\dots,R+c_i$. Together with $0,\dots,R$ they leave no gap, so they are $0,\dots,R+c_i$.
+
+3. If $c_i>R+1$, or if no number is left, then $R+1$ cannot be made: the numbers used so far reach only $R$, and every other number is larger than $R+1$.
+
+:::
+
+For $1,2,2,7,9$ the values of $R$ are $1,3,5$. Since $7>6$, the answer is $6$.
 
 ## Weighted interval scheduling
 

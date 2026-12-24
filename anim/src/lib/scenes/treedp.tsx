@@ -53,10 +53,10 @@ export function* treeDpScene(view: View2D) {
       const slow = (e: TreeEvent) => keys.has(e);
       return {
         lines: {
-          build: '^Input', op: '#7',
+          build: '^Input', op: '#8',
           visit: e => (info.visit.get(e)!.child ? '#3' : '#1'),
           field: e => (info.field.get(e)!.phase === 'enter' ? '#2' : '#5'),
-          found: '#8', done: '#8',
+          found: '#9', done: '#9',
         },
         say: {
           op: () => 'solve(1, none): the recursion starts at the root and goes down before it fills anything.',

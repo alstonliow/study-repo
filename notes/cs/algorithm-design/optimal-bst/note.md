@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 10, in our own wording; examples our own (checked by computation); proofs written out in steps. Split from cs/algorithm-design/interval-subproblems on 2026-11-25 (one problem per note, SPEC §8.6). -->
 
-Substring subproblems that guess the root, splitting the keys into two intervals.
+A search tree is built once and then searched very often, for some keys much more often than for others. Which tree makes all the searches together cheapest? The subproblems are intervals of keys, and the guess is the root.
 
 Five keys with search misses are worked in @exm-optimal-bst-misses.
 
@@ -16,7 +16,7 @@ Five keys with search misses are worked in @exm-optimal-bst-misses.
 Keys $k_1<\dots<k_n$ are searched with known weights (frequencies) $w_1,\dots,w_n$. A search for $k_r$ costs the number of nodes on the path to it, that is $\mathrm{depth}(k_r)+1$. Find a binary search tree minimising $\sum_rw_r(\mathrm{depth}(k_r)+1)$.
 
 1. *Subproblems:* $e(i,j)$, the least cost of a search tree on $k_i,\dots,k_j$, for $1\le i\le j+1\le n+1$; let $W(i,j)=w_i+\dots+w_j$.
-2. *Relation:* guess the root $k_r$. Every key of the subtree then lies one level deeper than in its own subtree, which adds $W(i,j)$:
+2. *Relation:* guess the root $k_r$. The keys to its left and right form two search trees. Every key in them lies one level deeper than in its own tree, which adds its weight once more, and the root itself costs $w_r$. So a tree with root $k_r$ costs $W(i,j)$ plus the costs of its two subtrees. These can be chosen independently of each other, so the best choice is the cheapest tree on each side. Some key is the root, so trying all $r$ finds the best:
    $$e(i,j)=W(i,j)+\min_{i\le r\le j}\bigl\{e(i,r-1)+e(r+1,j)\bigr\}.$$
 3. *Order:* increasing $j-i$. 4. *Base:* $e(i,i-1)=0$ (an empty tree).
 5. *Original:* $e(1,n)$, with the chosen roots recorded to build the tree.

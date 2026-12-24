@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 3 and Recitation 3, in our own wording; proofs written out in steps. Algorithms are described in words, not copied code. Split from cs/sorting/comparison-sorting on 2026-11-25 (one algorithm per note, SPEC §8.6). -->
 
-A divide-and-conquer sort (@def-sorting-problem) in $\Theta(n\log n)$ time.
+Insertion sort needs $\Theta(n^2)$ time in the worst case. Can we sort faster? Two *sorted* lists are easy to combine: the smallest item is at the front of one of them. So sort each half, and merge the halves. This solves the sorting problem (@def-sorting-problem) in $\Theta(n\log n)$ time.
 
 ::: {#def-merge-sort .definition name="Merge sort"}
 
@@ -54,9 +54,13 @@ Merge sort is a stable sort that runs in $\Theta(n\log n)$ time and uses $\Theta
 
 2. *Merge sort is correct*, by strong induction on the length: a range of $0$ or $1$ items is sorted, and a longer range is split into two shorter ones, sorted by induction and then merged correctly by step 1.
 
-3. *Time.* Merging $n$ items costs $\Theta(n)$, so $T(n)=2T(n/2)+\Theta(n)$ (for $n$ a power of $2$; other $n$ only change constants). In the recursion tree, level $i$ has $2^i$ calls on $n/2^i$ items each, $\Theta(n)$ work per level, and there are $\log_2n+1$ levels, so $T(n)=\Theta(n\log n)$; this is case 2 of the master theorem (@thm-master-theorem).
+3. *Time, upper bound.* Let $n\ge2$. A call on $m$ items costs $\Theta(m)$ besides its recursive calls. The calls on one level of the recursion tree work on disjoint ranges, so together they cost $O(n)$. A call on level $i$ has at most $\lceil n/2^i\rceil$ items, which is $1$ for $i=\lceil\log_2n\rceil$. So there are at most $\lceil\log_2n\rceil+1$ levels and the total is $O(n\log n)$.
 
-4. *Space.* The copies $L$ and $R$ at the top level have $n$ items; lower levels can reuse one buffer of size $n$.
+4. *Time, lower bound.* A call on level $i<\lfloor\log_2n\rfloor$ has at least $\lfloor n/2^i\rfloor\ge2$ items. So on each of these $\lfloor\log_2n\rfloor$ levels all $n$ items are merged, and the total is $\Omega(n\log n)$.
+
+5. *Check.* For $n$ a power of $2$ the recurrence is $T(n)=2T(n/2)+\Theta(n)$, and case 2 of the master theorem (@thm-master-theorem) gives the same bound.
+
+6. *Space.* The copies $L$ and $R$ at the top level have $n$ items; lower levels can reuse one buffer of size $n$.
 
 :::
 
@@ -188,7 +192,5 @@ Merge sort is a stable sort that runs in $\Theta(n\log n)$ time and uses $\Theta
 Merge sort of $6,2,7,1,5,3,8,4$. The upper rows split the array in halves down to single items; the lower rows merge sorted halves back together. There are $\log_2n$ levels of each kind, and each level does $\Theta(n)$ work.
 
 :::
-
-The recurrences of this note can be solved by *substitution* (guess the answer and check it by induction), by a *recursion tree* (add up the work at the nodes level by level), or by the *master theorem* (@thm-master-theorem), which packages the recursion-tree computation for $T(n)=aT(n/b)+f(n)$.
 
 One merge and a full run on eight items, with the comparison count, are worked in @exm-merge-eight-items.

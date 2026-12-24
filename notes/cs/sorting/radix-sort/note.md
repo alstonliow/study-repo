@@ -46,11 +46,9 @@ Tuple sort of the keys of @fig-linear-sorting-2: a stable sort by the last digit
 
 The order matters: sorting from the most significant entry first would let the later passes destroy the earlier order.
 
-Radix sort on seven three-digit numbers and the choice of the digit size are worked in @exm-radix-three-digit and @exm-radix-digit-size.
-
 ::: {#def-radix-sort .definition name="Radix sort"}
 
-*Radix sort* of items with integer keys in $\{0,\dots,u-1\}$: write each key in base $n$ as a $c$-digit number with $c=\lceil\log_nu\rceil$ (at least $1$), and tuple-sort the digit tuples using counting sort for each digit.
+*Radix sort* of items with integer keys in $\{0,\dots,u-1\}$: let $b=\max\{n,2\}$, write each key in base $b$ as a $c$-digit number with $c=\lceil\log_bu\rceil$ (at least $1$), and tuple-sort the digit tuples using counting sort for each digit.
 
 :::
 
@@ -60,12 +58,12 @@ Radix sort on seven three-digit numbers and the choice of the digit size are wor
 \begin{algorithmic}
 \INPUT Items $A[0..n-1]$ with integer keys in $\{0,\dots,u-1\}$
 \OUTPUT The items sorted by key, stably
-\STATE $c\gets\max\{1,\lceil\log_nu\rceil\}$
+\STATE $b\gets\max\{n,2\}$; $c\gets\max\{1,\lceil\log_bu\rceil\}$
 \FOR{each item $x$}
-    \STATE write $x.\mathrm{key}$ in base $n$ as digits $(k_1,\dots,k_c)$, $k_1$ most significant
+    \STATE write $x.\mathrm{key}$ in base $b$ as digits $(k_1,\dots,k_c)$, $k_1$ most significant
 \ENDFOR
 \FOR{$j=c$ down to $1$}
-    \STATE counting sort the items by digit $k_j$ \COMMENT{keys in $\{0,\dots,n-1\}$}
+    \STATE counting sort the items by digit $k_j$ \COMMENT{keys in $\{0,\dots,b-1\}$}
 \ENDFOR
 \RETURN the items
 \end{algorithmic}
@@ -76,19 +74,23 @@ Radix sort on seven three-digit numbers and the choice of the digit size are wor
 Radix sort of @exm-radix-three-digit: a stable bucket sort on each decimal digit, last to first.
 :::
 
+Radix sort on seven three-digit numbers and the choice of the digit size are worked in @exm-radix-three-digit and @exm-radix-digit-size.
+
 ::: {#thm-radix-sort .theorem name="Radix sort"}
 
-Radix sort sorts $n$ items with keys in $\{0,\dots,u-1\}$, stably, in $O\bigl(n\,(1+\log_nu)\bigr)$ time. In particular, if $u\le n^c$ for a constant $c$, it runs in $O(n)$ time.
+Radix sort sorts $n$ items with keys in $\{0,\dots,u-1\}$, stably, in $O\bigl(n\,(1+\log_nu)\bigr)$ time for $n\ge2$. In particular, if $u\le n^c$ for a constant $c$, it runs in $O(n)$ time.
 
 :::
 
 ::: {.proof}
 
-1. Correctness follows from @lem-tuple-sort, since counting sort is stable (@prp-counting-sort) and the lexicographic order of the base-$n$ digit tuples is the order of the keys.
+1. *Order.* This follows from @lem-tuple-sort, since counting sort is stable (@prp-counting-sort) and the lexicographic order of the base-$b$ digit tuples is the order of the keys.
 
-2. Computing the digits takes $O(c)$ arithmetic operations per key. Each of the $c$ passes is a counting sort with $n$ items and digit range $n$, costing $\Theta(n+n)=\Theta(n)$.
+2. *Stability.* Two items with equal keys have equal digits, so they tie in every pass. Each pass is stable and keeps them in the order in which it receives them, so they end in their input order.
 
-3. The total is $O(cn)$ with $c=O(1+\log_nu)$.
+3. *Time.* Computing the digits takes $O(c)$ arithmetic operations per key. For $n\ge2$ the base is $n$, so each of the $c$ passes is a counting sort with $n$ items and digit range $n$, costing $\Theta(n+n)=\Theta(n)$.
+
+4. The total is $O(cn)$ with $c=O(1+\log_nu)$.
 
 :::
 
@@ -145,7 +147,7 @@ Radix sort sorts $n$ items with keys in $\{0,\dots,u-1\}$, stably, in $O\bigl(n\
 \end{center}
 ```
 
-Radix sort of $17,3,24,22,12$ with base $n=5$: write the keys as two base-$5$ digits, sort stably by the last digit, then by the first. Stability keeps $32,42,22$ in order within the first digit's ties, so the result is sorted.
+Radix sort of $17,3,24,22,12$ with base $n=5$: write the keys as two base-$5$ digits, sort stably by the last digit, then by the first. The digit pairs $42$ and $44$ tie on the first digit; the second pass is stable, so it keeps $42$ before $44$, as the first pass left them.
 
 :::
 

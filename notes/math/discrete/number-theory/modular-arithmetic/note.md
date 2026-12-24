@@ -9,11 +9,7 @@ status: draft
 
 ## Modular arithmetic
 
-::: {#rmk-modular-arithmetic-1 .remark name="Where remainders arise"}
-
-Often only remainders matter. Days of the week are remainders mod $7$ of the number of days since a reference date; hours in 24-hour time are remainders mod $24$; the state of a toggle switch ($0$ off, $1$ on) is the number of presses mod $2$.
-
-:::
+How do we calculate when only the remainder on division by $n$ matters? The day of the week is a remainder mod $7$ of the number of days since a reference date, hours in 24-hour time are remainders mod $24$, and the state of a toggle switch ($0$ off, $1$ on) is the number of presses mod $2$.
 
 ::: {#def-congruence .definition name="Congruence"}
 
@@ -71,11 +67,7 @@ $\mathbb{Z}_{12}$ drawn as a clock: five steps on from $9$ lands on $2$, since $
 
 :::
 
-::: {#rmk-modular-arithmetic-2 .remark name="Equation in $\mathbb{Z}_n$ vs.\ congruence"}
-
 In $\mathbb{Z}_4$, $2+3=1$, since $5\bmod4=1$. This is different from the congruence $2+3\equiv1\pmod4$: the congruence only says that $2+3$ and $1$ lie in the same class, so $2+3\equiv37\pmod4$ is also true, while “$2+3=37$ in $\mathbb{Z}_4$” makes no sense ($37\notin\mathbb{Z}_4$).
-
-:::
 
 ::: {#thm-congarith .theorem name="Congruences respect arithmetic"}
 
@@ -90,11 +82,7 @@ Write $a-b=kn$ and $c-d=ln$. Then $(a+c)-(b+d)=(k+l)n$ and $(a-c)-(b-d)=(k-l)n$.
 
 :::
 
-::: {#rmk-modular-arithmetic-3 .remark name="Reduce as you go"}
-
-By @thm-congarith, in any calculation using only $+,-,\times$, you can reduce mod $n$ at *every* step instead of only at the end. Division and exponentiation need separate treatment (@sec-math-discrete-number-theory-modular-arithmetic, @sec-math-discrete-number-theory-modular-exponentiation).
-
-:::
+So in any calculation that uses only $+,-,\times$, you can reduce mod $n$ at *every* step instead of only at the end. Division needs inverses, treated below, and large powers a faster method (@sec-math-discrete-number-theory-modular-exponentiation). What to watch in a program is in @sec-cs-algorithm-patterns-working-with-remainders.
 
 ::: {#exm-checking-a-product-mod-9 .example name="Checking a product mod 9"}
 
@@ -132,11 +120,7 @@ $x\in\mathbb{Z}_n$ has an inverse in $\mathbb{Z}_n$ if and only if $\gcd(x,n)=1$
 
 :::
 
-::: {#rmk-modular-arithmetic-4 .remark name="Finding inverses with the EEA"}
-
-The proof is constructive: run the EEA on $(x,n)$ to get $yx+zn=1$; then $x^{-1}=y\bmod n$. This is the main practical use of the EEA.
-
-:::
+The proof is constructive. Run the extended Euclidean algorithm on $(x,n)$ to get $yx+zn=1$; then $x^{-1}=y\bmod n$. This is the main practical use of that algorithm.
 
 ::: {#exm-inverse-computation .example name="Inverse computation"}
 

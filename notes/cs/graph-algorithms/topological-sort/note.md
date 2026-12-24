@@ -91,15 +91,15 @@ Full-DFS on a DAG, starting at $a$ and taking neighbours in alphabetical order; 
 
 ::: {#thm-dfs-cycle-detection .theorem name="Cycle detection"}
 
-A digraph has a directed cycle if and only if, in the reverse finishing order of Full-DFS, some edge goes backwards. If $G$ has a cycle, Full-DFS examines an edge from a vertex to an ancestor of it in the DFS tree, and this edge with the tree path between them is a cycle. Both can be checked in $O(|V|+|E|)$ time.
+A digraph has a directed cycle if and only if, in the reverse finishing order of Full-DFS, some edge $(u,v)$ does not have $u$ strictly before $v$. If $G$ has a cycle, Full-DFS examines an edge from a vertex to an ancestor of it in the DFS tree, and this edge with the tree path between them is a cycle. Both can be checked in $O(|V|+|E|)$ time.
 
 :::
 
 ::: {.proof}
 
-1. If there is no cycle, @thm-dfs-topological-sort shows that no edge goes backwards. If there is a cycle, no order puts all its edges forward, so some edge goes backwards.
+1. If there is no cycle, @thm-dfs-topological-sort shows that no edge goes backwards. If there is a cycle, no order puts all its edges forward: some edge $(u,v)$ does not have $u$ strictly before $v$ (for a loop, $u=v$).
 
-2. Let $C=(v_0,v_1,\dots,v_k,v_0)$ be a cycle, named so that $v_0$ is the first vertex of $C$ that Full-DFS visits. All of $C$ is reachable from $v_0$ and unvisited when the visit of $v_0$ starts, so, as in the proof of @thm-dfs, all of $C$ is visited during the visit of $v_0$; in particular $v_k$ is, and $v_0$ is an ancestor of $v_k$ in the DFS tree.
+2. Let $C=(v_0,v_1,\dots,v_k,v_0)$ be a cycle, named so that $v_0$ is the first vertex of $C$ that Full-DFS visits. By induction along $C$, every $v_i$ is visited during the visit of $v_0$: the visit of $v_i$ examines $(v_i,v_{i+1})$, and $v_{i+1}$ is visited then, unless this has already happened since the visit of $v_0$ began. In particular $v_k$ is visited during the visit of $v_0$, so $v_0$ is an ancestor of $v_k$ in the DFS tree, or $v_k$ itself.
 
 3. While visiting $v_k$, DFS examines the edge $(v_k,v_0)$, whose head is an ancestor still being visited. Recording which vertices are currently being visited (the current DFS path) detects such an edge in $O(1)$ time, and the parent pointers from $v_k$ up to $v_0$ give the cycle.
 
@@ -110,16 +110,20 @@ A digraph has a directed cycle if and only if, in the reverse finishing order of
 \caption{Cycle detection: $\mathrm{visit}(u)$ in Full-DFS}
 \begin{algorithmic}
 \INPUT Digraph $G=(V,E)$ as adjacency lists, a vertex $u$; the set $A$ of vertices whose visit is in progress
-\COMMENT{Full-DFS calls this visit; if it never returns a cycle, $G$ has none}
+\COMMENT{Full-DFS calls this visit and stops at the first cycle returned; if there is none, $G$ has no cycle}
 \STATE add $u$ to $A$
 \FOR{$v\in\operatorname{Adj}(u)$}
     \IF{$v\in A$}
         \RETURN the cycle: parent pointers from $u$ back to $v$, reversed, then the edge $(u,v)$
     \ELSIF{$P(v)$ is not set}
-        \STATE $P(v)\gets u$; $\mathrm{visit}(v)$
+        \STATE $P(v)\gets u$; $C\gets\mathrm{visit}(v)$
+        \IF{$C$ is a cycle}
+            \RETURN $C$ \COMMENT{pass it up}
+        \ENDIF
     \ENDIF
 \ENDFOR
 \STATE remove $u$ from $A$ \COMMENT{the visit of $u$ finishes}
+\RETURN none
 \end{algorithmic}
 \end{algorithm}
 ```
@@ -175,7 +179,7 @@ Kahn's algorithm outputs a topological order of $G$ if $G$ is a DAG and reports 
 
 2. *Order.* When $v$ is output, all edges into $v$ come from vertices already output, so every edge $(u,v)$ goes from an earlier to a later vertex of $L$.
 
-3. *All vertices of a DAG are output.* Suppose the queue empties while a set $R\ne\emptyset$ of vertices is left. Every $v\in R$ has an edge from another vertex of $R$, so walking backwards along such edges inside the finite set $R$ repeats a vertex: $G$ has a cycle. Hence for a DAG $L$ contains all of $V$.
+3. *All vertices of a DAG are output.* Suppose the queue empties while a set $R\ne\emptyset$ of vertices is left. Every $v\in R$ has an edge from a vertex of $R$, so walking backwards along such edges inside the finite set $R$ repeats a vertex: $G$ has a cycle. Hence for a DAG $L$ contains all of $V$.
 
 4. *Cycles are reported.* No vertex on a cycle can be output first among the cycle's vertices, since its predecessor on the cycle is still unoutput; so $|L|<|V|$.
 
