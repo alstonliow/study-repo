@@ -12,6 +12,10 @@ outline_from: Stanford CS336 Language Modeling from Scratch (Spring 2025), execu
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # AI stage 5 (2026-12-25): the statistical comparison of models added to the evaluation note is not taught here.
+  - def-mcnemar-test
+  - def-wilson-interval
+  - prp-paired-accuracy-difference
   # Other courses' problems in notes this course covers as a whole (scope_excludes.py, 2026-12-03).
   - prob-accuracy-interval-code
   - prob-adam-update-code
