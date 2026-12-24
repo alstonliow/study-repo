@@ -232,7 +232,7 @@ class TestTokens(unittest.TestCase):
     """build/tokens.py rewrites only the marked regions, and --check sees stale files."""
 
     FILES = ["site/_assets/tokens.json", "site/_assets/theme-light.scss", "site/_assets/theme-dark.scss",
-             "site/_assets/styles.css", "build/figures.tex"]
+             "site/_assets/styles.css", "site/_assets/print.html", "build/figures.tex"]
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="study-tokens-"))
@@ -441,6 +441,17 @@ class TestAnimations(Repo):
         self.assertEqual(r.returncode, 1, r.stdout)
         self.assertIn("entry 1: \"Find $x_{\\min}$\" in t/alpha/first has an animation", r.stdout)
         self.assertIn("entry 2: \"Find $x_{\\min}$\" in t/alpha/first is listed twice", r.stdout)
+
+
+class TestAttributes(unittest.TestCase):
+    """Pandoc attribute strings (model.attrs_of)."""
+
+    def test_escaped_quote_in_value(self):
+        sys.path.insert(0, str(BUILD))
+        import model
+        a = model.attrs_of(r'#rmk-x .remark name="More than \"$= \infty$\"" uses="y"')
+        self.assertEqual(a["name"], r'More than "$= \infty$"')
+        self.assertEqual((a["id"], a["classes"], a["uses"]), ("rmk-x", ["remark"], "y"))
 
 
 class TestAlgorithmic(unittest.TestCase):
@@ -2928,6 +2939,30 @@ class TestPrivate(Repo):
     def test_course_field_must_be_text(self):
         self.edit("private/meta/courses/tut.yml", "field: Tutoring", "field: [Tutoring]")
         self.assertPrivateError("field must be a non-empty text")
+
+
+class PrintAssets(unittest.TestCase):
+    """The print rules, script and fonts reach the pages (SPEC §15.1)."""
+
+    def test_bundle(self):
+        sys.path.insert(0, str(BUILD))
+        import make_site
+        site = Path(tempfile.mkdtemp(prefix="study-print-"))
+        self.addCleanup(shutil.rmtree, site, ignore_errors=True)
+        shutil.copytree(BUILD.parent / "site" / "_assets", site / "_assets")
+        before, make_site.SITE = make_site.SITE, site
+        self.addCleanup(setattr, make_site, "SITE", before)
+        make_site.bundle_assets()
+        bundle = site / "bundle"
+        paper, screen = ((bundle / f).read_text(encoding="utf-8") for f in ("print.css", "site.css"))
+        self.assertIn(".print-page", paper)
+        self.assertNotIn(".print-page", screen)
+        body = (site / "_bundle-body.html").read_text(encoding="utf-8")
+        self.assertLess(body.index("bundle/print.js"), body.index("bundle/print.css"))
+        fonts = re.findall(r'url\("(study-cm-[\w-]+\.woff)"\)', screen)
+        self.assertEqual(len(fonts), 5)
+        for f in fonts:
+            self.assertTrue((bundle / f).is_file(), f)
 
 
 if __name__ == "__main__":
