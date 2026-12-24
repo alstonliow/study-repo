@@ -356,7 +356,9 @@ with $L$ and $U$ as in @thm-lu-factorization.
 
 1. Since $A$ is invertible, every column of the partly eliminated matrix has a nonzero entry on or below the diagonal; otherwise the first $k$ columns of the partly eliminated matrix would be dependent and $A\mathbf{x}=\mathbf{0}$ would have a nonzero solution, contradicting @thm-singular-if-nonzero-null-vector. So an exchange always finds a pivot.
 
-2. Record the exchanges made during elimination and let $P$ be their product. Exchanging two rows below column $k$ before or after the steps of columns $<k$ only swaps the corresponding multipliers, which are entries of rows that both lie below the current pivot.
+2. An exchange can be moved in front of the earlier steps. Let $Q$ exchange two rows, both below row $j$, and let $I-\mathbf{u}_j\mathbf{e}_j^{\mathsf T}$ be the elimination step of column $j$, with $\mathbf{u}_j$ the column of its multipliers (proof of @thm-lu-factorization). $Q$ does not touch entry $j$, so $\mathbf{e}_j^{\mathsf T}Q=\mathbf{e}_j^{\mathsf T}$ and
+   $$Q\,(I-\mathbf{u}_j\mathbf{e}_j^{\mathsf T})=\bigl(I-(Q\mathbf{u}_j)\,\mathbf{e}_j^{\mathsf T}\bigr)\,Q.$$
+   The step stays an elimination step of column $j$; only its two multipliers are exchanged. Move all exchanges to the front in this way and let $P$ be their product.
 
 3. Hence running elimination on $PA$ from the start meets the same pivots without any exchange, and @thm-lu-factorization gives $PA=LU$.
 

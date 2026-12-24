@@ -19,7 +19,7 @@ Orthonormal vectors are independent: taking the dot product of $\sum c_j\mathbf{
 
 ::: {#def-orthogonal-matrix .definition name="Orthogonal matrix"}
 
-A *square* matrix $Q$ with orthonormal columns is an *orthogonal matrix*. Then $Q^{\mathsf T}=Q^{-1}$, so also $QQ^{\mathsf T}=I$ and the rows are orthonormal.
+A *square* matrix $Q$ with orthonormal columns is an *orthogonal matrix*. Then $Q^{\mathsf T}=Q^{-1}$ (for a square matrix $Q^{\mathsf T}Q=I$ is enough, @sec-math-linear-algebra-systems-inverse-matrices), so also $QQ^{\mathsf T}=I$ and the rows are orthonormal.
 
 :::
 
@@ -81,9 +81,13 @@ and the normal equations become $\hat{\mathbf{x}}=Q^{\mathsf T}\mathbf{b}$.
 
 <!-- Merged 2026-11-20 (owner): the block def-gram-schmidt was removed in favour of thm-gram-schmidt-abstract (Cambridge IB Linear Algebra), which states it for any field or inner product space with a full proof. -->
 
-**The Gram–Schmidt process.** Given independent vectors $\mathbf{a}_1,\dots,\mathbf{a}_n$, put for $k=1,\dots,n$
-$$\mathbf{A}_k=\mathbf{a}_k-\sum_{j<k}(\mathbf{q}_j^{\mathsf T}\mathbf{a}_k)\,\mathbf{q}_j,\qquad \mathbf{q}_k=\frac{\mathbf{A}_k}{\lVert\mathbf{A}_k\rVert}.$$
-Each step subtracts from $\mathbf{a}_k$ its projection onto the span of the earlier $\mathbf{q}$'s and normalises what is left. The $\mathbf q_k$ are orthonormal and $\mathbf q_1,\dots,\mathbf q_k$ span the same space as $\mathbf a_1,\dots,\mathbf a_k$; this is @thm-gram-schmidt-abstract (with the dot product $\langle\mathbf a,\mathbf q\rangle=\mathbf q^{\mathsf T}\mathbf a$), which also gives the pseudocode.
+**The Gram–Schmidt process.** Given independent vectors $\mathbf{a}_1,\dots,\mathbf{a}_n$, do for $k=1,\dots,n$:
+
+1. Subtract from $\mathbf{a}_k$ its projection onto the span of the earlier $\mathbf{q}$'s:
+   $$\mathbf{v}_k=\mathbf{a}_k-\sum_{j<k}(\mathbf{q}_j^{\mathsf T}\mathbf{a}_k)\,\mathbf{q}_j.$$
+2. Normalise what is left: $\mathbf{q}_k=\mathbf{v}_k/\lVert\mathbf{v}_k\rVert$. It is not $\mathbf{0}$, because $\mathbf{a}_k$ is not a combination of $\mathbf{a}_1,\dots,\mathbf{a}_{k-1}$.
+
+The $\mathbf q_k$ are orthonormal and $\mathbf q_1,\dots,\mathbf q_k$ span the same space as $\mathbf a_1,\dots,\mathbf a_k$; this is @thm-gram-schmidt-abstract (with the dot product $\langle\mathbf a,\mathbf q\rangle=\mathbf q^{\mathsf T}\mathbf a$), which also gives the pseudocode.
 
 ::: {#fig-orthonormal-bases-and-gram-schmidt-1}
 
@@ -97,14 +101,14 @@ Each step subtracts from $\mathbf{a}_k$ its projection onto the span of the earl
 \draw[->, faint] (0.000,0.000) -- (1.491,0.287);
 \draw[dashed] (1.491,0.287) -- (1.200,1.800);
 \draw[->, hl] (0.000,0.000) -- (-0.291,1.513);
-\node[lab, above left] at (-0.291,1.513) {$\mathbf A_2$};
+\node[lab, above left] at (-0.291,1.513) {$\mathbf v_2$};
 \draw[->, hl] (0.000,0.000) -- (0.982,0.189);
 \node[lab, below] at (0.982,0.189) {$\mathbf q_1$};
 \end{tikzpicture}
 \end{center}
 ```
 
-One Gram–Schmidt step: subtract from $\mathbf a_2$ its projection on $\mathbf q_1$; what is left, $\mathbf A_2$, is perpendicular to $\mathbf q_1$.
+One Gram–Schmidt step: subtract from $\mathbf a_2$ its projection on $\mathbf q_1$; what is left, $\mathbf v_2$, is perpendicular to $\mathbf q_1$.
 
 :::
 
@@ -122,7 +126,7 @@ If $A$ is $m\times n$ with independent columns, then $A=QR$, where $Q$ is $m\tim
 
 2. So $A=QR$ with $r_{jk}=\mathbf{q}_j^{\mathsf T}\mathbf{a}_k$ for $j\le k$ and $r_{jk}=0$ for $j>k$, i.e. $R=Q^{\mathsf T}A$ is upper triangular.
 
-3. Its diagonal entries $r_{kk}=\mathbf{q}_k^{\mathsf T}\mathbf{a}_k=\lVert\mathbf{A}_k\rVert>0$, so $R$ is invertible.
+3. Its diagonal entries $r_{kk}=\mathbf{q}_k^{\mathsf T}\mathbf{a}_k=\lVert\mathbf{v}_k\rVert>0$, so $R$ is invertible.
 
 :::
 
@@ -149,8 +153,8 @@ The shapes in $A=QR$. $R$ is upper triangular because Gram–Schmidt builds $\ma
 Start with $\mathbf{a}_1=(1,1,0)$, $\mathbf{a}_2=(1,0,1)$, $\mathbf{a}_3=(0,1,1)$.
 
 1. $\mathbf{q}_1=\frac1{\sqrt2}(1,1,0)$.
-2. $\mathbf{A}_2=(1,0,1)-\frac12(1,1,0)=\frac12(1,-1,2)$, so $\mathbf{q}_2=\frac1{\sqrt6}(1,-1,2)$.
-3. $\mathbf{A}_3=(0,1,1)-\frac12(1,1,0)-\frac16(1,-1,2)=\frac23(-1,1,1)$, so $\mathbf{q}_3=\frac1{\sqrt3}(-1,1,1)$.
+2. $\mathbf{v}_2=(1,0,1)-\frac12(1,1,0)=\frac12(1,-1,2)$, so $\mathbf{q}_2=\frac1{\sqrt6}(1,-1,2)$.
+3. $\mathbf{v}_3=(0,1,1)-\frac12(1,1,0)-\frac16(1,-1,2)=\frac23(-1,1,1)$, so $\mathbf{q}_3=\frac1{\sqrt3}(-1,1,1)$.
 
 Then $R=Q^{\mathsf T}A=\begin{bmatrix}\sqrt2&1/\sqrt2&1/\sqrt2\\0&\sqrt6/2&1/\sqrt6\\0&0&2/\sqrt3\end{bmatrix}$.
 
@@ -167,7 +171,7 @@ Then $R=Q^{\mathsf T}A=\begin{bmatrix}\sqrt2&1/\sqrt2&1/\sqrt2\\0&\sqrt6/2&1/\sq
 \draw[->, emph, primary] (0,0,0) -- (0,1,0) node[below right, lab] {$\mathbf q_2$};
 \draw[->, emph, ink] (0,0,0) -- (0.7,1.1,1.3) node[above, lab] {$\mathbf a_3$};
 \draw[->, emph, secondary] (0,0,0) -- (0.7,1.1,0) node[below right, lab] {$\mathbf p$};
-\draw[->, emph, accent] (0.7,1.1,0) -- (0.7,1.1,1.3) node[midway, right, lab] {$\mathbf A_3$};
+\draw[->, emph, accent] (0.7,1.1,0) -- (0.7,1.1,1.3) node[midway, right, lab] {$\mathbf v_3$};
 \draw[->, bold, accent] (0,0,0) -- (0,0,0.8) node[left, lab] {$\mathbf q_3$};
 \node[lab, note, primary] at (1.5,1.9,0) {plane of $\mathbf q_1,\mathbf q_2$};
 \end{scope}
@@ -175,7 +179,7 @@ Then $R=Q^{\mathsf T}A=\begin{bmatrix}\sqrt2&1/\sqrt2&1/\sqrt2\\0&\sqrt6/2&1/\sq
 \end{center}
 ```
 
-The third Gram–Schmidt step: subtract from $\mathbf a_3$ its projection $\mathbf p=(\mathbf q_1^{\mathsf T}\mathbf a_3)\mathbf q_1+(\mathbf q_2^{\mathsf T}\mathbf a_3)\mathbf q_2$ onto the plane of $\mathbf q_1,\mathbf q_2$. What is left, $\mathbf A_3$, is perpendicular to that plane, and its unit vector is $\mathbf q_3$.
+The third Gram–Schmidt step: subtract from $\mathbf a_3$ its projection $\mathbf p=(\mathbf q_1^{\mathsf T}\mathbf a_3)\mathbf q_1+(\mathbf q_2^{\mathsf T}\mathbf a_3)\mathbf q_2$ onto the plane of $\mathbf q_1,\mathbf q_2$. What is left, $\mathbf v_3$, is perpendicular to that plane, and its unit vector is $\mathbf q_3$.
 
 :::
 

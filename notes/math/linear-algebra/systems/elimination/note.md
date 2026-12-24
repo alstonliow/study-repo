@@ -19,7 +19,7 @@ This makes every entry below the pivot zero. The result is an upper triangular m
 
 :::
 
-Pivots are never zero by definition. If a zero appears in a pivot position, exchange with a lower row that has a nonzero entry there. If no such row exists, elimination *breaks down*: the matrix has fewer than $n$ pivots and is not invertible (@sec-math-linear-algebra-systems-inverse-matrices).
+Pivots are never zero by definition. If a zero appears in a pivot position, exchange with a lower row that has a nonzero entry there. If no such row exists, elimination *breaks down*: the matrix has fewer than $n$ pivots. It is then not invertible. Say column $k$ is the first without a pivot. Set $x_k=1$ and all later unknowns to $0$; back substitution gives a nonzero solution of $A\mathbf{x}=\mathbf{0}$, and an invertible matrix has none (@thm-singular-if-nonzero-null-vector).
 
 ::: {#exm-elimination-three-by-three .example name="Elimination on a 3 by 3 system"}
 
@@ -175,7 +175,8 @@ Each step of elimination is a multiplication on the left by a simple matrix.
 ::: {#def-elimination-matrix .definition name="Elimination matrix"}
 
 The *elimination matrix* $E_{ij}$ is the identity matrix with the entry $-\ell_{ij}$ in row $i$, column $j$ (with $i>j$):
-$$E_{ij}=I-\ell_{ij}\,\mathbf{e}_i\mathbf{e}_j^{\mathsf T}.$$
+$$E_{ij}=I-\ell_{ij}\,\mathbf{e}_i\mathbf{e}_j^{\mathsf T},$$
+where $\mathbf{e}_i$ is column $i$ of $I$, so that $\mathbf{e}_i\mathbf{e}_j^{\mathsf T}$ has a single $1$, in row $i$, column $j$.
 Multiplying $E_{ij}A$ subtracts $\ell_{ij}$ times row $j$ of $A$ from row $i$ and leaves the other rows unchanged.
 
 :::

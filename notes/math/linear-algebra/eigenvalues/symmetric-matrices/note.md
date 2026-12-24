@@ -115,7 +115,7 @@ For a symmetric matrix with nonzero pivots (no row exchanges needed), the number
 
 1. Write $S=LDL^{\mathsf T}$ (@prp-symmetric-ldlt) and consider $S_t=L_tDL_t^{\mathsf T}$, where $L_t$ has the off-diagonal entries of $L$ multiplied by $t\in[0,1]$. Each $S_t$ is symmetric with pivots $D$, so $\det S_t=\det D\neq0$.
 
-2. As $t$ goes from $1$ to $0$, the eigenvalues of $S_t$ move continuously and are real (@lem-self-adjoint-eigenvalues); none can cross $0$, because $\det S_t\ne0$.
+2. As $t$ goes from $1$ to $0$, the eigenvalues of $S_t$ move continuously (not proved here) and are real (@lem-self-adjoint-eigenvalues); none can cross $0$, because $\det S_t\ne0$.
 
 3. At $t=0$, $S_0=D$, whose eigenvalues are the pivots. So the sign pattern of the eigenvalues of $S=S_1$ matches the pivots.
 

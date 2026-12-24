@@ -114,7 +114,7 @@ If $f$ is convex and differentiable and $\nabla f(x)=0$, then $f(y)\ge f(x)$ for
 
 ::: {#prp-convex-second-derivative .proposition name="Second derivative test for convexity"}
 
-Let $f$ be twice continuously differentiable on an open convex set $K$. Then $f$ is convex if and only if its Hessian $H(\mathbf{x})=\big[\partial^2f/\partial x_i\partial x_j\big]$ is positive semidefinite at every $\mathbf{x}\in K$. For example $f(\mathbf{x})=\frac12\mathbf{x}^{\mathsf T}S\mathbf{x}-\mathbf{b}^{\mathsf T}\mathbf{x}$ is convex exactly when $S$ is positive semidefinite.
+Let $f$ be twice continuously differentiable on an open convex set $K$. Then $f$ is convex if and only if its Hessian $H(\mathbf{x})=\big[\partial^2f/\partial x_i\partial x_j\big]$ is positive semidefinite at every $\mathbf{x}\in K$. For example $f(\mathbf{x})=\frac12\mathbf{x}^{\mathsf T}S\mathbf{x}-\mathbf{b}^{\mathsf T}\mathbf{x}$ with a symmetric $S$ is convex exactly when $S$ is positive semidefinite.
 
 :::
 
@@ -237,7 +237,7 @@ More generally $f(\operatorname{E}z)\le\operatorname{E}f(z)$ for any random vari
 
 2. Membership in the epigraph is the inequality.
 
-3. The expectation form for finitely many values is the same statement; the general case follows from the first-order condition at $x=\operatorname{E}z$ when $f$ is differentiable, $f(z)\ge f(\operatorname{E}z)+\nabla f(\operatorname{E}z)^{\mathsf T}(z-\operatorname{E}z)$, by taking expectations.
+3. The expectation form for finitely many values is the same statement. For any $z$ and a differentiable $f$ with $\operatorname{E}z\in\operatorname{dom}f$, take expectations in the first-order condition at $\operatorname{E}z$, $f(z)\ge f(\operatorname{E}z)+\nabla f(\operatorname{E}z)^{\mathsf T}(z-\operatorname{E}z)$. For a convex $f$ that is not differentiable the general form is not proved here.
 
 :::
 

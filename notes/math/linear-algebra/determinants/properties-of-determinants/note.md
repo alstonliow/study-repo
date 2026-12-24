@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 18, in our own wording; proofs written out in steps. The determinant is defined by three properties; the next note shows that a function with these properties exists and is unique. -->
 
-The determinant is a number attached to every square matrix. It is defined by three properties; all others follow from them.
+The determinant is a number attached to every square matrix. It is defined by three properties; all others follow from them. That there is exactly one function with these properties is shown in @sec-math-linear-algebra-determinants-determinant-formulas.
 
 ::: {#def-determinant-properties .definition name="Determinant (defining properties)"}
 
@@ -172,11 +172,7 @@ Subtracting multiples of rows does not change the determinant, and a triangular 
 
 **Inverse and transpose.** $\det A^{-1}=1/\det A$ (@thm-determinant-invertible) and $\det A^{\mathsf T}=\det A$ (@lem-determinant-transpose). Consequently every property stated for rows holds for columns as well.
 
-::: {#rmk-properties-of-determinants-1 .remark name="Determinants are not linear"}
-
-$\det(A+B)\neq\det A+\det B$ in general, and $\det(2A)=2^n\det A$ for $n\times n$ $A$: linearity holds in one row at a time only.
-
-:::
+**Not linear.** $\det(A+B)\neq\det A+\det B$ in general, and $\det(2A)=2^n\det A$ for $n\times n$ $A$: linearity holds in one row at a time only.
 
 ::: {#fig-properties-of-determinants-4}
 

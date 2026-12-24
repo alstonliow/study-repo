@@ -250,8 +250,4 @@ The four subspaces of an $m\times n$ matrix of rank $r$. $A$ maps the row space 
 
 :::
 
-::: {#rmk-four-fundamental-subspaces-1 .remark name="The big picture"}
-
 $\mathbb{R}^n$ holds the row space ($r$) and the nullspace ($n-r$); $\mathbb{R}^m$ holds the column space ($r$) and the left nullspace ($m-r$). The note @sec-math-linear-algebra-orthogonality-orthogonal-subspaces shows that each pair is orthogonal and fills its space.
-
-:::

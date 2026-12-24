@@ -141,7 +141,7 @@ $N(A^{\mathsf T}A)=N(A)$. Hence $A^{\mathsf T}A$ has the same rank as $A$, and $
 
 2. If $A^{\mathsf T}A\mathbf{x}=\mathbf{0}$ then $0=\mathbf{x}^{\mathsf T}A^{\mathsf T}A\mathbf{x}=\lVert A\mathbf{x}\rVert^2$, so $A\mathbf{x}=\mathbf{0}$.
 
-3. Both matrices have $n$ columns and the same nullspace, so the same rank $n-\dim N(A)$. The square matrix $A^{\mathsf T}A$ is invertible iff its nullspace is $\{\mathbf{0}\}$, iff the columns of $A$ are independent (@prp-independence-and-nullspace).
+3. Both matrices have $n$ columns and the same nullspace, so the same rank $n-\dim N(A)$. The square matrix $A^{\mathsf T}A$ is invertible iff its nullspace is $\{\mathbf{0}\}$ (@sec-math-linear-algebra-systems-inverse-matrices), iff the columns of $A$ are independent (@prp-independence-and-nullspace).
 
 :::
 

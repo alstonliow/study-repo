@@ -9,7 +9,13 @@ status: draft
 
 <!-- Added 2026-11-18 from MIT 18.06SC (Fall 2011), Lecture 9, in our own wording; proofs written out in steps. -->
 
-Vectors are *linearly independent* if the only combination giving the zero vector is the trivial one, and *dependent* otherwise; the span of a list is the set of its combinations, and a basis is an independent spanning list (@def-span-independence-basis, stated for any field). The column space $C(A)$ is the span of the columns (@def-column-space). Equivalently, a list is dependent exactly when some vector in it is a combination of the others (@lem-dependence-one-in-span-of-others): $(1,0),(0,1)$ is independent, but adding $(1,1)=(1,0)+(0,1)$ makes the list dependent.
+How many vectors describe a subspace, and when is one of them superfluous? Three words are needed for a list of vectors $\mathbf{v}_1,\dots,\mathbf{v}_n$ (@def-span-independence-basis states them for any field):
+
+- Its *span* is the set of all combinations $c_1\mathbf{v}_1+\dots+c_n\mathbf{v}_n$. The column space $C(A)$ is the span of the columns (@def-column-space).
+- The list is *linearly independent* if only $c_1=\dots=c_n=0$ gives the zero vector, and *dependent* otherwise.
+- A *basis* of a space is an independent list whose span is the whole space.
+
+A list is dependent exactly when some vector in it is a combination of the others (@lem-dependence-one-in-span-of-others): $(1,0),(0,1)$ is independent, but adding $(1,1)=(1,0)+(0,1)$ makes the list dependent.
 
 ::: {#fig-independence-basis-dimension-2}
 
@@ -126,7 +132,11 @@ $\mathbb{R}^n$ has the standard basis $\mathbf{e}_1,\dots,\mathbf{e}_n$, so its 
 
 <!-- Merged 2026-11-29 (owner): the block cor-basis-from-independent-set (bases in a space of known dimension) was removed in favour of cor-independent-set-extends-to-basis; its items "more than d vectors are dependent, fewer than d cannot span" were added there. -->
 
-**Bases in a space of known dimension.** In a space of dimension $d$, any $d$ independent vectors form a basis, and any $d$ vectors that span form a basis; more than $d$ vectors are dependent and fewer than $d$ cannot span (@cor-independent-set-extends-to-basis).
+**Bases in a space of known dimension.** In a space of dimension $d$, any $d$ independent vectors form a basis, and any $d$ vectors that span form a basis; more than $d$ vectors are dependent and fewer than $d$ cannot span (@cor-independent-set-extends-to-basis). The reasons, in reverse order:
+
+- If $k$ vectors span, more than $k$ vectors are dependent, by the elimination argument above, which uses only that the $\mathbf v$'s span. So more than $d$ vectors are dependent, and fewer than $d$ cannot span, since the $d$ basis vectors are independent.
+- If $d$ independent vectors did not span, a vector outside their span would make $d+1$ independent ones.
+- If $d$ spanning vectors were dependent, one of them could be left out, and $d-1$ would still span.
 
 ::: {#exm-basis-of-column-space .example name="Bases of C(A) and N(A)"}
 

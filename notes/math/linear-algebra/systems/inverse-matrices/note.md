@@ -159,6 +159,10 @@ If Gauss–Jordan turns $[A\ I]$ into $[I\ X]$, then $X=A^{-1}$.
 
 :::
 
+Gauss–Jordan reaches $[I\ X]$ whenever $A$ has $n$ pivots. If $A\mathbf{x}=\mathbf{0}$ only for $\mathbf{x}=\mathbf{0}$, elimination cannot break down (@sec-math-linear-algebra-systems-elimination), so there are $n$ pivots. Together with @thm-singular-if-nonzero-null-vector: a square matrix is invertible exactly when $\mathbf{0}$ is its only null vector.
+
+So for a square $A$ one equation $BA=I$ is enough for $B=A^{-1}$: it gives $\mathbf{x}=BA\mathbf{x}=\mathbf{0}$ whenever $A\mathbf{x}=\mathbf{0}$, so $A^{-1}$ exists, and $B=BAA^{-1}=A^{-1}$.
+
 ::: {#exm-gauss-jordan-two-by-two .example name="Gauss–Jordan on a 2 by 2 matrix"}
 
 $$\begin{aligned}
@@ -242,4 +246,4 @@ $$\begin{gathered}
 
 :::
 
-To solve $A\mathbf{x}=\mathbf{b}$ a program never forms $A^{-1}$: computing the inverse costs about $n^3$ operations, three times the cost of elimination and back substitution, and the result is less accurate (@sec-math-linear-algebra-systems-lu-factorization).
+To solve $A\mathbf{x}=\mathbf{b}$ a program never forms $A^{-1}$: computing the inverse costs about $n^3$ operations, three times the cost of elimination and back substitution (@sec-math-linear-algebra-systems-lu-factorization).
