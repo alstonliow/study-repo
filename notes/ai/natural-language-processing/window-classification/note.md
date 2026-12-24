@@ -65,8 +65,4 @@ If $s-s_c\ge\Delta$ then $J=0$ and every gradient vanishes, so no parameter chan
 
 For example, with $\Delta=1$, $s=1.2$ and $s_c=0.9$, $J=\max(0,1+0.9-1.2)=0.7$ and the update fires; with $s=2$ and $s_c=0.9$ it does not. Only windows the model still gets wrong or too narrowly right drive learning.
 
-::: {#rmk-window-classification-retrain .remark name="Retrain the word vectors or not"}
-
-The embeddings can be treated as ordinary parameters and trained along with the classifier ("retraining"). With a large labelled set this adapts the vectors to the task. With a small one it is risky: words that appear in training move, while similar words that do not appear stay where they were, so the classifier sees a space in which related words have been pulled apart. The advice is to keep pretrained vectors fixed on a small training set and fine-tune them only with plenty of data.
-
-:::
+The word vectors can be trained along with the classifier ("retraining") or kept fixed. With a large labelled set, retraining adapts them to the task. With a small one it is risky: words that appear in training move, while similar words that do not appear stay where they were, so related words are pulled apart. So keep pretrained vectors fixed on a small training set and fine-tune them only with plenty of data.
