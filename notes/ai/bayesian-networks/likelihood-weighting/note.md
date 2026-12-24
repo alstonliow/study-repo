@@ -5,15 +5,19 @@ requires: [ai/bayesian-networks/rejection-sampling, ai/bayesian-networks/variabl
 status: draft
 ---
 
+<!-- Repaired 2026-12-25 (learning path, AI stage 4). Numbers are our own, computed by a script. -->
+
 <!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 16 (prior sampling, rejection sampling, likelihood weighting and its consistency, comparison with Gibbs sampling), in our own wording; the consistency proof is written out in steps; the numbers continue our traffic example. -->
 
 Exact inference is NP-hard (@thm-bn-inference-np-hard), so we often estimate probabilities from samples instead. *Prior sampling* is ancestral sampling of the network (@def-probabilistic-program): visiting the variables in topological order, draw each from its table given its parents' sampled values. The fraction of $N$ prior samples with a property converges to its probability as $N\to\infty$ (the law of large numbers, @sec-math-probability-limit-theorems-concentration-inequalities); an estimator with this property is *consistent*. Rejection sampling (@def-rejection-sampling) conditions on evidence by throwing away the samples that contradict it, which wastes almost all of them when the evidence is unlikely.
 
 ::: {#def-likelihood-weighting .definition name="Likelihood weighting"}
 
-To estimate $P(Q=q\mid E=e)$, *likelihood weighting* generates each sample in topological order, *fixing* each evidence variable $E_j$ to its observed value $e_j$ instead of sampling it and drawing every other variable from its table given its parents. The sample gets the *weight*
+To estimate $P(Q=q\mid E=e)$, *likelihood weighting* generates each sample in topological order, *fixing* each evidence variable $E_j$ to its observed value $e_j$ instead of sampling it and drawing every other variable from its table given its parents. With the parents at their values in the sample, it gets the *weight*
 $$
-w=\prod_{j}p\bigl(e_j\mid \text{parents of }E_j\text{ in the sample}\bigr).
+\begin{gathered}
+w=\prod_{j}p\bigl(e_j\mid \text{parents}(E_j)\bigr).
+\end{gathered}
 $$
 The estimate is the total weight of the samples with $Q=q$ divided by the total weight of all samples.
 
@@ -37,6 +41,9 @@ The estimate is the total weight of the samples with $Q=q$ divided by the total 
     \ENDFOR
     \STATE $W\gets W+w$; \textbf{if} the sample has $Q=q$ \textbf{then} $W_q\gets W_q+w$
 \ENDFOR
+\IF{$W=0$}
+    \STATE report that every sample has weight $0$
+\ENDIF
 \RETURN $W_q/W$
 \end{algorithmic}
 \end{algorithm}
@@ -112,4 +119,4 @@ The four weighted samples of @exm-likelihood-weighting-traffic. The evidence $L=
 
 :::
 
-Likelihood weighting uses every sample, but evidence influences only the variables *below* it: the upstream variables are still drawn from their priors and are merely reweighted afterwards. If the evidence lies at the leaves and is unlikely, most samples get tiny weights and a few dominate, so the effective number of samples is small. Gibbs sampling (@def-gibbs-sampling) lets evidence influence every variable, at the price of correlated samples.
+Each draw uses one uniform number, as in @def-monte-carlo-estimate; a run on the same numbers as for rejection sampling is in @exm-likelihood-weighting-alarm. Likelihood weighting uses every sample, but evidence influences only the variables *below* it: the upstream variables are still drawn from their priors and are merely reweighted afterwards. If the evidence lies at the leaves and is unlikely, most samples get tiny weights and a few dominate, so the effective number of samples is small. Gibbs sampling (@def-gibbs-sampling) lets evidence influence every variable, at the price of correlated samples.
