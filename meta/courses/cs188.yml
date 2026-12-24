@@ -11,6 +11,9 @@ outline_from: UC Berkeley CS188 Introduction to Artificial Intelligence, Fall 20
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # AI stage 5 (2026-12-25): the backward pass added to the self-attention note is not taught here.
+  - exm-self-attention-backward
+  - prp-attention-backward
   # Blocks added to shared notes for AI path stage 3 (2026-12-25).
   - prp-vector-jacobian-product
   - prp-mlp-backward
@@ -29,7 +32,6 @@ exclude:
   - def-cross-attention
   - def-encoder-decoder-transformer
   - def-leaky-relu-maxout
-  - def-sinusoidal-positional-encoding
   - exm-network-size
   - prob-cs231na-1-q4
   - prob-cs231na-1-q8
@@ -38,7 +40,6 @@ exclude:
   - prp-attention-score-variance
   - prp-matrix-product-gradient
   - prp-sigmoid-saturation
-  - rmk-attention-and-transformers-norm-placement
   # MIT 18.065 integration (2026-11-21): its problems in shared notes
   - prob-mit18065ps-22-q6
   - prob-mit18065ps-25-q1
@@ -290,7 +291,8 @@ chapters:
     covers: [def-tokenization, def-word-embedding, ai/language-models/subword-tokenization]
   - id: '24.2'
     title: Attention and transformers
-    covers: [ai/sequence-models/attention-and-transformers]
+    covers: [ai/sequence-models/self-attention, ai/sequence-models/attention-and-transformers,
+      fig-attention-and-transformers-5]
   - id: '24.3'
     title: Language models and their training
     covers: [ai/language-models/language-models]
