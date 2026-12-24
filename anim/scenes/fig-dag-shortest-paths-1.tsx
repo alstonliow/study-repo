@@ -1,4 +1,4 @@
-// DAG relaxation on the DAG of the note's figure (notes/cs/graph-algorithms/dag-shortest-paths).
+// DAG relaxation on the DAG of the note's figure (notes/cs/shortest-paths/dag-shortest-paths).
 import {makeScene2D} from '@motion-canvas/2d';
 import {collect, fmt} from '../src/lib/algo.ts';
 import {useFrame} from '../src/lib/frame';

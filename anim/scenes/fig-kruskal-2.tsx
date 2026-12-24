@@ -1,4 +1,4 @@
-// Kruskal's algorithm on the graph of fig-minimum-spanning-trees-1 (notes/cs/graph-algorithms/kruskal).
+// Kruskal's algorithm on the graph of fig-minimum-spanning-trees-1 (notes/cs/spanning-trees/kruskal).
 import {makeScene2D} from '@motion-canvas/2d';
 import {collect} from '../src/lib/algo.ts';
 import {useFrame} from '../src/lib/frame';

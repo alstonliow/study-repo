@@ -1,5 +1,5 @@
 // note-source: 04d83304
-// Red-black insert (notes/cs/data-structures/red-black-trees): the tree of the note's worked example (exm-red-black-insert-three-cases)
+// Red-black insert (notes/cs/search-trees/red-black-trees): the tree of the note's worked example (exm-red-black-insert-three-cases)
 // and the key 4, whose insertion uses all three cases: one recolouring, a left rotation, a right rotation.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {TreeEvent, TreeShape} from '../src/lib/families/tree-events.ts';

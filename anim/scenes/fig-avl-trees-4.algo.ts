@@ -1,5 +1,5 @@
 // note-source: 0e3cf113
-// Rebalance(B) (notes/cs/data-structures/avl-trees, Algorithm "Rebalance"): a node B of skew +2 repaired twice, by one left rotation
+// Rebalance(B) (notes/cs/search-trees/avl-trees, Algorithm "Rebalance"): a node B of skew +2 repaired twice, by one left rotation
 // (the right child has skew +1) and by the double rotation (the right child has skew -1). Animation-only input.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {TreeEvent} from '../src/lib/families/tree-events.ts';

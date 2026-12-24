@@ -1,5 +1,5 @@
 // note-source: 9cc93728
-// Union by size with linked lists (notes/cs/data-structures/union-find): elements a..h, unions (a,b) (c,d) (a,c) (e,f) (a,e),
+// Union by size with linked lists (notes/cs/spanning-trees/union-find): elements a..h, unions (a,b) (c,d) (a,c) (e,f) (a,e),
 // then find(f). Each node carries a small tag with its head; the smaller list's tags change one by one, a link
 // joins the lists, and its nodes slide into the larger list's row.
 import {defineAlgorithm} from '../src/lib/algo.ts';

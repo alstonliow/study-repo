@@ -1,5 +1,5 @@
 // note-source: db95e3ee
-// Level ancestor query la(8, 3) on the tree of exm-level-ancestors-1 (notes/cs/range-queries/level-ancestors): one jump pointer, then one read in a ladder.
+// Level ancestor query la(8, 3) on the tree of exm-level-ancestors-1 (notes/cs/tree-algorithms/level-ancestors): one jump pointer, then one read in a ladder.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {TreeEvent} from '../src/lib/families/tree-events.ts';
 import {decompose, example as base, shape, vid} from './fig-level-ancestors-2.algo.ts';

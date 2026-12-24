@@ -1,5 +1,5 @@
 // note-source: 71941289
-// Insert in a 2-3 tree (notes/cs/data-structures/two-three-trees, Algorithm "Insert in a 2-3 tree"): the tree of the note's figure
+// Insert in a 2-3 tree (notes/cs/search-trees/two-three-trees, Algorithm "Insert in a 2-3 tree"): the tree of the note's figure
 // (root 10 20; leaves 5, 15, 25 30) and the key 35: the leaf 25 30 35 splits and sends 30 up, the root 10 20 30 splits and sends 20 up
 // as a new root. (The leaf cannot hold the figure's 25 30 35 beforehand: that is the state the insertion creates.)
 import {defineAlgorithm} from '../src/lib/algo.ts';

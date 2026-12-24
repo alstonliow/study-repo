@@ -1,5 +1,5 @@
 // note-source: f10a0e81
-// Insert in a skip list (notes/cs/data-structures/skip-lists): the list of fig-skip-lists-1, insert 7 with the coins
+// Insert in a skip list (notes/cs/search-trees/skip-lists): the list of fig-skip-lists-1, insert 7 with the coins
 // heads, heads, tails. The search remembers p_i in each list (tags); the new node is made beside its row, its links
 // drawn, the node before it swings to it, and it settles into the row.
 import {defineAlgorithm} from '../src/lib/algo.ts';

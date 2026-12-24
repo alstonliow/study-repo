@@ -1,5 +1,5 @@
 // note-source: 32edfcdc
-// Unordered combinations (notes/cs/algorithm-design/coin-ways): the table u_j(s) for the coins 1, 3, 4 and the target 6, the coins
+// Unordered combinations (notes/cs/dp-knapsack/coin-ways): the table u_j(s) for the coins 1, 3, 4 and the target 6, the coins
 // outside and the sums inside. The bottom row o holds the ordered counts (the previous animation) for comparison.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {Cell, TableEvent} from '../src/lib/families/table-events.ts';

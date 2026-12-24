@@ -1,5 +1,5 @@
 // note-source: defa0682
-// Tree hashing, the order-free hash (notes/cs/graph-algorithms/tree-hashing): input and events.
+// Tree hashing, the order-free hash (notes/cs/tree-algorithms/tree-hashing): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {GraphEvent} from '../src/lib/families/graph-events.ts';
 import {hashRun, isomorphic, randomHash, type HashInput, type HashResult} from '../src/lib/families/treehash-events.ts';

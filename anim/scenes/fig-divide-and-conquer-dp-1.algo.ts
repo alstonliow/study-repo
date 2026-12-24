@@ -1,5 +1,5 @@
 // note-source: 9b51ff9d
-// Divide-and-conquer DP optimisation (notes/cs/algorithm-design/divide-and-conquer-dp, exm-dc-opt-2): the second layer of splitting
+// Divide-and-conquer DP optimisation (notes/cs/dp-intervals-trees-subsets/divide-and-conquer-dp, exm-dc-opt-2): the second layer of splitting
 // 1, 1, 2, 3, 1, 4, 4 into groups, cost (group sum)^2, by Solve(l, r, lo, hi) with the scan of the middle index only between its bounds.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {type DcEvent, plainScans} from '../src/lib/families/dcrange-events.ts';

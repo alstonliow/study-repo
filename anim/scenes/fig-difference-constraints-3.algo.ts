@@ -1,5 +1,5 @@
 // note-source: 67799031
-// Systems of difference constraints, the infeasible system of exm-difference-constraints-1 (notes/cs/graph-algorithms/difference-constraints).
+// Systems of difference constraints, the infeasible system of exm-difference-constraints-1 (notes/cs/shortest-paths/difference-constraints).
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {feasibleReference, randomDiff, type DiffResult, type DiffSystem} from '../src/lib/families/diffcons-events.ts';
 import type {GraphEvent} from '../src/lib/families/graph-events.ts';

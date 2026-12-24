@@ -1,5 +1,5 @@
 // note-source: bcc03a1e
-// Max-heap insert and delete_max (notes/cs/data-structures/binary-heaps): the max-heap of the note's worked example, the script
+// Max-heap insert and delete_max (notes/cs/heaps/binary-heaps): the max-heap of the note's worked example, the script
 // insert 15, delete_max (animation-only input). Events of the tree family linked to the array (layout C).
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {heapShape, isHeap, siftDown} from '../src/lib/families/heap-events.ts';

@@ -1,5 +1,5 @@
 // note-source: 0ba31cbc
-// Centroid decomposition (notes/cs/graph-algorithms/centroid-decomposition): input and events.
+// Centroid decomposition (notes/cs/tree-algorithms/centroid-decomposition): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {centroidRun, randomTree, type CentroidResult} from '../src/lib/families/centroid-events.ts';
 import type {GraphEvent, WeightedGraph} from '../src/lib/families/graph-events.ts';

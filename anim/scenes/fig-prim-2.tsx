@@ -1,4 +1,4 @@
-// Prim's algorithm on the graph of fig-minimum-spanning-trees-1 (notes/cs/graph-algorithms/prim).
+// Prim's algorithm on the graph of fig-minimum-spanning-trees-1 (notes/cs/spanning-trees/prim).
 import {makeScene2D} from '@motion-canvas/2d';
 import {collect, fmt} from '../src/lib/algo.ts';
 import {useFrame} from '../src/lib/frame';

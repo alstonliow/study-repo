@@ -1,5 +1,5 @@
 // note-source: b145cdb6
-// Bellman–Ford, the usual implementation (notes/cs/graph-algorithms/bellman-ford-in-place): input and events.
+// Bellman–Ford, the usual implementation (notes/cs/shortest-paths/bellman-ford-in-place): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {ringLayout} from '../src/lib/input.ts';
 import type {GraphEvent, WeightedGraph} from '../src/lib/families/graph-events.ts';

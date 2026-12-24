@@ -1,4 +1,4 @@
-// Max-heap insert and delete_max (notes/cs/data-structures/binary-heaps): insert 15 into the note's heap, then delete the maximum;
+// Max-heap insert and delete_max (notes/cs/heaps/binary-heaps): insert 15 into the note's heap, then delete the maximum;
 // the tree and the array change together. Animation-only input.
 import {makeScene2D} from '@motion-canvas/2d';
 import type {TreeEvent} from '../src/lib/families/tree-events.ts';

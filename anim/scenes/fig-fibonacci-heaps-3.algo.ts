@@ -1,5 +1,5 @@
 // note-source: 6cca99e8
-// Consolidate(H) of a Fibonacci heap (notes/cs/data-structures/fibonacci-heaps): a root list of seven trees whose degrees collide
+// Consolidate(H) of a Fibonacci heap (notes/cs/heaps/fibonacci-heaps): a root list of seven trees whose degrees collide
 // (animation-only input; links happen at degree 0, 1 and 2), the table A[0..D] of roots by degree, and the final root list.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {type FibTree, type PointerEvent, fibShape} from '../src/lib/families/pointer-events.ts';

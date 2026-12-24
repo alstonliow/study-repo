@@ -1,4 +1,4 @@
-// Meet in the middle on the items 1, 2, 3, 4 of notes/cs/algorithm-patterns/meet-in-the-middle, bound 5.
+// Meet in the middle on the items 1, 2, 3, 4 of notes/cs/search-and-bits/meet-in-the-middle, bound 5.
 import {makeScene2D} from '@motion-canvas/2d';
 import {arrayScene} from '../src/lib/scenes/arrays';
 import algorithm, {example, halves} from './fig-meet-in-the-middle-1.algo.ts';

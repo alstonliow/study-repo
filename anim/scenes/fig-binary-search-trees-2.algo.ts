@@ -1,5 +1,5 @@
 // note-source: 248fe24c
-// The i-th node of the subtree of X (notes/cs/data-structures/binary-search-trees): the search tree of fig-binary-search-trees-1 with
+// The i-th node of the subtree of X (notes/cs/search-trees/binary-search-trees): the search tree of fig-binary-search-trees-1 with
 // the size of every subtree stored in its node, i = 5 (counting from 0). Animation-only input, approved.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {TreeEvent} from '../src/lib/families/tree-events.ts';

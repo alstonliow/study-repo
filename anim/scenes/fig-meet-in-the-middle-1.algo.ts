@@ -1,5 +1,5 @@
 // note-source: c7390344
-// Subsets with sum at most t, by halves (notes/cs/algorithm-patterns/meet-in-the-middle): the items 1, 2, 3, 4 and t = 5.
+// Subsets with sum at most t, by halves (notes/cs/search-and-bits/meet-in-the-middle): the items 1, 2, 3, 4 and t = 5.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {ArrayEvent} from '../src/lib/families/array-events.ts';
 

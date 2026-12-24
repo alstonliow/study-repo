@@ -1,5 +1,5 @@
 // note-source: 67e549e7
-// Right rotation at D (notes/cs/data-structures/avl-trees, Algorithm "Right rotation at D"): a small tree with the nodes of the definition,
+// Right rotation at D (notes/cs/search-trees/avl-trees, Algorithm "Right rotation at D"): a small tree with the nodes of the definition,
 // D with the left child B, B's subtrees A and C, D's right subtree E, each a single node. Animation-only input.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {TreeEvent} from '../src/lib/families/tree-events.ts';

@@ -1,5 +1,5 @@
 // note-source: d51844ea
-// Heapify down from index 1 (exm-heapify-down-trace in notes/cs/data-structures/binary-heaps/example.md):
+// Heapify down from index 1 (exm-heapify-down-trace in notes/cs/heaps/binary-heaps/example.md):
 // Q = [16, 4, 10, 14, 7, 9, 3, 2, 8, 1] is a max-heap except at index 1.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {heapShape, isHeap, siftDown} from '../src/lib/families/heap-events.ts';

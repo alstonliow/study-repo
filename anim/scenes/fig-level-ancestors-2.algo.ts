@@ -1,5 +1,5 @@
 // note-source: 14e44dfc
-// Long-path decomposition and ladders of the nine-vertex tree of exm-level-ancestors-1 (notes/cs/range-queries/level-ancestors): heights level by
+// Long-path decomposition and ladders of the nine-vertex tree of exm-level-ancestors-1 (notes/cs/tree-algorithms/level-ancestors): heights level by
 // level (deepest first), then the ladder of each long path, one path at a time.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {TreeEvent, TreeShape} from '../src/lib/families/tree-events.ts';

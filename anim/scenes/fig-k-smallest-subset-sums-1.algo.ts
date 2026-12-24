@@ -1,5 +1,5 @@
 // note-source: 5c92c28c
-// K smallest subset sums (notes/cs/algorithm-design/k-smallest-subset-sums, exm-k-subset-sums-1): a = 1, 3, 4, 6 and k = 8, the heap of
+// K smallest subset sums (notes/cs/dp-knapsack/k-smallest-subset-sums, exm-k-subset-sums-1): a = 1, 3, 4, 6 and k = 8, the heap of
 // subsets with their (sum, last index), a pop giving an extend child and a shift child.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {type SubsetEvent, subsetSums} from '../src/lib/families/subsetheap-events.ts';

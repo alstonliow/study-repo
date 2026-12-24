@@ -1,5 +1,5 @@
 // note-source: 1843d9c3
-// Tree hashing, canonical ids (notes/cs/graph-algorithms/tree-hashing): input and events.
+// Tree hashing, canonical ids (notes/cs/tree-algorithms/tree-hashing): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {GraphEvent} from '../src/lib/families/graph-events.ts';
 import {canonRun, isomorphic, randomHash, type HashInput, type HashResult} from '../src/lib/families/treehash-events.ts';

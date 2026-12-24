@@ -1,5 +1,5 @@
 // note-source: 0259d561
-// Alternating coin game (notes/cs/algorithm-design/coin-game), first solution: x(i,j) of the note's coins 5,10,100,25,
+// Alternating coin game (notes/cs/dp-intervals-trees-subsets/coin-game), first solution: x(i,j) of the note's coins 5,10,100,25,
 // filled by increasing length, then the optimal play read back from (0,n-1): the mover takes the end coin whose
 // remainder is worse for the opponent. Sums come from prefix sums P.
 import {defineAlgorithm} from '../src/lib/algo.ts';

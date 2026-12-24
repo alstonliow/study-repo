@@ -1,5 +1,5 @@
 // note-source: 67799031
-// Systems of difference constraints via Bellman–Ford (notes/cs/graph-algorithms/difference-constraints): input and events.
+// Systems of difference constraints via Bellman–Ford (notes/cs/shortest-paths/difference-constraints): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {constraintGraph, feasibleReference, negativeCycle, randomDiff, satisfies, type DiffResult, type DiffSystem} from '../src/lib/families/diffcons-events.ts';
 import type {GraphEvent} from '../src/lib/families/graph-events.ts';

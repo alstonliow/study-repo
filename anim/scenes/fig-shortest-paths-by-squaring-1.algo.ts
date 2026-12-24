@@ -1,6 +1,6 @@
 // note-source: 4dfe2de6
 // Shortest paths by repeated squaring on the five-vertex digraph of exm-squaring-five-vertices
-// (notes/cs/graph-algorithms/shortest-paths-by-squaring): D ← D ⊗ D until m ≥ n − 1. A few entries of each squaring are shown in
+// (notes/cs/shortest-paths/shortest-paths-by-squaring): D ← D ⊗ D until m ≥ n − 1. A few entries of each squaring are shown in
 // full (the sums along their row and column, and the minimum); the other changed entries follow at once.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {type APEvent, type Digraph, FIVE, type Mat, join, referenceAllPairs, randomDigraph, sameMat, walksOf, weights} from '../src/lib/scenes/allpairs-events.ts';

@@ -1,5 +1,5 @@
 // note-source: 186e9815
-// Search in a 2-3 tree (notes/cs/data-structures/two-three-trees, Algorithm "Search in a 2-3 tree"): the tree of the note's figure
+// Search in a 2-3 tree (notes/cs/search-trees/two-three-trees, Algorithm "Search in a 2-3 tree"): the tree of the note's figure
 // before the insertion (root 10 20; leaves 5, 15, 25 30), a search for 15 (found) and for 17 (not found, it ends below the leaf 15).
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {TreeEvent} from '../src/lib/families/tree-events.ts';

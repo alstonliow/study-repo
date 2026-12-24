@@ -1,4 +1,4 @@
-// Minimum and maximum in pairs on the seven numbers of notes/cs/sorting/minimum-and-maximum.
+// Minimum and maximum in pairs on the seven numbers of notes/cs/selection/minimum-and-maximum.
 import {makeScene2D} from '@motion-canvas/2d';
 import {arrayScene} from '../src/lib/scenes/arrays';
 import algorithm, {example} from './fig-minimum-and-maximum-1.algo.ts';

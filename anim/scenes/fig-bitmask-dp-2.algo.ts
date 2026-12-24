@@ -1,5 +1,5 @@
 // note-source: 2ecfed95
-// Held-Karp, forward (push) form (notes/cs/algorithm-design/bitmask-dp): the note's four cities (exm-bitmask-dp-tsp-small).
+// Held-Karp, forward (push) form (notes/cs/dp-intervals-trees-subsets/bitmask-dp): the note's four cities (exm-bitmask-dp-tsp-small).
 // The table has one row per subset containing city 0 (rows in the order of the masks 1, 3, 5, ..., 2^n - 1) and one column per
 // last city. Every reached cell x(S,v) pushes x(S,v) + d(v,u) to the cell x(S+u,u) of each city u outside S, which keeps the
 // smaller value; the tour is read back from the cell that gave the best total.

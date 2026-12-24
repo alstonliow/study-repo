@@ -1,5 +1,5 @@
 // note-source: 893434ed
-// Floyd–Warshall on the five-vertex digraph of exm-floyd-warshall-five-vertices (notes/cs/algorithm-design/floyd-warshall):
+// Floyd–Warshall on the five-vertex digraph of exm-floyd-warshall-five-vertices (notes/cs/shortest-paths/floyd-warshall):
 // for k = 1..n the entries that improve through vertex k, each with the detour u → k → v that improves it.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {type APEvent, type Digraph, FIVE, type Mat, join, referenceAllPairs, randomDigraph, sameMat, walksOf, weights} from '../src/lib/scenes/allpairs-events.ts';

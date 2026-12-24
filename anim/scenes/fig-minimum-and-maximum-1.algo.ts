@@ -1,5 +1,5 @@
 // note-source: af45ca2e
-// Minimum and maximum in pairs (notes/cs/sorting/minimum-and-maximum): the seven numbers of the note's example.
+// Minimum and maximum in pairs (notes/cs/selection/minimum-and-maximum): the seven numbers of the note's example.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {ArrayEvent} from '../src/lib/families/array-events.ts';
 

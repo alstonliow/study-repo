@@ -1,5 +1,5 @@
 // note-source: 4f7f02f8
-// Domino tilings of a 3 x n board (notes/cs/algorithm-design/tri-tiling, exm-tri-tiling): the tables f(k) and g(k) for k = 0..8,
+// Domino tilings of a 3 x n board (notes/cs/dp-intervals-trees-subsets/tri-tiling, exm-tri-tiling): the tables f(k) and g(k) for k = 0..8,
 // f(k) = f(k-2) + 2 g(k-1), g(k) = f(k-1) + g(k-2), the widths in increasing order.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {Cell, TableEvent} from '../src/lib/families/table-events.ts';

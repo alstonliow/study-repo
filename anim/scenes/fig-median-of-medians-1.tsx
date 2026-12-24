@@ -1,4 +1,4 @@
-// Median of medians, the top level of select(S, 8) on 15 numbers in 3 groups of 5 (notes/cs/sorting/median-of-medians).
+// Median of medians, the top level of select(S, 8) on 15 numbers in 3 groups of 5 (notes/cs/selection/median-of-medians).
 import {Txt, makeScene2D} from '@motion-canvas/2d';
 import {waitFor} from '@motion-canvas/core';
 import {collect} from '../src/lib/algo.ts';

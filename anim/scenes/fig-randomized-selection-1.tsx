@@ -1,4 +1,4 @@
-// rselect on exm-rselect-sixth: the sixth smallest of 2 8 7 1 3 5 6 4 (notes/cs/sorting/randomized-selection).
+// rselect on exm-rselect-sixth: the sixth smallest of 2 8 7 1 3 5 6 4 (notes/cs/selection/randomized-selection).
 import {makeScene2D} from '@motion-canvas/2d';
 import {arrayScene, callsOf} from '../src/lib/scenes/arrays';
 import algorithm, {example} from './fig-randomized-selection-1.algo.ts';

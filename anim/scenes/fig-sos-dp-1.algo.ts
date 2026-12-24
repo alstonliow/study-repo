@@ -1,5 +1,5 @@
 // note-source: 0aa109d3
-// Sum over subsets (notes/cs/algorithm-design/sos-dp, exm-sos-2): the array 1, 2, 3, 5, 5, 7 over three bits as the counts a = [0,1,1,1,0,2,0,1],
+// Sum over subsets (notes/cs/dp-intervals-trees-subsets/sos-dp, exm-sos-2): the array 1, 2, 3, 5, 5, 7 over three bits as the counts a = [0,1,1,1,0,2,0,1],
 // the zeta transform in three rounds (bit 0, 1, 2), then the Möbius transform in three rounds that gives a back.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {type MaskEvent, maskRounds} from '../src/lib/families/masks-events.ts';

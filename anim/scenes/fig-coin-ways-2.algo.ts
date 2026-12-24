@@ -1,5 +1,5 @@
 // note-source: 50728da7
-// Ordered counts (notes/cs/algorithm-design/coin-ways): o(s) for the coins 1, 3, 4 and the target 6 of exm-coin-change-1,
+// Ordered counts (notes/cs/dp-knapsack/coin-ways): o(s) for the coins 1, 3, 4 and the target 6 of exm-coin-change-1,
 // the sums outside and the coins inside, each cell the sum of the cells s - c over the coins that fit.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {TableEvent} from '../src/lib/families/table-events.ts';

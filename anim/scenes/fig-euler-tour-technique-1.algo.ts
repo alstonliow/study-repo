@@ -1,5 +1,5 @@
 // note-source: 1dc3f26e
-// Euler tour and subtree sum (notes/cs/range-queries/euler-tour-technique, exm-euler-tour-1): the eight-vertex tree, the DFS that writes
+// Euler tour and subtree sum (notes/cs/tree-algorithms/euler-tour-technique, exm-euler-tour-1): the eight-vertex tree, the DFS that writes
 // tin, tout and the array B, then the sum over the subtree of 5 as one range of B.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {TreeEvent, TreeShape} from '../src/lib/families/tree-events.ts';

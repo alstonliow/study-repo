@@ -1,5 +1,5 @@
 // note-source: 195ae046
-// Median of medians (notes/cs/sorting/median-of-medians): 15 numbers in 3 groups of 5, rank i = 8 (animation-only input; the note's figure has 25).
+// Median of medians (notes/cs/selection/median-of-medians): 15 numbers in 3 groups of 5, rank i = 8 (animation-only input; the note's figure has 25).
 import {defineAlgorithm} from '../src/lib/algo.ts';
 
 export const example = {S: [29, 7, 41, 18, 33, 52, 11, 46, 25, 3, 38, 60, 14, 22, 49], i: 8};

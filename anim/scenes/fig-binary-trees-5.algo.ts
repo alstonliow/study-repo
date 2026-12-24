@@ -1,5 +1,5 @@
 // note-source: 1c2aa8c0
-// Insert after and delete (notes/cs/data-structures/binary-trees) on the tree of the example exm-bst-eleven-keys:
+// Insert after and delete (notes/cs/search-trees/binary-trees) on the tree of the example exm-bst-eleven-keys:
 // insert 8 after 7 (7 has a right child, so 8 becomes the left child of the successor 9), then delete 6 as in the example
 // (its item swaps with its predecessor 4, a leaf, which is detached).
 import {defineAlgorithm} from '../src/lib/algo.ts';

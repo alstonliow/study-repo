@@ -1,5 +1,5 @@
 // note-source: f2d84df0
-// Single-colour subrectangles by a stack of heights (notes/cs/algorithm-patterns/subgrid-counting, exm-subgrid-1): the grid AABB / BAAB / AAAA.
+// Single-colour subrectangles by a stack of heights (notes/cs/numbers-and-counting/subgrid-counting, exm-subgrid-1): the grid AABB / BAAB / AAAA.
 // Columns and rows are 0-based here; the scene shows them from 1.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 

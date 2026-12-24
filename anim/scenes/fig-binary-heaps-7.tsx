@@ -1,4 +1,4 @@
-// Heapify down from index 1 in the array of exm-heapify-down-trace (notes/cs/data-structures/binary-heaps/example.md).
+// Heapify down from index 1 in the array of exm-heapify-down-trace (notes/cs/heaps/binary-heaps/example.md).
 import {makeScene2D} from '@motion-canvas/2d';
 import type {TreeEvent} from '../src/lib/families/tree-events.ts';
 import {heapScene} from '../src/lib/scenes/heap';

@@ -1,5 +1,5 @@
 // note-source: b97812b4
-// Knuth's optimization (notes/cs/algorithm-design/knuth-optimization, exm-knuth-2): merging the piles 1, 1, 2, 3, 1, the tables f(i,j) and
+// Knuth's optimization (notes/cs/dp-intervals-trees-subsets/knuth-optimization, exm-knuth-2): merging the piles 1, 1, 2, 3, 1, the tables f(i,j) and
 // K(i,j) filled by increasing length, each interval trying only the splits k between K(i,j-1) and K(i+1,j).
 import {defineAlgorithm} from '../src/lib/algo.ts';
 

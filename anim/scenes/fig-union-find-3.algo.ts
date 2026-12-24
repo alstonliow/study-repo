@@ -1,5 +1,5 @@
 // note-source: 4dece6e4
-// Disjoint-set forest (notes/cs/data-structures/union-find, exm-union-find-components): ten vertices a..j, the edges
+// Disjoint-set forest (notes/cs/spanning-trees/union-find, exm-union-find-components): ten vertices a..j, the edges
 // (b,d) (e,g) (a,c) (h,i) (a,b) (e,f) (b,c) with the rule that the second argument's root becomes the child on equal ranks,
 // then find(d), whose path compression swings d up to the root.
 import {defineAlgorithm} from '../src/lib/algo.ts';

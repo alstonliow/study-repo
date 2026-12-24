@@ -1,4 +1,4 @@
-// The scene body of the subgrid count (notes/cs/algorithm-patterns/subgrid-counting): the grid of colours with its current row lit,
+// The scene body of the subgrid count (notes/cs/numbers-and-counting/subgrid-counting): the grid of colours with its current row lit,
 // the heights h and the counts s of that row as two rows of cells, and the stack of columns beside them.
 // A popped column leaves the stack; the count of a column is written from the cell it builds on (the stack top, or none).
 import type {View2D} from '@motion-canvas/2d';

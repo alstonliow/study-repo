@@ -1,4 +1,4 @@
-// The stack of heights on the grid AABB / BAAB / AAAA (notes/cs/algorithm-patterns/subgrid-counting).
+// The stack of heights on the grid AABB / BAAB / AAAA (notes/cs/numbers-and-counting/subgrid-counting).
 import {makeScene2D} from '@motion-canvas/2d';
 import {subgridScene} from '../src/lib/scenes/subgrid';
 import algorithm, {example} from './fig-subgrid-counting-1.algo.ts';

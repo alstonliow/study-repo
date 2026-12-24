@@ -1,5 +1,5 @@
 // note-source: e3db1a46
-// Digit DP (notes/cs/algorithm-design/digit-dp, exm-digit-dp-1): the calls Count(i, t, p) for N = 25 and the property "no two equal adjacent
+// Digit DP (notes/cs/dp-intervals-trees-subsets/digit-dp, exm-digit-dp-1): the calls Count(i, t, p) for N = 25 and the property "no two equal adjacent
 // digits", as a call tree. A call scans the digits c = 0..u on a strip; the digits that pass lead to Count(i+1, ...); at i = L it returns 1.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 

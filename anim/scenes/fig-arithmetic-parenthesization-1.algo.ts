@@ -1,5 +1,5 @@
 // note-source: 1f7dc94b
-// Arithmetic parenthesization (notes/cs/algorithm-design/arithmetic-parenthesization): the least and the largest value
+// Arithmetic parenthesization (notes/cs/dp-intervals-trees-subsets/arithmetic-parenthesization): the least and the largest value
 // x(i,j,min), x(i,j,max) of every sub-expression a_i * ... a_{j-1} of the note's 2 x (-3) + 1 x (-4), filled by
 // increasing length; each cell lists the candidates x(i,k,o') * x(k,j,o'') over the splits k. Then the split that gives
 // the largest value is read back, down to the single numbers. A cell [i, j-1] of both tables holds x(i,j,.).
