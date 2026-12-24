@@ -5,6 +5,8 @@ requires: [math/probability/foundations/bayes-theorem, math/probability/random-v
 status: draft
 ---
 
+<!-- Repaired 2026-12-25 (learning path, AI stage 4). Numbers are our own, computed by a script. -->
+
 <!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lecture 16 (joint distributions as tensors, Bayesian networks, probabilistic inference, explaining away), in our own wording. Marginalization and conditioning are the rules of @sec-math-probability-foundations-conditional-probability and @sec-math-probability-foundations-bayes-theorem; this note only adds the tensor view and links them. -->
 
 Search, MDPs and games represent the world by a single state. A *model-based* alternative represents it by a set of random variables (sunshine, rain, traffic, ...) and their joint distribution, and answers questions by probabilistic reasoning. Changing one part of such a model (a reward, a sensor) leaves the rest intact.
@@ -28,7 +30,10 @@ The joint table has $\prod_i\lvert\text{Domain}(X_i)\rvert$ entries, exponential
 A *Bayesian network* over random variables $X_1,\dots,X_n$ consists of a directed acyclic graph with the variables as vertices and, for each variable $X_i$, a *local conditional distribution* $p(x_i\mid x_{\text{Parents}(i)})$ given all its parents at once. It defines the joint distribution
 
 $$
-P(X_1=x_1,\dots,X_n=x_n)=\prod_{i=1}^{n}p\bigl(x_i\mid x_{\text{Parents}(i)}\bigr).
+\begin{gathered}
+P(X_1=x_1,\dots,X_n=x_n)\\
+=\prod_{i=1}^{n}p\bigl(x_i\mid x_{\text{Parents}(i)}\bigr).
+\end{gathered}
 $$
 
 :::
@@ -40,7 +45,10 @@ Lowercase $p$ denotes the local distributions, given by definition, and uppercas
 Burglaries $B$ and earthquakes $E$ happen independently, each with probability $\epsilon=0.05$, and either one sets off the alarm $A$: $p(a\mid b,e)=\mathbf{1}[a=\max(b,e)]$. The joint distribution is $P(B=b,E=e,A=a)=p(b)\,p(e)\,p(a\mid b,e)$. Then $P(B=1)=0.05$;
 
 $$
-P(B=1\mid A=1)=\frac{P(B=1,A=1)}{P(A=1)}=\frac{0.05}{1-0.95^2}=\frac{0.05}{0.0975}\approx0.513;
+\begin{aligned}
+&P(B=1\mid A=1)=\frac{P(B=1,A=1)}{P(A=1)}\\
+&\quad=\frac{0.05}{1-0.95^2}\approx0.513;
+\end{aligned}
 $$
 
 and $P(B=1\mid A=1,E=1)=\dfrac{0.05\cdot0.05}{0.05}=0.05$. Hearing the alarm makes a burglary likely, but learning that there was an earthquake makes it unlikely again: the earthquake *explains away* the alarm.
@@ -71,11 +79,7 @@ The graphs of @exm-bayesian-network-alarm and @exm-bayesian-network-diagnosis. E
 
 :::
 
-::: {#rmk-bayesian-networks-1 .remark name="Explaining away"}
-
-In general, if two causes $B$ and $E$ each make an effect $A$ more likely, then given $A=1$, also observing one cause lowers the probability of the other: $P(B=1\mid A=1,E=1)<P(B=1\mid A=1)$. This happens even though the causes are independent. It is a reasoning pattern that follows from the definitions, not something built into the model.
-
-:::
+Observing a second cause often lowers the probability of the first in this way, but not always. Let $B$ and $E$ be independent fair bits and let $P(A=1\mid b,e)$ be $0.01$, $0.02$, $0.02$, $0.9$ for $(b,e)=(0,0),(0,1),(1,0),(1,1)$. Each cause makes $A$ more likely, yet $P(B=1\mid A=1)=0.92/0.95\approx0.968$ is *smaller* than $P(B=1\mid A=1,E=1)=0.9/0.92\approx0.978$: here the alarm almost requires both causes, so seeing one makes the other more likely.
 
 ::: {#exm-bayesian-network-diagnosis .example name="Cold or allergies"}
 
@@ -119,8 +123,4 @@ Exact inference of $P(B\mid A=1)$ in the alarm network: of the four assignments 
 
 :::
 
-::: {#rmk-bayesian-networks-2 .remark name="Language models are Bayesian networks"}
-
-An autoregressive language model over tokens $X_1,\dots,X_T$ is a Bayesian network with an edge from every earlier token to each later one and local distributions $p(x_t\mid x_1,\dots,x_{t-1})$ computed by one neural network. Generating text samples forward; probabilistic inference would run backwards, for example finding the prompts $P(X_1,X_2,X_3\mid X_4=x_4,X_5=x_5,X_6=x_6)$ likely to produce a given response.
-
-:::
+An autoregressive language model is a Bayesian network too: every token has all earlier tokens as parents, and one neural network computes all the local distributions.
