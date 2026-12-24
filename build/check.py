@@ -809,6 +809,22 @@ def check_colours() -> None:
                 errors.append(f"{path.relative_to(ROOT)}:{n}: colour literal; add a token to site/_assets/tokens.json")
 
 
+PRINT_ELSEWHERE = {"print.html", "export-builder.html"}   # the second: its own #export-output rules
+
+
+@rule("print", "print rules of the site are in site/_assets/print.html only")
+def check_print() -> None:
+    """The site prints by one set of rules (meta/SPEC.md §15.1): no other asset has @media print,
+    a print style sheet or a beforeprint handler, so they cannot contradict each other."""
+    assets = ROOT / "site" / "_assets"
+    for path in sorted([*assets.glob("*.html"), *assets.glob("*.css"), *assets.glob("*.scss")]):
+        if path.name in PRINT_ELSEWHERE:
+            continue
+        for n, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
+            if re.search(r"@media[^{]*\bprint\b|media=[\"']print[\"']|beforeprint", line):
+                errors.append(f"{path.relative_to(ROOT)}:{n}: print rule; put it in site/_assets/print.html (SPEC §15.1)")
+
+
 WIDGET_KEY = re.compile(r'^\s*"(fig-[\w-]+)":\s*\{', re.M)
 
 
