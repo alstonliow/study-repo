@@ -29,3 +29,12 @@ Commons Attribution-NonCommercial-ShareAlike 4.0 International, unless
 otherwise indicated (https://see.stanford.edu/UsingSEE):
 https://creativecommons.org/licenses/by-nc-sa/4.0/. The statements are copied
 unchanged; lines marked "Note (these notes)" are our own.
+
+## New Computer Modern (fonts of the printed pages)
+
+`site/_assets/fonts/study-cm-*.woff` are subsets of New Computer Modern 7.1.1,
+(C) 2019-2024 Antonis Tsolomitis, https://ctan.org/pkg/newcomputermodern,
+released under the GUST Font License,
+https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt. Changes: fewer
+characters, WOFF format, and the names "Study CM" instead of the original ones
+(`scripts/make_print_fonts.py`).
