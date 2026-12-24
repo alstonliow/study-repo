@@ -98,7 +98,16 @@ For a finite MDP with $\gamma<1$, policy iteration stops after finitely many ite
 
 On the flaky tram (@exm-mdp-flaky-tram, $n=10$, $p=0.4$; here $\gamma=1$, but every policy reaches the end with probability $1$, which is all the proofs need) start with "always walk", whose values are $V(i)=-(10-i)$. Improvement compares walking, $-1+V(i+1)$, with the tram, $0.6(-2+V(2i))+0.4(-2+V(i))$: at $i=5$ the tram gives $-4>-5$ and at $i=4$ it gives $-5.6>-6$, so the new policy takes the tram at $4$ and $5$.
 
-Its values are $V(5)=-\tfrac{10}{3}$, $V(4)=-\tfrac{16}{3}$, $V(1)=-\tfrac{25}{3}$. The next improvement switches $4$ back to walking ($-1+V(5)=-\tfrac{13}{3}$ beats the tram's $-\tfrac{16}{3}$), giving $V(1)=-\tfrac{22}{3}\approx-7.33$, and the third round changes nothing: the optimal policy takes the tram only from $5$.
+Evaluating it: a failed tram ride stays where it is, so the value stands on both sides. From $6$ on the policy walks, so $V(8)=-2$.
+$$\begin{aligned}
+V(5)&=-2+0.6\cdot0+0.4\,V(5)=-\tfrac{10}{3},\\
+V(4)&=-2+0.6\,V(8)+0.4\,V(4)=-\tfrac{16}{3},\\
+V(1)&=-3+V(4)=-\tfrac{25}{3}.
+\end{aligned}$$
+
+The second improvement switches $4$ back to walking, since $-1+V(5)=-\tfrac{13}{3}$ beats the tram's $-\tfrac{16}{3}$. Now $V(1)=-4+V(5)=-\tfrac{22}{3}\approx-7.33$.
+
+The third improvement changes nothing: the optimal policy takes the tram only from $5$.
 
 :::
 

@@ -96,6 +96,8 @@ $$
 \end{aligned}
 $$
 
+An end state counts $0$ here, as in the target $y$ of the algorithm: $V_\theta$ is never trained there.
+
 In a two-player game (@sec-ai-games-game-trees) there are no rewards until the end, transitions are given by $\text{Succ}$, and the opponent minimizes what the agent maximizes. With one value function $V_\theta(s)=\theta\cdot\boldsymbol\phi(s)$ or $\text{MLP}_\theta(\boldsymbol\phi(s))$ shared by both players (*self-play*), the agent plays $\operatorname{arg\,max}_aV_\theta(\text{Succ}(s,a))$, the opponent $\operatorname{arg\,min}_a$, with a successor that ends the game scored by its utility rather than by $V_\theta$, and TD learning on the resulting games learns an evaluation function.
 
 Samuel's checkers program (1959) did this with hand-made features and a linear function; TD-Gammon (1992) learned backgammon, a game with dice, with a neural network and simple features to expert level; AlphaGo Zero (2017) combined self-play with a value network and tree search.

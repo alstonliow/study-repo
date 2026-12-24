@@ -63,7 +63,7 @@ where $N(s,a)$ counts the times $a$ was taken in $s$ and $N(s,a,s')$ those that 
 
 The agent explores the dice game (@exm-mdp-dice-game) for $200$ episodes, choosing quit or stay at random. In one such run it stayed $162$ times, $107$ of which led back to $\text{in}$, so $\hat T(\text{in},\text{stay},\text{in})=107/162\approx0.660$ (true value $\tfrac23$).
 
-In the estimated MDP, always staying is worth $4/(1-0.660)\approx11.78$ and quitting $10$, so planning chooses to stay, which is also optimal in the true MDP.
+In the estimated MDP, always staying is worth $4/(1-107/162)\approx11.78$ and quitting $10$, so planning chooses to stay, which is also optimal in the true MDP.
 
 :::
 
