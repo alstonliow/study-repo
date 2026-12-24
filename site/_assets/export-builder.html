@@ -95,18 +95,11 @@
   #export-output.ex-plain .lemma, #export-output.ex-plain .corollary, #export-output.ex-plain .example
     { background: none !important; border-left-color: #999 !important; }   /* tokens:allow print */
   #export-output.ex-plain .theorem-title, #export-output.ex-plain .ex-exercise-head { color: inherit !important; }
-  @media print {
-    body.ex-printing #quarto-sidebar, body.ex-printing #quarto-margin-sidebar, body.ex-printing .navbar,
-    body.ex-printing #quarto-header, body.ex-printing .export-builder, body.ex-printing #title-block-header,
-    body.ex-printing nav.page-navigation, body.ex-printing .page-footer,
-    body.ex-printing .quarto-title-breadcrumbs { display: none !important; }
-    body.ex-printing { background: #fff !important; color: #000 !important; font-size: 11pt; }   /* tokens:allow print */
-    body.ex-printing main.content, body.ex-printing #quarto-content { max-width: none !important; margin: 0 !important; padding: 0 !important; display: block !important; }
-    #export-output .definition, #export-output .theorem, #export-output .proposition, #export-output .lemma,
-    #export-output .corollary, #export-output .example { break-inside: avoid; }
-    #export-output h1, #export-output h2 { break-after: avoid; }
+  @media print {                                      /* the rest of the print rules: print.html */
+    body.ex-printing #title-block-header { display: none; }
+    #export-output .ex-doc-title { margin: 0 0 1rem; font-size: 22pt; font-weight: 700; line-height: 1.22; text-align: center; }
+    #export-output .problem-group .problem { break-inside: auto; }
     #export-output.ex-newpage h1.ex-chapter { break-before: page; }
-    #export-output a { color: inherit !important; text-decoration: none !important; }
   }
 </style>
 <script>
@@ -650,8 +643,8 @@
 
   function printNow(s, fileName) {
     let page = document.getElementById("ex-page-size");
-    if (!page) { page = el("style", { id: "ex-page-size" }); document.head.append(page); }
-    page.textContent = `@page { size: ${s.paper === "letter" ? "letter" : "A4"}; margin: 2cm 2.2cm; }`;
+    if (!page) { page = el("style", { id: "ex-page-size" }); document.body.append(page); }   // after bundle/print.css
+    page.textContent = `@page { size: ${s.paper === "letter" ? "letter" : "A4"}; }`;
     document.body.classList.add("ex-printing");
     const before = document.title;
     document.title = fileName;                         // the browser suggests it as the file name
