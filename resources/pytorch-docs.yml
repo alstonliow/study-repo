@@ -1,0 +1,61 @@
+# PyTorch documentation (docs.pytorch.org, BSD-3-Clause), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
+# Only the pages used by the PyTorch note are listed. Titles are our own short titles. Node ids are stable.
+# Locator = our short name of the page; each node carries the page's url. Read online on 2026-12-25; the behaviour
+# was checked against an installed torch 2.16.0. No page is copied into raw/.
+id: res-pytorch-docs
+kind: course-notes
+title: PyTorch Documentation
+url: https://docs.pytorch.org/docs/2.16/
+status: draft
+courses: [cs231n]
+editions:
+- id: '2.16'
+  current: true
+legacy_keys:
+  prefix: pytorch-
+  edition: '2.16'
+  pattern: ^pytorch-(?P<section>[a-z-]+)$
+  label: PyTorch docs {section}
+nodes:
+- id: res-pytorch-docs-tensors
+  kind: section
+  title: Tensors tutorial
+  at:
+    '2.16': tensors
+  url: https://docs.pytorch.org/tutorials/beginner/basics/tensorqs_tutorial.html
+  covers: [cpt-tensor, cmd-tensor]
+- id: res-pytorch-docs-autograd
+  kind: section
+  title: Autograd mechanics
+  at:
+    '2.16': autograd
+  url: https://docs.pytorch.org/docs/2.16/notes/autograd.html
+  covers: [cpt-autograd]
+- id: res-pytorch-docs-modules
+  kind: section
+  title: Modules
+  at:
+    '2.16': modules
+  url: https://docs.pytorch.org/docs/2.16/notes/modules.html
+  covers: [cpt-module, cpt-training-mode]
+- id: res-pytorch-docs-optim
+  kind: section
+  title: Optimizers
+  at:
+    '2.16': optim
+  url: https://docs.pytorch.org/docs/2.16/optim.html
+  covers: [cmd-optimizer]
+- id: res-pytorch-docs-cross-entropy-loss
+  kind: section
+  title: Cross entropy loss
+  at:
+    '2.16': cross-entropy-loss
+  url: https://docs.pytorch.org/docs/2.16/generated/torch.nn.CrossEntropyLoss.html
+  covers: [cmd-loss]
+- id: res-pytorch-docs-saving
+  kind: section
+  title: Saving and loading a model
+  at:
+    '2.16': saving
+  url: https://docs.pytorch.org/tutorials/beginner/basics/saveloadrun_tutorial.html
+  covers: [cmd-save]

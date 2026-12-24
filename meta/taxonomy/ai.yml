@@ -74,7 +74,7 @@ parts:
       - id: ai/deep-learning
         title: Foundations of Deep Learning
         desc: Tensors, einsum, backpropagation, gradient checking, neural networks
-        notes: [tensors, einsum, backpropagation, gradient-checking, neural-networks]   # topic order on the website
+        notes: [tensors, einsum, backpropagation, gradient-checking, neural-networks, pytorch]   # topic order on the website
       - id: ai/dl-training
         title: Training Deep Networks
         desc: Data preprocessing, initialization and optimization, batch normalization, dropout, adaptive methods, diagnostics
