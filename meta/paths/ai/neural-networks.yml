@@ -8,7 +8,6 @@ topics:
   - ai/deep-learning/tensors
   - ai/deep-learning/einsum
   - ai/deep-learning/backpropagation
-  - math/calculus/matrix/computing-derivatives/finite-difference-checks
   - ai/deep-learning/gradient-checking
   python:
   - {id: gradient-checking, title: Gradient checking, block: def-numerical-gradient}
@@ -17,6 +16,7 @@ topics:
 - title: Neural networks
   read:
   - ai/deep-learning/neural-networks
+  - math/linear-algebra/positive-definite/singular-value-decomposition
   - ai/dl-training/data-preprocessing
   - ai/dl-training/training-deep-networks
   code:
@@ -25,8 +25,10 @@ topics:
   read:
   - ai/dl-training/batch-normalization
   - ai/dl-training/dropout
+  - math/optimization/descent-newton-interior-point/quadratic-rate-and-momentum
   - ai/dl-training/momentum-and-adaptive-methods
   - ai/dl-training/training-diagnostics
+  - ai/deep-learning/pytorch
   homework: [res-stanford-cs231n-assignments-ps1]
   projects:
   - {id: res-stanford-cs231n-projects-classification, parts: 5}

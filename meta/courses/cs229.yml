@@ -51,8 +51,6 @@ exclude:
 - prp-matrix-product-gradient
 - prp-sigmoid-saturation
 - rmk-attention-and-transformers-norm-placement
-- rmk-backpropagation-gates
-- rmk-neural-networks-representational-power
 - prob-backpropagation-gradient-check-code
 - prob-bn-mle-code
 - prob-bootstrapped-policy-gradient-code

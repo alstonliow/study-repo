@@ -12,6 +12,10 @@ outline_from: MIT 18.065 Matrix Methods in Data Analysis, Signal Processing, and
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Blocks added to shared notes for AI path stage 3 (2026-12-25).
+  - prp-vector-jacobian-product
+  - prp-mlp-backward
+  - exm-neural-networks-backward-pass
   # Stanford CS224N integration (2026-11-29): its problems in shared notes
   - prob-cs224na-2-q2
   - prob-cs224na-2-q3
@@ -22,8 +26,6 @@ exclude:
   - prob-two-layer-net-code
   - prp-matrix-product-gradient
   - prp-sigmoid-saturation
-  - rmk-backpropagation-gates
-  - rmk-neural-networks-representational-power
   # MIT 18.065 integration (2026-11-21): problems from other courses in shared notes
   - prob-backpropagation-gradient-check-code
   - prob-cs221hw-1-q2
@@ -261,7 +263,7 @@ chapters:
   points:
   - id: '23.1'
     title: Heavy ball and projection
-    covers: [def-heavy-ball-momentum, rmk-convex-optimization-2, thm-projection-convex-nonexpansive]
+    covers: [def-heavy-ball-momentum, prp-heavy-ball-quadratic-rate, thm-projection-convex-nonexpansive]
 - num: 24
   title: Linear programming and games
   points:

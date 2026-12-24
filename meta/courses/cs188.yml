@@ -11,6 +11,10 @@ outline_from: UC Berkeley CS188 Introduction to Artificial Intelligence, Fall 20
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Blocks added to shared notes for AI path stage 3 (2026-12-25).
+  - prp-vector-jacobian-product
+  - prp-mlp-backward
+  - exm-neural-networks-backward-pass
   # Stanford CS336 problems in the shared subword tokenization note (2026-12-03).
   - prob-cs336a-1-q1
   - prob-cs336a-1-q2
@@ -35,8 +39,6 @@ exclude:
   - prp-matrix-product-gradient
   - prp-sigmoid-saturation
   - rmk-attention-and-transformers-norm-placement
-  - rmk-backpropagation-gates
-  - rmk-neural-networks-representational-power
   # MIT 18.065 integration (2026-11-21): its problems in shared notes
   - prob-mit18065ps-22-q6
   - prob-mit18065ps-25-q1

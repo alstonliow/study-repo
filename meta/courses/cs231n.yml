@@ -39,7 +39,7 @@ chapters:
   points:
   - id: '2.1'
     title: Linear score functions
-    covers: [def-softmax, rmk-bias-trick]
+    covers: [def-softmax]
   - id: '2.2'
     title: Multiclass SVM loss
     covers: [def-multiclass-svm-loss, exm-multiclass-svm-loss-1, thm-multiclass-svm-gradient, prp-svm-scale-ambiguity,
@@ -47,7 +47,7 @@ chapters:
   - id: '2.3'
     title: Softmax classifier
     covers: [prp-softmax-shift, def-cross-entropy, def-cross-entropy-loss, thm-cross-entropy-gradient,
-      rmk-svm-versus-softmax, prob-cs231na-1-q4]
+      prob-cs231na-1-q4]
   - id: '2.4'
     title: Regularization
     covers: [def-regularization]
@@ -59,7 +59,7 @@ chapters:
     covers: [def-numerical-gradient, thm-finite-difference-error, exm-finite-difference-cube]
   - id: '3.2'
     title: Gradient descent and minibatches
-    covers: [def-gradient-descent, def-stochastic-gradient-descent, rmk-training-deep-networks-1]
+    covers: [def-gradient-descent, def-stochastic-gradient-descent]
 - num: 4
   title: Backpropagation
   points:
@@ -68,7 +68,7 @@ chapters:
     covers: [def-computation-graph, def-backpropagation, thm-backpropagation, exm-backpropagation-1]
   - id: '4.2'
     title: Patterns in the backward flow
-    covers: [rmk-backpropagation-gates, prp-matrix-product-gradient]
+    covers: [prp-vector-jacobian-product, prp-matrix-product-gradient]
 - num: 5
   title: Neural network architectures
   points:
@@ -77,7 +77,7 @@ chapters:
     covers: [def-activation-function, prp-sigmoid-saturation, def-leaky-relu-maxout, prob-cs231na-1-q8]
   - id: '5.2'
     title: Layers and size
-    covers: [def-multi-layer-perceptron, prp-linear-network-collapse, exm-network-size, rmk-neural-networks-representational-power, prob-two-layer-net-code]
+    covers: [def-multi-layer-perceptron, prp-mlp-backward, prp-linear-network-collapse, exm-network-size, prob-two-layer-net-code]
 - num: 6
   title: Data, initialization and regularization
   points:
@@ -86,7 +86,7 @@ chapters:
     covers: [ai/dl-training/data-preprocessing]
   - id: '6.2'
     title: Weight initialization
-    covers: [rmk-zero-initialization, prp-initialization-variance, def-xavier-initialization, prp-he-initialization]
+    covers: [prp-initialization-variance, def-xavier-initialization, prp-he-initialization]
   - id: '6.3'
     title: Batch normalization
     covers: [ai/dl-training/batch-normalization, def-layer-normalization]
@@ -98,7 +98,7 @@ chapters:
   points:
   - id: '7.1'
     title: Gradient checks
-    covers: [def-relative-error, rmk-gradient-checking-1, rmk-gradient-checking-2]
+    covers: [def-relative-error]
   - id: '7.2'
     title: Monitoring training and hyperparameter search
     covers: [ai/dl-training/training-diagnostics]
@@ -188,3 +188,6 @@ chapters:
   - id: '17.3'
     title: Diffusion models
     covers: [ai/deep-unsupervised-learning/diffusion-models]
+  - id: '17.4'
+    title: PyTorch
+    covers: [ai/deep-learning/pytorch]
