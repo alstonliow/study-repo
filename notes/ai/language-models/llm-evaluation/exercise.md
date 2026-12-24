@@ -1,6 +1,6 @@
 
 ::: {#prob-accuracy-interval-code .problem .coding origin="self" source="res-stanford-cs224n-assignments-ps4" packages="numpy"}
-Write `accuracy_interval(correct, n)` for @prp-accuracy-error. `correct` is the number of correct answers out of `n` problems ($n\ge1$). Return `(p_hat, lo, hi)` where `p_hat = correct / n` and `lo, hi = p_hat -/+ 1.96 * sqrt(p_hat * (1 - p_hat) / n)`, with `lo` clipped below at `0.0` and `hi` clipped above at `1.0`. Also write `distinguishable(c1, c2, n)`, which is true when the two intervals of two models with `c1` and `c2` correct answers on the same `n` problems do not overlap.
+Write `accuracy_interval(correct, n)` for @prp-accuracy-error. `correct` is the number of correct answers out of `n` problems ($n\ge1$). Return `(p_hat, lo, hi)` where `p_hat = correct / n` and `lo, hi = p_hat -/+ 1.96 * sqrt(p_hat * (1 - p_hat) / n)`, with `lo` clipped below at `0.0` and `hi` clipped above at `1.0`. Also write `wilson_interval(correct, n)`, returning `(lo, hi)` of @def-wilson-interval with `z = 1.96`, and `distinguishable(a, b)`, where `a` and `b` are sequences of `0` and `1` of equal length $n\ge2$ that say which of the same problems each model solved. It is true when the mean of `a - b` differs from `0` by more than `1.96` standard errors (@prp-paired-accuracy-difference).
 
 ```{.python .starter}
 import numpy as np
@@ -10,7 +10,11 @@ def accuracy_interval(correct, n):
     ...
 
 
-def distinguishable(c1, c2, n):
+def wilson_interval(correct, n):
+    ...
+
+
+def distinguishable(a, b):
     ...
 ```
 
@@ -30,8 +34,22 @@ def test_clipping():
     assert hi == 1.0 and lo < p
 
 
+def test_wilson():
+    lo, hi = wilson_interval(0, 10)
+    assert abs(lo) < 1e-9 and abs(hi - 0.2775) < 1e-3
+    lo, hi = wilson_interval(70, 100)
+    assert abs(lo - 0.6042) < 1e-3 and abs(hi - 0.7811) < 1e-3
+
+
 def test_distinguishable():
-    assert not distinguishable(70, 75, 100)
-    assert distinguishable(30, 80, 100)
+    both, neither = [1] * 70, [0] * 21
+    a = both + [0] * 8 + [1] + neither
+    b = both + [1] * 8 + [0] + neither
+    assert distinguishable(a, b)
+    assert distinguishable(b, a)
+    c = both + [0] * 5 + [1] * 4 + neither
+    d = both + [1] * 5 + [0] * 4 + neither
+    assert not distinguishable(c, d)
+    assert not distinguishable(a, a)
 ```
 :::
