@@ -86,7 +86,7 @@ parts:
       - id: ai/sequence-models
         title: Sequence Models and Transformers
         desc: Recurrent networks, LSTMs, attention and transformers, position representations, sequence-to-sequence models, beam search, machine translation, vision transformers
-        notes: [recurrent-neural-networks, lstm, attention-and-transformers, recurrence-vs-attention, position-representations, encoder-decoder, beam-search, machine-translation, vision-transformers]   # topic order on the website
+        notes: [recurrent-neural-networks, lstm, encoder-decoder, beam-search, machine-translation, self-attention, position-representations, attention-and-transformers, recurrence-vs-attention, vision-transformers]   # topic order on the website
       - id: ai/deep-unsupervised-learning
         title: Deep Unsupervised Learning
         desc: The generative modeling problem, autoregressive models, variational autoencoders, normalizing flows, GANs and their extensions, energy-based models, score matching, diffusion and score-based SDE models, contrastive learning
