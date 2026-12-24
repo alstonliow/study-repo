@@ -14,6 +14,12 @@ status: draft  # draft until the owner has reviewed the mapping
 
 # Exercises from other courses in the notes CS229 covers.
 exclude:
+# AI stage 5 (2026-12-25): the backward pass added to the self-attention note is not taught here.
+- exm-self-attention-backward
+- prp-attention-backward
+# AI stage 5 (2026-12-25): the gradients of LoRA added to the foundation-models note are not taught here.
+- exm-foundation-models-lora-step
+- prp-lora-gradients
 # CMU 36-705 problems (cmu36705hw-*) in notes this course covers (SPEC §13).
 - prob-cmu36705hw-5-q1
 - prob-cmu36705hw-5-q5
@@ -41,7 +47,6 @@ exclude:
 - def-cross-attention
 - def-encoder-decoder-transformer
 - def-leaky-relu-maxout
-- def-sinusoidal-positional-encoding
 - exm-network-size
 - prob-cs231na-1-q4
 - prob-cs231na-1-q8
@@ -50,7 +55,6 @@ exclude:
 - prp-attention-score-variance
 - prp-matrix-product-gradient
 - prp-sigmoid-saturation
-- rmk-attention-and-transformers-norm-placement
 - prob-backpropagation-gradient-check-code
 - prob-bn-mle-code
 - prob-bootstrapped-policy-gradient-code
@@ -263,7 +267,8 @@ chapters:
     covers: [ai/language-models/language-models]
   - id: '17.3'
     title: Transformers
-    covers: [ai/sequence-models/attention-and-transformers]
+    covers: [ai/sequence-models/self-attention, ai/sequence-models/attention-and-transformers,
+      fig-attention-and-transformers-5]
 - num: 18
   title: Reasoning in large language models
   points:
