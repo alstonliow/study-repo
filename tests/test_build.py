@@ -10,7 +10,9 @@ before committing it. Nothing here touches notes/ or meta/ of the real repositor
 
 from __future__ import annotations
 
+import contextlib
 import filecmp
+import io
 import json
 import os
 import re
@@ -22,6 +24,7 @@ import unittest
 
 os.environ["STUDY_SHOW_PROJECTS"] = "1"      # tests cover the projects feature, which the real site hides for now
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 BUILD = HERE.parent / "build"
@@ -836,6 +839,20 @@ class TestSiteShards(unittest.TestCase):
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_a_crash_gets_a_second_try(self):
+        def run(codes: list[int]) -> tuple[int, int]:
+            calls = []
+
+            def fake(cmd, cwd):
+                calls.append(cmd[2])
+                return subprocess.CompletedProcess(cmd, codes[len(calls) - 1] if len(calls) <= len(codes) else 0)
+            with mock.patch.object(self.ss.subprocess, "run", fake), contextlib.redirect_stdout(io.StringIO()):
+                return self.ss.render(self.site, 0, 1), len(calls)
+        n = len(self.ss.plan(self.site, 1)[0])
+        self.assertEqual(run([]), (0, n))
+        self.assertEqual(run([139]), (0, n + 1))
+        self.assertEqual(run([139, 139]), (139, 2))
 
     def test_units_do_not_overlap(self):
         units = self.ss.units(self.ss.pages(self.site))

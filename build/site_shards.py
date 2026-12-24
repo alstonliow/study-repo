@@ -118,6 +118,9 @@ def render(site: Path, shard: int, n: int) -> int:
     for u in todo:
         print(f"quarto render {u}", flush=True)
         r = subprocess.run(["quarto", "render", u], cwd=site)
+        if r.returncode:   # once more: a rare crash of Pandoc (exit code 139) must not stop the publication
+            print(f"quarto render {u} failed ({r.returncode}), second try", flush=True)
+            r = subprocess.run(["quarto", "render", u], cwd=site)
         if r.returncode:
             print(f"error: quarto render {u} failed ({r.returncode})")
             return r.returncode
@@ -290,7 +293,7 @@ def incremental(site: Path, cache: Path, salt: str = "", quarto=run_quarto) -> s
     new = site / "_site"
     if new.exists():
         shutil.rmtree(new)
-    if todo and quarto(site, todo):
+    if todo and quarto(site, todo) and quarto(site, todo):   # two tries, as in render()
         raise SystemExit("error: quarto render failed")
     tmp = cache / "_site.new"
     merge_incremental(site, cache / "_site", new, tmp, todo, removed)
