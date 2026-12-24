@@ -1,23 +1,28 @@
 ---
 title: "Sequence-to-Sequence Models and Attention in RNNs"
 sources: [res-sutskever-2014-seq2seq-model, res-sutskever-2014-seq2seq-reversing-the-source, res-bahdanau-2015-attention-decoder-with-attention, res-bahdanau-2015-attention-bidirectional-encoder, res-slp3-encoder-decoder-details]
-requires: [ai/sequence-models/lstm, ai/sequence-models/attention-and-transformers]
+requires: [ai/sequence-models/lstm]
 status: draft
 ---
 
-<!-- Added 2026-12-02 from Sutskever, Vinyals and Le, "Sequence to Sequence Learning with Neural Networks" (2014), sections 2 and 3.3; Bahdanau, Cho and Bengio, "Neural Machine Translation by Jointly Learning to Align and Translate" (ICLR 2015), sections 3.1 and 3.2; and Jurafsky and Martin, SLP3 (Aug 2026 draft), section 13.3 (teacher forcing), in our own wording. The factorisation proposition, its proof and the bottleneck remark are our own. -->
+<!-- Added 2026-12-02 from Sutskever, Vinyals and Le, "Sequence to Sequence Learning with Neural Networks" (2014), sections 2 and 3.3; Bahdanau, Cho and Bengio, "Neural Machine Translation by Jointly Learning to Align and Translate" (ICLR 2015), sections 3.1 and 3.2; and Jurafsky and Martin, SLP3 (Aug 2026 draft), section 13.3 (teacher forcing), in our own wording. The factorisation proposition, its proof and the bottleneck paragraph are our own. -->
 
-Many tasks map one sequence to another of a different length: translation, summarisation, question answering. A recurrent network (@def-vanilla-rnn) that emits one output per input cannot do this when the alignment between the two sequences is unknown. The *encoder–decoder* design splits the work in two.
+<!-- Repaired 2026-12-25 (learning path, AI stage 5): one concrete choice of score, state update, start state and output (the pieces follow Bahdanau et al. in outline; the exact choice is ours); the remarks written as prose; the paragraph on cross-attention moved to the self-attention note. -->
+
+Many tasks map one sequence to another of a different length: translation, summarisation, question answering. A recurrent network (@def-vanilla-rnn) that emits one output per input cannot do this when the alignment between the two sequences is unknown. The *encoder–decoder* design splits the work in two: one network reads the whole input and keeps what it read as numbers, a second writes the output token by token from those numbers. *Attention* lets the writer look back at every input position before each token.
 
 ::: {#def-seq2seq .definition name="Sequence-to-sequence model"}
 
-A *sequence-to-sequence* model maps an input sequence $\mathbf{x}=(x_1,\dots,x_n)$ to an output sequence $y=(y_1,\dots,y_m)$, the lengths $n$ and $m$ being different and unknown in advance. An *encoder* RNN reads $\mathbf{x}$ and produces a summary $\mathbf{v}\in\mathbb{R}^d$, for example its last hidden state $\mathbf{h}_n$. A *decoder* RNN with state $\mathbf{s}_i$, started from $\mathbf{s}_0=\mathbf{v}$, defines the next-token distribution
+A *sequence-to-sequence* model maps an input sequence $\mathbf{x}=(x_1,\dots,x_n)$ to an output sequence $y=(y_1,\dots,y_m)$, the lengths $n$ and $m$ being different and unknown in advance. An *encoder* RNN reads $\mathbf{x}$ and produces a summary $\mathbf{v}\in\mathbb{R}^d$, for example its last hidden state $\mathbf{h}_n$. A *decoder* RNN with state $\mathbf{s}_i$, started from $\mathbf{s}_0=\mathbf{v}$, reads at each step the *embedding* $\mathbf{e}(y_{i-1})$ of the previous token, a learned vector for each token, and defines the next-token distribution
 
 $$
-P(y_i\mid y_1,\dots,y_{i-1},\mathbf{x})=\operatorname{softmax}\bigl(W\mathbf{s}_i\bigr)_{y_i},\qquad \mathbf{s}_i=f(\mathbf{s}_{i-1},y_{i-1}),
+\begin{gathered}
+P(y_i\mid y_{<i},\mathbf{x})=\operatorname{softmax}\bigl(W\mathbf{s}_i+\mathbf{b}\bigr)_{y_i},\\
+\mathbf{s}_i=f\bigl(\mathbf{s}_{i-1},\mathbf{e}(y_{i-1})\bigr),
+\end{gathered}
 $$
 
-where $f$ is the update of an LSTM (@def-lstm) and $y_0$ is a start symbol. The decoder stops when it outputs a special end-of-sequence token.
+where $y_{<i}=(y_1,\dots,y_{i-1})$, $f$ is the update of an LSTM (@def-lstm; with an LSTM the summary and the state are the pair of hidden state and cell) and $y_0$ is a start symbol. The decoder stops when it outputs a special end-of-sequence token.
 
 :::
 
@@ -28,10 +33,14 @@ The decoder is a language model whose first state is set by the input, so it is 
 For a model of @def-seq2seq, the probability of an output $y$ given $\mathbf{x}$ is
 
 $$
-P(y\mid\mathbf{x})=\prod_{i=1}^{m}P(y_i\mid y_{<i},\mathbf{x}),\qquad -\log P(y\mid\mathbf{x})=\sum_{i=1}^{m}\ell_i,\quad \ell_i=-\log P(y_i\mid y_{<i},\mathbf{x}),
+\begin{gathered}
+P(y\mid\mathbf{x})=\prod_{i=1}^{m}P(y_i\mid y_{<i},\mathbf{x}),\\
+-\log P(y\mid\mathbf{x})=\sum_{i=1}^{m}\ell_i,\\
+\ell_i=-\log P(y_i\mid y_{<i},\mathbf{x}),
+\end{gathered}
 $$
 
-where $y_{<i}=(y_1,\dots,y_{i-1})$ and $y_m$ is the end-of-sequence token.
+where $y_m$ is the end-of-sequence token.
 
 :::
 
@@ -79,17 +88,7 @@ An encoder–decoder RNN: the whole input is squeezed into one vector $\mathbf{v
 
 :::
 
-::: {#rmk-reverse-source .remark name="Reversing the source"}
-
-Sutskever, Vinyals and Le trained deep LSTMs of this kind for English-to-French translation. They found that feeding the source sentence in reverse order, but not the target, improved results markedly. Reversing puts the first source words next to the first target words, which creates short dependencies between input and output and makes optimisation easier; the LSTM then handled long sentences as well.
-
-:::
-
-::: {#rmk-fixed-vector-bottleneck .remark name="The fixed-vector bottleneck"}
-
-In @def-seq2seq every output token depends on the input only through $\mathbf{v}$, whose size $d$ is fixed. A sentence of any length has to fit into the same $d$ numbers, and the information has to survive many recurrent steps. Bahdanau, Cho and Bengio observed that this makes long sentences hard and removed the bottleneck with attention.
-
-:::
+Every output token depends on the input only through $\mathbf{v}$, whose size $d$ is fixed: a sentence of any length has to fit into the same $d$ numbers and survive many recurrent steps, which makes long sentences hard. Sutskever, Vinyals and Le, training deep LSTMs of this kind to translate English into French, found that feeding the source sentence in reverse order improved results markedly: the first source words come next to the first target words, and these short dependencies make optimisation easier. Bahdanau, Cho and Bengio removed the bottleneck itself with attention.
 
 ::: {#def-bidirectional-rnn .definition name="Bidirectional encoder and annotations"}
 
@@ -103,19 +102,21 @@ so $\mathbf{h}_j$ summarises the words before and after $x_j$, with the stronges
 
 :::
 
-::: {#def-rnn-attention .definition name="Attention decoder" related="def-cross-attention"}
+::: {#def-rnn-attention .definition name="Attention decoder"}
 
 Let $\mathbf{h}_1,\dots,\mathbf{h}_n$ be the annotations of the input. An *attention decoder* uses a different *context vector* $\mathbf{c}_i$ for each output position $i$:
 
 $$
-e_{ij}=a(\mathbf{s}_{i-1},\mathbf{h}_j),\qquad \alpha_{ij}=\frac{\exp(e_{ij})}{\sum_{k=1}^{n}\exp(e_{ik})},\qquad \mathbf{c}_i=\sum_{j=1}^{n}\alpha_{ij}\,\mathbf{h}_j,
+\begin{gathered}
+e_{ij}=a(\mathbf{s}_{i-1},\mathbf{h}_j),\\
+\alpha_{ij}=\frac{\exp(e_{ij})}{\sum_{k=1}^{n}\exp(e_{ik})},\\
+\mathbf{c}_i=\sum_{j=1}^{n}\alpha_{ij}\,\mathbf{h}_j,\\
+\mathbf{s}_i=f(\mathbf{s}_{i-1},y_{i-1},\mathbf{c}_i),\\
+P(y_i\mid y_{<i},\mathbf{x})=g(y_{i-1},\mathbf{s}_i,\mathbf{c}_i),
+\end{gathered}
 $$
 
-$$
-\mathbf{s}_i=f(\mathbf{s}_{i-1},y_{i-1},\mathbf{c}_i),\qquad P(y_i\mid y_{<i},\mathbf{x})=g(y_{i-1},\mathbf{s}_i,\mathbf{c}_i),
-$$
-
-where the *alignment model* $a$ is a small feed-forward network trained together with all other parts and $g$ outputs a distribution over the vocabulary. The weights $\alpha_{i1},\dots,\alpha_{in}$ are positive and sum to $1$ (@def-softmax).
+where the *alignment model* $a$ scores how well position $j$ fits the next output, $f$ updates the state and $g$ gives a distribution over the vocabulary; all are trained together. The weights $\alpha_{i1},\dots,\alpha_{in}$ are positive and sum to $1$ (@def-softmax).
 
 :::
 
@@ -143,4 +144,22 @@ One decoding step with attention: the previous decoder state $\mathbf{s}_{i-1}$ 
 
 Since $\mathbf{c}_i=\sum_j\alpha_{ij}\mathbf{h}_j$ is an expected annotation when $\alpha_{ij}$ is read as the probability that output $i$ is translated from input $j$, the model learns a *soft alignment*; it is differentiable, so it is trained by backpropagation with no separate alignment step. The encoder no longer has to carry everything in one vector: information is spread over the annotations, and each output step retrieves what it needs.
 
-This is the same mechanism as cross-attention (@def-cross-attention): the decoder state plays the query, the annotations play keys and values, and the score $a$ is a feed-forward network instead of a scaled dot product. The transformer keeps this idea, drops the recurrence, and uses it inside the encoder–decoder transformer of @def-encoder-decoder-transformer.
+One concrete choice of the parts is as follows. The encoder is a bidirectional LSTM with hidden size $m$ in each direction, so $\mathbf{h}_j\in\mathbb{R}^{2m}$. The decoder is an LSTM with hidden state $\mathbf{s}_i\in\mathbb{R}^m$ and cell $\mathbf{m}_i\in\mathbb{R}^m$ (written $\mathbf{c}_t$ in @def-lstm; here $\mathbf{c}$ is the context). It starts from the backward encoder state at the first word:
+
+$$
+\mathbf{s}_0=\tanh\bigl(W_0\overleftarrow{\mathbf{h}}_1\bigr),\qquad\mathbf{m}_0=\mathbf{0}.
+$$
+
+Step $i$ computes, in this order, the scores and context, the new state and the output:
+
+$$
+\begin{aligned}
+e_{ij}&=\mathbf{v}_a^{\mathsf T}\tanh\bigl(W_a\mathbf{s}_{i-1}+U_a\mathbf{h}_j\bigr),\\
+\alpha_i&=\operatorname{softmax}(e_{i1},\dots,e_{in}),\\
+\mathbf{c}_i&=\sum_j\alpha_{ij}\mathbf{h}_j,\\
+(\mathbf{s}_i,\mathbf{m}_i)&=\operatorname{LSTM}\bigl(\mathbf{s}_{i-1},\mathbf{m}_{i-1},[\mathbf{e}(y_{i-1});\mathbf{c}_i]\bigr),\\
+P(\cdot\mid y_{<i},\mathbf{x})&=\operatorname{softmax}\bigl(W_o[\mathbf{s}_i;\mathbf{c}_i]+\mathbf{b}_o\bigr).
+\end{aligned}
+$$
+
+Here $W_a\in\mathbb{R}^{p\times m}$, $U_a\in\mathbb{R}^{p\times 2m}$ and $\mathbf{v}_a\in\mathbb{R}^p$, and $W_o$ has one row per token of the vocabulary. Training sums $-\log P(y_i\mid y_{<i},\mathbf{x})$ with teacher forcing. The score is called *additive*; one step of it in numbers is in @exm-encoder-decoder-attention.
