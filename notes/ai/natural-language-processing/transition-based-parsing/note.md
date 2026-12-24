@@ -6,6 +6,7 @@ status: draft
 ---
 
 <!-- Added 2026-11-29 from Stanford CS224N (Winter 2026), Assignment 2 part 3 (neural transition-based dependency parsing, after Chen and Manning, 2014), in our own wording; the worked parse and the step count are our own. -->
+<!-- Added 2026-12-25 (learning path, AI stage 5): preconditions of the transitions, the oracle, legal prediction and the empty feature slot, in our own wording; the transitions and the minibatch loop agree with Assignment 2 part 3. -->
 
 A *transition-based* parser builds the tree one decision at a time, choosing from a short list of moves that update a partial parse. It can then be driven by any classifier.
 
@@ -17,7 +18,13 @@ A *configuration* has a *stack* of words, a *buffer* of words not yet read, and 
 - LEFT-ARC: add the arc (top of stack) $\to$ (second item) and remove the second item.
 - RIGHT-ARC: add the arc (second item) $\to$ (top of stack) and remove the top item.
 
-LEFT-ARC and RIGHT-ARC need at least two items on the stack. A word leaves the stack as soon as it has received its head, so all of its own dependents must have been attached before that; this is what makes the resulting trees projective.
+A transition is *legal* only in these cases:
+
+- SHIFT: the buffer is not empty.
+- LEFT-ARC: the stack has a second item, and it is not $\textsc{root}$ ($\textsc{root}$ gets no head).
+- RIGHT-ARC: the stack has a second item (which may be $\textsc{root}$).
+
+So $\textsc{root}$ may take several dependents, as in @def-dependency-tree; the assignment puts no further restriction on RIGHT-ARC. A word leaves the stack as soon as it has received its head, so all of its own dependents must have been attached before that.
 
 :::
 
@@ -59,7 +66,7 @@ Every sequence of transitions from the initial to a final configuration for a se
 
 :::
 
-The $n$ arcs form a dependency tree, and a tree is obtained exactly when it is projective (@def-projective-tree); that characterisation is quoted here as background and not proved.
+In every configuration that is not final some transition is legal (SHIFT if the buffer is not empty, otherwise RIGHT-ARC), so a parser that takes only legal transitions always finishes, after $2n$ steps. Every complete sequence builds a projective tree (@def-projective-tree), and every projective tree is built by some sequence; we quote this without proof.
 
 ::: {#fig-transition-based-parsing-1}
 
@@ -81,13 +88,46 @@ The configuration after the ninth transition of @exm-arc-standard-1: the stack h
 
 :::
 
+The training pairs (configuration, transition) come from trees annotated by people, the *gold* trees. A rule called the *oracle* turns a gold tree into a transition sequence.
+
+::: {#def-static-oracle .definition name="Oracle for a gold tree"}
+
+In each configuration let $s_1$ be the top of the stack and $s_2$ the second item, and let $h(w)$ be the gold head of $w$.
+
+```{=latex}
+\begin{algorithm}
+\caption{Oracle transitions for a gold tree}
+\begin{algorithmic}
+\INPUT sentence of $n$ words, gold heads $h(1),\dots,h(n)$
+\OUTPUT training pairs (configuration, transition)
+\STATE start from the initial configuration
+\WHILE{the configuration is not final}
+    \IF{$s_2$ exists, $s_2\ne$ ROOT and $h(s_2)=s_1$}
+        \STATE $t\gets$ LEFT-ARC
+    \ELSIF{$s_2$ exists, $h(s_1)=s_2$ and every gold dependent of $s_1$ is attached}
+        \STATE $t\gets$ RIGHT-ARC
+    \ELSIF{the buffer is not empty}
+        \STATE $t\gets$ SHIFT
+    \ELSE
+        \STATE stop: the gold tree is not projective
+    \ENDIF
+    \STATE record (configuration, $t$); apply $t$
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}
+```
+
+:::
+
+RIGHT-ARC has to wait for the dependents of $s_1$ because it removes $s_1$, and a removed word can get no more arcs. In @exm-arc-standard-1, after the fourth transition the stack is [ROOT, sat] and $h(\text{sat})=\textsc{root}$, but *mat* still depends on *sat*, so the oracle shifts. LEFT-ARC needs no such test: in a projective tree $s_2$ has no dependent left in the buffer, because $s_1$ lies between them and is not below $s_2$. A count of the unattached dependents of each word makes the test cost $O(1)$.
+
 ::: {#def-neural-parser .definition name="Neural transition classifier"}
 
-A classifier chooses the next transition. From a configuration it extracts $m$ tokens (for example the top words of the stack and the buffer and their already attached dependents), which are vocabulary indices $w_1,\dots,w_m$, and concatenates their embeddings into $\mathbf{x}=[E_{w_1};\dots;E_{w_m}]\in\mathbb{R}^{dm}$. It computes
+A classifier chooses the next transition. From a configuration it extracts a fixed list of $m$ tokens (for example the top words of the stack and the buffer and some already attached dependents of the stack words; in the assignment the code for this list is given). A slot with nothing to fill it, such as the dependent of a word that has none, holds a special NULL token with its own embedding. With the vocabulary indices $w_1,\dots,w_m$ and $\mathbf{x}=[E_{w_1};\dots;E_{w_m}]\in\mathbb{R}^{dm}$, it computes
 $$
 \mathbf{h}=\operatorname{ReLU}(\mathbf{x}W+\mathbf{b}_1),\qquad \mathbf{l}=\mathbf{h}U+\mathbf{b}_2,\qquad \hat{\mathbf{y}}=\operatorname{softmax}(\mathbf{l})
 $$
-over the three transitions, and is trained with cross entropy against the transition given by a gold tree. This is the window classifier of @def-window-classifier, with a configuration in place of a text window.
+over the three transitions. It is trained with cross entropy, averaged over a batch, against the oracle's transition (@def-static-oracle). To parse, take the *legal* transition with the largest logit. This is the window classifier of @def-window-classifier, with a configuration in place of a text window.
 
 :::
 
@@ -101,19 +141,20 @@ To parse many sentences at once, the classifier is applied to a batch of unfinis
 \begin{algorithmic}
 \INPUT sentences, a transition classifier, batch size $B$
 \OUTPUT the arcs of each sentence
-\STATE create an initial configuration for every sentence; $\mathrm{unfinished}\gets$ a copy of the list of configurations
+\STATE $\mathrm{all}\gets$ a list with the initial configuration of every sentence
+\STATE $\mathrm{unfinished}\gets$ a shallow copy of $\mathrm{all}$
 \WHILE{$\mathrm{unfinished}$ is not empty}
     \STATE $\mathrm{batch}\gets$ the first $B$ configurations of $\mathrm{unfinished}$
-    \STATE predict a transition for every configuration in $\mathrm{batch}$ with one classifier call
+    \STATE predict the best legal transition of each, in one classifier call
     \STATE apply each predicted transition to its configuration
     \STATE remove the finished configurations from $\mathrm{unfinished}$
 \ENDWHILE
-\RETURN the arcs of every configuration
+\RETURN the arcs of every configuration in $\mathrm{all}$
 \end{algorithmic}
 \end{algorithm}
 ```
 
-The classifier is a matrix computation, so a batch of $B$ configurations costs little more than one; the loop ends because by @thm-parse-steps each sentence finishes after $2n$ of its own steps.
+A *shallow* copy is a new list of the same configuration objects: removing one from $\mathrm{unfinished}$ leaves it in $\mathrm{all}$, with the arcs built so far. The classifier is a matrix computation, so a batch of $B$ configurations costs little more than one. The loop ends because every transition is legal, so by @thm-parse-steps each sentence finishes after $2n$ of its own steps.
 
 :::
 
@@ -123,8 +164,4 @@ The *unlabeled attachment score* (UAS) of predicted trees is the fraction of wor
 
 :::
 
-::: {#rmk-transition-based-parsing-1 .remark name="Errors compound"}
-
-The parser is greedy: a wrong early transition cannot be undone, and later decisions see a wrong configuration. Typical errors are attaching a prepositional phrase to the wrong verb or noun, a coordination to the wrong conjunct, and modifiers to the wrong head across a long span.
-
-:::
+The parser is greedy: a wrong early transition cannot be undone, and later decisions see a wrong configuration, one that the oracle's sequences never showed the classifier in training. Typical errors are attaching a prepositional phrase to the wrong verb or noun, a coordination to the wrong conjunct, and modifiers to the wrong head across a long span.
