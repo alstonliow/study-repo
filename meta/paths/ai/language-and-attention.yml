@@ -1,0 +1,68 @@
+# AI stage 5, language and attention (meta/SPEC.md §17.17): Stanford CS224N, assignments 1-4 (Winter 2026).
+# Notes in reading order; methods to write by hand in Python, the core one in C++.
+# Titles and links of notes, homework and projects are not written here. List decided 2026-12-25 in a meeting
+# (two students, teaching assistant, critic) that the owner delegated; he can still change it.
+topics:
+- title: Word vectors
+  read:
+  - ai/linear-models/text-representation
+  - ai/natural-language-processing/co-occurrence-vectors
+  - ai/natural-language-processing/word2vec
+  - ai/natural-language-processing/glove
+  - ai/natural-language-processing/evaluating-word-vectors
+  code:
+  - {id: skip-gram, title: Skip-gram with negative sampling, block: def-negative-sampling}
+  python:
+  - {id: glove, title: GloVe, block: def-glove}
+  projects:
+  - {id: res-stanford-cs224n-projects-word-vectors, parts: 14}
+- title: Dependency parsing
+  read:
+  - ai/natural-language-processing/window-classification
+  - ai/natural-language-processing/dependency-trees
+  - ai/natural-language-processing/transition-based-parsing
+  homework:
+  - res-stanford-cs224n-assignments-ps2
+  projects:
+  - {id: res-stanford-cs224n-projects-dependency-parser, parts: 3}
+- title: Language models
+  read:
+  - ai/language-models/n-gram-language-models
+  - ai/language-models/perplexity
+  - ai/language-models/window-neural-language-model
+  python:
+  - {id: n-gram-model, title: n-gram language model, block: def-n-gram-model}
+- title: Translation
+  read:
+  - ai/sequence-models/encoder-decoder
+  - ai/sequence-models/beam-search
+  - ai/sequence-models/machine-translation
+  python:
+  - {id: beam-search, title: Beam search, block: def-beam-decoding}
+- title: Attention and transformers
+  read:
+  - ai/sequence-models/self-attention
+  - ai/sequence-models/position-representations
+  - ai/sequence-models/attention-and-transformers
+  - ai/sequence-models/recurrence-vs-attention
+  - ai/language-models/language-models
+  - ai/language-models/decoding-by-sampling
+  python:
+  - {id: self-attention, title: Self-attention, block: def-self-attention}
+  homework:
+  - res-stanford-cs224n-assignments-ps3
+  projects:
+  - {id: res-stanford-cs224n-projects-transformer, parts: 8}
+- title: Pretrained language models
+  read:
+  - ai/language-models/masked-language-models
+  - ai/language-models/foundation-models
+  - ai/language-models/prompting-and-in-context-learning
+  - ai/language-models/instruction-tuning
+  - ai/language-models/reward-models
+  - ai/language-models/direct-preference-optimization
+  - ai/language-models/llm-evaluation
+  python:
+  - {id: lora, title: LoRA, block: def-lora}
+  projects:
+  - {id: res-stanford-cs224n-projects-evaluation, parts: 8}
