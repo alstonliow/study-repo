@@ -60,12 +60,12 @@ Start with any matching, for example $M=\varnothing$. While the search of @prp-a
 \INPUT bipartite graph $G=(A\cup B,E)$
 \OUTPUT a maximum matching $M$
 \STATE $M\gets\varnothing$
-\LOOP
+\WHILE{true}
 \STATE orient $E\setminus M$ from $A$ to $B$ and $M$ from $B$ to $A$
 \STATE search from the exposed vertices of $A$
 \IF{no exposed vertex of $B$ is reached} \RETURN $M$ \ENDIF
 \STATE $P\gets$ the path found; $M\gets M\triangle P$
-\ENDLOOP
+\ENDWHILE
 \end{algorithmic}
 \end{algorithm}
 ```

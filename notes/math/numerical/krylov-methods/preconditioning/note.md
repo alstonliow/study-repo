@@ -39,10 +39,10 @@ starting from $\mathbf{r}_0=\mathbf{b}$, $\mathbf{z}_0=M^{-1}\mathbf{r}_0$, $\ma
 \INPUT symmetric positive definite $A$ and $M$ (routines for $A\mathbf{v}$ and $M^{-1}\mathbf{v}$), $\mathbf{b}$
 \STATE $\mathbf{x}\gets\mathbf{0}$, $\mathbf{r}\gets\mathbf{b}$, $\mathbf{z}\gets M^{-1}\mathbf{r}$, $\mathbf{p}\gets\mathbf{z}$, $\rho\gets\mathbf{r}^{\mathsf T}\mathbf{z}$
 \WHILE{not converged}
-    \STATE $\mathbf{w}\gets A\mathbf{p}$; \quad $\alpha\gets\rho/(\mathbf{p}^{\mathsf T}\mathbf{w})$
-    \STATE $\mathbf{x}\gets\mathbf{x}+\alpha\mathbf{p}$; \quad $\mathbf{r}\gets\mathbf{r}-\alpha\mathbf{w}$
-    \STATE $\mathbf{z}\gets M^{-1}\mathbf{r}$; \quad $\rho_{\text{new}}\gets\mathbf{r}^{\mathsf T}\mathbf{z}$
-    \STATE $\mathbf{p}\gets\mathbf{z}+(\rho_{\text{new}}/\rho)\mathbf{p}$; \quad $\rho\gets\rho_{\text{new}}$
+    \STATE $\mathbf{w}\gets A\mathbf{p}$; $\alpha\gets\rho/(\mathbf{p}^{\mathsf T}\mathbf{w})$
+    \STATE $\mathbf{x}\gets\mathbf{x}+\alpha\mathbf{p}$; $\mathbf{r}\gets\mathbf{r}-\alpha\mathbf{w}$
+    \STATE $\mathbf{z}\gets M^{-1}\mathbf{r}$; $\rho_{\text{new}}\gets\mathbf{r}^{\mathsf T}\mathbf{z}$
+    \STATE $\mathbf{p}\gets\mathbf{z}+(\rho_{\text{new}}/\rho)\mathbf{p}$; $\rho\gets\rho_{\text{new}}$
 \ENDWHILE
 \end{algorithmic}
 \end{algorithm}

@@ -72,7 +72,7 @@ If no Even vertex has an edge of type 1, 2 or 3, stop: the current matching is m
 \INPUT graph $G$
 \OUTPUT a maximum matching $M$
 \STATE $M\gets\varnothing$
-\LOOP
+\WHILE{true}
 \STATE label exposed vertices Even, others unlabelled; $G'\gets G$
 \WHILE{some Even $u$ has an edge $uv$ of type 1, 2 or 3 in $G'$}
 \IF{$v$ unlabelled} \STATE label $v$ Odd and its partner Even
@@ -81,7 +81,7 @@ If no Even vertex has an edge of type 1, 2 or 3, stop: the current matching is m
 \ENDIF
 \ENDWHILE
 \RETURN $M$ (expanded to $G$)
-\ENDLOOP
+\ENDWHILE
 \end{algorithmic}
 \end{algorithm}
 ```

@@ -29,9 +29,9 @@ the defect when the exact solution is inserted. The method has *order* $p$ if $\
 \begin{algorithmic}
 \INPUT $f$, $t_0$, $y_0$, step $h$, number of steps $N$
 \FOR{$k=0,\dots,N-1$}
-    \STATE $k_1\gets f(t_k,y_k)$; \quad $k_2\gets f(t_k+\tfrac h2,y_k+\tfrac h2k_1)$
-    \STATE $k_3\gets f(t_k+\tfrac h2,y_k+\tfrac h2k_2)$; \quad $k_4\gets f(t_k+h,y_k+hk_3)$
-    \STATE $y_{k+1}\gets y_k+\tfrac h6(k_1+2k_2+2k_3+k_4)$; \quad $t_{k+1}\gets t_k+h$
+    \STATE $k_1\gets f(t_k,y_k)$; $k_2\gets f(t_k+\tfrac h2,y_k+\tfrac h2k_1)$
+    \STATE $k_3\gets f(t_k+\tfrac h2,y_k+\tfrac h2k_2)$; $k_4\gets f(t_k+h,y_k+hk_3)$
+    \STATE $y_{k+1}\gets y_k+\tfrac h6(k_1+2k_2+2k_3+k_4)$; $t_{k+1}\gets t_k+h$
 \ENDFOR
 \end{algorithmic}
 \end{algorithm}

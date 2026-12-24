@@ -49,7 +49,7 @@ the *reduced costs* $\bar c$ (zero on $B$).
 \begin{algorithmic}
 \INPUT $A$ of rank $m$, $b$, $c$, a feasible basis $B$
 \OUTPUT an optimal basis, or ``unbounded''
-\LOOP
+\WHILE{true}
 \STATE $x_B\gets A_B^{-1}b$; $y^{\mathsf T}\gets c_B^{\mathsf T}A_B^{-1}$; $\bar c^{\mathsf T}\gets c^{\mathsf T}-y^{\mathsf T}A$
 \IF{$\bar c\ge0$}
 \RETURN $B$
@@ -61,7 +61,7 @@ the *reduced costs* $\bar c$ (zero on $B$).
 \ENDIF
 \STATE choose $j\in\arg\min_{i:d_i<0}x_i/(-d_i)$
 \STATE $B\gets B\setminus\{j\}\cup\{k\}$
-\ENDLOOP
+\ENDWHILE
 \end{algorithmic}
 \end{algorithm}
 ```

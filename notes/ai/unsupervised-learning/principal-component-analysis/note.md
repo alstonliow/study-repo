@@ -79,7 +79,7 @@ The ratio $(\lambda_1+\dots+\lambda_k)/(\lambda_1+\dots+\lambda_d)$ is the fract
 \caption{Principal component analysis}
 \begin{algorithmic}
 \INPUT data $X_1,\dots,X_n\in\mathbb{R}^d$; a fraction $\tau\in(0,1)$ of variance to keep
-\STATE $\bar X\gets\frac1n\sum_iX_i$; \quad $S\gets\frac1n\sum_i(X_i-\bar X)(X_i-\bar X)^{\mathsf T}$
+\STATE $\bar X\gets\frac1n\sum_iX_i$; $S\gets\frac1n\sum_i(X_i-\bar X)(X_i-\bar X)^{\mathsf T}$
 \STATE compute $S=PDP^{\mathsf T}$ with $\lambda_1\ge\dots\ge\lambda_d$ and $P=(v_1,\dots,v_d)$
 \STATE $k\gets$ the smallest $k$ with $(\lambda_1+\dots+\lambda_k)/\operatorname{tr}S\ge\tau$
 \STATE $P_k\gets(v_1,\dots,v_k)$

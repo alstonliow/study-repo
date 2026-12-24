@@ -15,7 +15,10 @@ The simplest data-driven classifier keeps the whole training set and labels a ne
 For inputs flattened to vectors $\mathbf{x},\mathbf{x}'\in\mathbb{R}^D$ (an image of $h\times w$ pixels with $3$ colour channels gives $D=3hw$), the *$L_1$ distance* and the *$L_2$ distance* are
 
 $$
-d_1(\mathbf{x},\mathbf{x}')=\sum_{i=1}^{D}\lvert x_i-x'_i\rvert,\qquad d_2(\mathbf{x},\mathbf{x}')=\Bigl(\sum_{i=1}^{D}(x_i-x'_i)^2\Bigr)^{1/2}.
+\begin{gathered}
+d_1(\mathbf{x},\mathbf{x}')=\sum_{i=1}^{D}\lvert x_i-x'_i\rvert, \\
+d_2(\mathbf{x},\mathbf{x}')=\Bigl(\sum_{i=1}^{D}(x_i-x'_i)^2\Bigr)^{1/2}.
+\end{gathered}
 $$
 
 :::
@@ -144,6 +147,10 @@ Training stores the $N$ training vectors and costs no computation beyond the cop
 
 :::
 
+To compare many queries with all training points, expand
+$$\lVert\mathbf x-\mathbf z\rVert^2=\lVert\mathbf x\rVert^2+\lVert\mathbf z\rVert^2-2\,\mathbf x^{\mathsf T}\mathbf z .$$
+The norms are computed once, and all the inner products together are one matrix product. Squared distances put the neighbours in the same order as distances.
+
 The cost is the wrong way round for practice: training is free, while every prediction scans all the training data. Approximate nearest neighbour methods (trees, hashing, graph indices) trade some accuracy for faster queries.
 
 ::: {#prp-knn-invariance .proposition name="Which transformations leave k-NN unchanged"}
@@ -168,14 +175,6 @@ Dividing coordinate $i$ by its own $\sigma_i$ can change both.
 
 :::
 
-::: {#rmk-nearest-neighbors-1 .remark name="Why pixel distances fail on images"}
+**Pixel distances on images.** On raw pixels, $d_1$ and $d_2$ measure colour and background more than content: an image shifted by one pixel, or darkened, can be far from the original, while two images of different objects on the same background can be close. Nearest neighbours on pixels therefore reach only about 35–40% accuracy on CIFAR-10 (ten classes). The same classifier on learnt features (@sec-ai-convolutional-networks-transfer-learning) works far better, which is the motivation for learning representations.
 
-On raw pixels, $d_1$ and $d_2$ measure colour and background more than content: an image shifted by one pixel, or darkened, can be far from the original, while two images of different objects on the same background can be close. Nearest neighbours on pixels therefore reach only about 35–40% accuracy on CIFAR-10 (ten classes). The same classifier on learnt features (@sec-ai-convolutional-networks-transfer-learning) works far better, which is the motivation for learning representations.
-
-:::
-
-::: {#rmk-nearest-neighbors-2 .remark name="Choosing k and the distance"}
-
-$k$ and the distance are hyperparameters: pick them by validation or cross validation (@def-cross-validation), never on the test set. Small $k$ gives ragged decision boundaries and fits label noise; larger $k$ smooths the boundaries. With large models a single validation split is usually preferred to $k$-fold cross validation, which costs $k$ trainings per candidate.
-
-:::
+**Choosing $k$ and the distance.** Both are hyperparameters: pick them by validation or cross validation (@def-cross-validation), never on the test set. A small $k$ gives ragged decision boundaries and fits label noise; a larger $k$ smooths them. With large models a single validation split is usually preferred to $k$-fold cross validation, which costs $k$ trainings per candidate.

@@ -25,10 +25,10 @@ For symmetric positive definite $A$ and $\tilde{\mathbf{r}}_0=\mathbf{r}_0$ it r
 \INPUT $A$ (routines for $A\mathbf{v}$ and $A^{\mathsf T}\mathbf{v}$), $\mathbf{b}$, shadow vector $\tilde{\mathbf{r}}$
 \STATE $\mathbf{x}\gets\mathbf{0}$, $\mathbf{r}\gets\mathbf{b}$, $\mathbf{p}\gets\mathbf{r}$, $\tilde{\mathbf{p}}\gets\tilde{\mathbf{r}}$, $\rho\gets\tilde{\mathbf{r}}^{\mathsf T}\mathbf{r}$
 \WHILE{not converged}
-    \STATE $\mathbf{w}\gets A\mathbf{p}$; \quad $\alpha\gets\rho/(\tilde{\mathbf{p}}^{\mathsf T}\mathbf{w})$ \COMMENT{breakdown if $\tilde{\mathbf{p}}^{\mathsf T}\mathbf{w}=0$}
-    \STATE $\mathbf{x}\gets\mathbf{x}+\alpha\mathbf{p}$; \quad $\mathbf{r}\gets\mathbf{r}-\alpha\mathbf{w}$; \quad $\tilde{\mathbf{r}}\gets\tilde{\mathbf{r}}-\alpha A^{\mathsf T}\tilde{\mathbf{p}}$
-    \STATE $\rho_{\text{new}}\gets\tilde{\mathbf{r}}^{\mathsf T}\mathbf{r}$; \quad $\beta\gets\rho_{\text{new}}/\rho$; \quad $\rho\gets\rho_{\text{new}}$
-    \STATE $\mathbf{p}\gets\mathbf{r}+\beta\mathbf{p}$; \quad $\tilde{\mathbf{p}}\gets\tilde{\mathbf{r}}+\beta\tilde{\mathbf{p}}$
+    \STATE $\mathbf{w}\gets A\mathbf{p}$; $\alpha\gets\rho/(\tilde{\mathbf{p}}^{\mathsf T}\mathbf{w})$ \COMMENT{breakdown if $\tilde{\mathbf{p}}^{\mathsf T}\mathbf{w}=0$}
+    \STATE $\mathbf{x}\gets\mathbf{x}+\alpha\mathbf{p}$; $\mathbf{r}\gets\mathbf{r}-\alpha\mathbf{w}$; $\tilde{\mathbf{r}}\gets\tilde{\mathbf{r}}-\alpha A^{\mathsf T}\tilde{\mathbf{p}}$
+    \STATE $\rho_{\text{new}}\gets\tilde{\mathbf{r}}^{\mathsf T}\mathbf{r}$; $\beta\gets\rho_{\text{new}}/\rho$; $\rho\gets\rho_{\text{new}}$
+    \STATE $\mathbf{p}\gets\mathbf{r}+\beta\mathbf{p}$; $\tilde{\mathbf{p}}\gets\tilde{\mathbf{r}}+\beta\tilde{\mathbf{p}}$
 \ENDWHILE
 \end{algorithmic}
 \end{algorithm}

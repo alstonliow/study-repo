@@ -522,6 +522,16 @@ class TestCheck(Repo):
         self.edit("notes/t/alpha/first/note.md", "$$ w = 1. $$", "$$ w = 1 \\text{ @thm-gadget} $$")
         self.assertError("inside maths cannot be a link")
 
+    def test_algorithm_the_website_cannot_show(self):
+        algo = ("\n```{=latex}\n\\begin{algorithm}\n\\caption{Sum}\n\\begin{algorithmic}\n"
+                "\\STATE $s\\gets0$;%s $t\\quad\\gets1$\n\\end{algorithmic}\n\\end{algorithm}\n```\n")
+        note = self.root / "notes/t/beta/third/note.md"
+        old = note.read_text(encoding="utf-8")
+        note.write_text(old + algo % "", encoding="utf-8")
+        self.assertNotIn("cannot show this algorithm", self.check().stdout)
+        note.write_text(old + algo % " \\quad", encoding="utf-8")
+        self.assertError("the website cannot show this algorithm")
+
     def test_missing_yaml_field(self):
         self.edit("notes/t/beta/third/note.md", "status: done\n", "")
         self.assertError("missing YAML field 'status'")

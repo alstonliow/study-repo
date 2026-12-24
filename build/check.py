@@ -734,6 +734,27 @@ def check_figures() -> None:
                 warnings.append(f"{rel(md)}:{line}: figure hard-codes {', '.join(found)}; use the shared styles")
 
 
+# What the website's algorithm parser (pseudocode.js 2.4) rejects: the whole block then stays hidden.
+INLINE_MATHS = re.compile(r"(?<!\\)\$.*?(?<!\\)\$")
+NO_ALGORITHM = re.compile(r"\\q?quad\b|\\ |\\(?:END)?LOOP\b"
+                          r"|\\(?:IF|ELSIF|FOR|FORALL|WHILE)\{.*\\COMMENT\{.*\}\s*\}")
+
+
+@rule("algorithms", "algorithms use only what the website can show")
+def check_algorithms() -> None:
+    """Text-mode spacing, a LOOP and a comment inside a condition would hide the block (meta/SPEC.md §5)."""
+    for f in (f for n in REPO.all_notes for f in n.files.values()):
+        for m in RAW_LATEX.finditer(f.masked):
+            if "\\begin{algorithmic}" not in m.group(1):
+                continue
+            first = f.masked[:m.start(1)].count("\n") + 1
+            for k, line in enumerate(m.group(1).split("\n")):
+                hit = NO_ALGORITHM.search(INLINE_MATHS.sub("$$", line))
+                if hit:
+                    errors.append(f"{rel(f.path)}:{first + k}: the website cannot show this algorithm: "
+                                  f"{hit.group(0).strip()[:30]}")
+
+
 @rule("widgets", "interactive widgets are attached to existing figures")
 def check_widgets() -> None:
     """Every widget in site/_assets/widgets.html names a figure that exists (meta/SPEC.md §5)."""

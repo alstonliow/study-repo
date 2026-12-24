@@ -97,7 +97,7 @@ The result is $H=Q^{\mathsf H}AQ$ with $Q=Q_1\cdots Q_{m-2}$ unitary and $H$ upp
 \INPUT $A\in\mathbb{C}^{m\times m}$, overwritten by $H$
 \FOR{$k=1,\dots,m-2$}
     \STATE $\mathbf{x}\gets A_{k+1:m,\,k}$
-    \STATE $\mathbf{v}_k\gets\mathbf{x}+\operatorname{sign}(x_1)\lVert\mathbf{x}\rVert\mathbf{e}_1$; \quad $\mathbf{v}_k\gets\mathbf{v}_k/\lVert\mathbf{v}_k\rVert$
+    \STATE $\mathbf{v}_k\gets\mathbf{x}+\operatorname{sign}(x_1)\lVert\mathbf{x}\rVert\mathbf{e}_1$; $\mathbf{v}_k\gets\mathbf{v}_k/\lVert\mathbf{v}_k\rVert$
     \STATE $A_{k+1:m,\,k:m}\gets A_{k+1:m,\,k:m}-2\mathbf{v}_k\bigl(\mathbf{v}_k^{\mathsf H}A_{k+1:m,\,k:m}\bigr)$ \COMMENT{left}
     \STATE $A_{1:m,\,k+1:m}\gets A_{1:m,\,k+1:m}-2\bigl(A_{1:m,\,k+1:m}\mathbf{v}_k\bigr)\mathbf{v}_k^{\mathsf H}$ \COMMENT{right}
 \ENDFOR

@@ -94,13 +94,13 @@ Start with $S=\varnothing$. Repeat: build $D(S)$. If it has a path from $X_1$ to
 \INPUT matroids $M_1,M_2$ on $E$ with independence tests
 \OUTPUT $S\in\mathcal I_1\cap\mathcal I_2$ of maximum size and $U$ with $|S|=r_1(U)+r_2(E\setminus U)$
 \STATE $S\gets\varnothing$
-\LOOP
+\WHILE{true}
 \STATE build $D(S)$, $X_1$, $X_2$
 \IF{there is no path from $X_1$ to $X_2$}
 \STATE $U\gets\{z\in E: z \text{ reaches } X_2\}$; \RETURN $S,U$
 \ENDIF
 \STATE $P\gets$ a shortest path from $X_1$ to $X_2$; $S\gets S\triangle P$
-\ENDLOOP
+\ENDWHILE
 \end{algorithmic}
 \end{algorithm}
 ```

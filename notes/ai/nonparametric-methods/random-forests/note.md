@@ -23,7 +23,7 @@ A *random forest* is a bagged ensemble of trees (@def-bagging) in which each tre
 \FOR{$b=1,\dots,B$}
     \STATE draw a bootstrap sample $Z^{*b}$ of size $N$
     \STATE grow a tree $T_b$ on $Z^{*b}$: at each node with more than $n_{\min}$ examples
-    \STATE \quad choose $m$ of the $p$ variables at random, find the best variable and split point among them, split the node
+    \STATE choose $m$ of the $p$ variables at random, find the best variable and split point among them, split the node
 \ENDFOR
 \RETURN $\{T_b\}_{b=1}^B$
 \end{algorithmic}

@@ -27,7 +27,7 @@ The matrix $T_n=Q_n^{\mathsf H}AQ_n$ is real symmetric tridiagonal with diagonal
     \STATE $\mathbf{v}\gets A\mathbf{q}_n$
     \STATE $\alpha_n\gets\mathbf{q}_n^{\mathsf H}\mathbf{v}$
     \STATE $\mathbf{v}\gets\mathbf{v}-\beta_{n-1}\mathbf{q}_{n-1}-\alpha_n\mathbf{q}_n$
-    \STATE $\beta_n\gets\lVert\mathbf{v}\rVert$; \quad $\mathbf{q}_{n+1}\gets\mathbf{v}/\beta_n$
+    \STATE $\beta_n\gets\lVert\mathbf{v}\rVert$; $\mathbf{q}_{n+1}\gets\mathbf{v}/\beta_n$
 \ENDFOR
 \end{algorithmic}
 \end{algorithm}

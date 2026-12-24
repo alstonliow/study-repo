@@ -33,7 +33,7 @@ Set $\mathbf{q}_1=\mathbf{b}/\lVert\mathbf{b}\rVert$. For $n=1,2,\dots$: compute
 \FOR{$n=1,2,\dots$}
     \STATE $\mathbf{v}\gets A\mathbf{q}_n$
     \FOR{$j=1,\dots,n$}
-        \STATE $h_{jn}\gets\mathbf{q}_j^{\mathsf H}\mathbf{v}$; \quad $\mathbf{v}\gets\mathbf{v}-h_{jn}\mathbf{q}_j$
+        \STATE $h_{jn}\gets\mathbf{q}_j^{\mathsf H}\mathbf{v}$; $\mathbf{v}\gets\mathbf{v}-h_{jn}\mathbf{q}_j$
     \ENDFOR
     \STATE $h_{n+1,n}\gets\lVert\mathbf{v}\rVert$ \COMMENT{if $0$: $\mathcal K_n$ is invariant, stop}
     \STATE $\mathbf{q}_{n+1}\gets\mathbf{v}/h_{n+1,n}$

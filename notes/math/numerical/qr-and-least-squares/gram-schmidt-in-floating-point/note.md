@@ -26,7 +26,7 @@ Let $\mathbf{a}_1,\dots,\mathbf{a}_n$ be the columns of a full-rank $m\times n$ 
 \INPUT columns $\mathbf{a}_1,\dots,\mathbf{a}_n$ of $A$
 \STATE $\mathbf{v}_j\gets\mathbf{a}_j$ for $j=1,\dots,n$
 \FOR{$i=1,\dots,n$}
-    \STATE $r_{ii}\gets\lVert\mathbf{v}_i\rVert$; \quad $\mathbf{q}_i\gets\mathbf{v}_i/r_{ii}$
+    \STATE $r_{ii}\gets\lVert\mathbf{v}_i\rVert$; $\mathbf{q}_i\gets\mathbf{v}_i/r_{ii}$
     \FOR{$j=i+1,\dots,n$}
         \STATE $r_{ij}\gets\mathbf{q}_i^{\mathsf H}\mathbf{v}_j$ \COMMENT{CGS would use $\mathbf{a}_j$ here}
         \STATE $\mathbf{v}_j\gets\mathbf{v}_j-r_{ij}\mathbf{q}_i$

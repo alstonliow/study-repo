@@ -31,9 +31,9 @@ Each step costs one product $A\mathbf{p}$, two inner products and three vector u
 \INPUT symmetric positive definite $A$ (as a routine), $\mathbf{b}$
 \STATE $\mathbf{x}\gets\mathbf{0}$, $\mathbf{r}\gets\mathbf{b}$, $\mathbf{p}\gets\mathbf{r}$, $\rho\gets\mathbf{r}^{\mathsf T}\mathbf{r}$
 \WHILE{$\sqrt\rho>\text{tol}\cdot\lVert\mathbf{b}\rVert$}
-    \STATE $\mathbf{w}\gets A\mathbf{p}$; \quad $\alpha\gets\rho/(\mathbf{p}^{\mathsf T}\mathbf{w})$
-    \STATE $\mathbf{x}\gets\mathbf{x}+\alpha\mathbf{p}$; \quad $\mathbf{r}\gets\mathbf{r}-\alpha\mathbf{w}$
-    \STATE $\rho_{\text{new}}\gets\mathbf{r}^{\mathsf T}\mathbf{r}$; \quad $\mathbf{p}\gets\mathbf{r}+(\rho_{\text{new}}/\rho)\mathbf{p}$; \quad $\rho\gets\rho_{\text{new}}$
+    \STATE $\mathbf{w}\gets A\mathbf{p}$; $\alpha\gets\rho/(\mathbf{p}^{\mathsf T}\mathbf{w})$
+    \STATE $\mathbf{x}\gets\mathbf{x}+\alpha\mathbf{p}$; $\mathbf{r}\gets\mathbf{r}-\alpha\mathbf{w}$
+    \STATE $\rho_{\text{new}}\gets\mathbf{r}^{\mathsf T}\mathbf{r}$; $\mathbf{p}\gets\mathbf{r}+(\rho_{\text{new}}/\rho)\mathbf{p}$; $\rho\gets\rho_{\text{new}}$
 \ENDWHILE
 \end{algorithmic}
 \end{algorithm}

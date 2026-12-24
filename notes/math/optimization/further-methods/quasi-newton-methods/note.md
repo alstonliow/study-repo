@@ -54,7 +54,7 @@ The corresponding update of $B_k=H_k^{-1}$ is the rank-two formula $B_{k+1}=B_k-
 \FOR{$k=0,1,2,\dots$ until $\lVert\nabla f(x_k)\rVert$ is small}
     \STATE $d\gets-H\nabla f(x_k)$
     \STATE choose $t$ by a line search (Wolfe conditions ensure $y^{\mathsf T}s>0$)
-    \STATE $s\gets td$; \quad $x_{k+1}\gets x_k+s$; \quad $y\gets\nabla f(x_{k+1})-\nabla f(x_k)$; \quad $\rho\gets1/(y^{\mathsf T}s)$
+    \STATE $s\gets td$; $x_{k+1}\gets x_k+s$; $y\gets\nabla f(x_{k+1})-\nabla f(x_k)$; $\rho\gets1/(y^{\mathsf T}s)$
     \STATE $H\gets(I-\rho sy^{\mathsf T})H(I-\rho ys^{\mathsf T})+\rho ss^{\mathsf T}$ \COMMENT{$O(n^2)$}
 \ENDFOR
 \end{algorithmic}

@@ -54,13 +54,13 @@ $$\delta=\min\{w_{ij}: i\in A\cap L,\ j\in B\setminus L\}.$$
 \INPUT costs $c_{ij}$, $i\in A$, $j\in B$, $|A|=|B|$
 \OUTPUT a minimum cost perfect matching $M$ and an optimal dual $(u,v)$
 \STATE $u_i\gets0$; $v_j\gets\min_ic_{ij}$; $M\gets\varnothing$
-\LOOP
+\WHILE{true}
 \STATE $E_=\gets\{ij:c_{ij}-u_i-v_j=0\}$; enlarge $M$ to a maximum matching of $E_=$
 \IF{$M$ is perfect} \RETURN $M,(u,v)$ \ENDIF
 \STATE $L\gets$ vertices reachable from exposed vertices of $A$ in the oriented graph
 \STATE $\delta\gets\min\{c_{ij}-u_i-v_j:i\in A\cap L,\ j\in B\setminus L\}$
 \STATE $u_i\gets u_i+\delta$ ($i\in A\cap L$); $v_j\gets v_j-\delta$ ($j\in B\cap L$)
-\ENDLOOP
+\ENDWHILE
 \end{algorithmic}
 \end{algorithm}
 ```

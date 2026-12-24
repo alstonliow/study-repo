@@ -20,7 +20,7 @@ Given a rule $Q$ and an error estimate $E$ for it (the difference between two ru
 \caption{Adaptive Simpson quadrature $\mathrm{AS}(a,b,\text{tol})$}
 \begin{algorithmic}
 \INPUT $f$, interval $[a,b]$, tolerance
-\STATE $m\gets(a+b)/2$; \quad $S\gets$ Simpson on $[a,b]$; \quad $S_2\gets$ Simpson on $[a,m]$ plus Simpson on $[m,b]$
+\STATE $m\gets(a+b)/2$; $S\gets$ Simpson on $[a,b]$; $S_2\gets$ Simpson on $[a,m]$ plus Simpson on $[m,b]$
 \IF{$\lvert S_2-S\rvert\le15\,\text{tol}$}
     \STATE \textbf{return} $S_2+(S_2-S)/15$ \COMMENT{Richardson correction}
 \ENDIF
