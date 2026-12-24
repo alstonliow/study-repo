@@ -1,7 +1,7 @@
 ---
 title: "Fusion Trees"
 sources: [mit6851-12]
-requires: [cs/integer-data-structures/y-fast-trees, cs/data-structures/two-three-trees]
+requires: [cs/integer-data-structures/y-fast-trees, cs/search-trees/two-three-trees]
 aliases: [cs/advanced-data-structures/fusion-trees]   # old ids (moved)
 status: draft
 ---

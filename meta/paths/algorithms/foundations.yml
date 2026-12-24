@@ -4,7 +4,7 @@
 # Titles, judges, ratings and links are not written here: they come from the notes and resource files.
 topics:
 - title: Sorting
-  read: [cs/algorithm-patterns/sorting-and-sweeping]
+  read: [cs/greedy/sorting-and-sweeping]
   problems:
   - res-codeforces-helpful-maths
   - res-codeforces-remove-smallest
@@ -90,7 +90,7 @@ topics:
   - res-cses-sliding-window-minimum
   - res-cses-advertisement
 - title: Greedy
-  read: [cs/algorithm-patterns/greedy-algorithms]
+  read: [cs/greedy/greedy-algorithms]
   problems:
   - res-codeforces-one-d-eraser
   - res-codeforces-twins
@@ -102,7 +102,7 @@ topics:
   - res-leetcode-jump-game-ii
   - res-cses-missing-coin-sum
   - res-codeforces-exams
-- read: [cs/algorithm-patterns/backtracking]
+- read: [cs/search-and-bits/backtracking]
   problems:
   - res-codeforces-system-of-equations
   - res-codeforces-lucky-division

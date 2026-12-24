@@ -1,7 +1,7 @@
 ---
 title: "Persistent Data Structures"
 sources: [mit6851-1]
-requires: [cs/data-structures/binary-trees, cs/data-structures/amortized-analysis]
+requires: [cs/search-trees/binary-trees, cs/data-structures/amortized-analysis]
 aliases: [cs/advanced-data-structures/persistent-data-structures]   # old ids (moved)
 status: draft
 ---

@@ -1,7 +1,7 @@
 ---
 title: "Distributed Algorithms"
 sources: [mit6046-19, mit6046-20, mit6046r-10]
-requires: [cs/graph-algorithms/bellman-ford, cs/algorithms/randomized-algorithms]
+requires: [cs/shortest-paths/bellman-ford, cs/algorithms/randomized-algorithms]
 aliases: [cs/models-of-computation/distributed-algorithms]   # old ids (moved)
 status: draft
 ---

@@ -183,4 +183,4 @@ Shifting the byte $10100010$: the shaded cells are the bits filled in. A logical
 
 *Why large shift amounts are undefined.* On x86-64 the shift instructions use only the low $5$ bits of the count for 32-bit operands (low $6$ bits for 64-bit operands), so `x << 32` on a 32-bit `int` may compile to a shift by $0$. Other machines behave differently, so the C standard leaves the result undefined; portable code keeps $0\le k<w$.
 
-Reading and changing single bits, and techniques for problems about them, are in @sec-cs-algorithm-patterns-bit-techniques.
+Reading and changing single bits, and techniques for problems about them, are in @sec-cs-search-and-bits-bit-techniques.

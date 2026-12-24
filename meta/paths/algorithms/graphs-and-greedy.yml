@@ -5,8 +5,8 @@
 topics:
 - title: Union-Find
   read:
-  - cs/data-structures/union-find
-  - cs/algorithm-patterns/union-find-techniques
+  - cs/spanning-trees/union-find
+  - cs/spanning-trees/union-find-techniques
   problems:
   - res-leetcode-satisfiability-of-equality-equations
   - res-codeforces-mocha-and-diana-easy-version
@@ -42,7 +42,7 @@ topics:
 - title: Topological Sort
   read:
   - cs/graph-algorithms/topological-sort
-  - cs/graph-algorithms/dag-shortest-paths
+  - cs/shortest-paths/dag-shortest-paths
   problems:
   - res-cses-course-schedule
   - res-codeforces-nastya-and-potions
@@ -59,11 +59,11 @@ topics:
   - res-cses-course-schedule-ii
 - title: Shortest Paths
   read:
-  - cs/graph-algorithms/dijkstra
-  - cs/graph-algorithms/bellman-ford
-  - cs/graph-algorithms/bellman-ford-in-place
-  - cs/algorithm-design/floyd-warshall
-  - cs/algorithm-patterns/graph-modelling
+  - cs/shortest-paths/dijkstra
+  - cs/shortest-paths/bellman-ford
+  - cs/shortest-paths/bellman-ford-in-place
+  - cs/shortest-paths/floyd-warshall
+  - cs/graph-algorithms/graph-modelling
   problems:
   - res-cses-shortest-routes-i
   - res-cses-shortest-routes-ii
@@ -82,9 +82,9 @@ topics:
   - res-codeforces-labyrinth
 - title: Minimum Spanning Trees
   read:
-  - cs/graph-algorithms/minimum-spanning-trees
-  - cs/graph-algorithms/kruskal
-  - cs/graph-algorithms/prim
+  - cs/spanning-trees/minimum-spanning-trees
+  - cs/spanning-trees/kruskal
+  - cs/spanning-trees/prim
   problems:
   - res-cses-road-reparation
   - res-leetcode-min-cost-to-connect-all-points
@@ -101,7 +101,7 @@ topics:
   - res-codeforces-shichikuji-and-power-grid
 - title: Greedy Exchange Arguments
   read:
-  - cs/algorithm-patterns/greedy-exchange
+  - cs/greedy/greedy-exchange
   problems:
   - res-codeforces-ticket-hoarding
   - res-cses-food-division
@@ -139,7 +139,7 @@ theory:
 - title: Amortization and union-find
   read:
   - cs/data-structures/amortized-analysis
-  - cs/data-structures/union-find
+  - cs/spanning-trees/union-find
   prove:
   - prp-union-by-size-lists
   - lem-rank-size
@@ -150,9 +150,9 @@ theory:
   - prob-clrs3e-21-q1
 - title: Single-source shortest paths
   read:
-  - cs/graph-algorithms/dijkstra
-  - cs/graph-algorithms/bellman-ford
-  - cs/graph-algorithms/bellman-ford-in-place
+  - cs/shortest-paths/dijkstra
+  - cs/shortest-paths/bellman-ford
+  - cs/shortest-paths/bellman-ford-in-place
   prove:
   - thm-dijkstra
   - lem-witnesses
@@ -164,10 +164,10 @@ theory:
   - prob-mit6006s20-6-q5
 - title: All-pairs shortest paths
   read:
-  - cs/graph-algorithms/all-pairs-shortest-paths
-  - cs/algorithm-design/floyd-warshall
-  - cs/graph-algorithms/shortest-paths-by-squaring
-  - cs/graph-algorithms/johnson
+  - cs/shortest-paths/all-pairs-shortest-paths
+  - cs/shortest-paths/floyd-warshall
+  - cs/shortest-paths/shortest-paths-by-squaring
+  - cs/shortest-paths/johnson
   code:
   - id: johnson
     title: Johnson
@@ -180,9 +180,9 @@ theory:
 - title: Minimum spanning trees
   read:
   - math/discrete/graph/forests-and-spanning-trees
-  - cs/graph-algorithms/minimum-spanning-trees
-  - cs/graph-algorithms/kruskal
-  - cs/graph-algorithms/prim
+  - cs/spanning-trees/minimum-spanning-trees
+  - cs/spanning-trees/kruskal
+  - cs/spanning-trees/prim
   prove:
   - thm-cut-property
   - thm-kruskal

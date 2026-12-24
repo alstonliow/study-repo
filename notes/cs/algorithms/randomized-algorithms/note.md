@@ -12,7 +12,7 @@ A *randomized algorithm* uses random numbers to make decisions, so on the same i
 
 ## The algorithms
 
-Each algorithm has its own note: Freivalds' check of a matrix product (@sec-cs-algorithms-freivalds), randomized quicksort (@sec-cs-sorting-quicksort) and randomized selection (@sec-cs-sorting-randomized-selection).
+Each algorithm has its own note: Freivalds' check of a matrix product (@sec-cs-algorithms-freivalds), randomized quicksort (@sec-cs-sorting-quicksort) and randomized selection (@sec-cs-selection-randomized-selection).
 
 | algorithm | kind | time | error |
 |---|---|---|---|

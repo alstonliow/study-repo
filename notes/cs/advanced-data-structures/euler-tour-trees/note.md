@@ -1,7 +1,7 @@
 ---
 title: "Euler-Tour Trees"
 sources: [mit6851-20]
-requires: [cs/data-structures/augmented-search-trees]
+requires: [cs/search-trees/augmented-search-trees]
 status: draft
 ---
 

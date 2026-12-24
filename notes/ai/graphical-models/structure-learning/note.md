@@ -1,7 +1,7 @@
 ---
 title: "Structure Learning and the Chow–Liu Algorithm"
 sources: [cs228-12]
-requires: [ai/bayesian-networks/parameter-learning, ai/graphical-models/i-maps-and-equivalence, cs/graph-algorithms/kruskal]
+requires: [ai/bayesian-networks/parameter-learning, ai/graphical-models/i-maps-and-equivalence, cs/spanning-trees/kruskal]
 status: draft
 ---
 

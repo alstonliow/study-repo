@@ -82,7 +82,7 @@ Write $a-b=kn$ and $c-d=ln$. Then $(a+c)-(b+d)=(k+l)n$ and $(a-c)-(b-d)=(k-l)n$.
 
 :::
 
-So in any calculation that uses only $+,-,\times$, you can reduce mod $n$ at *every* step instead of only at the end. Division needs inverses, treated below, and large powers a faster method (@sec-math-discrete-number-theory-modular-exponentiation). What to watch in a program is in @sec-cs-algorithm-patterns-working-with-remainders.
+So in any calculation that uses only $+,-,\times$, you can reduce mod $n$ at *every* step instead of only at the end. Division needs inverses, treated below, and large powers a faster method (@sec-math-discrete-number-theory-modular-exponentiation). What to watch in a program is in @sec-cs-numbers-and-counting-working-with-remainders.
 
 ::: {#exm-checking-a-product-mod-9 .example name="Checking a product mod 9"}
 

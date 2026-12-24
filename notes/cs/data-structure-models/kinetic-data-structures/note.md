@@ -1,7 +1,7 @@
 ---
 title: "Kinetic Data Structures"
 sources: [mit6851-4]
-requires: [cs/data-structures/binary-heaps]
+requires: [cs/heaps/binary-heaps]
 aliases: [cs/advanced-data-structures/kinetic-data-structures]   # old ids (moved)
 status: draft
 ---

@@ -10,7 +10,7 @@ topics:
   - math/combinatorics/foundations/stars-and-bars
   - math/combinatorics/foundations/derangements
   - math/combinatorics/foundations/catalan-numbers
-  - cs/algorithm-patterns/counting-techniques
+  - cs/numbers-and-counting/counting-techniques
   problems:
   - res-cses-distributing-apples
   - res-cses-creating-strings-ii
@@ -24,7 +24,7 @@ topics:
   read:
   - math/probability/random-variables/expectation-and-variance
   - math/probability/random-variables/indicator-variables
-  - cs/algorithm-patterns/expected-values
+  - cs/numbers-and-counting/expected-values
   problems:
   - res-cses-dice-probability
   - res-codeforces-little-pony-and-expected-maximum
@@ -56,7 +56,7 @@ topics:
   - res-codeforces-optical-experiment
 - title: Interval Subproblems
   read:
-  - cs/algorithm-design/interval-subproblems
+  - cs/dp-intervals-trees-subsets/interval-subproblems
   problems:
   - res-leetcode-minimum-score-triangulation-of-polygon
   - res-leetcode-guess-number-higher-or-lower-ii
@@ -73,7 +73,7 @@ topics:
   - res-codeforces-clear-the-string
 - title: Dynamic Programming on Trees
   read:
-  - cs/algorithm-design/tree-dp
+  - cs/dp-intervals-trees-subsets/tree-dp
   problems:
   - res-cses-tree-matching
   - res-cses-tree-diameter
@@ -106,7 +106,7 @@ topics:
 - title: String Hashing
   read:
   - cs/strings/rabin-karp
-  - cs/algorithm-patterns/string-hashing
+  - cs/strings/string-hashing
   problems:
   - res-cses-string-matching
   - res-leetcode-longest-duplicate-substring
@@ -142,16 +142,16 @@ topics:
 theory:
 - title: Interval subproblems
   read:
-  - cs/algorithm-design/interval-subproblems
-  - cs/algorithm-design/longest-palindromic-subsequence
-  - cs/algorithm-design/optimal-bst
+  - cs/dp-intervals-trees-subsets/interval-subproblems
+  - cs/dp-intervals-trees-subsets/longest-palindromic-subsequence
+  - cs/dp-intervals-trees-subsets/optimal-bst
   prove:
   - prp-interval-split
   homework:
   - prob-mit6046s15-1-q1
 - title: Balanced trees with many keys per node
   read:
-  - cs/data-structures/two-three-trees
+  - cs/search-trees/two-three-trees
   - cs/data-structure-models/b-trees
   prove:
   - prp-two-three-height
@@ -161,8 +161,8 @@ theory:
   - prob-mit6046s15-2-q2
 - title: Augmented trees and range queries
   read:
-  - cs/data-structures/augmented-search-trees
-  - cs/data-structures/order-statistic-trees
+  - cs/search-trees/augmented-search-trees
+  - cs/search-trees/order-statistic-trees
   - cs/range-queries/range-trees
   prove:
   - prp-rank-select

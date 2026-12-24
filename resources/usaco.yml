@@ -50,7 +50,7 @@ nodes:
     at: {web: '689'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=689
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-why-did-the-cow-cross-the-road-iii
     kind: problem
     title: Why Did the Cow Cross the Road III
@@ -64,7 +64,7 @@ nodes:
     at: {web: '785'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=785
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-hoofball
     kind: problem
     title: Hoofball
@@ -99,7 +99,7 @@ nodes:
     at: {web: '857'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=857
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/backtracking]
+    practises: [cs/search-and-bits/backtracking]
   - id: res-usaco-the-great-revegetation
     kind: problem
     title: The Great Revegetation
@@ -134,21 +134,21 @@ nodes:
     at: {web: '965'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=965
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/backtracking]
+    practises: [cs/search-and-bits/backtracking]
   - id: res-usaco-race
     kind: problem
     title: Race
     at: {web: '989'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=989
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-mad-scientist
     kind: problem
     title: Mad Scientist
     at: {web: '1012'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1012
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-swapity-swap
     kind: problem
     title: Swapity Swap
@@ -162,7 +162,7 @@ nodes:
     at: {web: '1084'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1084
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-year-of-the-cow
     kind: problem
     title: Year of the Cow
@@ -176,7 +176,7 @@ nodes:
     at: {web: '1227'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1227
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-cow-college
     kind: problem
     title: Cow College
@@ -190,21 +190,21 @@ nodes:
     at: {web: '1276'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1276
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/backtracking]
+    practises: [cs/search-and-bits/backtracking]
   - id: res-usaco-watching-mooloo
     kind: problem
     title: Watching Mooloo
     at: {web: '1301'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1301
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-feb
     kind: problem
     title: FEB
     at: {web: '1323'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1323
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-it-s-mooin-time
     kind: problem
     title: It's Mooin' Time
@@ -218,7 +218,7 @@ nodes:
     at: {web: '1467'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1467
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-it-s-mooin-time-ii
     kind: problem
     title: It's Mooin' Time II
@@ -232,14 +232,14 @@ nodes:
     at: {web: '1493'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1493
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/backtracking]
+    practises: [cs/search-and-bits/backtracking]
   - id: res-usaco-purchasing-milk
     kind: problem
     title: Purchasing Milk
     at: {web: '1565'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1565
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
 - id: res-usaco-silver
   kind: section
   title: Silver
@@ -250,7 +250,7 @@ nodes:
     at: {web: '245'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=245
     lists: [usaco-guide]
-    practises: [cs/data-structures/union-find]
+    practises: [cs/spanning-trees/union-find]
   - id: res-usaco-luxury-river-cruise
     kind: problem
     title: Luxury River Cruise
@@ -278,7 +278,7 @@ nodes:
     at: {web: '435'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=435
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/digit-dp]
+    practises: [cs/dp-intervals-trees-subsets/digit-dp]
   - id: res-usaco-piggyback
     kind: problem
     title: Piggyback
@@ -299,7 +299,7 @@ nodes:
     at: {web: '531'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=531
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/minimum-spanning-trees]
+    practises: [cs/spanning-trees/minimum-spanning-trees]
   - id: res-usaco-switching-on-the-lights
     kind: problem
     title: Switching on the Lights
@@ -313,7 +313,7 @@ nodes:
     at: {web: '571'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=571
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-breed-counting
     kind: problem
     title: Breed Counting
@@ -362,7 +362,7 @@ nodes:
     at: {web: '644'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=644
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/depth-first-search, cs/graph-algorithms/breadth-first-search, cs/data-structures/union-find]
+    practises: [cs/graph-algorithms/depth-first-search, cs/graph-algorithms/breadth-first-search, cs/spanning-trees/union-find]
   - id: res-usaco-counting-haybales
     kind: problem
     title: Counting Haybales
@@ -404,7 +404,7 @@ nodes:
     at: {web: '714'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=714
     lists: [usaco-guide]
-    practises: [cs/data-structures/binary-heaps]
+    practises: [cs/heaps/binary-heaps]
   - id: res-usaco-why-did-the-cow-cross-the-road-iii-iii
     kind: problem
     title: Why Did the Cow Cross the Road III
@@ -432,7 +432,7 @@ nodes:
     at: {web: '763'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=763
     lists: [usaco-guide]
-    practises: [cs/data-structures/binary-heaps]
+    practises: [cs/heaps/binary-heaps]
   - id: res-usaco-the-bovine-shuffle
     kind: problem
     title: The Bovine Shuffle
@@ -467,7 +467,7 @@ nodes:
     at: {web: '810'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=810
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-snow-boots
     kind: problem
     title: Snow Boots
@@ -488,7 +488,7 @@ nodes:
     at: {web: '835'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=835
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-multiplayer-moo
     kind: problem
     title: Multiplayer Moo
@@ -509,7 +509,7 @@ nodes:
     at: {web: '859'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=859
     lists: [usaco-guide]
-    practises: [cs/data-structures/binary-heaps]
+    practises: [cs/heaps/binary-heaps]
   - id: res-usaco-mooyo-mooyo
     kind: problem
     title: Mooyo Mooyo
@@ -586,7 +586,7 @@ nodes:
     at: {web: '990'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=990
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-loan-repayment
     kind: problem
     title: Loan Repayment
@@ -663,7 +663,7 @@ nodes:
     at: {web: '1158'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1158
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-connecting-two-barns
     kind: problem
     title: Connecting Two Barns
@@ -733,14 +733,14 @@ nodes:
     at: {web: '1350'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1350
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-deforestation
     kind: problem
     title: Deforestation
     at: {web: '1447'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1447
     lists: [usaco-guide]
-    practises: [cs/data-structures/binary-heaps]
+    practises: [cs/heaps/binary-heaps]
   - id: res-usaco-two-d-conveyor-belt
     kind: problem
     title: 2D Conveyor Belt
@@ -800,14 +800,14 @@ nodes:
     at: {web: '384'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=384
     lists: [usaco-guide]
-    practises: [cs/data-structures/union-find]
+    practises: [cs/spanning-trees/union-find]
   - id: res-usaco-guard-mark
     kind: problem
     title: Guard Mark
     at: {web: '494'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=494
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/bitmask-dp]
+    practises: [cs/dp-intervals-trees-subsets/bitmask-dp]
   - id: res-usaco-cow-jog
     kind: problem
     title: Cow Jog
@@ -821,7 +821,7 @@ nodes:
     at: {web: '515'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=515
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/bitmask-dp]
+    practises: [cs/dp-intervals-trees-subsets/bitmask-dp]
   - id: res-usaco-cow-hopscotch
     kind: problem
     title: Cow Hopscotch
@@ -842,14 +842,14 @@ nodes:
     at: {web: '573'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=573
     lists: [usaco-guide]
-    practises: [cs/algorithm-patterns/greedy-algorithms]
+    practises: [cs/greedy/greedy-algorithms]
   - id: res-usaco-fruit-feast
     kind: problem
     title: Fruit Feast
     at: {web: '574'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=574
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/knapsack, cs/algorithm-design/coin-change]
+    practises: [cs/dp-knapsack/knapsack, cs/dp-knapsack/coin-change]
   - id: res-usaco-angry-cows-iv
     kind: problem
     title: Angry Cows
@@ -884,7 +884,7 @@ nodes:
     at: {web: '623'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=623
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/minimum-spanning-trees]
+    practises: [cs/spanning-trees/minimum-spanning-trees]
   - id: res-usaco-splitting-the-field
     kind: problem
     title: Splitting the Field
@@ -898,14 +898,14 @@ nodes:
     at: {web: '646'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=646
     lists: [usaco-guide]
-    practises: [cs/data-structures/union-find]
+    practises: [cs/spanning-trees/union-find]
   - id: res-usaco-two-hundred-forty-eight
     kind: problem
     title: "248"
     at: {web: '647'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=647
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/interval-subproblems]
+    practises: [cs/dp-intervals-trees-subsets/interval-subproblems]
   - id: res-usaco-moocast-iii
     kind: problem
     title: Moocast
@@ -947,7 +947,7 @@ nodes:
     at: {web: '717'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=717
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/dijkstra]
+    practises: [cs/shortest-paths/dijkstra]
   - id: res-usaco-why-did-the-cow-cross-the-road-ii
     kind: problem
     title: Why Did the Cow Cross the Road II
@@ -989,7 +989,7 @@ nodes:
     at: {web: '766'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=766
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/tree-dp]
+    practises: [cs/dp-intervals-trees-subsets/tree-dp]
   - id: res-usaco-haybale-feast
     kind: problem
     title: Haybale Feast
@@ -1003,7 +1003,7 @@ nodes:
     at: {web: '789'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=789
     lists: [usaco-guide]
-    practises: [cs/data-structures/union-find]
+    practises: [cs/spanning-trees/union-find]
   - id: res-usaco-cow-at-large
     kind: problem
     title: Cow at Large
@@ -1024,14 +1024,14 @@ nodes:
     at: {web: '813'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=813
     lists: [usaco-guide]
-    practises: [cs/data-structures/red-black-trees]
+    practises: [cs/search-trees/red-black-trees]
   - id: res-usaco-directory-traversal
     kind: problem
     title: Directory Traversal
     at: {web: '814'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=814
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/tree-dp]
+    practises: [cs/dp-intervals-trees-subsets/tree-dp]
   - id: res-usaco-taming-the-herd
     kind: problem
     title: Taming the Herd
@@ -1052,14 +1052,14 @@ nodes:
     at: {web: '839'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=839
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/knapsack, cs/algorithm-design/coin-change]
+    practises: [cs/dp-knapsack/knapsack, cs/dp-knapsack/coin-change]
   - id: res-usaco-fine-dining
     kind: problem
     title: Fine Dining
     at: {web: '861'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=861
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/dijkstra]
+    practises: [cs/shortest-paths/dijkstra]
   - id: res-usaco-cowpatibility
     kind: problem
     title: Cowpatibility
@@ -1080,7 +1080,7 @@ nodes:
     at: {web: '897'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=897
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/knapsack, cs/algorithm-design/coin-change]
+    practises: [cs/dp-knapsack/knapsack, cs/dp-knapsack/coin-change]
   - id: res-usaco-sleepy-cow-sorting
     kind: problem
     title: Sleepy Cow Sorting
@@ -1094,14 +1094,14 @@ nodes:
     at: {web: '899'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=899
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/dijkstra]
+    practises: [cs/shortest-paths/dijkstra]
   - id: res-usaco-cow-land
     kind: problem
     title: Cow Land
     at: {web: '921'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=921
     lists: [usaco-guide]
-    practises: [cs/range-queries/lowest-common-ancestor]
+    practises: [cs/tree-algorithms/lowest-common-ancestor]
   - id: res-usaco-dishwashing
     kind: problem
     title: Dishwashing
@@ -1129,21 +1129,21 @@ nodes:
     at: {web: '946'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=946
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/minimum-spanning-trees]
+    practises: [cs/spanning-trees/minimum-spanning-trees]
   - id: res-usaco-milk-pumping
     kind: problem
     title: Milk Pumping
     at: {web: '969'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=969
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/dijkstra]
+    practises: [cs/shortest-paths/dijkstra]
   - id: res-usaco-milk-visits-iii
     kind: problem
     title: Milk Visits
     at: {web: '970'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=970
     lists: [usaco-guide]
-    practises: [cs/range-queries/lowest-common-ancestor]
+    practises: [cs/tree-algorithms/lowest-common-ancestor]
   - id: res-usaco-moortal-cowmbat
     kind: problem
     title: Moortal Cowmbat
@@ -1185,7 +1185,7 @@ nodes:
     at: {web: '1019'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1019
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/tree-dp]
+    practises: [cs/dp-intervals-trees-subsets/tree-dp]
   - id: res-usaco-haircut
     kind: problem
     title: Haircut
@@ -1199,14 +1199,14 @@ nodes:
     at: {web: '1042'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1042
     lists: [usaco-guide]
-    practises: [cs/data-structures/union-find]
+    practises: [cs/spanning-trees/union-find]
   - id: res-usaco-exercise
     kind: problem
     title: Exercise
     at: {web: '1043'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1043
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/knapsack, cs/algorithm-design/coin-change]
+    practises: [cs/dp-knapsack/knapsack, cs/dp-knapsack/coin-change]
   - id: res-usaco-replication
     kind: problem
     title: Replication
@@ -1227,35 +1227,35 @@ nodes:
     at: {web: '1089'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1089
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/bitmask-dp]
+    practises: [cs/dp-intervals-trees-subsets/bitmask-dp]
   - id: res-usaco-telephone
     kind: problem
     title: Telephone
     at: {web: '1090'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1090
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/dijkstra]
+    practises: [cs/shortest-paths/dijkstra]
   - id: res-usaco-modern-art-three
     kind: problem
     title: Modern Art 3
     at: {web: '1114'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1114
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/interval-subproblems]
+    practises: [cs/dp-intervals-trees-subsets/interval-subproblems]
   - id: res-usaco-count-the-cows
     kind: problem
     title: Count the Cows
     at: {web: '1115'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1115
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/digit-dp]
+    practises: [cs/dp-intervals-trees-subsets/digit-dp]
   - id: res-usaco-portals
     kind: problem
     title: Portals
     at: {web: '1138'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1138
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/minimum-spanning-trees]
+    practises: [cs/spanning-trees/minimum-spanning-trees]
   - id: res-usaco-hilo
     kind: problem
     title: HILO
@@ -1276,7 +1276,7 @@ nodes:
     at: {web: '1209'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1209
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/bitmask-dp]
+    practises: [cs/dp-intervals-trees-subsets/bitmask-dp]
   - id: res-usaco-cow-camp
     kind: problem
     title: Cow Camp
@@ -1290,14 +1290,14 @@ nodes:
     at: {web: '1211'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1211
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/minimum-spanning-trees]
+    practises: [cs/spanning-trees/minimum-spanning-trees]
   - id: res-usaco-apple-catching
     kind: problem
     title: Apple Catching
     at: {web: '1233'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1233
     lists: [usaco-guide]
-    practises: [cs/data-structures/red-black-trees]
+    practises: [cs/search-trees/red-black-trees]
   - id: res-usaco-pair-programming
     kind: problem
     title: Pair Programming
@@ -1311,21 +1311,21 @@ nodes:
     at: {web: '1257'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1257
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/knapsack, cs/algorithm-design/coin-change]
+    practises: [cs/dp-knapsack/knapsack, cs/dp-knapsack/coin-change]
   - id: res-usaco-strongest-friendship-group
     kind: problem
     title: Strongest Friendship Group
     at: {web: '1259'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1259
     lists: [usaco-guide]
-    practises: [cs/data-structures/union-find]
+    practises: [cs/spanning-trees/union-find]
   - id: res-usaco-lights-off
     kind: problem
     title: Lights Off
     at: {web: '1282'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1282
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/bitmask-dp]
+    practises: [cs/dp-intervals-trees-subsets/bitmask-dp]
   - id: res-usaco-moo-route
     kind: problem
     title: Moo Route
@@ -1339,7 +1339,7 @@ nodes:
     at: {web: '1307'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1307
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/digit-dp]
+    practises: [cs/dp-intervals-trees-subsets/digit-dp]
   - id: res-usaco-haybale-distribution
     kind: problem
     title: Haybale Distribution
@@ -1367,28 +1367,28 @@ nodes:
     at: {web: '1451'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1451
     lists: [usaco-guide]
-    practises: [cs/data-structures/binary-heaps]
+    practises: [cs/heaps/binary-heaps]
   - id: res-usaco-reachable-pairs
     kind: problem
     title: Reachable Pairs
     at: {web: '1474'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1474
     lists: [usaco-guide]
-    practises: [cs/data-structures/union-find]
+    practises: [cs/spanning-trees/union-find]
   - id: res-usaco-photo-op
     kind: problem
     title: Photo Op
     at: {web: '1475'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1475
     lists: [usaco-guide]
-    practises: [cs/data-structures/red-black-trees]
+    practises: [cs/search-trees/red-black-trees]
   - id: res-usaco-bessie-s-function
     kind: problem
     title: Bessie's Function
     at: {web: '1497'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1497
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/tree-dp]
+    practises: [cs/dp-intervals-trees-subsets/tree-dp]
   - id: res-usaco-the-best-subsequence
     kind: problem
     title: The Best Subsequence
@@ -1413,7 +1413,7 @@ nodes:
     at: {web: '625'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=625
     lists: [usaco-guide]
-    practises: [cs/graph-algorithms/minimum-spanning-trees]
+    practises: [cs/spanning-trees/minimum-spanning-trees]
   - id: res-usaco-team-building
     kind: problem
     title: Team Building
@@ -1441,39 +1441,39 @@ nodes:
     at: {web: '793'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=793
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/tree-dp]
+    practises: [cs/dp-intervals-trees-subsets/tree-dp]
   - id: res-usaco-moorio-kart
     kind: problem
     title: Moorio Kart
     at: {web: '925'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=925
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/knapsack, cs/algorithm-design/coin-change]
+    practises: [cs/dp-knapsack/knapsack, cs/dp-knapsack/coin-change]
   - id: res-usaco-valleys
     kind: problem
     title: Valleys
     at: {web: '950'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=950
     lists: [usaco-guide]
-    practises: [cs/data-structures/union-find]
+    practises: [cs/spanning-trees/union-find]
   - id: res-usaco-greedy-pie-eaters
     kind: problem
     title: Greedy Pie Eaters
     at: {web: '972'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=972
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/interval-subproblems]
+    practises: [cs/dp-intervals-trees-subsets/interval-subproblems]
   - id: res-usaco-delegation-iii
     kind: problem
     title: Delegation
     at: {web: '1020'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1020
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/tree-dp]
+    practises: [cs/dp-intervals-trees-subsets/tree-dp]
   - id: res-usaco-exercise-iii
     kind: problem
     title: Exercise
     at: {web: '1045'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1045
     lists: [usaco-guide]
-    practises: [cs/algorithm-design/knapsack, cs/algorithm-design/coin-change]
+    practises: [cs/dp-knapsack/knapsack, cs/dp-knapsack/coin-change]

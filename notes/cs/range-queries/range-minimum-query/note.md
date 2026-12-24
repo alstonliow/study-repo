@@ -1,7 +1,7 @@
 ---
 title: "Range Minimum Queries"
 sources: [mit6851-15]
-requires: [cs/range-queries/cartesian-trees, cs/range-queries/lowest-common-ancestor]
+requires: [cs/range-queries/cartesian-trees, cs/tree-algorithms/lowest-common-ancestor]
 aliases: [cs/advanced-data-structures/range-minimum-query]   # old ids (moved)
 status: draft
 ---

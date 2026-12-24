@@ -1,7 +1,7 @@
 ---
 title: "B-Trees"
 sources: [mit6046r-2, res-clrs-b-trees, clrs3e-18]
-requires: [cs/data-structures/two-three-trees]
+requires: [cs/search-trees/two-three-trees]
 aliases: [cs/data-structures/b-trees, cs/advanced-data-structures/b-trees]   # old ids (moved)
 status: draft
 ---
@@ -219,4 +219,4 @@ Before deleting $35$, the search must enter the leaf $35,40$, which has only $B-
 
 :::
 
-Databases and file systems mostly use *B+ trees*. They keep all items in the leaves and link the leaves in order, so that a range is read quickly. Internal nodes hold only keys that show the way, so more of them fit into a block. With $B=2$ a node has $2$ to $4$ children: this is a 2-3-4 tree, which red-black trees represent as a binary tree (@sec-cs-data-structures-red-black-trees).
+Databases and file systems mostly use *B+ trees*. They keep all items in the leaves and link the leaves in order, so that a range is read quickly. Internal nodes hold only keys that show the way, so more of them fit into a block. With $B=2$ a node has $2$ to $4$ children: this is a 2-3-4 tree, which red-black trees represent as a binary tree (@sec-cs-search-trees-red-black-trees).

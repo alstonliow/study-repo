@@ -111,7 +111,7 @@ Write $n=ab$ with $1<a\le b<n$. Then $a^2\le ab=n$, so $a\le\sqrt n$. By @thm-pr
 
 To test whether $n$ is prime, it is enough to try dividing by the primes up to $\sqrt n$. For example, $97$ is prime because none of $2,3,5,7$ divides it, and $11^2=121>97$.
 
-Factoring $6000$ and counting its divisors, and trial division on $561$, are worked in @exm-factor-6000 and @exm-trial-division-561. The algorithms for a program are in @sec-cs-algorithm-patterns-divisors-and-factorisation.
+Factoring $6000$ and counting its divisors, and trial division on $561$, are worked in @exm-factor-6000 and @exm-trial-division-561. The algorithms for a program are in @sec-cs-numbers-and-counting-divisors-and-factorisation.
 
 <!-- Shortened 2026-11-17 (SPEC §7.8): the statement of the Prime Number Theorem is kept once, in @thm-prime-number-theorem (CS70 Note 7). -->
 

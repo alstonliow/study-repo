@@ -166,19 +166,19 @@ nodes:
       title: Heaps
       at:
         3e: '6.1'
-      covers: [cs/data-structures/binary-heaps]
+      covers: [cs/heaps/binary-heaps]
     - id: res-clrs-heapify
       kind: section
       title: Maintaining the heap property
       at:
         3e: '6.2'
-      covers: [cs/data-structures/binary-heaps]
+      covers: [cs/heaps/binary-heaps]
     - id: res-clrs-build-heap
       kind: section
       title: Building a heap
       at:
         3e: '6.3'
-      covers: [cs/data-structures/binary-heaps]
+      covers: [cs/heaps/binary-heaps]
     - id: res-clrs-heapsort-algorithm
       kind: section
       title: Heapsort
@@ -190,7 +190,7 @@ nodes:
       title: Priority queues
       at:
         3e: '6.5'
-      covers: [cs/data-structures/binary-heaps]
+      covers: [cs/heaps/binary-heaps]
   - id: res-clrs-quicksort
     kind: chapter
     title: Quicksort
@@ -262,19 +262,19 @@ nodes:
       title: Minimum and maximum
       at:
         3e: '9.1'
-      covers: [cs/sorting/minimum-and-maximum]
+      covers: [cs/selection/minimum-and-maximum]
     - id: res-clrs-randomized-selection
       kind: section
       title: Selection in expected linear time
       at:
         3e: '9.2'
-      covers: [cs/sorting/randomized-selection]
+      covers: [cs/selection/randomized-selection]
     - id: res-clrs-linear-selection
       kind: section
       title: Selection in worst-case linear time
       at:
         3e: '9.3'
-      covers: [cs/sorting/median-of-medians]
+      covers: [cs/selection/median-of-medians]
 - id: res-clrs-data-structures
   kind: part
   title: Data structures
@@ -310,7 +310,7 @@ nodes:
       title: Representing rooted trees
       at:
         3e: '10.4'
-      covers: [cs/data-structures/binary-trees]
+      covers: [cs/search-trees/binary-trees]
   - id: res-clrs-hash-tables
     kind: chapter
     title: Hash tables
@@ -358,25 +358,25 @@ nodes:
       title: Binary search trees
       at:
         3e: '12.1'
-      covers: [cs/data-structures/binary-trees]
+      covers: [cs/search-trees/binary-trees]
     - id: res-clrs-bst-queries
       kind: section
       title: Querying a binary search tree
       at:
         3e: '12.2'
-      covers: [cs/data-structures/binary-trees]
+      covers: [cs/search-trees/binary-trees]
     - id: res-clrs-bst-insertion-deletion
       kind: section
       title: Insertion and deletion
       at:
         3e: '12.3'
-      covers: [cs/data-structures/binary-trees]
+      covers: [cs/search-trees/binary-trees]
     - id: res-clrs-random-bst
       kind: section
       title: Randomly built binary search trees
       at:
         3e: '12.4'
-      covers: [cs/data-structures/random-binary-search-trees]
+      covers: [cs/search-trees/random-binary-search-trees]
   - id: res-clrs-red-black-trees
     kind: chapter
     title: Red-black trees
@@ -388,7 +388,7 @@ nodes:
       title: Properties
       at:
         3e: '13.1'
-      covers: [cs/data-structures/red-black-trees]
+      covers: [cs/search-trees/red-black-trees]
     - id: res-clrs-rotations
       kind: section
       title: Rotations
@@ -400,13 +400,13 @@ nodes:
       title: Insertion
       at:
         3e: '13.3'
-      covers: [cs/data-structures/red-black-trees]
+      covers: [cs/search-trees/red-black-trees]
     - id: res-clrs-red-black-deletion
       kind: section
       title: Deletion
       at:
         3e: '13.4'
-      covers: [cs/data-structures/red-black-trees]
+      covers: [cs/search-trees/red-black-trees]
   - id: res-clrs-augmenting-data-structures
     kind: chapter
     title: Augmenting data structures
@@ -418,19 +418,19 @@ nodes:
       title: Dynamic order statistics
       at:
         3e: '14.1'
-      covers: [cs/data-structures/order-statistic-trees]
+      covers: [cs/search-trees/order-statistic-trees]
     - id: res-clrs-how-to-augment
       kind: section
       title: How to augment
       at:
         3e: '14.2'
-      covers: [cs/data-structures/augmented-search-trees]
+      covers: [cs/search-trees/augmented-search-trees]
     - id: res-clrs-interval-trees
       kind: section
       title: Interval trees
       at:
         3e: '14.3'
-      covers: [cs/data-structures/interval-trees]
+      covers: [cs/search-trees/interval-trees]
 - id: res-clrs-design-techniques
   kind: part
   title: Advanced design and analysis techniques
@@ -448,13 +448,13 @@ nodes:
       title: Rod cutting
       at:
         3e: '15.1'
-      covers: [cs/algorithm-design/rod-cutting]
+      covers: [cs/dp-knapsack/rod-cutting]
     - id: res-clrs-matrix-chain
       kind: section
       title: Matrix-chain multiplication
       at:
         3e: '15.2'
-      covers: [cs/algorithm-design/arithmetic-parenthesization]
+      covers: [cs/dp-intervals-trees-subsets/arithmetic-parenthesization]
     - id: res-clrs-dp-elements
       kind: section
       title: Elements of dynamic programming
@@ -472,7 +472,7 @@ nodes:
       title: Optimal binary search trees
       at:
         3e: '15.5'
-      covers: [cs/algorithm-design/optimal-bst]
+      covers: [cs/dp-intervals-trees-subsets/optimal-bst]
   - id: res-clrs-greedy-algorithms
     kind: chapter
     title: Greedy algorithms
@@ -484,13 +484,13 @@ nodes:
       title: Activity selection
       at:
         3e: '16.1'
-      covers: [cs/algorithm-patterns/greedy-algorithms]
+      covers: [cs/greedy/greedy-algorithms]
     - id: res-clrs-greedy-elements
       kind: section
       title: Elements of the greedy strategy
       at:
         3e: '16.2'
-      covers: [cs/algorithm-patterns/greedy-algorithms]
+      covers: [cs/greedy/greedy-algorithms]
     - id: res-clrs-huffman-codes
       kind: section
       title: Huffman codes
@@ -580,25 +580,25 @@ nodes:
       title: Structure
       at:
         3e: '19.1'
-      covers: [cs/data-structures/fibonacci-heaps]
+      covers: [cs/heaps/fibonacci-heaps]
     - id: res-clrs-mergeable-heap-operations
       kind: section
       title: Mergeable-heap operations
       at:
         3e: '19.2'
-      covers: [cs/data-structures/fibonacci-heaps]
+      covers: [cs/heaps/fibonacci-heaps]
     - id: res-clrs-fibonacci-decrease-key
       kind: section
       title: Decrease-key and delete
       at:
         3e: '19.3'
-      covers: [cs/data-structures/fibonacci-heaps]
+      covers: [cs/heaps/fibonacci-heaps]
     - id: res-clrs-fibonacci-degree-bound
       kind: section
       title: Bounding the degree
       at:
         3e: '19.4'
-      covers: [cs/data-structures/fibonacci-heaps]
+      covers: [cs/heaps/fibonacci-heaps]
   - id: res-clrs-van-emde-boas
     kind: chapter
     title: Van Emde Boas trees
@@ -634,25 +634,25 @@ nodes:
       title: Operations
       at:
         3e: '21.1'
-      covers: [cs/data-structures/union-find]
+      covers: [cs/spanning-trees/union-find]
     - id: res-clrs-disjoint-set-lists
       kind: section
       title: Linked-list representation
       at:
         3e: '21.2'
-      covers: [cs/data-structures/union-find]
+      covers: [cs/spanning-trees/union-find]
     - id: res-clrs-disjoint-set-forests
       kind: section
       title: Disjoint-set forests
       at:
         3e: '21.3'
-      covers: [cs/data-structures/union-find]
+      covers: [cs/spanning-trees/union-find]
     - id: res-clrs-union-by-rank-analysis
       kind: section
       title: Analysis of union by rank with path compression
       at:
         3e: '21.4'
-      covers: [cs/data-structures/union-find]
+      covers: [cs/spanning-trees/union-find]
 - id: res-clrs-graph-algorithms
   kind: part
   title: Graph algorithms
@@ -706,13 +706,13 @@ nodes:
       title: Growing a minimum spanning tree
       at:
         3e: '23.1'
-      covers: [cs/graph-algorithms/minimum-spanning-trees]
+      covers: [cs/spanning-trees/minimum-spanning-trees]
     - id: res-clrs-kruskal-and-prim
       kind: section
       title: Kruskal and Prim
       at:
         3e: '23.2'
-      covers: [cs/graph-algorithms/kruskal, cs/graph-algorithms/prim]
+      covers: [cs/spanning-trees/kruskal, cs/spanning-trees/prim]
   - id: res-clrs-single-source-shortest-paths
     kind: chapter
     title: Single-source shortest paths
@@ -724,31 +724,31 @@ nodes:
       title: Bellman-Ford
       at:
         3e: '24.1'
-      covers: [cs/graph-algorithms/bellman-ford, cs/graph-algorithms/bellman-ford-in-place]
+      covers: [cs/shortest-paths/bellman-ford, cs/shortest-paths/bellman-ford-in-place]
     - id: res-clrs-dag-shortest-paths
       kind: section
       title: Shortest paths in DAGs
       at:
         3e: '24.2'
-      covers: [cs/graph-algorithms/dag-shortest-paths]
+      covers: [cs/shortest-paths/dag-shortest-paths]
     - id: res-clrs-dijkstra
       kind: section
       title: Dijkstra
       at:
         3e: '24.3'
-      covers: [cs/graph-algorithms/dijkstra]
+      covers: [cs/shortest-paths/dijkstra]
     - id: res-clrs-difference-constraints
       kind: section
       title: Difference constraints
       at:
         3e: '24.4'
-      covers: [cs/graph-algorithms/difference-constraints]
+      covers: [cs/shortest-paths/difference-constraints]
     - id: res-clrs-shortest-path-properties
       kind: section
       title: Proofs of shortest-path properties
       at:
         3e: '24.5'
-      covers: [cs/graph-algorithms/weighted-shortest-paths]
+      covers: [cs/shortest-paths/weighted-shortest-paths]
   - id: res-clrs-all-pairs-shortest-paths
     kind: chapter
     title: All-pairs shortest paths
@@ -760,19 +760,19 @@ nodes:
       title: Shortest paths and matrix multiplication
       at:
         3e: '25.1'
-      covers: [cs/graph-algorithms/shortest-paths-by-squaring]
+      covers: [cs/shortest-paths/shortest-paths-by-squaring]
     - id: res-clrs-floyd-warshall
       kind: section
       title: Floyd-Warshall
       at:
         3e: '25.2'
-      covers: [cs/algorithm-design/floyd-warshall]
+      covers: [cs/shortest-paths/floyd-warshall]
     - id: res-clrs-johnson
       kind: section
       title: Johnson's algorithm
       at:
         3e: '25.3'
-      covers: [cs/graph-algorithms/johnson]
+      covers: [cs/shortest-paths/johnson]
   - id: res-clrs-maximum-flow
     kind: chapter
     title: Maximum flow
@@ -1036,4 +1036,4 @@ nodes:
       title: Subset sum
       at:
         3e: '35.5'
-      covers: [cs/algorithm-design/subset-sum]
+      covers: [cs/dp-knapsack/subset-sum]

@@ -1,7 +1,7 @@
 ---
 title: "Minimum-Cost Maximum Flow"
 sources: [cs97si-8]
-requires: [cs/graph-optimization/ford-fulkerson, cs/graph-algorithms/bellman-ford]
+requires: [cs/graph-optimization/ford-fulkerson, cs/shortest-paths/bellman-ford]
 status: draft
 ---
 

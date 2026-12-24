@@ -123,16 +123,16 @@ chapters:
     points:
       - id: "1.1"
         title: "Greedy interval scheduling"
-        covers: [cs/algorithm-patterns/greedy-algorithms]
+        covers: [cs/greedy/greedy-algorithms]
       - id: "1.2"
         title: "Weighted interval scheduling"
-        covers: [cs/algorithm-patterns/weighted-interval-scheduling]
+        covers: [cs/greedy/weighted-interval-scheduling]
   - num: 2
     title: "Divide and conquer"
     points:
       - id: "2.1"
         title: "Convex hull, median, Strassen"
-        covers: [cs/algorithms/divide-and-conquer, cs/computational-geometry/convex-hull, cs/sorting/selection, cs/sorting/median-of-medians, cs/algorithms/strassen]
+        covers: [cs/algorithms/divide-and-conquer, cs/computational-geometry/convex-hull, cs/selection/selection, cs/selection/median-of-medians, cs/algorithms/strassen]
       - id: "2.2"
         title: "Master theorem"
         covers: [thm-master-theorem, thm-master-theorem-special-case-extra, prob-mit6046s15-1-q12]
@@ -159,22 +159,22 @@ chapters:
         covers: [cs/data-structures/amortized-analysis]
       - id: "5.2"
         title: "2-3 trees and B-trees"
-        covers: [cs/data-structures/two-three-trees, def-b-tree]
+        covers: [cs/search-trees/two-three-trees, def-b-tree]
       - id: "5.3"
         title: "Union-find"
-        covers: [cs/data-structures/union-find]
+        covers: [cs/spanning-trees/union-find]
   - num: 6
     title: "Randomized algorithms"
     points:
       - id: "6.1"
         title: "Verification, quicksort, selection"
-        covers: [cs/algorithms/randomized-algorithms, cs/algorithms/freivalds, cs/sorting/quicksort, cs/sorting/randomized-selection]
+        covers: [cs/algorithms/randomized-algorithms, cs/algorithms/freivalds, cs/sorting/quicksort, cs/selection/randomized-selection]
   - num: 7
     title: "Skip lists"
     points:
       - id: "7.1"
         title: "Skip lists"
-        covers: [cs/data-structures/skip-lists]
+        covers: [cs/search-trees/skip-lists]
   - num: 8
     title: "Hashing"
     points:
@@ -186,25 +186,25 @@ chapters:
     points:
       - id: "9.1"
         title: "Order statistics and range trees"
-        covers: [cs/data-structures/augmented-search-trees, cs/data-structures/order-statistic-trees, cs/range-queries/range-trees, def-subtree-augmentation]
+        covers: [cs/search-trees/augmented-search-trees, cs/search-trees/order-statistic-trees, cs/range-queries/range-trees, def-subtree-augmentation]
   - num: 10
     title: "Dynamic programming"
     points:
       - id: "10.1"
         title: "Interval subproblems"
-        covers: [cs/algorithm-design/interval-subproblems, cs/algorithm-design/longest-palindromic-subsequence, cs/algorithm-design/optimal-bst, exm-coin-game, exm-stacking-blocks, prob-mit6046r-5-q1]
+        covers: [cs/dp-intervals-trees-subsets/interval-subproblems, cs/dp-intervals-trees-subsets/longest-palindromic-subsequence, cs/dp-intervals-trees-subsets/optimal-bst, exm-coin-game, exm-stacking-blocks, prob-mit6046r-5-q1]
   - num: 11
     title: "All-pairs shortest paths"
     points:
       - id: "11.1"
         title: "Matrix multiplication, Floyd-Warshall, Johnson"
-        covers: [cs/graph-algorithms/all-pairs-shortest-paths, cs/graph-algorithms/shortest-paths-by-squaring, cs/graph-algorithms/johnson, thm-floyd-warshall]
+        covers: [cs/shortest-paths/all-pairs-shortest-paths, cs/shortest-paths/shortest-paths-by-squaring, cs/shortest-paths/johnson, thm-floyd-warshall]
   - num: 12
     title: "Minimum spanning trees"
     points:
       - id: "12.1"
         title: "Prim and Kruskal"
-        covers: [cs/graph-algorithms/minimum-spanning-trees, cs/graph-algorithms/kruskal, cs/graph-algorithms/prim]
+        covers: [cs/spanning-trees/minimum-spanning-trees, cs/spanning-trees/kruskal, cs/spanning-trees/prim]
   - num: 13
     title: "Network flow"
     points:

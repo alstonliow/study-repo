@@ -1,7 +1,7 @@
 ---
 title: "Cartesian Trees"
 sources: [mit6851-15]
-requires: [cs/data-structures/binary-trees, cs/data-structures/stacks-and-queues]
+requires: [cs/search-trees/binary-trees, cs/data-structures/stacks-and-queues]
 aliases: [cs/advanced-data-structures/cartesian-trees]   # old ids (moved)
 status: draft
 ---

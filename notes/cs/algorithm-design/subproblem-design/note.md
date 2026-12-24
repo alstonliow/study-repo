@@ -51,6 +51,6 @@ Natural choices are prefixes, suffixes or substrings of a sequence, and pairs of
 |---|---|---|---|
 | longest common subsequence (@sec-cs-algorithm-design-lcs) | pairs of suffixes $x(i,j)$ | two sequences at once | $O(\lvert A\rvert\cdot\lvert B\rvert)$ |
 | longest increasing subsequence (@sec-cs-algorithm-design-lis) | suffixes starting with $A[i]$ | constraint | $O(\lvert A\rvert^2)$ |
-| alternating coin game (@sec-cs-algorithm-design-coin-game) | substrings $x(i,j)$, and whose turn | expansion | $\Theta(n^2)$ |
+| alternating coin game (@sec-cs-dp-intervals-trees-subsets-coin-game) | substrings $x(i,j)$, and whose turn | expansion | $\Theta(n^2)$ |
 
-More parameters give the relation more to work with, but they multiply the number of subproblems. The usual trade-off is between that number and the work per subproblem. The states that contest problems use again and again are collected in @sec-cs-algorithm-patterns-dynamic-programming-techniques.
+More parameters give the relation more to work with, but they multiply the number of subproblems. The usual trade-off is between that number and the work per subproblem. The states that contest problems use again and again are collected in @sec-cs-algorithm-design-dynamic-programming-techniques.

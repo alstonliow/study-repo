@@ -89,4 +89,4 @@ The block search is the low-link search of @sec-cs-graph-algorithms-bridges-and-
 The search on the graph of @exm-bct-1: the stack $S$ holds the open vertices, a block leaves it when its test passes, and the block-cut tree grows on the right.
 :::
 
-To list or count the forbidden vertices of many queries, root the tree and use a prefix count of cut nodes along root paths together with the lowest common ancestor (@sec-cs-range-queries-lowest-common-ancestor): the count on $s\to t$ is $c(s)+c(t)-2c(\mathrm{lca})+[\mathrm{lca}\text{ is a cut node}]$ with the appropriate adjustment for $s,t$ themselves. Critical-city problems on a directed graph need dominator trees, not block-cut trees.
+To list or count the forbidden vertices of many queries, root the tree and use a prefix count of cut nodes along root paths together with the lowest common ancestor (@sec-cs-tree-algorithms-lowest-common-ancestor): the count on $s\to t$ is $c(s)+c(t)-2c(\mathrm{lca})+[\mathrm{lca}\text{ is a cut node}]$ with the appropriate adjustment for $s,t$ themselves. Critical-city problems on a directed graph need dominator trees, not block-cut trees.

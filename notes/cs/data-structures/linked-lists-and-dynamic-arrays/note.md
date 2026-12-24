@@ -62,4 +62,4 @@ Linked lists (@sec-cs-data-structures-linked-lists) make the operations at the f
 | linked list | $n$ | $n$ | $1$ | $n$ | $n$ |
 | dynamic array | $n$ | $1$ | $n$ | $1$ (amortized) | $n$ |
 
-All entries are $O(\cdot)$ worst-case bounds unless marked amortized. A doubly linked list with a tail pointer also makes the operations at the end $O(1)$, and a dynamic array with free room at both ends makes the operations at the front $O(1)$ amortized. Making every operation logarithmic needs trees (@sec-cs-data-structures-avl-trees).
+All entries are $O(\cdot)$ worst-case bounds unless marked amortized. A doubly linked list with a tail pointer also makes the operations at the end $O(1)$, and a dynamic array with free room at both ends makes the operations at the front $O(1)$ amortized. Making every operation logarithmic needs trees (@sec-cs-search-trees-avl-trees).

@@ -1,7 +1,7 @@
 ---
 title: "Knapsack Auctions and Algorithmic Mechanism Design"
 sources: [cs364a-4]
-requires: [cs/agt/myerson-lemma/myersons-lemma, cs/algorithm-design/knapsack]
+requires: [cs/agt/myerson-lemma/myersons-lemma, cs/dp-knapsack/knapsack]
 status: draft
 ---
 

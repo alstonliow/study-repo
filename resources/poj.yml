@@ -78,7 +78,7 @@ nodes:
   url: http://poj.org/problem?id=1330
   rating: 3
   lists: [cs97si]
-  practises: [cs/range-queries/lowest-common-ancestor]
+  practises: [cs/tree-algorithms/lowest-common-ancestor]
 - id: res-poj-find-them-catch-them
   kind: problem
   title: 'Find them, Catch them'
@@ -86,7 +86,7 @@ nodes:
   url: http://poj.org/problem?id=1703
   rating: 6
   lists: [cs97si]
-  practises: [cs/data-structures/union-find]
+  practises: [cs/spanning-trees/union-find]
 - id: res-poj-navigation-nightmare
   kind: problem
   title: 'Navigation Nightmare'
@@ -94,7 +94,7 @@ nodes:
   url: http://poj.org/problem?id=1984
   rating: 5
   lists: [cs97si]
-  practises: [cs/data-structures/union-find]
+  practises: [cs/spanning-trees/union-find]
 - id: res-poj-cube-stacking
   kind: problem
   title: 'Cube Stacking'
@@ -102,7 +102,7 @@ nodes:
   url: http://poj.org/problem?id=1988
   rating: 6
   lists: [cs97si]
-  practises: [cs/data-structures/union-find]
+  practises: [cs/spanning-trees/union-find]
 - id: res-poj-hardwood-species
   kind: problem
   title: 'Hardwood Species'
@@ -110,7 +110,7 @@ nodes:
   url: http://poj.org/problem?id=2418
   rating: 1
   lists: [cs97si]
-  practises: [cs/data-structures/binary-trees]
+  practises: [cs/search-trees/binary-trees]
 - id: res-poj-apple-tree
   kind: problem
   title: 'Apple Tree'
@@ -134,7 +134,7 @@ nodes:
   url: http://poj.org/problem?id=1038
   rating: 9
   lists: [cs97si, cs97si-challenge]
-  practises: [cs/algorithm-design/bitmask-dp]
+  practises: [cs/dp-intervals-trees-subsets/bitmask-dp]
 - id: res-poj-palindrome
   kind: problem
   title: 'Palindrome'
@@ -142,7 +142,7 @@ nodes:
   url: http://poj.org/problem?id=1159
   rating: 3
   lists: [cs97si]
-  practises: [cs/algorithm-design/longest-palindromic-subsequence]
+  practises: [cs/dp-intervals-trees-subsets/longest-palindromic-subsequence]
 - id: res-poj-balancing-act
   kind: problem
   title: 'Balancing Act'
@@ -150,7 +150,7 @@ nodes:
   url: http://poj.org/problem?id=1655
   rating: 6
   lists: [cs97si]
-  practises: [cs/algorithm-design/tree-dp]
+  practises: [cs/dp-intervals-trees-subsets/tree-dp]
 - id: res-poj-minimax-triangulation
   kind: problem
   title: 'Minimax Triangulation'
@@ -158,7 +158,7 @@ nodes:
   url: http://poj.org/problem?id=2066
   rating: 8
   lists: [cs97si, cs97si-challenge]
-  practises: [cs/algorithm-design/interval-subproblems]
+  practises: [cs/dp-intervals-trees-subsets/interval-subproblems]
 - id: res-poj-lazy-cows
   kind: problem
   title: 'Lazy Cows'
@@ -166,7 +166,7 @@ nodes:
   url: http://poj.org/problem?id=2430
   rating: 7
   lists: [cs97si]
-  practises: [cs/algorithm-design/bitmask-dp]
+  practises: [cs/dp-intervals-trees-subsets/bitmask-dp]
 - id: res-poj-tri-tiling
   kind: problem
   title: 'Tri Tiling'
@@ -174,7 +174,7 @@ nodes:
   url: http://poj.org/problem?id=2663
   rating: 1
   lists: [cs97si]
-  practises: [cs/algorithm-design/tri-tiling, math/combinatorics/lattice-paths-and-tilings/domino-tilings]
+  practises: [cs/dp-intervals-trees-subsets/tri-tiling, math/combinatorics/lattice-paths-and-tilings/domino-tilings]
 - id: res-poj-number-game
   kind: problem
   title: 'Number Game'
@@ -254,7 +254,7 @@ nodes:
   url: http://poj.org/problem?id=1258
   rating: 2
   lists: [cs97si]
-  practises: [cs/graph-algorithms/prim]
+  practises: [cs/spanning-trees/prim]
 - id: res-poj-power-hungry-cows
   kind: problem
   title: 'Power Hungry Cows'
@@ -286,7 +286,7 @@ nodes:
   url: http://poj.org/problem?id=2395
   rating: 4
   lists: [cs97si]
-  practises: [cs/graph-algorithms/kruskal]
+  practises: [cs/spanning-trees/kruskal]
 - id: res-poj-a-knights-journey
   kind: problem
   title: "A Knight's Journey"
@@ -294,7 +294,7 @@ nodes:
   url: http://poj.org/problem?id=2488
   rating: 3
   lists: [cs97si]
-  practises: [cs/algorithm-patterns/backtracking]
+  practises: [cs/search-and-bits/backtracking]
 - id: res-poj-stockbroker-grapevine
   kind: problem
   title: 'Stockbroker Grapevine'
@@ -302,7 +302,7 @@ nodes:
   url: http://poj.org/problem?id=1125
   rating: 1
   lists: [cs97si]
-  practises: [cs/algorithm-design/floyd-warshall, cs/graph-algorithms/all-pairs-shortest-paths]
+  practises: [cs/shortest-paths/floyd-warshall, cs/shortest-paths/all-pairs-shortest-paths]
 - id: res-poj-the-doors
   kind: problem
   title: 'The Doors'
@@ -310,7 +310,7 @@ nodes:
   url: http://poj.org/problem?id=1556
   rating: 5
   lists: [cs97si]
-  practises: [cs/computational-geometry/segment-intersection, cs/graph-algorithms/dijkstra]
+  practises: [cs/computational-geometry/segment-intersection, cs/shortest-paths/dijkstra]
 - id: res-poj-tram
   kind: problem
   title: 'Tram'
@@ -318,7 +318,7 @@ nodes:
   url: http://poj.org/problem?id=1847
   rating: 1
   lists: [cs97si]
-  practises: [cs/graph-algorithms/dijkstra]
+  practises: [cs/shortest-paths/dijkstra]
 - id: res-poj-farm-tour
   kind: problem
   title: 'Farm Tour'
@@ -334,7 +334,7 @@ nodes:
   url: http://poj.org/problem?id=2502
   rating: 6
   lists: [cs97si]
-  practises: [cs/graph-algorithms/dijkstra]
+  practises: [cs/shortest-paths/dijkstra]
 - id: res-poj-layout
   kind: problem
   title: 'Layout'
@@ -342,7 +342,7 @@ nodes:
   url: http://poj.org/problem?id=3169
   rating: 4
   lists: [cs97si]
-  practises: [cs/graph-algorithms/difference-constraints]
+  practises: [cs/shortest-paths/difference-constraints]
 - id: res-poj-roadblocks
   kind: problem
   title: 'Roadblocks'
@@ -350,7 +350,7 @@ nodes:
   url: http://poj.org/problem?id=3255
   rating: 5
   lists: [cs97si]
-  practises: [cs/graph-algorithms/dijkstra]
+  practises: [cs/shortest-paths/dijkstra]
 - id: res-poj-wormholes
   kind: problem
   title: 'Wormholes'
@@ -358,7 +358,7 @@ nodes:
   url: http://poj.org/problem?id=3259
   rating: 3
   lists: [cs97si]
-  practises: [cs/graph-algorithms/bellman-ford]
+  practises: [cs/shortest-paths/bellman-ford]
 - id: res-poj-sightseeing
   kind: problem
   title: 'Sightseeing'
@@ -366,7 +366,7 @@ nodes:
   url: http://poj.org/problem?id=3463
   rating: 6
   lists: [cs97si]
-  practises: [cs/graph-algorithms/dijkstra]
+  practises: [cs/shortest-paths/dijkstra]
 - id: res-poj-drainage-ditches
   kind: problem
   title: 'Drainage Ditches'
@@ -390,7 +390,7 @@ nodes:
   url: http://poj.org/problem?id=2112
   rating: 4
   lists: [cs97si]
-  practises: [cs/graph-optimization/ford-fulkerson, cs/algorithm-patterns/binary-search-on-the-answer, cs/algorithm-design/floyd-warshall]
+  practises: [cs/graph-optimization/ford-fulkerson, cs/algorithm-patterns/binary-search-on-the-answer, cs/shortest-paths/floyd-warshall]
 - id: res-poj-going-home
   kind: problem
   title: 'Going Home'
@@ -414,7 +414,7 @@ nodes:
   url: http://poj.org/problem?id=2391
   rating: 8
   lists: [cs97si, cs97si-challenge]
-  practises: [cs/graph-optimization/ford-fulkerson, cs/algorithm-patterns/binary-search-on-the-answer, cs/algorithm-design/floyd-warshall]
+  practises: [cs/graph-optimization/ford-fulkerson, cs/algorithm-patterns/binary-search-on-the-answer, cs/shortest-paths/floyd-warshall]
 - id: res-poj-secret-milking-machine
   kind: problem
   title: 'Secret Milking Machine'
@@ -650,7 +650,7 @@ nodes:
   title: "Mondriaan's Dream"
   at: {web: '2411'}
   url: http://poj.org/problem?id=2411
-  practises: [math/combinatorics/lattice-paths-and-tilings/domino-tilings, cs/algorithm-design/bitmask-dp]
+  practises: [math/combinatorics/lattice-paths-and-tilings/domino-tilings, cs/dp-intervals-trees-subsets/bitmask-dp]
 - id: res-poj-fang-ping-guo
   kind: problem
   title: '放苹果'
@@ -662,7 +662,7 @@ nodes:
   title: 'Fence Repair'
   at: {web: '3253'}
   url: http://poj.org/problem?id=3253
-  practises: [math/probability/lossless-compression/source-coding, cs/data-structures/binary-heaps]
+  practises: [math/probability/lossless-compression/source-coding, cs/heaps/binary-heaps]
 - id: res-poj-minimum-cut
   kind: problem
   title: 'Minimum Cut'

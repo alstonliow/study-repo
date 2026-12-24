@@ -137,19 +137,19 @@ chapters:
     points:
       - id: "6.1"
         title: "Binary trees"
-        covers: [cs/data-structures/binary-trees, cs/data-structures/binary-search-trees]
+        covers: [cs/search-trees/binary-trees, cs/search-trees/binary-search-trees]
   - num: 7
     title: "AVL trees"
     points:
       - id: "7.1"
         title: "Rotations, height balance, augmentation"
-        covers: [cs/data-structures/avl-trees]
+        covers: [cs/search-trees/avl-trees]
   - num: 8
     title: "Binary heaps"
     points:
       - id: "8.1"
         title: "Priority queues and heaps"
-        covers: [cs/data-structures/binary-heaps, cs/data-structures/build-heap, cs/sorting/heap-sort]
+        covers: [cs/heaps/binary-heaps, cs/heaps/build-heap, cs/sorting/heap-sort]
   - num: 9
     title: "Breadth-first search"
     points:
@@ -167,25 +167,25 @@ chapters:
     points:
       - id: "11.1"
         title: "Weighted graphs and DAG relaxation"
-        covers: [cs/graph-algorithms/weighted-shortest-paths, cs/graph-algorithms/dag-shortest-paths]
+        covers: [cs/shortest-paths/weighted-shortest-paths, cs/shortest-paths/dag-shortest-paths]
   - num: 12
     title: "Bellman-Ford"
     points:
       - id: "12.1"
         title: "Negative weights and Bellman-Ford"
-        covers: [cs/graph-algorithms/bellman-ford, cs/graph-algorithms/bellman-ford-in-place]
+        covers: [cs/shortest-paths/bellman-ford, cs/shortest-paths/bellman-ford-in-place]
   - num: 13
     title: "Dijkstra's algorithm"
     points:
       - id: "13.1"
         title: "Dijkstra's algorithm"
-        covers: [cs/graph-algorithms/dijkstra]
+        covers: [cs/shortest-paths/dijkstra]
   - num: 14
     title: "Johnson's algorithm"
     points:
       - id: "14.1"
         title: "All-pairs shortest paths"
-        covers: [cs/graph-algorithms/all-pairs-shortest-paths, cs/graph-algorithms/johnson]
+        covers: [cs/shortest-paths/all-pairs-shortest-paths, cs/shortest-paths/johnson]
   - num: 15
     title: "Recursive algorithms"
     points:
@@ -197,19 +197,19 @@ chapters:
     points:
       - id: "16.1"
         title: "LCS, LIS, coin game, maximum subarray"
-        covers: [cs/algorithm-design/subproblem-design, cs/algorithm-design/lcs, cs/algorithm-design/lis, cs/algorithm-design/coin-game, thm-maximum-subarray-scan, exm-maximum-subarray-negative]
+        covers: [cs/algorithm-design/subproblem-design, cs/algorithm-design/lcs, cs/algorithm-design/lis, cs/dp-intervals-trees-subsets/coin-game, thm-maximum-subarray-scan, exm-maximum-subarray-negative]
   - num: 17
     title: "Dynamic programming examples"
     points:
       - id: "17.1"
         title: "Floyd-Warshall, parenthesization, fingering"
-        covers: [cs/algorithm-design/more-dynamic-programs, cs/algorithm-design/floyd-warshall, cs/algorithm-design/arithmetic-parenthesization, cs/algorithm-design/piano-fingering]
+        covers: [cs/algorithm-design/more-dynamic-programs, cs/shortest-paths/floyd-warshall, cs/dp-intervals-trees-subsets/arithmetic-parenthesization, cs/algorithm-design/piano-fingering]
   - num: 18
     title: "Pseudopolynomial time"
     points:
       - id: "18.1"
         title: "Rod cutting, subset sum, knapsack"
-        covers: [cs/algorithm-design/pseudopolynomial-time, cs/algorithm-design/rod-cutting, cs/algorithm-design/subset-sum, cs/algorithm-design/knapsack]
+        covers: [cs/dp-knapsack/pseudopolynomial-time, cs/dp-knapsack/rod-cutting, cs/dp-knapsack/subset-sum, cs/dp-knapsack/knapsack]
   - num: 19
     title: "Complexity"
     points:

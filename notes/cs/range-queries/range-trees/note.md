@@ -1,7 +1,7 @@
 ---
 title: "Range Trees"
 sources: [mit6046-9]
-requires: [cs/data-structures/augmented-search-trees]
+requires: [cs/search-trees/augmented-search-trees]
 aliases: [cs/data-structures/range-trees]   # old ids (moved)
 status: draft
 ---

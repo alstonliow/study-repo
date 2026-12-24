@@ -1,15 +1,15 @@
 ---
 title: "Uniform Cost Search"
 sources: [cs221-7]
-requires: [ai/search/search-problems, cs/graph-algorithms/dijkstra]
+requires: [ai/search/search-problems, cs/shortest-paths/dijkstra]
 status: draft
 ---
 
-<!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lecture 7 (uniform cost search and its correctness), in our own wording; proof written out in steps. UCS is Dijkstra's algorithm (@sec-cs-graph-algorithms-dijkstra) run lazily on a search problem; blocks are marked related, merge proposed to the owner. -->
+<!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lecture 7 (uniform cost search and its correctness), in our own wording; proof written out in steps. UCS is Dijkstra's algorithm (@sec-cs-shortest-paths-dijkstra) run lazily on a search problem; blocks are marked related, merge proposed to the owner. -->
 
 <!-- Repaired 2026-12-24: the priority queue without decrease-key added (our own wording); the priority $C$ gets from $A$ in the example corrected to $100$; remark turned into prose. -->
 
-<!-- Merged 2026-11-18 with @sec-cs-graph-algorithms-dijkstra (owner decision): the shared core, the algorithm on an explicit graph and its correctness proof, is kept once in def-dijkstra and thm-dijkstra (MIT 6.006 version, judged more concise; it uses the existing relaxation lemmas). What only CS221 has stays here: lazy frontier, stopping at the first end state, backpointers, and the optimality of the returned solution (old proof steps 1-6 removed, step 7 kept in the new proof). -->
+<!-- Merged 2026-11-18 with @sec-cs-shortest-paths-dijkstra (owner decision): the shared core, the algorithm on an explicit graph and its correctness proof, is kept once in def-dijkstra and thm-dijkstra (MIT 6.006 version, judged more concise; it uses the existing relaxation lemmas). What only CS221 has stays here: lazy frontier, stopping at the first end state, backpointers, and the optimality of the returned solution (old proof steps 1-6 removed, step 7 kept in the new proof). -->
 
 Dynamic programming computes future costs from the end states back to the start, which needs an order in which every state comes after its successors; with cycles there is none. Uniform cost search instead computes costs from the start, in increasing order, and so needs no such order. It requires all costs to be non-negative.
 

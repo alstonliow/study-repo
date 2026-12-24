@@ -3,7 +3,7 @@
 # `theory`: what to read, write in C++, prove and hand in (list approved by the owner 2026-12-24).
 # Titles, judges, ratings and links are not written here: they come from the notes and resource files.
 topics:
-- read: [cs/algorithm-design/recursive-algorithms, cs/algorithm-design/subproblem-design, cs/algorithm-design/lcs, cs/algorithm-design/edit-distance, cs/algorithm-patterns/dynamic-programming-techniques]
+- read: [cs/algorithm-design/recursive-algorithms, cs/algorithm-design/subproblem-design, cs/algorithm-design/lcs, cs/algorithm-design/edit-distance, cs/algorithm-design/dynamic-programming-techniques]
   problems:
   - res-cses-grid-paths-i
   - res-codeforces-vacations
@@ -16,7 +16,7 @@ topics:
   - res-cses-edit-distance
   - res-codeforces-array-walk
   optional: [res-codeforces-mashmokh-and-acm, res-codeforces-mortal-kombat-tower]
-- read: [cs/algorithm-design/coin-change, cs/algorithm-design/coin-ways]
+- read: [cs/dp-knapsack/coin-change, cs/dp-knapsack/coin-ways]
   problems:
   - res-cses-minimizing-coins
   - res-codeforces-yet-another-coin-problem
@@ -25,7 +25,7 @@ topics:
   - res-cses-coin-combinations-ii
   - res-codeforces-k-tree
 - title: Knapsack
-  read: [cs/algorithm-design/subset-sum, cs/algorithm-design/knapsack]
+  read: [cs/dp-knapsack/subset-sum, cs/dp-knapsack/knapsack]
   problems:
   - res-cses-money-sums
   - res-codeforces-rudolf-and-the-ball-game
@@ -62,7 +62,7 @@ topics:
   - res-codeforces-meeting-on-the-line
   - res-codeforces-devu-and-his-brother
   optional: [res-codeforces-burning-midnight-oil, res-codeforces-hamburgers, res-codeforces-devu-and-his-brother]
-- read: [cs/algorithm-patterns/construction-techniques]
+- read: [cs/greedy/construction-techniques]
   problems:
   - res-cses-grid-coloring-i
   - res-codeforces-build-permutation
@@ -77,18 +77,18 @@ topics:
   optional: [res-cses-grid-coloring-i, res-codeforces-ehab-and-prefix-mexs, res-cses-filling-trominos]
 theory:
 - title: Shortest paths in DAGs
-  read: [cs/graph-algorithms/weighted-shortest-paths, cs/graph-algorithms/dag-shortest-paths]
+  read: [cs/shortest-paths/weighted-shortest-paths, cs/shortest-paths/dag-shortest-paths]
   code:
   - {id: dag-relaxation, title: DAG relaxation, block: def-dag-relaxation}
   prove: [lem-relaxation-safe, thm-dag-relaxation]
 - title: Dynamic programming
-  read: [cs/algorithm-design/recursive-algorithms, cs/algorithm-design/bowling, cs/algorithms/maximum-subarray, cs/algorithm-design/subproblem-design, cs/algorithm-design/lcs, cs/algorithm-design/lis, cs/algorithm-design/coin-game, cs/algorithm-design/more-dynamic-programs, cs/algorithm-design/arithmetic-parenthesization, cs/algorithm-design/piano-fingering]
+  read: [cs/algorithm-design/recursive-algorithms, cs/algorithm-design/bowling, cs/algorithms/maximum-subarray, cs/algorithm-design/subproblem-design, cs/algorithm-design/lcs, cs/algorithm-design/lis, cs/dp-intervals-trees-subsets/coin-game, cs/algorithm-design/more-dynamic-programs, cs/dp-intervals-trees-subsets/arithmetic-parenthesization, cs/algorithm-design/piano-fingering]
   prove: [thm-dp-time, prp-dp-relation, thm-maximum-subarray-scan, lem-lcs-relation, thm-lis-tails]
   homework: [prob-mit6006s20-7-q2, prob-mit6006s20-7-q4]
 - title: Pseudopolynomial time
-  read: [cs/algorithm-design/pseudopolynomial-time, cs/algorithm-design/rod-cutting, cs/algorithm-design/subset-sum, cs/algorithm-design/knapsack]
+  read: [cs/dp-knapsack/pseudopolynomial-time, cs/dp-knapsack/rod-cutting, cs/dp-knapsack/subset-sum, cs/dp-knapsack/knapsack]
   homework: [prob-mit6006s20-8-q2]
 - title: Greedy algorithms
-  read: [cs/algorithm-patterns/greedy-algorithms, cs/algorithm-patterns/weighted-interval-scheduling]
+  read: [cs/greedy/greedy-algorithms, cs/greedy/weighted-interval-scheduling]
   prove: [thm-earliest-finish]
   homework: [prob-clrs3e-16-q1]

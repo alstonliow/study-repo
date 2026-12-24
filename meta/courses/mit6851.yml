@@ -143,7 +143,7 @@ chapters:
     covers: [cs/range-queries/range-minimum-query]
   - id: '15.3'
     title: Level ancestors
-    covers: [cs/range-queries/level-ancestors]
+    covers: [cs/tree-algorithms/level-ancestors]
 - num: 16
   title: String data structures
   points:
@@ -218,7 +218,7 @@ chapters:
     covers: [cs/integer-data-structures/packed-and-signature-sorting]
   - id: '21.10'
     title: Level ancestors construction
-    covers: [cs/range-queries/level-ancestors]
+    covers: [cs/tree-algorithms/level-ancestors]
   - id: '21.11'
     title: Substring matching
     covers: [cs/strings/suffix-arrays]

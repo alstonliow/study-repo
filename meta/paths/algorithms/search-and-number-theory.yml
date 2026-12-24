@@ -4,7 +4,7 @@
 # Titles, judges, ratings and links are not written here: they come from the notes and resource files.
 topics:
 - title: Divisibility
-  read: [math/discrete/number-theory/divisibility-and-primes, math/discrete/number-theory/gcd-and-euclidean-algorithm, cs/algorithm-patterns/divisors-and-factorisation]
+  read: [math/discrete/number-theory/divisibility-and-primes, math/discrete/number-theory/gcd-and-euclidean-algorithm, cs/numbers-and-counting/divisors-and-factorisation]
   problems:
   - res-cses-trailing-zeros
   - res-codeforces-buying-shovels
@@ -27,7 +27,7 @@ topics:
   - res-cses-permutation-rounds
   optional: [res-cses-next-prime, res-cses-permutation-rounds]
 - title: Modular Arithmetic
-  read: [math/discrete/number-theory/extended-euclidean-algorithm, math/discrete/number-theory/coprimality, math/discrete/number-theory/modular-arithmetic, cs/algorithm-patterns/working-with-remainders]
+  read: [math/discrete/number-theory/extended-euclidean-algorithm, math/discrete/number-theory/coprimality, math/discrete/number-theory/modular-arithmetic, cs/numbers-and-counting/working-with-remainders]
   problems:
   - res-cses-bit-strings
   - res-codeforces-jzzhu-and-sequences
@@ -39,7 +39,7 @@ topics:
   - res-codeforces-plus-and-multiply
   optional: [res-codeforces-i-hate-one-thousand-one-hundred-eleven, res-codeforces-divisibility-by-eight]
 - title: Breadth-First Search
-  read: [math/discrete/graph/representing-graphs, cs/graph-algorithms/breadth-first-search, cs/algorithm-patterns/graph-modelling]
+  read: [math/discrete/graph/representing-graphs, cs/graph-algorithms/breadth-first-search, cs/graph-algorithms/graph-modelling]
   problems:
   - res-cses-knight-moves-grid
   - res-cses-message-route
@@ -63,7 +63,7 @@ topics:
   - res-cses-even-outdegree-edges
   optional: [res-codeforces-journey, res-cses-even-outdegree-edges]
 - title: Bit Operations
-  read: [cs/data-representation/bits-and-bit-operations, cs/algorithm-patterns/bit-techniques]
+  read: [cs/data-representation/bits-and-bit-operations, cs/search-and-bits/bit-techniques]
   problems:
   - res-leetcode-single-number
   - res-cses-gray-code
@@ -75,7 +75,7 @@ topics:
   - res-codeforces-agaga-xooorrr
   optional: [res-cses-counting-bits, res-codeforces-powered-addition]
 - title: Binary Heaps
-  read: [cs/data-structures/binary-heaps, cs/algorithm-patterns/heap-techniques]
+  read: [cs/heaps/binary-heaps, cs/heaps/heap-techniques]
   problems:
   - res-leetcode-kth-largest-element-in-an-array
   - res-cses-room-allocation
@@ -88,13 +88,13 @@ topics:
   optional: [res-cses-bubble-sort-rounds-ii, res-leetcode-find-median-from-data-stream]
 theory:
 - title: Binary search trees
-  read: [cs/data-structures/binary-trees, cs/data-structures/binary-search-trees, cs/data-structures/avl-trees]
+  read: [cs/search-trees/binary-trees, cs/search-trees/binary-search-trees, cs/search-trees/avl-trees]
   code:
   - {id: avl-tree, title: AVL tree, block: def-height-balanced}
   prove: [thm-avl-height, thm-avl-global-rebalance]
   homework: [prob-mit6006s20-4-q6]
 - title: Binary heaps
-  read: [cs/data-structures/binary-heaps, cs/data-structures/build-heap, cs/sorting/heap-sort]
+  read: [cs/heaps/binary-heaps, cs/heaps/build-heap, cs/sorting/heap-sort]
   code:
   - {id: binary-heap, title: Binary heap, block: prp-heap-insert-delete}
   - {id: heap-sort, title: Heap sort, block: def-heap-sort}
@@ -107,7 +107,7 @@ theory:
   prove: [thm-bfs, thm-dfs, thm-dfs-topological-sort, thm-dfs-cycle-detection, thm-kahn]
   homework: [prob-mit6006s20-5-q4, prob-mit6006-10-q1, prob-clrs3e-22-q1]
 - title: Quicksort and selection
-  read: [cs/algorithms/randomized-algorithms, cs/sorting/quicksort, cs/sorting/selection, cs/sorting/randomized-selection, cs/algorithms/divide-and-conquer, cs/sorting/median-of-medians]
+  read: [cs/algorithms/randomized-algorithms, cs/sorting/quicksort, cs/selection/selection, cs/selection/randomized-selection, cs/algorithms/divide-and-conquer, cs/selection/median-of-medians]
   code:
   - {id: quicksort, title: Quicksort, block: def-quicksort}
   - {id: randomized-select, title: Randomized select, block: def-randomized-select}

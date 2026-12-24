@@ -1,7 +1,7 @@
 ---
 title: "Suffix Tries"
 sources: [cs97si-10]
-requires: [cs/data-structures/tries, cs/strings/string-matching]
+requires: [cs/search-trees/tries, cs/strings/string-matching]
 aliases: [cs/algorithm-topics/suffix-tries]   # old ids (moved)
 status: draft
 ---

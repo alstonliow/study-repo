@@ -1,7 +1,7 @@
 ---
 title: "Retroactive Data Structures"
 sources: [mit6851-2]
-requires: [cs/data-structure-models/persistent-data-structures, cs/data-structures/augmented-search-trees, cs/data-structures/binary-heaps]
+requires: [cs/data-structure-models/persistent-data-structures, cs/search-trees/augmented-search-trees, cs/heaps/binary-heaps]
 aliases: [cs/advanced-data-structures/retroactive-data-structures]   # old ids (moved)
 status: draft
 ---

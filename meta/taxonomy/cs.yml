@@ -19,8 +19,8 @@ parts:
           - random-permutations
           - freivalds
       - id: cs/data-structures
-        title: Data Structures
-        desc: Sequences and sets, amortized analysis, hashing, binary trees, heaps, balanced search trees, augmentation, tries, disjoint sets
+        title: Sequences and Hashing
+        desc: Interfaces, linked lists, dynamic arrays, amortized analysis, stacks and queues, hash tables
         notes:   # topic order on the website
           - interfaces
           - linked-lists-and-dynamic-arrays
@@ -29,24 +29,32 @@ parts:
           - amortized-analysis
           - stacks-and-queues
           - hashing
+      - id: cs/search-trees
+        title: Search Trees
+        desc: Binary search trees, balanced trees, augmentation, order statistics, interval trees, skip lists, tries
+        notes:   # topic order on the website
           - binary-trees
           - binary-search-trees
           - random-binary-search-trees
           - avl-trees
-          - binary-heaps
-          - build-heap
-          - fibonacci-heaps
           - two-three-trees
           - red-black-trees
           - augmented-search-trees
-          - interval-trees
           - order-statistic-trees
+          - interval-trees
           - skip-lists
           - tries
-          - union-find
+      - id: cs/heaps
+        title: Heaps
+        desc: Priority queues, binary heaps, Fibonacci heaps, techniques with heaps
+        notes:   # topic order on the website
+          - binary-heaps
+          - build-heap
+          - fibonacci-heaps
+          - heap-techniques
       - id: cs/sorting
-        title: Sorting and Selection
-        desc: Comparison sorts, lower bounds, sorting in linear time, selection
+        title: Sorting and Searching
+        desc: Comparison sorts, binary and ternary search, lower bounds, sorting in linear time
         notes:   # topic order on the website
           - comparison-sorting
           - elementary-sorts
@@ -60,13 +68,17 @@ parts:
           - counting-sort
           - radix-sort
           - bucket-sort
+      - id: cs/selection
+        title: Selection
+        desc: Minimum and maximum, randomized selection, median of medians
+        notes:   # topic order on the website
           - selection
           - minimum-and-maximum
           - randomized-selection
           - median-of-medians
       - id: cs/graph-algorithms
-        title: Graph Algorithms
-        desc: Breadth- and depth-first search, strongly connected components, shortest paths, minimum spanning trees
+        title: Graph Search
+        desc: Breadth-first and depth-first search, topological sort, connectivity, Eulerian circuits, dominator trees
         notes:   # topic order on the website
           - breadth-first-search
           - depth-first-search
@@ -75,10 +87,13 @@ parts:
           - two-satisfiability
           - bridges-and-articulation-points
           - block-cut-trees
-          - tree-hashing
-          - centroid-decomposition
-          - small-to-large-merging
+          - dominator-trees
           - eulerian-circuits
+          - graph-modelling
+      - id: cs/shortest-paths
+        title: Shortest Paths
+        desc: Relaxation, Bellman-Ford, Dijkstra, difference constraints, all pairs
+        notes:   # topic order on the website
           - weighted-shortest-paths
           - dag-shortest-paths
           - bellman-ford
@@ -87,11 +102,27 @@ parts:
           - dijkstra
           - all-pairs-shortest-paths
           - shortest-paths-by-squaring
+          - floyd-warshall
           - johnson
+      - id: cs/spanning-trees
+        title: Spanning Trees and Union-Find
+        desc: Disjoint sets, minimum spanning trees, Kruskal, Prim
+        notes:   # topic order on the website
+          - union-find
+          - union-find-techniques
           - minimum-spanning-trees
           - kruskal
           - prim
-          - dominator-trees
+      - id: cs/tree-algorithms
+        title: Tree Algorithms
+        desc: Euler tours, lowest common ancestors, centroid decomposition, small-to-large merging, tree hashing
+        notes:   # topic order on the website
+          - euler-tour-technique
+          - lowest-common-ancestor
+          - level-ancestors
+          - centroid-decomposition
+          - small-to-large-merging
+          - tree-hashing
       - id: cs/range-queries
         title: Range Queries
         desc: Prefix sums, Fenwick trees, segment trees, lazy propagation, range trees, Cartesian trees, lowest common ancestors, range minimum queries, level ancestors
@@ -101,78 +132,93 @@ parts:
           - segment-trees
           - lazy-propagation
           - heavy-light-decomposition
-          - range-trees
           - cartesian-trees
-          - lowest-common-ancestor
           - range-minimum-query
-          - level-ancestors
-          - euler-tour-technique
+          - range-trees
           - mex-and-mode-queries
       - id: cs/algorithm-design
-        title: Dynamic Programming
-        desc: Recursive algorithm design, subproblems, classic dynamic programs, pseudopolynomial time, tree and bitmask DP
+        title: "DP: Sequences"
+        desc: Recursion and memoization, subproblems on prefixes and suffixes, common and increasing subsequences, edit distance
         notes:   # topic order on the website
           - recursive-algorithms
           - bowling
           - subproblem-design
           - lcs
+          - edit-distance
           - lis
-          - coin-game
           - more-dynamic-programs
-          - floyd-warshall
-          - arithmetic-parenthesization
           - piano-fingering
+          - dynamic-programming-techniques
+      - id: cs/dp-knapsack
+        title: "DP: Knapsack"
+        desc: Pseudopolynomial time, rod cutting, subset sum, knapsack, coin change
+        notes:   # topic order on the website
           - pseudopolynomial-time
           - rod-cutting
           - subset-sum
           - knapsack
           - coin-change
           - coin-ways
-          - edit-distance
-          - digit-dp
-          - divide-and-conquer-dp
+          - k-smallest-subset-sums
+      - id: cs/dp-intervals-trees-subsets
+        title: "DP: Intervals, Trees, Subsets"
+        desc: Subproblems on intervals, trees, subsets, digits and boards, and faster transitions
+        notes:   # topic order on the website
+          - coin-game
+          - arithmetic-parenthesization
           - interval-subproblems
-          - knuth-optimization
           - longest-palindromic-subsequence
           - optimal-bst
-          - tri-tiling
+          - divide-and-conquer-dp
+          - knuth-optimization
           - tree-dp
           - bitmask-dp
           - sos-dp
-          - k-smallest-subset-sums
-      - id: cs/algorithm-patterns
-        title: Techniques
-        desc: Greedy algorithms, interval scheduling, two pointers, sliding windows, backtracking, in-place array and matrix techniques
+          - tri-tiling
+          - digit-dp
+  - title: Techniques
+    field: Computer Science
+    branches:
+      - id: cs/greedy
+        title: Greedy
+        desc: Interval scheduling, exchange arguments, sorting and sweeping, constructions
         notes:   # topic order on the website
           - greedy-algorithms
           - weighted-interval-scheduling
+          - greedy-exchange
           - sorting-and-sweeping
+          - construction-techniques
+      - id: cs/algorithm-patterns
+        title: Arrays
+        desc: Two pointers, sliding windows, binary search on the answer, hashing, in-place array techniques
+        notes:   # topic order on the website
           - two-pointers
+          - sliding-window
           - binary-search-on-the-answer
           - hashing-techniques
-          - divisors-and-factorisation
-          - working-with-remainders
-          - bit-techniques
-          - sliding-window
-          - backtracking
-          - graph-modelling
-          - heap-techniques
-          - dynamic-programming-techniques
           - array-techniques
           - boyer-moore-majority
           - next-permutation
           - smallest-missing-positive
+          - simulation-with-cycles
+      - id: cs/search-and-bits
+        title: Search and Bits
+        desc: Backtracking, bitmasks, meet in the middle, bitsets, interactive problems
+        notes:   # topic order on the website
+          - backtracking
+          - bit-techniques
           - meet-in-the-middle
           - bitset-optimization
           - interactive-problems
-          - construction-techniques
-          - subgrid-counting
-          - simulation-with-cycles
-          - greedy-exchange
-          - union-find-techniques
+      - id: cs/numbers-and-counting
+        title: Numbers and Counting
+        desc: Divisors, remainders, counting, expected values
+        notes:   # topic order on the website
+          - divisors-and-factorisation
+          - working-with-remainders
           - counting-techniques
+          - subgrid-counting
           - expected-values
-          - string-hashing
   - title: Advanced Data Structures
     field: Computer Science
     branches:
@@ -242,6 +288,7 @@ parts:
         notes:   # topic order on the website
           - string-matching
           - rabin-karp
+          - string-hashing
           - string-matching-automaton
           - knuth-morris-pratt
           - manacher

@@ -32,7 +32,7 @@ chapters:
   points:
   - id: '1.1'
     title: Fibonacci heaps
-    covers: [cs/data-structures/fibonacci-heaps]
+    covers: [cs/heaps/fibonacci-heaps]
 - num: 2
   title: Shortest paths and maximum flow
   points:

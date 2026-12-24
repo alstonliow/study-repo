@@ -71,22 +71,22 @@ chapters:
     covers: [cs/range-queries/fenwick-trees]
   - id: '3.6'
     title: Lowest common ancestor
-    covers: [cs/range-queries/lowest-common-ancestor]
+    covers: [cs/tree-algorithms/lowest-common-ancestor]
 - num: 4
   title: Dynamic programming
   points:
   - id: '4.1'
     title: One-dimensional DP and tilings
-    covers: [cs/algorithm-design/tri-tiling]
+    covers: [cs/dp-intervals-trees-subsets/tri-tiling]
   - id: '4.2'
     title: Longest common subsequence
     covers: [exm-lcs, lem-lcs-relation]
   - id: '4.3'
     title: Tree DP
-    covers: [cs/algorithm-design/tree-dp]
+    covers: [cs/dp-intervals-trees-subsets/tree-dp]
   - id: '4.4'
     title: Subset DP with bitmasks
-    covers: [cs/algorithm-design/bitmask-dp]
+    covers: [cs/dp-intervals-trees-subsets/bitmask-dp]
 - num: 5
   title: Combinatorial games
   points:
@@ -137,7 +137,7 @@ chapters:
     covers: [def-bellman-ford, thm-bellman-ford, thm-bellman-ford-in-place]
   - id: '7.4'
     title: Difference constraints
-    covers: [cs/graph-algorithms/difference-constraints]
+    covers: [cs/shortest-paths/difference-constraints]
 - num: 8
   title: Network flow
   points:

@@ -222,4 +222,4 @@ A table of size 4 grows to 8 when an insertion finds it full, and shrinks back t
 
 ## The charging method
 
-Another view is to *charge* the cost of an expensive operation to earlier cheap operations, and to show that no operation is charged more than a constant number of times. For the table, a doubling to size $2m$ is charged to the $m/2$ insertions since the previous resize, each paying $O(1)$, and these insertions are never charged again. Amortization is how the bounds for union-find (@sec-cs-data-structures-union-find) and dynamic arrays (@sec-cs-data-structures-dynamic-arrays) are proved.
+Another view is to *charge* the cost of an expensive operation to earlier cheap operations, and to show that no operation is charged more than a constant number of times. For the table, a doubling to size $2m$ is charged to the $m/2$ insertions since the previous resize, each paying $O(1)$, and these insertions are never charged again. Amortization is how the bounds for union-find (@sec-cs-spanning-trees-union-find) and dynamic arrays (@sec-cs-data-structures-dynamic-arrays) are proved.

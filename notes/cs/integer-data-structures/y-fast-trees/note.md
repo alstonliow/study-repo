@@ -1,7 +1,7 @@
 ---
 title: "x-Fast and y-Fast Tries"
 sources: [mit6851-11]
-requires: [cs/integer-data-structures/van-emde-boas, cs/hashing/perfect-hashing, cs/data-structures/tries]
+requires: [cs/integer-data-structures/van-emde-boas, cs/hashing/perfect-hashing, cs/search-trees/tries]
 aliases: [cs/advanced-data-structures/y-fast-trees]   # old ids (moved)
 status: draft
 ---
