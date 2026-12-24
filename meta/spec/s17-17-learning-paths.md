@@ -153,8 +153,9 @@ Course stages:
 
 7. A stage reads every note of the lectures it covers, so that every method
    and every homework question has its note. In reading order a note never
-   comes before a note it requires. Prerequisites outside the stage are not
-   listed.
+   comes before a note it requires. Maths a stage really uses is listed where
+   it is first needed, whether or not the owner knows it (owner decision,
+   2026-12-24); other prerequisites outside the stage are not listed.
 8. A note, a method, a homework and a project are each in a path at most once.
    A method is listed at most once under `python` and once under `code`; a method
    written in both has the same `id` in both. No two paths share a method id.

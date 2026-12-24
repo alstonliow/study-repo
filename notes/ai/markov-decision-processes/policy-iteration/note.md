@@ -1,42 +1,25 @@
 ---
 title: "Policy Extraction and Policy Iteration"
-sources: [cs188-8, cs188-9]
+sources: [cs188-9]
 requires: [ai/markov-decision-processes/value-iteration]
 aliases: [ai/reinforcement-learning/policy-iteration]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 8 (time-limited values, discounting) and Lecture 9 (Bellman equations, policy extraction from values and Q-values, policy iteration, comparison of MDP algorithms, offline and online planning), in our own wording; proofs written out in steps; the flaky-tram run was computed exactly in Python. -->
+<!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 9 (Bellman equations, policy extraction from values and Q-values, policy iteration, comparison of MDP algorithms, offline and online planning), in our own wording; proofs written out in steps; the flaky-tram run was computed exactly in Python. -->
+
+<!-- Repaired 2026-12-24: the program switches an action only for a gain above a small margin and evaluates by iteration (our own); remarks turned into prose, the stationarity theorem marked as not proved; time-limited values and discounting moved to the value-iteration and MDP notes. -->
 
 Value iteration (@def-value-iteration) updates values and reads off a policy at the end. Policy iteration does the opposite: it keeps a policy, evaluates it exactly, and improves it. Both rest on the same two operations, evaluating and acting greedily.
-
-::: {#prp-time-limited-values .proposition name="Value iteration computes time-limited values"}
-
-For every state $s$ and $t\ge0$, the iterate $V^{(t)}(s)$ of value iteration is the largest expected discounted reward obtainable from $s$ when the process is stopped after $t$ steps, over all ways of choosing actions (which may depend on the step).
-
-:::
-
-::: {.proof}
-
-1. For $t=0$ no reward is collected, and $V^{(0)}=0$. At end states nothing more is collected, matching $V^{(t)}=0$ there.
-2. Suppose the claim holds for $t-1$. With $t$ steps left at a non-end state $s$, choosing $a$ first yields $\text{Reward}(s,a,s')$ and moves to $s'$ with probability $T(s,a,s')$; from $s'$, with $t-1$ steps left, the best obtainable is $V^{(t-1)}(s')$ by induction, discounted by $\gamma$.
-3. The best first action maximises the expectation of the total, $\sum_{s'}T(s,a,s')[\text{Reward}(s,a,s')+\gamma V^{(t-1)}(s')]$, which is the update defining $V^{(t)}(s)$.
-
-:::
-
-So $V^{(t)}$ is a depth-$t$ expectimax (@def-game-recurrences) computed bottom-up for all states at once, without repeating the work for states that recur in the tree; with $\gamma<1$ the far levels matter little, which is why the iterates converge (@thm-value-iteration).
-
-::: {#rmk-discounting .remark name="Why discount?"}
-
-Discounting with $\gamma<1$ prefers rewards sooner, keeps utilities of infinite rollouts finite (at most $R_{\max}/(1-\gamma)$ when rewards are bounded by $R_{\max}$), and helps the algorithms converge. It is also forced by a natural assumption: if preferences between reward sequences are *stationary* — $[a,b_1,b_2,\dots]\succ[a,c_1,c_2,\dots]$ exactly when $[b_1,b_2,\dots]\succ[c_1,c_2,\dots]$ — then the utility of a sequence must be additive, $\sum_tr_t$, or discounted, $\sum_t\gamma^tr_t$. Other ways to avoid infinite utilities are a finite horizon (stopping after $T$ steps, which makes the optimal policy depend on the time left) and absorbing end states reached with probability $1$.
-
-:::
 
 ::: {#def-policy-extraction .definition name="Policy extraction"}
 
 *Policy extraction* turns values into a policy by one step of lookahead: given values $V$,
 $$
-\pi_V(s)=\operatorname*{arg\,max}_{a}\sum_{s'}T(s,a,s')\bigl[\text{Reward}(s,a,s')+\gamma V(s')\bigr],
+\begin{aligned}
+&\pi_V(s)=\operatorname*{arg\,max}_{a}\sum_{s'}T(s,a,s')\\
+&\quad\bigl[\text{Reward}(s,a,s')+\gamma V(s')\bigr],
+\end{aligned}
 $$
 and given Q-values $Q$, simply $\pi_Q(s)=\operatorname{arg\,max}_aQ(s,a)$.
 
@@ -61,13 +44,15 @@ and stops when $\pi_{i+1}=\pi_i$.
 \begin{algorithmic}
 \INPUT MDP with $\gamma<1$
 \OUTPUT An optimal policy and its values
-\STATE $\pi\gets$ any policy
+\STATE $\pi\gets$ any policy; $V(s)\gets0$ for all states $s$
 \REPEAT
-    \STATE $V\gets V_\pi$ \COMMENT{solve $V(s)=\sum_{s'}T(s,\pi(s),s')[\text{Reward}(s,\pi(s),s')+\gamma V(s')]$}
+    \STATE $V\gets V_\pi$ \COMMENT{policy evaluation, starting from the current $V$}
     \STATE $\mathit{stable}\gets$ true
     \FOR{each non-end state $s$}
-        \STATE $Q(s,a)\gets\sum_{s'}T(s,a,s')[\text{Reward}(s,a,s')+\gamma V(s')]$ for all $a$
-        \IF{$Q(s,a)>Q(s,\pi(s))$ for some $a$}
+        \FOR{each $a\in\text{Actions}(s)$}
+            \STATE $Q(s,a)\gets\sum_{s'}T(s,a,s')$ $\bigl[\text{Reward}(s,a,s')+\gamma V(s')\bigr]$
+        \ENDFOR
+        \IF{$\max_aQ(s,a)>Q(s,\pi(s))+10^{-9}$}
             \STATE $\pi(s)\gets\operatorname{arg\,max}_aQ(s,a)$; $\mathit{stable}\gets$ false
         \ENDIF
     \ENDFOR
@@ -84,6 +69,8 @@ Let $\gamma<1$, let $\pi$ be a policy and $\pi'$ a policy with $Q_\pi(s,\pi'(s))
 :::
 
 ::: {.proof}
+
+One greedy step does not lose value, and repeating the argument step by step turns it into following $\pi'$ for ever.
 
 1. Define the operator $(B'V)(s)=\sum_{s'}T(s,\pi'(s),s')[\text{Reward}(s,\pi'(s),s')+\gamma V(s')]$ (and $0$ at end states). It is monotone ($V\le W$ pointwise implies $B'V\le B'W$, since the weights $T$ are non-negative), and by @thm-bellman-policy $V_{\pi'}$ is its fixed point.
 2. The hypothesis says $B'V_\pi=Q_\pi(\cdot,\pi'(\cdot))\ge V_\pi$.
@@ -109,7 +96,9 @@ For a finite MDP with $\gamma<1$, policy iteration stops after finitely many ite
 
 ::: {#exm-policy-iteration-tram .example name="Policy iteration on the flaky tram"}
 
-On the flaky tram (@exm-mdp-flaky-tram, $n=10$, $p=0.4$; here $\gamma=1$, but every policy reaches the end with probability $1$, which is all the proofs need) start with "always walk", whose values are $V(i)=-(10-i)$. Improvement compares walking, $-1+V(i+1)$, with the tram, $0.6(-2+V(2i))+0.4(-2+V(i))$: at $i=5$ the tram gives $-4>-5$ and at $i=4$ it gives $-5.6>-6$, so the new policy takes the tram at $4$ and $5$. Its values are $V(5)=-\tfrac{10}{3}$, $V(4)=-\tfrac{16}{3}$, $V(1)=-\tfrac{25}{3}$. The next improvement switches $4$ back to walking ($-1+V(5)=-\tfrac{13}{3}$ beats the tram's $-\tfrac{16}{3}$), giving $V(1)=-\tfrac{22}{3}\approx-7.33$, and the third round changes nothing: the optimal policy takes the tram only from $5$.
+On the flaky tram (@exm-mdp-flaky-tram, $n=10$, $p=0.4$; here $\gamma=1$, but every policy reaches the end with probability $1$, which is all the proofs need) start with "always walk", whose values are $V(i)=-(10-i)$. Improvement compares walking, $-1+V(i+1)$, with the tram, $0.6(-2+V(2i))+0.4(-2+V(i))$: at $i=5$ the tram gives $-4>-5$ and at $i=4$ it gives $-5.6>-6$, so the new policy takes the tram at $4$ and $5$.
+
+Its values are $V(5)=-\tfrac{10}{3}$, $V(4)=-\tfrac{16}{3}$, $V(1)=-\tfrac{25}{3}$. The next improvement switches $4$ back to walking ($-1+V(5)=-\tfrac{13}{3}$ beats the tram's $-\tfrac{16}{3}$), giving $V(1)=-\tfrac{22}{3}\approx-7.33$, and the third round changes nothing: the optimal policy takes the tram only from $5$.
 
 :::
 
@@ -195,8 +184,8 @@ Policy iteration on the flaky tram (@exm-policy-iteration-tram): the action at e
 
 :::
 
-::: {#rmk-mdp-algorithms .remark name="Comparing the algorithms"}
+The margin $10^{-9}$ is for floating-point numbers: without it, two equally good actions that differ only by rounding can be swapped for ever. For $\gamma<1$ it leaves the result within about $10^{-9}/(1-\gamma)$ of optimal. Evaluate by iteration (@def-policy-evaluation) with a tolerance well below the margin, such as $10^{-12}$, rather than by solving the linear system: it needs no solver, and each round starts from the values of the last.
 
-Value iteration does a cheap sweep, $O(|S|^{2}|A|)$, many times, and its policy often stops changing long before its values do. Policy iteration does an expensive evaluation per round, a linear system or many sweeps with one fixed action per state ($O(|S|^{2})$ each), but usually needs very few rounds. Both are *offline planning*: the agent knows $T$ and Reward and computes before acting. If the model is unknown, the agent must learn from experience while acting (*online*), which is reinforcement learning (@sec-ai-reinforcement-learning-model-based-rl).
+Value iteration does a cheap sweep, $O(|S|^{2}|A|)$, many times, and its policy often stops changing long before its values do. Policy iteration does an expensive evaluation per round, a linear system or many sweeps with one fixed action per state ($O(|S|^{2})$ each), but usually needs very few rounds.
 
-:::
+Both are *offline planning*: the agent knows $T$ and Reward and computes before acting. If the model is unknown, the agent must learn from experience while acting (*online*), which is reinforcement learning (@sec-ai-reinforcement-learning-model-based-rl).

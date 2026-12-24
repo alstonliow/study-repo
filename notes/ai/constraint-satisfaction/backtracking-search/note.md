@@ -7,13 +7,17 @@ status: draft
 
 <!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 4 (backtracking search, forward checking, minimum remaining values, least constraining value), in our own wording; the 4-queens trace was checked by a short Python simulation. Arc consistency, the stronger filter, has its own note. -->
 
-Plain depth-first search on the formulation of @prp-csp-search-formulation would assign all variables and only then test the constraints. Two simple ideas make it practical: assign one variable at a time, and check constraints as soon as they can be checked.
+<!-- Repaired 2026-12-24: the pseudocode saves the domains, sets $D_X=\{x\}$ and restores them (needed to run AC-3 inside the search). -->
+
+Depth-first search that assigns all the variables and only then tests the constraints wastes almost all its work. Two ideas make it practical: assign only one variable at each depth (@prp-csp-search-formulation shows that no solution is lost), and test each constraint as soon as its variables have values.
 
 ::: {#def-backtracking-search .definition name="Backtracking search"}
 
 *Backtracking search* is depth-first search over partial assignments in which each level assigns one variable, and a value is tried only if it is consistent with the values already assigned. When a variable has no consistent value left, the search returns to the previous variable and tries its next value.
 
 :::
+
+Which variable comes next, the order of its values and how domains are filtered are left open; forward checking and the ordering rules below fill them in.
 
 ```{=latex}
 \begin{algorithm}
@@ -25,9 +29,10 @@ Plain depth-first search on the formulation of @prp-csp-search-formulation would
     \IF{$\alpha$ is complete}
         \RETURN $\alpha$
     \ENDIF
-    \STATE $X\gets$ an unassigned variable \COMMENT{e.g.\ by MRV}
-    \FOR{each value $x\in D_X$ \COMMENT{e.g.\ in LCV order}}
+    \STATE $X\gets$ an unassigned variable \COMMENT{e.g. by MRV}
+    \FOR{each value $x\in D_X$, for example in LCV order}
         \IF{$\alpha\cup\{X=x\}$ is consistent}
+            \STATE save all domains; $D_X\gets\{x\}$
             \STATE filter the domains of the unassigned variables \COMMENT{optional}
             \IF{no domain became empty}
                 \STATE $r\gets$ \CALL{Backtrack}{$\alpha\cup\{X=x\}$}
@@ -35,7 +40,7 @@ Plain depth-first search on the formulation of @prp-csp-search-formulation would
                     \RETURN $r$
                 \ENDIF
             \ENDIF
-            \STATE undo the filtering
+            \STATE restore the saved domains
         \ENDIF
     \ENDFOR
     \RETURN failure
@@ -43,21 +48,6 @@ Plain depth-first search on the formulation of @prp-csp-search-formulation would
 \end{algorithmic}
 \end{algorithm}
 ```
-
-::: {#thm-backtracking-complete .theorem name="Backtracking search is complete"}
-
-For a CSP with finitely many variables and finite domains, backtracking search returns a solution if one exists and failure otherwise. This remains true with forward checking, arc consistency (@def-ac3) or any filter that removes only values belonging to no solution extending the current assignment.
-
-:::
-
-::: {.proof}
-
-1. Termination: each level tries finitely many values and the depth is at most $n$, so the search tree is finite and depth-first search visits each node once.
-2. Every assignment returned is complete, and consistent because each value was checked against all earlier ones; so it is a solution.
-3. Suppose a solution $\sigma$ exists. Call a node *on track* if its assignment agrees with $\sigma$. The root is on track. At an on-track node with chosen variable $X$, the value $\sigma(X)$ is consistent with the assignment (both are parts of $\sigma$), and a valid filter does not remove $\sigma(Y)$ from any domain, since $\sigma$ extends the new assignment; so no domain becomes empty and the child for $X=\sigma(X)$ is visited unless the search has already returned.
-4. By step 3 an on-track node at depth $n$, which is $\sigma$, is visited unless a solution is returned earlier. Either way a solution is returned.
-
-:::
 
 ::: {#def-forward-checking .definition name="Forward checking"}
 
@@ -249,5 +239,22 @@ Take @exm-n-queens-csp with $N=4$, variables in the order $Q_1,\dots,Q_4$ and va
 ```
 
 Backtracking with forward checking on 4-queens (@exm-backtracking-four-queens). Columns are the variables $Q_1,\dots,Q_4$ and rows their values, row $1$ at the bottom; shaded squares are values that forward checking has removed from the unassigned columns. The first two branches end when a column has no square left; the search then returns to $Q_1=2$ and succeeds.
+
+:::
+
+::: {#thm-backtracking-complete .theorem name="Backtracking search is complete"}
+
+For a CSP with finitely many variables and finite domains, backtracking search returns a solution if one exists and failure otherwise. This remains true with forward checking, arc consistency (@def-ac3) or any filter that removes only values belonging to no solution extending the current assignment.
+
+:::
+
+::: {.proof}
+
+A filter that removes only values found in no solution can never cut off the branch that follows a solution.
+
+1. Termination: each level tries finitely many values and the depth is at most $n$, so the search tree is finite and depth-first search visits each node once.
+2. Every assignment returned is complete, and consistent because each value was checked against all earlier ones; so it is a solution.
+3. Suppose a solution $\sigma$ exists. Call a node *on track* if its assignment agrees with $\sigma$. The root is on track. At an on-track node with chosen variable $X$, the value $\sigma(X)$ is consistent with the assignment (both are parts of $\sigma$), and a valid filter does not remove $\sigma(Y)$ from any domain, since $\sigma$ extends the new assignment; so no domain becomes empty and the child for $X=\sigma(X)$ is visited unless the search has already returned.
+4. By step 3 an on-track node at depth $n$, which is $\sigma$, is visited unless a solution is returned earlier. Either way a solution is returned.
 
 :::

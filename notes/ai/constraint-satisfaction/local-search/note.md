@@ -7,6 +7,8 @@ status: draft
 
 <!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 5 (iterative improvement for CSPs, min-conflicts, local search, hill climbing, simulated annealing, genetic algorithms), in our own wording; the 4-queens run was checked by a short Python simulation. The stationary-distribution property of simulated annealing is our addition, proved from the Markov chain notes. -->
 
+<!-- Repaired 2026-12-24: pseudocode for simulated annealing added (geometric cooling, best state kept; our own, as the CS188 written homework on CSPs uses the method); the min-conflicts sentence about choosing $Q_3$ corrected; min-conflicts now checks the last assignment. -->
+
 Backtracking builds a solution one variable at a time. *Local search* instead keeps one complete assignment, possibly violating constraints, and improves it by small changes. It uses constant memory and often finds solutions of huge problems fast, but it is incomplete: it may never find a solution that exists, and it cannot prove that none exists.
 
 ::: {#def-min-conflicts .definition name="Min-conflicts"}
@@ -27,16 +29,18 @@ Backtracking builds a solution one variable at a time. *Local search* instead ke
         \RETURN $\alpha$
     \ENDIF
     \STATE $X\gets$ a random variable in a violated constraint
-    \STATE $\alpha(X)\gets\operatorname{arg\,min}_{x\in D_X}$ (number of violated constraints with $X=x$)
+    \STATE $\alpha(X)\gets\operatorname{arg\,min}_{x\in D_X}$ (number of violated constraints with $X=x$), ties at random
 \ENDFOR
-\RETURN failure
+\RETURN $\alpha$ if it is a solution, otherwise failure
 \end{algorithmic}
 \end{algorithm}
 ```
 
 ::: {#exm-min-conflicts-four-queens .example name="Min-conflicts on 4-queens"}
 
-In @exm-n-queens-csp with $N=4$, let $h$ be the number of attacking pairs. From $(Q_1,\dots,Q_4)=(1,1,1,1)$, all in row 1 with $h=6$, one run of min-conflicts moves $Q_1$ to row $2$ ($h=4$), then $Q_2$ to row $4$ ($h=1$: only $Q_3,Q_4$ share row $1$), then $Q_4$ to row $3$, where it is attacked by no queen: $(2,4,1,3)$, $h=0$, a solution. Had the third step chosen $Q_3$ instead, every row for $Q_3$ would have one conflict, and the run would stay at $h=1$ until a later random choice picked $Q_4$.
+In @exm-n-queens-csp with $N=4$, let $h$ be the number of attacking pairs. From $(Q_1,\dots,Q_4)=(1,1,1,1)$, all in row 1 with $h=6$, one run of min-conflicts moves $Q_1$ to row $2$ ($h=4$), then $Q_2$ to row $4$ ($h=1$: only $Q_3,Q_4$ share row $1$), then $Q_4$ to row $3$, where it is attacked by no queen: $(2,4,1,3)$, $h=0$, a solution.
+
+Had the third step chosen $Q_3$ instead, rows $1$ and $3$ would give $Q_3$ one conflict and rows $2$ and $4$ two: $h$ would stay $1$, on $(2,4,1,1)$ or on $(2,4,3,1)$, until $Q_3$ is back in row $1$ and a random choice picks $Q_4$.
 
 :::
 
@@ -158,6 +162,8 @@ Hill climbing stops at a *local maximum*, a state no neighbour improves, which n
 
 :::
 
+At high temperature almost every move is accepted and the search wanders; as $T$ falls, downhill moves become rare and the search settles near a maximum. Uphill moves are always accepted, so the downhill ones are the escape route from local maxima.
+
 ::: {#fig-local-search-2}
 
 ```{=latex}
@@ -180,7 +186,30 @@ Hill climbing from the left stops at the local maximum (solid arrow). Simulated 
 
 :::
 
-At high temperature almost every move is accepted and the search wanders; as $T$ falls, downhill moves become rare and the search settles near a maximum. Uphill moves are always accepted, so the downhill ones are the escape route from local maxima.
+For a CSP, a neighbour changes the value of one variable and $E$ is minus the number of violated constraints. The program below cools geometrically, $T\gets cT$, and keeps the best assignment seen, because the walk may leave it; @exm-local-search-annealing traces six steps.
+
+```{=latex}
+\begin{algorithm}
+\caption{Simulated annealing for a CSP}
+\begin{algorithmic}
+\INPUT CSP, temperatures $T_0>T_{\min}>0$, cooling factor $0<c<1$
+\OUTPUT A solution, or the best assignment found
+\STATE $\alpha\gets$ a complete assignment; $\beta\gets\alpha$; $T\gets T_0$
+\WHILE{$T>T_{\min}$ and $\alpha$ is not a solution}
+    \STATE $\alpha'\gets\alpha$ with one random variable set to a random other value
+    \STATE $\Delta\gets E(\alpha')-E(\alpha)$
+    \IF{$\Delta\ge0$ or a uniform $u\in[0,1)$ is below $e^{\Delta/T}$}
+        \STATE $\alpha\gets\alpha'$
+        \IF{$E(\alpha)>E(\beta)$}
+            \STATE $\beta\gets\alpha$
+        \ENDIF
+    \ENDIF
+    \STATE $T\gets cT$
+\ENDWHILE
+\RETURN $\beta$
+\end{algorithmic}
+\end{algorithm}
+```
 
 ::: {#prp-annealing-boltzmann .proposition name="Fixed-temperature annealing samples the Boltzmann distribution"}
 
@@ -194,9 +223,14 @@ and as $T\to0$, $\pi_T$ puts all its mass on the global maxima of $E$, equally d
 
 ::: {.proof}
 
+Show that in the long run the chain moves between any two neighbours equally often in both directions.
+
 1. The next state depends only on the current one, so the process is a Markov chain (@def-markov-chain). For neighbours $x\ne x'$ its transition probability is
 $$
-P(x,x')=\frac1k\min\bigl(1,e^{(E(x')-E(x))/T}\bigr).
+\begin{aligned}
+P(x,x')={}&\tfrac1k\min\bigl(1,\\
+&\qquad e^{(E(x')-E(x))/T}\bigr).
+\end{aligned}
 $$
 2. Then $\pi_T(x)P(x,x')=\frac{1}{kZ}\min\bigl(e^{E(x)/T},e^{E(x')/T}\bigr)$ with $Z=\sum_ye^{E(y)/T}$, which is symmetric in $x,x'$. So $\pi_T(x)P(x,x')=\pi_T(x')P(x',x)$ for neighbours, and trivially for non-neighbours (both sides $0$) and for $x=x'$ (*detailed balance*).
 3. Summing detailed balance over $x$: $\sum_x\pi_T(x)P(x,x')=\pi_T(x')\sum_xP(x',x)=\pi_T(x')$. So $\pi_T$ is invariant (@def-invariant-distribution).
@@ -204,7 +238,7 @@ $$
 
 :::
 
-This is why a slow enough cooling schedule finds a global maximum with probability approaching $1$; but "slow enough" can mean longer than exhaustive search, and in practice schedules are tuned by experiment.
+This suggests that cooling slowly enough finds a global maximum with probability approaching $1$. That is a theorem, not proved here, and it needs a far slower schedule than $T\gets cT$, which carries no such guarantee; in practice $c$, $T_0$ and $T_{\min}$ are tuned by experiment.
 
 ::: {#def-genetic-algorithm .definition name="Genetic algorithm"}
 

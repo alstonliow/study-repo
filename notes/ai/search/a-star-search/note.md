@@ -7,38 +7,61 @@ status: draft
 
 <!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lecture 7 (A*, consistency, admissibility, relaxations, combining heuristics), in our own wording; proofs written out in steps. -->
 
-Uniform cost search explores outward from the start in every direction, because past costs know nothing about where the end states are. Ideally we would explore in order of $\text{PastCost}(s)+\text{FutureCost}(s)$, the cost of the best solution through $s$; A* does this with an estimate $h(s)$ of the future cost in place of the exact value.
+<!-- Repaired 2026-12-24: heuristics are non-negative (with negative values the tree-search theorem was false) and the line example uses $\lvert 2-s\rvert$; $f=g+h$ moved to the start; admissible maximum and minimum added (our own wording; UC Berkeley CS188 Fall 2025 written homework 1 needs them); the dominance claim restricted to consistent heuristics; remarks turned into prose. -->
+
+Uniform cost search explores outward from the start in every direction, because past costs know nothing about where the end states are. Ideally we would explore in order of $\text{PastCost}(s)+\text{FutureCost}(s)$, the cost of the best solution through $s$; A* does this with an estimate $h(s)$ of the future cost in place of the exact value. Its frontier is ordered not by the cost $g(n)$ of the plan to a node $n$ alone but by
+
+$$
+f(n)=g(n)+h(n),
+$$
+
+where $h(n)$ is the estimate at the state of $n$. In a program this is uniform cost search (@def-uniform-cost-search) that keeps $g$ for every state and uses $g+h$ as the priority.
 
 ::: {#def-a-star-search .definition name="A* search"}
 
-A *heuristic* is a function $h$ from states to real numbers that estimates $\text{FutureCost}$. *A\* search* with heuristic $h$ runs uniform cost search (@def-uniform-cost-search) on the *modified search problem*, which has the same start state, actions, successors and end states and the costs
+A *heuristic* is a function $h$ from states to non-negative real numbers that estimates $\text{FutureCost}$. *A\* search* with heuristic $h$ runs uniform cost search (@def-uniform-cost-search) on the *modified search problem*, which has the same start state, actions, successors and end states and the costs
 
 $$
-\text{Cost}'(s,a)=\text{Cost}(s,a)+h(\text{Succ}(s,a))-h(s),
+\begin{gathered}
+\text{Cost}'(s,a)=\text{Cost}(s,a)\\
++\,h(\text{Succ}(s,a))-h(s),
+\end{gathered}
 $$
 
 and returns the solution found, with its cost recomputed from the original costs.
 
 :::
 
+The modified cost of an action is its cost plus a penalty $h(s')-h(s)$ for moving to a state estimated to be farther from the end (a bonus if it is nearer). Along a plan from $s_{\text{start}}$ to $s$ these costs add up to $g+h(s)-h(s_{\text{start}})$, and the last term is the same for every plan: removing states in order of modified cost is removing them in order of $f$.
+
 ```{=latex}
 \begin{algorithm}
 \caption{A* search}
 \begin{algorithmic}
-\INPUT Search problem, heuristic $h$
+\INPUT Search problem with $\text{Cost}\ge0$, consistent heuristic $h$
 \OUTPUT Minimum-cost solution, or none
-\STATE $\text{Cost}'(s,a)\gets\text{Cost}(s,a)+h(\text{Succ}(s,a))-h(s)$ for all $s,a$
-\STATE $\mathit{sol}\gets$ \textsc{UniformCostSearch}(problem with costs $\text{Cost}'$)
-\RETURN $\mathit{sol}$, with cost $\sum\text{Cost}(s,a)$ over its actions
+\STATE $F\gets$ priority queue holding $s_{\text{start}}$ with priority $h(s_{\text{start}})$
+\STATE $g(s_{\text{start}})\gets0$; $E\gets\emptyset$
+\WHILE{$F$ is not empty}
+    \STATE $s\gets F.\mathrm{remove\_min}()$; $E\gets E\cup\{s\}$
+    \IF{$\text{IsEnd}(s)$}
+        \RETURN the actions on the backpointer path to $s$, of cost $g(s)$
+    \ENDIF
+    \FOR{$a\in\text{Actions}(s)$ with $s'=\text{Succ}(s,a)\notin E$}
+        \IF{$s'\notin F$ or $g(s)+\text{Cost}(s,a)<g(s')$}
+            \STATE $g(s')\gets g(s)+\text{Cost}(s,a)$; $P(s')\gets(s,a)$
+            \STATE $F.\mathrm{update}(s',\,g(s')+h(s'))$
+        \ENDIF
+    \ENDFOR
+\ENDWHILE
+\RETURN none
 \end{algorithmic}
 \end{algorithm}
 ```
 
-The modified cost of an action is its cost plus a penalty $h(s')-h(s)$ for moving to a state estimated to be farther from the end (a bonus if it is nearer).
-
 ::: {#exm-a-star-line .example name="A* on a line"}
 
-States are the integers $-3,\dots,3$, the start is $0$, the end is $2$, and from each state one can step left or right at cost $1$. UCS explores $0,-1,1,-2,2$ (ties broken towards smaller states), wandering away from the end. With $h(s)=2-s$, a step right has modified cost $1+(-1)=0$ and a step left $1+1=2$, so A* explores only $0,1,2$ and returns the path of original cost $2$.
+States are the integers $-3,\dots,3$, the start is $0$, the end is $2$, and from each state one can step left or right at cost $1$. UCS explores $0,-1,1,-2,2$ (ties broken towards smaller states), wandering away from the end. With $h(s)=\lvert2-s\rvert$, a step towards $2$ has modified cost $1+(-1)=0$ and a step away from it $1+1=2$, so A* explores only $0,1,2$ and returns the path of original cost $2$.
 
 :::
 
@@ -87,15 +110,19 @@ States are the integers $-3,\dots,3$, the start is $0$, the end is $2$, and from
 \draw[->] (r1s4) to[bend left=25] node[edge label] {2} (r1s3);
 \draw[->] (r1s4) to[bend left=25] node[edge label] {0} (r1s5);
 \draw[->] (r1s5) to[bend left=25] node[edge label] {2} (r1s4);
-\draw[->] (r1s5) to[bend left=25] node[edge label] {0} (r1s6);
-\draw[->] (r1s6) to[bend left=25] node[edge label] {2} (r1s5);
+\draw[->] (r1s5) to[bend left=25] node[edge label] {2} (r1s6);
+\draw[->] (r1s6) to[bend left=25] node[edge label] {0} (r1s5);
 \end{tikzpicture}
 \end{center}
 ```
 
-Start $0$, end $2$. Top: UCS with all costs $1$ explores five states in the order shown. Bottom: modified costs for $h(s)=2-s$ ($0$ to the right, $2$ to the left); A* explores only $0,1,2$.
+Start $0$, end $2$. Top: UCS with all costs $1$ explores five states in the order shown. Bottom: modified costs for $h(s)=\lvert2-s\rvert$ ($0$ towards $2$, $2$ away from it); A* explores only $0,1,2$.
 
 :::
+
+@exm-a-star-search-grid runs A* and UCS on a grid with a wall, cell by cell.
+
+## Which heuristics are safe
 
 Not every heuristic works: a heuristic with $h(s)$ much larger than $h(\text{Succ}(s,a))+\text{Cost}(s,a)$ makes a modified cost negative, and UCS needs non-negative costs.
 
@@ -104,14 +131,19 @@ Not every heuristic works: a heuristic with $h(s)$ much larger than $h(\text{Suc
 A heuristic $h$ is *consistent* if
 
 $$
-\text{Cost}'(s,a)=\text{Cost}(s,a)+h(\text{Succ}(s,a))-h(s)\ \ge\ 0\quad\text{for all }s,a,\qquad h(s)=0\ \text{ whenever }\text{IsEnd}(s).
+\begin{gathered}
+\text{Cost}'(s,a)=\text{Cost}(s,a)\\
++\,h(\text{Succ}(s,a))-h(s)\ \ge\ 0\\
+\text{for all }s,a,\\
+h(s)=0\ \text{ whenever }\text{IsEnd}(s).
+\end{gathered}
 $$
 
 :::
 
 The first condition is a triangle inequality: the estimate from $s$ is at most the cost of one step to $s'$ plus the estimate from $s'$.
 
-::: {#thm-a-star-correct .theorem name="Correctness of A*"}
+::: {#thm-a-star-correct .theorem name="Correctness of A* search"}
 
 If $h$ is consistent and all costs are non-negative, A* returns a minimum-cost solution of the original problem.
 
@@ -121,7 +153,12 @@ If $h$ is consistent and all costs are non-negative, A* returns a minimum-cost s
 
 1. Take any solution $s_0=s_{\text{start}}\xrightarrow{a_1}s_1\to\cdots\xrightarrow{a_m}s_m$ with $s_m$ an end state. Its modified cost is
 $$
-\sum_{j=1}^m\bigl[\text{Cost}(s_{j-1},a_j)+h(s_j)-h(s_{j-1})\bigr]=\sum_{j=1}^m\text{Cost}(s_{j-1},a_j)+h(s_m)-h(s_0),
+\begin{aligned}
+&\sum_{j=1}^m\bigl[\text{Cost}(s_{j-1},a_j)\\
+&\qquad\quad{}+h(s_j)-h(s_{j-1})\bigr]\\
+&=\sum_{j=1}^m\text{Cost}(s_{j-1},a_j)\\
+&\qquad{}+h(s_m)-h(s_0),
+\end{aligned}
 $$
 because the $h$ terms telescope.
 
@@ -131,12 +168,15 @@ because the $h$ terms telescope.
 
 :::
 
-::: {#prp-a-star-explores .proposition name="States explored by A*"}
+::: {#prp-a-star-explores .proposition name="States that A* explores"}
 
 Let $h$ be consistent and let $s_{\text{end}}$ be the end state A* reaches. Every state $s$ that A* explores satisfies
 
 $$
-\text{PastCost}(s)\ \le\ \text{PastCost}(s_{\text{end}})-h(s).
+\begin{gathered}
+\text{PastCost}(s)\\
+\le\ \text{PastCost}(s_{\text{end}})-h(s).
+\end{gathered}
 $$
 
 :::
@@ -147,28 +187,33 @@ $$
 
 2. UCS on the modified problem explores states in order of non-decreasing modified past cost (@thm-uniform-cost-search) and stops at $s_{\text{end}}$, so every explored $s$ has modified past cost at most that of $s_{\text{end}}$:
 $$
-\text{PastCost}(s)+h(s)-h(s_{\text{start}})\ \le\ \text{PastCost}(s_{\text{end}})+h(s_{\text{end}})-h(s_{\text{start}}).
+\begin{aligned}
+&\text{PastCost}(s)+h(s)-h(s_{\text{start}})\\
+&\le\ \text{PastCost}(s_{\text{end}})\\
+&\qquad{}+h(s_{\text{end}})-h(s_{\text{start}}).
+\end{aligned}
 $$
 
 3. Cancel $h(s_{\text{start}})$ and use $h(s_{\text{end}})=0$.
 
 :::
 
-::: {#rmk-a-star-search-1 .remark}
-
-UCS is A* with $h=0$ and explores all states with $\text{PastCost}(s)\le\text{PastCost}(s_{\text{end}})$. The larger $h$, the fewer states A* explores; with $h=\text{FutureCost}$ it explores only states on minimum-cost solutions (with suitable tie-breaking). Useful heuristics lie in between.
-
-:::
+UCS is A* with $h=0$ and explores every state with $\text{PastCost}(s)<\text{PastCost}(s_{\text{end}})$. The larger a consistent $h$, the smaller the bound of @prp-a-star-explores; with $h=\text{FutureCost}$ only states on minimum-cost solutions satisfy it. Useful heuristics lie in between.
 
 ::: {#def-admissible-heuristic .definition name="Admissible heuristic"}
 
 A heuristic $h$ is *admissible* if it never overestimates:
 
 $$
-h(s)\ \le\ \text{FutureCost}(s)\quad\text{for every state }s.
+\begin{gathered}
+0\le h(s)\le\text{FutureCost}(s)\\
+\text{for every state }s.
+\end{gathered}
 $$
 
 :::
+
+So $h=0$ at end states. The lower bound matters: if two end states are reached at costs $2$ and $3$ and $h=-10$ at the second, the dearer one has $f=-7$ and tree search returns it first.
 
 ::: {#prp-consistent-admissible .proposition name="Consistent heuristics are admissible"}
 
@@ -182,8 +227,47 @@ Every consistent heuristic is admissible.
 
 2. Consistency gives $h(s_{j-1})\le\text{Cost}(s_{j-1},a_j)+h(s_j)$ for each $j$. Chaining these from $j=1$ to $m$,
 $$
-h(s)\ \le\ \sum_{j=1}^m\text{Cost}(s_{j-1},a_j)+h(s_m)=\text{FutureCost}(s)+0.
+\begin{aligned}
+h(s)\ &\le\ \sum_{j=1}^m\text{Cost}(s_{j-1},a_j)\\
+&\qquad{}+h(s_m)\\
+&=\text{FutureCost}(s)+0.
+\end{aligned}
 $$
+
+3. A heuristic is non-negative, so $0\le h(s)\le\text{FutureCost}(s)$.
+
+:::
+
+<!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 3 (A* tree search with admissible heuristics, dominance, the 8-puzzle, graph search and consistency), in our own wording; numbers checked by a short Python computation. CS188 states A* directly on the fringe ordered by f = g + h rather than through modified costs; both views give the same order of exploration. -->
+
+::: {#thm-a-star-tree-admissible .theorem name="A* tree search with an admissible heuristic"}
+
+If $h$ is admissible, every action costs at least some $\varepsilon>0$, every state has finitely many actions and a solution exists, A\* tree search (no closed set) returns a minimum-cost solution.
+
+:::
+
+::: {.proof}
+
+Some node of the cheapest plan always waits in the fringe with $f$ at most the optimal cost, so no dearer end node can be taken out before it.
+
+1. Let $A$ be a node of an optimal end state, with plan cost $C^{*}=g(A)$, and let $B$ be a node of an end state with $g(B)>C^{*}$. We show that $A$ is removed from the fringe before $B$.
+2. Suppose $B$ is on the fringe. Until $A$ is removed, some node $n$ on the path from the root to $A$ is on the fringe: the root is there at the start, and whenever such an $n$ is removed and expanded, its child on that path is added.
+3. Admissibility gives $h(n)\le$ the cost of the remaining part of $A$'s plan, so $f(n)=g(n)+h(n)\le g(A)=C^{*}$.
+4. At end states $h=0$ (here $0\le h\le\text{FutureCost}=0$), so $f(B)=g(B)>C^{*}\ge f(n)$. Hence $n$ is removed before $B$.
+5. Applying step 4 repeatedly, every node on the path to $A$, and finally $A$ itself (with $f(A)=C^{*}<f(B)$), is removed before $B$. Only finitely many nodes have $g\le C^{*}$ (their depth is at most $C^{*}/\varepsilon$ and the branching is finite), and every node removed before $A$ has $f\le C^{*}$, hence $g\le f\le C^{*}$ because $h\ge0$; so the search removes $A$ after finitely many steps.
+6. So the first end node removed has cost $C^{*}$, and tree search returns its plan.
+
+:::
+
+With graph search, admissibility is no longer enough: a state reached first by an expensive plan is closed, and a cheaper plan to it arriving later is discarded.
+
+::: {#exm-a-star-graph-inconsistent .example name="Graph search with an inconsistent heuristic"}
+
+Take actions $S\xrightarrow{1}A$, $S\xrightarrow{1}B$, $A\xrightarrow{1}C$, $B\xrightarrow{2}C$, $C\xrightarrow{3}G$ with end state $G$, and $h(S,A,B,C,G)=(2,4,1,1,0)$. The future costs are $(5,4,5,3,0)$, so $h$ is admissible, but $h(A)=4>\text{Cost}(A,C)+h(C)=2$, so it is not consistent.
+
+A\* graph search removes $S$ ($f=2$), $B$ ($f=2$), $C$ via $B$ ($g=3$, $f=4$), then $A$ ($f=5$); the child $C$ of $A$, with $g=2$, is discarded because $C$ is closed, and the search returns $S,B,C,G$ of cost $6$ instead of $S,A,C,G$ of cost $5$.
+
+With a consistent heuristic this cannot happen (@thm-a-star-correct): the first time a state is removed, its plan is already cheapest.
 
 :::
 
@@ -196,7 +280,10 @@ Computing $h=\text{FutureCost}$ exactly is as hard as the original problem. Inst
 A *relaxation* of a search problem has the same $s_{\text{start}}$, $\text{Actions}$, $\text{Succ}$ and $\text{IsEnd}$, and costs $\text{Cost}_{\text{rel}}$ with
 
 $$
-\text{Cost}_{\text{rel}}(s,a)\ \le\ \text{Cost}(s,a)\quad\text{for all }s,a.
+\begin{gathered}
+\text{Cost}_{\text{rel}}(s,a)\ \le\ \text{Cost}(s,a)\\
+\text{for all }s,a.
+\end{gathered}
 $$
 
 :::
@@ -217,58 +304,47 @@ If $\text{Cost}_{\text{rel}}\ge0$ and $h(s)=\text{FutureCost}_{\text{rel}}(s)$ i
 
 :::
 
-::: {#rmk-a-star-search-2 .remark}
+A relaxed problem pays off only if it is much easier to solve, which is why costs are lowered in a structured way:
 
-A relaxed problem pays off only if it is much easier to solve, which is why costs are lowered in a structured way. In a grid maze without walls the future cost from $(r,c)$ to the end $(r_e,c_e)$ has the closed form $|r-r_e|+|c-c_e|$. With a free tram the ticket count drops out of the state, leaving far fewer states. In the sliding puzzle with overlapping tiles each tile moves independently, so the problem splits into independent subproblems whose costs add up. Since the solution of the relaxed problem itself costs time, it should be counted when comparing A* with UCS. If the relaxed problem has cycles, its future costs can be computed by UCS on the reversed relaxed problem (every edge turned around), whose past costs from the end states are the future costs wanted.
+- in a grid maze without walls the future cost from $(r,c)$ to the end $(r_e,c_e)$ is $|r-r_e|+|c-c_e|$;
+- with a free tram the ticket count drops out of the state, leaving far fewer states;
+- in the sliding puzzle with overlapping tiles each tile moves on its own, so the costs of independent subproblems add up.
 
-:::
+The time spent on the relaxed problem counts when A* is compared with UCS. If the relaxed problem has cycles, one run of UCS from the end states along the reversed edges gives all its future costs.
 
-::: {#thm-max-heuristic .theorem name="Maximum of consistent heuristics"}
+::: {#thm-max-heuristic .theorem name="Maximum and minimum of heuristics"}
 
-If $h_1$ and $h_2$ are consistent heuristics, so is $h(s)=\max\bigl(h_1(s),h_2(s)\bigr)$.
+Let $h_1$ and $h_2$ be heuristics.
+
+1. If both are consistent, so is $\max(h_1,h_2)$.
+2. If both are admissible, so is $\max(h_1,h_2)$.
+3. If at least one of them is admissible, so is $\min(h_1,h_2)$.
 
 :::
 
 ::: {.proof}
 
-1. At an end state, $h(s)=\max(0,0)=0$.
+1. Part 1, with $h=\max(h_1,h_2)$. At an end state $h(s)=\max(0,0)=0$.
 
 2. For any $s$ and $a$ with $s'=\text{Succ}(s,a)$, consistency of $h_1$ and $h_2$ gives $h_i(s)\le\text{Cost}(s,a)+h_i(s')$ for $i=1,2$.
 
 3. Hence
 $$
-h(s)=\max_i h_i(s)\ \le\ \max_i\bigl[\text{Cost}(s,a)+h_i(s')\bigr]=\text{Cost}(s,a)+h(s'),
+\begin{aligned}
+h(s)&=\max_i h_i(s)\\
+&\le\ \max_i\bigl[\text{Cost}(s,a)+h_i(s')\bigr]\\
+&=\text{Cost}(s,a)+h(s'),
+\end{aligned}
 $$
 which is consistency of $h$.
+
+4. Part 2. Both $h_1(s)$ and $h_2(s)$ lie between $0$ and $\text{FutureCost}(s)$, so the larger does too.
+
+5. Part 3. Say $h_1$ is admissible. Both are non-negative, so $0\le\min\bigl(h_1(s),h_2(s)\bigr)\le h_1(s)\le\text{FutureCost}(s)$.
 
 :::
 
 So several relaxations can be combined: the maximum of their heuristics is consistent and, being larger, gives a bound in @prp-a-star-explores at least as tight as each of them.
-
-<!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 3 (A* tree search with admissible heuristics, dominance, the 8-puzzle, graph search and consistency), in our own wording; numbers checked by a short Python computation. CS188 states A* directly on the fringe ordered by f = g + h rather than through modified costs; both views give the same order of exploration. -->
-
-::: {#rmk-a-star-search-3 .remark}
-
-Equivalently, A\* is tree or graph search (@def-tree-search) whose fringe is ordered by $f(n)=g(n)+h(n)$, the cost $g(n)$ of the plan to node $n$ plus the heuristic at its state: along any plan the modified costs telescope to $g(n)+h(n)-h(s_{\text{start}})$, and $h(s_{\text{start}})$ is the same for every node.
-
-:::
-
-::: {#thm-a-star-tree-admissible .theorem name="A* tree search with an admissible heuristic"}
-
-If $h$ is admissible, every action costs at least some $\varepsilon>0$, every state has finitely many actions and a solution exists, A\* tree search (no closed set) returns a minimum-cost solution.
-
-:::
-
-::: {.proof}
-
-1. Let $A$ be a node of an optimal end state, with plan cost $C^{*}=g(A)$, and let $B$ be a node of an end state with $g(B)>C^{*}$. We show that $A$ is removed from the fringe before $B$.
-2. Suppose $B$ is on the fringe. Until $A$ is removed, some node $n$ on the path from the root to $A$ is on the fringe: the root is there at the start, and whenever such an $n$ is removed and expanded, its child on that path is added.
-3. Admissibility gives $h(n)\le$ the cost of the remaining part of $A$'s plan, so $f(n)=g(n)+h(n)\le g(A)=C^{*}$.
-4. At end states $h=0$ (admissibility with $\text{FutureCost}=0$), so $f(B)=g(B)>C^{*}\ge f(n)$. Hence $n$ is removed before $B$.
-5. Applying step 4 repeatedly, every node on the path to $A$, and finally $A$ itself (with $f(A)=C^{*}<f(B)$), is removed before $B$. Only finitely many nodes have $g\le C^{*}$ (their depth is at most $C^{*}/\varepsilon$ and the branching is finite), and every node removed before $A$ has $f\le C^{*}$, hence $g\le C^{*}$; so the search removes $A$ after finitely many steps.
-6. So the first end node removed has cost $C^{*}$, and tree search returns its plan.
-
-:::
 
 ::: {#def-heuristic-dominance .definition name="Dominance"}
 
@@ -276,7 +352,7 @@ A heuristic $h_a$ *dominates* $h_c$ if $h_a(s)\ge h_c(s)$ for every state $s$.
 
 :::
 
-Among admissible heuristics, a dominating one gives a bound in @prp-a-star-explores at least as tight, so A\* explores no more states. The heuristics form a semi-lattice under dominance: the trivial heuristic $h=0$ is at the bottom, $\text{FutureCost}$ is at the top, and the maximum of two heuristics (@thm-max-heuristic) dominates both. The trade-off is the cost of computing $h$: $\text{FutureCost}$ itself is perfect but as hard as the problem.
+Among consistent heuristics, a dominating one gives a bound in @prp-a-star-explores at least as tight, so, apart from ties at $f=\text{PastCost}(s_{\text{end}})$, A\* explores no more states. Among admissible heuristics, $h=0$ lies below all, $\text{FutureCost}$ above all, and the maximum of two (@thm-max-heuristic) is again admissible and dominates both. The trade-off is the cost of computing $h$: $\text{FutureCost}$ itself is perfect but as hard as the problem.
 
 ::: {#exm-eight-puzzle-heuristics .example name="Heuristics for the 8-puzzle"}
 
@@ -286,13 +362,5 @@ Eight tiles numbered $1,\dots,8$ and a blank sit in a $3\times3$ grid; an action
 - if a tile may slide onto an occupied square, each tile needs as many moves as its Manhattan distance to its goal square: $h_2(s)=$ the sum of these distances.
 
 A tile not on its goal square has Manhattan distance at least $1$, so $h_2$ dominates $h_1$. With the goal $\begin{smallmatrix}\square&1&2\\3&4&5\\6&7&8\end{smallmatrix}$ and the state $\begin{smallmatrix}4&1&2\\7&3&5\\\square&6&8\end{smallmatrix}$, the misplaced tiles are $4,7,3,6$, so $h_1=4$, their distances are $2,2,1,1$, so $h_2=6$, and the true cost is $16$ moves (found by breadth-first search). Both are far below the truth, $h_2$ less so.
-
-:::
-
-With graph search, admissibility is no longer enough: a state reached first by an expensive plan is closed, and a cheaper plan to it arriving later is discarded.
-
-::: {#exm-a-star-graph-inconsistent .example name="Graph search with an inconsistent heuristic"}
-
-Take actions $S\xrightarrow{1}A$, $S\xrightarrow{1}B$, $A\xrightarrow{1}C$, $B\xrightarrow{2}C$, $C\xrightarrow{3}G$ with end state $G$, and $h(S,A,B,C,G)=(2,4,1,1,0)$. The future costs are $(5,4,5,3,0)$, so $h$ is admissible, but $h(A)=4>\text{Cost}(A,C)+h(C)=2$, so it is not consistent. A\* graph search removes $S$ ($f=2$), $B$ ($f=2$), $C$ via $B$ ($g=3$, $f=4$), then $A$ ($f=5$); the child $C$ of $A$, with $g=2$, is discarded because $C$ is closed, and the search returns $S,B,C,G$ of cost $6$ instead of $S,A,C,G$ of cost $5$. With a consistent heuristic this cannot happen (@thm-a-star-correct): the first time a state is removed, its plan is already cheapest.
 
 :::

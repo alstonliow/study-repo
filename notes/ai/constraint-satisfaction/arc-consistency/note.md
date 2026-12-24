@@ -7,7 +7,9 @@ status: draft
 
 <!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 4 (consistency of an arc, AC-3, limitations of arc consistency) and Lecture 5 (k-consistency, strong k-consistency), in our own wording; proofs written out in steps; the 4-queens numbers were checked by running AC-3 in Python. -->
 
-Forward checking (@def-forward-checking) compares a new value only with the unassigned neighbours of its variable. Constraints among unassigned variables also prune: if every value left for $Y$ conflicts with some value of $X$, that value of $X$ is useless. In this note all constraints are binary.
+<!-- Repaired 2026-12-24: how AC-3 is run inside backtracking search added (our own wording; the CS188 written homework on CSPs needs it); remark turned into prose. -->
+
+Forward checking (@def-forward-checking) compares a new value only with the unassigned neighbours of its variable. Constraints among unassigned variables can prune too: if a value of $X$ is compatible with none of the values left for a neighbour $Y$, it can be deleted at once. All constraints below are binary.
 
 ::: {#def-arc-consistency .definition name="Arc consistency"}
 
@@ -32,7 +34,7 @@ Values are always deleted at the tail $X$ of the arc. Revising $X\to Y$ can make
 \STATE $Q\gets$ all arcs $X\to Y$
 \WHILE{$Q$ is not empty}
     \STATE remove an arc $X\to Y$ from $Q$
-    \STATE $R\gets\{x\in D_X : \text{no } y\in D_Y \text{ satisfies the constraint with } x\}$
+    \STATE $R\gets$ the values $x\in D_X$ that no $y\in D_Y$ satisfies
     \IF{$R\ne\emptyset$}
         \STATE $D_X\gets D_X\setminus R$
         \IF{$D_X=\emptyset$}
@@ -46,30 +48,11 @@ Values are always deleted at the tail $X$ of the arc. Revising $X\to Y$ can make
 \end{algorithm}
 ```
 
-::: {#thm-ac3 .theorem name="Correctness and cost of AC-3"}
-
-Let a binary CSP have $n$ variables, $e$ constraints and domains of size at most $d$.
-
-1. AC-3 deletes only values that belong to no solution.
-2. When it stops without failure, the CSP is arc consistent.
-3. It runs in time $O(ed^{3})$.
-
-:::
-
-::: {.proof}
-
-1. Deletions are sound. Suppose all values deleted so far belong to no solution, and revising $X\to Y$ deletes $x$. Then no remaining $y\in D_Y$ is compatible with $x$, and every value of $Y$ deleted earlier belongs to no solution. A solution with $X=x$ would give $Y$ a value compatible with $x$, which must be one of these; so there is none. By induction, all deletions are sound.
-2. Invariant: every arc not in $Q$ is consistent. Initially $Q$ holds all arcs. Revising $X\to Y$ makes it consistent. Deleting values from $D_X$ can only break arcs $Z\to X$ with tail $Z\ne X$, and those with $Z\ne Y$ are put back on $Q$; the arc $Y\to X$ stays consistent, because every value $y$ that had a support $x$ still has it unless $x$ was deleted, and a deleted $x$ had no compatible $y$ at all, so it supported nothing.
-3. When $Q$ is empty, by the invariant every arc is consistent.
-4. Cost. There are $2e$ arcs. An arc $Z\to X$ is added back only when a value is deleted from $D_X$, which happens at most $d$ times; so each arc enters $Q$ at most $d+1$ times and there are $O(ed)$ revisions. A revision compares every pair $(x,y)\in D_X\times D_Y$, $O(d^{2})$ work, for a total of $O(ed^{3})$.
-
-:::
-
-Forward checking is the special case that revises only the arcs $Y\to X$ pointing to the newly assigned $X$. Maintaining arc consistency after every assignment (running AC-3 inside backtracking search, @def-backtracking-search) costs more per node but often removes far more of the tree.
-
 ::: {#exm-arc-consistency-four-queens .example name="Arc consistency on 4-queens"}
 
-In @exm-n-queens-csp with $N=4$ and all domains $\{1,2,3,4\}$, every arc is already consistent: each row of $Q_j$ has a compatible row of $Q_k$. After assigning $Q_1=1$, AC-3 first reduces the domains to $Q_2\in\{3,4\}$, $Q_3\in\{2,4\}$, $Q_4\in\{2,3\}$ (the arcs into $Q_1$); then arcs among the other three delete more: $Q_3=4$ is compatible with neither $Q_2=3$ (diagonal) nor $Q_2=4$ (same row), leaving $Q_3\in\{2\}$, and neither $Q_4=2$ nor $Q_4=3$ is compatible with $Q_3=2$, so the domain of $Q_4$ becomes empty. So $Q_1=1$ is refuted without any search, where forward checking needed two more assignments (@exm-backtracking-four-queens). After $Q_1=2$ instead, AC-3 leaves exactly one value per variable, the solution $(2,4,1,3)$.
+In @exm-n-queens-csp with $N=4$ and all domains $\{1,2,3,4\}$, every arc is already consistent: each row of $Q_j$ has a compatible row of $Q_k$. After assigning $Q_1=1$, AC-3 first reduces the domains to $Q_2\in\{3,4\}$, $Q_3\in\{2,4\}$, $Q_4\in\{2,3\}$ (the arcs into $Q_1$); then arcs among the other three delete more: $Q_3=4$ is compatible with neither $Q_2=3$ (diagonal) nor $Q_2=4$ (same row), leaving $Q_3\in\{2\}$, and neither $Q_4=2$ nor $Q_4=3$ is compatible with $Q_3=2$, so the domain of $Q_4$ becomes empty.
+
+So $Q_1=1$ is refuted without any search, where forward checking needed two more assignments (@exm-backtracking-four-queens). After $Q_1=2$ instead, AC-3 leaves exactly one value per variable, the solution $(2,4,1,3)$.
 
 :::
 
@@ -173,11 +156,32 @@ Domains on 4-queens before and after AC-3 (@exm-arc-consistency-four-queens). At
 
 :::
 
-::: {#rmk-arc-consistency-limits .remark name="What arc consistency cannot see"}
+::: {#thm-ac3 .theorem name="Correctness and cost of AC-3"}
 
-An arc consistent CSP may have no solution, or many. Three mutually adjacent regions with two colours each, $\{r,g\}$, form an arc consistent CSP (every colour of one region has a different colour in each neighbour) with no solution; the 4-queens CSP before any assignment is arc consistent with two solutions. Arc consistency only looks at pairs of variables, and the contradiction in the triangle needs all three. So it is a filter inside search, not a replacement for it.
+Let a binary CSP have $n$ variables, $e$ constraints and domains of size at most $d$.
+
+1. AC-3 deletes only values that belong to no solution.
+2. When it stops without failure, the CSP is arc consistent.
+3. It runs in time $O(ed^{3})$.
 
 :::
+
+::: {.proof}
+
+Deletions never lose a solution, every arc outside the queue stays consistent, and an arc can come back only when a domain shrinks.
+
+1. Deletions are sound. Suppose all values deleted so far belong to no solution, and revising $X\to Y$ deletes $x$. Then no remaining $y\in D_Y$ is compatible with $x$, and every value of $Y$ deleted earlier belongs to no solution. A solution with $X=x$ would give $Y$ a value compatible with $x$, which must be one of these; so there is none. By induction, all deletions are sound.
+2. Invariant: every arc not in $Q$ is consistent. Initially $Q$ holds all arcs. Revising $X\to Y$ makes it consistent. Deleting values from $D_X$ can only break arcs $Z\to X$ with tail $Z\ne X$, and those with $Z\ne Y$ are put back on $Q$; the arc $Y\to X$ stays consistent, because every value $y$ that had a support $x$ still has it unless $x$ was deleted, and a deleted $x$ had no compatible $y$ at all, so it supported nothing.
+3. When $Q$ is empty, by the invariant every arc is consistent.
+4. Cost. There are $2e$ arcs. An arc $Z\to X$ is added back only when a value is deleted from $D_X$, which happens at most $d$ times; so each arc enters $Q$ at most $d+1$ times and there are $O(ed)$ revisions. A revision compares every pair $(x,y)\in D_X\times D_Y$, $O(d^{2})$ work, for a total of $O(ed^{3})$.
+
+:::
+
+Forward checking is the special case that revises only the arcs $Y\to X$ pointing to the newly assigned $X$. Maintaining arc consistency after every assignment (running AC-3 inside backtracking search, @def-backtracking-search) costs more per node but often removes far more of the tree.
+
+To do this, run AC-3 once on all arcs before the search. After assigning $X=x$, save all domains, set $D_X=\{x\}$, and start the queue not with all arcs but with the arcs $Z\to X$ from the unassigned neighbours $Z$ of $X$: no other arc can have become inconsistent. If AC-3 fails, or the search below this assignment does, restore the saved domains before the next value.
+
+An arc consistent CSP may have no solution, or many. Three mutually adjacent regions with two colours each, $\{r,g\}$, form an arc consistent CSP (every colour of one region has a different colour in each neighbour) with no solution; the 4-queens CSP before any assignment is arc consistent with two solutions. Arc consistency only looks at pairs of variables, and the contradiction in the triangle needs all three. So it is a filter inside search, not a replacement for it.
 
 ::: {#def-k-consistency .definition name="k-consistency"}
 

@@ -7,11 +7,19 @@ status: draft
 
 <!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lecture 13 (game trees, game evaluation, expectimax, minimax, expectiminimax), in our own wording. The three properties of minimax are stated as a theorem with our own proof. -->
 
-In an MDP the randomness of the environment is known. In a game the other player's strategy is unknown, and the other player may be working against us.
+<!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 6 (minimax as adversarial search) and Lecture 7 (expectimax, modelling assumptions, mixed layers, multi-agent utilities), in our own wording; the example values were checked by hand and by a short Python computation. -->
+
+<!-- Repaired 2026-12-24: question and idea stated first, without terms of later notes; remark turned into prose. -->
+
+In a search problem we alone decide what happens next. In a game another player moves too, and may be working against us. What should we play, and what is a position worth?
+
+The idea is to draw every possible play as a tree and to work upwards from its end: at our moves we take the best child, and at the opponent's moves the worst one if the opponent is hostile, or an average if it moves at random.
 
 ::: {#def-two-player-game .definition name="Two-player zero-sum game"}
 
-A *two-player zero-sum game* (turn-based, with perfect information) consists of states with a start state $s_{\text{start}}$; actions $\text{Actions}(s)$; a successor function $\text{Succ}(s,a)$; a function $\text{Player}(s)\in\{\text{agent},\text{opp}\}$ saying who moves in $s$; end states marked by $\text{IsEnd}(s)$; and the agent's utility $\text{Utility}(s)$ at each end state, the opponent's being $-\text{Utility}(s)$. Its *game tree* has the start state at the root, one child per action, and the end states as leaves; each root-to-leaf path is a possible play.
+A *two-player zero-sum game* (turn-based, with perfect information) consists of states with a start state $s_{\text{start}}$; actions $\text{Actions}(s)$; a successor function $\text{Succ}(s,a)$; a function $\text{Player}(s)\in\{\text{agent},\text{opp}\}$ saying who moves in $s$; end states marked by $\text{IsEnd}(s)$; and the agent's utility $\text{Utility}(s)$ at each end state, the opponent's being $-\text{Utility}(s)$.
+
+Its *game tree* has the start state at the root, one child per action, and the end states as leaves; each root-to-leaf path is a possible play.
 
 :::
 
@@ -25,46 +33,34 @@ There are three bins, A $=\{-50,50\}$, B $=\{1,3\}$ and C $=\{-5,15\}$. The agen
 
 ::: {#def-game-recurrences .definition name="Game evaluation, expectimax, minimax"}
 
-For end states each of the following equals $\text{Utility}(s)$. Otherwise:
+For end states each of the following equals $\text{Utility}(s)$. Otherwise let $v_a$ be the value, of the same kind, of the state $\text{Succ}(s,a)$; the cases *agent* and *opp* say who $\text{Player}(s)$ is.
 
-1. *Game evaluation*, for given policies of both players:
+*Game evaluation*, for given policies of both players:
+
 $$
-V_{\text{eval}}(s)=\sum_{a}\pi_{\text{Player}(s)}(a\mid s)\,V_{\text{eval}}(\text{Succ}(s,a)).
+V_{\text{eval}}(s)=\sum_{a}\pi_{\text{Player}(s)}(a\mid s)\,v_a.
 $$
-2. *Expectimax*, for a given opponent policy $\pi_{\text{opp}}$: $V_{\text{exptmax}}(s)=\max_aV_{\text{exptmax}}(\text{Succ}(s,a))$ if $\text{Player}(s)=\text{agent}$, and $\sum_a\pi_{\text{opp}}(a\mid s)V_{\text{exptmax}}(\text{Succ}(s,a))$ if $\text{Player}(s)=\text{opp}$.
-3. *Minimax*, assuming the opponent plays as well as possible:
+
+*Expectimax*, for a given opponent policy $\pi_{\text{opp}}$:
+
 $$
-V_{\text{minmax}}(s)=\begin{cases}\max_{a}V_{\text{minmax}}(\text{Succ}(s,a))&\text{if }\text{Player}(s)=\text{agent},\\ \min_{a}V_{\text{minmax}}(\text{Succ}(s,a))&\text{if }\text{Player}(s)=\text{opp}.\end{cases}
+\begin{aligned}
+&V_{\text{exptmax}}(s)=\\
+&\begin{cases}\max_{a}v_a&\text{agent},\\ \sum\limits_{a}\pi_{\text{opp}}(a\mid s)\,v_a&\text{opp}.\end{cases}
+\end{aligned}
+$$
+
+*Minimax*, assuming the opponent plays as well as possible:
+
+$$
+V_{\text{minmax}}(s)=\begin{cases}\max_{a}v_a&\text{agent},\\ \min_{a}v_a&\text{opp}.\end{cases}
 $$
 
 The maximizing and minimizing actions define the *minimax policies* $\pi_{\max}$ and $\pi_{\min}$; the maximizing actions of expectimax define $\pi_{\text{exptmax}}$.
 
 :::
 
-Game evaluation is the analogue of policy evaluation and expectimax of value iteration in MDPs (@sec-ai-markov-decision-processes-value-iteration); minimax has no MDP analogue. The game tree is finite and acyclic, so each recurrence is computed by one depth-first traversal, but the tree can be exponentially large in its depth.
-
-```{=latex}
-\begin{algorithm}
-\caption{Minimax}
-\begin{algorithmic}
-\INPUT A state $s$ of a two-player zero-sum game
-\OUTPUT $V_{\text{minmax}}(s)$
-\FUNCTION{Minimax}{$s$}
-    \IF{$\text{IsEnd}(s)$}
-        \RETURN $\text{Utility}(s)$
-    \ENDIF
-    \STATE $\mathcal V\gets\{\textsc{Minimax}(\text{Succ}(s,a)):a\in\text{Actions}(s)\}$
-    \IF{$\text{Player}(s)=\text{agent}$}
-        \RETURN $\max\mathcal V$
-    \ELSE
-        \RETURN $\min\mathcal V$
-    \ENDIF
-\ENDFUNCTION
-\end{algorithmic}
-\end{algorithm}
-```
-
-Expectimax and game evaluation are the same procedure with $\min$ (or $\max$) replaced by an expectation under the given policy.
+The game tree is finite, so each recurrence is computed by one depth-first traversal, but the tree can be exponentially large in its depth. Markov decision processes (@sec-ai-markov-decision-processes-value-iteration) meet the first two again, as policy evaluation and value iteration; minimax has no counterpart there.
 
 ::: {#fig-game-trees-1}
 
@@ -89,6 +85,29 @@ Minimax on the bins game of @exm-game-bins: each min node takes its smaller leaf
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{Minimax}
+\begin{algorithmic}
+\INPUT A state $s$ of a two-player zero-sum game
+\OUTPUT $V_{\text{minmax}}(s)$
+\FUNCTION{Minimax}{$s$}
+    \IF{$\text{IsEnd}(s)$}
+        \RETURN $\text{Utility}(s)$
+    \ENDIF
+    \STATE $\mathcal V\gets\{\textsc{Minimax}(\text{Succ}(s,a)):a\in\text{Actions}(s)\}$
+    \IF{$\text{Player}(s)=\text{agent}$}
+        \RETURN $\max\mathcal V$
+    \ELSE
+        \RETURN $\min\mathcal V$
+    \ENDIF
+\ENDFUNCTION
+\end{algorithmic}
+\end{algorithm}
+```
+
+Expectimax and game evaluation are the same procedure with $\min$ (or $\max$) replaced by an expectation under the given policy.
+
 Write $V(\pi_{\text{agent}},\pi_{\text{opp}})$ for the value of the game when the two policies play each other. In the bins game,
 
 $$
@@ -111,6 +130,8 @@ Let $\pi_{\max},\pi_{\min}$ be minimax policies and $\pi_{\text{exptmax}}$ the e
 
 ::: {.proof}
 
+Work up from the leaves: at each node a fixed or random choice can do no better than the maximum and no worse than the minimum.
+
 1. All three are proved by induction on the height of the subtree at a state $s$, comparing the values of the two pairs of policies from $s$. At end states both sides equal $\text{Utility}(s)$.
 
 2. For part 1, let $V_1(s)$ be the value from $s$ of $(\pi_{\text{agent}},\pi_{\min})$; we show $V_1(s)\le V_{\text{minmax}}(s)$, which is the value of $(\pi_{\max},\pi_{\min})$. At an opponent state both pairs play $\pi_{\min}$'s action $a^*$, so $V_1(s)=V_1(\text{Succ}(s,a^*))\le V_{\text{minmax}}(\text{Succ}(s,a^*))=V_{\text{minmax}}(s)$ by induction. At an agent state $V_1(s)$ is an average of $V_1(\text{Succ}(s,a))$ over $\pi_{\text{agent}}(\cdot\mid s)$, each at most $V_{\text{minmax}}(\text{Succ}(s,a))\le\max_aV_{\text{minmax}}(\text{Succ}(s,a))=V_{\text{minmax}}(s)$.
@@ -123,6 +144,8 @@ Let $\pi_{\max},\pi_{\min}$ be minimax policies and $\pi_{\text{exptmax}}$ the e
 
 Chaining the parts, $V(\pi_{\text{exptmax}},\pi_{\min})\le V(\pi_{\max},\pi_{\min})\le V(\pi_{\max},\pi_{\text{opp}})\le V(\pi_{\text{exptmax}},\pi_{\text{opp}})$, which in the bins game reads $-5\le1\le2\le5$. "Optimal" always means optimal against some assumed opponent. Minimax is safe, but against a known weak opponent expectimax does better.
 
+Expectimax needs a probabilistic model of the other agents, and minimax assumes the worst. Each can fail: a minimax agent facing a random opponent plays too cautiously (in a game where it could win by taking a risk, it may hold back forever), and an expectimax agent facing an adversary walks into traps. The value of $(\pi_{\text{exptmax}},\pi_{\min})$ in the chain of inequalities above is the price of wrongly assuming randomness.
+
 ::: {#def-expectiminimax .definition name="Expectiminimax"}
 
 If some states belong to a *chance* player with a known policy $\pi_{\text{coin}}$ (dice, coin flips), *expectiminimax* takes $\max$ at agent states, $\min$ at opponent states and the expectation under $\pi_{\text{coin}}$ at chance states.
@@ -130,10 +153,6 @@ If some states belong to a *chance* player with a known policy $\pi_{\text{coin}
 :::
 
 For example, if after the agent picks a bin a fair coin decides whether to move one bin to the left (with wrap-around), the minimax opponent still picks the smaller number, and the expectiminimax value is $\max\bigl(\tfrac{-50-5}{2},\tfrac{1-50}{2},\tfrac{-5+1}{2}\bigr)=-2$, from choosing C. The same recipe handles more players or extra turns: write the recurrence for who controls each state. Games with hidden information (poker), with non-opposed utilities, or with simultaneous moves are not game trees of this kind (@sec-ai-games-simultaneous-games).
-
-A game is *solved* when the outcome of perfect play (both players following minimax policies) is known: tic-tac-toe, Nim and Connect Four are solved from every position, checkers and Othello from the start, while chess and Go are not, even though programs play them better than people.
-
-<!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 6 (minimax as adversarial search) and Lecture 7 (expectimax, modelling assumptions, mixed layers, multi-agent utilities), in our own wording; the example values were checked by hand and by a short Python computation. -->
 
 ::: {#def-multi-agent-game-tree .definition name="Game trees with several utilities"}
 
@@ -149,8 +168,4 @@ Player 1 chooses $L$ or $R$, then player 2 chooses one of two end states. Under 
 
 :::
 
-::: {#rmk-game-trees-modelling .remark name="Which model of the opponent?"}
-
-Expectimax needs a probabilistic model of the other agents, and minimax assumes the worst. Each can fail: a minimax agent facing a random opponent plays too cautiously (in a game where it could win by taking a risk, it may hold back forever), and an expectimax agent facing an adversary walks into traps. The value of $(\pi_{\text{exptmax}},\pi_{\min})$ in the chain of inequalities above is the price of wrongly assuming randomness. Expectimax also prunes poorly: a chance node's value depends on every child, so without bounds on the utilities no child can be skipped; with known bounds, such as utilities in $[0,10]$, a partly evaluated chance node can sometimes be bounded well enough to prune.
-
-:::
+A game is *solved* when the outcome of perfect play (both players following minimax policies) is known: tic-tac-toe, Nim and Connect Four are solved from every position, checkers and Othello from the start, while chess and Go are not, even though programs play them better than people.

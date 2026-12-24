@@ -7,7 +7,11 @@ status: draft
 
 <!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 4 (CSPs, constraint graphs, examples, varieties of CSPs and constraints, the standard search formulation), in our own wording; counts checked by a short Python computation. -->
 
+<!-- Repaired 2026-12-24: the standard case stated before the definition; remark turned into prose. -->
+
 In a search problem (@def-search-problem) the path matters: the answer is a plan. In many problems only the final state matters, and a state has a fixed structure, values for a set of variables. Exploiting that structure gives general methods much faster than blind search.
+
+Colouring a map so that neighbouring regions differ is the standard case: the variables are the regions, their values are the colours, and each border forbids two equal colours.
 
 ::: {#def-csp .definition name="Constraint satisfaction problem"}
 
@@ -21,7 +25,9 @@ A constraint with one variable is *unary* (it just shrinks a domain), with two *
 
 ::: {#exm-map-colouring-csp .example name="Map colouring"}
 
-Five regions $A,B,C,D,E$ are to be coloured red, green or blue so that neighbours differ, where the neighbouring pairs are $AB$, $AC$, $BC$, $BD$, $CD$, $CE$, $DE$. As a CSP: variables $A,\dots,E$, every domain $\{r,g,b\}$, and one binary constraint $X\ne Y$ for each neighbouring pair. Of the $3^{5}=243$ complete assignments exactly $6$ are solutions, for instance $A=r$, $B=g$, $C=b$, $D=r$, $E=g$: the triangle $A,B,C$ uses all three colours, and then $D$ (next to $B,C$) and $E$ (next to $C,D$) are forced, so the solutions correspond to the $3!$ colourings of the triangle.
+Five regions $A,B,C,D,E$ are to be coloured red, green or blue so that neighbours differ, where the neighbouring pairs are $AB$, $AC$, $BC$, $BD$, $CD$, $CE$, $DE$. As a CSP: variables $A,\dots,E$, every domain $\{r,g,b\}$, and one binary constraint $X\ne Y$ for each neighbouring pair.
+
+Of the $3^{5}=243$ complete assignments exactly $6$ are solutions, for instance $A=r$, $B=g$, $C=b$, $D=r$, $E=g$: the triangle $A,B,C$ uses all three colours, and then $D$ (next to $B,C$) and $E$ (next to $C,D$) are forced, so the solutions correspond to the $3!$ colourings of the triangle.
 
 :::
 
@@ -37,19 +43,14 @@ The graph of @exm-map-colouring-csp is the map's adjacency graph. Algorithms bel
 
 Place $N$ queens on an $N\times N$ board so that no two attack each other. One formulation has a variable $Q_k$ for each column $k=1,\dots,N$ whose value is the row of the queen in that column, domain $\{1,\dots,N\}$, and for each pair of columns $j<k$ the constraint
 $$
-Q_j\ne Q_k\quad\text{and}\quad |Q_j-Q_k|\ne k-j,
+\begin{gathered}
+Q_j\ne Q_k\quad\text{and}\\
+|Q_j-Q_k|\ne k-j,
+\end{gathered}
 $$
-forbidding a shared row and a shared diagonal. One queen per column is built into the variables. For $N=4$ the solutions are $(Q_1,\dots,Q_4)=(2,4,1,3)$ and $(3,1,4,2)$.
+forbidding a shared row and a shared diagonal.
 
-:::
-
-::: {#rmk-constraint-satisfaction-problems-1 .remark name="More examples and varieties"}
-
-- *Cryptarithmetic*: in a sum such as $\mathrm{TWO}+\mathrm{TWO}=\mathrm{FOUR}$ each letter is a digit, all letters differ (one higher-order constraint, or many binary $\ne$), and auxiliary carry variables turn the column sums into constraints on three or four variables each.
-- *Sudoku*: one variable per empty cell with domain $\{1,\dots,9\}$, and an all-different constraint on each row, column and $3\times3$ box.
-- Domains may be finite (Boolean satisfiability is the case $|D_i|=2$), infinite (job-shop scheduling with integer start times, where constraints must be given implicitly) or continuous (linear programming, solvable in polynomial time).
-- *Soft constraints* (preferences, such as "red is better than green") attach costs to assignments, turning the CSP into a constrained optimisation problem.
-- Real instances: timetables, assignment of rooms and teachers, hardware configuration, transport scheduling, circuit layout. Many involve real-valued variables.
+One queen per column is built into the variables. For $N=4$ the solutions are $(Q_1,\dots,Q_4)=(2,4,1,3)$ and $(3,1,4,2)$.
 
 :::
 
@@ -57,7 +58,9 @@ Finite-domain CSPs include graph 3-colouring, which is NP-complete, so no polyno
 
 ::: {#prp-csp-search-formulation .proposition name="CSPs as search problems"}
 
-A CSP is a search problem whose states are consistent partial assignments, starting from the empty assignment, with actions that assign a value to an unassigned variable consistently, and whose end states are the complete assignments. If at each depth only one fixed variable may be assigned, the search tree has at most $\prod_i|D_i|$ leaves, against $n!\prod_i|D_i|$ when any unassigned variable may be chosen, and both trees give the same set of solutions.
+A CSP is a search problem whose states are consistent partial assignments, starting from the empty assignment, with actions that assign a value to an unassigned variable consistently, and whose end states are the complete assignments.
+
+If at each depth only one fixed variable may be assigned, the search tree has at most $\prod_i|D_i|$ leaves, against $n!\prod_i|D_i|$ when any unassigned variable may be chosen, and both trees give the same set of solutions.
 
 :::
 
@@ -70,3 +73,7 @@ A CSP is a search problem whose states are consistent partial assignments, start
 :::
 
 All solutions lie at depth exactly $n$, so depth-first search is the natural strategy; breadth-first search would store the whole tree above the solutions. Because the path is irrelevant, the problem also suits local search (@sec-ai-constraint-satisfaction-local-search), which works with complete assignments.
+
+Many puzzles and planning tasks have this form. In a cryptarithmetic sum such as $\mathrm{TWO}+\mathrm{TWO}=\mathrm{FOUR}$ the letters are different digits, and extra carry variables turn the column sums into constraints on a few variables each. Sudoku has one variable per empty cell and an all-different constraint on each row, column and box. Timetables, room assignment and circuit layout are real instances.
+
+Domains may be finite (Boolean satisfiability has $\lvert D_i\rvert=2$), infinite, as with integer start times in scheduling, or continuous, as in linear programming, which is solvable in polynomial time. Preferences (*soft constraints*) attach costs to assignments and turn the CSP into an optimisation problem.

@@ -8,6 +8,8 @@ status: draft
 
 <!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lecture 8 (policy evaluation by bootstrapping), in our own wording. The convergence theorem for gamma < 1 is our own addition; proof written out in steps. -->
 
+<!-- Repaired 2026-12-24: the sentence on $\gamma=1$ corrected: a single update need not shrink the error, so the argument above does not carry over. -->
+
 The Bellman equations (@thm-bellman-policy) determine $V_\pi$, but they are recursive and the MDP may have cycles (in the dice game, staying can return to the same state), so they cannot be solved by one pass of dynamic programming. Instead we *bootstrap*: start from a guess and repeatedly substitute the current values into the right-hand side.
 
 ::: {#def-policy-evaluation .definition name="Policy evaluation"}
@@ -15,7 +17,11 @@ The Bellman equations (@thm-bellman-policy) determine $V_\pi$, but they are recu
 *Policy evaluation* sets $V^{(0)}_\pi(s)=0$ for all $s$ and, for $t=1,2,\dots$, $V^{(t)}_\pi(s)=0$ for end states and
 
 $$
-V^{(t)}_\pi(s)=\sum_{s'}T(s,\pi(s),s')\bigl[\text{Reward}(s,\pi(s),s')+\gamma V^{(t-1)}_\pi(s')\bigr]
+\begin{aligned}
+V^{(t)}_\pi(s)={}&\sum_{s'}T(s,\pi(s),s')\,\bigl[\\
+&\quad\text{Reward}(s,\pi(s),s')\\
+&\quad{}+\gamma V^{(t-1)}_\pi(s')\bigr]
+\end{aligned}
 $$
 
 otherwise. It stops when $\max_s\lvert V^{(t)}_\pi(s)-V^{(t-1)}_\pi(s)\rvert$ falls below a tolerance $\varepsilon$ (such as $10^{-3}$).
@@ -33,7 +39,7 @@ $V^{(t)}_\pi(s)$ is the expected utility of following $\pi$ from $s$ for at most
 \STATE $V(s)\gets0$ for all states $s$
 \REPEAT
     \FOR{each state $s$}
-        \STATE $V'(s)\gets0$ \textbf{if} $\text{IsEnd}(s)$ \textbf{else} $\sum_{s'}T(s,\pi(s),s')\bigl[\text{Reward}(s,\pi(s),s')+\gamma V(s')\bigr]$
+        \STATE $V'(s)\gets0$ \textbf{if} $\text{IsEnd}(s)$ \textbf{else} $\sum_{s'}T(s,\pi(s),s')$ $\bigl[\text{Reward}(s,\pi(s),s')+\gamma V(s')\bigr]$
     \ENDFOR
     \STATE $\delta\gets\max_s\lvert V'(s)-V(s)\rvert$; $V\gets V'$
 \UNTIL{$\delta<\varepsilon$}
@@ -47,18 +53,28 @@ $V^{(t)}_\pi(s)$ is the expected utility of following $\pi$ from $s$ for at most
 If $\gamma<1$, the iterates of policy evaluation converge to $V_\pi$, and
 
 $$
-\max_s\bigl\lvert V^{(t)}_\pi(s)-V_\pi(s)\bigr\rvert\ \le\ \gamma^t\max_s\lvert V_\pi(s)\rvert .
+\begin{aligned}
+&\max_s\bigl\lvert V^{(t)}_\pi(s)-V_\pi(s)\bigr\rvert\\
+&\qquad\le\ \gamma^t\max_s\lvert V_\pi(s)\rvert .
+\end{aligned}
 $$
 
 :::
 
 ::: {.proof}
 
+One update shrinks the largest difference between two guesses by the factor $\gamma$.
+
 1. Write the update as $V^{(t)}=B(V^{(t-1)})$, where $(BV)(s)$ is the right-hand side above (and $0$ at end states). By @thm-bellman-policy, $B(V_\pi)=V_\pi$.
 
 2. For any two functions $U,V$ on the states and any non-end $s$,
 $$
-\lvert(BU)(s)-(BV)(s)\rvert=\gamma\Bigl\lvert\sum_{s'}T(s,\pi(s),s')\bigl(U(s')-V(s')\bigr)\Bigr\rvert\le\gamma\max_{s'}\lvert U(s')-V(s')\rvert,
+\begin{aligned}
+&\lvert(BU)(s)-(BV)(s)\rvert\\
+&=\gamma\Bigl\lvert\sum_{s'}T(s,\pi(s),s')\\
+&\qquad\quad\bigl(U(s')-V(s')\bigr)\Bigr\rvert\\
+&\le\gamma\max_{s'}\lvert U(s')-V(s')\rvert,
+\end{aligned}
 $$
 because the rewards cancel and the weights $T(s,\pi(s),s')$ are non-negative and sum to $1$. At end states both sides are $0$.
 
@@ -68,7 +84,7 @@ because the rewards cancel and the weights $T(s,\pi(s),s')$ are non-negative and
 
 :::
 
-With $\gamma=1$ the same argument works whenever every rollout of $\pi$ ends with probability $1$, though the error then shrinks at a rate set by the MDP rather than by $\gamma$. In the dice game with $\gamma=1$, the chance of continuing, $\tfrac23$, plays the role of $\gamma$.
+With $\gamma=1$ the iterates still converge to $V_\pi$ whenever every rollout of $\pi$ ends with probability $1$ (not proved here: one update need no longer shrink the error). In the dice game with $\gamma=1$, the chance of continuing, $\tfrac23$, plays the role of $\gamma$.
 
 ::: {#exm-policy-evaluation-1 .example name="Evaluating the policy that stays"}
 

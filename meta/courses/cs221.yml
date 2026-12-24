@@ -67,8 +67,7 @@ exclude:
   - prob-cs188hw-4-q1
   - prob-cs188hw-5-q2
   - prob-cs188hw-6-q1
-  - rmk-a-star-search-3
-  - rmk-game-trees-modelling
+  - prp-time-limited-values
   - thm-a-star-tree-admissible
   # Problems of other courses in shared notes (scope_excludes.py, 2026-11-18); none needed for the CS221 homework (2026-11-19).
   - prob-cs70-14-q1

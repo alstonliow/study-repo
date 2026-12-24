@@ -1,8 +1,13 @@
-# AI stage 1, the first half of CS188 (meta/SPEC.md §17.17). List approved by the owner 2026-12-23.
+# AI stage 1, the first half of CS188 (meta/SPEC.md §17.17). List approved by the owner 2026-12-23,
+# maths and content revised 2026-12-24.
 # Notes in reading order (CS188 lectures 2-11); methods to write by hand in C++. Titles and links of
 # notes, homework and projects are not written here: they come from the notes and the resource files.
 topics:
-- read:
+- title: Expected values
+  read:
+  - math/probability/random-variables/expectation-and-variance
+- title: Search
+  read:
   - ai/search/search-problems
   - ai/search/tree-and-graph-search
   - ai/search/uniform-cost-search
@@ -44,6 +49,7 @@ topics:
   optional: [res-stanford-cs221-hw-pacman]
 - title: Markov Decision Processes
   read:
+  - math/probability/random-variables/conditional-expectation
   - ai/markov-decision-processes/markov-decision-processes
   - ai/markov-decision-processes/policy-evaluation
   - ai/markov-decision-processes/value-iteration
@@ -58,6 +64,7 @@ topics:
   - ai/reinforcement-learning/model-free-rl
   - ai/reinforcement-learning/exploration
   - ai/reinforcement-learning/function-approximation
+  - ai/reinforcement-learning/td-learning
   code:
   - {id: monte-carlo-values, title: Monte Carlo values, block: def-model-free-monte-carlo}
   - {id: sarsa, title: SARSA, block: def-sarsa}
