@@ -49,7 +49,11 @@ The drawback is that $\boldsymbol\phi$ is chosen by hand. A neural network learn
 For matrices $W_1,W_2$ and vectors $\mathbf{b}_1,\mathbf{b}_2$ of compatible sizes,
 
 $$
-W_2(W_1\mathbf{x}+\mathbf{b}_1)+\mathbf{b}_2=W\mathbf{x}+\mathbf{b},\qquad W=W_2W_1,\quad \mathbf{b}=W_2\mathbf{b}_1+\mathbf{b}_2 .
+\begin{gathered}
+W_2(W_1\mathbf{x}+\mathbf{b}_1)+\mathbf{b}_2\\
+=W\mathbf{x}+\mathbf{b},\\
+W=W_2W_1,\qquad\mathbf{b}=W_2\mathbf{b}_1+\mathbf{b}_2 .
+\end{gathered}
 $$
 
 So any number of linear layers defines the same hypothesis class as one linear layer (or a subset of it).
@@ -91,14 +95,42 @@ Three activation functions: sigmoid squashes to $(0,1)$, tanh to $(-1,1)$, and R
 
 :::
 
-ReLU has derivative $0$ for $z<0$: a unit whose input is negative on every example passes back no gradient and stops learning (a "dead neuron"). Activation functions balance being close to linear, so that gradients stay away from zero, against being non-linear enough to add expressive power.
+An activation should stay close to linear, so that gradients do not vanish, and still be non-linear enough to add expressive power.
+
+::: {#prp-sigmoid-saturation .proposition name="Sigmoid and tanh saturate" related="def-activation-function"}
+
+The logistic function satisfies $\sigma'(z)=\sigma(z)\bigl(1-\sigma(z)\bigr)\le\tfrac14$, with equality only at $z=0$, and $\sigma'(z)\to0$ as $\lvert z\rvert\to\infty$. Moreover $\tanh(z)=2\sigma(2z)-1$, so $\tanh'(z)=1-\tanh^2(z)\le1$, also tending to $0$ as $\lvert z\rvert\to\infty$.
+
+:::
+
+::: {.proof}
+
+1. $\sigma(z)=1/(1+e^{-z})$ gives $\sigma'(z)=e^{-z}/(1+e^{-z})^2=\sigma(z)\bigl(1-\sigma(z)\bigr)$.
+2. With $u=\sigma(z)\in(0,1)$, $u(1-u)\le\tfrac14$ with equality only at $u=\tfrac12$, that is $z=0$; and $u(1-u)\to0$ as $u\to0$ or $u\to1$.
+3. $2\sigma(2z)-1=\dfrac{2-(1+e^{-2z})}{1+e^{-2z}}=\dfrac{1-e^{-2z}}{1+e^{-2z}}=\tanh z$.
+4. Differentiating, $\tanh'(z)=1-\tanh^2(z)$, which is at most $1$ and tends to $0$ because $\lvert\tanh z\rvert\to1$.
+
+:::
+
+So a unit whose input is large in absolute value passes back almost no gradient: $\sigma'(5)\approx0.0066$ and $\sigma'(10)\approx4.5\times10^{-5}$, and large initial weights saturate sigmoid units at once. The sigmoid has a second drawback: its outputs are all positive, so for one example the gradient entries of the next unit's incoming weights all have one sign, and the updates zig-zag. $\tanh$ is centred at zero and is preferred to the sigmoid inside networks.
+
+::: {#def-leaky-relu-maxout .definition name="Leaky ReLU and maxout"}
+
+For a small fixed slope $\alpha>0$ (say $0.01$), the *leaky ReLU* is $a(z)=\max(z,\alpha z)$. A *maxout* unit with two weight vectors computes $\max(\mathbf{w}_1\cdot\mathbf{x}+b_1,\ \mathbf{w}_2\cdot\mathbf{x}+b_2)$; ReLU is the case $\mathbf{w}_1=\mathbf 0$, $b_1=0$.
+
+:::
+
+ReLU is cheap and does not saturate for positive inputs, which speeds up stochastic gradient descent a lot compared with $\tanh$. Its risk: a unit whose input is negative on every example passes back no gradient and stops learning (a *dead neuron*), which a large learning rate makes likely. The leaky ReLU keeps a small gradient there, and maxout never loses the gradient, at the price of twice the parameters. A common default is ReLU with a carefully chosen learning rate. Today's large models usually use smooth variants of it, GELU $z\,\Phi(z)$ ($\Phi$ the standard normal distribution function) and SiLU $z\,\sigma(z)$.
 
 ::: {#def-multi-layer-perceptron .definition name="Multi-layer perceptron"}
 
 A *multi-layer perceptron* (MLP, a feed-forward neural network) with one hidden layer computes
 
 $$
-\mathbf{h}=a(W_1\mathbf{x}+\mathbf{b}_1),\qquad \mathbf{z}=W_2\mathbf{h}+\mathbf{b}_2,
+\begin{aligned}
+\mathbf{h}&=a(W_1\mathbf{x}+\mathbf{b}_1),\\
+\mathbf{z}&=W_2\mathbf{h}+\mathbf{b}_2,
+\end{aligned}
 $$
 
 where $\mathbf{h}\in\mathbb{R}^m$ are the *hidden units* (activations, neurons) and $\mathbf{z}$ the output logits. A *deep* network composes $L$ such layers, $\mathbf{h}_0=\mathbf{x}$ and $\mathbf{h}_\ell=a(W_\ell\mathbf{h}_{\ell-1}+\mathbf{b}_\ell)$ for $\ell=1,\dots,L-1$, followed by a linear output layer. The parameters are all $W_\ell,\mathbf{b}_\ell$; gradients come from backpropagation (@sec-ai-deep-learning-backpropagation) and training uses (stochastic) gradient descent on, for example, the cross entropy loss.
@@ -127,32 +159,67 @@ An MLP with two inputs, four hidden units and one output logit: each hidden unit
 
 :::
 
+<!-- Repaired 2026-12-25 (path stage 3): the activation material gathered before the MLP definition; the minibatch forward and backward pass (prp-mlp-backward and the training loop) added, our own statement and proof; the remark written as prose. -->
+
 <!-- Added 2026-11-21 from Stanford CS231n course notes (Neural networks part 1: activation functions, layer-wise organization, sizing networks, representational power; minimal case study), in our own wording; the numbers were computed in Python; proofs written out in steps. -->
 
-::: {#prp-sigmoid-saturation .proposition name="Sigmoid and tanh saturate" related="def-activation-function"}
+To program it, stack the $N$ inputs of a minibatch as the rows of $H_0=X\in\mathbb{R}^{N\times D}$. Layer $\ell$ then computes $Z_\ell=H_{\ell-1}W_\ell^{\mathsf T}+\mathbf{1}\mathbf{b}_\ell^{\mathsf T}$, one row per example, and $H_\ell=a(Z_\ell)$ for $\ell<L$. The logits are $Z_L$, the rows of $P$ are their softmaxes, and the loss is the mean $J=-\frac1N\sum_i\log P_{i,y_i}$. The forward pass keeps every $H_\ell$ and $Z_\ell$ for the backward pass.
 
-The logistic function satisfies $\sigma'(z)=\sigma(z)\bigl(1-\sigma(z)\bigr)\le\tfrac14$, with equality only at $z=0$, and $\sigma'(z)\to0$ as $\lvert z\rvert\to\infty$. Moreover $\tanh(z)=2\sigma(2z)-1$, so $\tanh'(z)=1-\tanh^2(z)\le1$, also tending to $0$ as $\lvert z\rvert\to\infty$.
+::: {#prp-mlp-backward .proposition name="Backward pass of a multi-layer perceptron" related="def-backpropagation"}
+
+Let $Y\in\mathbb{R}^{N\times K}$ have the one-hot labels as rows and write $G_\ell=\partial J/\partial Z_\ell$. Then $G_L=(P-Y)/N$, and for $\ell=L,\dots,1$
+
+$$
+\begin{aligned}
+\frac{\partial J}{\partial W_\ell}&=G_\ell^{\mathsf T}H_{\ell-1},\\
+\frac{\partial J}{\partial\mathbf{b}_\ell}&=G_\ell^{\mathsf T}\mathbf{1},
+\end{aligned}
+$$
+
+where $G_\ell^{\mathsf T}\mathbf{1}$ holds the column sums of $G_\ell$, and for $\ell\ge2$, $G_{\ell-1}=(G_\ell W_\ell)\odot a'(Z_{\ell-1})$. For ReLU, $a'(z)$ is $1$ if $z>0$ and $0$ otherwise (the value $0$ is taken at $z=0$).
 
 :::
 
 ::: {.proof}
 
-1. $\sigma(z)=1/(1+e^{-z})$ gives $\sigma'(z)=e^{-z}/(1+e^{-z})^2=\sigma(z)\bigl(1-\sigma(z)\bigr)$.
-2. With $u=\sigma(z)\in(0,1)$, $u(1-u)\le\tfrac14$ with equality only at $u=\tfrac12$, that is $z=0$; and $u(1-u)\to0$ as $u\to0$ or $u\to1$.
-3. $2\sigma(2z)-1=\dfrac{2-(1+e^{-2z})}{1+e^{-2z}}=\dfrac{1-e^{-2z}}{1+e^{-2z}}=\tanh z$.
-4. Differentiating, $\tanh'(z)=1-\tanh^2(z)$, which is at most $1$ and tends to $0$ because $\lvert\tanh z\rvert\to1$.
+1. For one example the gradient of the cross entropy loss in its logits is $\mathbf{p}-\mathbf{e}_y$ (@thm-cross-entropy-gradient), and $J$ is the mean over $N$ examples. So $G_L=(P-Y)/N$.
+2. $Z_\ell^{\mathsf T}=W_\ell H_{\ell-1}^{\mathsf T}+\mathbf{b}_\ell\mathbf{1}^{\mathsf T}$ is a matrix product plus a bias broadcast over the $N$ columns. By @prp-matrix-product-gradient, $\partial J/\partial W_\ell=G_\ell^{\mathsf T}H_{\ell-1}$ and $\partial J/\partial H_{\ell-1}=G_\ell W_\ell$. The gradient of $\mathbf{b}_\ell$ is summed over the columns.
+3. $H_{\ell-1}=a(Z_{\ell-1})$ is elementwise, so $G_{\ell-1}=(\partial J/\partial H_{\ell-1})\odot a'(Z_{\ell-1})$.
 
 :::
 
-So a unit whose input is large in absolute value passes back almost no gradient: $\sigma'(5)\approx0.0066$ and $\sigma'(10)\approx4.5\times10^{-5}$. Large initial weights saturate sigmoid units at once. The sigmoid has a second drawback: its outputs are all positive, so for the next layer's weights $\mathbf{w}$ the gradient $\text{grad}(z)\,\mathbf{h}$ has entries all of one sign, and the updates zig-zag. $\tanh$ is centred at zero and is preferred to the sigmoid inside networks.
+```{=latex}
+\begin{algorithm}
+\caption{Training a multi-layer perceptron}
+\begin{algorithmic}
+\INPUT data $(\mathbf{x}_i,y_i)$, layer sizes, learning rate $\eta$, number of epochs
+\OUTPUT parameters $W_\ell,\mathbf{b}_\ell$
+\STATE $W_\ell\gets$ small random entries, $\mathbf{b}_\ell\gets\mathbf0$
+\FOR{each epoch}
+    \FOR{each minibatch $(X,\mathbf{y})$ of the shuffled data}
+        \STATE $H_0\gets X$; $N\gets$ number of rows of $X$
+        \FOR{$\ell=1$ \TO $L$}
+            \STATE $Z_\ell\gets H_{\ell-1}W_\ell^{\mathsf T}+\mathbf{1}\mathbf{b}_\ell^{\mathsf T}$
+            \STATE if $\ell<L$: $H_\ell\gets\max(Z_\ell,0)$
+        \ENDFOR
+        \STATE subtract from each row of $Z_L$ its maximum
+        \STATE $P\gets$ softmax of each row of $Z_L$
+        \STATE $G\gets(P-Y)/N$
+        \FOR{$\ell=L$ \TO $1$ \textbf{step} $-1$}
+            \STATE $dW_\ell\gets G^{\mathsf T}H_{\ell-1}$
+            \STATE $d\mathbf{b}_\ell\gets$ column sums of $G$
+            \STATE if $\ell>1$: $G\gets(GW_\ell)\odot[Z_{\ell-1}>0]$
+        \ENDFOR
+        \FOR{$\ell=1$ \TO $L$}
+            \STATE $W_\ell\gets W_\ell-\eta\,dW_\ell$; $\mathbf{b}_\ell\gets\mathbf{b}_\ell-\eta\,d\mathbf{b}_\ell$
+        \ENDFOR
+    \ENDFOR
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+```
 
-::: {#def-leaky-relu-maxout .definition name="Leaky ReLU and maxout"}
-
-For a small fixed slope $\alpha>0$ (say $0.01$), the *leaky ReLU* is $a(z)=\max(z,\alpha z)$. A *maxout* unit with two weight vectors computes $\max(\mathbf{w}_1\cdot\mathbf{x}+b_1,\ \mathbf{w}_2\cdot\mathbf{x}+b_2)$; ReLU is the case $\mathbf{w}_1=\mathbf 0$, $b_1=0$.
-
-:::
-
-ReLU is cheap and does not saturate for positive inputs, which speeds up training by stochastic gradient descent a lot compared with $\tanh$; its risk is the dead unit noted after @def-activation-function, made likely by a large learning rate. The leaky ReLU keeps a small gradient for negative inputs, and maxout never has zero gradient on both pieces, at the price of doubling the parameters. A common default is ReLU with a carefully chosen learning rate.
+An *epoch* is one pass over the data, shuffled and cut into minibatches. The parameters change only after the whole backward pass, so every $G$ is computed with the old $W_\ell$. The weights must be random, not zero (@prp-he-initialization says how large). One forward and backward pass with all numbers is in @exm-neural-networks-backward-pass.
 
 ::: {#exm-network-size .example name="Counting neurons and parameters"}
 
@@ -160,9 +227,5 @@ A network with $3$ inputs, two hidden layers of $4$ units and one output is call
 
 :::
 
-::: {#rmk-neural-networks-representational-power .remark name="Representational power and size"}
-
-An MLP with one hidden layer and a non-polynomial activation can approximate any continuous function on a compact set arbitrarily well, given enough hidden units (the universal approximation theorem, Cybenko 1989 for the sigmoid; not proved here). This says little about learning: deeper networks represent the functions met in practice with far fewer units and are easier to fit by gradient descent. Larger networks can represent more complex functions and overfit more easily, but the remedy is regularization (@def-regularization, @sec-ai-dl-training-dropout) rather than a smaller network: small networks have fewer, worse local minima, and their final loss varies much more from one initialization to the next.
-
-:::
+**What depth and size give.** An MLP with one hidden layer and a non-polynomial activation can approximate any continuous function on a compact set arbitrarily well, given enough hidden units (the universal approximation theorem, Cybenko 1989 for the sigmoid; not proved here). This says little about learning: deeper networks represent the functions met in practice with far fewer units and are easier to fit by gradient descent. Larger networks overfit more easily, but the remedy is regularization (@def-regularization, @sec-ai-dl-training-dropout) rather than a smaller network: small networks have fewer, worse local minima, and their final loss varies much more from one initialization to the next.
 

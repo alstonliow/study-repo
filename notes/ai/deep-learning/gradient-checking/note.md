@@ -1,13 +1,13 @@
 ---
 title: "Numerical Gradients and Gradient Checking"
 sources: [cs231n-3, cs231n-7]
-requires: [ai/deep-learning/backpropagation, math/calculus/matrix/computing-derivatives/finite-difference-checks]
+requires: [ai/deep-learning/backpropagation]
 relations:
   related: [math/calculus/matrix/computing-derivatives/finite-difference-checks]
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford CS231n course notes (Optimization: numerical and analytic gradients; Neural networks part 3: gradient checks), in our own wording; the example was computed in Python. The error theorem was merged 2026-11-24 (owner) into @thm-finite-difference-error in @sec-math-calculus-matrix-computing-derivatives-finite-difference-checks, which keeps its id. -->
+<!-- Added 2026-11-21 from Stanford CS231n course notes (Optimization: numerical and analytic gradients; Neural networks part 3: gradient checks), in our own wording; the example was computed in Python. The error theorem was merged 2026-11-24 (owner) into @thm-finite-difference-error in @sec-math-calculus-matrix-computing-derivatives-finite-difference-checks, which keeps its id. Repaired 2026-12-25 (path stage 3): the Taylor argument for the two errors is written out here (finite-difference checks left the path), the floor in the algorithm added, the two remarks written as prose. -->
 
 Backpropagation (@def-backpropagation) computes exact gradients fast, but its code is easy to get wrong. Finite differences compute gradients slowly from loss values alone, so comparing the two catches most bugs. The exercise @prob-backpropagation-gradient-check-code implements the numerical side.
 
@@ -16,7 +16,10 @@ Backpropagation (@def-backpropagation) computes exact gradients fast, but its co
 For $f:\mathbb{R}^p\to\mathbb{R}$, a point $\boldsymbol\theta$, a step $h>0$ and the unit vectors $\mathbf{e}_i$, the *forward difference* and the *centred difference* approximations of $\partial f/\partial\theta_i$ are
 
 $$
-\frac{f(\boldsymbol\theta+h\mathbf{e}_i)-f(\boldsymbol\theta)}{h},\qquad \frac{f(\boldsymbol\theta+h\mathbf{e}_i)-f(\boldsymbol\theta-h\mathbf{e}_i)}{2h}.
+\begin{gathered}
+\frac{f(\boldsymbol\theta+h\mathbf{e}_i)-f(\boldsymbol\theta)}{h},\\[4pt]
+\frac{f(\boldsymbol\theta+h\mathbf{e}_i)-f(\boldsymbol\theta-h\mathbf{e}_i)}{2h}.
+\end{gathered}
 $$
 
 The *numerical gradient* collects one of them for $i=1,\dots,p$; it costs $p+1$ or $2p$ evaluations of $f$.
@@ -46,7 +49,19 @@ The centred difference is the slope of the secant through $t\pm h$ (dashed); it 
 
 :::
 
-The forward difference has error $O(h)$ and the centred difference error $O(h^2)$ (@thm-finite-difference-error, proved there for any direction and any normed output space).
+The two differ in accuracy. Put $g(t)=f(\boldsymbol\theta+t\mathbf{e}_i)$, so that $g'(0)=\partial f/\partial\theta_i$, and let $g$ be three times continuously differentiable. Taylor's theorem and the two differences give
+
+$$
+\begin{aligned}
+g(\pm h)&=g(0)\pm h\,g'(0)\\
+&\quad+\tfrac{h^2}{2}g''(0)+O(h^3),\\
+\frac{g(h)-g(0)}{h}&=g'(0)\\
+&\quad+\tfrac h2\,g''(0)+O(h^2),\\
+\frac{g(h)-g(-h)}{2h}&=g'(0)+O(h^2).
+\end{aligned}
+$$
+
+In the centred difference the terms in $h^2$ cancel, so its error is $O(h^2)$ while that of the forward difference is $O(h)$. The same holds for any direction and for vector outputs (@thm-finite-difference-error).
 
 ::: {#exm-finite-difference-cube .example name="The derivative of a cube"}
 
@@ -105,26 +120,23 @@ An absolute difference means nothing without the scale of the gradient: $10^{-4}
 \STATE $\mathbf{a}\gets\nabla f(\boldsymbol\theta)$; $r\gets0$
 \FOR{$m$ coordinates $i$ chosen at random}
     \STATE $n\gets\bigl(f(\boldsymbol\theta+h\mathbf{e}_i)-f(\boldsymbol\theta-h\mathbf{e}_i)\bigr)/(2h)$
-    \STATE $r\gets\max\bigl(r,\ \lvert a_i-n\rvert/\max(\lvert a_i\rvert,\lvert n\rvert)\bigr)$
+    \STATE $s\gets\max(\lvert a_i\rvert,\lvert n\rvert,10^{-12})$
+    \STATE $r\gets\max(r,\ \lvert a_i-n\rvert/s)$
 \ENDFOR
 \RETURN $r$
 \end{algorithmic}
 \end{algorithm}
 ```
 
-::: {#rmk-gradient-checking-1 .remark name="Practical rules for gradient checks"}
+The floor $10^{-12}$ in the algorithm covers $a_i=n=0$, which is common: the weights into a dead ReLU unit have gradient exactly $0$.
+
+**Practical rules.**
 
 1. Use double precision and the centred formula.
-2. *Kinks.* ReLU, max and the hinge loss (@def-multiclass-svm-loss) are not differentiable everywhere. If $\boldsymbol\theta\pm h\mathbf{e}_i$ straddles a kink, the numerical gradient mixes the two one-sided slopes and disagrees with the analytic one, without any bug. Using few data points makes crossing a kink less likely; one can also record whether any $\max$ changed its winner between the two evaluations.
-3. Check with only a few examples and a few random coordinates per parameter tensor, which is cheap; make sure every tensor is checked.
-4. Turn off randomness in the forward pass (dropout, data augmentation), or fix its seed, so that both evaluations compute the same function.
+2. *Kinks.* ReLU, max and the hinge loss (@def-multiclass-svm-loss) are not differentiable everywhere. If the interval from $\boldsymbol\theta-h\mathbf{e}_i$ to $\boldsymbol\theta+h\mathbf{e}_i$ crosses a kink, the numerical gradient mixes the two one-sided slopes and disagrees with the analytic one, without any bug. Few data points make this less likely; one can also record whether any $\max$ changed its winner between the two evaluations.
+3. Check with a few examples and a few random coordinates per parameter tensor, and check every tensor.
+4. Switch off randomness in the forward pass (dropout, data augmentation), or fix its seed, so that both evaluations compute the same function.
 5. Check the data loss without regularization as well: a correct penalty term can hide a wrong data gradient that is small beside it.
-6. Check after a short period of training too, not only at initialization, where special values (zero biases, symmetric weights) can hide errors.
+6. Check after a short period of training too: at initialization, special values (zero biases, symmetric weights) can hide errors.
 
-:::
-
-::: {#rmk-gradient-checking-2 .remark name="Sanity checks before training"}
-
-Before a long run: with small random weights and $K$ classes, the cross entropy loss should start near $\log K$, since every class gets probability about $1/K$ ($\log10\approx2.303$ for ten classes); increasing the regularization strength should increase the loss; and the model should reach nearly zero loss on a tiny subset of the training data (say 20 examples) with regularization off. A model that cannot overfit a tiny subset has a bug.
-
-:::
+**Sanity checks before training.** With small random weights and $K$ classes, the cross entropy loss should start near $\log K$, since every class gets probability about $1/K$ ($\log10\approx2.303$ for ten classes). Increasing the regularization strength should increase the loss. With regularization off, the model should reach nearly zero loss on a tiny subset of the data (say $20$ examples); a model that cannot has a bug.
