@@ -10,11 +10,7 @@ status: draft
 
 A multiclass linear model (@def-softmax) gives each class $k\in\{0,\dots,K-1\}$ a score $s_k=\mathbf{w}_k\cdot\mathbf{x}+b_k$, the vector $\mathbf{s}=W\mathbf{x}+\mathbf{b}$. The cross entropy loss (@def-cross-entropy-loss) reads the scores as log-probabilities. The *multiclass SVM loss* reads them only through their differences: it asks the correct score to beat every other score by a fixed margin.
 
-::: {#rmk-bias-trick .remark name="The bias trick"}
-
-Appending a constant coordinate $1$ to every input, $\tilde{\mathbf{x}}=(\mathbf{x},1)$, and the column $\mathbf{b}$ to $W$, $\tilde W=[W\ \mathbf{b}]$, gives $\tilde W\tilde{\mathbf{x}}=W\mathbf{x}+\mathbf{b}$. So a linear model with biases is a linear map on the extended inputs, and formulas may be written for $\mathbf{s}=W\mathbf{x}$ alone.
-
-:::
+Appending a constant coordinate $1$ to every input, $\tilde{\mathbf{x}}=(\mathbf{x},1)$, and the column $\mathbf{b}$ to $W$, $\tilde W=[W\ \mathbf{b}]$, gives $\tilde W\tilde{\mathbf{x}}=W\mathbf{x}+\mathbf{b}$ (the *bias trick*). So formulas may be written for $\mathbf{s}=W\mathbf{x}$ alone.
 
 Each row $\mathbf{w}_k$ is a *template* for class $k$: the score is an inner product, large when $\mathbf{x}$ looks like $\mathbf{w}_k$. For images, the learnt rows look like blurred average images of their classes, one template per class, which is why a linear model cannot represent a class with several distinct appearances.
 
@@ -23,13 +19,19 @@ Each row $\mathbf{w}_k$ is a *template* for class $k$: the score is an inner pro
 For scores $\mathbf{s}\in\mathbb{R}^K$, a correct class $y$ and a margin $\Delta>0$, the *multiclass SVM* (hinge) *loss* is
 
 $$
-L(\mathbf{s},y)=\sum_{j\ne y}\max\bigl(0,\ s_j-s_y+\Delta\bigr).
+\begin{gathered}
+L(\mathbf{s},y)=\\
+\sum_{j\ne y}\max\bigl(0,\ s_j-s_y+\Delta\bigr).
+\end{gathered}
 $$
 
 For a linear model $\mathbf{s}=W\mathbf{x}_i$ on training data $(\mathbf{x}_i,y_i)_{i=1}^N$, the regularized objective is
 
 $$
-J(W)=\frac1N\sum_{i=1}^{N}L(W\mathbf{x}_i,y_i)+\lambda\sum_{k,l}W_{kl}^2 .
+\begin{aligned}
+J(W)&=\frac1N\sum_{i=1}^{N}L(W\mathbf{x}_i,y_i)\\
+&\quad+\lambda\sum_{k,l}W_{kl}^2 .
+\end{aligned}
 $$
 
 :::
@@ -94,7 +96,10 @@ One term $\max(0,s_j-s_y+\Delta)$ of the multiclass SVM loss as a function of th
 Let $\mathbf{s}=W\mathbf{x}$ and suppose no term of $L$ has $s_j-s_y+\Delta=0$. Let $\mathbb 1_j=1$ if $s_j-s_y+\Delta>0$ and $0$ otherwise ($j\ne y$). Then $L$ is differentiable at $W$ and its gradient has rows
 
 $$
-\nabla_{\mathbf{w}_j}L=\mathbb 1_j\,\mathbf{x}\quad(j\ne y),\qquad \nabla_{\mathbf{w}_y}L=-\Bigl(\sum_{j\ne y}\mathbb 1_j\Bigr)\mathbf{x}.
+\begin{aligned}
+\nabla_{\mathbf{w}_j}L&=\mathbb 1_j\,\mathbf{x}\quad(j\ne y),\\
+\nabla_{\mathbf{w}_y}L&=-\Bigl(\sum_{j\ne y}\mathbb 1_j\Bigr)\mathbf{x}.
+\end{aligned}
 $$
 
 :::
@@ -124,8 +129,4 @@ If $W$ gives zero data loss $\frac1N\sum_iL(W\mathbf{x}_i,y_i)$, then so does $c
 
 The $\ell_2$ penalty (@def-regularization) picks among these the weights of smallest norm, which spreads weight over many input dimensions instead of a few. The same scaling shows that $\Delta$ itself carries no information once $\lambda$ is free: replacing $W$ by $W/\Delta$ turns margin $\Delta$ into margin $1$ and only rescales $\lambda$, so in practice $\Delta=1$.
 
-::: {#rmk-svm-versus-softmax .remark name="SVM loss versus cross entropy"}
-
-The SVM loss is satisfied once every margin holds: further changes of the scores do not change it (@exm-multiclass-svm-loss-1). The cross entropy loss is never exactly $0$ and keeps pushing the correct probability towards $1$. So adding a training example whose margins already hold leaves the SVM loss unchanged but increases the cross entropy loss. In accuracy the two classifiers are usually comparable; the softmax classifier also yields calibrated-looking probabilities, whose sharpness depends on the regularization strength.
-
-:::
+**SVM loss or cross entropy.** The SVM loss is satisfied once every margin holds: further changes of the scores do not change it (@exm-multiclass-svm-loss-1). The cross entropy loss is never exactly $0$ and keeps pushing the correct probability towards $1$. So a training example whose margins already hold contributes $0$ to the SVM loss, but still a positive amount to the cross entropy loss. In accuracy the two are usually comparable; the softmax classifier also gives probabilities, whose sharpness depends on the regularization strength.

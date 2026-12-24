@@ -14,7 +14,7 @@ Code such as "transpose the last two axes, then multiply" is easy to get wrong, 
 Give each axis of the input tensors $x^{(1)},\dots,x^{(r)}$ a name, so that each input is labelled by a list of names, and name the output's axes by a list $O$ of some of these names. Axes with the same name must have the same size. The *einsum* $x^{(1)},\dots,x^{(r)}\to O$ is the tensor indexed by the names in $O$ with
 
 $$
-y[O]=\sum_{\text{names not in }O}\ \prod_{t=1}^{r}x^{(t)}[\text{its names}],
+y[O]=\sum_{\substack{\text{names}\\\text{not in }O}}\prod_{t=1}^{r}x^{(t)}[\text{its names}],
 $$
 
 the sum running over all values of the names that are absent from the output.
@@ -179,8 +179,4 @@ Splitting one row of $x$ in the example: the axis of size $8$ becomes two axes o
 
 :::
 
-::: {#rmk-einsum-1 .remark name="Cost of an einsum"}
-
-Computed directly, an einsum loops once over every combination of values of all names, kept and summed, so it costs the product of the sizes of all distinct names. For the matrix product that is $nmp$. With three or more inputs, the order in which pairs are contracted can change this cost a great deal; libraries choose an order for you.
-
-:::
+**Cost.** Computed directly, an einsum loops once over every combination of values of all names, kept and summed, so it costs the product of the sizes of all distinct names: $nmp$ for the matrix product. With three or more inputs, the order in which pairs are contracted can change the cost a great deal; libraries choose an order for you.

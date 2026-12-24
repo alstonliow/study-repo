@@ -14,7 +14,10 @@ In machine learning, data, model parameters, gradients and intermediate results 
 A *tensor* of *shape* $(n_1,\dots,n_k)$ is an array $x$ of real numbers with one entry
 
 $$
-x[i_1,\dots,i_k]\in\mathbb{R},\qquad 0\le i_j<n_j\ (j=1,\dots,k),
+\begin{gathered}
+x[i_1,\dots,i_k]\in\mathbb{R},\\
+0\le i_j<n_j\ (j=1,\dots,k),
+\end{gathered}
 $$
 
 for each tuple of indices. The number $k$ of indices is its *rank* (or number of *dimensions* or *axes*), and $n_j$ is the size of axis $j$. A scalar is a rank-$0$ tensor, a vector a rank-$1$ tensor and a matrix a rank-$2$ tensor. The tensor has $n_1n_2\cdots n_k$ entries.
@@ -25,7 +28,7 @@ Indices start at $0$, as in code. Rank here counts axes; it is not the rank of a
 
 ::: {#exm-tensor-shapes .example name="Typical shapes"}
 
-A dataset of $N$ points in $\mathbb{R}^D$ is a tensor of shape $(N,D)$: examples are *batched* along the first axis. $N$ sequences of length $L$ with a vector in $\mathbb{R}^D$ at each position form a tensor of shape $(N,L,D)$. $N$ colour images of height $H$ and width $W$ with $C=3$ channels form a tensor of shape $(N,H,W,C)$. A layer of a neural network that maps $\mathbb{R}^{D_{\text{in}}}$ to $\mathbb{R}^{D_{\text{out}}}$ stores a weight tensor of shape $(D_{\text{in}},D_{\text{out}})$, and a whole model's parameters are a collection of such tensors.
+A dataset of $N$ points in $\mathbb{R}^D$ is a tensor of shape $(N,D)$: examples are *batched* along the first axis. $N$ sequences of length $L$ with a vector in $\mathbb{R}^D$ at each position form a tensor of shape $(N,L,D)$. $N$ colour images of height $H$ and width $W$ with $C=3$ channels form a tensor of shape $(N,H,W,C)$. A layer of a neural network that maps $\mathbb{R}^{D_{\text{in}}}$ to $\mathbb{R}^{D_{\text{out}}}$ stores a weight tensor of shape $(D_{\text{out}},D_{\text{in}})$, in some programs its transpose, and a whole model's parameters are a collection of such tensors.
 
 :::
 
@@ -164,8 +167,4 @@ Batched matrix multiplication: each of the $B=2$ slices of $x$ (shape $2\times3$
 
 :::
 
-::: {#rmk-tensors-1 .remark name="Vectorize"}
-
-The same result can often be computed by a Python loop over entries or by one tensor operation. The tensor operation runs as optimized compiled code (on a GPU for large tensors) and is typically orders of magnitude faster, so computations should be expressed as a few tensor operations whenever possible. Finding such an expression is a small puzzle; @sec-ai-deep-learning-einsum gives a notation that keeps the axes legible.
-
-:::
+**Vectorize.** The same result can often be computed by a Python loop over entries or by one tensor operation. The tensor operation runs as compiled code (on a GPU for large tensors) and is typically orders of magnitude faster, so write computations as a few tensor operations. Finding them is a small puzzle; @sec-ai-deep-learning-einsum gives a notation that keeps the axes readable.
