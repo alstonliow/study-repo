@@ -49,10 +49,10 @@ Generated from the notes by `make readme`:
 | Artificial Intelligence | Search, Games and Constraints | 3 | 15 | 21 | 17 |
 |  | Probabilistic Reasoning | 4 | 27 | 17 | 21 |
 |  | Machine Learning | 7 | 35 | 29 | 52 |
-|  | Deep Learning | 5 | 39 | 47 | 73 |
+|  | Deep Learning | 5 | 40 | 47 | 73 |
 |  | Natural Language Processing and Language Models | 7 | 49 | 21 | 49 |
 |  | Reinforcement Learning and Control | 3 | 26 | 25 | 15 |
-| **Total** | | **249** | **1601** | **3095** | **2172** |
+| **Total** | | **249** | **1602** | **3095** | **2172** |
 
 55 courses are mapped onto the topic tree:
 
