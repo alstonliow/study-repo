@@ -156,8 +156,7 @@ chapters:
   points:
   - id: '14.1'
     title: Transformer blocks
-    covers: [def-transformer-block, def-encoder-decoder-transformer, def-sinusoidal-positional-encoding,
-      rmk-attention-and-transformers-norm-placement]
+    covers: [def-transformer-block, def-encoder-decoder-transformer, def-sinusoidal-positional-encoding]
 - num: 15
   title: Generative models
   points:
