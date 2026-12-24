@@ -12,6 +12,13 @@ outline_from: Stanford CS224N course notes (Winter 2019 notes 2, 3 and 5, Winter
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # AI stage 5 (2026-12-25): the backward pass added to the self-attention note is not taught here.
+  - exm-self-attention-backward
+  - prp-attention-backward
+  # AI stage 5 (2026-12-25): the statistical comparison of models added to the evaluation note is not taught here.
+  - def-mcnemar-test
+  - def-wilson-interval
+  - prp-paired-accuracy-difference
   # Stanford CS336 coding exercises in the shared optimizer note (2026-12-03).
   - prob-adamw-step-code
   - prob-cosine-schedule-code
@@ -107,7 +114,7 @@ chapters:
     covers: [ai/sequence-models/recurrence-vs-attention]
   - id: '6.2'
     title: Self-attention
-    covers: [ai/sequence-models/attention-and-transformers]
+    covers: [ai/sequence-models/self-attention, ai/sequence-models/attention-and-transformers]
   - id: '6.3'
     title: Position representations
     covers: [ai/sequence-models/position-representations]
