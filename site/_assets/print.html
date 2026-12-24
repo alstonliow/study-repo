@@ -1,0 +1,455 @@
+<!-- Printing a page or saving it as a PDF, in the look of the LaTeX PDFs (meta/SPEC.md §15.1).
+     The printer button in the navbar and Cmd+P (Ctrl+P) run print(): fonts, figures and maths
+     are waited for, then the browser's dialog opens. File > Print runs dress() only.
+     Nothing here changes what a reader sees: afterprint may never fire, so there is nothing to
+     undo. dress() adds elements hidden on the screen (.print-only) and attributes that only the
+     print rules use. Every print rule of the site is in the second <style>, which
+     build/make_site.py writes to bundle/print.css and loads after all other styles. -->
+<style>
+@font-face { font-family: "Study CM"; src: url("study-cm-regular.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "Study CM"; src: url("study-cm-italic.woff") format("woff"); font-style: italic; font-display: swap; }
+@font-face { font-family: "Study CM"; src: url("study-cm-bold.woff") format("woff"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Study CM"; src: url("study-cm-bolditalic.woff") format("woff"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Study CM Mono"; src: url("study-cm-mono.woff") format("woff"); font-display: swap; }
+/* here, not below: WebKit ignores the margins in a print-only style sheet. 896 px between top and bottom:
+   with a broken px a box moved to the next page leaves a hairline */
+@page { size: A4; margin: 28mm 30mm 31.93mm; }
+.print-only { display: none; }
+.print-btn { border: 0; background: none; color: inherit; line-height: 1; }
+.print-btn .spinner-border { display: none; width: 0.95em; height: 0.95em; border-width: 0.14em; vertical-align: -0.1em; }
+.print-btn.busy .spinner-border { display: inline-block; }
+.print-btn.busy .bi { display: none; }
+</style>
+<style media="print">
+@page {
+  @top-left { font: italic 9.5pt "Study CM", serif; vertical-align: bottom; padding-bottom: 7mm; }
+  @top-right { font: italic 9.5pt "Study CM", serif; vertical-align: bottom; padding-bottom: 7mm; }
+  @bottom-center { content: counter(page); font: 10pt "Study CM", serif; vertical-align: top; padding-top: 8mm; } }
+@page :first { @top-left { content: none; } @top-right { content: none; } }
+
+/* ---------- light colours, also from a dark page ---------- */
+:root, html body.quarto-dark {
+  /* tokens:print */
+  /* role */
+  --defc: #0068a7;
+  --thmc: #9d4616;
+  --exc: #437224;
+  --violet: #734f99;
+  --notec: #5f6469;
+  --rule: #dedad3;
+  --probbg: #f2f0eb;
+  --probfg: #2f3338;
+  --accent: #0068a7;
+  --sidebg: #f6f3ee;
+  --danger: #a03f40;
+  /* progress */
+  --pg-new: #5f6469;
+  --pg-learned: #0068a7;
+  --pg-reviewing: #865900;
+  --pg-mastered: #437224;
+  /* categorical */
+  --cm-0: #0068a7;
+  --cm-1: #9d4616;
+  --cm-2: #437224;
+  --cm-3: #734f99;
+  --cm-4: #865900;
+  --cm-5: #007475;
+  --field-0: #0068a7;
+  --field-1: #9d4616;
+  --field-2: #437224;
+  --field-3: #734f99;
+  --trace-up: #865900;
+  --trace-down: #007475;
+  --goal: #734f99;
+  /* practice */
+  --lc-easy: #437224;
+  --lc-medium: #865900;
+  --lc-hard: #a03f40;
+  --lc-card: #ffffff;
+  /* rank */
+  --lv-cf-le1199: #60686f;
+  --lv-cf-1200-1399: #237532;
+  --lv-cf-1400-1599: #0a7081;
+  --lv-cf-1600-1799: #1b61cd;
+  --lv-cf-1800-1999: #4c4fd1;
+  --lv-cf-2000-2199: #9234c4;
+  --lv-cf-2200-2399: #995400;
+  --lv-cf-2400-2599: #c31d1d;
+  --lv-cf-2600-2799: #c41e1e;
+  --lv-cf-2800-2999: #a01010;
+  --lv-cf-3000-plus: #6b0000;
+  --lv-usaco-bronze: #915827;
+  --lv-usaco-silver: #5e6874;
+  --lv-usaco-gold: #826100;
+  --lv-usaco-platinum: #326e85;
+  /* block */
+  --db-def-bg: #deefff;
+  --db-def-line: #97c3e9;
+  --db-def-title: #004b88;
+  --db-org-bg: #fee7dd;
+  --db-org-line: #e6b098;
+  --db-org-title: #7d2800;
+  --db-ex-bg: #e5f1e0;
+  --db-ex-line: #acc89d;
+  --db-ex-title: #285500;
+  --db-tel-bg: #ddf2f1;
+  --db-tel-line: #94c9c9;
+  --db-tel-title: #005758;
+  --db-blue-bg: #deefff;
+  --db-blue-title: #004b88;
+  --db-blue-text: #004b88;
+  --db-blue-icon: #60ace9;
+  --db-yel-bg: #f6ebda;
+  --db-yel-title: #683d00;
+  --db-yel-text: #683d00;
+  --db-yel-icon: #c89d50;
+  --db-pur-bg: #f1e9fc;
+  --db-pur-title: #57337a;
+  --db-pur-text: #57337a;
+  --db-pur-icon: #b493db;
+  --db-grn-bg: #e5f1e0;
+  --db-grn-title: #285500;
+  --db-grn-text: #285500;
+  --db-grn-icon: #87b46e;
+  --db-card: #ffffff;
+  --db-line: #dedad3;
+  --db-head: #f8f7f4;
+  --db-muted: #5f6469;
+  /* code */
+  --db-code-bg: #171b20;
+  --db-code-fg: #e2e5e8;
+  --db-code-dim: #94999e;
+  --db-code-prompt: #90c273;
+  --code-str: #90c273;
+  --code-kw: #c39dee;
+  --code-num: #d9a850;
+  --code-fn: #63b9fe;
+  --code-tag-bg: #d9a850;
+  --code-tag-fg: #3d2a02;
+  --code-btn-bg: #e2e5e8;
+  --code-btn-fg: #373b40;
+  --code-btn-hover: #ffffff;
+  /* anim */
+  --anim-bg: #fcfaf6;
+  --anim-ink: #181b1e;
+  --anim-sub: #5f6469;
+  --anim-faint: #dedad3;
+  --anim-panel: #f2f0eb;
+  --anim-current: #0068a7;
+  --anim-frontier: #9d4616;
+  --anim-final: #437224;
+  --anim-highlight: #0068a7;
+  --anim-reject: #a03f40;
+  --anim-update: #007475;
+  --anim-rbred: #a33460;
+  /* /tokens:print */
+  --bs-body-bg: #fff; --bs-body-color: #000; --bs-heading-color: #000; --bs-emphasis-color: #000;   /* tokens:allow print */
+  --bs-secondary-color: #000; --bs-link-color: #000; --bs-code-color: #000; --bs-border-color: var(--rule);   /* tokens:allow print */
+  --bs-table-bg: transparent; --bs-table-color: #000; color-scheme: light;   /* tokens:allow print */
+  --db-code-bg: #f1f3f5; --db-code-fg: #000; --db-code-dim: var(--notec); --db-code-prompt: var(--exc);   /* tokens:allow print: code on a light ground */
+  --code-str: var(--exc); --code-kw: var(--defc); --code-num: var(--thmc); --code-fn: #000;   /* tokens:allow print */
+}
+html body.quarto-dark .tikz-figure img.tikz-day { display: inline !important; }
+html body .tikz-figure img.tikz-night { display: none !important; }
+
+/* ---------- only the content: whatever else is on the page stays on the screen ---------- */
+body > :not(#quarto-content), #quarto-content:not(.print-page) > :not(.print-page) { display: none !important; }
+.print-page :is(nav, input, select, textarea, .anchorjs-link, .pg-mark, .pg-dot, .pg-note-row, .pg-end, .pg-count, .list-head, .rv-bar, .rv-status,
+  .problem-table, .sol-none, .summary-filters, .summary-src, .beyond-summary, .course-banner, .export-builder, .wg, .t-bar, .tikz-src,
+  .run-bar, .run-edit, .run-out, .act, .path .now, .path .dock, .lc-head, .lc-filter, .screen-reader-only, .visually-hidden),
+.print-page button:not(.anim-keys button, .lc-part) { display: none !important; }
+.print-page details:not([open]):not(.part-card details) { display: none; }
+.print-page details > summary { display: none; }
+.print-page .part-card details > summary { display: grid; }
+.print-only { display: block; }
+span.print-only { display: inline; }
+
+/* ---------- page and text ---------- */
+html { font-size: 11pt !important; }
+html body { margin: 0 !important; padding: 0 !important; min-height: 0 !important; background: #fff !important; color: #000 !important;   /* tokens:allow print */
+  font: 400 1rem/1.36 "Study CM", "Latin Modern Roman", "CMU Serif", serif !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#quarto-content, html body .print-page { display: block !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+.print-page { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+.print-page *:not(mjx-container, mjx-container *, code, code *, pre, pre *, kbd, .bi, svg, svg *) { font-family: inherit !important; }
+.print-page p { margin: 0 0 0.6rem; orphans: 2; widows: 2; }
+.print-page a, .print-page a * { color: inherit !important; text-decoration: none !important; }
+.print-page :is(ul, ol) { margin: 0 0 0.6rem; padding-left: 1.9em; }
+.print-page li { margin: 0 0 0.25rem; }
+.print-page li > p { margin-bottom: 0.35rem; }
+.print-page hr { border-top: 0.6pt solid var(--rule); opacity: 1; }
+.print-page .anchor { position: static; }
+mjx-container[jax] { font-size: 100% !important; color: #000; }   /* tokens:allow print */
+/* a long formula may break at a relation, as in TeX; a short one moves as a whole, as on the screen (styles.css) */
+.print-page .math.inline > mjx-container[jax][data-print="long"]:not([display]) { display: inline; white-space: nowrap; }
+.print-page .math.display { display: block; }           /* else WebKit stretches the line before it */
+mjx-container[jax][display="true"] { overflow: visible !important; margin: 0.7rem 0 !important; font-size: calc(100% * var(--print-fit, 1)) !important; break-inside: avoid; }
+
+/* ---------- title and headings ---------- */
+#title-block-header { margin: 0 0 1.6rem !important; padding: 6mm 0 0; text-align: center; }
+#title-block-header h1.title { margin: 0; font-size: 22pt; font-weight: 700; line-height: 1.22; letter-spacing: 0; color: #000; text-align: center; text-wrap: balance; hyphens: manual; }   /* tokens:allow print */
+#title-block-header h1.title::after { content: ""; display: block; width: 30%; margin: 11pt auto 0; border-top: 0.8pt solid var(--rule); }
+.quarto-title-meta { display: none; }
+.print-sub { margin-top: 9pt; font-size: 12pt; }
+.print-date { margin-top: 7pt; font-style: italic; }
+.print-req { margin-top: 7pt; font-size: 9.5pt; }
+.print-page :is(h2, h3, h4, h5, h6) { padding: 0; border: 0; color: #000; font-weight: 700; line-height: 1.25; letter-spacing: 0; text-align: left; text-transform: none; opacity: 1;   /* tokens:allow print */
+  hyphens: manual; break-after: avoid; break-inside: avoid; }
+.print-page h2 { margin: 1.35rem 0 0.5rem; font-size: 1.2rem; }
+.print-page h3 { margin: 1rem 0 0.4rem; font-size: 1.05rem; }
+.print-page :is(h4, h5, h6) { margin: 0.8rem 0 0.3rem; font-size: 1rem; }
+
+/* ---------- definitions, results, examples: a tinted box under a title strip ---------- */
+.print-page :is(.definition, .theorem, .proposition, .lemma, .corollary, .example),
+html body.quarto-dark .print-page :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) {
+  --k: var(--thmc); margin: 12pt 0; padding: 0 11pt 8pt 12pt; border: 0; border-radius: 0; box-shadow: none; overflow: visible;
+  background: color-mix(in srgb, var(--k) 7%, white); break-inside: avoid; }
+html body .print-page .definition.definition.definition { --k: var(--defc); }
+html body .print-page .example.example.example { --k: var(--exc); }
+.print-page :is(.definition, .theorem, .proposition, .lemma, .corollary, .example)[data-print="long"] { break-inside: auto; }
+.print-page :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) > * { margin-left: 0; margin-right: 0; }
+.print-page :is(.definition, .theorem, .proposition, .lemma, .corollary, .example) .theorem-title { display: block; margin: 0 -9.5pt 7pt -10.5pt; padding: 4.5pt 6pt;
+  border-top: 1.5pt solid color-mix(in srgb, var(--k) 7%, white); background: color-mix(in srgb, var(--k) 22%, white); color: color-mix(in srgb, var(--k) 80%, black);
+  font-size: 1rem; font-weight: 700; font-style: normal; line-height: 1.3; text-align: left; break-after: avoid; }
+.theorem-title .print-name { font-weight: 400; }
+.print-page :is(.theorem, .proposition, .lemma, .corollary):not(.definition, .example) { font-style: italic; }
+.print-page :is(.theorem, .proposition, .lemma, .corollary):not(.definition, .example) em { font-style: normal; }
+.print-page .proof:not(.remark) { margin: 0.5rem 0 0.9rem; }
+.print-page .proof:not(.remark)::after { content: "\25A1"; margin-top: -1.1em; font-size: 1.25em; line-height: 1; color: #000; }   /* tokens:allow print */
+.print-page :is(.proof-title, .remark, .remark .proof-title) { color: inherit; font-size: 1em; }
+
+/* ---------- algorithms: between rules, no line numbers ---------- */
+.print-page .ps-root { margin: 12pt 0; font-size: 1rem; text-align: left; hyphens: manual; }
+.print-page .ps-root .ps-algorithm { border-width: 0.9pt 0; break-inside: avoid; }
+.print-page .ps-root[data-print="long"] .ps-algorithm { break-inside: auto; }
+.print-page .ps-root .ps-algorithm.with-caption > .ps-line:first-child { padding: 1.5pt 0; border-bottom-width: 0.5pt; break-after: avoid; }
+.print-page .ps-root .ps-line { line-height: 1.38; }
+.print-page .ps-root .ps-linenum { display: none; }
+.print-page .ps-root .ps-algorithmic { padding: 2pt 0 3pt; }
+.print-page .ps-root .ps-algorithmic.with-linenum { padding-left: 0.8em; }
+.print-page .ps-root .ps-algorithmic.with-linenum > .ps-line:not(.ps-code) { margin-left: -0.8em; }
+.print-page .ps-root .ps-algorithmic.with-scopelines div.ps-block { border-left: 0; padding-left: 0; }
+.print-page .ps-root .ps-keyword { color: #000; font-weight: 700; }   /* tokens:allow print */
+.print-page .ps-root .ps-comment { color: inherit; }
+
+/* ---------- tables, code, figures ---------- */
+.print-page table { width: auto !important; max-width: 100%; margin: 8pt auto 10pt !important; border-collapse: collapse; border: solid #000 !important; border-width: 0.9pt 0 !important;   /* tokens:allow print */
+  font-size: 10pt; line-height: 1.3; text-align: left; hyphens: manual; break-inside: avoid; }
+.print-page table :is(th, td) { padding: 2pt 6pt !important; border: 0 !important; background: none !important; box-shadow: none !important; color: #000 !important; }   /* tokens:allow print */
+.print-page table :is(thead, tbody, tr) { border: 0 !important; }
+.print-page table thead th { border-bottom: 0.6pt solid #000 !important; font-weight: 400; vertical-align: bottom; }   /* tokens:allow print */
+.print-page code, .print-page pre code { color: inherit !important; background: none !important; padding: 0 !important; font-family: "Study CM Mono", "Latin Modern Mono", monospace !important; font-size: 0.96em; hyphens: none; }
+.print-page div.sourceCode, .print-page pre:not(.pseudocode) { position: static; margin: 6pt 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: var(--db-code-bg) !important; }
+.print-page div.sourceCode > pre:not(.pseudocode) { margin: 0 !important; background: none !important; }
+.print-page pre:not(.pseudocode) { padding: 5pt 7pt !important; overflow: visible !important; text-align: left; hyphens: manual; }
+.print-page pre code { white-space: pre-wrap !important; overflow-wrap: anywhere; font-size: 9pt !important; line-height: 1.35; }
+.print-page pre code span { color: var(--db-code-fg) !important; font-style: normal !important; }
+.print-page pre code span:is(.kw, .cf, .im) { color: var(--code-kw) !important; }
+.print-page pre code span:is(.st, .ss, .ch) { color: var(--code-str) !important; }
+.print-page pre code span:is(.dv, .fl, .bn) { color: var(--code-num) !important; }
+.print-page pre code span:is(.co, .t-o) { color: var(--db-code-dim) !important; }
+.print-page pre code span.t-p { color: var(--db-code-prompt) !important; }
+.print-page :is(.st-figure, .quarto-figure, .tikz-figure) { margin: 9pt 0; text-align: center; hyphens: manual; break-inside: avoid; }
+.print-page .tikz-figure img { zoom: 0.8; }                 /* the size TikZ drew it, as in the LaTeX PDFs */
+.print-page .st-figure p:has(> .fig-label), .quarto-float-caption.quarto-float-fig { max-width: none; margin: 5pt 0 0; color: #000; font-size: 9.5pt; line-height: 1.3; }   /* tokens:allow print */
+.print-page .st-figure .fig-label strong { font-weight: 700; }
+.print-page img { max-width: 100%; }
+
+/* key frames of an animation: two in a row (the player's own rules are in player.css) */
+.print-page .anim { margin: 6pt 0; border: 0; background: none; }
+.print-page .anim-keys { display: grid !important; grid-template-columns: 1fr 1fr; gap: 9pt 12pt; margin: 0; padding: 0; text-align: center; }
+.print-page .anim-keys li { margin: 0; break-inside: avoid; }
+.print-page .st-figure:has(.anim-keys) { break-inside: auto; }
+.print-page .anim-keys button { border: 0 !important; border-radius: 0; box-shadow: none !important; background: none; font-size: 8.8pt; line-height: 1.3; }
+.print-page .anim-keys img { filter: brightness(1.05); }       /* the frame's paper-coloured ground becomes white */
+.print-page .anim-k-t, .print-page .anim-k-c { display: inline; padding: 0; color: #000; font-size: 8.8pt; line-height: 1.3; }   /* tokens:allow print */
+.print-page .anim-k-t::before { color: inherit; }
+.print-page .anim-k-t::after { content: ". "; }
+
+/* ---------- exercises as in a textbook ---------- */
+.print-page .problem-group { margin: 0 0 12pt; break-inside: auto; }
+.print-page .problem { padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+.print-page .problem > p:has(> .problem-title) { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 0.5em; margin: 0 0 3pt; padding: 0; border: 0; background: none;
+  font-size: 1rem; line-height: 1.36; text-align: left; break-after: avoid; }
+.print-page .problem .problem-title { display: none; }
+.print-page .problem .print-num { color: var(--thmc); font-weight: 700; }
+.print-page .problem .problem-name { font-weight: 700; }
+.print-page .problem :is(.problem-source, .level-badge, .code-badge) { padding: 0; border: 0; color: #000; font-size: 9.5pt; font-weight: 400; font-style: italic; letter-spacing: 0; text-transform: none; white-space: nowrap; }   /* tokens:allow print */
+.print-page .coding-cell .coding-starter { display: block !important; }
+.print-page .run-cell { border: 0; }
+.print-page .level-badge:not(.problem *) { display: none; }
+/* no name: the number is put before the statement's first word, the source at the right of its first line */
+.print-page .problem > p[data-print="unnamed"] { display: block; height: 0; margin: 0; }
+.print-page .problem > p[data-print="unnamed"] > .problem-source { float: right; margin-left: 1.2em; }
+/* solutions and optional boxes: printed when they are open on the page */
+.print-page div.callout { margin: 5pt 0 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; color: inherit !important; break-inside: auto; }
+.print-page div.callout:has(> .callout-collapse:not(.show)) { display: none; }
+.print-page div.callout > .callout-header { display: block !important; margin: 0 0 3pt; padding: 0 !important; border: 0 !important; background: none !important; color: inherit !important; font-size: 1rem; font-weight: 400; font-style: italic; opacity: 1; break-after: avoid; }
+.print-page div.callout :is(.callout-icon-container, .callout-btn-toggle) { display: none !important; }
+.print-page div.callout .callout-title-container { display: inline !important; }
+.print-page div.callout .callout-title-container::after, .print-page div.callout.sol-draft .callout-title-container::after { content: "."; padding: 0; background: none; color: inherit; font: inherit; }
+.print-page div.callout.sol-draft .callout-title-container::after { content: " (draft)."; }
+.print-page div.callout .callout-body-container { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 1rem; }
+
+/* ---------- blocks of tool notes ---------- */
+.print-page :is(.concept, .pitfall, .command, .session) { margin: 10pt 0; padding: 7pt 10pt; border: 0; border-radius: 0; box-shadow: none; color: inherit; font-size: 1rem; line-height: 1.36;
+  background: color-mix(in srgb, var(--defc) 7%, white); break-inside: avoid; }
+.print-page .pitfall { background: color-mix(in srgb, var(--thmc) 7%, white); }
+.print-page .session { padding: 0; background: none; }
+.print-page .command > p { padding: 0 !important; border: 0 !important; background: none !important; }
+.print-page .command :is(dt, dd) { padding: 2pt 8pt 2pt 0; border: 0; color: inherit; }
+.print-page .db-icon { display: none; }
+.print-page .doc-title { color: inherit !important; font-weight: 700; }
+.print-page .panel-tabset .nav-tabs { display: none; }
+.print-page .panel-tabset .tab-content > .tab-pane { display: block; opacity: 1; }
+
+/* ---------- practice problems, sources, last line ---------- */
+.print-page .lc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5pt 16pt; margin: 0 0 9pt; font-size: 9.5pt; text-align: left; hyphens: manual; }
+.print-page .lc-card, .print-page .lc-card :is(.lc-top, .lc-foot) { color: #000; }   /* tokens:allow print */
+.print-page .lc-card { display: flex; flex-direction: row; align-items: baseline; gap: 0.45em; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; break-inside: avoid; }
+.print-page #practice .lc-card.lc-off { display: flex; }
+.print-page .lc-card::before, .print-page :is(.lc-ext, .lc-tag, .lc-mark-slot, .lc-section, .lc-site img, .lc-site svg) { display: none; }
+.print-page .lc-card :is(.lc-top, .lc-foot) { display: contents; }
+.print-page .lc-card :is(.lc-site, .lc-num), .print-page .lc-card .lc-site * { order: 1; color: inherit; font-size: 9.5pt; font-weight: 400; letter-spacing: 0; white-space: nowrap; }
+.print-page .lc-card .lc-num { order: 2; margin: 0; }
+.print-page .lc-card .lc-title { order: 3; flex: 1; display: block; overflow: visible; font-size: 9.5pt; font-weight: 400; line-height: 1.3; }
+.print-page .lc-card .lc-title::before { content: none; }
+.print-page .lc-card :is(.lc-diff, .lc-rating) { order: 4; padding: 0; background: none; color: inherit; font-size: 9.5pt; font-weight: 400; font-style: italic; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.print-page #connections > h2, .print-page .cn-group:not([data-print="sources"]) { display: none; }
+.print-page .connections { color: inherit; font-size: 9.5pt; line-height: 1.36; }
+.print-page .cn-group { display: flex; gap: 0.6em; margin-top: 10pt; padding: 0; border: 0; text-align: left; }
+.print-page .cn-group > p:first-child { font-size: inherit; }
+.print-page .cn-group > p:not(:first-child) { gap: 0 0.9em; }
+.print-end { margin-top: 12pt; padding-top: 4pt; border-top: 0.5pt solid var(--rule); font-size: 8.5pt; line-height: 1.35; text-align: left; hyphens: manual; overflow-wrap: anywhere; break-inside: avoid; }
+
+/* ---------- lists of notes, graphs, path pages ---------- */
+.path { min-height: 0 !important; padding: 0 !important; }
+.page-layout-custom > #title-block-header { display: none; }
+.print-page .branch-toc ul { border-top: 0.5pt solid var(--rule); }
+.print-page .branch-toc li { min-height: 0; grid-template-columns: 0 2.8em 1fr auto auto; padding: 2.5pt 0; border-bottom: 0.5pt solid var(--rule); break-inside: avoid; text-align: left; }
+.print-page .branch-toc li > a, .print-page .branch-toc .toc-num { font-size: 1rem; font-weight: 400; color: inherit; }
+.print-page .branch-toc :is(.toc-desc, .note-keys, .note-ex) { color: inherit; font-size: 9pt; }
+.print-page .dep-graph-wrap { overflow: visible; }
+.print-page .dep-graph { max-width: 100%; }
+</style>
+<script>
+(function () {
+  const FACES = ['11pt "Study CM"', 'italic 11pt "Study CM"', 'bold 11pt "Study CM"', '9pt "Study CM Mono"'];
+  const WAIT = 4000;                                 // ms for figures, fonts and maths before the dialog opens anyway
+  const LINE = 38;                                   // em: the width of a printed line (150 mm at 11 pt)
+  const LONG = { box: 9, code: 16, lines: 30, inline: 9 };   // a box with more parts or code lines, an algorithm with more lines, a formula wider (em) may split
+  const all = (sel, el) => [...(el || document).querySelectorAll(sel)];
+  const main = document.querySelector("main") || document.getElementById("quarto-content");      // path pages have no <main>
+  if (!main) return;
+  main.classList.add("print-page");
+  const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+
+  // the dark theme's stylesheets are for the screen: a dark page prints light, with nothing to switch back
+  all("link.quarto-color-alternate").forEach(l => { l.media = "screen"; });
+
+  const fonts = () => Promise.allSettled(FACES.map(f => document.fonts.load(f)));
+
+  // ---- what only the print rules show; safe to run again
+  function dress() {
+    const h1 = document.querySelector("#title-block-header h1.title");
+    const topic = document.title.replace(/\s+[–—-]\s+Study Notes$/, "").trim();
+    const crumbs = all("#title-block-header .breadcrumb-item").map(c => c.textContent.trim());
+    const chapter = crumbs.filter(c => c && c !== topic).pop() || "";
+    all(".print-head").forEach(e => e.remove());
+    if (h1) {
+      const head = el("div", "print-only print-head", "");
+      if (chapter) head.append(el("div", "print-sub", chapter));
+      head.append(el("div", "print-date", new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })));
+      const reqs = all(".note-meta a.nm-note").map(a => a.textContent.trim()).filter(Boolean);
+      if (reqs.length) head.append(el("div", "print-req", "Requires " + reqs.join(", ")));
+      h1.after(head);
+    }
+    const cut = s => JSON.stringify(s.length > 52 ? s.slice(0, 50).trimEnd() + "…" : s);
+    let heads = document.getElementById("print-heads");
+    if (!heads) { heads = el("style", "", ""); heads.id = "print-heads"; document.head.append(heads); }
+    heads.textContent = `@page { @top-left { content: ${cut(chapter)}; } @top-right { content: ${cut(topic)}; } }`;
+
+    // "Definition 4.17.1 (Name)": the name in regular weight
+    all(".theorem-title > strong", main).forEach(s => {
+      const num = s.querySelector(":scope > .num");
+      if (!num || s.querySelector(".print-name")) return;
+      const name = el("span", "print-name", ""), rest = [];
+      for (let n = num.nextSibling; n; n = n.nextSibling) rest.push(n);
+      if (rest.length) { num.after(name); name.append(...rest); }
+    });
+    all(".problem > p > .problem-title", main).forEach(t => {
+      if (t.parentElement.dataset.print || t.parentElement.querySelector(".print-num")) return;
+      const m = t.textContent.trim().match(/[\d.]+$/);
+      const num = el("span", "print-only print-num", (m ? m[0].split(".").pop() || m[0] : t.textContent.trim()) + "."), head = t.parentElement;
+      const first = head.querySelector(".problem-name") ? null : head.nextElementSibling;
+      if (!first || first.tagName !== "P" || first.querySelector(".print-num")) { t.before(num); return; }
+      num.textContent += "\u2002";
+      first.prepend(num); head.dataset.print = "unnamed";
+    });
+    all(":is(.definition, .theorem, .proposition, .lemma, .corollary, .example)", main).forEach(b => {
+      const code = all("pre", b).reduce((n, p) => n + p.textContent.trimEnd().split("\n").length, 0);
+      if (b.querySelectorAll(":scope > *, :scope > :is(ol, ul) > li").length > LONG.box || code > LONG.code) b.dataset.print = "long";
+    });
+    all(".ps-root", main).forEach(a => { if (a.querySelectorAll(".ps-line").length > LONG.lines) a.dataset.print = "long"; });
+    all(".cn-group", main).forEach(g => { if (/^Sources$/.test((g.querySelector("p") || g).textContent.trim())) g.dataset.print = "sources"; });
+    all(".panel-tabset .tab-pane", main).forEach(p => {
+      if (p.querySelector(":scope > .print-tab")) return;
+      const tab = document.querySelector(`[aria-controls="${p.id}"]`);
+      if (tab) p.prepend(Object.assign(el("p", "print-only print-tab", ""), { innerHTML: `<strong>${tab.innerHTML}</strong>` }));
+    });
+    all(".math.inline > mjx-container", main).forEach(c => {
+      if (c.getBoundingClientRect().width > LONG.inline * parseFloat(getComputedStyle(c).fontSize)) c.dataset.print = "long";
+    });
+    // a formula wider than a printed line is set smaller; its width in em is the same on the screen
+    all('mjx-container[display="true"]', main).forEach(c => {
+      const m = c.querySelector("mjx-math"); if (!m) return;
+      const em = m.getBoundingClientRect().width / parseFloat(getComputedStyle(m).fontSize);
+      if (em > LINE) c.style.setProperty("--print-fit", Math.max(0.55, LINE / em).toFixed(3)); else c.style.removeProperty("--print-fit");
+    });
+    // the address and the licence, on the published site only
+    if (!document.querySelector(".print-end") && /^https?:$/.test(location.protocol) && !/^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(location.hostname)) {
+      const foot = document.querySelector("footer .nav-footer-center"), end = el("div", "print-only print-end", "");
+      end.append(el("div", "", decodeURI(location.origin + location.pathname)), el("div", "", foot ? foot.textContent.trim() : ""));
+      main.append(end);
+    }
+  }
+
+  // ---- the figures the page shows by day, loaded and decoded
+  const figures = () => Promise.allSettled(all("img", main).filter(i => !i.matches(".tikz-night, .k-dark")).map(i => { i.loading = "eager"; return i.decode(); }));
+  const maths = () => (window.MathJax && MathJax.startup && MathJax.startup.promise) || Promise.resolve();
+
+  let busy = false;
+  async function print() {
+    if (busy) return;
+    const own = document.querySelector(".export-builder .ex-btn.primary");   // the PDF page prints what it assembles
+    if (own) { own.click(); return; }
+    busy = true;
+    const spin = setTimeout(() => button.classList.add("busy"), 150);
+    await Promise.race([Promise.allSettled([maths().catch(() => {}), fonts(), figures()]), new Promise(r => setTimeout(r, WAIT))]);
+    clearTimeout(spin); button.classList.remove("busy");
+    busy = false;
+    dress();
+    window.print();
+  }
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "print-btn quarto-navigation-tool px-1";
+  button.title = "Print or save as PDF";
+  button.setAttribute("aria-label", button.title);
+  button.innerHTML = '<i class="bi bi-printer" aria-hidden="true"></i><span class="spinner-border" aria-hidden="true"></span>';
+  button.addEventListener("click", print);
+  button.addEventListener("pointerenter", fonts, { once: true });
+  const tools = document.querySelector(".navbar .quarto-navbar-tools");
+  if (tools) tools.prepend(button);
+
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);        // Ctrl+P moves the cursor in a Mac text field
+  document.addEventListener("keydown", e => {
+    if (e.key.toLowerCase() !== "p" || !(mac ? e.metaKey : e.ctrlKey) || e.altKey || e.shiftKey) return;
+    e.preventDefault(); print();
+  });
+  window.addEventListener("beforeprint", dress);     // File > Print
+  if (window.matchMedia("(min-width: 768px)").matches && !(navigator.connection || {}).saveData)
+    window.addEventListener("load", () => (window.requestIdleCallback || setTimeout)(fonts));
+  window.StudyPrint = { print, dress, ready: () => Promise.allSettled([maths(), fonts(), figures()]) };
+})();
+</script>

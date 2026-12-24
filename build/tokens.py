@@ -185,6 +185,7 @@ REGIONS: dict[str, list[Region]] = {
     "site/_assets/theme-light.scss": [("fonts", "c", scss_fonts), ("colors", "c", scss_colors("light"))],
     "site/_assets/theme-dark.scss": [("fonts", "c", scss_fonts), ("colors", "c", scss_colors("dark"))],
     "site/_assets/styles.css": [("light", "c", css_vars("light")), ("dark", "c", css_vars("dark"))],
+    "site/_assets/print.html": [("print", "c", css_vars("light"))],         # a dark page prints light (SPEC §15.1)
     "build/figures.tex": [("colors", "tex", tex_colors)],
 }
 WHOLE: dict[str, Callable[[Tokens], str]] = {
