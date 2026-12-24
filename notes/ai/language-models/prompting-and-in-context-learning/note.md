@@ -5,9 +5,11 @@ requires: [ai/language-models/language-models]
 status: draft
 ---
 
+<!-- Repaired 2026-12-25 (learning path, AI stage 5): zero-shot chain of thought (Kojima et al., "Large Language Models are Zero-Shot Reasoners", 2022) and the advice on choosing a prompt, our own wording; the remark on induction heads written as prose. -->
+
 <!-- Added 2026-12-03 from SLP3 (3rd edition draft), sections 1.7 (inference, prompts, demonstrations, chain-of-thought, system prompts) and 10.6 (in-context learning and induction heads), in our own wording; the pattern-completion example is our own. Wei et al. (2022) and Olsson et al. (2022), which SLP3 cites, are not registered here. -->
 
-A pretrained or instruction-tuned language model is used by *conditional generation*: the user's text is the context and the model continues it. Answering a question, following an instruction and translating are all next-token prediction (@def-autoregressive-model) given a suitable context; no weights change at use time.
+How can a language model be made to do your task without training it? A pretrained or instruction-tuned model is used by *conditional generation*: the user's text is the context and the model continues it. Answering a question, following an instruction and translating are all next-token prediction (@def-autoregressive-model) given a suitable context; no weights change at use time.
 
 ::: {#def-prompt .definition name="Prompt, zero-shot and few-shot prompting, system prompt"}
 
@@ -19,7 +21,7 @@ Few demonstrations suffice and more give diminishing returns; too many make the 
 
 ::: {#def-chain-of-thought .definition name="Chain-of-thought prompting"}
 
-*Chain-of-thought* prompting augments each demonstration with the intermediate reasoning steps leading to its answer, so that the model, imitating the pattern, writes out steps of its own before the final answer. It spends more computation at *test time* (more generated tokens) on a hard problem, and is the simplest form of test-time compute. Modern models are trained to produce such reasoning by default, with rewards for verifiably correct final answers (reinforcement learning with verifiable rewards).
+*Chain-of-thought* prompting augments each demonstration with the intermediate reasoning steps leading to its answer, so that the model, imitating the pattern, writes out steps of its own before the final answer. The same can be asked for without demonstrations: *zero-shot* chain of thought adds an instruction such as "Let's think step by step" (Kojima et al., 2022). Either way the model spends more computation at *test time* (more generated tokens) on a hard problem. Many current models are trained to write such reasoning by default.
 
 :::
 
@@ -50,10 +52,6 @@ A few-shot chain-of-thought prompt: the demonstrations and the new question form
 
 :::
 
-How in-context learning works is not fully understood. One hypothesis rests on *induction heads*, a pair of attention heads found by analysing small models.
+How in-context learning works is not fully understood. One hypothesis rests on *induction heads*, pairs of attention heads found by analysing small models. They implement the completion rule $A\,B\dots A\to B$: at the current token $A$, one part of attention looks back for an earlier occurrence of $A$ and attends to the token $B$ after it, and another raises the probability of $B$. After "vintage cars … vintage" they predict "cars". A fuzzy version, matching tokens that are only similar in meaning, could underlie learning from demonstrations. The heads appear at the point of training where in-context ability appears, but this is evidence, not a proof.
 
-::: {#rmk-prompting-and-in-context-learning-1 .remark name="Induction heads"}
-
-An induction head implements the completion rule $A\,B\dots A\to B$: at the current token $A$, a *prefix-matching* component of attention looks back for an earlier occurrence of $A$ and attends to the token $B$ after it, and a *copying* component raises the probability of $B$. For example, after "vintage cars … vintage" the head predicts "cars". A fuzzy version, $A^*B^*\dots A\to B$ with $A^*\approx A$ and $B^*\approx B$ in meaning, could underlie learning from demonstrations. The evidence is suggestive: the heads appear at the point of training where in-context ability appears, but it is a hypothesis, not a theorem.
-
-:::
+Choosing a prompt is a way of fitting to data. Try the variants on some problems, then report the score of the chosen prompt on *other* problems; a score measured on the problems used to choose it is too high. If a program reads the answer, ask for it in a fixed format on the last line.
