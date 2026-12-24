@@ -1,9 +1,11 @@
 ---
 title: "Gibbs Sampling"
 sources: [cs221-17]
-requires: [ai/bayesian-networks/rejection-sampling, math/probability/markov-chains/invariant-distributions]
+requires: [ai/bayesian-networks/conditional-independence, ai/bayesian-networks/rejection-sampling, math/probability/markov-chains/periodicity-and-convergence]
 status: draft
 ---
+
+<!-- Repaired 2026-12-25 (learning path, AI stage 4). Numbers are our own, computed by a script. -->
 
 <!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lecture 17 (Gibbs sampling, Markov blankets, when sampling methods are slow), in our own wording. The proposition that the target distribution is invariant is our own addition, linking to @sec-math-probability-markov-chains-invariant-distributions; proofs written out in steps. The run in the figure is our own. -->
 
@@ -11,13 +13,16 @@ Rejection sampling starts every sample from scratch and wastes the samples that 
 
 ::: {#def-gibbs-sampling .definition name="Gibbs sampling"}
 
-To estimate $P(Q\mid E=e)$ in a Bayesian network, *Gibbs sampling* starts from any full assignment $x$ with $E=e$ and positive probability. It then repeatedly visits each non-evidence variable $X_i$ and replaces $x_i$ by a sample from its conditional distribution given all the other variables,
+To estimate $P(Q\mid E=e)$ in a Bayesian network, *Gibbs sampling* starts from a full assignment $x$ with $E=e$ and positive probability (for instance a likelihood weighting sample of positive weight). It then repeatedly visits each non-evidence variable $X_i$ and replaces $x_i$ by a sample from its conditional distribution given all the other variables,
 
 $$
-P(X_i=v\mid X_{-i}=x_{-i})=\frac{P(x_1,\dots,x_{i-1},v,x_{i+1},\dots,x_n)}{\sum_{v'}P(x_1,\dots,x_{i-1},v',x_{i+1},\dots,x_n)},
+\begin{aligned}
+&P(X_i=v\mid X_{-i}=x_{-i})\\
+&\quad=\frac{P(x_1,\dots,v,\dots,x_n)}{\sum_{v'}P(x_1,\dots,v',\dots,x_n)},
+\end{aligned}
 $$
 
-where $X_{-i}$ denotes all variables except $X_i$. After each sweep it records the value of $Q$, and it estimates $P(Q=q\mid E=e)$ by the fraction of sweeps with $Q=q$.
+with $v$ and $v'$ in the place of $x_i$, where $X_{-i}$ denotes all variables except $X_i$. After each sweep it records the value of $Q$, and it estimates $P(Q=q\mid E=e)$ by the fraction of sweeps with $Q=q$.
 
 :::
 
@@ -27,15 +32,17 @@ The normalizer sums only over the values of $X_i$, so the joint table is never b
 \begin{algorithm}
 \caption{Gibbs sampling}
 \begin{algorithmic}
-\INPUT Bayesian network, evidence $E=e$, query $Q$, initial assignment $x$ with $x_E=e$, number of sweeps $m$
+\INPUT Bayesian network, evidence $E=e$, query $Q$, initial assignment $x$ with $x_E=e$, number $b$ of burn-in sweeps, number of sweeps $m$
 \OUTPUT Estimate of $P(Q\mid E=e)$
 \STATE $N(q)\gets0$ for all values $q$
-\FOR{$t=1$ \TO $m$}
+\FOR{$t=1$ \TO $b+m$}
     \FOR{each variable $X_i$ not in $E$}
         \STATE $w(v)\gets p(v\mid x_{\text{Parents}(i)})\prod_{j:\,i\in\text{Parents}(j)}p\bigl(x_j\mid x_{\text{Parents}(j)}\bigr)\big|_{x_i=v}$ for each value $v$
         \STATE draw $x_i$ with probability $w(x_i)/\sum_vw(v)$
     \ENDFOR
-    \STATE $N(x_Q)\gets N(x_Q)+1$
+    \IF{$t>b$}
+        \STATE $N(x_Q)\gets N(x_Q)+1$
+    \ENDIF
 \ENDFOR
 \RETURN $N/m$
 \end{algorithmic}
@@ -44,21 +51,18 @@ The normalizer sums only over the values of $X_i$, so the joint table is never b
 
 The weights $w$ use only some factors of the joint probability; the next proposition says why that is enough.
 
-::: {#def-markov-blanket .definition name="Markov blanket"}
-
-The *Markov blanket* of a variable in a Bayesian network consists of its parents, its children, and the other parents of its children.
-
-:::
-
 ::: {#prp-gibbs-markov-blanket .proposition name="Resampling needs only the Markov blanket"}
 
 $P(X_i=v\mid X_{-i}=x_{-i})$ is proportional, as a function of $v$, to
 
 $$
-p\bigl(v\mid x_{\text{Parents}(i)}\bigr)\prod_{j:\ i\in\text{Parents}(j)}p\bigl(x_j\mid x_{\text{Parents}(j)}\bigr)\Big|_{x_i=v},
+\begin{gathered}
+p\bigl(v\mid x_{\text{Parents}(i)}\bigr)\\
+\cdot\prod_{j:\,i\in\text{Parents}(j)}p\bigl(x_j\mid x_{\text{Parents}(j)}\bigr)\Big|_{x_i=v},
+\end{gathered}
 $$
 
-which depends only on the values of the Markov blanket of $X_i$.
+which depends only on the values of the Markov blanket of $X_i$ (@def-markov-blanket).
 
 :::
 
@@ -90,7 +94,12 @@ Each resampling step leaves $P(\cdot\mid E=e)$ invariant: if $x$ is distributed 
 
 :::
 
-So the sequence of samples is a Markov chain (a *Markov chain Monte Carlo* method) with invariant distribution $P(\cdot\mid E=e)$ (@sec-math-probability-markov-chains-invariant-distributions). When the chain is irreducible and aperiodic its distribution converges to this one, and the averages converge to the conditional probabilities. How fast the chain forgets its start is its *mixing* time.
+So the sequence of samples is a Markov chain (a *Markov chain Monte Carlo* method) with invariant distribution $P(\cdot\mid E=e)$ (@sec-math-probability-markov-chains-invariant-distributions). Invariance alone does not make the chain reach it.
+
+1. If every table entry is positive, each resampling gives every value positive probability, so one sweep leads from any state to any state $y$, including itself, with positive probability.
+2. Hence the chain is irreducible and aperiodic, its distribution converges to $P(\cdot\mid E=e)$ (@thm-markov-convergence), and the averages converge to the conditional probabilities.
+
+With entries equal to $0$ this can fail completely: in @exm-gibbs-sampling-alarm the chain never leaves its start. The first $b$ sweeps, the *burn-in*, are discarded because they still depend on the start; how long this takes is the *mixing* time.
 
 ::: {#exm-gibbs-telephone .example name="Telephone"}
 
@@ -117,8 +126,4 @@ Running estimate during one run of Gibbs sampling on the telephone example (@exm
 
 :::
 
-::: {#rmk-gibbs-sampling-1 .remark name="When each method is slow"}
-
-Rejection sampling is slow when the evidence is rare; Gibbs sampling clamps the evidence and does not care. Gibbs sampling is slow when unobserved variables are strongly dependent, because it changes one at a time. In the alarm network given $A=1$, moving from $(B,E)=(0,1)$ to $(1,0)$ must pass through the rare state $(1,1)$, since $(0,0)$ is impossible, so the chain stays in one mode for a long time. If two variables must always be equal, changing either alone has probability $0$ and the chain never moves, although rejection sampling (with no evidence) works perfectly.
-
-:::
+Rejection sampling is slow when the evidence is rare, which does not trouble Gibbs sampling, since it keeps the evidence fixed. Gibbs sampling is slow when unobserved variables depend strongly on each other, because it changes one at a time; rejection sampling does not care.
