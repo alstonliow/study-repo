@@ -1,7 +1,7 @@
 ---
 title: "Conditional Independence in Bayesian Networks"
 sources: [cs221-17, cs221-18, cs188-14]
-requires: [ai/bayesian-networks/gibbs-sampling]
+requires: [ai/bayesian-networks/bayesian-networks]
 status: draft
 ---
 
@@ -36,7 +36,7 @@ With no $C$ this is independence, $A\perp B$ (@def-independent-random-variables)
 
 3. Common effect: $P(a,b)=\sum_cp(a)\,p(b)\,p(c\mid a,b)=p(a)\,p(b)$, since $p(\cdot\mid a,b)$ sums to $1$.
 
-4. The negative statements need only one example each. In the alarm network (@exm-bayesian-network-alarm), a common effect, $P(B=1\mid A=1,E=1)=0.05\ne0.513=P(B=1\mid A=1)$, so $B\not\perp E\mid A$ (explaining away). For a common cause where $A=B=C$ with $C$ a fair coin, $A$ and $B$ are equal, so not independent.
+4. The negative statements need only one example each. In the alarm network (@exm-bayesian-network-alarm), a common effect, $P(B=1\mid A=1,E=1)=0.05\ne0.513=P(B=1\mid A=1)$, so $B\not\perp E\mid A$ (explaining away). For a chain or a common cause in which $A=B=C$ is one fair coin, $A$ and $B$ are equal, so not independent.
 
 :::
 
@@ -71,6 +71,14 @@ If the answer is yes, then $A\perp B\mid C$ in every Bayesian network with this 
 
 Equivalently (*d-separation*), $A\perp B\mid C$ when every path between $A$ and $B$ in the DAG is *blocked*: it passes through a chain $X\to M\to Y$ or a common cause $X\leftarrow M\to Y$ with $M\in C$, or through a common effect $X\to M\leftarrow Y$ where neither $M$ nor any descendant of $M$ is in $C$.
 
+::: {#def-markov-blanket .definition name="Markov blanket"}
+
+The *Markov blanket* of a variable in a Bayesian network consists of its parents, its children, and the other parents of its children.
+
+:::
+
+After marrying parents, the neighbours of a variable are exactly its Markov blanket. So every variable is conditionally independent of all the others given its Markov blanket.
+
 ::: {#exm-conditional-independence-diagnosis .example name="Reading off independence"}
 
 In the diagnosis network of @exm-bayesian-network-diagnosis ($C\to H\leftarrow A\to I$): to test $C\perp A$, nothing is shaded, so the leaves $H$ and $I$ are deleted and $C$, $A$ are disconnected: yes. To test $C\perp A\mid H$, $H$ is shaded and stays; marrying the parents of $H$ adds the edge $C\text{–}A$: no (explaining away). To test $C\perp I\mid A,H$: after marrying, every path from $C$ to $I$ goes through $A$, which is shaded: yes. Indeed the Markov blanket of $C$ is $\{H,A\}$.
@@ -98,12 +106,6 @@ In the diagnosis network of @exm-bayesian-network-diagnosis ($C\to H\leftarrow A
 ```
 
 Testing $C\perp A\mid H$ in the diagnosis network: $H$ is shaded, the parents $C$ and $A$ of $H$ are married (highlighted edge), and the path $C\text{–}A$ avoids the shaded $H$, so $C$ and $A$ are not independent given $H$.
-
-:::
-
-::: {#rmk-conditional-independence-1 .remark name="Markov blankets again"}
-
-Every variable is conditionally independent of all the others given its Markov blanket (@def-markov-blanket): after moralization, its neighbours are exactly its Markov blanket. This is why Gibbs sampling needs only the Markov blanket (@prp-gibbs-markov-blanket).
 
 :::
 
