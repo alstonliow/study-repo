@@ -1,7 +1,7 @@
 ---
 title: "Co-occurrence Vectors"
 sources: [cs224na-1]
-requires: [ai/linear-models/text-representation, math/linear-algebra/matrix-methods/low-rank-approximation]
+requires: [ai/linear-models/text-representation, math/linear-algebra/positive-definite/singular-value-decomposition]
 status: draft
 ---
 
@@ -52,7 +52,7 @@ and the *cosine distance* is $1-\cos(\mathbf{u},\mathbf{v})$. It compares direct
 
 In @exm-co-occurrence-1 the cosine similarity of *cat* and *dog* is $1$, of *cat* and *mat* it is $1/\sqrt2\approx0.71$ (both co-occur with *the*, only *cat* also with *sat*), and of *cat* and *sat* it is $0$.
 
-Count vectors have $|V|$ entries, are sparse, and grow with the vocabulary. They are compressed by a low-rank approximation.
+Count vectors have $|V|$ entries, are sparse, and grow with the vocabulary. They can be compressed to $k$ numbers each by approximating $X$ with a matrix of rank $k$.
 
 ::: {#def-svd-word-vectors .definition name="Truncated-SVD word vectors"}
 
@@ -60,10 +60,6 @@ Let $X=U\Sigma V^\top$ be a singular value decomposition (@thm-svd) of the co-oc
 
 :::
 
-By the Eckart–Young theorem (@thm-eckart-young-spectral), $U_k\Sigma_kV_k^\top$ is the best rank-$k$ approximation of $X$, so the $k$ coordinates keep as much of the count structure as any $k$ directions can. With $k=2$ the vectors can be plotted; words used alike land near each other, but a plane holds only a little of the structure, so some related words stay far apart and unrelated words can land close.
+By the Eckart–Young theorem (@thm-eckart-young-spectral, proved there), $U_k\Sigma_kV_k^\top$ is the best rank-$k$ approximation of $X$, so the $k$ coordinates keep as much of the count structure as any $k$ directions can. In a program a library SVD routine computes $U$, $\Sigma$ and $V$; the sign of each singular vector is arbitrary (and with equal singular values so are the axes), so compare cosine similarities between words, not single coordinates. With $k=2$ the vectors can be plotted; words used alike land near each other, but a plane holds only a little of the structure, so some related words stay far apart and unrelated words can land close.
 
-::: {#rmk-co-occurrence-vectors-1 .remark name="Raw counts are dominated by frequent words"}
-
-Raw counts make *the* and *of* the largest entries of nearly every row, so they dominate both the cosine and the SVD. Practical systems reweight the counts (for example by logarithms or by pointwise mutual information) or drop the most frequent words. GloVe (@sec-ai-natural-language-processing-glove) builds the logarithm into its objective.
-
-:::
+Raw counts make *the* and *of* the largest entries of nearly every row, so they dominate both the cosine and the SVD. Practical systems reweight the counts (for example by logarithms or by pointwise mutual information) or drop the most frequent words; GloVe (@sec-ai-natural-language-processing-glove) builds the logarithm into its objective.
