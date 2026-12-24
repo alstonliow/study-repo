@@ -1,7 +1,7 @@
 ---
 title: "Modern Transformer LM Components: RMSNorm, SwiGLU and RoPE"
 sources: [cs336a-1]
-requires: [ai/sequence-models/position-representations]
+requires: [ai/sequence-models/attention-and-transformers]
 status: draft
 ---
 
