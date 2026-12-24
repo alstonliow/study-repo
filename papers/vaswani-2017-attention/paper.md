@@ -21,7 +21,7 @@ Order, which attention by itself ignores (@prp-attention-permutation), is added 
 
 1. Scaled dot-product attention: compare queries with keys by dot product, divide by $\sqrt{d_k}$ to keep the softmax out of saturation (@prp-attention-score-variance), and average the values with the softmax weights.
 2. Multi-head attention (@def-multi-head-attention) runs several attentions in parallel on lower-dimensional projections, so that different heads can track different relations at about the cost of one full-width head.
-3. Each layer is a Transformer block (@def-transformer-block): multi-head self-attention then a position-wise feed-forward network, each wrapped in a residual connection and layer normalisation (@rmk-attention-and-transformers-norm-placement).
+3. Each layer is a Transformer block (@def-transformer-block): multi-head self-attention then a position-wise feed-forward network, each wrapped in a residual connection and layer normalisation (@def-residual-connection, @def-layer-normalization).
 4. The encoder-decoder (@def-encoder-decoder-transformer) stacks six blocks on each side.
    The decoder's self-attention is masked so that a position sees only earlier positions, and its cross-attention (@def-cross-attention) reads the encoder output.
 5. Positions are added to the token embeddings as fixed sinusoids of geometrically spaced frequencies (@def-sinusoidal-positional-encoding).
@@ -67,7 +67,7 @@ Keep Figure 1 open for the rest of section 3: every subsection explains one box 
 ### @res-vaswani-2017-attention-encoder-and-decoder-stacks
 
 Six identical layers on each side, each sub-layer wrapped as residual plus layer normalisation (@def-residual-connection, @def-layer-normalization).
-The paper normalises after the residual sum; most later models moved it before (@rmk-attention-and-transformers-norm-placement).
+The paper normalises after the residual sum; most later models moved it before (@def-transformer-block).
 Note the decoder's third sub-layer and its mask.
 
 ### @res-vaswani-2017-attention-attention
