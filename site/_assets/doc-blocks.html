@@ -104,7 +104,6 @@ body.quarto-dark main :is(.definition, .theorem, .proposition, .lemma, .corollar
 .example .code-with-copy .t-bar, #code .code-with-copy .t-bar { right: 2.8rem; }
 .example .t-bar, #code .t-bar { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 1; }
 .example .t-lang, #code .t-lang { font: 600 var(--fs-xs)/1 "Source Sans 3", system-ui, sans-serif; padding: 0.25rem 0.45rem; border-radius: var(--r-sm); background: var(--code-tag-bg); color: var(--code-tag-fg); }
-@media print { .session .t-bar { display: none; } }
 /* ---- exercises: a problem table (USACO Guide's Problems tables), neutral cards with a title strip, a Solution toggle ---- */
 .problem-table { margin: 0.8rem 0 1.6rem; overflow-x: auto; }
 .problem-table table { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; border: 1px solid var(--db-line); border-radius: var(--r-md);
@@ -170,7 +169,6 @@ div.callout.sol-toggle .callout-btn-toggle .callout-toggle::before { font-size: 
 div.callout.sol-toggle .callout-body-container { margin: 0.5rem 0 0; padding: 0.8rem 1rem !important; border: 1px solid var(--db-line);
   border-radius: var(--r-md); background: var(--db-head); }
 div.callout.sol-toggle .callout-body-container > :last-child { margin-bottom: 0; }
-@media print { .sol-none, div.callout.sol-toggle > .callout-header { display: none !important; } }
 </style>
 <script>
 (function () {
