@@ -7,13 +7,14 @@ topics:
   - math/probability/foundations/conditional-probability
   - math/probability/foundations/bayes-theorem
   - ai/bayesian-networks/bayesian-networks
+  - ai/bayesian-networks/conditional-independence
   - ai/bayesian-networks/variable-elimination
   homework:
+  - res-ucb-cs188-fa25-hw-ps6
   - res-ucb-cs188-fa25-hw-ps7
 - title: Sampling
   read:
   - math/probability/limit-theorems/concentration-inequalities
-  - math/probability/limit-theorems/chernoff-bounds
   - ai/bayesian-networks/rejection-sampling
   - ai/bayesian-networks/likelihood-weighting
   - ai/graphical-models/importance-sampling
@@ -21,19 +22,16 @@ topics:
   - id: likelihood-weighting
     title: Likelihood weighting
     block: def-likelihood-weighting
-- title: Gibbs sampling and independence
+- title: Gibbs sampling
   read:
   - math/probability/markov-chains/finite-markov-chains
   - math/probability/markov-chains/invariant-distributions
   - math/probability/markov-chains/periodicity-and-convergence
   - ai/bayesian-networks/gibbs-sampling
-  - ai/bayesian-networks/conditional-independence
   code:
   - id: gibbs-sampling
     title: Gibbs sampling
     block: def-gibbs-sampling
-  homework:
-  - res-ucb-cs188-fa25-hw-ps6
 - title: Hidden Markov models
   read:
   - ai/temporal-models/hidden-markov-models
