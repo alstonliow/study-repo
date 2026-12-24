@@ -8,7 +8,7 @@ status: draft
 ## Problem
 
 An encoder-decoder (@pap-sutskever-2014-seq2seq) must compress the whole source sentence into one fixed-length vector before it writes the first target word.
-The authors conjectured that this vector is the bottleneck (@rmk-fixed-vector-bottleneck), and their own baseline confirmed it: its quality falls sharply as sentences get longer.
+The authors conjectured that this vector is the bottleneck (@sec-ai-sequence-models-encoder-decoder), and their own baseline confirmed it: its quality falls sharply as sentences get longer.
 Phrase-based systems do not have this problem, because they keep an explicit alignment between source and target words.
 
 ## Key idea
