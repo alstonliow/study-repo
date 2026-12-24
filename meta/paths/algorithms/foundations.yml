@@ -28,7 +28,7 @@ topics:
   - res-cses-sum-of-three-values
   - res-codeforces-pair-of-topics
 - title: Binary Search
-  read: [cs/sorting/binary-search, cs/sorting/ternary-search]
+  read: [cs/sorting/binary-search, cs/algorithm-patterns/binary-search-on-the-answer]
   problems:
   - res-leetcode-search-insert-position
   - res-codeforces-can-i-square
@@ -41,7 +41,7 @@ topics:
   - res-cses-array-division
   - res-codeforces-maximum-median
 - title: Hashing
-  read: [cs/data-structures/hashing]
+  read: [cs/data-structures/hashing, cs/algorithm-patterns/hashing-techniques]
   problems:
   - res-leetcode-two-sum
   - res-codeforces-all-distinct
@@ -123,7 +123,7 @@ theory:
   prove: [thm-dynamic-array-append]
   homework: [prob-mit6006s20-1-q3]
 - title: Comparison sorting
-  read: [cs/sorting/comparison-sorting, cs/sorting/elementary-sorts, math/discrete/sequences/solving-recurrences, cs/sorting/merge-sort]
+  read: [cs/sorting/comparison-sorting, cs/sorting/elementary-sorts, math/discrete/sequences/standard-functions, math/discrete/sequences/solving-recurrences, math/discrete/sequences/substitution-method, cs/sorting/merge-sort]
   code:
   - {id: insertion-sort, title: Insertion sort, block: def-insertion-sort}
   - {id: merge-sort, title: Merge sort, block: def-merge-sort}
@@ -132,7 +132,7 @@ theory:
 - title: Binary search and lower bounds
   read: [cs/sorting/binary-search, cs/sorting/comparison-lower-bounds]
   prove: [prp-binary-search, thm-comparison-search-lower-bound, thm-comparison-sort-lower-bound]
-  homework: [prob-mit6006s20-2-q3, prob-clrs3e-8-q4]
+  homework: [prob-mit6006s20-2-q3]
 - title: Hashing
   read: [cs/data-structures/hashing]
   code:

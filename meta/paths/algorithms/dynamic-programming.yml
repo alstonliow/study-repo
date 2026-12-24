@@ -3,7 +3,7 @@
 # `theory`: what to read, write in C++, prove and hand in (list approved by the owner 2026-12-24).
 # Titles, judges, ratings and links are not written here: they come from the notes and resource files.
 topics:
-- read: [cs/algorithm-design/recursive-algorithms, cs/algorithm-design/subproblem-design]
+- read: [cs/algorithm-design/recursive-algorithms, cs/algorithm-design/subproblem-design, cs/algorithm-design/lcs, cs/algorithm-design/edit-distance, cs/algorithm-patterns/dynamic-programming-techniques]
   problems:
   - res-cses-grid-paths-i
   - res-codeforces-vacations
@@ -49,7 +49,7 @@ topics:
   - res-codeforces-almost-identity-permutations
   optional: [res-codeforces-binary-search, res-codeforces-almost-identity-permutations]
 - title: Binary and Ternary Search
-  read: [cs/sorting/ternary-search]
+  read: [cs/algorithm-patterns/binary-search-on-the-answer, cs/sorting/ternary-search]
   problems:
   - res-codeforces-poisoned-dagger
   - res-cses-multiplication-table
@@ -83,7 +83,7 @@ theory:
   prove: [lem-relaxation-safe, thm-dag-relaxation]
 - title: Dynamic programming
   read: [cs/algorithm-design/recursive-algorithms, cs/algorithm-design/bowling, cs/algorithms/maximum-subarray, cs/algorithm-design/subproblem-design, cs/algorithm-design/lcs, cs/algorithm-design/lis, cs/algorithm-design/coin-game, cs/algorithm-design/more-dynamic-programs, cs/algorithm-design/arithmetic-parenthesization, cs/algorithm-design/piano-fingering]
-  prove: [thm-dp-time, thm-maximum-subarray-scan, lem-lcs-relation]
+  prove: [thm-dp-time, prp-dp-relation, thm-maximum-subarray-scan, lem-lcs-relation, thm-lis-tails]
   homework: [prob-mit6006s20-7-q2, prob-mit6006s20-7-q4]
 - title: Pseudopolynomial time
   read: [cs/algorithm-design/pseudopolynomial-time, cs/algorithm-design/rod-cutting, cs/algorithm-design/subset-sum, cs/algorithm-design/knapsack]

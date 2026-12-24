@@ -143,6 +143,7 @@ theory:
   prove:
   - prp-union-by-size-lists
   - lem-rank-size
+  - prp-path-compression
   homework:
   - prob-mit6046s15-4-q1
   - prob-clrs3e-17-q2

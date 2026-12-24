@@ -1,0 +1,177 @@
+# Algorithms stage 5, 1600-1900 (meta/SPEC.md §17.17). List decided 2026-12-24 in a meeting (student,
+# prover, coach, correctness critic) that the owner delegated; he can still change it.
+# Two lines. `topics`: problems, topics in learning order, problems from easy to hard.
+# `theory`: what to read, write in C++, prove and hand in.
+# Titles, judges, ratings and links are not written here: they come from the notes and resource files.
+topics:
+- title: Counting
+  read:
+  - math/combinatorics/foundations/inclusion-exclusion
+  - math/combinatorics/foundations/stars-and-bars
+  - math/combinatorics/foundations/derangements
+  - math/combinatorics/foundations/catalan-numbers
+  - cs/algorithm-patterns/counting-techniques
+  problems:
+  - res-cses-distributing-apples
+  - res-cses-creating-strings-ii
+  - res-cses-christmas-party
+  - res-cses-bracket-sequences-i
+  - res-codeforces-two-arrays
+  - res-codeforces-count-the-arrays
+  - res-cses-prime-multiples
+  - res-cses-grid-paths-ii
+- title: Expected Values
+  read:
+  - math/probability/random-variables/expectation-and-variance
+  - math/probability/random-variables/indicator-variables
+  - cs/algorithm-patterns/expected-values
+  problems:
+  - res-cses-dice-probability
+  - res-codeforces-little-pony-and-expected-maximum
+  - res-cses-inversion-probability
+  - res-cses-moving-robots
+  - res-codeforces-santa-s-bot
+  - res-codeforces-bag-of-mice
+  - res-codeforces-bad-luck-island
+  - res-codeforces-good-trip
+  - res-codeforces-wish-i-knew-how-to-sort
+  optional:
+  - res-codeforces-bad-luck-island
+- title: Longest Increasing Subsequence
+  read:
+  - cs/algorithm-design/lis
+  problems:
+  - res-cses-increasing-subsequence
+  - res-codeforces-orac-and-models
+  - res-cses-towers
+  - res-codeforces-bubble-sort-graph
+  - res-usaco-cow-jog
+  - res-codeforces-mysterious-present
+  - res-codeforces-greenhouse-effect
+  - res-codeforces-optical-experiment
+  optional:
+  - res-codeforces-orac-and-models
+  - res-codeforces-bubble-sort-graph
+  - res-usaco-cow-jog
+  - res-codeforces-optical-experiment
+- title: Interval Subproblems
+  read:
+  - cs/algorithm-design/interval-subproblems
+  problems:
+  - res-leetcode-minimum-score-triangulation-of-polygon
+  - res-leetcode-guess-number-higher-or-lower-ii
+  - res-cses-rectangle-cutting
+  - res-leetcode-burst-balloons
+  - res-usaco-two-hundred-forty-eight
+  - res-codeforces-the-sports-festival
+  - res-codeforces-queries-for-number-of-palindromes
+  - res-codeforces-zuma
+  - res-codeforces-clear-the-string
+  optional:
+  - res-leetcode-guess-number-higher-or-lower-ii
+  - res-codeforces-queries-for-number-of-palindromes
+  - res-codeforces-clear-the-string
+- title: Dynamic Programming on Trees
+  read:
+  - cs/algorithm-design/tree-dp
+  problems:
+  - res-cses-tree-matching
+  - res-cses-tree-diameter
+  - res-codeforces-parsa-s-humongous-tree
+  - res-codeforces-infected-tree
+  - res-cses-tree-distances-i
+  - res-cses-tree-distances-ii
+  - res-codeforces-distance-in-tree
+  - res-codeforces-maximum-white-subtree
+  - res-codeforces-tree-with-maximum-cost
+  optional:
+  - res-codeforces-infected-tree
+  - res-codeforces-tree-with-maximum-cost
+- title: Fenwick Trees
+  read:
+  - cs/range-queries/fenwick-trees
+  problems:
+  - res-cses-dynamic-range-sum-queries
+  - res-cses-range-update-queries
+  - res-cses-list-removals
+  - res-cses-salary-queries
+  - res-cses-nested-ranges-count
+  - res-codeforces-pashmak-and-parmida-s-problem
+  - res-codeforces-enemy-is-weak
+  - res-cses-increasing-subsequence-ii
+  - res-cses-distinct-values-queries
+  optional:
+  - res-codeforces-pashmak-and-parmida-s-problem
+  - res-cses-distinct-values-queries
+- title: String Hashing
+  read:
+  - cs/strings/rabin-karp
+  - cs/algorithm-patterns/string-hashing
+  problems:
+  - res-cses-string-matching
+  - res-leetcode-longest-duplicate-substring
+  - res-codeforces-password
+  - res-codeforces-prefix-suffix-palindrome-hard-version
+  - res-leetcode-distinct-echo-substrings
+  - res-cses-palindrome-queries
+  - res-codeforces-compress-words
+  - res-codeforces-watto-and-mechanism
+  optional:
+  - res-leetcode-distinct-echo-substrings
+  - res-codeforces-watto-and-mechanism
+- title: Games
+  read:
+  - math/discrete/graph/winning-positions
+  - math/discrete/graph/nim
+  - math/discrete/graph/sprague-grundy
+  problems:
+  - res-cses-stick-game
+  - res-codeforces-permutation-game
+  - res-codeforces-game-on-leaves
+  - res-cses-nim-game-i
+  - res-cses-nim-game-ii
+  - res-cses-stair-game
+  - res-codeforces-stoned-game
+  - res-codeforces-letter-picking
+  - res-cses-grundys-game
+  - res-cses-another-game
+  optional:
+  - res-codeforces-game-on-leaves
+  - res-codeforces-letter-picking
+  - res-cses-another-game
+theory:
+- title: Interval subproblems
+  read:
+  - cs/algorithm-design/interval-subproblems
+  - cs/algorithm-design/longest-palindromic-subsequence
+  - cs/algorithm-design/optimal-bst
+  prove:
+  - prp-interval-split
+  homework:
+  - prob-mit6046s15-1-q1
+- title: Balanced trees with many keys per node
+  read:
+  - cs/data-structures/two-three-trees
+  - cs/data-structure-models/b-trees
+  prove:
+  - prp-two-three-height
+  - prp-two-three-insert
+  - prp-two-three-delete
+  homework:
+  - prob-mit6046s15-2-q2
+- title: Augmented trees and range queries
+  read:
+  - cs/data-structures/augmented-search-trees
+  - cs/data-structures/order-statistic-trees
+  - cs/range-queries/range-trees
+  prove:
+  - prp-rank-select
+  - prp-one-d-range
+  - prp-range-tree-query
+- title: Universal and perfect hashing
+  read:
+  - cs/hashing/perfect-hashing
+  prove:
+  - thm-dot-product-hash
+  - lem-birthday-perfect
+  - thm-perfect-hashing

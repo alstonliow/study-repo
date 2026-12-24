@@ -3,7 +3,8 @@
 # `theory`: what to read, write in C++, prove and hand in (list approved by the owner 2026-12-24).
 # Titles, judges, ratings and links are not written here: they come from the notes and resource files.
 topics:
-- read: [math/discrete/number-theory/divisibility-and-primes, math/discrete/number-theory/gcd-and-euclidean-algorithm]
+- title: Divisibility
+  read: [math/discrete/number-theory/divisibility-and-primes, math/discrete/number-theory/gcd-and-euclidean-algorithm, cs/algorithm-patterns/divisors-and-factorisation]
   problems:
   - res-cses-trailing-zeros
   - res-codeforces-buying-shovels
@@ -26,7 +27,7 @@ topics:
   - res-cses-permutation-rounds
   optional: [res-cses-next-prime, res-cses-permutation-rounds]
 - title: Modular Arithmetic
-  read: [math/discrete/number-theory/modular-arithmetic]
+  read: [math/discrete/number-theory/extended-euclidean-algorithm, math/discrete/number-theory/coprimality, math/discrete/number-theory/modular-arithmetic, cs/algorithm-patterns/working-with-remainders]
   problems:
   - res-cses-bit-strings
   - res-codeforces-jzzhu-and-sequences
@@ -62,7 +63,7 @@ topics:
   - res-cses-even-outdegree-edges
   optional: [res-codeforces-journey, res-cses-even-outdegree-edges]
 - title: Bit Operations
-  read: [cs/data-representation/bits-and-bit-operations]
+  read: [cs/data-representation/bits-and-bit-operations, cs/algorithm-patterns/bit-techniques]
   problems:
   - res-leetcode-single-number
   - res-cses-gray-code
@@ -111,4 +112,4 @@ theory:
   - {id: quicksort, title: Quicksort, block: def-quicksort}
   - {id: randomized-select, title: Randomized select, block: def-randomized-select}
   prove: [thm-randomized-quicksort, thm-randomized-select, thm-median-of-medians]
-  homework: [prob-mit6046s15-4-q2, prob-mit6046s15-1-q2, prob-clrs3e-9-q2]
+  homework: [prob-mit6046s15-4-q2, prob-clrs3e-8-q4, prob-mit6046s15-1-q2, prob-clrs3e-9-q2]
