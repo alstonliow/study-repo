@@ -27,20 +27,6 @@
   .summary-filters.sf-collapsed fieldset, .summary-filters.sf-collapsed .sf-reset { display: none; }
   .sf-hidden { display: none !important; }
   .solutions-hidden .problem-group :is(.callout, .sol-none) { display: none !important; }
-  @media print {
-    #quarto-sidebar, #quarto-margin-sidebar, .navbar, #quarto-header, .summary-filters, nav.page-navigation,
-    .page-footer, .pg-mark, .pg-note-row, .beyond-summary, .quarto-title-breadcrumbs, .course-banner,
-    .callout-header .callout-btn-toggle { display: none !important; }
-    #quarto-content { display: block !important; }
-    main.content { max-width: none !important; margin: 0 !important; padding: 0 !important; }
-    body { background: #fff !important; color: #000 !important; font-size: 11pt; }   /* tokens:allow print */
-    .summary-item, .problem-group { break-inside: avoid; }
-    h2 { break-after: avoid; }
-    .dep-graph-wrap { overflow: visible; }
-    .dep-graph { max-width: 100%; }
-    .solutions-expanded .callout .collapse { display: block !important; height: auto !important; }
-    a { color: inherit !important; text-decoration: none !important; }
-  }
 </style>
 <script>
 (function () {
