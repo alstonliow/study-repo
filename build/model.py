@@ -69,9 +69,9 @@ def mask_comments(text: str) -> str:
 def attrs_of(s: str) -> dict:
     """Pandoc attribute string -> {"id", "classes", key: value, ...}."""
     out: dict[str, Any] = {"classes": re.findall(r"(?:^|\s)\.([\w-]+)", s)}
-    kv = dict(re.findall(r'([\w-]+)="([^"]*)"', s))
+    kv = {k: v.replace('\\"', '"') for k, v in re.findall(r'([\w-]+)="((?:[^"\\]|\\.)*)"', s)}
     kv.update(dict(re.findall(r"([\w-]+)='([^']*)'", s)))
-    no_kv = re.sub(r'[\w-]+=("[^"]*"|\'[^\']*\')', "", s)
+    no_kv = re.sub(r'[\w-]+=("(?:[^"\\]|\\.)*"|\'[^\']*\')', "", s)
     out["classes"] = re.findall(r"(?:^|\s)\.([\w-]+)", no_kv)
     idm = re.search(r"(?:^|\s)#([\w-]+)", no_kv)
     out["id"] = idm.group(1) if idm else None
