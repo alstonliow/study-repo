@@ -5,6 +5,8 @@ requires: [ai/bayesian-networks/bayesian-networks]
 status: draft
 ---
 
+<!-- Repaired 2026-12-25 (learning path, AI stage 4). Numbers are our own, computed by a script. -->
+
 <!-- Added 2026-11-19 from UC Berkeley CS188 (Fall 2025), Lecture 15 (inference by enumeration, factors, join and eliminate, variable elimination, evidence, ordering, complexity, polytrees), in our own wording; the traffic numbers are our own and were computed exactly in Python; proofs written out in steps. -->
 
 Inference by enumeration (@def-probabilistic-inference) builds the whole joint distribution and then sums it, which takes time and space exponential in the number of variables. A Bayesian network (@def-bayesian-network) stores the joint as a product of small tables; variable elimination keeps it that way as long as possible, summing variables out of small products instead of the big one.
@@ -57,7 +59,11 @@ Whatever the order of the hidden variables, variable elimination returns $P(Q\mi
 2. Initially $\mathcal F$ holds the conditional tables with evidence selected, whose product is $P(Q,E=e,\text{all hidden})$ by the definition of the network: the invariant holds with nothing eliminated.
 3. Eliminating $H$: the factors not containing $H$ do not depend on $h$, so by distributivity
 $$
-\sum_h\prod_{f\in\mathcal F}f=\Bigl(\prod_{f\notin\mathcal F_H}f\Bigr)\cdot\sum_h\prod_{f\in\mathcal F_H}f=\Bigl(\prod_{f\notin\mathcal F_H}f\Bigr)\cdot g,
+\begin{aligned}
+\sum_h\prod_{f\in\mathcal F}f
+&=\Bigl(\prod_{f\notin\mathcal F_H}f\Bigr)\sum_h\prod_{f\in\mathcal F_H}f\\
+&=\Bigl(\prod_{f\notin\mathcal F_H}f\Bigr)\,g,
+\end{aligned}
 $$
 which is the product of the new set of factors. So the invariant is kept.
 4. After all hidden variables are eliminated, the product is $P(Q,E=e)$ as a function of $Q$. Dividing by its sum $P(E=e)$ gives $P(Q\mid E=e)$.
@@ -99,17 +105,19 @@ Variable elimination for $P(L)$ in the chain $R\to T\to L$ of @exm-variable-elim
 
 ::: {#prp-variable-elimination-cost .proposition name="Cost of variable elimination"}
 
-If every factor created by VE has at most $w$ variables, each with at most $d$ values, VE takes time and space $O(n\,d^{w})$ for a network with $n$ variables. The largest factor depends on the elimination order.
+Let every variable have at most $d$ values and let $w$ be the number of variables of the largest table that VE builds by joining, *before* summing out. Then VE takes time and space $O(n\,d^{w})$ for a network with $n$ variables. Both $w$ and the cost depend on the elimination order.
 
 :::
 
 ::: {.proof}
 
-1. Each hidden variable is eliminated once, and each elimination joins the factors in $\mathcal F_H$ into one table on at most $w$ variables (the scope of $g$ together with $H$), which has at most $d^{w}$ entries.
+1. Each hidden variable is eliminated once, and each elimination joins the factors in $\mathcal F_H$ into one table on at most $w$ variables, which has at most $d^{w}$ entries.
 2. Every factor is joined exactly once: it is removed from $\mathcal F$ when it is joined. There are $n$ initial factors and at most $n$ created ones, so $O(n)$ factors in all.
 3. Building a joined table entry by entry costs $O(d^{w})$ for each factor taking part, and summing out $H$ costs $O(d^{w})$ more. Adding over all eliminations gives $O(n\,d^{w})$ time; at most $O(n)$ tables of size $O(d^{w})$ are stored at once.
 
 :::
+
+The factor that is kept, $g$, has one variable less than the joined table. Homework that asks for the *largest factor generated* means $g$, so its size there has $w-1$ variables. If $P(E=e)=0$, the last sum $\sum_qf(q)$ is $0$: the evidence is impossible and there is no conditional distribution to return. A run with every table is in @exm-variable-elimination-alarm.
 
 In a star network with hub $Z$ and leaves $X_1,\dots,X_n$ and query $Z$, eliminating each leaf first creates only factors on $Z$; eliminating $Z$ first (were it hidden) joins all tables into one factor on $X_1,\dots,X_n$, of size $d^{n}$. Finding the best order is itself NP-hard, and for some networks every order produces large factors.
 
@@ -130,8 +138,4 @@ Deciding whether $P(X=\text{true})>0$ for a variable $X$ of a Bayesian network w
 
 The same construction shows that computing $P(X=\text{true})$ exactly counts satisfying assignments, a #P-hard problem. In practice networks are often sparse enough for VE, and approximate inference by sampling (@sec-ai-bayesian-networks-rejection-sampling) handles the rest.
 
-::: {#rmk-polytrees .remark name="Polytrees"}
-
-A *polytree* is a directed graph with no undirected cycles (its skeleton is a tree). For a polytree, eliminating variables from the leaves of the skeleton inwards towards the query keeps every factor within the scope of some conditional table, so VE runs in time linear in the total size of the tables. Cutset conditioning, as for CSPs (@def-cutset-conditioning), extends this to networks that are nearly polytrees.
-
-:::
+A *polytree* is a directed graph whose underlying undirected graph is a tree. There, eliminating from the leaves towards the query keeps every factor inside the scope of some conditional table, so VE takes time linear in the total size of the tables. Cutset conditioning, as for CSPs (@def-cutset-conditioning), extends this to networks that are nearly polytrees.
