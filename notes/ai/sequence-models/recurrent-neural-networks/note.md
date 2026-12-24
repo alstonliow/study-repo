@@ -73,7 +73,7 @@ A character-level RNN trained on "hello": at each step it reads one character an
 
 Image captioning works the same way with words: a convolutional network turns the image into a code (its last hidden layer, @sec-ai-convolutional-networks-network-visualization), a learnt linear map of the code gives $\mathbf{h}_0$, and the RNN generates the caption one word at a time from a start token until an end token. A word-level model has a large vocabulary but short sequences; a character-level one a tiny vocabulary and output layer but sequences several times longer, which makes long-range dependencies harder to learn.
 
-A word-level model reads *embeddings*: $\mathbf{x}_t=E_{w_t}$ is the row of word $w_t$ in a learnt matrix $E\in\mathbb{R}^{V\times d}$ (@def-word-embedding). Sentences of a minibatch have different lengths, so the short ones are padded and the padding is masked out of the loss. In training, the input at step $t$ is the true previous word, whatever the model predicted: from a sentence with its start and end tokens, the inputs are all words but the last and the targets all words but the first.
+A word-level model reads *embeddings*: $\mathbf{x}_t=E_{w_t}$ is the row of word $w_t$ in a learnt matrix $E\in\mathbb{R}^{V\times d}$. Sentences of a minibatch have different lengths, so the short ones are padded and the padding is masked out of the loss. In training, the input at step $t$ is the true previous word, whatever the model predicted: from a sentence with its start and end tokens, the inputs are all words but the last and the targets all words but the first.
 
 ::: {#def-sequence-loss .definition name="Masked sequence loss" related="def-cross-entropy-loss"}
 
