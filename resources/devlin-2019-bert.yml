@@ -9,7 +9,7 @@ authors: [Jacob Devlin, Ming-Wei Chang, Kenton Lee, Kristina Toutanova]
 year: 2019
 url: https://arxiv.org/abs/1810.04805
 builds-on: [res-vaswani-2017-attention]
-introduces: [def-masked-language-modeling, rmk-masked-language-models-1]
+introduces: [def-masked-language-modeling]
 editions:
 - id: arxiv-v2
   current: true
@@ -54,7 +54,7 @@ nodes:
     title: Pretraining tasks
     at:
       arxiv-v2: '3.1'
-    covers: [def-masked-language-modeling, rmk-masked-language-models-1]
+    covers: [def-masked-language-modeling]
   - id: res-devlin-2019-bert-fine-tuning
     kind: section
     title: Fine-tuning
