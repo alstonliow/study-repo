@@ -50,9 +50,13 @@ Values are always deleted at the tail $X$ of the arc. Revising $X\to Y$ can make
 
 ::: {#exm-arc-consistency-four-queens .example name="Arc consistency on 4-queens"}
 
-In @exm-n-queens-csp with $N=4$ and all domains $\{1,2,3,4\}$, every arc is already consistent: each row of $Q_j$ has a compatible row of $Q_k$. After assigning $Q_1=1$, AC-3 first reduces the domains to $Q_2\in\{3,4\}$, $Q_3\in\{2,4\}$, $Q_4\in\{2,3\}$ (the arcs into $Q_1$); then arcs among the other three delete more: $Q_3=4$ is compatible with neither $Q_2=3$ (diagonal) nor $Q_2=4$ (same row), leaving $Q_3\in\{2\}$, and neither $Q_4=2$ nor $Q_4=3$ is compatible with $Q_3=2$, so the domain of $Q_4$ becomes empty.
+In @exm-n-queens-csp with $N=4$ and all domains $\{1,2,3,4\}$, every arc is already consistent: each row of $Q_j$ has a compatible row of $Q_k$. After assigning $Q_1=1$, AC-3 deletes in this order:
 
-So $Q_1=1$ is refuted without any search, where forward checking needed two more assignments (@exm-backtracking-four-queens). After $Q_1=2$ instead, AC-3 leaves exactly one value per variable, the solution $(2,4,1,3)$.
+1. The arcs into $Q_1$ leave $Q_2\in\{3,4\}$, $Q_3\in\{2,4\}$, $Q_4\in\{2,3\}$.
+2. The arc $Q_3\to Q_2$: the value $Q_3=4$ is compatible with neither $Q_2=3$ (diagonal) nor $Q_2=4$ (same row). This leaves $Q_3\in\{2\}$.
+3. The arc $Q_4\to Q_3$: neither $Q_4=2$ (same row) nor $Q_4=3$ (diagonal) is compatible with $Q_3=2$. The domain of $Q_4$ is empty.
+
+So $Q_1=1$ is refuted without any search, where forward checking needed three more assignments (@exm-backtracking-four-queens). After $Q_1=2$ instead, AC-3 leaves exactly one value per variable, the solution $(2,4,1,3)$.
 
 :::
 

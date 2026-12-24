@@ -98,14 +98,14 @@ A *cycle cutset* is a set $S$ of variables whose removal leaves the constraint g
 
 ::: {#prp-cutset-conditioning .proposition name="Cost of cutset conditioning"}
 
-With a cycle cutset of size $c$, cutset conditioning is complete and runs in time $O\bigl(d^{c}(n-c)d^{2}\bigr)$.
+With a cycle cutset of size $c$, cutset conditioning is complete and runs in time $O\bigl(d^{c}(n-c)(d^{2}+cd)\bigr)$, which is $O\bigl(d^{c}(n-c)d^{2}\bigr)$ when $c\le d$.
 
 :::
 
 ::: {.proof}
 
 1. Every solution restricts to a consistent assignment of $S$, which is tried; given it, the remaining constraints involve the other variables, unary ones (with a cutset variable) and binary ones forming a forest, and after the unary pruning the tree CSP algorithm finds a solution if one exists (@thm-tree-csp, applied to each tree of the forest).
-2. There are at most $d^{c}$ assignments of $S$, and for each the pruning and tree algorithm on $n-c$ variables take $O((n-c)d^{2})$.
+2. There are at most $d^{c}$ assignments of $S$, and for each the pruning compares the $d$ values of each of the $n-c$ other variables with at most $c$ values, $O((n-c)cd)$. The tree CSP algorithm on these variables takes $O((n-c)d^{2})$.
 
 :::
 
