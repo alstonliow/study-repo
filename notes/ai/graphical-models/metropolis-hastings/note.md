@@ -1,11 +1,13 @@
 ---
 title: "Markov Chain Monte Carlo and Metropolis–Hastings"
 sources: [cs228-6]
-requires: [ai/bayesian-networks/gibbs-sampling, math/probability/markov-chains/reversible-markov-chains, math/probability/markov-chains/periodicity-and-convergence]
+requires: [ai/bayesian-networks/gibbs-sampling, math/probability/markov-chains/reversible-markov-chains]
 status: draft
 ---
 
 <!-- Added 2026-12-08 from Stanford CS228 (Ermon's notes), "Sampling methods", Markov chain Monte Carlo part, in our own wording; the two-state numbers are our own and were checked in Python. -->
+
+<!-- Repaired 2026-12-25 (learning path, AI stage 4): algorithm, period-2 case, a chain that runs the method. Numbers are our own, computed by a script. -->
 
 To sample from a distribution $p$ known only up to normalisation (an MRF, @def-mrf), build a Markov chain whose invariant distribution is $p$ and run it. Gibbs sampling (@def-gibbs-sampling) is one such chain; Metropolis–Hastings gives a recipe for any $p$.
 
@@ -21,11 +23,39 @@ By the convergence theorem (@thm-markov-convergence), an irreducible aperiodic f
 
 Given a target $\tilde p\propto p$ and a user-chosen proposal $Q(x'\mid x)$, from $x$ propose $x'\sim Q(\cdot\mid x)$ and move to it with probability
 $$
-A(x'\mid x)=\min\Bigl(1,\ \frac{\tilde p(x')\,Q(x\mid x')}{\tilde p(x)\,Q(x'\mid x)}\Bigr),
+\begin{gathered}
+r=\frac{\tilde p(x')\,Q(x\mid x')}{\tilde p(x)\,Q(x'\mid x)},\\
+A(x'\mid x)=\min(1,r),
+\end{gathered}
 $$
 otherwise stay at $x$. Only ratios of $\tilde p$ appear, so $Z$ cancels.
 
 :::
+
+A proposal is *symmetric* if $Q(x'\mid x)=Q(x\mid x')$, as for a random walk that steps left or right with equal chance. Then $Q$ cancels and $A=\min(1,\tilde p(x')/\tilde p(x))$: uphill moves are always made, downhill moves sometimes. A program compares logarithms, which do not overflow.
+
+```{=latex}
+\begin{algorithm}
+\caption{Metropolis--Hastings}
+\begin{algorithmic}
+\INPUT $\log\tilde p$, proposal $Q$, start $x$ with $\tilde p(x)>0$, burn-in $B$, number $N$
+\OUTPUT samples $s_1,\dots,s_N$
+\FOR{$t=1$ \TO $B+N$}
+    \STATE draw $x'$ from $Q(\cdot\mid x)$ and $u$ uniformly from $[0,1)$
+    \STATE $\delta\gets\log\tilde p(x')-\log\tilde p(x)+\log Q(x\mid x')-\log Q(x'\mid x)$
+    \IF{$\log u<\delta$}
+        \STATE $x\gets x'$
+    \ENDIF
+    \IF{$t>B$}
+        \STATE $s_{t-B}\gets x$
+    \ENDIF
+\ENDFOR
+\RETURN $s_1,\dots,s_N$
+\end{algorithmic}
+\end{algorithm}
+```
+
+After a rejection the old state is recorded again; leaving it out changes the distribution of the samples. A proposal with $\tilde p(x')=0$ has $\delta=-\infty$ and is always rejected. A run is in @exm-metropolis-hastings-run.
 
 ::: {#thm-mh-stationary .theorem name="Metropolis–Hastings has $p$ as invariant distribution"}
 
@@ -42,13 +72,17 @@ The Metropolis–Hastings chain satisfies detailed balance with respect to $p$, 
 
 :::
 
-Gibbs sampling is the special case where the proposal changes one coordinate by sampling from its conditional $p(x_i\mid x_{-i})$: then the ratio $r$ equals $1$ and every proposal is accepted.
+Gibbs sampling is the special case where the proposal changes one coordinate by sampling from its conditional $p(x_i\mid x_{-i})$: then the ratio $r$ equals $1$ and every proposal is accepted. In a pairwise MRF (@def-sum-product) that conditional needs only the neighbours:
 
-Irreducibility needs a proposal that can reach every state; aperiodicity follows if the chain may stay put with positive probability, as MH does whenever a move is rejected.
+$$
+p(x_i\mid x_{-i})\propto\phi_i(x_i)\prod_{j\in N(i)}\phi_{ij}(x_i,x_j).
+$$
 
-::: {#exm-mh-two-state .example name="A slow chain"}
+Irreducibility needs a proposal that can reach every state; aperiodicity follows if, in some state, the chain stays put with positive probability. Rejections give that unless no move is ever rejected: the walk $\pm1$ around a cycle of four states with uniform $\tilde p$ accepts everything and has period $2$. Proposing $x$ itself with some probability repairs this.
 
-For the chain on two states with $T=\begin{pmatrix}1-\epsilon&\epsilon\\\epsilon&1-\epsilon\end{pmatrix}$ the invariant distribution is $(\tfrac12,\tfrac12)$, but the chain stays put with probability $1-\epsilon$; for $\epsilon=0.01$ it needs about $100$ steps to switch, and $p_t$ approaches $(\tfrac12,\tfrac12)$ only at rate $(1-2\epsilon)^t$, i.e. in a few hundred steps. Distributions with two narrow, separated modes behave the same way.
+::: {#exm-mh-two-state .example name="A slow Metropolis–Hastings chain"}
+
+Let $p=(\tfrac12,\tfrac12)$ and let the proposal suggest the other state with probability $\epsilon$ and the current one otherwise. The ratio is $1$, so every proposal is accepted and the chain has $T=\begin{pmatrix}1-\epsilon&\epsilon\\\epsilon&1-\epsilon\end{pmatrix}$. For $\epsilon=0.01$ it needs about $100$ steps to switch, and $p_t$ approaches $(\tfrac12,\tfrac12)$ only at rate $(1-2\epsilon)^t$, that is in a few hundred steps. Distributions with two narrow, separated modes behave the same way.
 
 :::
 
