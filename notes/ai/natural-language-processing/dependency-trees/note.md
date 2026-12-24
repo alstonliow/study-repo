@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-11-29 from Stanford CS224N (Winter 2026), Assignment 2 part 3 (dependency parsing), in our own wording; the example sentence is our own. -->
 
-A *dependency parser* analyses the grammatical structure of a sentence by saying which words modify which. The structure is a set of arrows between words, not a bracketing into phrases as in a context-free grammar (@def-cfg).
+A *dependency parser* analyses the grammatical structure of a sentence by saying which words modify which. The structure is a set of arrows between words, not a grouping of the words into nested phrases.
 
 ::: {#def-dependency-tree .definition name="Dependency tree"}
 
