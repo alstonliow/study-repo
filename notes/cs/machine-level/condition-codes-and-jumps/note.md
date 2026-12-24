@@ -66,9 +66,9 @@ After `cmpq b, a` (computing $t=a-^{\mathrm t}_wb$), the signed comparison $a<b$
 | `e` / `ne` | `ZF` / `~ZF` | $a=b$ / $a\ne b$ |
 | `s` / `ns` | `SF` / `~SF` | result negative / nonnegative |
 | `l` / `ge` | `SF^OF` / `~(SF^OF)` | signed $a<b$ / $a\ge b$ |
-| `le` / `g` | `(SF^OF)\|ZF` / its negation | signed $a\le b$ / $a>b$ |
+| `le` / `g` | `SF^OF` or `ZF` / its negation | signed $a\le b$ / $a>b$ |
 | `b` / `ae` | `CF` / `~CF` | unsigned $a<b$ / $a\ge b$ ("below", "above or equal") |
-| `be` / `a` | `CF\|ZF` / its negation | unsigned $a\le b$ / $a>b$ |
+| `be` / `a` | `CF` or `ZF` / its negation | unsigned $a\le b$ / $a>b$ |
 
 `setX D` writes $1$ or $0$ into a one-byte register $D$; `jX L` jumps to label $L$ if the condition holds and otherwise falls through; `cmovX S, D` copies $S$ to $D$ only if the condition holds. `jmp L` always jumps; `jmp *%rax` jumps to the address in a register.
 
