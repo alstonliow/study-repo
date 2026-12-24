@@ -9,7 +9,10 @@ code: LLM papers
 name: From sequence-to-sequence models to foundation models
 status: draft  # draft until the owner has reviewed the reading list
 
-exclude: []
+exclude:
+  # AI stage 5 (2026-12-25): the gradients of LoRA added to the foundation-models note are not in these papers.
+  - exm-foundation-models-lora-step
+  - prp-lora-gradients
 
 chapters:
 - num: 1
