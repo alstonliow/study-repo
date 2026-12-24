@@ -5,9 +5,11 @@ requires: [ai/language-models/language-models]
 status: draft
 ---
 
+<!-- Repaired 2026-12-25 (learning path, AI stage 5): the remark on next sentence prediction written as prose. -->
+
 <!-- Added 2026-12-03 from SLP3 (3rd edition draft), sections 9.1 to 9.4 and 10.1 (three architectures, bidirectional encoders, masked language modelling, next sentence prediction, classification with a [CLS] head, contextual embeddings), in our own wording; the pretraining-versus-use mismatch argument and the example are our own. Sequence labelling with encoders (SLP3 9.5) belongs to ai/natural-language-processing and is not here. -->
 
-The transformer language model of @def-autoregressive-model reads left to right. For tasks that only need to *understand* a given text, such as classification or tagging, there is no reason to hide the right context. A second family keeps the transformer blocks of @def-transformer-block but lets every position attend to every other.
+A task such as classification or tagging gets the whole text at once, yet the transformer language model of @def-autoregressive-model reads only from left to right. There is no reason to hide the right context, but how can a model that sees both sides be pretrained without labels? A second family keeps the transformer blocks of @def-transformer-block but lets every position attend to every other.
 
 ::: {#def-three-architectures .definition name="Decoder, encoder and encoder–decoder language models"}
 
@@ -35,7 +37,7 @@ In *masked language modelling* (MLM) a set $M$ of positions is chosen at random 
 - a random token from the vocabulary with probability $0.1$,
 - itself, unchanged, with probability $0.1$.
 
-Let $x^{\text{mask}}$ be the corrupted sequence and $h_i^L$ the output of the last layer at position $i$. The model predicts the original token at each chosen position with the language-model head, $P(\cdot\mid x^{\text{mask}})=\operatorname{softmax}(h_i^LE^{\mathsf T})$, where $E$ is the embedding matrix, and minimises
+Let $x^{\text{mask}}$ be the corrupted sequence and $h_i^L$ the output of the last layer at position $i$. The model predicts the original token at each chosen position with the language-model head, $P(\cdot\mid x^{\text{mask}})=\operatorname{softmax}(h_i^LE^{\mathsf T})$, where the rows of $E\in\mathbb R^{|V|\times d}$ are the token embeddings and $h_i^L$ is a row vector, and minimises
 $$
 \mathcal L_{\text{MLM}}=-\frac1{|M|}\sum_{i\in M}\log P\bigl(x_i\mid h_i^L\bigr).
 $$
@@ -72,11 +74,7 @@ One MLM training example: two positions replaced by `[MASK]`, one by a random to
 
 The two other cases exist because of a mismatch: `[MASK]` never appears when the model is used afterwards. If every chosen token were masked, the model could learn to predict only at `[MASK]`; leaving some tokens unchanged or random forces it to build a good representation of every input token, since any token might have been corrupted and have to be predicted. A second, weaker consequence of the design is that only 15% of the positions teach the model anything per pass, so masked models need many passes over the data (about 40 epochs for BERT), where a causal model gets a loss at every position.
 
-::: {#rmk-masked-language-models-1 .remark name="Next sentence prediction"}
-
-The original BERT added a second loss. Two segments are packed into one input as `[CLS] A [SEP] B [SEP]`; in half the examples $B$ follows $A$ in the corpus and in the other half it is a random segment. A classifier on the output at `[CLS]` predicts which case holds, and each token embedding is the sum of a word, a position and a segment embedding. Later models such as RoBERTa drop this objective and simply pack contiguous text.
-
-:::
+The original BERT added a second loss, *next sentence prediction*. Two segments are packed into one input as `[CLS] A [SEP] B [SEP]`; in half the examples $B$ follows $A$ in the corpus and in the other half it is a random segment. A classifier on the output at `[CLS]` predicts which case holds, and each token embedding is the sum of a word, a position and a segment embedding. Later models such as RoBERTa drop this loss and pack contiguous text.
 
 ::: {#def-cls-classifier-head .definition name="Fine-tuning a pretrained encoder for classification"}
 
@@ -96,6 +94,6 @@ A *contextual embedding* of a token $x_i$ in the sequence $x_1,\dots,x_n$ is the
 
 ::: {#exm-masked-language-models-1 .example name="Parameter count of BERT-base"}
 
-BERT-base has $L=12$ layers, $A=12$ heads per layer, model dimension $d=768$, a vocabulary of $30{,}000$ WordPiece tokens and context length $512$. The input is a matrix of shape $512\times768$. Its parameters total about $110$ million; the multilingual XLM-RoBERTa has $L=24$, $d=1024$ and a $250{,}000$-token vocabulary, about $550$ million. Masked models are small: a causal model such as Llama 3 has $405$ billion parameters, three orders of magnitude more.
+BERT-base has $L=12$ layers, $A=12$ heads per layer, model dimension $d=768$, a vocabulary of $30{,}000$ WordPiece tokens (words and pieces of words) and context length $512$. The input is a matrix of shape $512\times768$. Its parameters total about $110$ million; the multilingual XLM-RoBERTa has $L=24$, $d=1024$ and a $250{,}000$-token vocabulary, about $550$ million. Masked models are small: a causal model such as Llama 3 has $405$ billion parameters, three orders of magnitude more.
 
 :::
