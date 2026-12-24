@@ -231,7 +231,7 @@ The second term does not depend on $\mathbf x$, and back substitution in $\hat R
 \STATE run Householder QR on $[A\ \mathbf{b}]$ for the columns $k=1,\dots,n$
 \STATE $r_{jl}\gets$ entry $(j,l)$ of the result; $c_j\gets r_{j,\,n+1}$ for $j\le n$
 \FOR{$j=n,n-1,\dots,1$}
-    \IF{$r_{jj}$ is zero up to rounding}
+    \IF{$\lvert r_{jj}\rvert\le10^{-12}\max_l\lvert r_{ll}\rvert$}
         \RETURN ``the columns are dependent''
     \ENDIF
     \STATE $x_j\gets\bigl(c_j-\sum_{l=j+1}^{n}r_{jl}\,x_l\bigr)/r_{jj}$

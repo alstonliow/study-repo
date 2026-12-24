@@ -155,7 +155,7 @@ where $\sigma$ is the logistic function. So GDA classifies with a linear decisio
 
 :::
 
-A program fits the model by counting and averaging and solves one linear system instead of inverting $\Sigma$.
+A program fits the model by counting and averaging and solves one linear system instead of inverting $\Sigma$. If one feature is a linear function of the others, $\Sigma$ is singular, which shows as a pivot that is $0$ up to rounding (@def-cholesky-factorization).
 
 ```{=latex}
 \begin{algorithm}
@@ -166,7 +166,7 @@ A program fits the model by counting and averaging and solves one linear system 
 \STATE $\phi\gets N_1/N$
 \STATE $\boldsymbol\mu_k\gets$ mean of the $\mathbf x^{(i)}$ with $y^{(i)}=k$
 \STATE $\Sigma\gets\frac1N\sum_i(\mathbf x^{(i)}-\boldsymbol\mu_{y^{(i)}})(\mathbf x^{(i)}-\boldsymbol\mu_{y^{(i)}})^{\mathsf T}$
-\STATE solve $\Sigma\boldsymbol\theta=\boldsymbol\mu_1-\boldsymbol\mu_0$ by Cholesky; if it fails, use $\Sigma+\lambda I$ with a small $\lambda$
+\STATE solve $\Sigma\boldsymbol\theta=\boldsymbol\mu_1-\boldsymbol\mu_0$ by Cholesky; if a pivot is at most $10^{-12}\Sigma_{kk}$, use $\Sigma+\lambda I$ with a small $\lambda$
 \STATE $\theta_0\gets-\frac12\boldsymbol\theta^{\mathsf T}(\boldsymbol\mu_0+\boldsymbol\mu_1)+\log\bigl(\phi/(1-\phi)\bigr)$
 \RETURN $1$ if $\boldsymbol\theta^{\mathsf T}\mathbf x+\theta_0>0$, else $0$
 \end{algorithmic}

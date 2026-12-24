@@ -69,7 +69,7 @@ An email containing both words scores $0.4\cdot\tfrac23\cdot\tfrac16=\tfrac{2}{4
 \caption{Multinomial naive Bayes}
 \begin{algorithmic}
 \INPUT labelled training documents, smoothing $\lambda>0$, a new document $d$
-\STATE $N_y\gets$ number of documents of class $y$
+\STATE $N\gets$ number of training documents, $N_y\gets$ number of those of class $y$
 \STATE $c_y(w)\gets$ occurrences of $w$ in them
 \STATE $L_y\gets\sum_wc_y(w)$
 \STATE $V\gets$ number of different words in the training documents

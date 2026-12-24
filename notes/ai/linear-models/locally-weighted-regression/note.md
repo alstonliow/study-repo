@@ -69,7 +69,7 @@ $$
 
 :::
 
-**In floating point.** For a small $\tau$ the exponentials underflow: with $\tau=0.01$ and nearest point $0.5$ away, every weight is $e^{-1250}$, stored as $0$. Multiplying all weights by one constant does not change $\boldsymbol\theta$, so subtract the smallest squared distance in the exponent; the nearest example then has weight $1$. If the points with non-negligible weight are still too few to fix a line, $X^{\mathsf T}WX$ is singular: add $\lambda I$ with a small $\lambda$. (With a penalty on $\boldsymbol\theta$, as in @prob-cs229hw-1-q2, rescaling the weights does change the answer.)
+**In floating point.** For a small $\tau$ the exponentials underflow: with $\tau=0.01$ and nearest point $0.5$ away, every weight is $e^{-1250}$, stored as $0$. Multiplying all weights by one constant does not change $\boldsymbol\theta$, so subtract the smallest squared distance in the exponent; the nearest example then has weight $1$. If the points with non-negligible weight are still too few to fix a line, $X^{\mathsf T}WX$ is singular: add $\lambda I$ with a small $\lambda$. The Cholesky factorization shows this by a pivot of at most $10^{-12}$ times the diagonal entry of $X^{\mathsf T}WX$ it came from (@def-cholesky-factorization). (With a penalty on $\boldsymbol\theta$, as in @prob-cs229hw-1-q2, rescaling the weights does change the answer.)
 
 ```{=latex}
 \begin{algorithm}
@@ -80,7 +80,7 @@ $$
 \STATE $w^{(i)}\gets\exp\bigl(-(d_i-\min_jd_j)/(2\tau^2)\bigr)$
 \STATE $A\gets\sum_iw^{(i)}\mathbf{x}^{(i)}\mathbf{x}^{(i)\mathsf T}$
 \STATE $\mathbf{c}\gets\sum_iw^{(i)}y^{(i)}\mathbf{x}^{(i)}$
-\STATE solve $A\boldsymbol\theta=\mathbf{c}$ by Cholesky; if it fails, solve $(A+\lambda I)\boldsymbol\theta=\mathbf{c}$
+\STATE solve $A\boldsymbol\theta=\mathbf{c}$ by Cholesky; if a pivot is at most $10^{-12}a_{kk}$, solve $(A+\lambda I)\boldsymbol\theta=\mathbf{c}$ instead
 \RETURN $\boldsymbol\theta^{\mathsf T}\mathbf{x}$
 \end{algorithmic}
 \end{algorithm}

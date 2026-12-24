@@ -49,7 +49,7 @@ It costs $\sim\tfrac13m^3$ flops, half of LU.
 
 :::
 
-In the loop, the current diagonal entry $r_{kk}$ is the pivot $a_{kk}-\sum_{i<k}\lvert r_{ik}\rvert^2$ before its square root is taken. If it is not positive, $A$ is not positive definite and the computation stops. Two triangular solves then give the solution of $A\mathbf x=\mathbf b$.
+In the loop, the current diagonal entry $r_{kk}$ is the pivot $a_{kk}-\sum_{i<k}\lvert r_{ik}\rvert^2$ before its square root is taken. If it is not positive, $A$ is not positive definite and the computation stops. In floating point the pivot of a singular $A$ can come out as a tiny positive number instead of $0$; a program that has to notice this compares $r_{kk}$ with $10^{-12}a_{kk}$, $a_{kk}$ being the entry of the original matrix, instead of with $0$. Two triangular solves then give the solution of $A\mathbf x=\mathbf b$.
 
 ```{=latex}
 \begin{algorithm}
