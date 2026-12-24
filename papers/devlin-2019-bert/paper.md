@@ -26,7 +26,7 @@ The pretrained encoder is then fine-tuned end to end on each task with only a sm
    Inputs are WordPiece subword tokens (compare @def-subword-tokenizer) plus learned position and segment embeddings.
 2. Masked language modelling: 15% of the positions are chosen; a chosen token is usually replaced by `[MASK]`, sometimes by a random token and sometimes left unchanged, so that the model cannot rely on `[MASK]` being present, since it never appears in downstream inputs.
    The loss is the cross entropy at the chosen positions only.
-3. Next sentence prediction (@rmk-masked-language-models-1): a second, binary objective that asks whether the second of two packed segments really followed the first, meant to teach relations between sentences.
+3. Next sentence prediction (@sec-ai-language-models-masked-language-models): a second, binary objective that asks whether the second of two packed segments really followed the first, meant to teach relations between sentences.
 4. Pretraining data: BooksCorpus and English Wikipedia, used as whole documents so that long contiguous spans are available (§3.1).
 5. Fine-tuning: a classification head on the final state of the `[CLS]` token for sequence and sentence-pair tasks (@def-cls-classifier-head); for span tasks such as SQuAD, two learned vectors that score each token as the start or end of the answer (§3.2).
    All parameters are updated, for a few epochs.
@@ -83,7 +83,7 @@ The model is the Transformer encoder (@def-transformer-block) with attention in 
 ### @res-devlin-2019-bert-pretraining-tasks
 
 Task 1 is masked language modelling (@def-masked-language-modeling); work out why the 80/10/10 rule is needed before reading Appendix C.2.
-Task 2 is next sentence prediction (@rmk-masked-language-models-1).
+Task 2 is next sentence prediction (@sec-ai-language-models-masked-language-models).
 The last paragraph explains why documents, not shuffled sentences, are used.
 
 ### @res-devlin-2019-bert-fine-tuning
