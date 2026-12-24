@@ -15,7 +15,7 @@ This is a report of more than a hundred authors from one university centre, not 
 
 Name the class: a foundation model is a model trained on broad data, usually by self-supervision at scale, that can be adapted to a wide range of downstream tasks (@def-foundation-model).
 The word "foundation" stresses that such a model is central to the systems built on it, and also that it is unfinished on its own.
-The report then describes the shift through two ideas (@rmk-emergence-homogenization):
+The report then describes the shift through two ideas (@sec-ai-language-models-foundation-models):
 
 - **Emergence**: a system's behaviour is induced by training rather than built in, and in foundation models capabilities such as in-context learning appear that were not trained for directly.
 - **Homogenization**: methods consolidate. Machine learning unified the learning algorithm, deep learning the architecture, and foundation models unify the model itself, so improvements and defects alike pass to every adapted system.
@@ -51,7 +51,7 @@ The footnote on the name explains why "foundation": central, yet unfinished.
 
 ### @res-bommasani-2021-foundation-models-emergence-and-homogenization
 
-The section to read if you read one (@rmk-emergence-homogenization).
+The section to read if you read one (@sec-ai-language-models-foundation-models).
 Figure 1 tells the history as two trends: what a system does is increasingly induced rather than written, and methods converge, first on learning algorithms, then architectures, then whole pretrained models.
 
 ### @res-bommasani-2021-foundation-models-social-impact
