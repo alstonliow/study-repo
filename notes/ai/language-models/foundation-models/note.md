@@ -5,9 +5,11 @@ requires: [ai/language-models/language-models, ai/convolutional-networks/transfe
 status: draft
 ---
 
+<!-- Added 2026-12-25 (learning path, AI stage 5): initialisation and gradients of a LoRA layer, training steps, merging and choice of layers, after Hu et al., "LoRA" (2021), in our own wording, no course source; the two remarks written as prose. -->
+
 <!-- Added 2026-12-02 from Stanford CS229 lecture notes (2026), chapter 15 (foundation models overview: pretraining and adaptation, linear probe, finetuning, LP-FT, LoRA; left out on 2026-11-21 and now added by owner decision) and Bommasani et al., "On the Opportunities and Risks of Foundation Models" (2021), section 1.1 (emergence and homogenization), in our own wording. The parameter-count proposition and its proof are our own. Chapter 16 of CS229 (supervised pretraining, contrastive learning, semantic retrieval) is not treated here. -->
 
-Language models (@def-pretraining-finetuning) and image models trained on large unlabelled data share one pattern: a single model is trained once and then adapted to many tasks. Since about 2018 this has become the usual way to build AI systems, and it has its own name.
+How can a model trained once, on huge unlabelled data, do a particular task for which there are few labelled examples? Language models (@def-pretraining-finetuning) and image models share one pattern: a single model is trained once and then adapted to many tasks. Since about 2018 this has become the usual way to build AI systems, and it has its own name.
 
 ::: {#def-foundation-model .definition name="Foundation model"}
 
@@ -44,7 +46,7 @@ $$
 \mathbf{h}=W_0\mathbf{x}+\frac{\alpha}{r}BA\mathbf{x},\qquad B\in\mathbb{R}^{d_{\text{out}}\times r},\quad A\in\mathbb{R}^{r\times d_{\text{in}}},
 $$
 
-where $\alpha$ is a constant and $\alpha/r$ the *scaling factor*. One of the two factors, say $B$, is initialised to $\mathbf{0}$.
+where $\alpha$ is a constant and $\alpha/r$ the *scaling factor*. At the start $A$ is filled with small random numbers and $B$ with zeros.
 
 :::
 
@@ -63,6 +65,61 @@ The LoRA update has $r(d_{\text{out}}+d_{\text{in}})$ trainable parameters, fewe
 :::
 
 For $d_{\text{out}}=d_{\text{in}}=4096$ and $r=8$ the update has $65{,}536$ parameters, against $16{,}777{,}216$ for a full update. Only the *change* of the weights is low rank; the adapted matrix $W_0+\frac\alpha rBA$ usually still has full rank.
+
+To train $A$ and $B$ one needs their gradients. Backpropagation through the rest of the network delivers $g=\partial L/\partial\mathbf{h}$, the gradient of the loss at the output of the layer.
+
+::: {#prp-lora-gradients .proposition name="Gradients of a LoRA layer"}
+
+Let $s=\alpha/r$ and $g=\partial L/\partial\mathbf{h}$. Then
+$$
+\begin{aligned}
+\frac{\partial L}{\partial B}&=s\,g\,(A\mathbf{x})^{\mathsf T},\qquad
+\frac{\partial L}{\partial A}=s\,B^{\mathsf T}g\,\mathbf{x}^{\mathsf T},\\
+\frac{\partial L}{\partial\mathbf{x}}&=(W_0+sBA)^{\mathsf T}g.
+\end{aligned}
+$$
+
+:::
+
+::: {.proof}
+
+1. Put $\mathbf{u}=A\mathbf{x}\in\mathbb{R}^r$, so $\mathbf{h}=W_0\mathbf{x}+sB\mathbf{u}$.
+2. Changing $B$ by $dB$ changes $\mathbf{h}$ by $s\,dB\,\mathbf{u}$, so $dL=g^{\mathsf T}(s\,dB\,\mathbf{u})=\sum_{ik}s\,g_iu_k\,dB_{ik}$: this is the first formula.
+3. In the same way $\partial L/\partial\mathbf{u}=sB^{\mathsf T}g$. Since $u_k=\sum_jA_{kj}x_j$, $\partial L/\partial A_{kj}=(\partial L/\partial u_k)\,x_j$.
+4. $\mathbf{h}=(W_0+sBA)\,\mathbf{x}$ is linear in $\mathbf{x}$, which gives the third formula; the layers below need it.
+
+:::
+
+This explains the start. With $B=\mathbf{0}$ the model computes the pretrained function; at the first step $\partial L/\partial A=0$ but $\partial L/\partial B\neq0$ in general, and once $B\ne0$, $A$ moves too. With both factors zero, $\mathbf{u}=\mathbf{0}$ and $B^{\mathsf T}g=\mathbf{0}$ for ever: neither gradient ever leaves zero.
+
+For a mini-batch, put the inputs in the rows of $X\in\mathbb{R}^{n\times d_{\text{in}}}$; then $H$ and $G=\partial L/\partial H$ have shape $n\times d_{\text{out}}$.
+
+```{=latex}
+\begin{algorithm}
+\caption{Training one linear layer with LoRA}
+\begin{algorithmic}
+\INPUT frozen $W_0$, rank $r$, $\alpha$, rate $\eta$, batches $X$
+\OUTPUT the merged weight matrix
+\STATE $A \gets$ small random $r\times d_{\text{in}}$ matrix
+\STATE $B \gets 0$, of shape $d_{\text{out}}\times r$; $s \gets \alpha/r$
+\FOR{each batch $X$}
+  \STATE $U \gets XA^{\mathsf T}$
+  \STATE $H \gets XW_0^{\mathsf T}+s\,UB^{\mathsf T}$
+  \STATE obtain $G=\partial L/\partial H$ from the layers above
+  \STATE $G_B \gets s\,G^{\mathsf T}U$; $G_A \gets s\,(GB)^{\mathsf T}X$
+  \STATE send $G\,(W_0+sBA)$ to the layer below
+  \STATE $B \gets B-\eta G_B$; $A \gets A-\eta G_A$
+\ENDFOR
+\RETURN $W_0+sBA$
+\end{algorithmic}
+\end{algorithm}
+```
+
+The plain gradient step can be replaced by Adam (@def-adam). Two steps in numbers: @exm-foundation-models-lora-step.
+
+After training, the product is added into the weights once: $W_0+sBA$ gives the same outputs as the adapted layer and costs nothing extra at use (*merging*). In a transformer, LoRA is usually put on the query, key, value and output matrices of attention, sometimes also on the MLP; all other pretrained parameters stay frozen (Hu et al., 2021, "LoRA"). The rank and $\alpha$ are chosen on validation data.
+
+What it saves is the memory for gradients and optimiser state. The frozen weights and the activations kept for backpropagation are still needed, so if those dominate, training saves little. Its main use is serving many tasks: the small pairs $(A,B)$ can be swapped on one shared base model. A low-rank change is also a restriction, and for a large shift of distribution full finetuning may be better.
 
 ::: {#fig-foundation-models-1}
 
@@ -83,14 +140,4 @@ One pretrained model, several ways to adapt it; shaded: the methods that change 
 
 :::
 
-::: {#rmk-lora-practice .remark name="What LoRA does and does not save"}
-
-LoRA reduces the memory for the gradients and optimiser state of the trained weights. It does not remove the frozen weights $W_0$ from memory or from the forward and backward passes, nor the activations kept for backpropagation, so when those dominate the saving in training memory and compute is small. Its main use is serving many users: each adapter is small, so many task-specific adapters can sit next to one base model and be swapped quickly, and several training jobs can share the base weights. A low-rank update is also a restriction, and for a large shift of distribution full finetuning may be better.
-
-:::
-
-::: {#rmk-emergence-homogenization .remark name="Emergence and homogenization"}
-
-Bommasani et al. name two consequences of the paradigm. *Emergence*: the behaviour of the system is induced rather than designed, and at scale new abilities appear that were not trained for. GPT-3, with $175$ billion parameters against $1.5$ billion for GPT-2, can be adapted to a new task from a prompt alone (*in-context learning*), a property that was neither trained for nor anticipated. *Homogenization*: methods are consolidated, so that most advanced models for a language task are adapted from a few foundation models, and the same transformer-based approach is applied to text, images, speech and other data. Homogenization gives high leverage, since an improvement in the foundation model improves all adapted models; but flaws, biases and unexpected failure modes are inherited by all of them, and emergence makes them hard to foresee. Reducing this risk is, in their words, the central challenge of the paradigm.
-
-:::
+This way of building systems has a risk (Bommasani et al., 2021). Many systems are adapted from a few foundation models (*homogenization*), so all of them inherit the flaws and biases of those models. And abilities that appear with scale without being trained for (*emergence*), such as solving a new task from a prompt alone, make the flaws hard to foresee.
