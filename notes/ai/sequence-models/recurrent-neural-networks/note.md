@@ -6,7 +6,7 @@ aliases: [ai/deep-learning/recurrent-neural-networks]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford CS231n course notes (Recurrent neural networks: recurrence, character-level language model, multilayer RNNs, vanilla RNN gradient flow) and Assignment 2 (image captioning with vanilla RNNs), in our own wording; the gradient theorem, its proof and the example are our own (numbers computed in Python). -->
+<!-- Added 2026-11-21 from Stanford CS231n course notes (Recurrent neural networks: recurrence, character-level language model, multilayer RNNs, vanilla RNN gradient flow) and Assignment 2 (image captioning with vanilla RNNs), in our own wording; the gradient theorem, its proof and the example are our own (numbers computed in Python). Repaired 2026-12-25 (path stage 3), from what Assignment 2 (image captioning) needs, in our own words: embeddings, the masked loss, greedy decoding, the gradients of the inputs and of $h_0$; checked by centred differences. -->
 
 Feed-forward and convolutional networks map one fixed-size input to one output. Many problems involve sequences: a caption generated word by word from an image, a video classified from its frames, text modelled character by character. A *recurrent neural network* (RNN) applies the same function at every time step and carries a hidden state from one step to the next.
 
@@ -15,7 +15,12 @@ Feed-forward and convolutional networks map one fixed-size input to one output. 
 A *vanilla RNN* with hidden size $m$ has parameters $W_{hh}\in\mathbb{R}^{m\times m}$, $W_{xh}\in\mathbb{R}^{m\times d}$, $\mathbf{b}\in\mathbb{R}^m$ and an output layer $W_{hy},\mathbf{b}_y$. Given inputs $\mathbf{x}_1,\dots,\mathbf{x}_T\in\mathbb{R}^d$ and an initial state $\mathbf{h}_0$, it computes
 
 $$
-\mathbf{h}_t=\tanh\bigl(W_{hh}\mathbf{h}_{t-1}+W_{xh}\mathbf{x}_t+\mathbf{b}\bigr),\qquad \mathbf{y}_t=W_{hy}\mathbf{h}_t+\mathbf{b}_y,\qquad t=1,\dots,T.
+\begin{aligned}
+\mathbf{h}_t&=\tanh\bigl(W_{hh}\mathbf{h}_{t-1}\\
+&\quad+W_{xh}\mathbf{x}_t+\mathbf{b}\bigr),\\
+\mathbf{y}_t&=W_{hy}\mathbf{h}_t+\mathbf{b}_y,\\
+t&=1,\dots,T.
+\end{aligned}
 $$
 
 The same parameters are used at every step, so the network handles sequences of any length.
@@ -68,6 +73,42 @@ A character-level RNN trained on "hello": at each step it reads one character an
 
 Image captioning works the same way with words: a convolutional network turns the image into a code (its last hidden layer, @sec-ai-convolutional-networks-network-visualization), a learnt linear map of the code gives $\mathbf{h}_0$, and the RNN generates the caption one word at a time from a start token until an end token. A word-level model has a large vocabulary but short sequences; a character-level one a tiny vocabulary and output layer but sequences several times longer, which makes long-range dependencies harder to learn.
 
+A word-level model reads *embeddings*: $\mathbf{x}_t=E_{w_t}$ is the row of word $w_t$ in a learnt matrix $E\in\mathbb{R}^{V\times d}$ (@def-word-embedding). Sentences of a minibatch have different lengths, so the short ones are padded and the padding is masked out of the loss. In training, the input at step $t$ is the true previous word, whatever the model predicted: from a sentence with its start and end tokens, the inputs are all words but the last and the targets all words but the first.
+
+::: {#def-sequence-loss .definition name="Masked sequence loss" related="def-cross-entropy-loss"}
+
+For $N$ sequences padded to length $T$, with target words $c_{n,t}$ and a mask $m_{n,t}$ that is $1$ on real words and $0$ on padding, the loss sums over time and averages over the batch:
+
+$$
+\begin{gathered}
+J=-\frac1N\sum_{n=1}^{N}\sum_{t=1}^{T}\\
+m_{n,t}\log\operatorname{softmax}(\mathbf{y}_{n,t})_{c_{n,t}} .
+\end{gathered}
+$$
+
+Its gradient is $\partial J/\partial\mathbf{y}_{n,t}=m_{n,t}\bigl(\operatorname{softmax}(\mathbf{y}_{n,t})-\mathbf{e}_{c_{n,t}}\bigr)/N$ (@thm-cross-entropy-gradient).
+
+:::
+
+To generate, there are no targets: each step takes the previous output as its input. Taking the word with the largest score is *greedy* decoding.
+
+```{=latex}
+\begin{algorithm}
+\caption{Greedy decoding}
+\begin{algorithmic}
+\INPUT $\mathbf{h}_0$, start and end tokens, maximum length $T$
+\OUTPUT the generated words
+\STATE $\mathbf{h}\gets\mathbf{h}_0$; $w\gets$ the start token
+\FOR{$t=1$ \TO $T$}
+    \STATE $\mathbf{h}\gets\tanh(W_{hh}\mathbf{h}+W_{xh}E_w+\mathbf{b})$
+    \STATE $w\gets\arg\max_k(W_{hy}\mathbf{h}+\mathbf{b}_y)_k$; append $w$
+    \STATE if $w$ is the end token, stop
+\ENDFOR
+\RETURN the appended words
+\end{algorithmic}
+\end{algorithm}
+```
+
 ::: {#def-bptt .definition name="Backpropagation through time"}
 
 *Backpropagation through time* (BPTT) is backpropagation (@def-backpropagation) on the unrolled graph: the forward pass computes $\mathbf{h}_1,\dots,\mathbf{h}_T$ and the losses, and the backward pass goes from $t=T$ down to $1$, adding the gradient contributions of every step to the shared $W_{hh},W_{xh},\mathbf{b}$. *Truncated* BPTT processes a long sequence in chunks of, say, $100$ steps, carrying the hidden state forward across chunks but backpropagating only within each chunk.
@@ -79,25 +120,32 @@ Image captioning works the same way with words: a convolutional network turns th
 \caption{Backpropagation through time for a vanilla RNN}
 \begin{algorithmic}
 \INPUT inputs $\mathbf{x}_{1..T}$, $\mathbf{h}_0$, parameters, upstream gradients $\partial L/\partial\mathbf{h}_t$ from the outputs
-\OUTPUT gradients of $W_{hh},W_{xh},\mathbf{b}$
+\OUTPUT gradients of $W_{hh},W_{xh},\mathbf{b}$, of every $\mathbf{x}_t$ and of $\mathbf{h}_0$
 \STATE forward: compute and store $\mathbf{h}_1,\dots,\mathbf{h}_T$
 \STATE $\mathbf{d}\gets\mathbf 0$; all parameter gradients $\gets0$
 \FOR{$t=T,T-1,\dots,1$}
     \STATE $\mathbf{d}\gets\mathbf{d}+\partial L/\partial\mathbf{h}_t$ \COMMENT{gradient on $\mathbf{h}_t$ from the output and from step $t+1$}
     \STATE $\mathbf{a}\gets(1-\mathbf{h}_t^2)\odot\mathbf{d}$ \COMMENT{through $\tanh$}
     \STATE $\nabla W_{hh}\mathrel{+}=\mathbf{a}\mathbf{h}_{t-1}^{\mathsf T}$; $\nabla W_{xh}\mathrel{+}=\mathbf{a}\mathbf{x}_t^{\mathsf T}$; $\nabla\mathbf{b}\mathrel{+}=\mathbf{a}$
+    \STATE $\partial L/\partial\mathbf{x}_t\gets W_{xh}^{\mathsf T}\mathbf{a}$
     \STATE $\mathbf{d}\gets W_{hh}^{\mathsf T}\mathbf{a}$ \COMMENT{passed to $\mathbf{h}_{t-1}$}
 \ENDFOR
+\STATE $\partial L/\partial\mathbf{h}_0\gets\mathbf{d}$
 \end{algorithmic}
 \end{algorithm}
 ```
+
+Around the recurrence, the output layer gives the upstream gradients, $\partial L/\partial\mathbf{h}_t=W_{hy}^{\mathsf T}\,\partial L/\partial\mathbf{y}_t$, and its own, $\nabla W_{hy}=\sum_t(\partial L/\partial\mathbf{y}_t)\,\mathbf{h}_t^{\mathsf T}$ and $\nabla\mathbf{b}_y=\sum_t\partial L/\partial\mathbf{y}_t$. At the input, each $\partial L/\partial\mathbf{x}_t$ is added into row $w_t$ of $\nabla E$; a word that occurs several times collects the sum (`np.add.at`). In captioning, $\partial L/\partial\mathbf{h}_0$ goes on into the map from the image code. For a minibatch each vector here is a row of a matrix, and $\mathbf{a}\mathbf{x}_t^{\mathsf T}$ becomes $A^{\mathsf T}X_t$. The weight gradients of a small network, step by step, are in @exm-recurrent-neural-networks-bptt.
 
 ::: {#thm-rnn-gradient-flow .theorem name="Gradient flow in a vanilla RNN"}
 
 For $s<t$,
 
 $$
-\frac{\partial\mathbf{h}_t}{\partial\mathbf{h}_s}=\prod_{k=t}^{s+1}D_kW_{hh},\qquad D_k=\operatorname{diag}\bigl(1-\mathbf{h}_k^2\bigr),
+\begin{aligned}
+\frac{\partial\mathbf{h}_t}{\partial\mathbf{h}_s}&=\prod_{k=t}^{s+1}D_kW_{hh},\\
+D_k&=\operatorname{diag}\bigl(1-\mathbf{h}_k^2\bigr),
+\end{aligned}
 $$
 
 the product taken with $k$ decreasing from left to right. Consequently $\bigl\lVert\partial\mathbf{h}_t/\partial\mathbf{h}_s\bigr\rVert_2\le\sigma_{\max}(W_{hh})^{\,t-s}$, where $\sigma_{\max}$ is the largest singular value; if $\sigma_{\max}(W_{hh})<1$, the gradient from step $t$ to step $s$ vanishes geometrically in $t-s$.
