@@ -1,0 +1,82 @@
+# AI stage 4, uncertainty and inference (meta/SPEC.md §17.17): the second half of Berkeley CS188 and the Bayesian part
+# of Stanford CS221. Notes in reading order; methods to write by hand in Python, the core ones in C++.
+# Titles and links of notes, homework and projects are not written here. List approved by the owner 2026-12-24.
+topics:
+- title: Bayesian networks
+  read:
+  - math/probability/foundations/conditional-probability
+  - math/probability/foundations/bayes-theorem
+  - ai/bayesian-networks/bayesian-networks
+  - ai/bayesian-networks/variable-elimination
+  homework:
+  - res-ucb-cs188-fa25-hw-ps7
+- title: Sampling
+  read:
+  - math/probability/limit-theorems/concentration-inequalities
+  - math/probability/limit-theorems/chernoff-bounds
+  - ai/bayesian-networks/rejection-sampling
+  - ai/bayesian-networks/likelihood-weighting
+  - ai/graphical-models/importance-sampling
+  python:
+  - id: likelihood-weighting
+    title: Likelihood weighting
+    block: def-likelihood-weighting
+- title: Gibbs sampling and independence
+  read:
+  - math/probability/markov-chains/finite-markov-chains
+  - math/probability/markov-chains/invariant-distributions
+  - math/probability/markov-chains/periodicity-and-convergence
+  - ai/bayesian-networks/gibbs-sampling
+  - ai/bayesian-networks/conditional-independence
+  code:
+  - id: gibbs-sampling
+    title: Gibbs sampling
+    block: def-gibbs-sampling
+  homework:
+  - res-ucb-cs188-fa25-hw-ps6
+- title: Hidden Markov models
+  read:
+  - ai/temporal-models/hidden-markov-models
+  - ai/temporal-models/viterbi-algorithm
+  - ai/temporal-models/particle-filtering
+  code:
+  - id: viterbi
+    title: Viterbi
+    block: thm-viterbi
+  homework:
+  - res-ucb-cs188-fa25-hw-ps9
+  projects:
+  - id: res-ucb-cs188-projects-tracking
+    parts: 11
+- title: Decisions under uncertainty
+  read:
+  - ai/decision-theory/decision-networks
+  - ai/decision-theory/value-of-information
+  homework:
+  - res-ucb-cs188-fa25-hw-ps8
+- title: Learning with hidden variables
+  read:
+  - math/probability/information-measures/entropy
+  - math/statistics/point-estimation/kl-divergence-and-likelihood
+  - ai/unsupervised-learning/expectation-maximization
+  homework:
+  - res-stanford-cs221-hw-bayesian
+  optional:
+  - res-stanford-cs221-hw-logic
+- title: Approximate inference
+  read:
+  - ai/graphical-models/markov-random-fields
+  - ai/graphical-models/belief-propagation
+  - math/probability/markov-chains/reversible-markov-chains
+  - ai/graphical-models/metropolis-hastings
+  - ai/graphical-models/mean-field-inference
+  python:
+  - id: belief-propagation
+    title: Belief propagation
+    block: def-sum-product
+  - id: metropolis-hastings
+    title: Metropolis–Hastings
+    block: def-metropolis-hastings
+  - id: mean-field-inference
+    title: Mean-field inference
+    block: def-mean-field
