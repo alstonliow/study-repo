@@ -36,7 +36,7 @@ $$
 \end{algorithm}
 ```
 
-The union length of a list of intervals sorted by lower end is found in one pass: keep a current merged interval $[a,b]$; for the next interval $[c,d]$, extend $b$ to $\max(b,d)$ if $c\le b$, otherwise add $b-a$ to the total and start a new merged interval $[c,d]$.
+At the first event take $x'=x$. The union length of a list of intervals sorted by lower end is found in one pass: keep a current merged interval $[a,b]$; for the next interval $[c,d]$, extend $b$ to $\max(b,d)$ if $c\le b$, otherwise add $b-a$ to the total and start a new merged interval $[c,d]$. After the last interval add the final $b-a$ too; an empty list has length $0$.
 
 ::: {#thm-rectangle-union-sweep .theorem name="Correctness and cost"}
 
@@ -84,8 +84,6 @@ For $R_1=[0,4]\times[0,3]$, $R_2=[2,6]\times[1,5]$, $R_3=[5,7]\times[0,2]$ the e
 
 :::
 
-::: {#rmk-sweep-line-1 .remark name="Faster structures and other sweeps"}
+The pass over $Y$ makes each event cost $O(n)$. A segment tree over the sorted $y$-values returns the union length in $O(1)$ after an $O(\log n)$ update, so the area takes $O(n\log n)$ in total: see @sec-cs-range-queries-sweeping-with-a-tree.
 
-Keeping the active intervals in a segment tree over the sorted $y$-values gives the union length in $O(\log n)$ per event and $O(n\log n)$ in total. The same pattern, with other events and structures, computes the perimeter of a union of rectangles, or reports all $k$ intersections among $n$ segments in $O((n+k)\log n)$ time (events at endpoints and crossings, a balanced search tree ordered by height on the sweep line).
-
-:::
+The same pattern, with other events and structures, computes the perimeter of a union of rectangles, or reports all $k$ intersections among $n$ segments in $O((n+k)\log n)$ time (events at endpoints and crossings, a balanced search tree ordered by height on the sweep line).
