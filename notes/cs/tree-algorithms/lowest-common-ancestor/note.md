@@ -7,6 +7,7 @@ status: draft
 ---
 
 <!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 3, in our own wording; proofs written out in steps. The example and figures are our own. -->
+<!-- Added 2026-12-25, our own: distance and path vertices, path maximum, differences on a tree, the breadth-first order. -->
 
 In a rooted tree, the *lowest common ancestor* $\operatorname{lca}(u,v)$ of two vertices is the deepest vertex that is an ancestor of both (a vertex counts as its own ancestor). Binary lifting stores, for every vertex, its ancestors at distances $1,2,4,\dots$, and answers each query in $O(\log n)$.
 
@@ -105,4 +106,94 @@ Root the tree with edges $1\text{-}2$, $1\text{-}3$, $2\text{-}4$, $2\text{-}5$,
 
 :::
 
-The same table answers "the ancestor $k$ levels up" in $O(\log n)$ and, with an extra table of edge weights, path maxima or sums. An Euler tour of the tree turns LCA into a range-minimum query on depths, which a sparse table answers in $O(1)$ after $O(n\log n)$ preprocessing; Tarjan's offline method answers a batch of queries with union-find (@sec-cs-spanning-trees-union-find).
+The same table answers more questions about paths. Below $c=\operatorname{lca}(u,v)$, so the path from $u$ to $v$ goes up from $u$ to $c$ and then down to $v$.
+
+::: {#prp-tree-path-distance .proposition name="Distance, ancestors and vertices of a path"}
+
+1. The path from $u$ to $v$ has $d(u)+d(v)-2d(c)$ edges.
+
+2. The ancestor $k$ levels above $v$ exists only if $k\le d(v)$; for $k>d(v)$ answer "none" (the table would silently stop at $r$). Otherwise replace $v$ by $A[v][j]$ for every $2^j$ in the binary expansion of $k$.
+
+3. Number the path $0,1,\dots$ from $u$, and let $a=d(u)-d(c)$, $b=d(v)-d(c)$. Vertex $k$ is the ancestor $k$ levels above $u$ if $k\le a$, the ancestor $a+b-k$ levels above $v$ if $a<k\le a+b$, and does not exist if $k>a+b$.
+
+:::
+
+::: {.proof}
+
+1. The path has $d(u)-d(c)$ edges going up and $d(v)-d(c)$ going down.
+
+2. The jumps add up to $k$ levels, and $k\le d(v)<n\le2^K$ uses only columns of the table.
+
+3. Positions $0,\dots,a$ are the way up, ending at $c$. A later position $k$ is on the way down, $a+b-k$ edges before the end $v$.
+
+:::
+
+**Largest edge on a path.** Let $w(v)$ be the weight of the edge from $v$ to $p(v)$, and $M[v][k]$ the largest weight among the $2^k$ edges above $v$:
+
+$$
+\begin{aligned}
+M[v][0]&=w(v)\quad(v\ne r),\qquad M[r][0]=-\infty,\\
+M[v][k]&=\max\bigl(M[v][k-1],\;M\bigl[A[v][k-1]\bigr][k-1]\bigr).
+\end{aligned}
+$$
+
+The two halves of the $2^k$ edges give the recurrence, and $-\infty$ at the root keeps jumps that pass it harmless. A query is the LCA query that takes the maximum of every jump it makes.
+
+```{=latex}
+\begin{algorithm}
+\caption{Largest edge weight on a path}
+\begin{algorithmic}
+\INPUT Tables $A$, $M$, depths $d$, vertices $u,v$
+\OUTPUT largest weight on the path ($-\infty$ if $u=v$)
+\STATE $s\gets-\infty$
+\IF{$d(u)<d(v)$}
+    \STATE swap $u$ and $v$
+\ENDIF
+\FOR{$k=K-1$ \TO $0$ step $-1$}
+    \IF{$d(u)-2^k\ge d(v)$}
+        \STATE $s\gets\max(s,M[u][k])$; $u\gets A[u][k]$
+    \ENDIF
+\ENDFOR
+\IF{$u=v$}
+    \RETURN $s$
+\ENDIF
+\FOR{$k=K-1$ \TO $0$ step $-1$}
+    \IF{$A[u][k]\ne A[v][k]$}
+        \STATE $s\gets\max(s,M[u][k],M[v][k])$
+        \STATE $u\gets A[u][k]$; $v\gets A[v][k]$
+    \ENDIF
+\ENDFOR
+\RETURN $\max(s,M[u][0],M[v][0])$
+\end{algorithmic}
+\end{algorithm}
+```
+
+It is right because the jumps cover consecutive, disjoint pieces of the two sides, and by step 5 of the proof of @thm-binary-lifting exactly one edge per side is left at the end: the two edges into $c$, taken in the last line.
+
+**Counting paths through every vertex.** Many paths are given; how many contain each vertex $x$? Start with $D=0$. For each path $(u,v)$ add $1$ to $D[u]$ and to $D[v]$, subtract $1$ from $D[c]$, and subtract $1$ from $D[p(c)]$ if $c\ne r$.
+
+::: {#prp-tree-differences .proposition name="Differences on a tree"}
+
+The number of paths through $x$ is the sum of $D$ over the subtree of $x$.
+
+:::
+
+::: {.proof}
+
+Take one path and add up those of its four terms that lie in the subtree of $x$.
+
+1. If $x$ is on the path below $c$, the subtree contains exactly one of $u,v$, and neither $c$ nor $p(c)$: the sum is $1$.
+
+2. If $x=c$, it contains $u$, $v$ and $c$ but not $p(c)$: $1+1-1=1$.
+
+3. If $x$ is a proper ancestor of $c$, it contains every term: $0$ (here $c\ne r$, so there are four).
+
+4. Otherwise $x$ is not on the path and its subtree contains none of them: $0$.
+
+:::
+
+So a path costs $O(\log n)$ for its LCA, and one pass at the end adds every $D$ into the parent, children first.
+
+**Deep trees in C++.** A recursive DFS on a path of $2\cdot10^5$ vertices can overflow an 8 MB stack. Take the vertices in breadth-first order from $r$ instead. It gives $p$ and $d$, and every ancestor comes before its descendants: fill the rows of $A$ and $M$ in this order, and add up $D$ in the reverse order.
+
+@exm-lowest-common-ancestor-weighted and @exm-lowest-common-ancestor-paths run these on the ten-vertex tree. An Euler tour of the tree turns LCA into a range-minimum query on depths, which a sparse table answers in $O(1)$ after $O(n\log n)$ preprocessing; Tarjan's offline method answers a batch of queries with union-find (@sec-cs-spanning-trees-union-find).
