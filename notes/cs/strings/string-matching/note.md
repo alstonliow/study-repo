@@ -77,8 +77,4 @@ Rabin–Karp (@sec-cs-strings-rabin-karp), the string-matching automaton (@sec-c
 | automaton (@thm-string-matching-automaton) | DFA on prefixes of $P$ | $O(m\lvert\Sigma\rvert)$ | $\Theta(n)$ |
 | KMP (@thm-kmp) | prefix function $\pi$ | $\Theta(m)$ | $\Theta(n)$ |
 
-::: {#rmk-string-matching-1 .remark name="Beyond one pattern"}
-
-KMP reads each text character once and never moves back, which suits streams. For many patterns at once, the Aho–Corasick automaton generalises the KMP fall-back links to a trie of patterns. For many searches in one fixed text, it pays to preprocess the text instead, with suffix trees or suffix arrays.
-
-:::
+KMP reads each text character once and never moves back, which suits streams. To search for many patterns at once, the Aho–Corasick automaton generalises the KMP fall-back links to a trie of patterns. To run many searches in one fixed text, preprocess the text instead, with suffix trees or suffix arrays.
