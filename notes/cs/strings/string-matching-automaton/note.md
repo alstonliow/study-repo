@@ -55,7 +55,7 @@ After reading $T_i$, the string-matching automaton is in state $\sigma(T_i)$. He
 
 :::
 
-Built directly from the definition, $\delta$ costs $O(m^3|\Sigma|)$ time; with the prefix function (@def-prefix-function) it can be built in $O(m|\Sigma|)$.
+To build $\delta$ from the definition, for every state $q$ and character $a$ start with $k=\min(m,q+1)$ and decrease $k$ until $P_k\sqsupset P_qa$. This costs $O(m^3|\Sigma|)$ time; the prefix function brings it down to $O(m|\Sigma|)$ (@sec-cs-strings-knuth-morris-pratt).
 
 ::: {#fig-string-matching-3}
 
