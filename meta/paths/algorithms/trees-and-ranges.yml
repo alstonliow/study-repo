@@ -1,0 +1,188 @@
+# Algorithms stage 6, 1700-2000 (meta/SPEC.md §17.17). List decided 2026-12-25 in a meeting (prover,
+# coder, coach) that the owner delegated; he can still change it.
+# Two lines. `topics`: problems, topics in learning order, problems from easy to hard.
+# `theory`: what to read, write in C++, prove and hand in.
+# Titles, judges, ratings and links are not written here: they come from the notes and resource files.
+topics:
+- title: Lowest Common Ancestors
+  read:
+  - math/discrete/graph/trees
+  - cs/tree-algorithms/lowest-common-ancestor
+  problems:
+  - res-cses-company-queries-i
+  - res-cses-company-queries-ii
+  - res-cses-distance-queries
+  - res-codeforces-tree-queries
+  - res-codeforces-misha-grisha-and-underground
+  - res-cses-counting-paths
+  - res-codeforces-one-trees-and-queries
+  - res-codeforces-passable-paths-hard-version
+  - res-cses-mst-edge-cost
+  - res-codeforces-a-and-b-and-lecture-rooms
+  optional:
+  - res-codeforces-misha-grisha-and-underground
+  - res-codeforces-a-and-b-and-lecture-rooms
+- title: Range Minimum Queries
+  read:
+  - cs/range-queries/range-minimum-query
+  problems:
+  - res-cses-static-range-minimum-queries
+  - res-codeforces-rorororobot
+  - res-codeforces-boris-and-his-amazing-haircut
+  - res-codeforces-max-geq-sum
+  - res-codeforces-integers-have-friends
+  - res-codeforces-array-stabilization-gcd-version
+  - res-codeforces-pair-of-numbers
+  - res-codeforces-array-partition
+  - res-codeforces-cgcdssq
+  - res-codeforces-friends-and-subsequences
+  optional:
+  - res-codeforces-array-stabilization-gcd-version
+  - res-codeforces-array-partition
+  - res-codeforces-cgcdssq
+  - res-codeforces-friends-and-subsequences
+- title: Tries
+  read:
+  - cs/search-trees/tries
+  problems:
+  - res-leetcode-implement-trie-prefix-tree
+  - res-cses-word-combinations
+  - res-codeforces-vasiliy-s-multiset
+  - res-cses-maximum-xor-subarray
+  - res-codeforces-perfect-security
+  - res-codeforces-dr-evil-underscores
+  - res-codeforces-collapsing-strings
+  - res-codeforces-vitya-and-strange-lesson
+  - res-codeforces-xor-inverse
+  - res-codeforces-beautiful-subarrays
+  optional:
+  - res-codeforces-perfect-security
+  - res-codeforces-collapsing-strings
+- title: Borders of Strings
+  read:
+  - cs/strings/string-matching
+  - cs/strings/string-matching-automaton
+  - cs/strings/knuth-morris-pratt
+  problems:
+  - res-cses-finding-borders
+  - res-cses-finding-periods
+  - res-codeforces-camp-schedule
+  - res-codeforces-muh-and-cube-walls
+  - res-leetcode-shortest-palindrome
+  - res-codeforces-tavas-and-malekas
+  - res-codeforces-prefixes-and-suffixes
+  - res-cses-required-substring
+  - res-codeforces-obsessive-string
+  - res-codeforces-lucky-common-subsequence
+  optional:
+  - res-codeforces-obsessive-string
+  - res-codeforces-lucky-common-subsequence
+- title: Segment Trees
+  read:
+  - cs/range-queries/segment-trees
+  problems:
+  - res-cses-dynamic-range-minimum-queries
+  - res-codeforces-xenia-and-bit-operations
+  - res-cses-hotel-queries
+  - res-cses-prefix-sum-queries
+  - res-cses-subarray-sum-queries
+  - res-cses-pizzeria-queries
+  - res-codeforces-multiset
+  - res-codeforces-bash-and-a-tough-math-puzzle
+  - res-codeforces-sereja-and-brackets
+  - res-codeforces-sum-and-replace
+  optional:
+  - res-codeforces-xenia-and-bit-operations
+  - res-codeforces-multiset
+- title: Range Updates
+  read:
+  - cs/range-queries/lazy-propagation
+  problems:
+  - res-cses-range-updates-and-sums
+  - res-cses-polynomial-queries
+  - res-codeforces-circular-rmq
+  - res-codeforces-interesting-array
+  - res-codeforces-copying-data
+  - res-codeforces-xor-on-segment
+  - res-codeforces-boring-segments
+  - res-codeforces-the-bakery
+  optional:
+  - res-codeforces-interesting-array
+  - res-codeforces-the-bakery
+- title: Subtrees as Ranges
+  read:
+  - cs/tree-algorithms/euler-tour-technique
+  - cs/tree-algorithms/small-to-large-merging
+  problems:
+  - res-cses-subtree-queries
+  - res-cses-path-queries
+  - res-cses-distinct-colors
+  - res-codeforces-vasya-and-a-tree
+  - res-codeforces-unusual-entertainment
+  - res-codeforces-propagating-tree
+  - res-codeforces-danil-and-a-part-time-job
+  - res-codeforces-water-tree
+  - res-codeforces-blood-cousins
+  - res-codeforces-lomsat-gelral
+  optional:
+  - res-codeforces-blood-cousins
+  - res-codeforces-lomsat-gelral
+- title: Sweeps with a Tree
+  read:
+  - cs/computational-geometry/sweep-line
+  - cs/range-queries/sweeping-with-a-tree
+  problems:
+  - res-cses-restaurant-customers
+  - res-codeforces-covered-points-count
+  - res-cses-intersection-points
+  - res-codeforces-petya-and-array
+  - res-codeforces-moving-points
+  - res-codeforces-mishka-and-interesting-sum
+  - res-cses-area-of-rectangles
+  - res-codeforces-count-the-rectangles
+  - res-codeforces-divide-square
+  optional:
+  - res-codeforces-count-the-rectangles
+  - res-codeforces-divide-square
+theory:
+- title: Divide and conquer
+  read:
+  - cs/algorithms/strassen
+  - cs/computational-geometry/vector-geometry
+  - cs/computational-geometry/convex-hull
+  prove:
+  - thm-strassen
+  - prp-two-finger-tangent
+- title: The fast Fourier transform
+  read:
+  - math/differential-equations/complex-and-sinusoids/complex-numbers
+  - math/discrete/polynomials/polynomials-and-roots
+  - math/discrete/polynomials/interpolation
+  - cs/algorithm-topics/fast-fourier-transform
+  prove:
+  - thm-fft
+  - prp-inverse-dft
+  homework:
+  - prob-mit6046s15-2-q1
+- title: van Emde Boas trees
+  read:
+  - cs/integer-data-structures/van-emde-boas
+  prove:
+  - prp-veb-successor
+  - prp-veb-insert
+  - prp-veb-delete
+  homework:
+  - prob-mit6046s15-3-q1
+- title: Skip lists
+  read:
+  - cs/search-trees/skip-lists
+  prove:
+  - lem-skip-list-levels
+  - thm-skip-list-search
+  homework:
+  - prob-mit6046s15-5-q1
+- title: Checking by randomness
+  read:
+  - cs/algorithms/freivalds
+  prove:
+  - thm-freivalds
