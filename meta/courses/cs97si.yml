@@ -12,6 +12,10 @@ outline_from: Stanford CS 97SI Introduction to Programming Contests (Jaehyun Par
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Algorithms stage 6 additions (2026-12-25): not in this course's material
+  - exm-lowest-common-ancestor-paths
+  - prp-tree-differences
+  - prp-tree-path-distance
   # Path stage 5 additions (2026-12-24): not in this course's material
   - prp-tree-dp-sum-of-distances
   - prp-fenwick-kth
