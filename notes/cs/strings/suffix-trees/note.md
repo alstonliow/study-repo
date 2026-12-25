@@ -1,7 +1,7 @@
 ---
 title: "Suffix Trees and Their Applications"
 sources: [mit6851-16]
-requires: [cs/strings/suffix-arrays, cs/range-queries/range-minimum-query]
+requires: [cs/strings/suffix-arrays, cs/range-queries/cartesian-trees]
 aliases: [cs/algorithm-topics/suffix-trees]   # old ids (moved)
 status: draft
 ---

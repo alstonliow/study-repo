@@ -1,14 +1,14 @@
 ---
 title: "Cartesian Trees"
 sources: [mit6851-15]
-requires: [cs/search-trees/binary-trees, cs/data-structures/stacks-and-queues]
+requires: [cs/search-trees/binary-trees, cs/data-structures/stacks-and-queues, cs/range-queries/range-minimum-query, cs/tree-algorithms/lowest-common-ancestor]
 aliases: [cs/advanced-data-structures/cartesian-trees]   # old ids (moved)
 status: draft
 ---
 
 <!-- Added 2026-11-26 from MIT 6.851 (Spring 2012), Lecture 15, in our own wording; proofs written out in steps. The example is the lecture's array, the figure is our own. -->
 
-A Cartesian tree turns an array into a binary tree in which "smallest element of a range" becomes "lowest common ancestor", so range-minimum queries can be answered by tree methods and the other way round.
+A Cartesian tree turns an array into a binary tree in which "smallest element of a range" becomes "lowest common ancestor", so range-minimum queries (@def-rmq) can be answered by tree methods and the other way round. The pay-off is a structure with $O(1)$ queries in linear space, instead of the $n\log n$ entries of a sparse table (Harel–Tarjan; the version here is due to Bender and Farach-Colton).
 
 ::: {#def-cartesian-tree .definition name="Cartesian tree"}
 
@@ -107,4 +107,42 @@ The Cartesian tree of @exm-cartesian-trees-1 built left to right with a stack.
 
 :::
 
-The tie rule matters only for uniqueness; any rule gives a tree in which @thm-cartesian-range-minimum returns *a* minimum. The map from the array to the tree keeps only the relative order of values, which is why the next note can assume the values are small integers.
+The tie rule matters only for uniqueness; any rule gives a tree in which @thm-cartesian-range-minimum returns *a* minimum. The tree depends only on the relative order of the values, not on their size.
+
+## Range minima in linear space
+
+Two steps remove the logarithm from the space of @thm-sparse-table. The first turns any array into one whose neighbours differ by $\pm1$, by walking around its Cartesian tree; such arrays have few different short blocks, which the second step uses.
+
+::: {#prp-rmq-pm1 .proposition name="Reduction to $\pm1$ RMQ"}
+
+Every range-minimum problem reduces in linear time to one on an array whose adjacent entries differ by exactly $1$. Build the Cartesian tree of $A$ (@thm-cartesian-linear). Walk it depth first and write down a node when the walk enters it and again after each return from a child. This *Euler tour* lists $2n-1$ nodes (it is not the list of entry and exit times of @sec-cs-tree-algorithms-euler-tour-technique). Let $D$ be the array of their depths, and $\operatorname{first}(i)$ the first place where node $i$ is listed. Then $\operatorname{rmq}_A(i,j)$ is the node listed at a minimum of $D$ between the places $\operatorname{first}(i)$ and $\operatorname{first}(j)$, taken in increasing order: $\operatorname{first}(i)$ may be the larger one.
+
+:::
+
+::: {.proof}
+
+1. Let $c=\operatorname{lca}(i,j)$. The walk between the two first visits stays inside the subtree of $c$, and it is at $c$ at some point: either $c$ is $i$ or $j$, or the walk has to pass through $c$ to get from one child subtree to the other.
+
+2. So $c$ is the only node of minimum depth on that stretch, and $c$ is $\operatorname{rmq}_A(i,j)$ by @thm-cartesian-range-minimum (with $i\le j$).
+
+:::
+
+::: {#thm-rmq-linear .theorem name="Constant-time RMQ in linear space"}
+
+An array of length $n$ with adjacent differences $\pm1$ can be preprocessed in $O(n)$ time and space so that $\operatorname{rmq}$ takes $O(1)$ time on the word RAM. With @prp-rmq-pm1 this holds for every array, and for $\operatorname{lca}$ in a tree.
+
+:::
+
+::: {.proof}
+
+1. *Blocks.* Cut the array into blocks of $b=\tfrac12\log_2 n$ entries. Store the minimum of each block in an array of $n/b$ entries and build a sparse table on it: $O\bigl(\tfrac nb\log\tfrac nb\bigr)=O(n)$ entries.
+
+2. *Query.* A query $[i,j]$ is a suffix of one block, then a run of whole blocks (one sparse-table query), then a prefix of another block; or lies inside one block. The block minima give the middle part, and at most two in-block queries remain.
+
+3. *Blocks are few kinds.* Subtract the first entry of a block: the block is then determined by its $b-1$ differences $\pm1$, so there are at most $2^{b-1}\le\sqrt n$ distinct blocks. The position of a minimum inside a block depends only on this shape.
+
+4. *Tables.* For each shape store the answers to all $b^2$ pairs $(i,j)$ inside the block, each a number below $b$: $\sqrt n\cdot b^2\cdot O(\log b)$ bits, which is $o(n)$. Each block keeps a pointer to the table of its shape.
+
+5. Every query therefore costs a constant number of table lookups and comparisons.
+
+:::
