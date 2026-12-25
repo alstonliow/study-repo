@@ -1,4 +1,4 @@
-// note-source: 37b515ee
+// note-source: 529fc3ea
 // Small-to-large merging (notes/cs/tree-algorithms/small-to-large-merging): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {randomSetTree, setsReference, setsRun, type SetEvent, type SetResult, type SetTree} from '../src/lib/families/sets-events.ts';
