@@ -24,7 +24,7 @@ Assume that tags can be composed (applying $f$ then $g$ is again a tag) and that
 
 ::: {.proof}
 
-1. *Invariant.* For every node $v$, the true value of $\star$ over its interval equals $s(v)$ after applying all tags stored at the strict ancestors of $v$ (from the root down). Initially all tags are empty.
+1. *Invariant.* For every node $v$, the true value of $\star$ over its interval equals $s(v)$ after applying all tags stored at the strict ancestors of $v$, the nearest ancestor first (its tag is the oldest). Initially all tags are empty.
 
 2. *Update.* A node whose interval lies inside the range is changed in $O(1)$: its value and tag are updated, and its children are left alone, which keeps the invariant for the subtree. A node that is only partly covered is first pushed down, so its children satisfy the invariant without the node's tag, then the two children are updated recursively, and $s(v)$ is recomputed from them.
 
@@ -106,4 +106,23 @@ For range addition with sums, a node $v$ covers $[l,r]$ with children $2v$ and $
 @exm-lazy-propagation-1 step by step: the update $\operatorname{update}(0,3,5)$ stops at the root with a tag, and $\operatorname{query}(0,1)$ pushes it down.
 :::
 
-For range *assignment* together with range *addition* a tag is a pair (assign $a$, then add $d$) and composition must follow the order of the operations: a later assignment erases the earlier tag, a later addition is added to the tag's $d$. Arithmetic progressions can be added lazily too: a tag $(c,d)$ meaning "add $c+kd$ to the $k$-th entry of the interval" composes by adding the two pairs, with the offset of a right child shifted by the length of its left sibling.
+Other updates use the same procedures. Only the tag changes: what "no change" is, what applying a tag does to a node with sum $s$ on $\ell$ positions, and how a new tag is composed on top of an old one.
+
+| update | no change | effect on $s$ | new tag on old |
+|---|---|---|---|
+| add $d$ | $0$ | $s+d\ell$ | $d+d_{\text{old}}$ |
+| assign, add: $(a,d)$ | $(\bot,0)$ | see below | see below |
+| flip bits: $f\in\{0,1\}$ | $0$ | $\ell-s$ if $f=1$ | $f\oplus f_{\text{old}}$ |
+| progression $(c,d)$ | $(0,0)$ | see below | add the pairs |
+
+*Assign and add.* The tag $(a,d)$ means "first assign $a$, then add $d$"; $a=\bot$ means no assignment. It needs a value of its own, because $0$ is a legal thing to assign. Applying it sets $s\gets a\ell$ if $a\ne\bot$, and then $s\gets s+d\ell$. A new tag with an assignment replaces the old tag; one without (only $d'$) turns $(a,d)$ into $(a,d+d')$. So "assign $x$" is the tag $(x,0)$ and "add $x$" is $(\bot,x)$. @exm-lazy-propagation-assign-add runs both.
+
+*Flip.* For bits, $s$ counts the ones, and flipping a segment turns them into $\ell-s$. Two flips cancel.
+
+*Arithmetic progression.* The tag $(c,d)$ adds $c+kd$ to the $k$-th entry of the node's segment, $k=0,\dots,\ell-1$. Summing over $k$ gives
+
+$$
+s\gets s+c\,\ell+d\,\frac{\ell(\ell-1)}{2}.
+$$
+
+Here Push is different: the left child, of length $\ell_L$, receives $(c,d)$, but the right child starts $\ell_L$ places further on and receives $(c+d\,\ell_L,\;d)$. To add $1,2,3,\dots$ to the entries $i..j$, give a covered node with segment $[l,r]$ the tag $(l-i+1,\;1)$.
