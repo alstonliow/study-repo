@@ -6,7 +6,7 @@ aliases: [cs/algorithm-design/fast-fourier-transform]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 3, in our own wording; proofs written out in steps. Complex numbers are assumed. -->
+<!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 3, in our own wording; proofs written out in steps. 2026-12-25: link to complex numbers and rounding of integer results added. -->
 
 A polynomial $A(x)=a_0+a_1x+\dots+a_{n-1}x^{n-1}$ can be stored in three ways:
 
@@ -28,7 +28,7 @@ Evaluating at $n$ arbitrary points costs $\Theta(n^2)$. The trick is to choose t
 
 ::: {#def-roots-of-unity .definition name="Roots of unity"}
 
-For $n$ a power of $2$, the *$n$-th roots of unity* are $\omega_n^k=e^{2\pi ik/n}=\cos\frac{2\pi k}n+i\sin\frac{2\pi k}n$ for $k=0,\dots,n-1$. Their squares are the $\frac n2$-th roots of unity, each taken twice: $(\omega_n^k)^2=\omega_{n/2}^k$ and $\omega_n^{k+n/2}=-\omega_n^k$.
+For $n$ a power of $2$, the *$n$-th roots of unity* are $\omega_n^k=e^{2\pi ik/n}=\cos\frac{2\pi k}n+i\sin\frac{2\pi k}n$ for $k=0,\dots,n-1$, complex numbers on the unit circle (@sec-math-differential-equations-complex-and-sinusoids-complex-numbers). Their squares are the $\frac n2$-th roots of unity, each taken twice: $(\omega_n^k)^2=\omega_{n/2}^k$ and $\omega_n^{k+n/2}=-\omega_n^k$.
 
 :::
 
@@ -41,7 +41,12 @@ The *DFT* of $(a_0,\dots,a_{n-1})$ is the vector of values $A(\omega_n^k)$ for $
 ::: {#thm-fft .theorem name="Fast Fourier transform"}
 
 Split $A(x)=A_{\rm even}(x^2)+x\,A_{\rm odd}(x^2)$, where $A_{\rm even}$ has coefficients $a_0,a_2,\dots$ and $A_{\rm odd}$ has $a_1,a_3,\dots$. Compute the DFTs of $A_{\rm even}$ and $A_{\rm odd}$ (size $\frac n2$) recursively; then for $k<\frac n2$
-$$A(\omega_n^k)=A_{\rm even}(\omega_{n/2}^k)+\omega_n^kA_{\rm odd}(\omega_{n/2}^k),\qquad A(\omega_n^{k+n/2})=A_{\rm even}(\omega_{n/2}^k)-\omega_n^kA_{\rm odd}(\omega_{n/2}^k).$$
+$$
+\begin{aligned}
+A(\omega_n^k)&=A_{\rm even}(\omega_{n/2}^k)+\omega_n^kA_{\rm odd}(\omega_{n/2}^k),\\
+A(\omega_n^{k+n/2})&=A_{\rm even}(\omega_{n/2}^k)-\omega_n^kA_{\rm odd}(\omega_{n/2}^k).
+\end{aligned}
+$$
 This computes the DFT in $O(n\log n)$ time.
 
 :::
@@ -242,3 +247,5 @@ Multiplying $1+x$ by $1+2x$ with $N=4$ and $\omega_4=i$. The FFT gives the value
 :::
 
 The product has degree less than $2n-1$, which is why $N\ge2n$ samples are needed. The same method multiplies large integers (as polynomials in the base) and computes convolutions in signal and image processing.
+
+In floating point the outputs are only approximately right. If $a$ and $b$ are integers, take the real part of each $c_k$ and round it to the nearest integer. This is correct only while every error is below $\frac12$, and the errors grow with $N$ and with the size of the coefficients, so very large inputs need exact arithmetic.
