@@ -84,11 +84,107 @@ With children stored in an array indexed by $\Sigma$, `insert`, `search` and `st
 
 ::: {.proof}
 
-1. *Time.* Each operation visits one node per character of its argument and does $O(1)$ work there: one array lookup, and possibly one node creation.
+1. *Time.* Each operation does one array lookup, and possibly one node creation, per character.
 
-2. *Nodes.* Inserting $w$ creates at most $|w|$ new nodes, one per character, and the root is created once. So the number of nodes is at most $1+\sum_{w\in S}|w|$, and each node holds an array of $|\Sigma|$ child pointers and one flag.
+2. *Nodes.* Inserting $w$ creates at most $|w|$ nodes, and the root is created once. Each node holds $|\Sigma|$ child pointers and a flag.
 
 :::
 
-An array of children gives worst-case $O(1)$ steps but costs $|\Sigma|$ pointers per node, which is wasteful for large alphabets. A hash table of children uses space proportional to the number of edges, with $O(1)$ expected time per step. A trie also lists the stored strings in lexicographic order by a preorder traversal that visits children in label order.
+An array of children costs $|\Sigma|$ pointers per node, which is wasteful for large alphabets; a hash table of children uses space proportional to the number of edges, with $O(1)$ expected time per step. A preorder traversal that visits children in label order lists the stored strings in lexicographic order.
 
+## Counters and deletion
+
+To delete and to count, give every node a number $v.\mathrm{pass}$: the number of stored strings that have $s(v)$ as a prefix. Inserting a new string adds $1$ to $\mathrm{pass}$ at every node on its path, root included (run `search` first, so that no string is counted twice). The number of stored strings with prefix $p$ is then the $\mathrm{pass}$ of the node of $p$, or $0$ if the walk fails.
+
+**Deletion** of $w\in S$: walk along $w$ and subtract $1$ from $\mathrm{pass}$ at the root and at every node reached. At the first node below the root whose $\mathrm{pass}$ becomes $0$, remove the link to it and stop. If there is no such node, set $\mathrm{end}$ to false at the last node. For $w\notin S$ (test with `search`) do nothing.
+
+::: {#prp-trie-delete .proposition name="Deletion"}
+
+Deletion turns the trie of $S$, with its counters, into the trie of $S\setminus\{w\}$ in $O(|w|)$ time.
+
+:::
+
+::: {.proof}
+
+1. Removing $w\in S$ lowers $\mathrm{pass}$ by $1$ exactly at the prefixes of $w$.
+
+2. A node other than the root belongs to the new trie exactly when some remaining string has the prefix $s(v)$, that is, when its new $\mathrm{pass}$ is positive.
+
+3. Below a node with $\mathrm{pass}=0$ every counter is $0$, so cutting off the first such node removes all nodes that must go.
+
+:::
+
+The counters also add up common prefixes. Let $\mathrm{lcp}(s,w)$ be the length of the longest common prefix of $s$ and $w$. Walk down along $s$ as far as the trie goes; the sum of $\mathrm{pass}$ over the nodes visited below the root is $\sum_{w\in S}\mathrm{lcp}(s,w)$, because $w$ is counted at depth $j$ exactly when $\mathrm{lcp}(s,w)\ge j$.
+
+## Binary tries
+
+Write integers $0\le x<2^L$ as strings of exactly $L$ bits, bit $L-1$ (the most significant) first. A trie of these strings answers questions about $x\oplus y$ (bitwise exclusive or). Here equal numbers are all counted: every insertion adds $1$ to $\mathrm{pass}$ along the path, so the $\mathrm{pass}$ of a leaf is the number of copies, and no flag is needed. Insertion walks the bits of $x$ from $i=L-1$ down to $0$, creating missing children. Deleting a stored number subtracts $1$ along its path; from now on a child *exists* only if its $\mathrm{pass}$ is positive.
+
+The walk `maxXor(x)` finds the largest $x\oplus y$: from the top bit down, it takes the opposite bit whenever a stored number allows it.
+
+```{=latex}
+\begin{algorithm}
+\caption{Binary trie: largest xor}
+\begin{algorithmic}
+\INPUT Root $r$ of a non-empty trie, bit length $L$, a number $x<2^L$
+\STATE $v\gets r$; $z\gets0$
+\FOR{$i=L-1$ \TO $0$ step $-1$}
+    \STATE $b\gets$ bit $i$ of $x$
+    \IF{$v.\mathrm{child}[1-b]$ exists}
+        \STATE $v\gets v.\mathrm{child}[1-b]$; $z\gets z+2^i$
+    \ELSE
+        \STATE $v\gets v.\mathrm{child}[b]$
+    \ENDIF
+\ENDFOR
+\RETURN $z$
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#prp-binary-trie-max-xor .proposition name="Largest xor"}
+
+`maxXor(x)` returns the largest $x\oplus y$ over the stored numbers $y$ in $O(L)$ time.
+
+:::
+
+::: {.proof}
+
+Invariant: the stored numbers below $v$ include every $y$ for which $x\oplus y$ is largest.
+
+1. It holds at the root.
+
+2. A $y$ below $v$ with bit $1-b$ at position $i$ has bit $1$ there in $x\oplus y$. It beats every $y$ with bit $b$, since $2^i>2^{i-1}+\dots+1$. So if such $y$ exist the step to $1-b$ keeps the invariant; otherwise all go to $b$.
+
+3. At a leaf, $z=x\oplus y$ for the number $y$ of that leaf.
+
+:::
+
+**Counting pairs with $x\oplus y\ge k$.** The same walk counts the stored $y$, following the bits of $k<2^L$ (for $k\ge2^L$ the answer is $0$).
+
+```{=latex}
+\begin{algorithm}
+\caption{Binary trie: count the xor values at least k}
+\begin{algorithmic}
+\INPUT Root $r$, numbers $x,k<2^L$
+\STATE $v\gets r$; $c\gets0$
+\FOR{$i=L-1$ \TO $0$ step $-1$}
+    \STATE $b\gets$ bit $i$ of $x$; $t\gets$ bit $i$ of $k$
+    \IF{$t=0$}
+        \IF{$v.\mathrm{child}[1-b]$ exists}
+            \STATE $c\gets c+v.\mathrm{child}[1-b].\mathrm{pass}$
+        \ENDIF
+    \ENDIF
+    \STATE $a\gets b\oplus t$ \COMMENT{the child whose xor bit equals $t$}
+    \IF{$v.\mathrm{child}[a]$ does not exist}
+        \RETURN $c$
+    \ENDIF
+    \STATE $v\gets v.\mathrm{child}[a]$
+\ENDFOR
+\RETURN $c+v.\mathrm{pass}$
+\end{algorithmic}
+\end{algorithm}
+```
+
+It is right because every $y$ below $v$ has $x\oplus y$ equal to $k$ in the bits above $i$. When $t=0$, those with xor bit $1$ at position $i$ are larger than $k$ and are counted; those with xor bit $1-t$ when $t=1$ are smaller and are dropped. At the end the rest have $x\oplus y=k$. To count the pairs $i<j$ of a sequence, query each $x_j$ before inserting it: $O(nL)$ time and at most $1+nL$ nodes.
+
+The counters, the deletion and both queries are run in numbers in @exm-tries-counters and @exm-tries-binary.
