@@ -5,7 +5,7 @@ requires: [cs/algorithms/divide-and-conquer]
 status: draft
 ---
 
-<!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 2 and Recitation 1, in our own wording; proofs written out in steps. Split from cs/algorithms/divide-and-conquer on 2026-11-25 (one algorithm per note, SPEC §8.6). -->
+<!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 2 and Recitation 1, in our own wording; proofs written out in steps. 2026-12-25: one block expansion and zero padding added. Split from cs/algorithms/divide-and-conquer on 2026-11-25 (one algorithm per note, SPEC §8.6). -->
 
 Multiplying two $n\times n$ matrices from the definition takes $\Theta(n^3)$ operations. Splitting each into four $\frac n2\times\frac n2$ blocks and multiplying blocks naively uses $8$ block products, $T(n)=8T(n/2)+O(n^2)=\Theta(n^3)$: no gain.
 
@@ -22,9 +22,12 @@ Seven block products suffice, so two $n\times n$ matrices can be multiplied in $
 1. With $A=\begin{pmatrix}A_{11}&A_{12}\\A_{21}&A_{22}\end{pmatrix}$ and $B$ likewise, form
    $M_1=(A_{11}+A_{22})(B_{11}+B_{22})$, $M_2=(A_{21}+A_{22})B_{11}$, $M_3=A_{11}(B_{12}-B_{22})$, $M_4=A_{22}(B_{21}-B_{11})$, $M_5=(A_{11}+A_{12})B_{22}$, $M_6=(A_{21}-A_{11})(B_{11}+B_{12})$, $M_7=(A_{12}-A_{22})(B_{21}+B_{22})$.
 
-2. Expanding shows $C_{11}=M_1+M_4-M_5+M_7$, $C_{12}=M_3+M_5$, $C_{21}=M_2+M_4$ and $C_{22}=M_1-M_2+M_3+M_6$.
+2. Then $C_{11}=M_1+M_4-M_5+M_7$, $C_{12}=M_3+M_5$, $C_{21}=M_2+M_4$ and $C_{22}=M_1-M_2+M_3+M_6$. Each is checked by expanding, keeping the order inside every product, since blocks do not commute. For example
+   $$\begin{aligned}M_3+M_5&=A_{11}(B_{12}-B_{22})+(A_{11}+A_{12})B_{22}\\&=A_{11}B_{12}+A_{12}B_{22}=C_{12}.\end{aligned}$$
 
 3. That is $7$ products of half-size matrices and $O(n^2)$ additions: $T(n)=7T(n/2)+O(n^2)=O(n^{\log_27})$ by case 1 of the master theorem.
+
+4. If $n$ is not a power of $2$, pad $A$ and $B$ with zero rows and columns up to the least power of $2$, $m\ge n$. The top left $n\times n$ block of the padded product is $AB$, and $m<2n$, so $m^{\log_27}<7n^{\log_27}$.
 
 :::
 
