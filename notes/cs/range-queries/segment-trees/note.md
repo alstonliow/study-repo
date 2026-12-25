@@ -29,7 +29,7 @@ The tree has at most $2n-1$ nodes and height $\lceil\log_2 n\rceil$, it is built
 
 1. *Size and build.* A binary tree with $n$ leaves in which every internal node has two children has $n-1$ internal nodes. Each stored value is one application of $\star$ to the values of the children, so the build is $O(n)$.
 
-2. *Height.* A node of height $h$ covers at most $\lceil n/2^{\,d}\rceil$ positions at depth $d$, so after $\lceil\log_2 n\rceil$ halvings an interval has length $1$.
+2. *Height.* A node at depth $d$ covers at most $\lceil n/2^{\,d}\rceil$ positions, so after $\lceil\log_2 n\rceil$ halvings an interval has length $1$.
 
 3. *Update.* Only the nodes whose interval contains $i$ change, and these form one root-to-leaf path, which has at most $\lceil\log_2 n\rceil+1$ nodes.
 
@@ -111,4 +111,90 @@ The three operations are short recursive procedures on a node $v$ that covers $[
 The tree of @exm-segment-trees-1 for $\star=\min$: the build, then $\operatorname{query}(2,6)$, then $\operatorname{update}(3,9)$.
 :::
 
-A segment tree is usually stored in an array of size $2N$ (with $N$ a power of two) where node $v$ has children $2v$ and $2v+1$. A node can store more than one number, so that one tree answers harder queries: for the maximum subarray sum, each node keeps the pair (total, best prefix, best suffix, best subarray), which is combined associatively. Descending the tree also finds, in $O(\log n)$, the first position whose value is at least a threshold (store maxima). Range *updates* need lazy propagation (@sec-cs-range-queries-lazy-propagation).
+**Array size.** Keep the values in one array, indexed by $v$. With $N$ the least power of two $\ge n$, every $v$ is below $2N$; if you do not want to compute $N$, allocate $4n$ entries. Sums of many large entries need `long long`.
+
+## Several numbers in a node
+
+For the largest sum of a block of consecutive entries, the two answers of the children are not enough: the best block may cross the middle. Each node therefore keeps four numbers about its segment: the total $t$, the best prefix sum $p$, the best suffix sum $q$ and the best block sum $b$, where the empty prefix, suffix and block (sum $0$) are allowed.
+
+::: {#prp-segment-tree-best-block .proposition name="Largest block sum in a segment tree"}
+
+If the segment $A$ is followed by the segment $B$, the numbers of $AB$ are
+
+$$
+\begin{aligned}
+t&=t_A+t_B,\\
+p&=\max(p_A,\;t_A+p_B),\\
+q&=\max(q_B,\;t_B+q_A),\\
+b&=\max(b_A,\;b_B,\;q_A+p_B).
+\end{aligned}
+$$
+
+A leaf with entry $x$ is $(x,x^+,x^+,x^+)$, where $x^+=\max(x,0)$. The empty segment is $(0,0,0,0)$, and it is the neutral element.
+
+:::
+
+::: {.proof}
+
+1. *Prefix.* A prefix of $AB$ either lies in $A$, or is all of $A$ followed by a prefix of $B$. The suffix is symmetric.
+
+2. *Block.* A block of $AB$ lies in $A$, or in $B$, or is a suffix of $A$ followed by a prefix of $B$; the two parts of the last kind can be chosen independently.
+
+3. *Associativity and identity.* The rule turns the numbers of $A$ and $B$ into the numbers of the sequence $AB$. So both bracketings of $ABC$ give the numbers of $ABC$, and joining the empty sequence changes nothing.
+
+:::
+
+So a query must return the whole tuple and combine the parts from left to right; the answer is its $b$. If the block has to be non-empty, use the leaf $(x,x,x,x)$ and give the empty segment $p=q=b=-\infty$. @exm-segment-trees-best-block runs the four numbers on eight entries.
+
+Brackets work the same way. A node keeps the number $m$ of matched pairs, of unmatched `(` ($o$) and of unmatched `)` ($c$). Joining $A$ and $B$ makes $k=\min(o_A,c_B)$ new pairs, giving $(m_A+m_B+k,\;o_A+o_B-k,\;c_A+c_B-k)$; a longest correct bracket subsequence of a segment has length $2m$.
+
+## Descending the tree
+
+Which is the first position $k\ge i$ with $a_k\ge x$? Let every node store the maximum of its segment. A subtree whose maximum is below $x$ cannot hold the answer, so search the left child first and skip such subtrees.
+
+```{=latex}
+\begin{algorithm}
+\caption{First position $k\ge i$ with $a_k\ge x$}
+\begin{algorithmic}
+\INPUT Tree of maxima $s$; call $\mathrm{Find}(1,0,n-1)$
+\OUTPUT The position $k$, or "none"
+\PROCEDURE{Find}{$v,l,r$}
+    \IF{$r<i$ or $s(v)<x$}
+        \RETURN "none"
+    \ENDIF
+    \IF{$l=r$}
+        \RETURN $l$
+    \ENDIF
+    \STATE $k\gets$ Find$(2v,l,m)$
+    \IF{$k\ne$ "none"}
+        \RETURN $k$
+    \ENDIF
+    \RETURN Find$(2v+1,m+1,r)$
+\ENDPROCEDURE
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#prp-segment-tree-descent .proposition name="Cost of the descent"}
+
+The procedure returns the first position $k\ge i$ with $a_k\ge x$, or "none", in $O(\log n)$ time.
+
+:::
+
+::: {.proof}
+
+1. *Correctness.* A skipped node holds no valid position, and the left child is searched before the right one.
+
+2. A node with $l<i\le r$ contains $i$ strictly after its left end. There is at most one per depth, and a call with $r<i$ is a child of one of them.
+
+3. A node with $l\ge i$ and $s(v)\ge x$ is certain to succeed. After the first such node, the search walks down one path and ends.
+
+4. A node with $l\ge i$ and $s(v)<x$ returns at once. Its parent is a node of step 2 or lies on the path of step 3, so there are at most two such calls per depth.
+
+:::
+
+The first position in the whole array is the case $i=0$; @exm-segment-trees-descent traces a case with $i>0$.
+
+Some updates change only some entries of a range, and each entry only a few times (for example, "replace $a_k$ by its number of divisors", which leaves $1$ and $2$ fixed). Then recurse only into nodes whose maximum says that something below still changes (here: exceeds $2$), and update those leaves one by one.
+
+Range *updates* that change every entry of a range need lazy propagation (@sec-cs-range-queries-lazy-propagation).
