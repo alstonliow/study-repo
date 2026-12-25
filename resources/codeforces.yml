@@ -32,6 +32,8 @@
 # codeforces.com; the owner approved the list.
 # (h) Path fill (2026-12-24): 11 problems rated 1500-2000 for topics of stage 5 of the algorithms path,
 # chosen after reading the statements, in a meeting that the owner delegated.
+# (i) Path fill (2026-12-25): 35 problems rated 1600-2400 for topics of stage 6 of the algorithms path,
+# chosen after reading the statements, in a meeting that the owner delegated.
 # Each node names the notes it practises (first = primary). Problems of USACO Guide modules that have
 # no note yet were left out (module and number of Codeforces problems skipped): Additional Practice for USACO Bronze (7), Additional Practice for USACO Gold (37), Additional Practice for USACO Silver (51), Basic Complete Search (1), Casework (1), Expected Knowledge (3), Fast Input & Output (1), Rectangle Geometry (2).
 # Node ids are the problem's title slug, never its number (numbers spelled out, a repeat gets -ii, -iii),
@@ -1139,6 +1141,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1033/C
   cf_rating: 1600
   practises: [math/discrete/graph/winning-positions]
+- id: res-codeforces-camp-schedule
+  kind: problem
+  title: Camp Schedule
+  at: {web: '1137B'}
+  url: https://codeforces.com/problemset/problem/1137/B
+  cf_rating: 1600
+  practises: [cs/strings/knuth-morris-pratt]
 - id: res-codeforces-two-arrays
   kind: problem
   title: Two Arrays
@@ -1437,7 +1446,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/1000/C
   cf_rating: 1700
   lists: [usaco-guide]
-  practises: [cs/sorting/comparison-sorting]
+  practises: [cs/sorting/comparison-sorting, cs/computational-geometry/sweep-line]
 - id: res-codeforces-cover-it
   kind: problem
   title: Cover it!
@@ -1537,6 +1546,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1594/D
   cf_rating: 1700
   practises: [cs/spanning-trees/union-find-techniques, cs/spanning-trees/union-find]
+- id: res-codeforces-rorororobot
+  kind: problem
+  title: Rorororobot
+  at: {web: '1709D'}
+  url: https://codeforces.com/problemset/problem/1709/D
+  cf_rating: 1700
+  practises: [cs/range-queries/range-minimum-query]
 - id: res-codeforces-quiz-master
   kind: problem
   title: Quiz Master
@@ -1545,6 +1561,13 @@ nodes:
   cf_rating: 1700
   lists: [usaco-guide]
   practises: [cs/algorithm-patterns/two-pointers]
+- id: res-codeforces-boris-and-his-amazing-haircut
+  kind: problem
+  title: Boris and His Amazing Haircut
+  at: {web: '1779D'}
+  url: https://codeforces.com/problemset/problem/1779/D
+  cf_rating: 1700
+  practises: [cs/range-queries/range-minimum-query]
 - id: res-codeforces-yet-another-tournament
   kind: problem
   title: Yet Another Tournament
@@ -1643,6 +1666,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/459/D
   cf_rating: 1800
   practises: [cs/range-queries/fenwick-trees, math/combinatorics/permutations-and-statistics/inversions]
+- id: res-codeforces-muh-and-cube-walls
+  kind: problem
+  title: MUH and Cube Walls
+  at: {web: '471D'}
+  url: https://codeforces.com/problemset/problem/471/D
+  cf_rating: 1800
+  practises: [cs/strings/knuth-morris-pratt]
 - id: res-codeforces-table-decorations
   kind: problem
   title: Table Decorations
@@ -1650,6 +1680,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/478/C
   cf_rating: 1800
   practises: [cs/greedy/greedy-algorithms]
+- id: res-codeforces-interesting-array
+  kind: problem
+  title: Interesting Array
+  at: {web: '482B'}
+  url: https://codeforces.com/problemset/problem/482/B
+  cf_rating: 1800
+  practises: [cs/range-queries/lazy-propagation, cs/range-queries/segment-trees]
 - id: res-codeforces-kefa-and-dishes
   kind: problem
   title: Kefa and Dishes
@@ -1680,6 +1717,20 @@ nodes:
   cf_rating: 1800
   lists: [usaco-guide]
   practises: [cs/search-and-bits/meet-in-the-middle]
+- id: res-codeforces-perfect-security
+  kind: problem
+  title: Perfect Security
+  at: {web: '923C'}
+  url: https://codeforces.com/problemset/problem/923/C
+  cf_rating: 1800
+  practises: [cs/search-trees/tries]
+- id: res-codeforces-petya-and-array
+  kind: problem
+  title: Petya and Array
+  at: {web: '1042D'}
+  url: https://codeforces.com/problemset/problem/1042/D
+  cf_rating: 1800
+  practises: [cs/range-queries/sweeping-with-a-tree]
 - id: res-codeforces-labyrinth
   kind: problem
   title: Labyrinth
@@ -1779,7 +1830,7 @@ nodes:
   at: {web: '1548B'}
   url: https://codeforces.com/problemset/problem/1548/B
   cf_rating: 1800
-  practises: [math/discrete/number-theory/gcd-and-euclidean-algorithm, cs/algorithm-patterns/two-pointers]
+  practises: [math/discrete/number-theory/gcd-and-euclidean-algorithm, cs/algorithm-patterns/two-pointers, cs/range-queries/range-minimum-query]
 - id: res-codeforces-take-a-guess
   kind: problem
   title: Take a Guess
@@ -1788,6 +1839,13 @@ nodes:
   cf_rating: 1800
   lists: [usaco-guide]
   practises: [cs/data-representation/bits-and-bit-operations]
+- id: res-codeforces-max-geq-sum
+  kind: problem
+  title: Max GEQ Sum
+  at: {web: '1691D'}
+  url: https://codeforces.com/problemset/problem/1691/D
+  cf_rating: 1800
+  practises: [cs/range-queries/range-minimum-query]
 - id: res-codeforces-letter-picking
   kind: problem
   title: Letter Picking
@@ -1846,6 +1904,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/67/D
   cf_rating: 1900
   practises: [cs/algorithm-design/lis]
+- id: res-codeforces-copying-data
+  kind: problem
+  title: Copying Data
+  at: {web: '292E'}
+  url: https://codeforces.com/problemset/problem/292/E
+  cf_rating: 1900
+  practises: [cs/range-queries/lazy-propagation]
 - id: res-codeforces-ciel-and-duel
   kind: problem
   title: Ciel and Duel
@@ -1869,6 +1934,13 @@ nodes:
   cf_rating: 1900
   lists: [usaco-guide]
   practises: [cs/spanning-trees/minimum-spanning-trees]
+- id: res-codeforces-tavas-and-malekas
+  kind: problem
+  title: Tavas and Malekas
+  at: {web: '535D'}
+  url: https://codeforces.com/problemset/problem/535/D
+  cf_rating: 1900
+  practises: [cs/strings/knuth-morris-pratt]
 - id: res-codeforces-bad-luck-island
   kind: problem
   title: Bad Luck Island
@@ -1907,6 +1979,20 @@ nodes:
   cf_rating: 1900
   lists: [usaco-guide]
   practises: [cs/dp-knapsack/knapsack, cs/dp-knapsack/coin-change]
+- id: res-codeforces-misha-grisha-and-underground
+  kind: problem
+  title: Misha, Grisha and Underground
+  at: {web: '832D'}
+  url: https://codeforces.com/problemset/problem/832/D
+  cf_rating: 1900
+  practises: [cs/tree-algorithms/lowest-common-ancestor]
+- id: res-codeforces-bash-and-a-tough-math-puzzle
+  kind: problem
+  title: Bash and a Tough Math Puzzle
+  at: {web: '914D'}
+  url: https://codeforces.com/problemset/problem/914/D
+  cf_rating: 1900
+  practises: [cs/range-queries/segment-trees]
 - id: res-codeforces-the-wu
   kind: problem
   title: The Wu
@@ -1922,6 +2008,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1036/C
   cf_rating: 1900
   practises: [cs/dp-intervals-trees-subsets/digit-dp]
+- id: res-codeforces-vasya-and-a-tree
+  kind: problem
+  title: Vasya and a Tree
+  at: {web: '1076E'}
+  url: https://codeforces.com/problemset/problem/1076/E
+  cf_rating: 1900
+  practises: [cs/range-queries/fenwick-trees, cs/graph-algorithms/depth-first-search, cs/tree-algorithms/euler-tour-technique]
 - id: res-codeforces-tree-with-maximum-cost
   kind: problem
   title: Tree with Maximum Cost
@@ -1951,6 +2044,20 @@ nodes:
   url: https://codeforces.com/problemset/problem/1245/D
   cf_rating: 1900
   practises: [cs/spanning-trees/minimum-spanning-trees, cs/spanning-trees/kruskal]
+- id: res-codeforces-dr-evil-underscores
+  kind: problem
+  title: Dr. Evil Underscores
+  at: {web: '1285D'}
+  url: https://codeforces.com/problemset/problem/1285/D
+  cf_rating: 1900
+  practises: [cs/search-trees/tries]
+- id: res-codeforces-moving-points
+  kind: problem
+  title: Moving Points
+  at: {web: '1311F'}
+  url: https://codeforces.com/problemset/problem/1311/F
+  cf_rating: 1900
+  practises: [cs/range-queries/sweeping-with-a-tree]
 - id: res-codeforces-tree-queries
   kind: problem
   title: Tree Queries
@@ -1964,7 +2071,7 @@ nodes:
   at: {web: '1354D'}
   url: https://codeforces.com/problemset/problem/1354/D
   cf_rating: 1900
-  practises: [cs/range-queries/fenwick-trees, cs/sorting/binary-search]
+  practises: [cs/range-queries/fenwick-trees, cs/sorting/binary-search, cs/range-queries/segment-trees]
 - id: res-codeforces-zigzags
   kind: problem
   title: Zigzags
@@ -1979,6 +2086,27 @@ nodes:
   url: https://codeforces.com/problemset/problem/1486/C
   cf_rating: 1900
   practises: [cs/sorting/binary-search]
+- id: res-codeforces-array-stabilization-gcd-version
+  kind: problem
+  title: Array Stabilization (GCD version)
+  at: {web: '1547F'}
+  url: https://codeforces.com/problemset/problem/1547/F
+  cf_rating: 1900
+  practises: [cs/range-queries/range-minimum-query, cs/algorithm-patterns/binary-search-on-the-answer]
+- id: res-codeforces-unusual-entertainment
+  kind: problem
+  title: Unusual Entertainment
+  at: {web: '1899G'}
+  url: https://codeforces.com/problemset/problem/1899/G
+  cf_rating: 1900
+  practises: [cs/tree-algorithms/small-to-large-merging, cs/tree-algorithms/euler-tour-technique]
+- id: res-codeforces-collapsing-strings
+  kind: problem
+  title: Collapsing Strings
+  at: {web: '1902E'}
+  url: https://codeforces.com/problemset/problem/1902/E
+  cf_rating: 1900
+  practises: [cs/search-trees/tries]
 - id: res-codeforces-good-trip
   kind: problem
   title: Good Trip
@@ -2040,6 +2168,20 @@ nodes:
   url: https://codeforces.com/problemset/problem/242/E
   cf_rating: 2000
   practises: [cs/range-queries/segment-trees, cs/range-queries/lazy-propagation, cs/data-representation/bits-and-bit-operations]
+- id: res-codeforces-lucky-common-subsequence
+  kind: problem
+  title: Lucky Common Subsequence
+  at: {web: '346B'}
+  url: https://codeforces.com/problemset/problem/346/B
+  cf_rating: 2000
+  practises: [cs/strings/string-matching-automaton]
+- id: res-codeforces-pair-of-numbers
+  kind: problem
+  title: Pair of Numbers
+  at: {web: '359D'}
+  url: https://codeforces.com/problemset/problem/359/D
+  cf_rating: 2000
+  practises: [cs/range-queries/range-minimum-query, cs/algorithm-patterns/binary-search-on-the-answer]
 - id: res-codeforces-sereja-and-brackets
   kind: problem
   title: Sereja and Brackets
@@ -2047,6 +2189,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/380/C
   cf_rating: 2000
   practises: [cs/range-queries/segment-trees]
+- id: res-codeforces-propagating-tree
+  kind: problem
+  title: Propagating tree
+  at: {web: '383C'}
+  url: https://codeforces.com/problemset/problem/383/C
+  cf_rating: 2000
+  practises: [cs/tree-algorithms/euler-tour-technique]
 - id: res-codeforces-police-patrol
   kind: problem
   title: Police Patrol
@@ -2077,6 +2226,20 @@ nodes:
   cf_rating: 2000
   lists: [usaco-guide]
   practises: [cs/spanning-trees/union-find]
+- id: res-codeforces-cgcdssq
+  kind: problem
+  title: CGCDSSQ
+  at: {web: '475D'}
+  url: https://codeforces.com/problemset/problem/475/D
+  cf_rating: 2000
+  practises: [cs/range-queries/range-minimum-query, cs/algorithm-patterns/binary-search-on-the-answer]
+- id: res-codeforces-obsessive-string
+  kind: problem
+  title: Obsessive String
+  at: {web: '494B'}
+  url: https://codeforces.com/problemset/problem/494/B
+  cf_rating: 2000
+  practises: [cs/strings/knuth-morris-pratt]
 - id: res-codeforces-watto-and-mechanism
   kind: problem
   title: Watto and Mechanism
@@ -2084,6 +2247,27 @@ nodes:
   url: https://codeforces.com/problemset/problem/514/C
   cf_rating: 2000
   practises: [cs/strings/string-hashing]
+- id: res-codeforces-vitya-and-strange-lesson
+  kind: problem
+  title: Vitya and Strange Lesson
+  at: {web: '842D'}
+  url: https://codeforces.com/problemset/problem/842/D
+  cf_rating: 2000
+  practises: [cs/search-trees/tries]
+- id: res-codeforces-danil-and-a-part-time-job
+  kind: problem
+  title: Danil and a Part-time Job
+  at: {web: '877E'}
+  url: https://codeforces.com/problemset/problem/877/E
+  cf_rating: 2000
+  practises: [cs/tree-algorithms/euler-tour-technique, cs/range-queries/lazy-propagation]
+- id: res-codeforces-sum-and-replace
+  kind: problem
+  title: SUM and REPLACE
+  at: {web: '920F'}
+  url: https://codeforces.com/problemset/problem/920/F
+  cf_rating: 2000
+  practises: [cs/range-queries/segment-trees]
 - id: res-codeforces-increasing-frequency
   kind: problem
   title: Increasing Frequency
@@ -2136,6 +2320,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1268/B
   cf_rating: 2000
   practises: [math/combinatorics/young-tableaux/young-diagrams-and-tableaux]
+- id: res-codeforces-one-trees-and-queries
+  kind: problem
+  title: 1-Trees and Queries
+  at: {web: '1304E'}
+  url: https://codeforces.com/problemset/problem/1304/E
+  cf_rating: 2000
+  practises: [cs/tree-algorithms/lowest-common-ancestor]
 - id: res-codeforces-yet-another-yet-another-task
   kind: problem
   title: Yet Another Yet Another Task
@@ -2165,6 +2356,13 @@ nodes:
   cf_rating: 2000
   lists: [usaco-guide]
   practises: [cs/graph-algorithms/topological-sort]
+- id: res-codeforces-xor-inverse
+  kind: problem
+  title: XOR Inverse
+  at: {web: '1416C'}
+  url: https://codeforces.com/problemset/problem/1416/C
+  cf_rating: 2000
+  practises: [cs/search-trees/tries]
 - id: res-codeforces-glass-half-spilled
   kind: problem
   title: Glass Half Spilled
@@ -2181,6 +2379,13 @@ nodes:
   cf_rating: 2000
   lists: [usaco-guide]
   practises: [cs/spanning-trees/minimum-spanning-trees]
+- id: res-codeforces-passable-paths-hard-version
+  kind: problem
+  title: Passable Paths (hard version)
+  at: {web: '1702G2'}
+  url: https://codeforces.com/problemset/problem/1702/G2
+  cf_rating: 2000
+  practises: [cs/tree-algorithms/lowest-common-ancestor]
 - id: res-codeforces-mex-vs-med
   kind: problem
   title: MEX vs MED
@@ -2304,6 +2509,20 @@ nodes:
   url: https://codeforces.com/problemset/problem/665/E
   cf_rating: 2100
   practises: [cs/search-trees/tries, cs/range-queries/prefix-sums]
+- id: res-codeforces-friends-and-subsequences
+  kind: problem
+  title: Friends and Subsequences
+  at: {web: '689D'}
+  url: https://codeforces.com/problemset/problem/689/D
+  cf_rating: 2100
+  practises: [cs/range-queries/range-minimum-query, cs/algorithm-patterns/binary-search-on-the-answer]
+- id: res-codeforces-mishka-and-interesting-sum
+  kind: problem
+  title: Mishka and Interesting sum
+  at: {web: '703D'}
+  url: https://codeforces.com/problemset/problem/703/D
+  cf_rating: 2100
+  practises: [cs/range-queries/sweeping-with-a-tree]
 - id: res-codeforces-level-generation
   kind: problem
   title: Level Generation
@@ -2397,6 +2616,13 @@ nodes:
   cf_rating: 2100
   lists: [usaco-guide]
   practises: [cs/dp-intervals-trees-subsets/tree-dp]
+- id: res-codeforces-array-partition
+  kind: problem
+  title: Array Partition
+  at: {web: '1454F'}
+  url: https://codeforces.com/problemset/problem/1454/F
+  cf_rating: 2100
+  practises: [cs/range-queries/range-minimum-query, cs/algorithm-patterns/binary-search-on-the-answer]
 - id: res-codeforces-moving-to-the-capital
   kind: problem
   title: Moving to the Capital
@@ -2427,7 +2653,7 @@ nodes:
   at: {web: '1555E'}
   url: https://codeforces.com/problemset/problem/1555/E
   cf_rating: 2100
-  practises: [cs/range-queries/segment-trees, cs/algorithm-patterns/two-pointers]
+  practises: [cs/range-queries/segment-trees, cs/algorithm-patterns/two-pointers, cs/range-queries/lazy-propagation]
 - id: res-codeforces-grouped-carriages
   kind: problem
   title: Grouped Carriages
@@ -2450,6 +2676,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/28/C
   cf_rating: 2200
   practises: [math/probability/distributions/multinomial-distribution, math/probability/random-variables/expectation-and-variance]
+- id: res-codeforces-circular-rmq
+  kind: problem
+  title: Circular RMQ
+  at: {web: '52C'}
+  url: https://codeforces.com/problemset/problem/52/C
+  cf_rating: 2200
+  practises: [cs/range-queries/lazy-propagation]
 - id: res-codeforces-compatible-numbers
   kind: problem
   title: Compatible Numbers
@@ -2528,7 +2761,7 @@ nodes:
   at: {web: '833B'}
   url: https://codeforces.com/problemset/problem/833/B
   cf_rating: 2200
-  practises: [cs/algorithm-design/subproblem-design, cs/range-queries/segment-trees]
+  practises: [cs/algorithm-design/subproblem-design, cs/range-queries/segment-trees, cs/range-queries/lazy-propagation]
 - id: res-codeforces-almost-difference
   kind: problem
   title: Almost Difference
@@ -2558,6 +2791,13 @@ nodes:
   cf_rating: 2200
   lists: [usaco-guide]
   practises: [cs/range-queries/fenwick-trees, cs/range-queries/segment-trees]
+- id: res-codeforces-count-the-rectangles
+  kind: problem
+  title: Count The Rectangles
+  at: {web: '1194E'}
+  url: https://codeforces.com/problemset/problem/1194/E
+  cf_rating: 2200
+  practises: [cs/range-queries/sweeping-with-a-tree]
 - id: res-codeforces-marbles
   kind: problem
   title: Marbles
@@ -3057,6 +3297,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1251/E2
   cf_rating: 2400
   practises: [cs/heaps/binary-heaps, cs/greedy/greedy-algorithms]
+- id: res-codeforces-divide-square
+  kind: problem
+  title: Divide Square
+  at: {web: '1401E'}
+  url: https://codeforces.com/problemset/problem/1401/E
+  cf_rating: 2400
+  practises: [cs/range-queries/sweeping-with-a-tree]
 - id: res-codeforces-complicated-computations
   kind: problem
   title: Complicated Computations
