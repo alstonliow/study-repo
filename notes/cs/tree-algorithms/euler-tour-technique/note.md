@@ -41,11 +41,18 @@ Store $a_v$ at index $\mathrm{tin}(v)$ of a Fenwick tree. The sum of the subtree
 
 ::: {#exm-euler-path .example name="Root-to-vertex path sums with point updates"}
 
-Let $d(u)$ be the sum of values on the path from the root to $u$. Changing $a_v$ by $\delta$ adds $\delta$ to $d(u)$ for every $u$ in the subtree of $v$, a *range update* over $[\mathrm{tin}(v),\mathrm{tout}(v))$. Use a Fenwick tree over the difference array: the query $d(u)$ is then a prefix sum at $\mathrm{tin}(u)$. Both operations take $O(\log n)$.
+Let $d(u)$ be the sum of values on the path from the root to $u$. Changing $a_v$ by $\delta$ adds $\delta$ to $d(u)$ for every $u$ in the subtree of $v$, a *range update* over $[\mathrm{tin}(v),\mathrm{tout}(v))$. A Fenwick tree over the difference array does it, and $d(u)$ is a prefix sum. Both operations take $O(\log n)$.
 
 :::
 
-The two steps are a DFS that fills $\mathrm{tin}$, $\mathrm{tout}$ and the array $B$ with $B[\mathrm{tin}(v)]=a_v$, and a range sum.
+**Indices in the program.** A Fenwick tree (@sec-cs-range-queries-fenwick-trees) counts from $1$, and $\operatorname{add}(0,\delta)$ never ends; $\mathrm{tin}$ counts from $0$. So vertex $v$ sits at index $\mathrm{tin}(v)+1$.
+
+- Point add at $v$, subtree sum of $v$: $\operatorname{add}(\mathrm{tin}(v)+1,\delta)$, and the sum is $\operatorname{prefix}(\mathrm{tout}(v))-\operatorname{prefix}(\mathrm{tin}(v))$.
+- Add to the subtree of $v$, value at $u$: $\operatorname{add}(\mathrm{tin}(v)+1,\delta)$ and $\operatorname{add}(\mathrm{tout}(v)+1,-\delta)$, and the value is $\operatorname{prefix}(\mathrm{tin}(u)+1)$.
+
+The second add does nothing when $\mathrm{tout}(v)=n$. The point value is the sum of all $\delta$ added to subtrees that contain $u$. For path sums, start by adding every $a_v$ in this way.
+
+In pseudocode, one DFS fills $\mathrm{tin}$, $\mathrm{tout}$ and the array $B$ with $B[\mathrm{tin}(v)]=a_v$, and a subtree sum is a range sum of $B$.
 
 ```{=latex}
 \begin{algorithm}
