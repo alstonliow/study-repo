@@ -7,6 +7,7 @@ status: draft
 ---
 
 <!-- Added 2026-11-23 from CLRS (3rd edition), Chapter 32, in our own wording; proofs written out in steps. The examples are our own. Split from cs/algorithm-topics/string-matching on 2026-11-25 (one algorithm per note, SPEC §8.6). -->
+<!-- Added 2026-12-25, our own: periods, the automaton table from pi, the separator P#T, occurrences of every prefix. -->
 
 When a match of $P_q$ fails at the next character, the string-matching automaton (@def-suffix-function) falls back to a shorter prefix that is still a suffix of what was read. KMP computes these fall-backs on the fly from one table that depends only on $P$.
 
@@ -73,6 +74,50 @@ The KMP matcher finds all valid shifts in $O(n)$ time, and the prefix function i
 
 :::
 
+The table of the string-matching automaton follows too, in $O(m|\Sigma|)$ time: fill it for $q=0,1,\dots,m$ with $\delta(q,a)=q+1$ if $q<m$ and $P[q+1]=a$, and otherwise $\delta(q,a)=\delta(\pi(q),a)$ if $q>0$, and $0$ if $q=0$. (A match that cannot be extended must extend a border of $P_q$.)
+
+## What else the table gives
+
+A string $x[1..n]$ has *period* $p$, $1\le p\le n$, if $x[i]=x[i+p]$ for all $1\le i\le n-p$ (so $n$ itself is always a period).
+
+::: {#prp-period-border .proposition name="Periods and borders"}
+
+For $p<n$, $p$ is a period of $x$ if and only if $x$ has a border of length $n-p$.
+
+:::
+
+::: {.proof}
+
+1. A border of length $n-p$ means $x[1..n-p]=x[p+1..n]$.
+
+2. Read character by character, this says $x[i]=x[i+p]$ for $1\le i\le n-p$, which is the definition of the period $p$.
+
+:::
+
+So the periods $p<q$ of $P_q$ are the numbers $q-k$ for its border lengths $k\ge1$, and its smallest period is $q-\pi(q)$ (also when $\pi(q)=0$).
+
+**Matching with a separator.** Take a character $\#$ that is in neither string and compute $\pi$ for $S=P\#T$. No $\pi(i)$ exceeds $m$: a longer proper prefix contains the $\#$, and the equal suffix would need a second $\#$. So $P$ ends at position $i$ of $S$, with $i>m+1$, exactly when $\pi(i)=m$, and the valid shift is $i-2m-1$.
+
+**Occurrences of every prefix.** Let $c[k]$ be the number of positions of a text $T$ at which $P_k$ ends; all of them come out together. Start with $c=0$ and run the matcher; after each character, before the reset of a full match, add $1$ to $c[q]$ if $q>0$. Then, for $k=m,m-1,\dots,1$, add $c[k]$ to $c[\pi(k)]$ if $\pi(k)>0$. For the occurrences of the prefixes in $P$ itself, start with $c[k]=1$ for every $k$ and do only the second loop.
+
+::: {#prp-prefix-occurrences .proposition name="Counting prefix occurrences"}
+
+The procedure gives every $c[k]$ in $O(n+m)$ time, and in $O(m)$ time for $T=P$.
+
+:::
+
+::: {.proof}
+
+1. $P_k$ ends at position $i$ of $T$ exactly when it is a suffix of $P_q$ with $q=\sigma(T_i)$, that is, when $k=q$ or $P_k$ is a border of $P_q$.
+
+2. By @lem-prefix-function-iteration these $k$ are $q,\pi(q),\pi(\pi(q)),\dots$. The first loop records position $i$ at $q$ only.
+
+3. The second loop goes from long to short, so $c[k]$ has received everything from longer prefixes before it is passed on. Each position reaches every $k$ of its chain once.
+
+4. For $T=P$, $\sigma(P_i)=i$, so the first loop would set every $c[i]$ to $1$.
+
+:::
+
 ::: {#fig-string-matching-4}
 
 ```{=latex}
@@ -111,4 +156,4 @@ Left: the prefix function of $P=abaabab$. For example $\pi(6)=3$, because $aba$ 
 
 :::
 
-The prefix function of a pattern with a fall-back chain, and a full KMP run, are worked in @exm-prefix-function-ababaca and @exm-kmp-ababaca.
+The prefix function of a pattern with a fall-back chain, and a full KMP run, are worked in @exm-prefix-function-ababaca and @exm-kmp-ababaca; periods, the separator and the prefix counts in @exm-knuth-morris-pratt-uses.
