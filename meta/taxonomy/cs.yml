@@ -125,15 +125,16 @@ parts:
           - tree-hashing
       - id: cs/range-queries
         title: Range Queries
-        desc: Prefix sums, Fenwick trees, segment trees, lazy propagation, range trees, Cartesian trees, lowest common ancestors, range minimum queries, level ancestors
+        desc: Prefix sums, Fenwick trees, segment trees, lazy propagation, sweeps with a tree, range trees, Cartesian trees, lowest common ancestors, range minimum queries, level ancestors
         notes:   # topic order on the website
           - prefix-sums
           - fenwick-trees
           - segment-trees
           - lazy-propagation
+          - sweeping-with-a-tree
           - heavy-light-decomposition
-          - cartesian-trees
           - range-minimum-query
+          - cartesian-trees
           - range-trees
           - mex-and-mode-queries
       - id: cs/algorithm-design
