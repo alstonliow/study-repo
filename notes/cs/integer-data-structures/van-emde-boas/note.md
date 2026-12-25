@@ -6,7 +6,7 @@ aliases: [cs/data-structures/van-emde-boas, cs/advanced-data-structures/van-emde
 status: draft
 ---
 
-<!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 4, in our own wording; proofs written out in steps. -->
+<!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 4, in our own wording; proofs written out in steps. 2026-12-25: two-element base case, odd powers, delete and predecessor added after the pseudocode of the same lecture and CLRS 3e Section 20.3, in our own words; space remark turned into prose. -->
 
 Goal: store a set of integers from $\{0,\dots,u-1\}$ and support `insert`, `delete` and `successor` in $O(\log\log u)$ time. For $u=n^{O(1)}$ this is $O(\log\log n)$, exponentially faster than a balanced search tree; an application is routing tables, where $u=2^{32}$ IP addresses.
 
@@ -16,17 +16,20 @@ since with $u=2^{2^k}$ the universe size after $k$ steps is $2$. (Equivalently, 
 
 ## From a bit vector to clusters
 
-A bit vector of length $u$ supports `insert` and `delete` in $O(1)$ but `successor` in $O(u)$. Split the universe into $\sqrt u$ *clusters* of size $\sqrt u$: write $x=i\sqrt u+j$ with
-$$\mathrm{high}(x)=\lfloor x/\sqrt u\rfloor=i,\qquad\mathrm{low}(x)=x\bmod\sqrt u=j.$$
-A *summary* vector records which clusters are non-empty. Then a successor query looks inside $x$'s cluster, and if that fails, finds the next non-empty cluster in the summary and takes its minimum: $O(\sqrt u)$.
+A bit vector of length $u$ supports `insert` and `delete` in $O(1)$ but `successor` in $O(u)$. Split the universe into *clusters* of about $\sqrt u$ numbers, and keep a *summary* vector that records which clusters are non-empty. A successor query then looks inside $x$'s cluster and, if that fails, finds the next non-empty cluster in the summary and takes its minimum: $O(\sqrt u)$.
+
+Let $u=2^k$ and $s=2^{\lfloor k/2\rfloor}$. There are $u/s=2^{\lceil k/2\rceil}$ clusters of size $s$; for even $k$ both numbers are $\sqrt u$. The number $x=is+j$ with $0\le j<s$ lies in cluster $i$ at position $j$:
+$$\mathrm{high}(x)=\lfloor x/s\rfloor=i,\qquad\mathrm{low}(x)=x\bmod s=j.$$
 
 ::: {#def-veb .definition name="van Emde Boas structure"}
 
 A vEB structure $V$ for universe size $u$ stores
 
 1. $V.\min$ and $V.\max$ (with $V.\min$ *not* stored anywhere else);
-2. $V.\mathrm{cluster}[i]$ for $0\le i<\sqrt u$: a vEB structure for universe size $\sqrt u$ holding $\{\mathrm{low}(x):x\in V,\ x\ne V.\min,\ \mathrm{high}(x)=i\}$;
-3. $V.\mathrm{summary}$: a vEB structure for universe size $\sqrt u$ holding the indices of the non-empty clusters.
+2. $V.\mathrm{cluster}[i]$ for $0\le i<u/s$: a vEB structure for universe size $s$ holding $\{\mathrm{low}(x):x\in V,\ x\ne V.\min,\ \mathrm{high}(x)=i\}$;
+3. $V.\mathrm{summary}$: a vEB structure for universe size $u/s$ holding the indices of the non-empty clusters.
+
+For $u=2$ it stores only $V.\min$ and $V.\max$, which already describe the whole set. An empty structure has $V.\min=V.\max=$ none.
 
 :::
 
@@ -110,25 +113,30 @@ The set $\{1,9,10,15\}$ in a universe of size $u=16$, split into $\sqrt u=4$ clu
 
 A seven-element set with two successor queries and an insertion is worked in @exm-veb-seven-keys.
 
+Every operation below makes at most one recursive call that does more than $O(1)$ work, on universe size at most $2^{\lceil k/2\rceil}$. So the exponent $k$ is halved (rounded up) until $u=2$, and the time is $O(\log k)=O(\log\log u)$.
+
 ::: {#prp-veb-successor .proposition name="Successor in $O(\log\log u)$"}
 
-`successor(V, x)`:
+`successor(V, x)`, for $V$ non-empty:
 
 1. if $x<V.\min$, return $V.\min$;
-2. let $i=\mathrm{high}(x)$; if $\mathrm{low}(x)<V.\mathrm{cluster}[i].\max$, return $i\sqrt u+$ `successor(V.cluster[i], low(x))`;
-3. otherwise let $i'$ = `successor(V.summary, i)` and return $i'\sqrt u+V.\mathrm{cluster}[i'].\min$ (or "none" if $i'$ does not exist).
+2. if $u=2$, return $1$ if $x=0$ and $V.\max=1$, else none;
+3. let $i=\mathrm{high}(x)$; if cluster $i$ is non-empty and $\mathrm{low}(x)<V.\mathrm{cluster}[i].\max$, return $is+$ `successor(V.cluster[i], low(x))`;
+4. otherwise let $i'$ = `successor(V.summary, i)` and return $i's+V.\mathrm{cluster}[i'].\min$, or none if $i'$ does not exist.
 
-It makes at most one recursive call, on a universe of size $\sqrt u$, so it runs in $O(\log\log u)$ time.
+It takes $O(\log\log u)$ time.
 
 :::
 
 ::: {.proof}
 
-1. If the answer is in $x$'s own cluster, it is there exactly when $\mathrm{low}(x)$ is below that cluster's maximum, which is read in $O(1)$; then the successor within the cluster is the answer.
+1. If $x<V.\min$, the minimum is the answer. Otherwise the answer is larger than $V.\min$, so it is stored in a cluster, or, for $u=2$, it is $1=V.\max$ and $x=0$.
 
-2. Otherwise the answer is the minimum of the next non-empty cluster, found by one successor query on the summary and an $O(1)$ lookup of a minimum.
+2. It lies in $x$'s own cluster exactly when $\mathrm{low}(x)$ is below that cluster's maximum, which is read in $O(1)$; then it is the successor within the cluster.
 
-3. Either way there is one recursive call on size $\sqrt u$ plus $O(1)$ work: $T(u)=T(\sqrt u)+O(1)=O(\log\log u)$.
+3. Otherwise it is the minimum of the next non-empty cluster, found by one query on the summary and an $O(1)$ lookup.
+
+4. Each case makes at most one recursive call.
 
 :::
 
@@ -144,18 +152,30 @@ It makes at most one recursive call, on a universe of size $\sqrt u$, so it runs
 \IF{$x<V.\min$}
     \RETURN $V.\min$
 \ENDIF
+\IF{$u=2$}
+    \IF{$x=0$ and $V.\max=1$}
+        \RETURN $1$
+    \ENDIF
+    \RETURN none
+\ENDIF
 \STATE $i\gets\mathrm{high}(x)$
 \IF{$V.\mathrm{cluster}[i]$ is not empty and $\mathrm{low}(x)<V.\mathrm{cluster}[i].\max$}
-    \RETURN $i\sqrt u+$ successor$(V.\mathrm{cluster}[i],\mathrm{low}(x))$
+    \RETURN $is+$ successor$(V.\mathrm{cluster}[i],\mathrm{low}(x))$
 \ENDIF
 \STATE $i'\gets$ successor$(V.\mathrm{summary},i)$
 \IF{$i'$ is none}
     \RETURN none
 \ENDIF
-\RETURN $i'\sqrt u+V.\mathrm{cluster}[i'].\min$
+\RETURN $i's+V.\mathrm{cluster}[i'].\min$
 \end{algorithmic}
 \end{algorithm}
 ```
+
+*Predecessor* mirrors this. Because $V.\min$ is in no cluster, it is also the last resort:
+
+1. return none if $V$ is empty or $x\le V.\min$; return $V.\max$ if $x>V.\max$; if $u=2$, return $V.\min$;
+2. with $i=\mathrm{high}(x)$, if cluster $i$ is non-empty and $\mathrm{low}(x)>V.\mathrm{cluster}[i].\min$, return $is+$ `predecessor(V.cluster[i], low(x))`;
+3. otherwise let $j$ = `predecessor(V.summary, i)`; return $js+V.\mathrm{cluster}[j].\max$, or $V.\min$ if $j$ does not exist.
 
 ::: {#fig-van-emde-boas-2}
 
@@ -222,13 +242,13 @@ The set $\{1,9,10,15\}$ of @fig-van-emde-boas-1 stored as in @def-veb, with $u=1
 
 ::: {#prp-veb-insert .proposition name="Insert in $O(\log\log u)$"}
 
-`insert(V, x)`: if $V$ is empty, set $V.\min=V.\max=x$ and stop. If $x<V.\min$, swap $x$ and $V.\min$ (the new minimum stays only at the top). Let $i=\mathrm{high}(x)$; if $V.\mathrm{cluster}[i]$ is empty, insert $i$ into the summary and set the cluster's min and max to $\mathrm{low}(x)$ in $O(1)$; otherwise insert $\mathrm{low}(x)$ into the cluster. Update $V.\max$.
+`insert(V, x)`: if $V$ is empty, set $V.\min=V.\max=x$ and stop. If $x<V.\min$, swap $x$ and $V.\min$ (the new minimum stays only at the top). If $u>2$, let $i=\mathrm{high}(x)$; if cluster $i$ is empty, insert $i$ into the summary and set the cluster's min and max to $\mathrm{low}(x)$ in $O(1)$; otherwise insert $\mathrm{low}(x)$ into the cluster. Update $V.\max$. It takes $O(\log\log u)$ time.
 
 :::
 
 ::: {.proof}
 
-The key point is that the minimum is not stored recursively. If the cluster was empty, inserting into the summary is the one recursive call, and filling the empty cluster costs $O(1)$ because a structure holding one element stores it only in its min and max. If the cluster was non-empty, the summary already lists it, and the one recursive call goes into the cluster. Either way $T(u)=T(\sqrt u)+O(1)$.
+The key point is that the minimum is not stored recursively. If the cluster was empty, inserting into the summary is the one recursive call, and filling the empty cluster costs $O(1)$ because a structure holding one element stores it only in its min and max. If the cluster was non-empty, the summary already lists it, and the one recursive call goes into the cluster. Either way there is one recursive call. For $u=2$ there is nothing to do beyond min and max.
 
 :::
 
@@ -244,12 +264,14 @@ The key point is that the minimum is not stored recursively. If the cluster was 
 \IF{$x<V.\min$}
     \STATE swap $x$ and $V.\min$ \COMMENT{the minimum is stored only here}
 \ENDIF
-\STATE $i\gets\mathrm{high}(x)$
-\IF{$V.\mathrm{cluster}[i]$ is empty}
-    \STATE insert$(V.\mathrm{summary},i)$
-    \STATE $V.\mathrm{cluster}[i].\min\gets\mathrm{low}(x)$; $V.\mathrm{cluster}[i].\max\gets\mathrm{low}(x)$ \COMMENT{$O(1)$}
-\ELSE
-    \STATE insert$(V.\mathrm{cluster}[i],\mathrm{low}(x))$
+\IF{$u>2$}
+    \STATE $i\gets\mathrm{high}(x)$
+    \IF{$V.\mathrm{cluster}[i]$ is empty}
+        \STATE insert$(V.\mathrm{summary},i)$
+        \STATE $V.\mathrm{cluster}[i].\min\gets\mathrm{low}(x)$; $V.\mathrm{cluster}[i].\max\gets\mathrm{low}(x)$ \COMMENT{$O(1)$}
+    \ELSE
+        \STATE insert$(V.\mathrm{cluster}[i],\mathrm{low}(x))$
+    \ENDIF
 \ENDIF
 \STATE $V.\max\gets\max\{V.\max,x\}$
 \end{algorithmic}
@@ -319,10 +341,63 @@ Inserting $4$ into the structure of @fig-van-emde-boas-2. Its cluster $1$ was em
 
 :::
 
-Deletion is similar: when the cluster becomes empty, the second recursive call (deleting from the summary) happens only when the first one removed the last element, which was then an $O(1)$ call. So all three operations take $O(\log\log u)$ time.
+Deletion must keep the minimum out of the clusters: when $V.\min$ goes, the smallest element of the clusters moves up to replace it.
 
-::: {#rmk-van-emde-boas-space .remark name="Space"}
+::: {#prp-veb-delete .proposition name="Delete in $O(\log\log u)$"}
 
-The plain structure uses $\Theta(u)$ space. Storing only the non-empty clusters, in a hash table keyed by cluster index (@sec-cs-data-structures-hashing), reduces the space to $O(n\log\log u)$, and with further tricks to $O(n)$, at the price of making the time bounds expected.
+For $x\in V$, the following removes $x$ in $O(\log\log u)$ time.
 
 :::
+
+```{=latex}
+\begin{algorithm}
+\caption{vEB delete$(V,x)$}
+\begin{algorithmic}
+\INPUT vEB structure $V$ for universe size $u$, an integer $x\in V$
+\IF{$V.\min=V.\max$}
+    \STATE $V.\min\gets$ none; $V.\max\gets$ none
+    \RETURN
+\ENDIF
+\IF{$u=2$}
+    \STATE $V.\min\gets1-x$; $V.\max\gets1-x$
+    \RETURN
+\ENDIF
+\IF{$x=V.\min$}
+    \STATE $i\gets V.\mathrm{summary}.\min$
+    \STATE $x\gets is+V.\mathrm{cluster}[i].\min$
+    \STATE $V.\min\gets x$ \COMMENT{now remove $x$ from its cluster}
+\ENDIF
+\STATE $i\gets\mathrm{high}(x)$
+\STATE delete$(V.\mathrm{cluster}[i],\mathrm{low}(x))$
+\IF{$V.\mathrm{cluster}[i]$ is empty}
+    \STATE delete$(V.\mathrm{summary},i)$
+    \IF{$x=V.\max$}
+        \IF{$V.\mathrm{summary}$ is empty}
+            \STATE $V.\max\gets V.\min$
+        \ELSE
+            \STATE $j\gets V.\mathrm{summary}.\max$
+            \STATE $V.\max\gets js+V.\mathrm{cluster}[j].\max$
+        \ENDIF
+    \ENDIF
+\ELSIF{$x=V.\max$}
+    \STATE $V.\max\gets is+V.\mathrm{cluster}[i].\max$
+\ENDIF
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {.proof}
+
+1. A set of one element is emptied, and a two-element set with $u=2$ keeps the other element $1-x$.
+
+2. Otherwise, if $x=V.\min$, the new minimum is the smallest element of the clusters, the minimum of the first non-empty cluster. It is stored at the top now, so it is this element that must leave its cluster.
+
+3. Deleting $\mathrm{low}(x)$ from cluster $i$, and $i$ from the summary if the cluster became empty, keeps the clusters and the summary right.
+
+4. $V.\max$ changes only if the removed element was the maximum. It is then the largest element of cluster $i$, or, if that is empty, of the last non-empty cluster, or, if there is none, $V.\min$.
+
+5. *Time.* The summary is changed only when cluster $i$ became empty. Then cluster $i$ had one element, and deleting it took the first branch, $O(1)$. So at most one recursive call does more than $O(1)$ work.
+
+:::
+
+The structure takes $\Theta(u)$ words when all clusters are allocated (not proved here). To save space, create only non-empty clusters and keep them in a hash table keyed by $i$ (@sec-cs-data-structures-hashing), which makes the time bounds expected. The space is then $O(n\log\log u)$ words for $n$ keys: the structure depends only on the stored set, and inserting the keys one at a time turns at most two empty structures non-empty per level of the recursion.
