@@ -359,7 +359,7 @@ is opened, as a PDF viewer would.
         title: Pretraining tasks
         at: {arxiv-v2: '3.1'}
         reader: {arxiv-v2: {pages: '4-5'}}   # PDF pages of the file, 1-based
-        covers: [def-masked-language-modeling, rmk-masked-language-models-1]
+        covers: [def-masked-language-modeling]
       ```
 
       For `html` the section's element id is derived from the locator by the
