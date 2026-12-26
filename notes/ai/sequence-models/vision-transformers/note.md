@@ -210,8 +210,4 @@ With $N=HW/P^2$ tokens of width $d$, the attention scores and the weighted sums 
 
 For a $224\times224$ image and $P=16$, $N=196$; for a $32\times32$ CIFAR-10 image and $P=4$, $N=64$. The projections cost $\Theta(Nd^2)$ per layer, so at moderate $N$ they, not the attention, dominate.
 
-::: {#rmk-vit-inductive-bias .remark name="Why ViTs need more data than CNNs"}
-
-A convolutional network builds in two assumptions about images: locality (each unit sees a small window) and translation equivariance (the same filter everywhere). A ViT builds in neither beyond the patch grid: every token attends to every other from the first layer, and the positional encodings carry the only spatial information. On a large dataset this flexibility pays off and ViTs scale better; on a small one they overfit and lag behind CNNs. Remedies are pretraining on a large dataset (supervised or self-supervised, @sec-ai-deep-unsupervised-learning-contrastive-learning) and fine-tuning, strong data augmentation and regularization, distillation from a CNN teacher, and hybrid designs that add convolutions or local attention.
-
-:::
+Vision transformers need more data than CNNs. A convolutional network builds in two assumptions about images: locality (each unit sees a small window) and translation equivariance (the same filter everywhere). A ViT builds in neither beyond the patch grid: every token attends to every other from the first layer, and the positional encodings carry the only spatial information. On a large dataset this flexibility pays off and ViTs scale better; on a small one they overfit and lag behind CNNs. Remedies are pretraining on a large dataset (supervised or self-supervised, @sec-ai-deep-unsupervised-learning-contrastive-learning) and fine-tuning, strong data augmentation and regularization, distillation from a CNN teacher, and hybrid designs that add convolutions or local attention.
