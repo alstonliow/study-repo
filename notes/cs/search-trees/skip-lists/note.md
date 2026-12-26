@@ -94,6 +94,10 @@ Inserting $x$ is a search followed by splicing $x$ into $L_0$ and, after each he
 \end{algorithm}
 ```
 
+::: {#fig-skip-lists-3 .animation}
+Inserting $7$ with the coins heads, heads, tails: the node enters $L_0$, $L_1$ and $L_2$, each after the node $p_i$ the search remembered.
+:::
+
 For deletion, search for the last key *smaller* than $x$ in each list:
 
 ```{=latex}
@@ -117,11 +121,6 @@ For deletion, search for the last key *smaller* than $x$ in each list:
 \end{algorithmic}
 \end{algorithm}
 ```
-
-::: {#fig-skip-lists-3 .animation}
-Inserting $7$ with the coins heads, heads, tails: the node enters $L_0$, $L_1$ and $L_2$, each after the node $p_i$ the search remembered.
-:::
-
 
 ::: {#lem-skip-list-levels .lemma name="Few levels"}
 

@@ -1,4 +1,4 @@
-// note-source: c559d8e8
+// note-source: 0d3fa1ac
 // Insert in a skip list (notes/cs/search-trees/skip-lists): the list of fig-skip-lists-1, insert 7 with the coins
 // heads, heads, tails. The search remembers p_i in each list (tags); the new node is made beside its row, its links
 // drawn, the node before it swings to it, and it settles into the row.
