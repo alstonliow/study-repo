@@ -72,7 +72,7 @@ No static figure for best-of-$n$: its rollouts are random, so a drawing of parti
 
 ::: {#def-beam-search .definition name="Beam search"}
 
-*Beam search* with *beam width* $K$ keeps a set of at most $K$ partial solutions, the *beam*, starting from the empty solution. At each step it extends every partial solution in the beam by every action available in its last state, and keeps the $K$ cheapest extensions as the new beam; partial solutions that already end in an end state are kept unchanged. After a step limit it returns the cheapest complete solution in the beam.
+*Beam search* with *beam width* $K$ keeps a set of at most $K$ partial solutions, the *beam*, starting from the empty solution. At each step it extends every partial solution in the beam by every action available in its last state, and keeps the $K$ cheapest extensions as the new beam; partial solutions that already end in an end state are kept unchanged. After a step limit it returns the cheapest complete solution in the beam, or none if the beam holds no complete solution.
 
 :::
 
@@ -81,7 +81,7 @@ No static figure for best-of-$n$: its rollouts are random, so a drawing of parti
 \caption{Beam search}
 \begin{algorithmic}
 \INPUT Search problem, beam width $K$, step limit $T$
-\OUTPUT Cheapest solution in the final beam
+\OUTPUT Cheapest solution in the final beam, or none
 \STATE $B\gets\{\text{empty solution at }s_{\text{start}}\}$
 \FOR{$t=1,\dots,T$}
     \STATE $C\gets\{\,p : p\in B\text{ ends in an end state}\,\}$
@@ -92,6 +92,9 @@ No static figure for best-of-$n$: its rollouts are random, so a drawing of parti
     \ENDFOR
     \STATE $B\gets$ the $K$ cheapest members of $C$
 \ENDFOR
+\IF{no member of $B$ ends in an end state}
+    \RETURN none
+\ENDIF
 \RETURN the cheapest member of $B$ that ends in an end state
 \end{algorithmic}
 \end{algorithm}
