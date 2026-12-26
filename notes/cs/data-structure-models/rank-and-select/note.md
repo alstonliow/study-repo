@@ -1,7 +1,7 @@
 ---
 title: "Rank and Select on Bit Vectors"
 sources: [mit6851-17]
-requires: [cs/range-queries/range-minimum-query]
+requires: [cs/algorithms/problems-and-algorithms]
 aliases: [cs/advanced-data-structures/rank-and-select]   # old ids (moved)
 status: draft
 ---
