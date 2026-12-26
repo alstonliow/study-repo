@@ -13,9 +13,9 @@
   .wg-title { font-weight: 700; color: var(--defc); margin-right: auto; }
   .wg-title::before { content: "▶ "; font-size: 0.75em; vertical-align: 1px; }
   .wg-inputs { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; align-items: center; margin-bottom: 0.5rem; }
-  .wg-inputs label { white-space: nowrap; color: var(--notec); }
+  .wg-inputs label { display: flex; align-items: center; gap: 0.35rem; max-width: 100%; white-space: nowrap; color: var(--notec); }
   .wg-inputs input[type=text] { font: inherit; padding: 0.05rem 0.35rem; border: 1px solid var(--rule); border-radius: var(--r-sm);
-        background: transparent; color: inherit; width: 14rem; }
+        background: transparent; color: inherit; width: 14rem; min-width: 0; }
   .wg-inputs input.short { width: 4rem; }
   .wg-inputs select { font: inherit; border: 1px solid var(--rule); border-radius: var(--r-sm); background: transparent; color: inherit; }
   .wg button { font: inherit; border: 1px solid var(--rule); border-radius: var(--r-sm); background: transparent; color: inherit;
