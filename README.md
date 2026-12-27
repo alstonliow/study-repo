@@ -36,12 +36,13 @@ Generated from the notes by `make readme`:
 |  | Combinatorial Optimization | 3 | 23 | 71 | 23 |
 |  | Numerical Analysis | 7 | 32 | 10 | 60 |
 |  | Mathematical Finance | 3 | 11 | 5 | 11 |
-| Computer Science | Algorithms | 14 | 115 | 166 | 209 |
-|  | Techniques | 4 | 24 | 5 | 22 |
-|  | Advanced Data Structures | 4 | 25 | 26 | 22 |
-|  | Advanced Algorithms | 5 | 50 | 71 | 49 |
-|  | Algorithmic Game Theory | 12 | 38 | 102 | 34 |
+| Computer Science | Foundations | 8 | 53 | 62 | 77 |
+|  | Trees and Graphs | 8 | 68 | 107 | 119 |
+|  | Dynamic Programming | 3 | 29 | 35 | 47 |
+|  | Advanced Data Structures | 4 | 24 | 22 | 19 |
+|  | Strings, Algebra, Optimization, Geometry | 4 | 37 | 39 | 37 |
 |  | Theory of Computation | 5 | 38 | 58 | 61 |
+|  | Algorithmic Game Theory | 8 | 39 | 105 | 37 |
 |  | Cryptography | 4 | 21 | 20 | 2 |
 |  | Quantum Computing | 10 | 74 | 179 | 48 |
 |  | Developer Tools | 6 | 36 | 39 | 36 |
@@ -52,7 +53,7 @@ Generated from the notes by `make readme`:
 |  | Deep Learning | 5 | 40 | 47 | 73 |
 |  | Natural Language Processing and Language Models | 7 | 49 | 21 | 49 |
 |  | Reinforcement Learning and Control | 3 | 26 | 25 | 15 |
-| **Total** | | **249** | **1603** | **3095** | **2172** |
+| **Total** | | **245** | **1601** | **3095** | **2172** |
 
 55 courses are mapped onto the topic tree:
 
