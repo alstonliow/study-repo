@@ -67,7 +67,7 @@ Fix bidder $i$, its valuation $v_i$ and the bids of the others. Let $B=\max_{j\n
 
 1. Whatever $i$ bids, it wins exactly when $b_i>B$ (up to ties) and then pays $B$, independent of $b_i$. So its utility is $v_i-B$ if it wins and $0$ otherwise. The bid only decides whether it wins.
 
-2. If $v_i>B$, the best outcome is to win, with utility $v_i-B>0$. Bidding $b_i=v_i$ wins. (Any bid above $B$ also wins, so truth is *a* dominant strategy, but not the only one.)
+2. If $v_i>B$, the best outcome is to win, with utility $v_i-B>0$. Bidding $b_i=v_i$ wins. (Any bid above $B$ does as well against these bids of the others. But a bid $b_i\ne v_i$ is not optimal against all of them: take $B$ strictly between $b_i$ and $v_i$. So truth is the only dominant strategy.)
 
 3. If $v_i<B$, winning would give utility $v_i-B<0$, so the best outcome is to lose, with utility $0$. Bidding $b_i=v_i$ loses.
 
