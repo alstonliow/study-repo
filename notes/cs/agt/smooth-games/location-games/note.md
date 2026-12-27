@@ -11,7 +11,7 @@ The proof that atomic routing with affine costs has price of anarchy $\le\frac52
 
 ::: {#def-location-game .definition name="Location game"}
 
-A *location game* has a set $F$ of locations, a set $M$ of markets, $k$ players, and for each player $i$ a set $F_i\subseteq F$ of locations from which they may serve. Market $j$ has a value $v_j$ (its maximum willingness to pay) and serving it from location $\ell$ costs $c_{\ell j}$. Each player picks one location. Let $C$ be the set of chosen locations. Market $j$ is served by the chosen location of smallest cost, if that cost is below $v_j$, at the highest price that survives undercutting: the minimum of $v_j$ and the second-smallest cost to $j$ over locations in $C$. A player's payoff $\pi_i(s)$ is the sum over markets they serve of price minus cost. The *surplus* is
+A *location game* has a set $F$ of locations, a set $M$ of markets, $k$ players, and for each player $i$ a set $F_i\subseteq F$ of locations from which they may serve. Market $j$ has a value $v_j$ (its maximum willingness to pay) and serving it from location $\ell$ costs $c_{\ell j}$. Each player picks one location. Let $C$ be the set of chosen locations. Market $j$ is served by a player whose location has the smallest cost, if that cost is below $v_j$, at the highest price that survives undercutting: the minimum of $v_j$ and the smallest cost to $j$ from the locations of the *other* players. (Two players may choose the same location; then this price equals the cost, and neither earns anything there.) A player's payoff $\pi_i(s)$ is the sum over markets they serve of price minus cost. The *surplus* is
 
 $$
 V(s)=\sum_{j\in M}\big(v_j-d_j(s)\big),\qquad d_j(s)=\min\{v_j,\ \text{smallest cost from a chosen location to }j\}.
@@ -39,7 +39,7 @@ For every outcome $s$, writing $s_{-i}$ for the outcome with player $i$'s locati
 
 ::: {.proof}
 
-*(P2)* Market $j$ contributes $\min\{v_j,d_j(s_{-i})\}-\min\{v_j,d_j(s)\}$ to $V(s)-V(s_{-i})$. This is $0$ unless player $i$'s location is the closest to $j$ in $s$, and then it equals the second-smallest cost (capped at $v_j$) minus the smallest, which is exactly $i$'s payoff from $j$.
+*(P2)* Market $j$ contributes $\min\{v_j,d_j(s_{-i})\}-\min\{v_j,d_j(s)\}$ to $V(s)-V(s_{-i})$. This is $0$ unless player $i$'s location is the closest to $j$ in $s$, and then it equals the smallest cost from the other players' locations (capped at $v_j$) minus the smallest cost, which is exactly $i$'s payoff from $j$.
 
 *(P1)* Summing (P2)'s per-market terms, each market $j$ gives payoff $\le v_j-d_j(s)$ to its server and nothing to others.
 
