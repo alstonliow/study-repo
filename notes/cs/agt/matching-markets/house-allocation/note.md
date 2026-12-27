@@ -47,7 +47,7 @@ DSIC alone is cheap (letting everyone keep its house is DSIC too), so we ask for
 
 ::: {#def-core-allocation .definition name="Core allocation"}
 
-An allocation is in the *core* if no coalition $S$ of agents can reallocate among themselves the houses they own so that every member is strictly better off.
+An allocation is in the *core* if no coalition $S$ of agents can reallocate among themselves the houses they own so that every member is at least as well off and at least one is strictly better off.
 
 :::
 
@@ -61,15 +61,17 @@ For every house allocation problem the allocation computed by the TTCA is the un
 
 *It is in the core.*
 
-1. Let $S$ be a coalition and let $\ell$ be the first iteration with $N_\ell\cap S\ne\emptyset$; take $i\in N_\ell\cap S$.
+1. Suppose a coalition $S$ can reallocate its houses so that nobody in $S$ is worse off than under the TTCA and somebody is better off. Let $\ell$ be the first iteration in which an agent $i\in N_\ell\cap S$ gets a different house from $S$ than from the TTCA. Preferences are strict, so $i$ prefers its new house $h$.
 
-2. The TTCA gives $i$ its favourite house outside the houses of $N_1\cup\dots\cup N_{\ell-1}$. The coalition $S$ owns no such house, so any reallocation inside $S$ gives $i$ a house that is no better. So $S$ cannot make all its members strictly better off.
+2. The TTCA gives $i$ its favourite house outside the houses of $N_1\cup\dots\cup N_{\ell-1}$. So $h$ is owned by some $j\in N_m\cap S$ with $m<\ell$.
+
+3. By the choice of $\ell$, every agent of $N_m\cap S$ gets its TTCA house from $S$, so the owner of that house is in $S$ too. Following the TTCA cycle of $j$ from agent to agent, the whole cycle is in $S$, and the agent before $j$ on it gets $h$. But $i\notin N_m$ gets $h$ as well, a contradiction.
 
 *It is the only one.*
 
-3. In any core allocation the agents of $N_1$ get their first choices: otherwise the agents of $N_1$ not getting it form a coalition that improves by following the cycles of the TTCA.
+4. In any core allocation the agents of $N_1$ get their first choices. Otherwise take a cycle of $N_1$ with an agent that does not: by trading along the cycle all its agents get their first choices, so nobody is worse off and that agent is better off.
 
-4. Given that, agents of $N_2$ must get their favourite house outside the houses of $N_1$, for the same reason, and so on by induction. So every core allocation equals the TTCA allocation.
+5. Given that, agents of $N_2$ must get their favourite house outside the houses of $N_1$, for the same reason, and so on by induction. So every core allocation equals the TTCA allocation.
 
 :::
 
