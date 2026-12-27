@@ -25,7 +25,7 @@ For a general graph, keep a spanning forest $F$ in an Euler-tour tree: a query i
 
 ::: {#def-hdt-levels .definition name="Level structure (Holm–de Lichtenberg–Thorup)"}
 
-Give every edge a *level* in $\{0,\dots,\lfloor\log_2n\rfloor\}$ that only decreases over time; new edges get the top level $L=\lfloor\log_2n\rfloor$. Let $G_i$ be the graph of edges of level $\le i$, and $F_i$ a spanning forest of $G_i$ kept in Euler-tour trees, augmented to report a vertex incident to a non-tree edge of level exactly $i$. The structure maintains
+Give every edge a *level* in $\{0,\dots,\lceil\log_2n\rceil\}$ that only decreases over time; new edges get the top level $L=\lceil\log_2n\rceil$. Let $G_i$ be the graph of edges of level $\le i$, and $F_i$ a spanning forest of $G_i$ kept in Euler-tour trees, augmented to report a vertex incident to a non-tree edge of level exactly $i$. The structure maintains
 
 1. every connected component of $G_i$ has at most $2^i$ vertices;
 2. $F_0\subseteq F_1\subseteq\dots\subseteq F_L$ (so $F_L$ is a minimum spanning forest of $G=G_L$ for the weights "level").
