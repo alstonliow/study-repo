@@ -42,7 +42,7 @@ $$
 
 :::
 
-A CCE only guards against deviations chosen without seeing one's own recommendation. Every CE is a CCE (average the CE inequality over $s_i$), every MNE is a CE, and every PNE is an MNE, so all four classes are nonempty in every finite game, by Nash's theorem (@thm-nash-existence), which also gives MNE.
+A CCE only guards against deviations chosen without seeing one's own recommendation. Every CE is a CCE (average the CE inequality over $s_i$), every MNE is a CE, and every PNE is an MNE, so by Nash's theorem (@thm-nash-existence) the classes MNE, CE and CCE are nonempty in every finite game. The class PNE can be empty.
 
 ::: {#fig-equilibrium-hierarchy-1}
 
