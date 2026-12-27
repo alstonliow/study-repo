@@ -143,7 +143,7 @@ and a rotation or a splice changes $\Delta\operatorname{cost}$ and $\Delta\min$ 
 
 1. `find-cost(v)`: expose $v$; return $\Delta\operatorname{cost}(v)$.
 2. `find-root(v)`: expose $v$, walk to the leftmost node of its splay tree, splay it and return it.
-3. `find-min(v)`: expose $v$ and walk down from $v$, going to the child that attains the maximum in @prp-link-cut-cost-update until $\Delta\min$ is $0$ at the current node; splay it and return it.
+3. `find-min(v)`: expose $v$ and walk down from $x=v$. If $x$ has a left child $l$ with $\Delta\min(l)-\Delta\operatorname{cost}(l)=\Delta\min(x)$, the least cost occurs in the left subtree, nearer the root of the tree: go to $l$. Otherwise stop at $x$ if $\Delta\min(x)=0$, and go to the right child if not. Splay the node found and return it.
 4. `add-cost(v, x)`: expose $v$ and add $x$ to $\Delta\operatorname{cost}(v)$ (the whole path is $v$'s splay tree).
 5. `cut(v)`: expose $v$ and detach its left subtree (the part of the path above $v$), adjusting the stored differences.
 6. `link(v, w, x)`: expose $w$ and $v$, then hang $w$ below $v$ as a middle child with $\Delta\operatorname{cost}(w)=x$.
