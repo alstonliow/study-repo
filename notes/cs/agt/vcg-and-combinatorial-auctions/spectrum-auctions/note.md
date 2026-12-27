@@ -15,7 +15,7 @@ For two items $A,B$ and a bidder with valuation $v$, the items are *substitutes*
 
 :::
 
-Two licenses for the same area with equal frequency ranges are typically substitutes; adjacent geographic areas or frequency ranges are complements. With substitutes, selling the items separately can work well; welfare maximization is tractable, and VCG's revenue anomalies disappear. With complements, welfare maximization is hard and separate auctions are in trouble.
+Two licenses for the same area with equal frequency ranges are typically substitutes; adjacent geographic areas or frequency ranges are complements. With substitutes, selling the items separately can work well. If the valuations satisfy the stronger condition of *gross substitutes* (raising the prices of some items never lowers the demand for another item), welfare maximization is tractable and VCG's revenue anomalies disappear (not proved here); the inequality above is not enough for this. With complements, welfare maximization is hard and separate auctions are in trouble.
 
 ## Simultaneous ascending auctions
 
