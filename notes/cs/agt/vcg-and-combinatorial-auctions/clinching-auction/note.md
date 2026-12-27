@@ -32,20 +32,20 @@ The naive idea, sell everything at the *market-clearing price* (smallest $p^*$ w
 
 ::: {#def-clinching-auction .definition name="Clinching auction for budgeted bidders"}
 
-The auction tracks a price $p$, the *supply* $s$ (initially $m$) and residual budgets $\hat B_i$ (initially $B_i$). The residual demand is $\hat D_i(p)=\min\{\lfloor\hat B_i/p\rfloor,s\}$ if $p<v_i$ and $0$ if $p>v_i$.
+The auction tracks a price $p$, the *supply* $s$ (initially $m$) and residual budgets $\hat B_i$ (initially $B_i$). The residual demand is $\hat D_i(p)=\min\{\lfloor\hat B_i/p\rfloor,s\}$ if $p<v_i$ and $0$ if $p>v_i$; at $p=v_i$ take the value for $p<v_i$. Write $\hat D_i^+(p)$ for the demand just above the price $p$.
 
 1. Set $p=0$, $s=m$.
-2. While $s>0$: raise $p$ until some bidder $i$ has $k=s-\sum_{j\ne i}\hat D_j(p)>0$. Give $k$ goods to $i$ at price $p$ each (they are *clinched*), then $s\leftarrow s-k$ and $\hat B_i\leftarrow\hat B_i-pk$.
+2. While $s>0$: raise $p$ until some bidder $i$ has $s-\sum_{j\ne i}\hat D_j^+(p)>0$. Take the first such bidder in a fixed order and give it $k=\min\bigl\{s-\sum_{j\ne i}\hat D_j^+(p),\ \hat D_i(p)\bigr\}$ goods at price $p$ each (they are *clinched*). Then set $s\leftarrow s-k$ and $\hat B_i\leftarrow\hat B_i-pk$, and look at the other bidders at the same price before raising it.
 
 :::
 
-When the others' demand no longer covers the whole supply, bidder $i$ is guaranteed the remainder, whatever happens at higher prices, so it can buy them at the current price. Different goods are sold at different, increasing prices, and budgets are respected since $k\le\hat D_i(p)$.
+When the others' demand at any higher price no longer covers the whole supply, bidder $i$ is guaranteed the remainder, whatever happens at higher prices, so it can buy them at the current price. Different goods are sold at different, increasing prices, and budgets are respected since $k\le\hat D_i(p)$.
 
 ::: {#exm-clinching .example name="Two goods"}
 
 With $B_1=\infty$, $v_1=6$, $B_2=v_2=5$, $m=2$:
 
-1. Bidder $2$ can afford two goods while $p\le 5/2$ and one good above. At $p=5/2$ the demand of bidder 2 drops to $1$, so bidder 1 clinches $k=2-1=1$ good at price $5/2$. Now $s=1$.
+1. Bidder $2$ can afford two goods while $p\le 5/2$ and one good above. Just above $p=5/2$ the demand of bidder 2 is $1$, so bidder 1 clinches $k=2-1=1$ good at price $5/2$. Now $s=1$.
 
 2. Bidder 2 demands $1$ until $p=5$, when it drops out ($p=v_2$). Then bidder 1 clinches the last good at $p=5$.
 
