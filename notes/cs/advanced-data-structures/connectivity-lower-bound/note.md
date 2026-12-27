@@ -20,7 +20,7 @@ Arrange $n$ vertices in a $\sqrt n\times\sqrt n$ grid, with a perfect matching b
 
 ::: {#thm-connectivity-lower-bound .theorem name="Dynamic connectivity lower bound (Pătrașcu–Demaine)"}
 
-In the cell-probe model with words of $\Theta(\log n)$ bits, any data structure for dynamic connectivity needs $\Omega(\log n)$ time per operation, in the worst case (and also amortised).
+In the cell-probe model with words of $\Theta(\log n)$ bits, for any data structure for dynamic connectivity the larger of the update time and the query time is $\Omega(\log n)$, in the worst case (and also amortised).
 
 :::
 
