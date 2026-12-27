@@ -1093,6 +1093,17 @@ class TestMove(Repo):
         data = json.loads((site / "site-data.json").read_text())
         self.assertEqual(data["aliases"], {"t/alpha/second": "t/beta/gadgets"})
 
+    def test_move_note_back_to_its_old_id(self):
+        old, new = "t/alpha/second", "t/beta/second"
+        for a, b in ((old, new), (new, old)):
+            r = run("move_note.py", self.root, a, b)
+            self.assertEqual(r.returncode, 0, r.stdout)
+        note = (self.root / "notes/t/alpha/second/note.md").read_text(encoding="utf-8")
+        self.assertIn(f"aliases: [{new}]", note)                    # the old id in use again is no alias
+        r = run("move_note.py", self.root, "t/alpha/first", new)    # but no other note may take an old id
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("kept as an alias", r.stdout)
+
     def test_move_note_with_flow_style_lists(self):
         # notes: [a, b] lists (the style of the real taxonomy.yml) are edited in place
         import re
