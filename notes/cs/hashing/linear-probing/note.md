@@ -57,7 +57,7 @@ The six keys of @exm-linear-vs-double-hashing in a table of 13 slots, then a fin
 
 ::: {#thm-linear-probing .theorem name="Linear probing with a random hash function"}
 
-Let $h$ be a totally random hash function and let $n$ keys be stored in a table of $m=3n$ slots. Then a search, insert or delete takes $O(1)$ expected time.
+Let $h$ be a totally random hash function and let $n$ keys be stored in a table of $m=3n$ slots without deleted marks. Then a search or an insert takes $O(1)$ expected time.
 
 :::
 
@@ -78,6 +78,8 @@ which is doubly exponentially small in $j$.
 5. *Expected run length.* A run of length about $2^\ell$ through the position of $x$ lies within $2^{\ell+1}$ of it, which touches $O(1)$ nodes of height $\ell-3$; by a union bound the probability that it exists is $O(1)\cdot(e/4)^{2^{\ell-3}/3}$. So the expected length is $\sum_\ell2^{\ell+1}\cdot O\bigl((e/4)^{2^{\ell-3}/3}\bigr)=O(1)$, since the terms decrease doubly exponentially.
 
 :::
+
+Deleted marks lengthen the runs like items do. If they are never removed, they can fill the table, and then an unsuccessful search scans all $m$ slots even when few items are left. So rebuild the table as soon as items and marks together fill more than a third of the slots, into a new one with six slots per item. Until the next rebuild at least a sixth of the slots must be filled by insertions, so the rebuilds cost $O(1)$ expected amortised time per operation.
 
 ::: {#rmk-linear-probing-1 .remark name="Load factor and independence"}
 
