@@ -157,7 +157,7 @@ Finding an exact minimum mean cycle is the expensive part. It suffices to cancel
 
 ::: {#def-cancel-and-tighten .definition name="Cancel-and-tighten"}
 
-Call $(v,w)\in E_f$ *admissible* for $p$ if $a_p(v,w)<0$, and a cycle admissible if all its edges are. Start with $f=0$, $p=0$, $\varepsilon=\max|a|$. While $f$ is not optimal:
+Call $(v,w)\in E_f$ *admissible* for $p$ if $a_p(v,w)<0$, and a cycle admissible if all its edges are. Start with $f=0$. Repeat the following round, and before the first round and then after every $n$ rounds *reset*: compute $\mu(f)$, stop if $\mu(f)\ge0$, and otherwise set $\varepsilon\gets\varepsilon(f)=-\mu(f)$ and take for $p$ the potential of @thm-epsilon-equals-mean.
 
 1. *Cancel:* while $G_f$ has an admissible cycle, push the most flow possible around it.
 2. *Tighten:* the admissible edges now form an acyclic graph. Number the vertices in a topological order $\ell:V\to\{1,\dots,n\}$ of it (@thm-dfs-topological-sort) and set $p(v)\gets p(v)-\ell(v)\varepsilon/n$ and $\varepsilon\gets(1-1/n)\varepsilon$.
@@ -170,15 +170,18 @@ Call $(v,w)\in E_f$ *admissible* for $p$ if $a_p(v,w)<0$, and a cycle admissible
 \begin{algorithmic}
 \INPUT graph with capacities $c$, costs $a$
 \OUTPUT a minimum-cost circulation $f$
-\STATE $f\gets0$; $p\gets0$; $\varepsilon\gets\max_e|a(e)|$
-\WHILE{$G_f$ has a negative cycle}
+\STATE $f\gets0$
+\FOR{$r=0,1,2,\dots$}
+\IF{$n$ divides $r$}
+\STATE \textbf{if} $\mu(f)\ge0$ \textbf{then return} $f$
+\STATE $\varepsilon\gets-\mu(f)$; $p\gets$ a potential with $a_p\ge-\varepsilon$ on $E_f$
+\ENDIF
 \WHILE{$G_f$ has a cycle $\Gamma$ with $a_p(e)<0$ for all $e\in\Gamma$}
 \STATE push $\min_{e\in\Gamma}c_f(e)$ around $\Gamma$
 \ENDWHILE
 \STATE $\ell\gets$ topological order of the admissible edges
 \STATE $p(v)\gets p(v)-\ell(v)\varepsilon/n$ for all $v$; $\varepsilon\gets(1-1/n)\varepsilon$
-\ENDWHILE
-\RETURN $f$
+\ENDFOR
 \end{algorithmic}
 \end{algorithm}
 ```
@@ -227,7 +230,27 @@ Tightening: after the cancel step the admissible edges (thick) form an acyclic g
 
 :::
 
-The proofs of @thm-goldberg-tarjan-integer and @thm-goldberg-tarjan-strong carry over with rounds in place of blocks of $m$ iterations, giving $O\big(\min(n\log(nC),\,mn\log n)\big)$ rounds. A depth-first search that deletes dead-end edges as it backtracks finds all cycles of one cancel step in $O(nm)$ time; with link-cut trees (@thm-link-cut-trees) each cycle costs $O(\log n)$ amortized and a cancel step $O(m\log n)$.
+::: {#prp-cancel-and-tighten-rounds .proposition name="Number of rounds"}
+
+Cancel-and-tighten stops after $O(mn\log n)$ rounds for any real costs, and after $O(n\log(nC))$ rounds for integer costs of absolute value at most $C$.
+
+:::
+
+::: {.proof}
+
+1. A round multiplies $\varepsilon$ by $1-1/n$ and keeps $a_p\ge-\varepsilon$ on $E_f$ (@lem-cancel-and-tighten), so always $\varepsilon(f)\le\varepsilon$. A reset can only lower $\varepsilon$.
+
+2. *Integer costs.* The proof of @thm-goldberg-tarjan-integer carries over with rounds in place of blocks of $m$ iterations. At most $n$ more rounds pass until the reset that stops.
+
+3. *Real costs.* Take a reset at which $f$ is not optimal, and let $\Gamma$ be a cycle of minimum mean cost, so $a(\Gamma)=-|\Gamma|\varepsilon(f)$. After $n\lceil\ln(2n)\rceil$ rounds there is again a reset, with a circulation $f'$ and $\varepsilon(f')<\varepsilon(f)/(2n)$.
+
+4. If $f'$ is not optimal, let $p'$ be the potential of that reset. As in the proof of @thm-goldberg-tarjan-strong, $a_{p'}(\Gamma)<-2n|\Gamma|\varepsilon(f')$, so some edge $e$ of $\Gamma$ has $a_{p'}(e)<-2n\varepsilon(f')$ and is $\varepsilon(f')$-fixed by @lem-fixed-edge.
+
+5. The edge $e$ was not $\varepsilon(f)$-fixed, since pushing flow around $\Gamma$ gives another $\varepsilon(f)$-optimal circulation. So every $n\lceil\ln(2n)\rceil$ rounds fix a new edge, and there are $m$ edges.
+
+:::
+
+Without the resets the second bound fails: $\varepsilon$ can stay far above $\varepsilon(f)$, and the number of rounds then grows with the size of the costs even for $n=m=3$. A reset costs $O(nm)$, which is $O(m)$ per round. A depth-first search that deletes dead-end edges as it backtracks finds all cycles of one cancel step in $O(nm)$ time; with link-cut trees (@thm-link-cut-trees) each cycle costs $O(\log n)$ amortized and a cancel step $O(m\log n)$.
 
 ::: {#rmk-min-mean-cycle-cancelling-1 .remark name="Running times"}
 
