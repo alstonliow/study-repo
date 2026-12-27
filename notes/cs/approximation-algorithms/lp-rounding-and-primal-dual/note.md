@@ -124,7 +124,7 @@ The algorithm returns a vertex cover $C$ with $c(C)\le2\sum_ey_e\le2\,\mathrm{OP
 
 ::: {#exm-vertex-cover-primal-dual .example name="A path with costs"}
 
-On the path $a-b-c-d$ with costs $c_a=3$, $c_b=4$, $c_c=2$, $c_d=4$, process the edges from left to right. Edge $ab$: raise $y_{ab}$ to $3$, $a$ becomes tight. Edge $bc$: $b$ has slack $4$, $c$ has $2$; raise $y_{bc}$ to $2$, $c$ becomes tight. Edge $cd$ is covered. So $C=\{a,c\}$ with cost $5$ and dual value $5$; here primal and dual are equal, so $C$ is optimal (the other minimal covers, $\{b,c\}$ and $\{b,d\}$, cost $6$ and $8$).
+On the path $a-b-c-d$ with costs $c_a=3$, $c_b=6$, $c_c=2$, $c_d=4$, process the edges from left to right. Edge $ab$: raise $y_{ab}$ to $3$, $a$ becomes tight. Edge $bc$: $b$ has slack $6-3=3$, $c$ has $2$; raise $y_{bc}$ to $2$, $c$ becomes tight. Edge $cd$ is covered. So $C=\{a,c\}$ with cost $5$ and dual value $5$; here primal and dual are equal, so $C$ is optimal (the other minimal covers, $\{b,c\}$ and $\{b,d\}$, cost $8$ and $10$).
 
 :::
 
@@ -136,7 +136,7 @@ On the path $a-b-c-d$ with costs $c_a=3$, $c_b=4$, $c_c=2$, $c_d=4$, process the
 \node[small vertex, fill=accentLight, draw=accent] (va) at (0.0,0) {$a$};
 \node[lab, tick] at (0.0,-0.55) {$c=3$};
 \node[small vertex] (vb) at (1.8,0) {$b$};
-\node[lab, tick] at (1.8,-0.55) {$c=4$};
+\node[lab, tick] at (1.8,-0.55) {$c=6$};
 \node[small vertex, fill=accentLight, draw=accent] (vc) at (3.6,0) {$c$};
 \node[lab, tick] at (3.6,-0.55) {$c=2$};
 \node[small vertex] (vd) at (5.4,0) {$d$};
