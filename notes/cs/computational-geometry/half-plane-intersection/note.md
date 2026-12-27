@@ -81,6 +81,6 @@ Take $x\ge0$, $y\ge0$, $x+y\le4$, $y\le3$, written as $-x\le0$, $-y\le0$, $x+y-4
 
 ::: {#rmk-half-plane-intersection-1 .remark name="Faster and degenerate cases"}
 
-An $O(n\log n)$ algorithm sorts the half-planes by the angle of their boundary and keeps a deque of useful ones, much like the Graham scan (@def-graham-scan). For the simple algorithm, an unbounded or empty intersection shows up as too few kept points; adding a large bounding box of four half-planes makes the result bounded, and tests need a tolerance $\varepsilon$ when the coordinates are not integers.
+An $O(n\log n)$ algorithm sorts the half-planes by the angle of their boundary and keeps a deque of useful ones, much like the Graham scan (@def-graham-scan). For the simple algorithm, an empty intersection keeps no point, but an unbounded one can keep any number of points. So add a large bounding box of four half-planes: the intersection is unbounded (or reaches outside the box) exactly when a kept point lies on the box. Tests need a tolerance $\varepsilon$ when the coordinates are not integers.
 
 :::
