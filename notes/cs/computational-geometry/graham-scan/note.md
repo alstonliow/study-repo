@@ -105,6 +105,6 @@ The scan pops $(2,2)$ when $(6,3)$ arrives, $(3,3)$ when $(4,4)$ arrives and $(4
 
 ::: {#rmk-graham-scan-1 .remark name="Collinear points and the monotone chain"}
 
-With collinear points, break angle ties by distance from $o$ and decide whether points on hull edges are kept (pop on $\le0$ or only on $<0$). A common variant, Andrew's monotone chain, sorts by $(x,y)$ instead of by angle and builds the lower and upper hulls with the same stack rule; it avoids angle comparisons altogether.
+With collinear points, break angle ties by increasing distance from $o$; popping on $\le0$ then keeps only the corners. To keep all points on hull edges, pop only on $<0$ and sort the points of the last angle by *decreasing* distance, since the scan comes back to $o$ along them (this assumes that the points are not all on one line). A common variant, Andrew's monotone chain, sorts by $(x,y)$ instead of by angle and builds the lower and upper hulls with the same stack rule; it avoids angle comparisons altogether.
 
 :::
