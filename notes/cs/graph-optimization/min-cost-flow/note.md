@@ -11,7 +11,7 @@ When every edge also has a cost per unit of flow, one wants, among all maximum f
 
 ::: {#def-min-cost-flow .definition name="Min-cost flow, residual costs"}
 
-A flow network $(G,c,s,t)$ (@def-flow-network) with a cost $a(e)$ per unit on every edge $e$. The cost of a flow $f$ is $\sum_e a(e)f(e)$. In the residual network (@def-residual-network) a forward residual edge $u\to v$ costs $a(u,v)$ and a backward residual edge $v\to u$ costs $-a(u,v)$: sending flow back refunds its cost. A *min-cost max-flow* is a maximum flow of least cost.
+A flow network $(G,c,s,t)$ (@def-flow-network) with a cost $a(e)$ per unit on every edge $e$ and no two opposite edges $u\to v$ and $v\to u$ (if there are, put a new vertex in the middle of one of them). Then $f(e)\ge0$ on every edge $e$, since the capacity of its reverse is $0$. The cost of a flow $f$ is $\sum_e a(e)f(e)$. In the residual network (@def-residual-network) a forward residual edge $u\to v$ costs $a(u,v)$ and a backward residual edge $v\to u$ costs $-a(u,v)$: sending flow back refunds its cost. A *min-cost max-flow* is a maximum flow of least cost.
 
 :::
 
