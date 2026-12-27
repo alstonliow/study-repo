@@ -9,7 +9,7 @@ status: draft
 
 ::: {#def-general-mechanism-design .definition name="General mechanism design problem"}
 
-There are $n$ agents and a finite set $\Omega$ of *outcomes*. Agent $i$ has a private valuation $v_i(\omega)\in\mathbb{R}$ for each outcome $\omega\in\Omega$ (so it has up to $|\Omega|$ private parameters: this is *multi-parameter*). The agents bid $b_i(\omega)$ for every outcome. A direct-revelation mechanism chooses an outcome $\omega^*=x(\mathbf b)$ and payments $p_i(\mathbf b)$, and agent $i$ has quasi-linear utility $v_i(\omega^*)-p_i$. The *welfare* of $\omega$ is $\sum_iv_i(\omega)$.
+There are $n$ agents and a finite set $\Omega$ of *outcomes*. Agent $i$ has a private valuation $v_i(\omega)\ge0$ for each outcome $\omega\in\Omega$ (so it has up to $|\Omega|$ private parameters: this is *multi-parameter*). The agents bid $b_i(\omega)\ge0$ for every outcome. A direct-revelation mechanism chooses an outcome $\omega^*=x(\mathbf b)$ and payments $p_i(\mathbf b)$, and agent $i$ has quasi-linear utility $v_i(\omega^*)-p_i$. The *welfare* of $\omega$ is $\sum_iv_i(\omega)$.
 
 :::
 
@@ -59,7 +59,7 @@ $0\le p_i(\mathbf b)\le b_i(\omega^*)$, so a truthful agent has nonnegative util
 
 1. Nonnegativity: the outcome $\omega^*$ is feasible for the maximum in the first term, so $\max_\omega\sum_{j\ne i}b_j(\omega)\ge\sum_{j\ne i}b_j(\omega^*)$.
 
-2. Upper bound: $\omega^*$ maximizes $\sum_jb_j(\omega)$, so $\sum_{j}b_j(\omega^*)\ge\sum_jb_j(\omega')$ for the outcome $\omega'$ attaining the first maximum. Subtract $\sum_{j\ne i}$ and rearrange: $b_i(\omega^*)\ge\sum_{j\ne i}b_j(\omega')-\sum_{j\ne i}b_j(\omega^*)=p_i$.
+2. Upper bound: $\omega^*$ maximizes $\sum_jb_j(\omega)$, so $\sum_{j}b_j(\omega^*)\ge\sum_jb_j(\omega')$ for the outcome $\omega'$ attaining the first maximum. Subtract $\sum_{j\ne i}$ and rearrange: $b_i(\omega^*)\ge b_i(\omega')+\sum_{j\ne i}b_j(\omega')-\sum_{j\ne i}b_j(\omega^*)=b_i(\omega')+p_i\ge p_i$, since bids are nonnegative. (With negative valuations the bound can fail.)
 
 :::
 
