@@ -77,7 +77,9 @@ The update in the plane, where facets are edges and ridges are vertices: the edg
 
 Put the points in random order $x_1,\dots,x_n$ and let $P_i=\operatorname{conv}\{x_1,\dots,x_i\}$. $P_{d+1}$ is a simplex, whose facet graph is complete on $d+1$ nodes. For $i=d+2,\dots,n$:
 
-1. find one facet of $P_{i-1}$ visible from $x_i$, or decide that $x_i\in P_{i-1}$ and skip it; this is a linear program in $d+1$ unknowns (a hyperplane through $x_i$ with all $x_j$, $j<i$, on one side), solved by @def-seidel-lp in $O(d!\,i)$ expected time;
+1. find one facet of $P_{i-1}$ visible from $x_i$, or decide that $x_i\in P_{i-1}$ and skip it; fix a point $o$ inside the simplex $P_{d+1}$ and solve the linear program in $d$ unknowns
+$$\text{maximise }a^{\mathsf T}(x_i-o)\quad\text{subject to}\quad a^{\mathsf T}(x_j-o)\le1\ \ (j<i)$$
+by @def-seidel-lp in $O(d!\,i)$ expected time. If the value is at most $1$, then $x_i\in P_{i-1}$. Otherwise $d$ constraints are tight at the optimal vertex $a$, and their points span a facet, which lies in the hyperplane $a^{\mathsf T}(x-o)=1$ and is visible from $x_i$; facets are stored in a dictionary under their $d$ vertex indices, so it can be looked up;
 2. by depth-first search from it in $\mathcal F(P_{i-1})$, find all visible facets and the horizon ridges, and delete the visible facets;
 3. create a new facet $\operatorname{conv}(R\cup\{x_i\})$ for every horizon ridge $R$, adjacent across $R$ to the obscured facet;
 4. join the new facets to each other: each has $d-1$ new ridges containing $x_i$; sort all of them (as sorted lists of point indices, by radix sort) and pair up equal ones.
