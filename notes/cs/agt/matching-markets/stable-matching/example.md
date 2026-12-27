@@ -16,7 +16,7 @@ Jobs $1,2,3$ and candidates $a,b,c$, each list from most to least preferred:
 | 3 | $2,3$ | $1$ | — | $2$ by $a$ |
 | 4 | $3$ | $1$ | $2$ | none |
 
-The output is $\{(1,b),(2,c),(3,a)\}$. Candidate $a$ trades up twice, as @lem-improvement predicts. Job $2$ ends with its second choice $c$; it cannot get $a$, who prefers her partner $3$. Checking all six matchings shows this is the only stable one.
+The output is $\{(1,b),(2,c),(3,a)\}$. Candidate $a$ trades up once, from $2$ to $3$ on day 3, as @lem-improvement predicts. Job $2$ ends with its second choice $c$; it cannot get $a$, who prefers her partner $3$. Checking all six matchings shows this is the only stable one.
 :::
 
 ::: {#exm-two-stable-matchings .example name="Two stable matchings" level="medium"}
