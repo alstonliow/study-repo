@@ -5,7 +5,7 @@ requires: [cs/sorting/merge-sort]
 status: draft
 ---
 
-<!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 9, in our own wording; proofs written out in steps. The example is our own. -->
+<!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 9, in our own wording; proofs written out in steps. The example is our own. The last paragraph came from the note Manhattan Distance and Segment Traces on 2026-12-27. -->
 
 A *sweep line* turns a two-dimensional problem into a sequence of one-dimensional ones. A vertical line moves from left to right; the answer changes only at finitely many *events*, and between two events the line sees a fixed situation, kept in a data structure. Each problem needs its own events and its own structure; the area of a union of rectangles is the standard first example.
 
@@ -87,3 +87,5 @@ For $R_1=[0,4]\times[0,3]$, $R_2=[2,6]\times[1,5]$, $R_3=[5,7]\times[0,2]$ the e
 The pass over $Y$ makes each event cost $O(n)$. A segment tree over the sorted $y$-values returns the union length in $O(1)$ after an $O(\log n)$ update, so the area takes $O(n\log n)$ in total: see @sec-cs-range-queries-sweeping-with-a-tree.
 
 The same pattern, with other events and structures, computes the perimeter of a union of rectangles, or reports all $k$ intersections among $n$ segments in $O((n+k)\log n)$ time (events at endpoints and crossings, a balanced search tree ordered by height on the sweep line).
+
+For tracing line segments that move or are added one at a time, order events by the sweep coordinate and keep the active segments in an ordered set keyed by height at the current sweep position; the position of a new point is found by searching that set in $O(\log n)$, and neighbours are the only candidates for the next intersection.
