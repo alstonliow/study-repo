@@ -24,19 +24,21 @@ For $k=2$ this is stronger than universality ($\Pr[h(x)=h(y)]=O(1/m)$, @def-univ
 
 ::: {#prp-polynomial-hash .proposition name="Polynomial hashing"}
 
-Let $p\ge u$ be a prime. For random $a_0,\dots,a_{k-1}\in\{0,\dots,p-1\}$ (with $a_{k-1}\ne0$) the function
+Let $p\ge u$ be a prime. For random $a_0,\dots,a_{k-1}\in\{0,\dots,p-1\}$, independent and uniform, and $m\le p$, the function
 
 $$
 h(x)=\Bigl(\sum_{i=0}^{k-1}a_ix^i \bmod p\Bigr)\bmod m
 $$
 
-is $k$-wise independent into $\{0,\dots,p-1\}$ before the reduction modulo $m$ (and approximately so after it), and needs $k$ words. For $k=2$ this is the usual $h(x)=((ax+b)\bmod p)\bmod m$.
+is $k$-wise independent into $\{0,\dots,p-1\}$ before the reduction modulo $m$, with probability exactly $p^{-k}$. For constant $k$ it is $k$-wise independent after the reduction too. It needs $k$ words. For $k=2$ this is $h(x)=((ax+b)\bmod p)\bmod m$; the universal family of @thm-universal-hash-family excludes $a=0$, which would spoil the exact probability here.
 
 :::
 
 ::: {.proof}
 
-For distinct $x_1,\dots,x_k$ and any target values $t_1,\dots,t_k$ in $\mathbb F_p$, the conditions $\sum_ia_ix_j^i=t_j$ form a linear system with an invertible Vandermonde matrix, so exactly one polynomial of degree $<k$ satisfies them: the probability is $p^{-k}$. The reduction modulo $m$ changes the probabilities by a factor $1\pm O(m/p)$.
+For distinct $x_1,\dots,x_k$ and any target values $t_1,\dots,t_k$ in $\mathbb F_p$, the conditions $\sum_ia_ix_j^i=t_j$ form a linear system with an invertible Vandermonde matrix, so exactly one polynomial of degree $<k$ satisfies them: the probability is $p^{-k}$. 
+
+After the reduction modulo $m$, a target value has at most $\lceil p/m\rceil\le2p/m$ preimages in $\{0,\dots,p-1\}$. So the probability of $k$ given values is at most $(2p/m)^kp^{-k}=(2/m)^k=O(1/m^k)$ for constant $k$.
 
 :::
 
