@@ -68,17 +68,17 @@ each in $O(1)$ time using $2n+1$ bits and $o(n)$ extra bits for @thm-rank and @p
 
 :::
 
-For subtree sizes one uses depth-first order. Rotate the trie so that a binary trie becomes a rooted ordered tree: the left child becomes the first child and the right child the next sibling. A depth-first traversal that writes $($ on entering and $)$ on leaving a node turns this tree into a balanced parentheses string.
+For subtree sizes one uses depth-first order. Rotate the trie so that a binary trie becomes an ordered forest: the left child becomes the first child and the right child the next sibling (the right child of the root starts the next tree). A depth-first traversal that writes $($ on entering and $)$ on leaving a node turns this forest into a balanced parentheses string.
 
 ::: {#def-balanced-parentheses .definition name="Balanced parentheses encoding"}
 
-For a binary trie $v$ with subtrees $L,R$ let $\operatorname{par}(v)=\text{(}\ \operatorname{par}(L)\ \text{)}\ \operatorname{par}(R)$, and $\operatorname{par}(\text{empty})$ the empty string. Writing $1$ for $($ and $0$ for $)$ gives $2n$ bits, which is optimal up to $o(n)$: the three objects binary tries, rooted ordered trees and balanced parentheses strings are counted by the same Catalan number $C_n$ and are in bijection.
+For a binary trie $v$ with subtrees $L,R$ let $\operatorname{par}(v)=\text{(}\ \operatorname{par}(L)\ \text{)}\ \operatorname{par}(R)$, and $\operatorname{par}(\text{empty})$ the empty string. Writing $1$ for $($ and $0$ for $)$ gives $2n$ bits, which is optimal up to $o(n)$: the three objects binary tries with $n$ nodes, ordered forests with $n$ nodes and balanced parentheses strings of length $2n$ are counted by the same Catalan number $C_n$ and are in bijection. (An ordered forest with $n$ nodes is the same as a rooted ordered tree with $n+1$ nodes: add a common root.)
 
 :::
 
 In this encoding the operations become:
 
-| trie | rooted ordered tree | parentheses |
+| trie | ordered forest | parentheses |
 |---|---|---|
 | node | node | an opening paren together with its matching closing paren |
 | left child | first child | the next character, if it is an opening paren |
