@@ -22,7 +22,7 @@ $$
 y_k=0+\omega_8^k\cdot1=\omega_8^k,\qquad y_{k+4}=0-\omega_8^k\cdot1=-\omega_8^k=\omega_8^{k+4}.
 $$
 
-6. So the DFT of $x$ is the list of the eight roots of unity from step 1, as it must be, since $A(\omega_8^k)=\omega_8^k$. The recursion did only $8$ complex multiplications for the combine step, not $8\cdot7$ as direct evaluation of a general polynomial would.
+6. So the DFT of $x$ is the list of the eight roots of unity from step 1, as it must be, since $A(\omega_8^k)=\omega_8^k$. The combine step needed only $4$ complex multiplications, one product $\omega_8^k\cdot1$ for each $k$ in step 5, not $8\cdot7$ as direct evaluation of a general polynomial would.
 
 :::
 
