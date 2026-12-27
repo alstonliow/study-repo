@@ -1,7 +1,7 @@
 ---
 title: "Backtracking"
 sources: []
-requires: [cs/algorithm-design/recursive-algorithms]
+requires: []
 aliases: [cs/algorithm-patterns/backtracking]   # old ids (moved)
 status: draft
 ---
