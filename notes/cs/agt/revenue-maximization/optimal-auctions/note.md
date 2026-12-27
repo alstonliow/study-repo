@@ -69,7 +69,7 @@ For the uniform distribution on $[0,1]$ this reserve is $\tfrac12$, and the two-
 
 ::: {#exm-optimal-auction-k-items .example name="Other environments"}
 
-For $k$ identical items with at most one per bidder and i.i.d. regular bidders, the optimal auction is again a surplus-maximizing auction with reserve $\varphi^{-1}(0)$: the top $k$ bidders above the reserve win and each pays the larger of the reserve and the $(k+1)$-st bid. Likewise for sponsored search (@sec-cs-agt-myerson-lemma-sponsored-search), the optimal auction ranks bidders by bid, drops those below $\varphi^{-1}(0)$, and uses the payments of @thm-sponsored-search-payments for the remaining ones. The reserve price depends on $F$ alone.
+For $k$ identical items with at most one per bidder and i.i.d. regular bidders, the optimal auction is again a surplus-maximizing auction with reserve $\varphi^{-1}(0)$: the top $k$ bidders above the reserve win and each pays the larger of the reserve and the $(k+1)$-st bid. Likewise for sponsored search (@sec-cs-agt-myerson-lemma-sponsored-search), the optimal auction ranks bidders by bid, drops those below $\varphi^{-1}(0)$, and charges the remaining ones as in @thm-sponsored-search-payments, but with the reserve in place of every lower bid: the bidder in slot $i$ pays $\sum_{j=i}^{k}\max\{b_{j+1},\varphi^{-1}(0)\}(\alpha_j-\alpha_{j+1})$ in total, where $b_j=0$ for $j>n$. The reserve price depends on $F$ alone.
 
 :::
 
