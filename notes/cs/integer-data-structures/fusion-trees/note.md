@@ -83,7 +83,10 @@ A query $q$ need not be one of the keys, and its path may leave the overlaid pat
 
 ::: {#prp-desketching .proposition name="Desketching"}
 
-Let $x_i,x_{i+1}$ be the two keys whose sketches surround $\operatorname{sketch}(q)$, and let $p$ be the longest common prefix of $q$ with a key of the node, of length $y$ (it is attained by $x_i$ or $x_{i+1}$). If bit $y+1$ of $q$ is $1$, the predecessor of $q$ among the keys is the largest key $\le p01\cdots1$ (the largest word with the prefix $p0$), and if it is $0$ the successor of $q$ is the smallest key $\ge p10\cdots0$; searching with this word by sketch is then correct, because it leaves the overlaid paths at a sketched bit.
+Let $x_i,x_{i+1}$ be the two keys whose sketches surround $\operatorname{sketch}(q)$, and let $p$ be the longest common prefix of $q$ with a key of the node, of length $y$ (it is attained by $x_i$ or $x_{i+1}$). If bit $y+1$ of $q$ is $1$, the predecessor of $q$ among the keys is the largest key $\le p01\cdots1$ (the largest word with the prefix $p0$), and if it is $0$ the successor of $q$ is the smallest key $\ge p10\cdots0$; this key is found by sketches: with $e$ for the word,
+
+1. for $e=p01\cdots1$, the number of keys $\le e$ equals the number of key sketches $\le\operatorname{sketch}(e)$;
+2. for $e=p10\cdots0$, the number of keys $<e$ equals the number of key sketches $<\operatorname{sketch}(e)$.
 
 :::
 
@@ -93,7 +96,11 @@ Let $x_i,x_{i+1}$ be the two keys whose sketches surround $\operatorname{sketch}
 
 2. The other child contains a key (the one chosen above), hence the predecessor or the successor of $q$ is in it, namely its maximum or its minimum on that side.
 
-3. The word $p01\cdots1$ (or $p10\cdots0$) is exactly the extreme word of that child's side, and it branches off the key paths at a sketched bit, so its sketch is placed correctly among the key sketches, and one more predecessor or successor step among the sketches finishes.
+3. Let $e=p01\cdots1$ and let $x$ be a key without the prefix $p$. Some key has the prefix $p$, so $x$ leaves it at a branching bit. The word $e$ agrees with that key up to there. So $x$ and $e$ first differ at a sketched bit, and their sketches compare as they do.
+
+4. Every other key has the prefix $p0$, by step 1. It is at most $e$. All later bits of $e$ are $1$, so its sketch is at most $\operatorname{sketch}(e)$ too. (The word $e$ need not leave the key paths at a sketched bit, so the two sketches may be equal.) This proves the first count.
+
+5. For $e=p10\cdots0$ the keys with the prefix $p$ all have the prefix $p1$. They are at least $e$, and their sketches are at least $\operatorname{sketch}(e)$, since all later bits of $e$ are $0$. With step 3 this proves the second count.
 
 :::
 
@@ -123,7 +130,7 @@ A static set of $n$ $w$-bit keys can be stored in $O(n)$ space so that predecess
 
 1. Build a B-tree with branching factor $k=w^{1/5}$ and $\Theta(\log_wn)$ levels; each node is stored as its sketch word, the node word of @prp-parallel-comparison and the keys themselves.
 
-2. At each node, find the rank of $q$ among the key sketches (@prp-parallel-comparison), apply @prp-desketching to correct it, and descend: $O(1)$ time per node, with the sketch of a word computed in $O(1)$ by the approximate-sketch construction below.
+2. At each node, find the rank of $q$ among the key sketches (@prp-parallel-comparison), apply @prp-desketching to correct it, and descend. For $e=p01\cdots1$ let $r$ be the number of key sketches smaller than $\operatorname{sketch}(e)$: the predecessor is $x_r$ if $r<k$ and $x_r\le e$, and $x_{r-1}$ otherwise. This is $O(1)$ time per node, with the sketch of a word computed in $O(1)$ by the approximate-sketch construction below.
 
 3. The space is $O(1)$ words per key.
 
