@@ -1,12 +1,12 @@
 ---
 title: "Designing Subproblems"
-sources: [mit6006-16, mit6006r-16]
+sources: [mit6006-16, mit6006r-16, mit6006-17, mit6006r-17]
 requires: [cs/algorithm-design/recursive-algorithms]
-aliases: [cs/dynamic-programming/subproblem-design]   # old ids (moved)
+aliases: [cs/dynamic-programming/subproblem-design, cs/dynamic-programming/more-dynamic-programs, cs/algorithm-design/more-dynamic-programs]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 16 and Recitation 16, in our own wording; examples our own (checked by computation); proofs written out in steps. On 2026-11-25 the longest common subsequence, the longest increasing subsequence and the alternating coin game moved to their own notes (one problem per note, SPEC §8.6); this note is their overview. The test for a state and its example were added on 2026-12-24 in our own words. -->
+<!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 16 and Recitation 16, in our own wording; examples our own (checked by computation); proofs written out in steps. On 2026-11-25 the longest common subsequence, the longest increasing subsequence and the alternating coin game moved to their own notes (one problem per note, SPEC §8.6); this note is their overview. The test for a state and its example were added on 2026-12-24 in our own words. The last four rows of the table were the note More Dynamic Programs (Lecture 17 and Recitation 17) until 2026-12-27. -->
 
 How does one find subproblems for which a relation exists? Write a solution as a sequence of choices, and ask what the later choices must know about the earlier ones. That knowledge, and nothing more, has to be a parameter of the subproblem.
 
@@ -52,5 +52,9 @@ Natural choices are prefixes, suffixes or substrings of a sequence, and pairs of
 | longest common subsequence (@sec-cs-algorithm-design-lcs) | pairs of suffixes $x(i,j)$ | two sequences at once | $O(\lvert A\rvert\cdot\lvert B\rvert)$ |
 | longest increasing subsequence (@sec-cs-algorithm-design-lis) | suffixes starting with $A[i]$ | constraint | $O(\lvert A\rvert^2)$ |
 | alternating coin game (@sec-cs-dp-intervals-trees-subsets-coin-game) | substrings $x(i,j)$, and whose turn | expansion | $\Theta(n^2)$ |
+| single-source shortest paths (@exm-bellman-ford-dp) | vertices, and the number of edges | expansion | $O(\lvert V\rvert(\lvert V\rvert+\lvert E\rvert))$ |
+| all-pairs shortest paths, Floyd–Warshall (@sec-cs-shortest-paths-floyd-warshall) | pairs of vertices, and the allowed intermediate vertices | expansion | $\Theta(\lvert V\rvert^3)$ |
+| arithmetic parenthesization (@sec-cs-dp-intervals-trees-subsets-arithmetic-parenthesization) | substrings, and minimum or maximum | expansion | $O(n^3)$ |
+| piano fingering (@sec-cs-algorithm-design-piano-fingering) | suffixes, and the finger of the first note | expansion | $O(nF^2)$ |
 
 More parameters give the relation more to work with, but they multiply the number of subproblems. The usual trade-off is between that number and the work per subproblem. The states that contest problems use again and again are collected in @sec-cs-algorithm-design-dynamic-programming-techniques.
