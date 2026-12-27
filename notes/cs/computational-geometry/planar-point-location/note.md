@@ -35,6 +35,6 @@ Vertical ray shooting among $n$ non-crossing segments can be answered in $O(\log
 
 ::: {#rmk-planar-point-location-1 .remark name="Related facts"}
 
-*Line sweep* reduces a $d$-dimensional problem to a $(d-1)$-dimensional one that changes over "time", so a persistent or retroactive structure for the lower dimension solves the higher one. The same sweep, with the extra event "two adjacent segments cross" and the earliest crossing of each segment with its successor maintained in the tree, reports all $k$ intersections of $n$ segments in $O(n\log n+k)$ time. For horizontal segments only, a fully retroactive successor structure gives *dynamic* ray shooting with $O(\log n)$ queries. Open in the lecture: $O(\log n)$ dynamic ray shooting for a general planar graph, and $O(\log n)$ static ray shooting for rays that are not vertical.
+*Line sweep* reduces a $d$-dimensional problem to a $(d-1)$-dimensional one that changes over "time", so a persistent or retroactive structure for the lower dimension solves the higher one. The same sweep, with the extra event "two adjacent segments cross" and the earliest crossing of each segment with its successor maintained in the tree, reports all $k$ intersections of $n$ segments in $O((n+k)\log n)$ time. For horizontal segments only, a fully retroactive successor structure gives *dynamic* ray shooting with $O(\log n)$ queries. Open in the lecture: $O(\log n)$ dynamic ray shooting for a general planar graph, and $O(\log n)$ static ray shooting for rays that are not vertical.
 
 :::
