@@ -86,6 +86,6 @@ A y-fast trie answers $\operatorname{pred}$ and $\operatorname{succ}$ in $O(\log
 
 ::: {#rmk-y-fast-trees-1 .remark name="Related bounds"}
 
-The same indirection (groups of $w$ keys under a structure for $n/w$ keys) shortens the update of the binary-tree view of van Emde Boas trees from $O(w)$ to $O(\log w)$. Replacing the cluster arrays of a van Emde Boas tree by hash tables of non-empty clusters also gives $O(n)$ space, with $O(\log\log u)$ time with high probability. Fusion trees (@sec-cs-integer-data-structures-fusion-trees) give $O(\log_wn)$, which is better when $w$ is large relative to $\log n$; taking the better of the two gives $\min(\log_wn,\log w)=O\bigl(\sqrt{\log n/\log\log n}\bigr)$ (a short calculation; not proved here).
+The same indirection (groups of $w$ keys under a structure for $n/w$ keys) shortens the update of the binary-tree view of van Emde Boas trees from $O(w)$ to $O(\log w)$. Fusion trees (@sec-cs-integer-data-structures-fusion-trees) give $O(\log_wn)$, which is better when $w$ is large relative to $\log n$; taking the better of the two gives $\min(\log_wn,\log w)=O\bigl(\sqrt{\log n/\log\log n}\bigr)$ (a short calculation; not proved here).
 
 :::
