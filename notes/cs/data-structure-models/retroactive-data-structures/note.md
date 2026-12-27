@@ -44,7 +44,9 @@ A *decomposable search problem* maintains a set $S$ under insert, delete and $\m
 
 :::
 
-For an arbitrary structure, undoing the last $r$ updates, applying the change and redoing them costs $O(r)$ times the original cost, and a lower bound shows that $\Omega(r)$ overhead is unavoidable in general: with registers $X,Y$ and updates $Y\mathrel{+}=a_i$ and $X\mathrel{\cdot}= Y$, the history evaluates a polynomial in $X$, and retroactively changing the initial $X$ forces re-evaluating it.
+For an arbitrary structure, undoing the last $r$ updates, applying the change and redoing them costs $O(r)$ times the original cost, and a lower bound shows that $\Omega(r)$ overhead is unavoidable in general, in algebraic models of computation (not proved here). Take registers $X,Y$, initially $0$, with the updates $X\gets x$, $Y\gets Y+a$ and $Y\gets X\cdot Y$. The history
+$$X\gets x,\quad Y\gets Y+a_n,\quad Y\gets XY,\quad Y\gets Y+a_{n-1},\quad\dots,\quad Y\gets XY,\quad Y\gets Y+a_0$$
+is Horner's rule and leaves $Y=\sum_ia_ix^i$. Replacing the first update by $X\gets x'$ asks for the value of the polynomial at another point.
 
 ::: {#thm-retroactive-priority-queue .theorem name="Partially retroactive priority queue"}
 
