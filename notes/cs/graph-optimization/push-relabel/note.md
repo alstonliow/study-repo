@@ -48,7 +48,7 @@ A push keeps $f$ a preflow, and after a nonsaturating push $u$ is no longer over
 
 ::: {#def-generic-push-relabel .definition name="Generic push-relabel"}
 
-1. Set $h(s)=|V|$ and $h(v)=0$ otherwise. Saturate every edge leaving $s$: $f(s,v)=c(s,v)$; all other flows are $0$.
+1. Set $h(s)=|V|$ and $h(v)=0$ otherwise. Saturate every edge leaving $s$: $f(s,v)=c(s,v)$ and $f(v,s)=-c(s,v)$; all other flows are $0$.
 2. While some push or relabel applies, perform one of them, in any order.
 3. Return $f$.
 
