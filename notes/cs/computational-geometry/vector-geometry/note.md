@@ -2,10 +2,11 @@
 title: "Vectors, Orientation and Areas"
 sources: [cs97si-2, cs97si-9]
 requires: []
+aliases: [cs/computational-geometry/manhattan-and-trace]   # old ids (merged)
 status: draft
 ---
 
-<!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 2 (geometry part) and Lecture 9 (cross product), in our own wording; proofs written out in steps. The examples and figures are our own. -->
+<!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 2 (geometry part) and Lecture 9 (cross product), in our own wording; proofs written out in steps. The examples and figures are our own. The section on the Manhattan distance was the note Manhattan Distance and Segment Traces until 2026-12-27 (our own words, no source yet; TODO: add one). -->
 
 Contest geometry works with points of $\mathbb{R}^2$ as vectors and reduces almost every test to the sign of one number, the two-dimensional cross product. With integer coordinates that number is an exact integer, so the tests have no rounding error.
 
@@ -174,3 +175,24 @@ For $a=(0,0)$, $b=(4,0)$, $c=(0,3)$ the centre is $(2,3/2)$, the midpoint of the
 Keep coordinates integral as long as possible: orientation tests and doubled areas are then exact. Divide only at the end (a line intersection is a quotient), and compare floating-point results with a tolerance $\varepsilon$ rather than with $=$.
 
 :::
+
+## Manhattan distance
+
+A rotation of the plane turns $L^1$ problems on points into easier $L^\infty$ problems.
+
+::: {#prp-manhattan-rotate .proposition name="Rotating the plane"}
+
+For points $P=(x,y)$ and $Q=(x',y')$,
+$$|x-x'|+|y-y'|=\max\bigl(|u-u'|,\;|v-v'|\bigr),\qquad u=x+y,\;v=x-y.$$
+
+:::
+
+::: {.proof}
+
+1. For reals $a,b$ we have $|a|+|b|=\max(|a+b|,|a-b|)$: both $|a+b|,|a-b|$ are at most $|a|+|b|$, and one of them equals it, namely $|a+b|$ if $ab\ge0$ and $|a-b|$ otherwise.
+
+2. Apply it with $a=x-x'$ and $b=y-y'$. Then $a+b=u-u'$ and $a-b=v-v'$. $\square$
+
+:::
+
+So the largest Manhattan distance among a point set is $\max(\max u-\min u,\;\max v-\min v)$, found in $O(n)$. For the largest distance from each prefix of points, maintain the running extremes of $u$ and $v$.
