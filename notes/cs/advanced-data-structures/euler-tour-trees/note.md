@@ -46,7 +46,7 @@ With a balanced search tree supporting search, split and concatenate in $O(\log 
 * $\operatorname{connected}(u,v)$: $\operatorname{findroot}(u)=\operatorname{findroot}(v)$;
 * $\operatorname{cut}(v)$: remove the subtree of $v$ from its tree;
 * $\operatorname{link}(u,v)$: make the root $u$ of one tree a child of $v$ in another;
-* subtree aggregate (sum, minimum, size, ...) of $v$, by a range query between its first and last entry.
+* subtree aggregate (sum, minimum, size, ...) of $v$, by a range query between its first and last entry, if the value of each vertex is stored at only one of its entries.
 
 :::
 
@@ -54,11 +54,11 @@ With a balanced search tree supporting search, split and concatenate in $O(\log 
 
 1. *findroot.* The root is the first and the last entry of the tour, found by walking to the leftmost entry of the search tree.
 
-2. *cut.* The subtree of $v$ is the piece from the first to the last entry of $v$. Split the sequence before the first entry and after the last entry of $v$ into three parts: before, the subtree, after. Concatenate before and after, deleting one of the two copies of the parent that are now adjacent (the parent appears right before and right after the removed piece). The subtree becomes its own sequence.
+2. *cut.* The subtree of $v$ is the piece from the first to the last entry of $v$. Split the sequence before the first entry and after the last entry of $v$ into three parts: before, the subtree, after. Concatenate before and after, deleting one of the two copies of the parent that are now adjacent (the parent appears right before and right after the removed piece); if it holds the parent's value, the other copy takes the value over. The subtree becomes its own sequence.
 
-3. *link.* Split the tour of $v$'s tree just before the last entry of $v$, and concatenate: the first part, a new entry of $v$, the whole tour of $u$'s tree, and the rest (which starts with the old last entry of $v$). The tour of $u$'s tree is now enclosed by two entries of $v$, as the tour of a child.
+3. *link.* Split the tour of $v$'s tree just after the last entry of $v$, and concatenate: the first part, the whole tour of $u$'s tree, a new entry of $v$ (without a value), and the rest. The tour of $u$'s tree is now enclosed by two entries of $v$, as the tour of a child.
 
-4. *aggregate.* Each search-tree node stores the aggregate of its subtree, so the range between the two entries of $v$ is combined from $O(\log n)$ nodes.
+4. *aggregate.* Each search-tree node stores the aggregate of its subtree, so the range between the two entries of $v$ is combined from $O(\log n)$ nodes. A vertex has one entry more than it has children, so its value may count only once: one entry holds it, and the others hold the neutral value. All entries of a vertex lie in the range of each of its ancestors, so any entry will do. For the size no values are needed: a subtree with $k$ vertices has $2k-1$ entries.
 
 5. Each operation uses $O(1)$ searches, splits and concatenations.
 
