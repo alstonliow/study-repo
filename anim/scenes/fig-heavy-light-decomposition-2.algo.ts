@@ -1,5 +1,5 @@
 // note-source: ccf7e0b2
-// Path maximum by heavy-light decomposition (notes/cs/range-queries/heavy-light-decomposition, exm-hld-2): the maximum of the values on
+// Path maximum by heavy-light decomposition (notes/cs/tree-algorithms/heavy-light-decomposition, exm-hld-2): the maximum of the values on
 // the path from 7 to 10, one heavy path (one range of the array) at a time.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {TreeEvent} from '../src/lib/families/tree-events.ts';

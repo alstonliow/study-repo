@@ -1,5 +1,5 @@
 // note-source: 914651b7
-// Heavy-light decomposition of the eleven-vertex tree of exm-hld-2 (notes/cs/range-queries/heavy-light-decomposition): sizes and heavy
+// Heavy-light decomposition of the eleven-vertex tree of exm-hld-2 (notes/cs/tree-algorithms/heavy-light-decomposition): sizes and heavy
 // children level by level (deepest first), then the heavy-first numbering, one heavy path at a time.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {TreeEvent, TreeShape} from '../src/lib/families/tree-events.ts';

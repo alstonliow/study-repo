@@ -1,5 +1,5 @@
 // note-source: 8013aeb2
-// Subarrays with sum t (notes/cs/range-queries/prefix-sums): the array of the note's figure and t = 5.
+// Subarrays with sum t (notes/cs/algorithm-patterns/prefix-sums): the array of the note's figure and t = 5.
 // The scene's second row holds the prefix sums seen so far (the keys of the counting table).
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {ArrayEvent} from '../src/lib/families/array-events.ts';

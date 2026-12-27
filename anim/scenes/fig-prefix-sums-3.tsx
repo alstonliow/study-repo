@@ -1,4 +1,4 @@
-// Subarrays with sum 5 in the array of notes/cs/range-queries/prefix-sums; the second row is the table of prefix sums seen.
+// Subarrays with sum 5 in the array of notes/cs/algorithm-patterns/prefix-sums; the second row is the table of prefix sums seen.
 import {makeScene2D} from '@motion-canvas/2d';
 import {arrayScene} from '../src/lib/scenes/arrays';
 import algorithm, {example} from './fig-prefix-sums-3.algo.ts';

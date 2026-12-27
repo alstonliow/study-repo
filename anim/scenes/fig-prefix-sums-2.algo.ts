@@ -1,5 +1,5 @@
 // note-source: 9478c5d1
-// Prefix sums and a range sum (notes/cs/range-queries/prefix-sums): the array of the note's figure, range A[2..4].
+// Prefix sums and a range sum (notes/cs/algorithm-patterns/prefix-sums): the array of the note's figure, range A[2..4].
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import type {ArrayEvent} from '../src/lib/families/array-events.ts';
 

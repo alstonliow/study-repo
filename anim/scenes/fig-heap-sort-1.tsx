@@ -1,4 +1,4 @@
-// Heap sort on the array 2, 9, 4, 7, 1 of the note's figure (notes/cs/sorting/heap-sort): the heap as a tree linked to the array.
+// Heap sort on the array 2, 9, 4, 7, 1 of the note's figure (notes/cs/heaps/heap-sort): the heap as a tree linked to the array.
 import {makeScene2D} from '@motion-canvas/2d';
 import {collect} from '../src/lib/algo.ts';
 import {ArrayView} from '../src/lib/families/array';
