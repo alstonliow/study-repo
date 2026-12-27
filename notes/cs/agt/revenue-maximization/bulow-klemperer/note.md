@@ -41,7 +41,7 @@ For $n\ge 2$ i.i.d. regular bidders, the Vickrey auction with $n$ bidders earns 
 
 ::: {.proof}
 
-1. By symmetry each bidder contributes $\tfrac1n$ of the expected revenue of the optimal $n$-bidder auction. Run this auction with bidder $n$ simulated as a bidder of value $0$ (who bids $0$ and pays $0$). This is a DSIC auction for $n-1$ real bidders with expected revenue $\tfrac{n-1}{n}\mathrm{Rev}(\mathrm{OPT}_F,n)$, so $\mathrm{Rev}(\mathrm{OPT}_F,n-1)\ge\tfrac{n-1}{n}\mathrm{Rev}(\mathrm{OPT}_F,n)$.
+1. By symmetry each bidder contributes $\tfrac1n$ of the expected revenue of the optimal $n$-bidder auction. Run this auction with $n-1$ real bidders and a fake bidder $n$, whose value the seller draws from $F$ and whose payments do not count. The real bidders pay $\tfrac{n-1}{n}\mathrm{Rev}(\mathrm{OPT}_F,n)$ in expectation. For every fixed value of the fake bidder this is a DSIC auction for $n-1$ bidders, so it earns at most $\mathrm{Rev}(\mathrm{OPT}_F,n-1)$, and so does the average. Hence $\mathrm{Rev}(\mathrm{OPT}_F,n-1)\ge\tfrac{n-1}{n}\mathrm{Rev}(\mathrm{OPT}_F,n)$.
 
 2. By @thm-bulow-klemperer with $n-1$ in place of $n$, Vickrey with $n$ bidders earns at least $\mathrm{Rev}(\mathrm{OPT}_F,n-1)$, hence at least $\tfrac{n-1}{n}\mathrm{Rev}(\mathrm{OPT}_F,n)$.
 
