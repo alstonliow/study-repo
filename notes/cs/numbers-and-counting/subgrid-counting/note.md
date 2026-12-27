@@ -12,7 +12,19 @@ Count the subrectangles of an $n\times m$ grid whose cells satisfy a property. T
 
 ::: {#prp-subgrid-histogram .proposition name="Monochromatic subrectangles by a histogram stack"}
 
-Let $h_j$ be, for the current row $i$, the number of consecutive cells of the same colour ending at $(i,j)$ going upward, and let a rectangle be allowed to extend leftward while the colour stays equal. Process the row left to right with a monotone stack of heights, keeping $s_j$ = the number of valid rectangles whose bottom edge is on row $i$ and right edge in column $j$. Then $s_j=s_{j'}+h_j\,(j-j')$ where $j'$ is the nearest column to the left with $h_{j'}<h_j$ and equal colour, and the answer is $\sum_{i,j}s_j$. The total time is $O(nm)$ because each cell is pushed and popped once.
+Let $h_j$ be, for the current row $i$, the number of consecutive cells of the same colour ending at $(i,j)$ going upward, and let a rectangle be allowed to extend leftward while the colour stays equal. Process the row left to right with a monotone stack of heights, keeping $s_j$ = the number of valid rectangles whose bottom edge is on row $i$ and right edge in column $j$. Let the columns $b+1,\dots,j$ be the longest stretch of row $i$ that ends at $j$ and has one colour. If $j'$ is the nearest column of this stretch to the left of $j$ with $h_{j'}<h_j$, then
+$$s_j=s_{j'}+h_j\,(j-j');$$
+if there is none, $s_j=h_j\,(j-b)$. The answer is $\sum_{i,j}s_j$. The total time is $O(nm)$ because each cell is pushed and popped once.
+
+:::
+
+::: {.proof}
+
+1. A valid rectangle with bottom right cell $(i,j)$ and left column $k$ has $b<k\le j$, and its height can be any of $1,\dots,\min(h_k,\dots,h_j)$. So $s_j=\sum_{k=b+1}^{j}\min(h_k,\dots,h_j)$.
+
+2. For $j'<k\le j$ the minimum is $h_j$, since no height between $j'$ and $j$ is smaller. These $k$ contribute $h_j(j-j')$, or $h_j(j-b)$ if there is no $j'$.
+
+3. For $k\le j'$ the minimum is $\min(h_k,\dots,h_{j'})$, since the heights after $j'$ are at least $h_j>h_{j'}$. These $k$ contribute $s_{j'}$ by step 1 for column $j'$.
 
 :::
 
