@@ -71,7 +71,7 @@ $$a(f')-a(f)=a(g)=a_p(g)=\sum_{g(v,w)>0}a_p(v,w)\,g(v,w)\ge0.$$
 
 :::
 
-The potentials in (3) are the dual variables of the linear program of the problem, and (3) is complementary slackness: an edge with $a_p(v,w)>0$ is not residual, so its reverse is saturated.
+The potentials in (3) are the dual variables of the linear program of the problem, and (3) is complementary slackness: an edge with $a_p(v,w)<0$ is not residual, that is, it is saturated. Equivalently, if $a_p(v,w)>0$ then the reverse edge is saturated, $f(w,v)=c(w,v)$.
 
 ## Klein's algorithm
 
