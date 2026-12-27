@@ -57,6 +57,6 @@ For $s=\texttt{cab}$, $ss=\texttt{cabcab}$ factors as $\texttt{c}\cdot\texttt{ab
 
 ::: {#rmk-min-rotation-1 .remark name="Other methods"}
 
-Booth's algorithm uses a KMP-style failure function over $ss$ and also finds the minimal rotation in $O(n)$ time. The two-pointer method keeps candidate starts $i,j$ and a length $k$: compare $s_{i+k}$ with $s_{j+k}$, and on a mismatch advance the larger one by $k+1$; it is shorter to write. Suffix arrays (@sec-cs-strings-suffix-arrays) give it in $O(n\log n)$.
+Booth's algorithm uses a KMP-style failure function over $ss$ and also finds the minimal rotation in $O(n)$ time. The two-pointer method is shorter to write. It keeps two different candidate starts $i\ne j$ and a length $k$, at first $i=0$, $j=1$, $k=0$, with indices modulo $n$. While $i,j,k<n$, compare $s_{i+k}$ with $s_{j+k}$. If they are equal, add $1$ to $k$. Otherwise add $k+1$ to the start with the larger letter, add $1$ to $j$ if now $i=j$, and set $k=0$. The minimal rotation starts at $\min(i,j)$. Suffix arrays (@sec-cs-strings-suffix-arrays) give it in $O(n\log n)$.
 
 :::
