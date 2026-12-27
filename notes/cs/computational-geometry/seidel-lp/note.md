@@ -13,7 +13,7 @@ When the number of variables $d$ is a small constant, a linear program with $n$ 
 
 Let $H$ be a set of $n$ half-spaces $a_h^{\mathsf T}x\le b_h$ in $\mathbb R^d$ and $\mathrm{LP}(H)$ the problem of minimising $c^{\mathsf T}x$ over their intersection. Two assumptions simplify the description:
 
-1. *bounded:* every $\mathrm{LP}(G)$, $G\subseteq H$, is bounded; add a large box $-M\le x_i\le M$, and if a box constraint is tight at the end, the original program is unbounded;
+1. *bounded:* every $\mathrm{LP}(G)$, $G\subseteq H$, is bounded; add a large box $-M\le x_i\le M$, and if the optimal value still changes when $M$ grows, the original program is unbounded (a tight box constraint alone does not show this: the optimum may be attained along a whole ray);
 2. *non-degenerate:* no $d+1$ of the bounding hyperplanes meet in a point, and optima are unique (perturb, or break ties lexicographically).
 
 Then each feasible $\mathrm{LP}(G)$ has a unique optimum $x(G)$, a vertex determined by exactly $d$ tight constraints (box faces included). A minimal $B\subseteq G$ with $x(B)=x(G)$ is a *basis*; it has at most $d$ elements of $H$.
