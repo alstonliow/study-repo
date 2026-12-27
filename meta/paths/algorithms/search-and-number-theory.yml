@@ -94,7 +94,7 @@ theory:
   prove: [thm-avl-height, thm-avl-global-rebalance]
   homework: [prob-mit6006s20-4-q6]
 - title: Binary heaps
-  read: [cs/heaps/binary-heaps, cs/heaps/build-heap, cs/sorting/heap-sort]
+  read: [cs/heaps/binary-heaps, cs/heaps/build-heap, cs/heaps/heap-sort]
   code:
   - {id: binary-heap, title: Binary heap, block: prp-heap-insert-delete}
   - {id: heap-sort, title: Heap sort, block: def-heap-sort}

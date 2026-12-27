@@ -1,7 +1,7 @@
 ---
 title: "Greedy Algorithms: Interval Scheduling"
 sources: [mit6046-1, mit6046r-6, clrs3e-16]
-requires: [cs/algorithm-design/recursive-algorithms]
+requires: []
 aliases: [cs/algorithm-design/greedy-algorithms, cs/algorithm-patterns/greedy-algorithms]   # old ids (moved)
 status: draft
 ---
@@ -138,7 +138,7 @@ For $1,2,2,7,9$ the values of $R$ are $1,3,5$. Since $7>6$, the answer is $6$.
 
 ## Weighted interval scheduling
 
-If each request has a weight and we want the compatible set of largest total weight, no greedy rule works, but dynamic programming does, in $O(n\log n)$ time (@sec-cs-greedy-weighted-interval-scheduling).
+If each request has a weight and we want the compatible set of largest total weight, no greedy rule works, but dynamic programming does, in $O(n\log n)$ time (@sec-cs-algorithm-design-weighted-interval-scheduling).
 
 ## Scheduling to minimise total completion time
 

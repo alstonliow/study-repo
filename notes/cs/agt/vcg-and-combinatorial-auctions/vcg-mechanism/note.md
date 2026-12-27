@@ -1,7 +1,7 @@
 ---
 title: "The VCG Mechanism"
 sources: [cs364a-7]
-requires: [cs/agt/algorithmic-mechanism-design/revelation-principle]
+requires: [cs/agt/myerson-lemma/revelation-principle]
 status: draft
 ---
 

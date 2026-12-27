@@ -8,7 +8,7 @@ status: draft
 
 <!-- Added 2026-11-26 from MIT 6.851 (Spring 2012), Lecture 15, in our own wording; proofs written out in steps. -->
 
-The range-minimum query (RMQ) problem is the static core of many contest tasks: the array never changes, and many ranges are asked for their minimum. A sparse table stores the minima of all blocks whose length is a power of two, and answers each query in $O(1)$ with $O(n\log n)$ space. A version with $O(n)$ space builds on it; it needs Cartesian trees and is proved there (@sec-cs-range-queries-cartesian-trees).
+The range-minimum query (RMQ) problem is the static core of many contest tasks: the array never changes, and many ranges are asked for their minimum. A sparse table stores the minima of all blocks whose length is a power of two, and answers each query in $O(1)$ with $O(n\log n)$ space. A version with $O(n)$ space builds on it; it needs Cartesian trees and is proved there (@sec-cs-tree-algorithms-cartesian-trees).
 
 ::: {#def-rmq .definition name="Range minimum query"}
 

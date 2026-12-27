@@ -1,7 +1,7 @@
 ---
 title: "Floyd–Warshall Algorithm"
 sources: [mit6006-17, mit6006r-17, clrs3e-25]
-requires: [cs/algorithm-design/more-dynamic-programs, cs/shortest-paths/all-pairs-shortest-paths, cs/shortest-paths/bellman-ford]
+requires: [cs/algorithm-design/subproblem-design, cs/shortest-paths/all-pairs-shortest-paths, cs/shortest-paths/bellman-ford]
 aliases: [cs/algorithm-design/floyd-warshall]   # old ids (moved)
 status: draft
 ---

@@ -1,7 +1,7 @@
 ---
 title: "Arithmetic Parenthesization"
 sources: [mit6006-17, mit6006r-17, clrs3e-15]
-requires: [cs/algorithm-design/more-dynamic-programs]
+requires: [cs/algorithm-design/subproblem-design]
 aliases: [cs/algorithm-design/arithmetic-parenthesization]   # old ids (moved)
 status: draft
 ---

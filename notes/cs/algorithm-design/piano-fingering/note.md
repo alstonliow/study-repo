@@ -1,7 +1,7 @@
 ---
 title: "Piano Fingering"
 sources: [mit6006-17, mit6006r-17]
-requires: [cs/algorithm-design/more-dynamic-programs]
+requires: [cs/algorithm-design/subproblem-design]
 status: draft
 ---
 

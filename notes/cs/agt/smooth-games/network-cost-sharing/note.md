@@ -1,7 +1,7 @@
 ---
 title: "Network Cost-Sharing Games and the Price of Stability"
 sources: [cs364a-15]
-requires: [cs/agt/equilibrium-hierarchy/potential-games]
+requires: [cs/agt/smooth-games/potential-games]
 status: draft
 ---
 

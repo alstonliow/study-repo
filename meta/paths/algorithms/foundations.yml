@@ -53,7 +53,7 @@ topics:
   - res-codeforces-registration-system
   - res-leetcode-longest-consecutive-sequence
   - res-cses-sum-of-four-values
-- read: [cs/range-queries/prefix-sums, cs/algorithms/maximum-subarray]
+- read: [cs/algorithm-patterns/prefix-sums, cs/algorithms/maximum-subarray]
   problems:
   - res-cses-static-range-sum-queries
   - res-codeforces-odd-queries

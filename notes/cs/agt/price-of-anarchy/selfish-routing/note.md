@@ -1,7 +1,7 @@
 ---
 title: "Selfish Routing and the Price of Anarchy"
 sources: [cs364a-11]
-requires: [cs/agt/auction-basics/overview]
+requires: [cs/agt/myerson-lemma/overview]
 status: draft
 ---
 

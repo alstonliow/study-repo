@@ -1,7 +1,7 @@
 ---
 title: "Subgrid Counting"
 sources: []
-requires: [cs/data-structures/stacks-and-queues, cs/range-queries/prefix-sums]
+requires: [cs/data-structures/stacks-and-queues, cs/algorithm-patterns/prefix-sums]
 aliases: [cs/algorithm-patterns/subgrid-counting]   # old ids (moved)
 status: draft
 ---
@@ -53,4 +53,4 @@ The same scheme counts other families by changing what a column height means.
 
 - *Border subgrids* (all border cells equal): fix the top and bottom rows, and use runs of equal colour along rows and columns to count compatible column pairs, with a hash or array indexed by colour.
 - *All-letter subgrids* (every letter of the alphabet occurs): count the complement, subrectangles missing some letter, by inclusion–exclusion over subsets of letters, $2^{|\Sigma|}$ times a count of rectangles that avoid a given set; the avoid-count is the histogram-stack count with "allowed" cells instead of equal-colour cells.
-- *Prefix sums* give $O(1)$ sums over any rectangle (`cs/range-queries/prefix-sums`), which supports the checks above.
+- *Prefix sums* give $O(1)$ sums over any rectangle (@sec-cs-algorithm-patterns-prefix-sums), which supports the checks above.

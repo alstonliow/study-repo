@@ -466,7 +466,7 @@ chapters:
     points:
       - id: "4"
         title: "The propose-and-reject algorithm"
-        covers: [cs/graph-optimization/stable-matching]
+        covers: [cs/agt/matching-markets/stable-matching]
   - num: 5
     title: "Graph theory"
     points:

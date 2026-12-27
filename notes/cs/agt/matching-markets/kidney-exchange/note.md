@@ -1,7 +1,7 @@
 ---
 title: "Kidney Exchange"
 sources: [cs364a-10]
-requires: [cs/agt/beyond-quasi-linearity/house-allocation, cs/graph-optimization/bipartite-matching]
+requires: [cs/agt/matching-markets/house-allocation, cs/graph-optimization/bipartite-matching]
 status: draft
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "Single-Parameter Environments"
 sources: [cs364a-3]
-requires: [cs/agt/auction-basics/single-item-auctions]
+requires: [cs/agt/myerson-lemma/single-item-auctions]
 status: draft
 ---
 
@@ -29,7 +29,7 @@ The utility of bidder $i$ is $u_i(\mathbf b)=v_i\,x_i(\mathbf b)-p_i(\mathbf b)$
 
 3. *Sponsored search.* Slot $j$ has a click-through rate $\alpha_j$. $X$ consists of the vectors that give the $n$ bidders distinct slots' rates (or $0$), see @sec-cs-agt-myerson-lemma-sponsored-search.
 
-4. *Knapsack.* Bidder $i$ needs $c_i$ units of a resource with capacity $C$, and $X=\{\mathbf x\in\{0,1\}^n:\sum_ic_ix_i\le C\}$, see @sec-cs-agt-algorithmic-mechanism-design-knapsack-auctions.
+4. *Knapsack.* Bidder $i$ needs $c_i$ units of a resource with capacity $C$, and $X=\{\mathbf x\in\{0,1\}^n:\sum_ic_ix_i\le C\}$, see @sec-cs-agt-myerson-lemma-knapsack-auctions.
 
 :::
 

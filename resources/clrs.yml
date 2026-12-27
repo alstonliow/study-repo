@@ -94,7 +94,7 @@ nodes:
       title: Strassen's algorithm
       at:
         3e: '4.2'
-      covers: [cs/algorithms/strassen]
+      covers: [cs/algorithm-topics/strassen]
     - id: res-clrs-substitution-method
       kind: section
       title: Substitution method
@@ -184,7 +184,7 @@ nodes:
       title: Heapsort
       at:
         3e: '6.4'
-      covers: [cs/sorting/heap-sort]
+      covers: [cs/heaps/heap-sort]
     - id: res-clrs-priority-queues
       kind: section
       title: Priority queues
@@ -556,19 +556,19 @@ nodes:
       title: Definition
       at:
         3e: '18.1'
-      covers: [def-b-tree, cs/data-structure-models/b-trees]
+      covers: [def-b-tree, cs/search-trees/b-trees]
     - id: res-clrs-b-tree-operations
       kind: section
       title: Search and insertion
       at:
         3e: '18.2'
-      covers: [cs/data-structure-models/b-trees]
+      covers: [cs/search-trees/b-trees]
     - id: res-clrs-b-tree-deletion
       kind: section
       title: Deletion
       at:
         3e: '18.3'
-      covers: [cs/data-structure-models/b-trees]
+      covers: [cs/search-trees/b-trees]
   - id: res-clrs-fibonacci-heaps
     kind: chapter
     title: Fibonacci heaps
@@ -832,19 +832,19 @@ nodes:
       title: Formulating linear programs
       at:
         3e: '29.2'
-      covers: [cs/algorithm-topics/linear-programming]
+      covers: [cs/approximation-algorithms/linear-programming]
     - id: res-clrs-simplex
       kind: section
       title: The simplex algorithm
       at:
         3e: '29.3'
-      covers: [cs/algorithm-topics/linear-programming]
+      covers: [cs/approximation-algorithms/linear-programming]
     - id: res-clrs-lp-duality
       kind: section
       title: Duality
       at:
         3e: '29.4'
-      covers: [cs/algorithm-topics/linear-programming, def-dual-lp, thm-weak-duality, thm-strong-duality]
+      covers: [cs/approximation-algorithms/linear-programming, def-dual-lp, thm-weak-duality, thm-strong-duality]
     - id: res-clrs-initial-feasible-solution
       kind: section
       title: The initial basic feasible solution

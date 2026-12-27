@@ -234,7 +234,7 @@ nodes:
     at: {web: '1643'}
     url: https://cses.fi/problemset/task/1643
     lists: [usaco-guide]
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-cses-stick-lengths
     kind: problem
     title: Stick Lengths
@@ -247,7 +247,7 @@ nodes:
     title: Missing Coin Sum
     at: {web: '2183'}
     url: https://cses.fi/problemset/task/2183
-    practises: [cs/greedy/greedy-algorithms, cs/range-queries/prefix-sums]
+    practises: [cs/greedy/greedy-algorithms, cs/algorithm-patterns/prefix-sums]
   - id: res-cses-playlist
     kind: problem
     title: Playlist
@@ -348,14 +348,14 @@ nodes:
     at: {web: '1661'}
     url: https://cses.fi/problemset/task/1661
     lists: [usaco-guide]
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-cses-subarray-divisibility
     kind: problem
     title: Subarray Divisibility
     at: {web: '1662'}
     url: https://cses.fi/problemset/task/1662
     lists: [usaco-guide]
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-cses-distinct-values-subarrays-ii
     kind: problem
     title: Distinct Values Subarrays II
@@ -383,7 +383,7 @@ nodes:
     at: {web: '1644'}
     url: https://cses.fi/problemset/task/1644
     lists: [usaco-guide]
-    practises: [cs/range-queries/prefix-sums, cs/data-structures/stacks-and-queues]
+    practises: [cs/algorithm-patterns/prefix-sums, cs/data-structures/stacks-and-queues]
   - id: res-cses-collecting-numbers
     kind: problem
     title: Collecting Numbers
@@ -524,7 +524,7 @@ nodes:
     title: Projects
     at: {web: '1140'}
     url: https://cses.fi/problemset/task/1140
-    practises: [cs/greedy/weighted-interval-scheduling]
+    practises: [cs/algorithm-design/weighted-interval-scheduling]
   - id: res-cses-elevator-rides
     kind: problem
     title: Elevator Rides
@@ -833,7 +833,7 @@ nodes:
     title: Static Range Sum Queries
     at: {web: '1646'}
     url: https://cses.fi/problemset/task/1646
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-cses-static-range-minimum-queries
     kind: problem
     title: Static Range Minimum Queries
@@ -861,7 +861,7 @@ nodes:
     at: {web: '1650'}
     url: https://cses.fi/problemset/task/1650
     lists: [usaco-guide]
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-cses-range-update-queries
     kind: problem
     title: Range Update Queries
@@ -875,7 +875,7 @@ nodes:
     at: {web: '1652'}
     url: https://cses.fi/problemset/task/1652
     lists: [usaco-guide]
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-cses-hotel-queries
     kind: problem
     title: Hotel Queries
@@ -995,7 +995,7 @@ nodes:
     title: Missing Coin Sum Queries
     at: {web: '2184'}
     url: https://cses.fi/problemset/task/2184
-    practises: [cs/range-queries/segment-trees, cs/range-queries/prefix-sums]
+    practises: [cs/range-queries/segment-trees, cs/algorithm-patterns/prefix-sums]
 - id: res-cses-tree-algorithms
   kind: section
   title: Tree Algorithms
@@ -1061,7 +1061,7 @@ nodes:
     title: Counting Paths
     at: {web: '1136'}
     url: https://cses.fi/problemset/task/1136
-    practises: [cs/tree-algorithms/lowest-common-ancestor, cs/range-queries/prefix-sums]
+    practises: [cs/tree-algorithms/lowest-common-ancestor, cs/algorithm-patterns/prefix-sums]
   - id: res-cses-subtree-queries
     kind: problem
     title: Subtree Queries
@@ -1082,7 +1082,7 @@ nodes:
     at: {web: '2134'}
     url: https://cses.fi/problemset/task/2134
     lists: [usaco-guide]
-    practises: [cs/range-queries/heavy-light-decomposition, cs/advanced-data-structures/link-cut-trees]
+    practises: [cs/tree-algorithms/heavy-light-decomposition, cs/advanced-data-structures/link-cut-trees]
   - id: res-cses-distinct-colors
     kind: problem
     title: Distinct Colors
@@ -1556,13 +1556,13 @@ nodes:
     title: Lines and Queries I
     at: {web: '3429'}
     url: https://cses.fi/problemset/task/3429
-    practises: [cs/computational-geometry/convex-hull-trick]
+    practises: [cs/dp-intervals-trees-subsets/convex-hull-trick]
   - id: res-cses-lines-and-queries-ii
     kind: problem
     title: Lines and Queries II
     at: {web: '3430'}
     url: https://cses.fi/problemset/task/3430
-    practises: [cs/computational-geometry/convex-hull-trick, cs/range-queries/segment-trees]
+    practises: [cs/dp-intervals-trees-subsets/convex-hull-trick, cs/range-queries/segment-trees]
   - id: res-cses-area-of-rectangles
     kind: problem
     title: Area of Rectangles
@@ -1575,25 +1575,25 @@ nodes:
     title: Maximum Manhattan Distances
     at: {web: '3410'}
     url: https://cses.fi/problemset/task/3410
-    practises: [cs/computational-geometry/manhattan-and-trace]
+    practises: [cs/computational-geometry/vector-geometry]
   - id: res-cses-all-manhattan-distances
     kind: problem
     title: All Manhattan Distances
     at: {web: '3411'}
     url: https://cses.fi/problemset/task/3411
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-cses-line-segments-trace-i
     kind: problem
     title: Line Segments Trace I
     at: {web: '3427'}
     url: https://cses.fi/problemset/task/3427
-    practises: [cs/computational-geometry/manhattan-and-trace]
+    practises: [cs/computational-geometry/sweep-line]
   - id: res-cses-line-segments-trace-ii
     kind: problem
     title: Line Segments Trace II
     at: {web: '3428'}
     url: https://cses.fi/problemset/task/3428
-    practises: [cs/computational-geometry/manhattan-and-trace]
+    practises: [cs/computational-geometry/sweep-line]
   - id: res-cses-robot-path
     kind: problem
     title: Robot Path
@@ -1680,19 +1680,19 @@ nodes:
     title: Eulerian Subgraphs
     at: {web: '2078'}
     url: https://cses.fi/problemset/task/2078
-    practises: [cs/algorithm-topics/xor-basis, cs/spanning-trees/union-find]
+    practises: [cs/search-and-bits/xor-basis, cs/spanning-trees/union-find]
   - id: res-cses-monster-game-i
     kind: problem
     title: Monster Game I
     at: {web: '2084'}
     url: https://cses.fi/problemset/task/2084
-    practises: [cs/computational-geometry/convex-hull-trick]
+    practises: [cs/dp-intervals-trees-subsets/convex-hull-trick]
   - id: res-cses-monster-game-ii
     kind: problem
     title: Monster Game II
     at: {web: '2085'}
     url: https://cses.fi/problemset/task/2085
-    practises: [cs/computational-geometry/convex-hull-trick]
+    practises: [cs/dp-intervals-trees-subsets/convex-hull-trick]
   - id: res-cses-subarray-squares
     kind: problem
     title: Subarray Squares
@@ -1848,31 +1848,31 @@ nodes:
     title: Hidden Permutation
     at: {web: '3139'}
     url: https://cses.fi/problemset/task/3139
-    practises: [cs/search-and-bits/interactive-problems]
+    practises: [cs/algorithm-patterns/interactive-problems]
   - id: res-cses-k-th-highest-score
     kind: problem
     title: K-th Highest Score
     at: {web: '3305'}
     url: https://cses.fi/problemset/task/3305
-    practises: [cs/search-and-bits/interactive-problems]
+    practises: [cs/algorithm-patterns/interactive-problems]
   - id: res-cses-permuted-binary-strings
     kind: problem
     title: Permuted Binary Strings
     at: {web: '3228'}
     url: https://cses.fi/problemset/task/3228
-    practises: [cs/search-and-bits/interactive-problems]
+    practises: [cs/algorithm-patterns/interactive-problems]
   - id: res-cses-colored-chairs
     kind: problem
     title: Colored Chairs
     at: {web: '3273'}
     url: https://cses.fi/problemset/task/3273
-    practises: [cs/search-and-bits/interactive-problems]
+    practises: [cs/algorithm-patterns/interactive-problems]
   - id: res-cses-inversion-sorting
     kind: problem
     title: Inversion Sorting
     at: {web: '3140'}
     url: https://cses.fi/problemset/task/3140
-    practises: [cs/search-and-bits/interactive-problems]
+    practises: [cs/algorithm-patterns/interactive-problems]
 - id: res-cses-bitwise-operations
   kind: section
   title: Bitwise Operations
@@ -1889,25 +1889,25 @@ nodes:
     at: {web: '1655'}
     url: https://cses.fi/problemset/task/1655
     lists: [usaco-guide]
-    practises: [cs/search-trees/tries, cs/range-queries/prefix-sums]
+    practises: [cs/search-trees/tries, cs/algorithm-patterns/prefix-sums]
   - id: res-cses-maximum-xor-subset
     kind: problem
     title: Maximum Xor Subset
     at: {web: '3191'}
     url: https://cses.fi/problemset/task/3191
-    practises: [cs/algorithm-topics/xor-basis]
+    practises: [cs/search-and-bits/xor-basis]
   - id: res-cses-number-of-subset-xors
     kind: problem
     title: Number of Subset Xors
     at: {web: '3211'}
     url: https://cses.fi/problemset/task/3211
-    practises: [cs/algorithm-topics/xor-basis]
+    practises: [cs/search-and-bits/xor-basis]
   - id: res-cses-k-subset-xors
     kind: problem
     title: K Subset Xors
     at: {web: '3192'}
     url: https://cses.fi/problemset/task/3192
-    practises: [cs/algorithm-topics/xor-basis]
+    practises: [cs/search-and-bits/xor-basis]
   - id: res-cses-xor-pyramid-peak
     kind: problem
     title: Xor Pyramid Peak
@@ -1932,7 +1932,7 @@ nodes:
     title: All Subarray Xors
     at: {web: '3233'}
     url: https://cses.fi/problemset/task/3233
-    practises: [cs/range-queries/prefix-sums, cs/data-representation/bits-and-bit-operations]
+    practises: [cs/algorithm-patterns/prefix-sums, cs/data-representation/bits-and-bit-operations]
   - id: res-cses-xor-pyramid-diagonal
     kind: problem
     title: Xor Pyramid Diagonal
@@ -2343,7 +2343,7 @@ nodes:
     title: Square Subsets
     at: {web: '3193'}
     url: https://cses.fi/problemset/task/3193
-    practises: [cs/algorithm-topics/xor-basis]
+    practises: [cs/search-and-bits/xor-basis]
   - id: res-cses-subarray-sum-constraints
     kind: problem
     title: Subarray Sum Constraints
@@ -2575,7 +2575,7 @@ nodes:
     title: Food Division
     at: {web: '1189'}
     url: https://cses.fi/problemset/task/1189
-    practises: [cs/range-queries/prefix-sums, cs/greedy/greedy-algorithms, cs/greedy/greedy-exchange]
+    practises: [cs/algorithm-patterns/prefix-sums, cs/greedy/greedy-algorithms, cs/greedy/greedy-exchange]
   - id: res-cses-swap-round-sorting
     kind: problem
     title: Swap Round Sorting

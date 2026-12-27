@@ -1,7 +1,7 @@
 ---
 title: "Sweeping with a Tree"
 sources: []
-requires: [cs/range-queries/prefix-sums, cs/range-queries/fenwick-trees, cs/range-queries/segment-trees]
+requires: [cs/algorithm-patterns/prefix-sums, cs/range-queries/fenwick-trees, cs/range-queries/segment-trees]
 status: draft
 ---
 
@@ -63,7 +63,7 @@ The answer can be about $n^2/4$, so it needs 64 bits. @exm-sweeping-with-a-tree-
 
 ## Pairs with a condition on values
 
-How many blocks of consecutive entries have sum below $t$? With the prefix sums $P_0=0,P_1,\dots,P_n$ (@sec-cs-range-queries-prefix-sums) this counts the pairs $i<j$ with $P_j-P_i<t$, that is, $P_i>P_j-t$. Here the sweep is over the index: go through $j=0,\dots,n$, and let a Fenwick tree over the compressed values of all $P$ hold the earlier ones.
+How many blocks of consecutive entries have sum below $t$? With the prefix sums $P_0=0,P_1,\dots,P_n$ (@sec-cs-algorithm-patterns-prefix-sums) this counts the pairs $i<j$ with $P_j-P_i<t$, that is, $P_i>P_j-t$. Here the sweep is over the index: go through $j=0,\dots,n$, and let a Fenwick tree over the compressed values of all $P$ hold the earlier ones.
 
 For each $j$, first add to the answer the number of stored values above $P_j-t$, which is $j-\operatorname{prefix}(\#\{Y\le P_j-t\})$, and only then insert $P_j$. Asking before inserting gives $i<j$. The time is $O(n\log n)$. A two-sided condition $L\le P_j-P_i\le R$ asks in the same way for the stored values in $[P_j-R,\;P_j-L]$.
 

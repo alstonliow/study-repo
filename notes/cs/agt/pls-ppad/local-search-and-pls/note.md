@@ -1,7 +1,7 @@
 ---
 title: "Local Search Problems and the Class PLS"
 sources: [cs364a-19]
-requires: [cs/time-complexity/complexity-classes, cs/agt/equilibrium-hierarchy/potential-games]
+requires: [cs/time-complexity/complexity-classes, cs/agt/smooth-games/potential-games]
 status: draft
 ---
 

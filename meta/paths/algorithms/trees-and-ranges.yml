@@ -147,7 +147,7 @@ topics:
 theory:
 - title: Divide and conquer
   read:
-  - cs/algorithms/strassen
+  - cs/algorithm-topics/strassen
   - cs/computational-geometry/vector-geometry
   - cs/computational-geometry/convex-hull
   prove:
@@ -183,6 +183,6 @@ theory:
   - prob-mit6046s15-5-q1
 - title: Checking by randomness
   read:
-  - cs/algorithms/freivalds
+  - cs/algorithm-topics/freivalds
   prove:
   - thm-freivalds

@@ -137,7 +137,7 @@ chapters:
   points:
   - id: '15.1'
     title: Cartesian trees
-    covers: [cs/range-queries/cartesian-trees]
+    covers: [cs/tree-algorithms/cartesian-trees]
   - id: '15.2'
     title: Range minimum queries
     covers: [cs/range-queries/range-minimum-query]

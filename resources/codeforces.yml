@@ -157,14 +157,14 @@ nodes:
   at: {web: '1709B'}
   url: https://codeforces.com/problemset/problem/1709/B
   cf_rating: 900
-  practises: [cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-odd-queries
   kind: problem
   title: Odd Queries
   at: {web: '1807D'}
   url: https://codeforces.com/problemset/problem/1807/D
   cf_rating: 900
-  practises: [cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-balanced-round
   kind: problem
   title: Balanced Round
@@ -200,7 +200,7 @@ nodes:
   at: {web: '1690D'}
   url: https://codeforces.com/problemset/problem/1690/D
   cf_rating: 1000
-  practises: [cs/algorithm-patterns/sliding-window, cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/sliding-window, cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-yetnotherrokenkeoard
   kind: problem
   title: YetnotherrokenKeoard
@@ -221,14 +221,14 @@ nodes:
   at: {web: '363B'}
   url: https://codeforces.com/problemset/problem/363/B
   cf_rating: 1100
-  practises: [cs/algorithm-patterns/sliding-window, cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/sliding-window, cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-sereja-and-suffixes
   kind: problem
   title: Sereja and Suffixes
   at: {web: '368B'}
   url: https://codeforces.com/problemset/problem/368/B
   cf_rating: 1100
-  practises: [cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-laptops
   kind: problem
   title: Laptops
@@ -249,14 +249,14 @@ nodes:
   at: {web: '1669F'}
   url: https://codeforces.com/problemset/problem/1669/F
   cf_rating: 1100
-  practises: [cs/algorithm-patterns/two-pointers, cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/two-pointers, cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-eating-queries
   kind: problem
   title: Eating Queries
   at: {web: '1676E'}
   url: https://codeforces.com/problemset/problem/1676/E
   cf_rating: 1100
-  practises: [cs/range-queries/prefix-sums, cs/sorting/binary-search, cs/sorting/comparison-sorting]
+  practises: [cs/algorithm-patterns/prefix-sums, cs/sorting/binary-search, cs/sorting/comparison-sorting]
 - id: res-codeforces-train-and-queries
   kind: problem
   title: Train and Queries
@@ -305,21 +305,21 @@ nodes:
   at: {web: '327A'}
   url: https://codeforces.com/problemset/problem/327/A
   cf_rating: 1200
-  practises: [cs/range-queries/prefix-sums, cs/algorithm-design/subproblem-design]
+  practises: [cs/algorithm-patterns/prefix-sums, cs/algorithm-design/subproblem-design]
 - id: res-codeforces-kuriyama-mirai-s-stones
   kind: problem
   title: Kuriyama Mirai's Stones
   at: {web: '433B'}
   url: https://codeforces.com/problemset/problem/433/B
   cf_rating: 1200
-  practises: [cs/range-queries/prefix-sums, cs/sorting/comparison-sorting]
+  practises: [cs/algorithm-patterns/prefix-sums, cs/sorting/comparison-sorting]
 - id: res-codeforces-worms
   kind: problem
   title: Worms
   at: {web: '474B'}
   url: https://codeforces.com/problemset/problem/474/B
   cf_rating: 1200
-  practises: [cs/range-queries/prefix-sums, cs/sorting/binary-search]
+  practises: [cs/algorithm-patterns/prefix-sums, cs/sorting/binary-search]
 - id: res-codeforces-bersu-ball
   kind: problem
   title: BerSU Ball
@@ -541,7 +541,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/295/A
   cf_rating: 1400
   lists: [usaco-guide]
-  practises: [cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-mashmokh-and-acm
   kind: problem
   title: Mashmokh and ACM
@@ -620,7 +620,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/816/B
   cf_rating: 1400
   lists: [usaco-guide]
-  practises: [cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-news-distribution
   kind: problem
   title: News Distribution
@@ -691,7 +691,7 @@ nodes:
   at: {web: '1520E'}
   url: https://codeforces.com/problemset/problem/1520/E
   cf_rating: 1400
-  practises: [cs/greedy/greedy-algorithms, cs/range-queries/prefix-sums]
+  practises: [cs/greedy/greedy-algorithms, cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-i-hate-one-thousand-one-hundred-eleven
   kind: problem
   title: I Hate 1111
@@ -726,7 +726,7 @@ nodes:
   at: {web: '1692G'}
   url: https://codeforces.com/problemset/problem/1692/G
   cf_rating: 1400
-  practises: [cs/algorithm-patterns/sliding-window, cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/sliding-window, cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-add-modulo-ten
   kind: problem
   title: Add Modulo 10
@@ -790,7 +790,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/276/C
   cf_rating: 1500
   lists: [usaco-guide]
-  practises: [cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-bubble-sort-graph
   kind: problem
   title: Bubble Sort Graph
@@ -943,7 +943,7 @@ nodes:
   at: {web: '1352E'}
   url: https://codeforces.com/problemset/problem/1352/E
   cf_rating: 1500
-  practises: [cs/algorithm-patterns/two-pointers, cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/two-pointers, cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-cyclic-permutations
   kind: problem
   title: Cyclic Permutations
@@ -1045,7 +1045,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/2008/E
   cf_rating: 1500
   lists: [usaco-guide]
-  practises: [cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-basketball-team
   kind: problem
   title: Basketball Team
@@ -1212,7 +1212,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/1398/C
   cf_rating: 1600
   lists: [usaco-guide]
-  practises: [cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-row-gcd
   kind: problem
   title: Row GCD
@@ -1301,7 +1301,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/1722/E
   cf_rating: 1600
   lists: [usaco-guide]
-  practises: [cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-meeting-on-the-line
   kind: problem
   title: Meeting on the Line
@@ -1392,14 +1392,14 @@ nodes:
   at: {web: '466C'}
   url: https://codeforces.com/problemset/problem/466/C
   cf_rating: 1700
-  practises: [cs/range-queries/prefix-sums, cs/algorithm-design/subproblem-design]
+  practises: [cs/algorithm-patterns/prefix-sums, cs/algorithm-design/subproblem-design]
 - id: res-codeforces-flowers
   kind: problem
   title: Flowers
   at: {web: '474D'}
   url: https://codeforces.com/problemset/problem/474/D
   cf_rating: 1700
-  practises: [cs/algorithm-design/subproblem-design, cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-design/subproblem-design, cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-ilya-and-escalator
   kind: problem
   title: Ilya and Escalator
@@ -1583,7 +1583,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/1826/D
   cf_rating: 1700
   lists: [usaco-guide]
-  practises: [cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-sum-of-xor-functions
   kind: problem
   title: Sum of XOR Functions
@@ -1599,7 +1599,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/2030/D
   cf_rating: 1700
   lists: [usaco-guide]
-  practises: [cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-battlecows
   kind: problem
   title: BattleCows
@@ -1637,7 +1637,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/245/H
   cf_rating: 1800
   lists: [usaco-guide]
-  practises: [cs/range-queries/prefix-sums, cs/dp-intervals-trees-subsets/interval-subproblems]
+  practises: [cs/algorithm-patterns/prefix-sums, cs/dp-intervals-trees-subsets/interval-subproblems]
 - id: res-codeforces-good-substrings
   kind: problem
   title: Good Substrings
@@ -2078,7 +2078,7 @@ nodes:
   at: {web: '1400D'}
   url: https://codeforces.com/problemset/problem/1400/D
   cf_rating: 1900
-  practises: [cs/range-queries/prefix-sums, math/combinatorics/foundations/combinations]
+  practises: [cs/algorithm-patterns/prefix-sums, math/combinatorics/foundations/combinations]
 - id: res-codeforces-guessing-the-greatest-hard-version
   kind: problem
   title: Guessing the Greatest (hard version)
@@ -2129,7 +2129,7 @@ nodes:
   url: https://codeforces.com/problemset/problem/2026/D
   cf_rating: 1900
   lists: [usaco-guide]
-  practises: [cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-d-d-d
   kind: problem
   title: D/D/D
@@ -2438,7 +2438,7 @@ nodes:
   at: {web: '319C'}
   url: https://codeforces.com/problemset/problem/319/C
   cf_rating: 2100
-  practises: [cs/computational-geometry/convex-hull-trick]
+  practises: [cs/dp-intervals-trees-subsets/convex-hull-trick]
 - id: res-codeforces-ciel-the-commander
   kind: problem
   title: Ciel the Commander
@@ -2508,7 +2508,7 @@ nodes:
   at: {web: '665E'}
   url: https://codeforces.com/problemset/problem/665/E
   cf_rating: 2100
-  practises: [cs/search-trees/tries, cs/range-queries/prefix-sums]
+  practises: [cs/search-trees/tries, cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-friends-and-subsequences
   kind: problem
   title: Friends and Subsequences
@@ -2703,7 +2703,7 @@ nodes:
   at: {web: '282E'}
   url: https://codeforces.com/problemset/problem/282/E
   cf_rating: 2200
-  practises: [cs/search-trees/tries, cs/range-queries/prefix-sums]
+  practises: [cs/search-trees/tries, cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-berland-federalization
   kind: problem
   title: Berland Federalization
@@ -2739,7 +2739,7 @@ nodes:
   at: {web: '587C'}
   url: https://codeforces.com/problemset/problem/587/C
   cf_rating: 2200
-  practises: [cs/tree-algorithms/lowest-common-ancestor, cs/range-queries/heavy-light-decomposition]
+  practises: [cs/tree-algorithms/lowest-common-ancestor, cs/tree-algorithms/heavy-light-decomposition]
 - id: res-codeforces-magic-numbers
   kind: problem
   title: Magic Numbers
@@ -2768,7 +2768,7 @@ nodes:
   at: {web: '903D'}
   url: https://codeforces.com/problemset/problem/903/D
   cf_rating: 2200
-  practises: [cs/range-queries/fenwick-trees, cs/range-queries/prefix-sums]
+  practises: [cs/range-queries/fenwick-trees, cs/algorithm-patterns/prefix-sums]
 - id: res-codeforces-almost-acyclic-graph
   kind: problem
   title: Almost Acyclic Graph
@@ -2860,7 +2860,7 @@ nodes:
   at: {web: '1474D'}
   url: https://codeforces.com/problemset/problem/1474/D
   cf_rating: 2200
-  practises: [cs/range-queries/prefix-sums, cs/greedy/greedy-algorithms]
+  practises: [cs/algorithm-patterns/prefix-sums, cs/greedy/greedy-algorithms]
 - id: res-codeforces-erase-and-extend-hard-version
   kind: problem
   title: Erase and Extend (Hard Version)
@@ -3138,7 +3138,7 @@ nodes:
   at: {web: '311B'}
   url: https://codeforces.com/problemset/problem/311/B
   cf_rating: 2400
-  practises: [cs/computational-geometry/convex-hull-trick, cs/dp-intervals-trees-subsets/divide-and-conquer-dp]
+  practises: [cs/dp-intervals-trees-subsets/convex-hull-trick, cs/dp-intervals-trees-subsets/divide-and-conquer-dp]
 - id: res-codeforces-xenia-and-tree
   kind: problem
   title: Xenia and Tree
@@ -3239,7 +3239,7 @@ nodes:
   at: {web: '959F'}
   url: https://codeforces.com/problemset/problem/959/F
   cf_rating: 2400
-  practises: [cs/algorithm-topics/xor-basis]
+  practises: [cs/search-and-bits/xor-basis]
 - id: res-codeforces-one-occurrence
   kind: problem
   title: One Occurrence
@@ -3260,7 +3260,7 @@ nodes:
   at: {web: '1083E'}
   url: https://codeforces.com/problemset/problem/1083/E
   cf_rating: 2400
-  practises: [cs/computational-geometry/convex-hull-trick, cs/algorithm-design/subproblem-design]
+  practises: [cs/dp-intervals-trees-subsets/convex-hull-trick, cs/algorithm-design/subproblem-design]
 - id: res-codeforces-vasya-and-binary-string
   kind: problem
   title: Vasya and Binary String
@@ -3381,7 +3381,7 @@ nodes:
   at: {web: '660F'}
   url: https://codeforces.com/problemset/problem/660/F
   cf_rating: 2500
-  practises: [cs/computational-geometry/convex-hull-trick]
+  practises: [cs/dp-intervals-trees-subsets/convex-hull-trick]
 - id: res-codeforces-destiny
   kind: problem
   title: Destiny
@@ -3431,7 +3431,7 @@ nodes:
   at: {web: '1100F'}
   url: https://codeforces.com/problemset/problem/1100/F
   cf_rating: 2500
-  practises: [cs/algorithm-topics/xor-basis]
+  practises: [cs/search-and-bits/xor-basis]
 - id: res-codeforces-rotate-columns-hard-version
   kind: problem
   title: Rotate Columns (hard version)
@@ -3517,7 +3517,7 @@ nodes:
   at: {web: '631E'}
   url: https://codeforces.com/problemset/problem/631/E
   cf_rating: 2600
-  practises: [cs/computational-geometry/convex-hull-trick]
+  practises: [cs/dp-intervals-trees-subsets/convex-hull-trick]
 - id: res-codeforces-arpa-s-overnight-party-and-mehrdad-s-silent-entering
   kind: problem
   title: Arpa’s overnight party and Mehrdad’s silent entering
@@ -3660,7 +3660,7 @@ nodes:
   at: {web: '932F'}
   url: https://codeforces.com/problemset/problem/932/F
   cf_rating: 2700
-  practises: [cs/computational-geometry/convex-hull-trick, cs/tree-algorithms/small-to-large-merging]
+  practises: [cs/dp-intervals-trees-subsets/convex-hull-trick, cs/tree-algorithms/small-to-large-merging]
 - id: res-codeforces-partitions
   kind: problem
   title: Partitions
@@ -3688,7 +3688,7 @@ nodes:
   at: {web: '1254D'}
   url: https://codeforces.com/problemset/problem/1254/D
   cf_rating: 2700
-  practises: [cs/range-queries/heavy-light-decomposition, cs/tree-algorithms/euler-tour-technique]
+  practises: [cs/tree-algorithms/heavy-light-decomposition, cs/tree-algorithms/euler-tour-technique]
 - id: res-codeforces-paint
   kind: problem
   title: Paint
@@ -3830,7 +3830,7 @@ nodes:
   at: {web: '2152G'}
   url: https://codeforces.com/problemset/problem/2152/G
   cf_rating: 2900
-  practises: [cs/range-queries/heavy-light-decomposition, cs/range-queries/segment-trees]
+  practises: [cs/tree-algorithms/heavy-light-decomposition, cs/range-queries/segment-trees]
 - id: res-codeforces-the-classic-problem
   kind: problem
   title: The Classic Problem

@@ -12,6 +12,8 @@ outline_from: Stanford CS 97SI Introduction to Programming Contests (Jaehyun Par
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Merged in from the note Manhattan Distance and Segment Traces (2026-12-27): not in this course's material
+  - prp-manhattan-rotate
   # Algorithms stage 6 additions (2026-12-25): not in this course's material
   - exm-lowest-common-ancestor-paths
   - prp-tree-differences
@@ -81,7 +83,7 @@ chapters:
   points:
   - id: '4.1'
     title: One-dimensional DP and tilings
-    covers: [cs/dp-intervals-trees-subsets/tri-tiling]
+    covers: [cs/algorithm-design/tri-tiling]
   - id: '4.2'
     title: Longest common subsequence
     covers: [exm-lcs, lem-lcs-relation]

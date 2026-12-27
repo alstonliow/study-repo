@@ -77,4 +77,4 @@ In pseudocode, one DFS fills $\mathrm{tin}$, $\mathrm{tout}$ and the array $B$ w
 The tree of @exm-euler-tour-1: the DFS writes every vertex into $B$ and closes its interval, then the sum over the subtree of $5$ is one range.
 :::
 
-Writing each vertex twice (once on entry, once on exit, with $\pm$ signs) turns a root-to-vertex path into a prefix of the array, which allows a path between two vertices to be handled with the lowest common ancestor (@sec-cs-tree-algorithms-lowest-common-ancestor). Ordering children heavy-first gives the layout of heavy-light decomposition (@sec-cs-range-queries-heavy-light-decomposition). The DFS must be iterative on deep trees.
+Writing each vertex twice (once on entry, once on exit, with $\pm$ signs) turns a root-to-vertex path into a prefix of the array, which allows a path between two vertices to be handled with the lowest common ancestor (@sec-cs-tree-algorithms-lowest-common-ancestor). Ordering children heavy-first gives the layout of heavy-light decomposition (@sec-cs-tree-algorithms-heavy-light-decomposition). The DFS must be iterative on deep trees.

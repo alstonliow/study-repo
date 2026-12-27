@@ -149,7 +149,7 @@ chapters:
     points:
       - id: "8.1"
         title: "Priority queues and heaps"
-        covers: [cs/heaps/binary-heaps, cs/heaps/build-heap, cs/sorting/heap-sort]
+        covers: [cs/heaps/binary-heaps, cs/heaps/build-heap, cs/heaps/heap-sort]
   - num: 9
     title: "Breadth-first search"
     points:
@@ -203,7 +203,7 @@ chapters:
     points:
       - id: "17.1"
         title: "Floyd-Warshall, parenthesization, fingering"
-        covers: [cs/algorithm-design/more-dynamic-programs, cs/shortest-paths/floyd-warshall, cs/dp-intervals-trees-subsets/arithmetic-parenthesization, cs/algorithm-design/piano-fingering]
+        covers: [cs/shortest-paths/floyd-warshall, cs/dp-intervals-trees-subsets/arithmetic-parenthesization, cs/algorithm-design/piano-fingering]
   - num: 18
     title: "Pseudopolynomial time"
     points:

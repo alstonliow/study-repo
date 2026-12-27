@@ -271,7 +271,7 @@ nodes:
     at: {web: '416'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=416
     lists: [usaco-guide]
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-usaco-odometer
     kind: problem
     title: Odometer
@@ -320,7 +320,7 @@ nodes:
     at: {web: '572'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=572
     lists: [usaco-guide]
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-usaco-angry-cows-iii
     kind: problem
     title: Angry Cows
@@ -334,7 +334,7 @@ nodes:
     at: {web: '595'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=595
     lists: [usaco-guide]
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-usaco-build-gates
     kind: problem
     title: Build Gates
@@ -397,7 +397,7 @@ nodes:
     at: {web: '691'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=691
     lists: [usaco-guide]
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-usaco-why-did-the-cow-cross-the-road
     kind: problem
     title: Why Did the Cow Cross the Road
@@ -551,7 +551,7 @@ nodes:
     at: {web: '919'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=919
     lists: [usaco-guide]
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-usaco-the-great-revegetation-iii
     kind: problem
     title: The Great Revegetation
@@ -635,7 +635,7 @@ nodes:
     at: {web: '1063'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1063
     lists: [usaco-guide]
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-usaco-stuck-in-a-rut
     kind: problem
     title: Stuck in a Rut
@@ -761,7 +761,7 @@ nodes:
     at: {web: '1471'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=1471
     lists: [usaco-guide]
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-usaco-sequence-construction
     kind: problem
     title: Sequence Construction
@@ -1115,7 +1115,7 @@ nodes:
     at: {web: '923'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=923
     lists: [usaco-guide]
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-usaco-snakes
     kind: problem
     title: Snakes
@@ -1434,7 +1434,7 @@ nodes:
     at: {web: '744'}
     url: https://usaco.org/index.php?page=viewproblem2&cpid=744
     lists: [usaco-guide]
-    practises: [cs/range-queries/prefix-sums]
+    practises: [cs/algorithm-patterns/prefix-sums]
   - id: res-usaco-cow-at-large-iii
     kind: problem
     title: Cow at Large

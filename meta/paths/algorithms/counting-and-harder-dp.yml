@@ -152,7 +152,7 @@ theory:
 - title: Balanced trees with many keys per node
   read:
   - cs/search-trees/two-three-trees
-  - cs/data-structure-models/b-trees
+  - cs/search-trees/b-trees
   prove:
   - prp-two-three-height
   - prp-two-three-insert

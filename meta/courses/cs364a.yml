@@ -22,13 +22,13 @@ chapters:
   points:
   - id: '1.1'
     title: Three themes and Braess's paradox
-    covers: [cs/agt/auction-basics/overview]
+    covers: [cs/agt/myerson-lemma/overview]
 - num: 2
   title: Mechanism design basics
   points:
   - id: '2.1'
     title: Sealed-bid auctions, first and second price
-    covers: [cs/agt/auction-basics/single-item-auctions]
+    covers: [cs/agt/myerson-lemma/single-item-auctions]
 - num: 3
   title: Myerson's lemma
   points:
@@ -46,10 +46,10 @@ chapters:
   points:
   - id: '4.1'
     title: Knapsack auctions
-    covers: [cs/agt/algorithmic-mechanism-design/knapsack-auctions]
+    covers: [cs/agt/myerson-lemma/knapsack-auctions]
   - id: '4.2'
     title: Revelation principle
-    covers: [cs/agt/algorithmic-mechanism-design/revelation-principle]
+    covers: [cs/agt/myerson-lemma/revelation-principle]
 - num: 5
   title: Revenue-maximizing auctions
   points:
@@ -91,10 +91,10 @@ chapters:
   points:
   - id: '9.1'
     title: Budgets and the clinching auction
-    covers: [cs/agt/beyond-quasi-linearity/clinching-auction]
+    covers: [cs/agt/vcg-and-combinatorial-auctions/clinching-auction]
   - id: '9.2'
     title: House allocation
-    covers: [cs/agt/beyond-quasi-linearity/house-allocation]
+    covers: [cs/agt/matching-markets/house-allocation]
 - num: 10
   title: Kidney exchange and stable matching
   points:
@@ -103,7 +103,7 @@ chapters:
     covers: [cs/agt/matching-markets/kidney-exchange]
   - id: '10.2'
     title: 'Stable matching: Gale-Shapley'
-    covers: [cs/graph-optimization/stable-matching]
+    covers: [cs/agt/matching-markets/stable-matching]
   - id: '10.3'
     title: Incentives in stable matching
     covers: [cs/agt/matching-markets/stable-matching-incentives]
@@ -130,10 +130,10 @@ chapters:
   points:
   - id: '13.1'
     title: "Potential and congestion games"
-    covers: [cs/agt/equilibrium-hierarchy/potential-games]
+    covers: [cs/agt/smooth-games/potential-games]
   - id: '13.2'
     title: "PNE, MNE, CE and CCE"
-    covers: [cs/agt/equilibrium-hierarchy/equilibrium-hierarchy]
+    covers: [cs/agt/smooth-games/equilibrium-hierarchy]
 - num: 14
   title: Smooth games
   points:

@@ -22,7 +22,7 @@ Piles of sizes $a_1,\dots,a_n$ stand in a row. A step merges two neighbouring pi
 3. *Order:* by increasing length $j-i$, since both parts are shorter.
 4. *Base:* $F(i,i)=0$.
 5. *Original:* $F(1,n)$. Storing the best $k$ for every piece recovers the steps.
-6. *Time:* $O(n^2)$ pieces with at most $n$ choices each, so $O(n^3)$. The sums $s(i,j)$ come from prefix sums (@sec-cs-range-queries-prefix-sums).
+6. *Time:* $O(n^2)$ pieces with at most $n$ choices each, so $O(n^3)$. The sums $s(i,j)$ come from prefix sums (@sec-cs-algorithm-patterns-prefix-sums).
 
 The table for $4,2,3,4$:
 
@@ -102,4 +102,4 @@ For $n=500$ the $O(n^3)$ relation takes about $n^3/6\approx2\cdot10^7$ steps, wh
 | longest palindromic subsequence (@sec-cs-dp-intervals-trees-subsets-longest-palindromic-subsequence) | substrings | whether the two ends match | $O(n^2)$ |
 | optimal binary search tree (@sec-cs-dp-intervals-trees-subsets-optimal-bst) | intervals of keys | the root | $O(n^3)$ |
 
-Weighted interval scheduling (@sec-cs-greedy-weighted-interval-scheduling) and stacking blocks (@exm-stacking-blocks) were taught alongside these, but use suffix subproblems.
+Weighted interval scheduling (@sec-cs-algorithm-design-weighted-interval-scheduling) and stacking blocks (@exm-stacking-blocks) were taught alongside these, but use suffix subproblems.

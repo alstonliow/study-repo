@@ -82,13 +82,13 @@ theory:
   - {id: dag-relaxation, title: DAG relaxation, block: def-dag-relaxation}
   prove: [lem-relaxation-safe, thm-dag-relaxation]
 - title: Dynamic programming
-  read: [cs/algorithm-design/recursive-algorithms, cs/algorithm-design/bowling, cs/algorithms/maximum-subarray, cs/algorithm-design/subproblem-design, cs/algorithm-design/lcs, cs/algorithm-design/lis, cs/dp-intervals-trees-subsets/coin-game, cs/algorithm-design/more-dynamic-programs, cs/dp-intervals-trees-subsets/arithmetic-parenthesization, cs/algorithm-design/piano-fingering]
+  read: [cs/algorithm-design/recursive-algorithms, cs/algorithm-design/bowling, cs/algorithms/maximum-subarray, cs/algorithm-design/subproblem-design, cs/algorithm-design/lcs, cs/algorithm-design/lis, cs/dp-intervals-trees-subsets/coin-game, cs/dp-intervals-trees-subsets/arithmetic-parenthesization, cs/algorithm-design/piano-fingering]
   prove: [thm-dp-time, prp-dp-relation, thm-maximum-subarray-scan, lem-lcs-relation, thm-lis-tails]
   homework: [prob-mit6006s20-7-q2, prob-mit6006s20-7-q4]
 - title: Pseudopolynomial time
   read: [cs/dp-knapsack/pseudopolynomial-time, cs/dp-knapsack/rod-cutting, cs/dp-knapsack/subset-sum, cs/dp-knapsack/knapsack]
   homework: [prob-mit6006s20-8-q2]
 - title: Greedy algorithms
-  read: [cs/greedy/greedy-algorithms, cs/greedy/weighted-interval-scheduling]
+  read: [cs/greedy/greedy-algorithms, cs/algorithm-design/weighted-interval-scheduling]
   prove: [thm-earliest-finish]
   homework: [prob-clrs3e-16-q1]

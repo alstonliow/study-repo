@@ -174,7 +174,7 @@ nodes:
   url: http://poj.org/problem?id=2663
   rating: 1
   lists: [cs97si]
-  practises: [cs/dp-intervals-trees-subsets/tri-tiling, math/combinatorics/lattice-paths-and-tilings/domino-tilings]
+  practises: [cs/algorithm-design/tri-tiling, math/combinatorics/lattice-paths-and-tilings/domino-tilings]
 - id: res-poj-number-game
   kind: problem
   title: 'Number Game'
@@ -680,7 +680,7 @@ nodes:
   title: 'The Stable Marriage Problem'
   at: {web: '3487'}
   url: http://poj.org/problem?id=3487
-  practises: [cs/graph-optimization/stable-matching]
+  practises: [cs/agt/matching-markets/stable-matching]
 - id: res-poj-toy-storage
   kind: problem
   title: 'Toy Storage'

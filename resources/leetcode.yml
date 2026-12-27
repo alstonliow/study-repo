@@ -186,7 +186,7 @@ nodes:
   url: https://leetcode.com/problems/path-sum-iii/
   difficulty: medium
   lists: [hot100]
-  practises: [cs/search-trees/binary-trees, cs/range-queries/prefix-sums]
+  practises: [cs/search-trees/binary-trees, cs/algorithm-patterns/prefix-sums]
 - id: res-leetcode-diameter-of-binary-tree
   kind: problem
   title: "Diameter of Binary Tree"
@@ -346,7 +346,7 @@ nodes:
   url: https://leetcode.com/problems/subarray-sum-equals-k/
   difficulty: medium
   lists: [hot100]
-  practises: [cs/data-structures/hashing, cs/range-queries/prefix-sums]
+  practises: [cs/data-structures/hashing, cs/algorithm-patterns/prefix-sums]
 - id: res-leetcode-find-median-from-data-stream
   kind: problem
   title: "Find Median from Data Stream"
@@ -1026,7 +1026,7 @@ nodes:
   url: https://leetcode.com/problems/product-of-array-except-self/
   difficulty: medium
   lists: [hot100, top150]
-  practises: [cs/range-queries/prefix-sums]
+  practises: [cs/algorithm-patterns/prefix-sums]
 - id: res-leetcode-number-of-provinces
   kind: problem
   title: "Number of Provinces"
@@ -1110,14 +1110,14 @@ nodes:
   at: {web: '1235'}
   url: https://leetcode.com/problems/maximum-profit-in-job-scheduling/
   difficulty: hard
-  practises: [cs/greedy/weighted-interval-scheduling]
+  practises: [cs/algorithm-design/weighted-interval-scheduling]
 - id: res-leetcode-maximum-earnings-from-taxi
   kind: problem
   title: "Maximum Earnings From Taxi"
   at: {web: '2008'}
   url: https://leetcode.com/problems/maximum-earnings-from-taxi/
   difficulty: medium
-  practises: [cs/greedy/weighted-interval-scheduling]
+  practises: [cs/algorithm-design/weighted-interval-scheduling]
 - id: res-leetcode-burst-balloons
   kind: problem
   title: "Burst Balloons"
@@ -1180,7 +1180,7 @@ nodes:
   at: {web: '912'}
   url: https://leetcode.com/problems/sort-an-array/
   difficulty: medium
-  practises: [cs/sorting/heap-sort]
+  practises: [cs/heaps/heap-sort]
 - id: res-leetcode-k-closest-points-to-origin
   kind: problem
   title: "K Closest Points to Origin"

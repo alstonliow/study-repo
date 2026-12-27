@@ -24,7 +24,7 @@ Trying all $n!$ permutations and checking each in $\Theta(n)$ time ("permutation
 
 ## The algorithms
 
-Each comparison sort has its own note: selection and insertion sort (@sec-cs-sorting-elementary-sorts), merge sort (@sec-cs-sorting-merge-sort), heap sort (@sec-cs-sorting-heap-sort) and quicksort (@sec-cs-sorting-quicksort). A sorted array can then be searched by binary search (@sec-cs-sorting-binary-search). No comparison sort beats $\Omega(n\log n)$ comparisons in the worst case (@thm-comparison-sort-lower-bound).
+Each comparison sort has its own note: selection and insertion sort (@sec-cs-sorting-elementary-sorts), merge sort (@sec-cs-sorting-merge-sort), heap sort (@sec-cs-heaps-heap-sort) and quicksort (@sec-cs-sorting-quicksort). A sorted array can then be searched by binary search (@sec-cs-sorting-binary-search). No comparison sort beats $\Omega(n\log n)$ comparisons in the worst case (@thm-comparison-sort-lower-bound).
 
 | algorithm | worst-case time | in place | stable |
 |---|---|---|---|

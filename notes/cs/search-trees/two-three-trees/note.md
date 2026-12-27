@@ -162,4 +162,4 @@ The algorithm deletes $k$ in $O(\log n)$ time and leaves a 2-3 tree.
 
 :::
 
-Allowing nodes with many keys gives B-trees (@sec-cs-data-structure-models-b-trees), the version used for data on disk.
+Allowing nodes with many keys gives B-trees (@sec-cs-search-trees-b-trees), the version used for data on disk.

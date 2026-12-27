@@ -1,7 +1,7 @@
 ---
 title: "Stable Matching: Incentives of the Proposal Algorithm"
 sources: [cs364a-10]
-requires: [cs/graph-optimization/stable-matching]
+requires: [cs/agt/matching-markets/stable-matching]
 status: draft
 ---
 

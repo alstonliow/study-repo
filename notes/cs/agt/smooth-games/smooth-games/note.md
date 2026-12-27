@@ -1,7 +1,7 @@
 ---
 title: "Smooth Games and Robust Price of Anarchy Bounds"
 sources: [cs364a-14]
-requires: [cs/agt/smooth-games/location-games, cs/agt/equilibrium-hierarchy/equilibrium-hierarchy]
+requires: [cs/agt/smooth-games/location-games, cs/agt/smooth-games/equilibrium-hierarchy]
 status: draft
 ---
 

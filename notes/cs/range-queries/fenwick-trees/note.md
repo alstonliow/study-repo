@@ -8,7 +8,7 @@ status: draft
 
 <!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 3, in our own wording; proofs written out in steps. The example and figures are our own. -->
 
-A prefix-sum array (@sec-cs-range-queries-prefix-sums) answers range sums in $O(1)$ but needs $O(n)$ work after every change of an entry. A *Fenwick tree* (binary indexed tree) supports both operations in $O(\log n)$ with one array of $n$ numbers.
+A prefix-sum array (@sec-cs-algorithm-patterns-prefix-sums) answers range sums in $O(1)$ but needs $O(n)$ work after every change of an entry. A *Fenwick tree* (binary indexed tree) supports both operations in $O(\log n)$ with one array of $n$ numbers.
 
 ::: {#def-fenwick-tree .definition name="Fenwick tree"}
 
