@@ -94,7 +94,7 @@ We prove the first statement.
 
 3. Let $w$ be the lowest common ancestor of $x$ and $y$ just before step $j$; it is touched at time $j$ and $x\le w\le y$. If $w\ne y$, the point $(w,j)$ is in the rectangle and not a corner (it may be $(x,j)$).
 
-4. Remaining case $z=x$ and $w=y$: before step $i$ the key $x$ is an ancestor of $y$, before step $j$ the key $y$ is an ancestor of $x$. So at some step $k$ with $i\le k<j$ a rotation made $y$ an ancestor of $x$. A rotation changes the ancestor relation of two keys only when one is the parent of the other, so both were visited at step $k$; then $(y,k)$ is in the rectangle and is not a corner.
+4. Remaining case $z=x$ and $w=y$: before step $i$ the key $x$ is an ancestor of $y$, before step $j$ the key $y$ is an ancestor of $x$. So at some step $k$ with $i\le k<j$ a rotation made $y$ an ancestor of $x$. A key gains a new descendant only when that key itself is rotated above its parent. So $y$ was rotated at step $k$, hence touched. The point $(y,k)$ lies in the rectangle, and it is neither $(x,i)$ nor $(y,j)$, because $x\ne y$ and $k<j$.
 
 :::
 
