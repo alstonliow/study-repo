@@ -36,7 +36,7 @@ $$
 
 :::
 
-To use the lemma one must evaluate $\text{even-succ}_k$ without storing it. The odd suffixes are ordered by their first letter of $T_k$ and then by the even suffix that follows, so the entries $(T_k[\mathrm{SA}_k[i]],\ \text{even-succ}_k(i))$ are sorted, and only the first-letter part changes slowly. Store the leading $\log n_k$ bits of the values by a unary differential encoding (about $\tfrac32n_k$ bits, recovered with $\operatorname{rank}$ and $\operatorname{select}$) and the remaining $2^k$ bits (the letter of $T_k$) explicitly.
+To use the lemma one must evaluate $\text{even-succ}_k$ without storing it. The odd suffixes are ordered by their first letter of $T_k$ and then by the even suffix that follows, so over the indices $i$ with $\mathrm{SA}_k[i]$ odd the entries $(T_k[\mathrm{SA}_k[i]],\ \text{even-succ}_k(i))$ are sorted, and only the first-letter part changes slowly. Only these entries are stored, since $\text{even-succ}_k(i)=i$ when $\mathrm{SA}_k[i]$ is even. Store the leading $\log n_k$ bits of the values by a unary differential encoding (about $\tfrac32n_k$ bits, recovered with $\operatorname{rank}$ and $\operatorname{select}$) and the remaining $2^k$ bits (the letter of $T_k$) explicitly.
 
 ::: {#thm-compact-suffix-array .theorem name="Compact suffix array (Grossi–Vitter, simplified)"}
 
