@@ -21,10 +21,10 @@ In the *colored predecessor* problem a set $S$ of $n$ $w$-bit integers, each col
 Any (randomised) static cell-probe data structure of $n^{O(1)}$ cells of $w$ bits for colored predecessor over $w$-bit keys and $w$-bit cells needs
 
 $$
-\Omega\!\left(\min\Bigl\{\frac{\log w}{\log\log w},\ \frac{\log n}{\log\log n}\Bigr\}\right)
+\Omega\!\left(\min\Bigl\{\log_wn,\ \frac{\log w}{\log\log n}\Bigr\}\right)
 $$
 
-probes in the worst case, and in terms of both parameters the cost is $\Omega\bigl(\min\{\log_{w}n,\ \log w/\log\log n\}\bigr)$. Combined with van Emde Boas trees and fusion trees this makes $\min\{\log_wn,\log w\}$ optimal up to a $\log\log$ factor: van Emde Boas trees are optimal for $w=\operatorname{polylog}n$ and fusion trees for $\log w=\Omega(\sqrt{\log n\log\log n})$.
+probes in the worst case. Combined with van Emde Boas trees and fusion trees this makes $\min\{\log_wn,\log w\}$ optimal up to a $\log\log$ factor: van Emde Boas trees are optimal for $w=\operatorname{polylog}n$ and fusion trees for $\log w=\Omega(\sqrt{\log n\log\log n})$.
 
 :::
 
