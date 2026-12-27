@@ -153,17 +153,19 @@ In @exm-max-flow-small the final residual network has no edge leaving $s$ with s
 
 ::: {#thm-flow-decomposition .theorem name="Flow decomposition"}
 
-Let $f$ be a flow (or a circulation) and $k$ the number of edges with $f(u,v)>0$. Then $f$ is a sum of at most $k$ flows, each sending a positive amount along one $s$–$t$ path or around one directed cycle, all on edges with $f>0$.
+Let $f$ be a flow with $|f|\ge0$ (or a circulation, where $|f|=0$) and $k$ the number of edges with $f(u,v)>0$. Then $f$ is a sum of at most $k$ flows, each sending a positive amount along one $s$–$t$ path or around one directed cycle, all on edges with $f>0$.
 
 :::
 
 ::: {.proof}
 
-1. If some edge carries positive flow, follow positive edges forward from it, and backward from it. By conservation one can always continue unless one reaches $t$ (forward) or $s$ (backward). So either a vertex repeats, giving a cycle of positive edges, or one obtains an $s$–$t$ path of positive edges.
+1. *Cycles.* While the edges with positive flow contain a directed cycle $T$, let $\Delta=\min_{e\in T}f(e)>0$ and subtract $\Delta$ along $T$ (and add it on the reverse edges). Conservation and the value stay the same, no positive edge becomes negative, and at least one edge loses its positive flow.
 
-2. Let $T$ be this path or cycle and $\Delta=\min_{e\in T}f(e)>0$. Subtract $\Delta$ along $T$ (and add it on the reverse edges). The rest is still a flow (or circulation), is still non-negative where it was, and has at least one fewer edge with positive flow.
+2. *Paths.* Now the positive edges form an acyclic graph. If there are any, take a maximal path $T$ of them. By conservation it can only start and end at $s$ or $t$, and its two ends differ. If it went from $t$ to $s$, then $s$ would have a positive edge in and none out, so $|f|<0$. So $T$ is an $s$–$t$ path, and no positive edge enters $s$.
 
-3. Repeat. After at most $k$ steps no edge carries positive flow, and the subtracted pieces add up to $f$.
+3. Subtract $\Delta=\min_{e\in T}f(e)$ along $T$. Since $|f|$ is the sum of the positive flows out of $s$, it is at least $\Delta$, so the value of the rest is again at least $0$, and step 2 applies again.
+
+4. Every subtraction takes the positive flow from at least one edge. After at most $k$ of them no edge carries positive flow, and the subtracted pieces add up to $f$.
 
 :::
 
