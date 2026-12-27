@@ -91,9 +91,9 @@ In clockwise order the sum is $-2A$.
 
 1. Fix the origin $o$. The term $\tfrac12\,p_i\times p_{i+1}$ is the signed area of the triangle $o\,p_i\,p_{i+1}$ (@prp-cross-product-2d): positive when the edge $p_ip_{i+1}$ goes counter-clockwise around $o$, negative otherwise.
 
-2. Take a point $x$ not on any edge and not on any ray from $o$ through a vertex. The ray from $o$ through $x$ crosses the boundary at finitely many points beyond $o$; between $o$ and $x$ the crossings alternate between edges going counter-clockwise and clockwise around $o$, ending with a counter-clockwise one exactly when $x$ is inside (the boundary is traversed counter-clockwise).
+2. Take a point $x$ not on any edge and not on any line through $o$ and a vertex. It lies in the triangle $o\,p_i\,p_{i+1}$ exactly when the ray from $o$ through $x$ meets the edge $p_ip_{i+1}$ beyond $x$. Walk along the ray from $x$ to infinity. The walk ends outside, and each crossing switches between inside and outside. The interior is on the left of every edge, so an edge that goes counter-clockwise around $o$ is crossed from inside to outside, and a clockwise one from outside to inside.
 
-3. So $x$ lies in the signed triangles with total weight $1$ if $x$ is inside the polygon and $0$ if outside. Integrating over the plane, the sum of the signed areas equals the area of the polygon.
+3. So the total weight of the signed triangles that contain $x$ is the number of exits minus the number of entries on this walk: $1$ if $x$ is inside the polygon and $0$ if outside. Integrating over the plane, the sum of the signed areas equals the area of the polygon.
 
 4. Reversing the order negates every term.
 
