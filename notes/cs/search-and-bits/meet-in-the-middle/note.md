@@ -1,7 +1,7 @@
 ---
 title: "Meet in the Middle"
 sources: []
-requires: [cs/sorting/binary-search, cs/dp-knapsack/subset-sum]
+requires: [cs/sorting/binary-search]
 aliases: [cs/algorithm-patterns/meet-in-the-middle]   # old ids (moved)
 status: draft
 ---
