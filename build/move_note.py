@@ -12,6 +12,7 @@ NEW. The script then keeps everything working (meta/SPEC.md §2.6):
   ids and note order) are rewritten to the new ids;
 - each moved note records its old id under `aliases` in its YAML, so the website
   keeps a redirect page at the old address and progress marks follow the note.
+  A note may move back to one of its own old ids, which then leaves `aliases`.
 
 Block ids (def-, thm-, rmk-, fig-, ...) never change, even when they contain the
 old folder name. The script moves folders with the file system; it never runs
@@ -62,8 +63,7 @@ def main(argv: list[str]) -> int:
     if clash:
         print(f"error: target already exists: {', '.join(clash)}")
         return 1
-    aliases = {a for n in repo.notes.values() for a in n.aliases}
-    clash = [n for n in moved.values() if n in aliases]
+    clash = [w for o, w in moved.items() if repo.alias_of.get(w, o) != o]     # its own old id is free: it moves back
     if clash:
         print(f"error: target is an old id kept as an alias: {', '.join(clash)}")
         return 1
@@ -98,7 +98,7 @@ def main(argv: list[str]) -> int:
         head = m.group(1)
         am = re.search(r"^aliases:\s*\[(.*?)\]\s*(#.*)?$", head, re.M)
         if am:
-            items = [x.strip() for x in am.group(1).split(",") if x.strip()]
+            items = [x.strip() for x in am.group(1).split(",") if x.strip() and x.strip() != w]
             note = "   " + am.group(2) if am.group(2) else ""
             head = head[:am.start()] + f"aliases: [{', '.join(items + [o])}]{note}" + head[am.end():]
         else:
