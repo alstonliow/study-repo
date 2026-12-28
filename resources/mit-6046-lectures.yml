@@ -23,118 +23,190 @@ nodes:
   title: Interval scheduling
   at:
     2015-spring: '1'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-1-course-overview-interval-scheduling/
+    youtube: 2P-yW7LQr08
 - id: res-mit-6046-lectures-divide-and-conquer
   kind: lecture
   title: Divide and conquer
   at:
     2015-spring: '2'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-2-divide-conquer-convex-hull-median-finding/
+    youtube: EzeYI7p9MjU
 - id: res-mit-6046-lectures-fft
   kind: lecture
   title: Fast Fourier transform
   at:
     2015-spring: '3'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-3-divide-conquer-fft/
+    youtube: iTMn0Kt18tg
 - id: res-mit-6046-lectures-van-emde-boas
   kind: lecture
   title: van Emde Boas trees
   at:
     2015-spring: '4'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-4-divide-conquer-van-emde-boas-trees/
+    youtube: hmReJCupbNU
 - id: res-mit-6046-lectures-amortization
   kind: lecture
   title: Amortization
   at:
     2015-spring: '5'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-5-amortization-amortized-analysis/
+    youtube: 3MpzavN3Mco
 - id: res-mit-6046-lectures-randomized
   kind: lecture
   title: Randomized algorithms
   at:
     2015-spring: '6'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-6-randomization-matrix-multiply-quicksort/
+    youtube: cNB2lADK3_s
 - id: res-mit-6046-lectures-skip-lists
   kind: lecture
   title: Skip lists
   at:
     2015-spring: '7'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-7-randomization-skip-lists/
+    youtube: 2g9OSRKJuzM
 - id: res-mit-6046-lectures-hashing
   kind: lecture
   title: Universal and perfect hashing
   at:
     2015-spring: '8'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-8-randomization-universal-perfect-hashing/
+    youtube: z0lJ2k0sl1g
 - id: res-mit-6046-lectures-augmentation
   kind: lecture
   title: Augmentation
   at:
     2015-spring: '9'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-9-augmentation-range-trees/
+    youtube: xVka6z1hu-I
 - id: res-mit-6046-lectures-dynamic-programming
   kind: lecture
   title: Dynamic programming
   at:
     2015-spring: '10'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-10-dynamic-programming-advanced-dp/
+    youtube: Tw1k46ywN6E
 - id: res-mit-6046-lectures-all-pairs
   kind: lecture
   title: All-pairs shortest paths
   at:
     2015-spring: '11'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-11-dynamic-programming-all-pairs-shortest-paths/
+    youtube: NzgFUwOaoIw
 - id: res-mit-6046-lectures-mst
   kind: lecture
   title: Greedy algorithms and minimum spanning trees
   at:
     2015-spring: '12'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-12-greedy-algorithms-minimum-spanning-tree/
+    youtube: tKwnms5iRBU
 - id: res-mit-6046-lectures-network-flow
   kind: lecture
   title: Network flow
   at:
     2015-spring: '13'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-13-incremental-improvement-max-flow-min-cut/
+    youtube: VYZGlgzr_As
 - id: res-mit-6046-lectures-flow-applications
   kind: lecture
   title: Flow applications
   at:
     2015-spring: '14'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-14-incremental-improvement-matching/
+    youtube: 8C_T4iTzPCU
 - id: res-mit-6046-lectures-linear-programming
   kind: lecture
   title: Linear programming
   at:
     2015-spring: '15'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-15-linear-programming-lp-reductions-simplex/
+    youtube: WwMz2fJwUCg
 - id: res-mit-6046-lectures-np-completeness
   kind: lecture
   title: NP-completeness
   at:
     2015-spring: '16'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-16-complexity-p-np-np-completeness-reductions/
+    youtube: eHZifpgyH_4
 - id: res-mit-6046-lectures-approximation
   kind: lecture
   title: Approximation algorithms
   at:
     2015-spring: '17'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-17-complexity-approximation-algorithms/
+    youtube: MEz1J9wY2iM
 - id: res-mit-6046-lectures-fixed-parameter
   kind: lecture
   title: Fixed-parameter algorithms
   at:
     2015-spring: '18'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-18-complexity-fixed-parameter-algorithms/
+    youtube: 4q-jmGrmxKs
 - id: res-mit-6046-lectures-distributed-1
   kind: lecture
   title: Distributed algorithms I
   at:
     2015-spring: '19'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-19-synchronous-distributed-algorithms-symmetry-breaking/
+    youtube: mUBmcbbJNf4
 - id: res-mit-6046-lectures-distributed-2
   kind: lecture
   title: Distributed algorithms II
   at:
     2015-spring: '20'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-20-asynchronous-distributed-algorithms-shortest-paths-spanning-trees/
+    youtube: EQjwWn-WrdI
 - id: res-mit-6046-lectures-crypto-hashing
   kind: lecture
   title: Cryptographic hashing
   at:
     2015-spring: '21'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-21-cryptography-hash-functions/
+    youtube: KqqOXndnvic
 - id: res-mit-6046-lectures-encryption
   kind: lecture
   title: Encryption
   at:
     2015-spring: '22'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-22-cryptography-encryption/
+    youtube: 9TNI2wHmaeI
 - id: res-mit-6046-lectures-cache-oblivious-1
   kind: lecture
   title: Cache-oblivious algorithms I
   at:
     2015-spring: '23'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-23-cache-oblivious-algorithms-medians-matrices/
+    youtube: CSqbjfCCLrU
 - id: res-mit-6046-lectures-cache-oblivious-2
   kind: lecture
   title: Cache-oblivious algorithms II
   at:
     2015-spring: '24'
+  video:
+    page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-24-cache-oblivious-algorithms-searching-sorting/
+    youtube: C6EWVBNCxsc
