@@ -79,7 +79,9 @@ make anim-gallery            # the gallery to dist-gallery/ and output-gallery/g
 
 The key-frame check fails on text under 28 px (`FS` in theme.ts), overlapping
 text, contrast under 4.5, content outside its region, a region less than half
-filled, and ghost labels. Review sheets: `python3 build/anim_sheet.py
+filled, and ghost labels. Chrome's fallback fonts (DejaVu, Liberation) set the
+size of `ex`, and so of the pseudocode maths in key frames: machines with other
+fonts give other frames. Review sheets: `python3 build/anim_sheet.py
 anim/output-gallery/gallery <dir>` (day|night pairs and deuteranopia).
 
 In `anim/`: `npm run dev` (Motion Canvas editor), `npm test`, `npm run serve`
