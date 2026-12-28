@@ -54,7 +54,7 @@ $C_m\times C_n\cong C_{mn}$ if and only if $\gcd(m,n)=1$.
 ```{=latex}
 \begin{center}
 \begin{tikzpicture}
-\foreach \i in {0,1,2}{\foreach \j in {0,1}{\node[small vertex, minimum size=8mm] (n\i\j) at (1.8*\i,1.4*\j) {\scriptsize $\i,\j$};}}
+\foreach \i in {0,1,2}{\foreach \j in {0,1}{\node[vertex] (n\i\j) at (1.8*\i,1.4*\j) {\scriptsize $\i,\j$};}}
 \draw[->, hl] (n00)--(n11); \draw[->, hl] (n11)--(n20); \draw[->, hl] (n20)--(n01); \draw[->, hl] (n01)--(n10); \draw[->, hl] (n10)--(n21); \draw[->, hl] (n21)--(n00);
 \node[lab] at (1.8,-0.8) {$C_3\times C_2$: adding $(1,1)$ visits all $6$ elements};
 \end{tikzpicture}
