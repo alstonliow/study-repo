@@ -25,153 +25,246 @@ nodes:
   title: The geometry of linear equations
   at:
     2011-fall: '1'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-1-the-geometry-of-linear-equations/
+    youtube: J7DzL2_Na80
 - id: res-mit-1806-lectures-elimination
   kind: lecture
   title: Elimination with matrices
   at:
     2011-fall: '2'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-2-elimination-with-matrices/
+    youtube: QVKj3LADCnA
 - id: res-mit-1806-lectures-multiplication-and-inverses
   kind: lecture
   title: Multiplication and inverse matrices
   at:
     2011-fall: '3'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-3-multiplication-and-inverse-matrices/
+    youtube: FX4C-JpTFgY
 - id: res-mit-1806-lectures-lu
   kind: lecture
   title: Factorization into A = LU
   at:
     2011-fall: '4'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-4-factorization-into-a-lu/
+    youtube: MsIvs_6vC38
 - id: res-mit-1806-lectures-transposes-permutations-spaces
   kind: lecture
   title: Transposes, permutations, vector spaces
   at:
     2011-fall: '5'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-5-transposes-permutations-spaces-r-n/
+    youtube: JibVXBElKL0
 - id: res-mit-1806-lectures-column-space-nullspace
   kind: lecture
   title: Column space and nullspace
   at:
     2011-fall: '6'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-6-column-space-and-nullspace/
+    youtube: 8o5Cmfpeo6g
 - id: res-mit-1806-lectures-solving-ax-0
   kind: lecture
   title: Solving Ax = 0
   at:
     2011-fall: '7'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-7-solving-ax-0-pivot-variables-special-solutions/
+    youtube: VqP2tREMvt0
 - id: res-mit-1806-lectures-solving-ax-b
   kind: lecture
   title: Solving Ax = b
   at:
     2011-fall: '8'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-8-solving-ax-b-row-reduced-form-r/
+    youtube: 9Q1q7s1jTzU
 - id: res-mit-1806-lectures-independence-basis-dimension
   kind: lecture
   title: Independence, basis and dimension
   at:
     2011-fall: '9'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-9-independence-basis-and-dimension/
+    youtube: yjBerM5jWsc
 - id: res-mit-1806-lectures-four-subspaces
   kind: lecture
   title: The four fundamental subspaces
   at:
     2011-fall: '10'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-10-the-four-fundamental-subspaces/
+    youtube: nHlE7EgJFds
 - id: res-mit-1806-lectures-matrix-spaces
   kind: lecture
   title: Matrix spaces, rank one, small-world graphs
   at:
     2011-fall: '11'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-11-matrix-spaces-rank-1-small-world-graphs/
+    youtube: 2IdtqGM6KWU
 - id: res-mit-1806-lectures-graphs-networks
   kind: lecture
   title: Graphs, networks, incidence matrices
   at:
     2011-fall: '12'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-12-graphs-networks-incidence-matrices/
+    youtube: 6-wh6yvk6uc
 - id: res-mit-1806-lectures-orthogonal-subspaces
   kind: lecture
   title: Orthogonal vectors and subspaces
   at:
     2011-fall: '14'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-14-orthogonal-vectors-and-subspaces/
+    youtube: YzZUIYRCE38
 - id: res-mit-1806-lectures-projections
   kind: lecture
   title: Projections onto subspaces
   at:
     2011-fall: '15'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-15-projections-onto-subspaces/
+    youtube: Y_Ac6KiQ1t0
 - id: res-mit-1806-lectures-least-squares
   kind: lecture
   title: Projection matrices and least squares
   at:
     2011-fall: '16'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-16-projection-matrices-and-least-squares/
+    youtube: osh80YCg_GM
 - id: res-mit-1806-lectures-gram-schmidt
   kind: lecture
   title: Orthogonal matrices and Gram–Schmidt
   at:
     2011-fall: '17'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-17-orthogonal-matrices-and-gram-schmidt/
+    youtube: 0MtwqhIwdrI
 - id: res-mit-1806-lectures-determinant-properties
   kind: lecture
   title: Properties of determinants
   at:
     2011-fall: '18'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-18-properties-of-determinants/
+    youtube: srxexLishgY
 - id: res-mit-1806-lectures-determinant-formulas
   kind: lecture
   title: Determinant formulas and cofactors
   at:
     2011-fall: '19'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-19-determinant-formulas-and-cofactors/
+    youtube: 23LLB9mNJvc
 - id: res-mit-1806-lectures-cramer-inverse-volume
   kind: lecture
   title: Cramer's rule, inverse matrix, volume
   at:
     2011-fall: '20'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-20-cramers-rule-inverse-matrix-and-volume/
+    youtube: QNpj-gOXW9M
 - id: res-mit-1806-lectures-eigenvalues
   kind: lecture
   title: Eigenvalues and eigenvectors
   at:
     2011-fall: '21'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-21-eigenvalues-and-eigenvectors/
+    youtube: cdZnhQjJu4I
 - id: res-mit-1806-lectures-diagonalization
   kind: lecture
   title: Diagonalization and powers
   at:
     2011-fall: '22'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-22-diagonalization-and-powers-of-a/
+    youtube: 13r9QY6cmjc
 - id: res-mit-1806-lectures-differential-equations
   kind: lecture
   title: Differential equations and exp(At)
   at:
     2011-fall: '23'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-23-differential-equations-and-exp-at/
+    youtube: IZqwi0wJovM
 - id: res-mit-1806-lectures-markov-fourier
   kind: lecture
   title: Markov matrices, Fourier series
   at:
     2011-fall: '24'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-24-markov-matrices-fourier-series/
+    youtube: lGGDIGizcQ0
 - id: res-mit-1806-lectures-symmetric-positive-definite
   kind: lecture
   title: Symmetric matrices and positive definiteness
   at:
     2011-fall: '25'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-25-symmetric-matrices-and-positive-definiteness/
+    youtube: UCc9q_cAhho
 - id: res-mit-1806-lectures-complex-fft
   kind: lecture
   title: Complex matrices, fast Fourier transform
   at:
     2011-fall: '26'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-26-complex-matrices-fast-fourier-transform/
+    youtube: M0Sa8fLOajA
 - id: res-mit-1806-lectures-positive-definite-minima
   kind: lecture
   title: Positive definite matrices and minima
   at:
     2011-fall: '27'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-27-positive-definite-matrices-and-minima/
+    youtube: vF7eyJ2g3kU
 - id: res-mit-1806-lectures-similar-jordan
   kind: lecture
   title: Similar matrices and Jordan form
   at:
     2011-fall: '28'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-28-similar-matrices-and-jordan-form/
+    youtube: TSdXJw83kyA
 - id: res-mit-1806-lectures-svd
   kind: lecture
   title: Singular value decomposition
   at:
     2011-fall: '29'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-29-singular-value-decomposition/
+    youtube: TX_vooSnhm8
 - id: res-mit-1806-lectures-linear-transformations
   kind: lecture
   title: Linear transformations and their matrices
   at:
     2011-fall: '30'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-30-linear-transformations-and-their-matrices/
+    youtube: Ts3o2I8_Mxc
 - id: res-mit-1806-lectures-change-of-basis
   kind: lecture
   title: Change of basis, image compression
   at:
     2011-fall: '31'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-31-change-of-basis-image-compression/
+    youtube: 0h43aV4aH7I
 - id: res-mit-1806-lectures-pseudoinverse
   kind: lecture
   title: Left and right inverses, pseudoinverse
   at:
     2011-fall: '33'
+  video:
+    page: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-33-left-and-right-inverses-pseudoinverse/
+    youtube: Go2aLo7ZOlU
