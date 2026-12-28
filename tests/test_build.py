@@ -104,6 +104,15 @@ class Repo(unittest.TestCase):
 
 
 class TestSite(Repo):
+    def test_reference_in_a_proof_title(self):
+        self.edit("notes/t/alpha/first/note.md", "::: {.proof}\n1. Trivial.",
+                  '::: {.proof name="Proof of @thm-widget"}\n1. Trivial, by @def-widget.')
+        page = (generate(self.root) / "notes/t/alpha/first.qmd").read_text(encoding="utf-8")
+        head = next(ln for ln in page.splitlines() if ln.startswith("::: {.proof name="))
+        self.assertRegex(head, r'^::: \{\.proof name="Proof of \[(?:[^"\\]|\\")*\]\(#thm-widget\)"\}$')
+        self.assertIn('data-note=\\"', head)                 # quotes escaped in the attribute
+        self.assertRegex(page, r'by \[[^\n]*data-note="')     # and left alone in the text
+
     def test_output_matches_expected(self):
         out = self.tmp / "out"
         copy_generated(generate(self.root), out)

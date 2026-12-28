@@ -173,16 +173,30 @@ def link_for(ref: str, here) -> str:
     return f"[{label}]({url}#{ref})"
 
 
+DIV_LINE = re.compile(r"^[ \t]*:{3,}[ \t]*\{.*$", re.M)
+
+
 def link_refs(text: str, here) -> str:
     """Turn @-references into links, except inside maths, where a Markdown link
     would show as raw text: there the reference becomes its plain title
-    (check.py reports such references as errors)."""
+    (check.py reports such references as errors). In the opening line of a div
+    (name="Proof of @thm-x") the quotes of the link are escaped: they would end
+    the attribute, and the div would show as text."""
+    heads = [m.span() for m in DIV_LINE.finditer(text)]
+
+    def links(start: int, end: int) -> str:
+        def link(r: re.Match) -> str:
+            s = link_for(r.group(1), here)
+            at = start + r.start()
+            return s.replace('"', '\\"') if any(a <= at < b for a, b in heads) else s
+        return REF.sub(link, text[start:end])
+
     out, last = [], 0
     for m in MATH.finditer(text):
-        out.append(REF.sub(lambda r: link_for(r.group(1), here), text[last:m.start()]))
+        out.append(links(last, m.start()))
         out.append(REF.sub(lambda r: RESOLVER.title(r.group(1)), m.group(0)))
         last = m.end()
-    out.append(REF.sub(lambda r: link_for(r.group(1), here), text[last:]))
+    out.append(links(last, len(text)))
     return "".join(out)
 
 
