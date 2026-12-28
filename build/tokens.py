@@ -222,12 +222,6 @@ def render(t: Tokens) -> dict[Path, str]:
     return out
 
 
-def defined_vars() -> set[str]:
-    """The CSS custom properties the tokens define."""
-    t = load()
-    return {CSS_PREFIX.get(g, '') + name for g in CSS_GROUPS for name, _ in entries(t[g])}
-
-
 def stale() -> list[str]:
     """Output files whose content differs from what the tokens give."""
     res = []
