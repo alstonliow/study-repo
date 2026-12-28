@@ -295,6 +295,42 @@ and `meta/sources.yml` was removed.
      website also has one page listing all of them by part and branch, with
      difficulty and list filters. Each card has the same progress mark as an
      exercise (New, Learned, Reviewing, Mastered), stored under the node id.
+7. **Recordings of lectures** (owner decision, 2026-12-28). A node may name the
+   recording of the lecture it stands for. The first four courses are MIT
+   18.06, 18.02, 6.006 and 6.046; any other host works the same way:
+
+   ```yaml
+   - id: res-mit-6006-lectures-sorting
+     kind: lecture
+     title: Sorting
+     at: {2020-spring: '3'}
+     video:
+       page: https://ocw.mit.edu/courses/.../resources/lecture-3-sets-and-sorting/
+       youtube: oS9aPzUNG-s
+     covers: [cs/sorting/merge-sort]
+     starts:
+       cs/sorting/merge-sort: 2487            # whole seconds (41:27)
+   ```
+
+   - `video` has `page` (the lecture's own page), `youtube` (the id of the
+     video), or both. An OCW page must be the page of one lecture, and the
+     number in its address must be the node's locator.
+   - `starts` says at which second the recording begins to teach a note or block
+     this node `covers`. It needs `video.youtube`, because the seconds belong to
+     that one recording: a recording is never exchanged while `starts` is there.
+     Seconds, not `41:27`, which YAML reads as a number of its own.
+   - A recording is given once, on one node; never on a `problem` node or on
+     the resource itself. It is not the node's `url`.
+   - A note is linked to a recording only through `covers` (§17.12.4), checked
+     against what the lecture really teaches, never through `sources`. A note
+     links to the minute (`youtube` with `starts`), a course page and the
+     Library to `page`.
+   - Only addresses, ids and seconds are stored. Captions and transcripts are
+     read outside the repository to find the minute and are never copied.
+   - `build/videos.py add` fills `video` from the course's video gallery,
+     matching by lecture number, and `build/videos.py check` asks the sites
+     whether the recordings are still there. It needs the network, so it is not
+     part of `make check` or CI.
 
 #### 17.12.8 Build order for phase 3
 
