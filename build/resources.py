@@ -27,6 +27,9 @@ YEAR = re.compile(r"\d{4}(?:-\d{2})?")      # `year:` on a resource or node: 202
 URL = re.compile(r"https://\S+")
 PROBLEM_URL = re.compile(r"https?://\S+")   # some judges (POJ) serve only http
 DIFFICULTIES = ("easy", "medium", "hard")   # an online problem's own rating (SPEC §17.12.7 item 6)
+YOUTUBE = re.compile(r"[A-Za-z0-9_-]{11}")   # `video: {youtube: ...}`: the id of the recording (SPEC §17.12.7 item 7)
+OCW_PAGE = re.compile(r"https://ocw\.mit\.edu/courses/[a-z0-9-]+/resources/(?P<slug>[a-z0-9_-]+)/")   # one lecture's page
+OCW_NUMBER = re.compile(r"(?:lecture|recitation)-(?P<n>\d+[a-z]?)(?:-|$)")     # the number in that page's slug
 
 
 @dataclass
@@ -153,6 +156,46 @@ class Resource:
                     self._at[(ed, loc)] = n
 
 
+def video_problems(item: dict, locators: list[str]) -> list[str]:
+    """What is wrong with a node's recording, `video` and `starts` (SPEC §17.12.7 item 7)."""
+    out = []
+    if "videos" in item:                       # unknown fields are kept silently, so the likely slip is named
+        out.append("the field is 'video', not 'videos'")
+    v, starts = item.get("video"), item.get("starts")
+    if "video" in item:
+        if item.get("kind") == "problem":
+            out.append("a problem node has no video")
+        if not isinstance(v, dict) or not v or set(v) - {"page", "youtube"}:
+            out.append("video must be a mapping with page, youtube or both")
+            v = {}
+        if "page" in v:
+            page = str(v["page"])
+            ocw = OCW_PAGE.fullmatch(page)
+            if not URL.fullmatch(page):
+                out.append("video.page must be an https URL")
+            elif page.startswith("https://ocw.mit.edu/") and not ocw:
+                out.append("video.page must be the page of one lecture (https://ocw.mit.edu/courses/.../resources/.../)")
+            elif ocw:
+                n = OCW_NUMBER.match(ocw["slug"])
+                if n and n["n"] not in locators:   # the gallery mixes lectures with other sessions
+                    out.append(f"video.page is number {n['n']}, but the node is at {', '.join(locators) or 'no locator'}")
+        if "youtube" in v and not (isinstance(v["youtube"], str) and YOUTUBE.fullmatch(v["youtube"])):
+            out.append("video.youtube must be a YouTube id (11 characters, quoted if YAML reads it as something else)")
+    if "starts" in item:
+        if not (isinstance(v, dict) and v.get("youtube")):
+            out.append("starts needs video.youtube: the seconds belong to that recording")
+        if not isinstance(starts, dict) or not starts:
+            out.append("starts must map covered ids to seconds")
+        else:
+            covers = {str(x) for x in item.get("covers") or []}
+            for eid, sec in starts.items():
+                if str(eid) not in covers:
+                    out.append(f"starts: '{eid}' is not under covers")
+                if not isinstance(sec, int) or isinstance(sec, bool) or sec < 0:
+                    out.append(f"starts: '{eid}' must be a whole number of seconds")
+    return out
+
+
 def parse(path: Path) -> Resource:
     d = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     problems: list[str] = []
@@ -164,6 +207,7 @@ def parse(path: Path) -> Resource:
     editions = [str(e["id"]) for e in d.get("editions") or []]
     nodes: dict[str, Node] = {}
     roots: list[str] = []
+    recordings: dict[str, str] = {}   # page or YouTube id -> the node that has it
 
     def walk(items, parent: str) -> list[str]:
         ids = []
@@ -179,6 +223,11 @@ def parse(path: Path) -> Resource:
                     problems.append(f"{nid}: edition '{ed}' is not listed under editions")
             nodes[nid] = Node(nid, str(item.get("kind", "")), str(item.get("title", "")), at, parent,
                               extra={k: v for k, v in item.items() if k not in ("id", "kind", "title", "at", "nodes")})
+            problems.extend(f"{nid}: {x}" for x in video_problems(item, list(at.values())))
+            for x in item["video"].values() if isinstance(item.get("video"), dict) else ():
+                if str(x) in recordings:
+                    problems.append(f"{nid}: video {x} is also {recordings[str(x)]}")
+                recordings.setdefault(str(x), nid)
             if "year" in item and not YEAR.fullmatch(str(item["year"])):
                 problems.append(f"{nid}: year must be like 2024 or 2025-26")
             if item.get("kind") == "problem":     # online practice problem (SPEC §17.12.7 item 6)
@@ -234,6 +283,9 @@ def parse(path: Path) -> Resource:
     for key in ("authors", "url"):
         if key in d and not d[key]:
             problems.append(f"'{key}' is empty; leave it out instead")
+    for key in ("video", "videos", "starts"):
+        if key in d:
+            problems.append(f"'{key}' belongs on a node, not on the resource")
     known = {"id", "kind", "title", "status", "editions", "legacy_keys", "nodes"}
     if "year" in d and not YEAR.fullmatch(str(d["year"])):
         problems.append("year must be like 2024 or 2025-26")
