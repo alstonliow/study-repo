@@ -12,7 +12,7 @@
 |---|---|---|
 | id (`#prob-...`) | yes | Unique across the repository |
 | `origin` | yes | `self` (written by the owner) or `external` (textbook, unit, open course); a coding exercise also allows `adapted` (§6.4) |
-| `source` | yes | Source key. If unknown: empty value plus a TODO comment; never guessed |
+| `source` | yes | Source key. If unknown: empty value plus a TODO comment; never guessed. A problem with `origin="self"` has no source: empty value, no TODO |
 | `level` | no | `easy`, `medium` or `hard`, filled in by the owner only; omitted if unknown |
 | `tags` | no | Comma-separated, lowercase, hyphenated |
 

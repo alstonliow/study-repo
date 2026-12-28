@@ -135,7 +135,7 @@ def check_notes() -> None:
                         withheld.add(bid)
                     if "source" not in kv:
                         errors.append(f"{where}: problem missing source")
-                    elif not kv["source"]:
+                    elif not kv["source"] and kv.get("origin") != "self":   # an own problem has none
                         warnings.append(f"{where}: problem has empty source (TODO)")
                 if "example" in classes and d.depth == 0 and (md.name == "code.md" or "origin" in kv):
                     origin = kv.get("origin")       # SPEC §5.9

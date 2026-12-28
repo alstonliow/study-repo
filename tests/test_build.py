@@ -722,6 +722,11 @@ def double(x):
         self.edit(self.SOL, 'for="prob-first-code"', 'for="prob-first-withheld"')
         self.assertError("'prob-first-withheld' is solution=\"withheld\" and must have no solution")
 
+    def test_empty_source_only_warned_for_external(self):
+        self.assertNotIn("problem has empty source", self.check().stdout)
+        self.edit("notes/t/alpha/review/exercise.md", 'origin="self" source=""', 'origin="external" source=""')
+        self.assertIn("problem has empty source", self.check().stdout)
+
     def test_heading_in_problem(self):
         self.edit("notes/t/alpha/first/exercise.md", "Statement two.",
                   "Statement two.\n\n# A heading")
