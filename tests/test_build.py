@@ -1721,6 +1721,92 @@ class TestResources(Repo):
 
 
 
+class TestVideos(Repo):
+    """The recording of a lecture node: `video` and `starts` (SPEC §17.12.7 item 7)."""
+
+    RES = "resources/talks.yml"
+    PAGE = "https://ocw.mit.edu/courses/9-99-demo-spring-2020/resources/lecture-3-widgets/"
+    GOOD = f"  video: {{page: {PAGE}, youtube: abcdefghij0}}\n  covers: [t/alpha/first]\n  starts: {{t/alpha/first: 95}}\n"
+
+    def write(self, fields: str = GOOD, more: str = "", top: str = "") -> str:
+        """The resource with one lecture (number 3) carrying these fields; what make check prints."""
+        (self.root / self.RES).write_text(
+            f"id: res-talks\nkind: course-notes\ntitle: Talks\n{top}editions:\n- id: 2020-spring\n  current: true\nnodes:\n"
+            f"- id: res-talks-widgets\n  kind: lecture\n  title: Widgets\n  at: {{2020-spring: '3'}}\n{fields}{more}", encoding="utf-8")
+        return self.check().stdout
+
+    def test_good(self):
+        self.assertIn("0 error(s)", self.write())
+        self.assertIn("0 error(s)", self.write("  video: {youtube: abcdefghij0}\n"))                    # YouTube only
+        self.assertIn("0 error(s)", self.write("  video: {page: https://talks.example/3}\n"))            # another host
+
+    def test_shape(self):
+        for bad, message in (
+                (f"  video: {self.PAGE}\n", "video must be a mapping with page, youtube or both"),
+                ("  video: {url: https://talks.example/3}\n", "video must be a mapping"),
+                ("  video: {page: http://talks.example/3}\n", "video.page must be an https URL"),
+                ("  video: {page: https://ocw.mit.edu/courses/9-99-demo-spring-2020/}\n", "must be the page of one lecture"),
+                ("  video: {youtube: abc}\n", "video.youtube must be a YouTube id"),
+                ("  videos: {youtube: abcdefghij0}\n", "the field is 'video', not 'videos'")):
+            self.assertIn(message, self.write(bad), bad)
+        self.assertIn("'video' belongs on a node", self.write(top="video: {youtube: abcdefghij0}\n"))
+
+    def test_page_of_another_lecture(self):
+        out = self.write(self.GOOD.replace("lecture-3-", "lecture-13-"))
+        self.assertIn("res-talks-widgets: video.page is number 13, but the node is at 3", out)
+
+    def test_starts(self):
+        self.assertIn("'t/alpha/first' must be a whole number of seconds", self.write(self.GOOD.replace("95", "'1:35'")))
+        self.assertIn("'t/alpha/second' is not under covers", self.write(self.GOOD.replace("starts: {t/alpha/first", "starts: {t/alpha/second")))
+        self.assertIn("starts needs video.youtube", self.write(self.GOOD.replace(", youtube: abcdefghij0", "")))
+
+    def test_same_recording_twice(self):
+        out = self.write(more="- id: res-talks-gadgets\n  kind: lecture\n  title: Gadgets\n  at: {2020-spring: '4'}\n"
+                              "  video: {youtube: abcdefghij0}\n")
+        self.assertIn("res-talks-gadgets: video abcdefghij0 is also res-talks-widgets", out)
+
+    # ---- build/videos.py add, on a gallery page of our own in the markup OCW uses
+
+    def gallery(self, *items: tuple[str, str, str]) -> str:
+        page = self.tmp / "gallery.html"
+        page.write_text("".join(
+            f'<div class="video-gallery-card">\n<a class="video-link" href="/courses/9-99-demo-spring-2020/resources/{slug}/">'
+            f'<img src="https://img.youtube.com/vi/{yid}/default.jpg"/><h5 class="video-title">{title}</h5></a></div>\n'
+            for slug, title, yid in items), encoding="utf-8")
+        return page.as_uri()
+
+    def test_add_matches_by_number_and_keeps_the_file(self):
+        more = "# a comment after it\n- id: res-talks-gadgets\n  kind: lecture\n  title: Gadgets\n  at:\n    2020-spring: '4'\n  # last\n"
+        self.write("  # about widgets\n", more)
+        before = (self.root / self.RES).read_text()
+        url = self.gallery(("problem-session-1", "Problem Session 1", "session0001"), ("lecture-3-widgets", "Lecture 3: Widgets", "-idgets0003"),
+                           ("lecture-4-gadgets", "Lecture 5: Misprint", "gadgets0004"))
+        dry = run("videos.py", self.root, "add", "talks", url)
+        self.assertEqual((self.root / self.RES).read_text(), before)
+        self.assertIn("Widgets  |  Lecture 3: Widgets", dry.stdout)
+        self.assertIn("not ours         Problem Session 1", dry.stdout)
+        self.assertIn("no video      4  Gadgets", dry.stdout)          # title and address disagree: no number, no match
+        self.assertEqual(run("videos.py", self.root, "add", "talks", url, "--write").returncode, 0)
+        self.assertEqual((self.root / self.RES).read_text(), before.replace(
+            "  at: {2020-spring: '3'}\n", f"  at: {{2020-spring: '3'}}\n  video:\n    page: {self.PAGE}\n    youtube: -idgets0003\n"))
+        self.assertIn("0 error(s)", self.check().stdout)
+        self.assertIn("0 to add, 1 already there", run("videos.py", self.root, "add", "talks", url).stdout)
+
+    def test_add_never_moves_starts_to_another_recording(self):
+        self.write()
+        url = self.gallery(("lecture-3-widgets", "Lecture 3: Widgets", "another0003"))
+        r = run("videos.py", self.root, "add", "talks", url, "--write", "--replace")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("clear its `starts` first", r.stdout)
+        self.write(self.GOOD.split("  starts")[0])
+        self.assertEqual(run("videos.py", self.root, "add", "talks", url, "--write").returncode, 1)       # only with --replace
+        self.assertEqual(run("videos.py", self.root, "add", "talks", url, "--write", "--replace").returncode, 0)
+        text = (self.root / self.RES).read_text()
+        self.assertIn("youtube: another0003", text)
+        self.assertNotIn("abcdefghij0", text)
+        self.assertIn("covers: [t/alpha/first]", text)
+
+
 class TestLibrary(Repo):
     """covers, citations and the Library (SPEC §17.12.4–§17.12.7)."""
 
