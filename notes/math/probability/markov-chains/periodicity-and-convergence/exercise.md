@@ -1,4 +1,4 @@
-<!-- TODO: Owner-created problem; no external source. -->
+<!-- Owner-created problem; no external source. -->
 
 ::: {.problem #prob-periodicity-convergence-bipartite-chain origin="self" source=""}
 Consider a Markov chain with state space $S=\{0,1,2,3,4\}$ and transition matrix
