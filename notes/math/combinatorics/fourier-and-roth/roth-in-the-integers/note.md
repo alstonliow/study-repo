@@ -114,7 +114,7 @@ In $\mathbb F_3^n$ every step keeps a $\frac13$ fraction of the space, giving $N
 \foreach \i in {0,...,11}{\node[dot] at (\i*0.5,0) {};}
 \foreach \i in {0,3,6,9}{\node[hl dot] at (\i*0.5,0) {};}
 \draw[->,emph] (0,0.35) to[bend left=30] node[above,tick] {$d$} (1.5,0.35);
-\foreach \i in {1,4,7,10}{\node[small vertex,inner sep=0pt] at (\i*0.5,-0.7) {};}
+\foreach \i in {1,4,7,10}{\node[hollow dot] at (\i*0.5,-0.7) {};}
 \node[tick] at (2.8,-1.2) {$e(x\theta)$ is almost constant along each progression of difference $d$};
 \end{tikzpicture}
 \end{center}
