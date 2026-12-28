@@ -23,158 +23,254 @@ nodes:
   title: Vectors and the dot product
   at:
     2007-fall: '1'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-1-dot-product/
+    youtube: PxCxlsl_YwY
 - id: res-mit-1802-lectures-determinants-and-the-cross-product
   kind: lecture
   title: Determinants and the cross product
   at:
     2007-fall: '2'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-2-determinants/
+    youtube: 9FLItlbBUPY
 - id: res-mit-1802-lectures-planes-matrices-and-inverses
   kind: lecture
   title: Planes, matrices and inverses
   at:
     2007-fall: '3'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-3-matrices/
+    youtube: bHdzkFrgRcA
 - id: res-mit-1802-lectures-equations-of-planes-and-square-systems
   kind: lecture
   title: Equations of planes and square systems
   at:
     2007-fall: '4'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-4-square-systems/
+    youtube: YBajUR3EFSM
 - id: res-mit-1802-lectures-lines-and-parametric-curves
   kind: lecture
   title: Lines and parametric curves
   at:
     2007-fall: '5'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-5-parametric-equations/
+    youtube: 57jzPlxf4fk
 - id: res-mit-1802-lectures-velocity-acceleration-kepler-s-second-law
   kind: lecture
   title: Velocity, acceleration, Kepler's second law
   at:
     2007-fall: '6'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-6-keplers-second-law/
+    youtube: 0D4BbCa4gHo
 - id: res-mit-1802-lectures-functions-of-several-variables-and-partial-derivatives
   kind: lecture
   title: Functions of several variables and partial derivatives
   at:
     2007-fall: '8'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-8-partial-derivatives/
+    youtube: dK3NEf13nPc
 - id: res-mit-1802-lectures-tangent-planes-critical-points-least-squares
   kind: lecture
   title: Tangent planes, critical points, least squares
   at:
     2007-fall: '9'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-9-max-min-and-least-squares/
+    youtube: UYe98CcxPbs
 - id: res-mit-1802-lectures-second-derivative-test
   kind: lecture
   title: Second derivative test
   at:
     2007-fall: '10'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-10-second-derivative-test/
+    youtube: 3_goGnJm5sA
 - id: res-mit-1802-lectures-differentials-and-the-chain-rule
   kind: lecture
   title: Differentials and the chain rule
   at:
     2007-fall: '11'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-11-chain-rule/
+    youtube: 7eZVshlT33Q
 - id: res-mit-1802-lectures-gradient-and-directional-derivative
   kind: lecture
   title: Gradient and directional derivative
   at:
     2007-fall: '12'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-12-gradient/
+    youtube: 2XraaWefBd8
 - id: res-mit-1802-lectures-lagrange-multipliers
   kind: lecture
   title: Lagrange multipliers
   at:
     2007-fall: '13'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-13-lagrange-multipliers/
+    youtube: 15HVevXRsBA
 - id: res-mit-1802-lectures-non-independent-variables
   kind: lecture
   title: Non-independent variables
   at:
     2007-fall: '14'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-14-non-independent-variables/
+    youtube: 23xbkrpQuAo
 - id: res-mit-1802-lectures-partial-differential-equations-review
   kind: lecture
   title: Partial differential equations; review
   at:
     2007-fall: '15'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-15-partial-differential-equations/
+    youtube: ChiM2-MV-qM
 - id: res-mit-1802-lectures-double-integrals
   kind: lecture
   title: Double integrals
   at:
     2007-fall: '16'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-16-double-integrals/
+    youtube: YP_B0AapU0c
 - id: res-mit-1802-lectures-polar-coordinates-mass-and-moments
   kind: lecture
   title: Polar coordinates; mass and moments
   at:
     2007-fall: '17'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-17-polar-coordinates/
+    youtube: 60e4hdCi1D4
 - id: res-mit-1802-lectures-change-of-variables
   kind: lecture
   title: Change of variables
   at:
     2007-fall: '18'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-18-change-of-variables/
+    youtube: UZb9hZIAvL4
 - id: res-mit-1802-lectures-vector-fields-and-line-integrals
   kind: lecture
   title: Vector fields and line integrals
   at:
     2007-fall: '19'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-19-vector-fields/
+    youtube: xrypSZU8cBE
 - id: res-mit-1802-lectures-path-independence-and-conservative-fields
   kind: lecture
   title: Path independence and conservative fields
   at:
     2007-fall: '20'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-20-path-independence/
+    youtube: o7UCBjGsRTE
 - id: res-mit-1802-lectures-gradient-fields-potentials-curl
   kind: lecture
   title: Gradient fields, potentials, curl
   at:
     2007-fall: '21'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-21-gradient-fields/
+    youtube: z5TPjZrsp2k
 - id: res-mit-1802-lectures-green-s-theorem
   kind: lecture
   title: Green's theorem
   at:
     2007-fall: '22'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-22-greens-theorem/
+    youtube: tYdoS0tkAHA
 - id: res-mit-1802-lectures-flux-and-the-normal-form-of-green-s-theorem
   kind: lecture
   title: Flux and the normal form of Green's theorem
   at:
     2007-fall: '23'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-23-flux/
+    youtube: _CdoRiNSrqI
 - id: res-mit-1802-lectures-simply-connected-regions-review
   kind: lecture
   title: Simply connected regions; review
   at:
     2007-fall: '24'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-24-simply-connected-regions/
+    youtube: PnPIqh7Frlw
 - id: res-mit-1802-lectures-triple-integrals
   kind: lecture
   title: Triple integrals
   at:
     2007-fall: '25'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-25-triple-integrals/
+    youtube: 44R5HgbrUmc
 - id: res-mit-1802-lectures-spherical-coordinates-and-gravitation
   kind: lecture
   title: Spherical coordinates and gravitation
   at:
     2007-fall: '26'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-26-spherical-coordinates/
+    youtube: RMBGQtwkoyU
 - id: res-mit-1802-lectures-vector-fields-in-space-and-flux
   kind: lecture
   title: Vector fields in space and flux
   at:
     2007-fall: '27'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-27-vector-fields-in-3d/
+    youtube: phk05iSMezA
 - id: res-mit-1802-lectures-flux-through-graphs-the-divergence-theorem
   kind: lecture
   title: Flux through graphs; the divergence theorem
   at:
     2007-fall: '28'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-28-divergence-theorem/
+    youtube: WfEQabCGAqI
 - id: res-mit-1802-lectures-divergence-theorem-proof-and-diffusion
   kind: lecture
   title: 'Divergence theorem: proof and diffusion'
   at:
     2007-fall: '29'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-29-divergence-theorem-cont/
+    youtube: wu8kXZSAp20
 - id: res-mit-1802-lectures-line-integrals-in-space-and-curl
   kind: lecture
   title: Line integrals in space and curl
   at:
     2007-fall: '30'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-30-line-integrals/
+    youtube: seO7-TwXH_I
 - id: res-mit-1802-lectures-stokes-theorem
   kind: lecture
   title: Stokes' theorem
   at:
     2007-fall: '31'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-31-stokes-theorem/
+    youtube: tzoYhe3H5dM
 - id: res-mit-1802-lectures-stokes-theorem-and-path-independence
   kind: lecture
   title: Stokes' theorem and path independence
   at:
     2007-fall: '32'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-32-stokes-theorem-cont/
+    youtube: sr7kCpzAuYw
 - id: res-mit-1802-lectures-div-and-curl-in-physics
   kind: lecture
   title: Div and curl in physics
   at:
     2007-fall: '33'
+  video:
+    page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-33-maxwells-equations/
+    youtube: BChhAS1sFvA
