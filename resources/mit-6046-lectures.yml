@@ -26,6 +26,15 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-1-course-overview-interval-scheduling/
     youtube: 2P-yW7LQr08
+  covers:
+  - cs/algorithm-design/weighted-interval-scheduling
+  - cs/greedy/greedy-algorithms
+  starts:
+    cs/algorithm-design/weighted-interval-scheduling: 3718
+    cs/greedy/greedy-algorithms: 1048
+  frames:
+    cs/algorithm-design/weighted-interval-scheduling: 4716
+    cs/greedy/greedy-algorithms: 3630
 - id: res-mit-6046-lectures-divide-and-conquer
   kind: lecture
   title: Divide and conquer
@@ -34,6 +43,18 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-2-divide-conquer-convex-hull-median-finding/
     youtube: EzeYI7p9MjU
+  covers:
+  - cs/computational-geometry/convex-hull
+  - cs/selection/median-of-medians
+  - def-select
+  starts:
+    cs/computational-geometry/convex-hull: 412
+    cs/selection/median-of-medians: 3145
+    def-select: 3145
+  frames:
+    cs/computational-geometry/convex-hull: 1580
+    cs/selection/median-of-medians: 4704
+    def-select: 3249
 - id: res-mit-6046-lectures-fft
   kind: lecture
   title: Fast Fourier transform
@@ -42,6 +63,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-3-divide-conquer-fft/
     youtube: iTMn0Kt18tg
+  covers:
+  - cs/algorithm-topics/fast-fourier-transform
+  starts:
+    cs/algorithm-topics/fast-fourier-transform: 51
+  frames:
+    cs/algorithm-topics/fast-fourier-transform: 3880
 - id: res-mit-6046-lectures-van-emde-boas
   kind: lecture
   title: van Emde Boas trees
@@ -50,6 +77,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-4-divide-conquer-van-emde-boas-trees/
     youtube: hmReJCupbNU
+  covers:
+  - cs/integer-data-structures/van-emde-boas
+  starts:
+    cs/integer-data-structures/van-emde-boas: 67
+  frames:
+    cs/integer-data-structures/van-emde-boas: 3405
 - id: res-mit-6046-lectures-amortization
   kind: lecture
   title: Amortization
@@ -58,6 +91,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-5-amortization-amortized-analysis/
     youtube: 3MpzavN3Mco
+  covers:
+  - cs/data-structures/amortized-analysis
+  starts:
+    cs/data-structures/amortized-analysis: 98
+  frames:
+    cs/data-structures/amortized-analysis: 2835
 - id: res-mit-6046-lectures-randomized
   kind: lecture
   title: Randomized algorithms
@@ -66,6 +105,18 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-6-randomization-matrix-multiply-quicksort/
     youtube: cNB2lADK3_s
+  covers:
+  - cs/algorithms/randomized-algorithms
+  - cs/algorithm-topics/freivalds
+  - cs/sorting/quicksort
+  starts:
+    cs/algorithms/randomized-algorithms: 68
+    cs/algorithm-topics/freivalds: 666
+    cs/sorting/quicksort: 2990
+  frames:
+    cs/algorithms/randomized-algorithms: 440
+    cs/algorithm-topics/freivalds: 1493
+    cs/sorting/quicksort: 3270
 - id: res-mit-6046-lectures-skip-lists
   kind: lecture
   title: Skip lists
@@ -74,6 +125,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-7-randomization-skip-lists/
     youtube: 2g9OSRKJuzM
+  covers:
+  - cs/search-trees/skip-lists
+  starts:
+    cs/search-trees/skip-lists: 283
+  frames:
+    cs/search-trees/skip-lists: 1949
 - id: res-mit-6046-lectures-hashing
   kind: lecture
   title: Universal and perfect hashing
@@ -82,6 +139,17 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-8-randomization-universal-perfect-hashing/
     youtube: z0lJ2k0sl1g
+  covers:
+  - cs/hashing/perfect-hashing
+  - def-universal-hash-family
+  - thm-chain-length
+  starts:
+    cs/hashing/perfect-hashing: 1895
+    def-universal-hash-family: 946
+    thm-chain-length: 1144
+  frames:
+    cs/hashing/perfect-hashing: 4400
+    def-universal-hash-family: 1111
 - id: res-mit-6046-lectures-augmentation
   kind: lecture
   title: Augmentation
@@ -90,6 +158,21 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-9-augmentation-range-trees/
     youtube: xVka6z1hu-I
+  covers:
+  - cs/search-trees/augmented-search-trees
+  - cs/search-trees/order-statistic-trees
+  - cs/range-queries/range-trees
+  - def-subtree-augmentation
+  starts:
+    cs/search-trees/augmented-search-trees: 96
+    cs/search-trees/order-statistic-trees: 566
+    cs/range-queries/range-trees: 3545
+    def-subtree-augmentation: 96
+  frames:
+    cs/search-trees/augmented-search-trees: 501
+    cs/search-trees/order-statistic-trees: 1139
+    cs/range-queries/range-trees: 4880
+    def-subtree-augmentation: 501
 - id: res-mit-6046-lectures-dynamic-programming
   kind: lecture
   title: Dynamic programming
@@ -98,6 +181,18 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-10-dynamic-programming-advanced-dp/
     youtube: Tw1k46ywN6E
+  covers:
+  - cs/dp-intervals-trees-subsets/longest-palindromic-subsequence
+  - cs/dp-intervals-trees-subsets/optimal-bst
+  - cs/dp-intervals-trees-subsets/coin-game
+  starts:
+    cs/dp-intervals-trees-subsets/longest-palindromic-subsequence: 321
+    cs/dp-intervals-trees-subsets/optimal-bst: 1322
+    cs/dp-intervals-trees-subsets/coin-game: 3253
+  frames:
+    cs/dp-intervals-trees-subsets/longest-palindromic-subsequence: 965
+    cs/dp-intervals-trees-subsets/optimal-bst: 3220
+    cs/dp-intervals-trees-subsets/coin-game: 4544
 - id: res-mit-6046-lectures-all-pairs
   kind: lecture
   title: All-pairs shortest paths
@@ -106,6 +201,26 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-11-dynamic-programming-all-pairs-shortest-paths/
     youtube: NzgFUwOaoIw
+  covers:
+  - cs/shortest-paths/all-pairs-shortest-paths
+  - cs/shortest-paths/johnson
+  - cs/shortest-paths/shortest-paths-by-squaring
+  - cs/shortest-paths/floyd-warshall
+  - def-difference-constraints
+  - thm-difference-constraints
+  starts:
+    cs/shortest-paths/all-pairs-shortest-paths: 425
+    cs/shortest-paths/johnson: 3574
+    cs/shortest-paths/shortest-paths-by-squaring: 2106
+    cs/shortest-paths/floyd-warshall: 2988
+    def-difference-constraints: 4115
+    thm-difference-constraints: 4115
+  frames:
+    cs/shortest-paths/all-pairs-shortest-paths: 772
+    cs/shortest-paths/johnson: 3985
+    cs/shortest-paths/shortest-paths-by-squaring: 2656
+    cs/shortest-paths/floyd-warshall: 3337
+    def-difference-constraints: 4247
 - id: res-mit-6046-lectures-mst
   kind: lecture
   title: Greedy algorithms and minimum spanning trees
@@ -114,6 +229,18 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-12-greedy-algorithms-minimum-spanning-tree/
     youtube: tKwnms5iRBU
+  covers:
+  - cs/spanning-trees/kruskal
+  - cs/spanning-trees/minimum-spanning-trees
+  - cs/spanning-trees/prim
+  starts:
+    cs/spanning-trees/kruskal: 4001
+    cs/spanning-trees/minimum-spanning-trees: 238
+    cs/spanning-trees/prim: 2540
+  frames:
+    cs/spanning-trees/kruskal: 4344
+    cs/spanning-trees/minimum-spanning-trees: 2374
+    cs/spanning-trees/prim: 3038
 - id: res-mit-6046-lectures-network-flow
   kind: lecture
   title: Network flow
@@ -122,6 +249,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-13-incremental-improvement-max-flow-min-cut/
     youtube: VYZGlgzr_As
+  covers:
+  - cs/graph-optimization/maximum-flow
+  starts:
+    cs/graph-optimization/maximum-flow: 170
+  frames:
+    cs/graph-optimization/maximum-flow: 4636
 - id: res-mit-6046-lectures-flow-applications
   kind: lecture
   title: Flow applications
@@ -130,6 +263,18 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-14-incremental-improvement-matching/
     youtube: 8C_T4iTzPCU
+  covers:
+  - exm-baseball-elimination
+  - cs/graph-optimization/ford-fulkerson
+  - thm-max-flow-min-cut
+  starts:
+    exm-baseball-elimination: 3081
+    cs/graph-optimization/ford-fulkerson: 357
+    thm-max-flow-min-cut: 997
+  frames:
+    exm-baseball-elimination: 4100
+    cs/graph-optimization/ford-fulkerson: 645
+    thm-max-flow-min-cut: 2071
 - id: res-mit-6046-lectures-linear-programming
   kind: lecture
   title: Linear programming
@@ -138,6 +283,18 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-15-linear-programming-lp-reductions-simplex/
     youtube: WwMz2fJwUCg
+  covers:
+  - cs/approximation-algorithms/linear-programming
+  - def-dual-lp
+  - def-simplex-method
+  starts:
+    cs/approximation-algorithms/linear-programming: 165
+    def-dual-lp: 1348
+    def-simplex-method: 3554
+  frames:
+    cs/approximation-algorithms/linear-programming: 700
+    def-dual-lp: 1883
+    def-simplex-method: 4617
 - id: res-mit-6046-lectures-np-completeness
   kind: lecture
   title: NP-completeness
@@ -146,6 +303,25 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-16-complexity-p-np-np-completeness-reductions/
     youtube: eHZifpgyH_4
+  covers:
+  - def-np
+  - def-polynomial-reduction
+  - prp-np-complete-consequences
+  - def-3sat
+  - def-3dm
+  - thm-subset-sum-np-complete
+  - cor-partition-np-complete
+  starts:
+    def-np: 128
+    def-polynomial-reduction: 847
+    prp-np-complete-consequences: 1091
+    def-3sat: 341
+    def-3dm: 2787
+    thm-subset-sum-np-complete: 3697
+    cor-partition-np-complete: 4211
+  frames:
+    def-np: 680
+    def-3sat: 450
 - id: res-mit-6046-lectures-approximation
   kind: lecture
   title: Approximation algorithms
@@ -154,6 +330,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-17-complexity-approximation-algorithms/
     youtube: MEz1J9wY2iM
+  covers:
+  - cs/approximation-algorithms/approximation-algorithms
+  starts:
+    cs/approximation-algorithms/approximation-algorithms: 229
+  frames:
+    cs/approximation-algorithms/approximation-algorithms: 1200
 - id: res-mit-6046-lectures-fixed-parameter
   kind: lecture
   title: Fixed-parameter algorithms
@@ -162,6 +344,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-18-complexity-fixed-parameter-algorithms/
     youtube: 4q-jmGrmxKs
+  covers:
+  - cs/approximation-algorithms/fixed-parameter-algorithms
+  starts:
+    cs/approximation-algorithms/fixed-parameter-algorithms: 166
+  frames:
+    cs/approximation-algorithms/fixed-parameter-algorithms: 1637
 - id: res-mit-6046-lectures-distributed-1
   kind: lecture
   title: Distributed algorithms I
@@ -170,6 +358,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-19-synchronous-distributed-algorithms-symmetry-breaking/
     youtube: mUBmcbbJNf4
+  covers:
+  - cs/algorithm-topics/distributed-algorithms
+  starts:
+    cs/algorithm-topics/distributed-algorithms: 340
+  frames:
+    cs/algorithm-topics/distributed-algorithms: 3410
 - id: res-mit-6046-lectures-distributed-2
   kind: lecture
   title: Distributed algorithms II
@@ -178,6 +372,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-20-asynchronous-distributed-algorithms-shortest-paths-spanning-trees/
     youtube: EQjwWn-WrdI
+  covers:
+  - def-asynchronous-model
+  starts:
+    def-asynchronous-model: 1442
+  frames:
+    def-asynchronous-model: 1608
 - id: res-mit-6046-lectures-crypto-hashing
   kind: lecture
   title: Cryptographic hashing
@@ -186,6 +386,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-21-cryptography-hash-functions/
     youtube: KqqOXndnvic
+  covers:
+  - cs/message-integrity/cryptographic-hash-functions
+  starts:
+    cs/message-integrity/cryptographic-hash-functions: 82
+  frames:
+    cs/message-integrity/cryptographic-hash-functions: 1742
 - id: res-mit-6046-lectures-encryption
   kind: lecture
   title: Encryption
@@ -194,6 +400,18 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-22-cryptography-encryption/
     youtube: 9TNI2wHmaeI
+  covers:
+  - cs/public-key-encryption/public-key-cryptography
+  - math/discrete/number-theory/rsa
+  - math/discrete/number-theory/diffie-hellman
+  starts:
+    cs/public-key-encryption/public-key-cryptography: 208
+    math/discrete/number-theory/rsa: 2450
+    math/discrete/number-theory/diffie-hellman: 1287
+  frames:
+    cs/public-key-encryption/public-key-cryptography: 2355
+    math/discrete/number-theory/rsa: 2868
+    math/discrete/number-theory/diffie-hellman: 1557
 - id: res-mit-6046-lectures-cache-oblivious-1
   kind: lecture
   title: Cache-oblivious algorithms I
@@ -202,6 +420,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-23-cache-oblivious-algorithms-medians-matrices/
     youtube: CSqbjfCCLrU
+  covers:
+  - cs/data-structure-models/cache-oblivious-algorithms
+  starts:
+    cs/data-structure-models/cache-oblivious-algorithms: 64
+  frames:
+    cs/data-structure-models/cache-oblivious-algorithms: 3297
 - id: res-mit-6046-lectures-cache-oblivious-2
   kind: lecture
   title: Cache-oblivious algorithms II
@@ -210,3 +434,9 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-24-cache-oblivious-algorithms-searching-sorting/
     youtube: C6EWVBNCxsc
+  covers:
+  - thm-veb-layout
+  starts:
+    thm-veb-layout: 1208
+  frames:
+    thm-veb-layout: 1532
