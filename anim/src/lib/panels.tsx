@@ -252,8 +252,7 @@ export class Caption {
     next.y(14);
     this.cur = next;
     yield* all(
-      old.opacity(0, dur),
-      old.y(-14, dur),
+      old.opacity(0, dur), // fades where it stands: the web player crops the canvas right above it
       next.opacity(1, dur),
       next.y(0, dur, easeOutCubic),
     );
