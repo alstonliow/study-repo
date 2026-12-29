@@ -44,8 +44,8 @@
 
 7. The slack numbers make up the difference to $4$: $3$ for $C_1$ (use $1+2$), $2$ for $C_2$ (use the $2$), $1$ for $C_3$ (use the $1$), and $3$ for $C_4$ (use $1+2$). Each deficit is reachable, since it lies in $\{1,2,3\}$ with slack values $1$ and $2$ available. The total is exactly $1114444$.
 
-8. Conversely, no digit position can exceed $6$ in any sum ($3$ literal ones plus slack $1+2$), so with base $10$ nothing carries between digits. A subset summing to $t$ must then have a $1$ in each variable digit, so for each $i$ exactly one of $v_i,v_i'$ is chosen. That defines an assignment. A clause digit equal to $4$ needs at least one literal one, since the slack numbers give at most $3$. So every clause has a true literal, and $\varphi$ is satisfiable.
+8. In the other direction, step 5 of the proof of @thm-subset-sum-np-complete reads the assignment off any subset of sum $t$: here $v_1'$, $v_2'$ and $v_3$ give $x_1=0$, $x_2=0$, $x_3=1$.
 
-9. The instance has $2\cdot3+2\cdot4=14$ numbers of $7$ digits, which is polynomial in the size of $\varphi$. As in step 5 of the proof of @thm-subset-sum-np-complete, the numbers are exponentially large in value, which is allowed because the encoding is in digits.
+9. The instance has $2\cdot3+2\cdot4=14$ numbers of $7$ digits, which is polynomial in the size of $\varphi$. The numbers are exponentially large in value, which is allowed because the input is their digits.
 
 :::
