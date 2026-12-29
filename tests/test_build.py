@@ -1233,8 +1233,11 @@ class TestPages(Repo):
         self.assertIn("t/alpha", data["branches"])
         self.assertEqual(data["branches"]["t/alpha"]["p"], data["parts"][0]["id"])
         self.assertIn("t/alpha/second", [n[0] for n in data["branches"]["t/alpha"]["notes"]])
-        for p in data["parts"]:                                    # laid out at build time
-            self.assertIsInstance(p["x"], float)
+        home, (width, height), (col, _, _, _, top) = (site / "index.qmd").read_text(), data["size"], data["box"]
+        for p in data["parts"]:                                    # laid out at build time, as on the home page
+            left, at = 100 * (p["x"] + col / 2) / width, 100 * (p["y"] + top) / height
+            self.assertIn(f'data-part="{p["t"]}" style="left:{left:.1f}%;top:{at:.2f}%;', home)
+        self.assertEqual(sum(e[3] for e in data["edges"]), home.count("data-e="))      # and the same lines always drawn
         self.assertEqual(len(data["bedges"]), len(set(map(tuple, data["bedges"]))))
 
     def test_part_graph_helpers(self):
@@ -2253,7 +2256,6 @@ class TestLearningPaths(Repo):
         self.assertIn('class="sp aft"', page)                     # no ratings: after the goal
         self.assertIn('class="sp goalrow"', page)
         self.assertIn('"here":null', page)
-        self.assertIn('id="activity"', page)
 
     def test_home_page_has_the_cards_of_the_overview(self):
         self.write(self.topic("first", *range(8), title="Basics"))
@@ -2265,7 +2267,10 @@ class TestLearningPaths(Repo):
             self.assertIn('class="path-data" data-path="demo">{"kind":"problems","title":"Demo","here":null', page)
         self.assertIn('"url":"notes/t/alpha/first.html"', home)            # links from the page they stand on
         self.assertIn('"url":"../notes/t/alpha/first.html"', overview)
-        self.assertNotIn('id="activity"', home)
+        self.assertIn('id="activity"', home)                               # the marks of the year: on the home page alone
+        self.assertNotIn('id="activity"', overview)
+        self.assertLess(home.index('class="home-graph"'), home.index('id="activity"'))
+        self.assertLess(home.index('id="activity"'), home.index('class="home-dir"'))
 
     def test_overview_of_a_line(self):
         (self.root / "meta/paths").mkdir(exist_ok=True)
