@@ -88,14 +88,22 @@ yet, above the progress over all of them; no other counts are given. Course
 pages, chapter summaries and Library resources have breadcrumbs (Courses,
 course, chapter), and a chapter summary links to the previous and next one.
 
-The home page starts with what to go on with (owner decision, 2026-12-22): the
-note opened last ("Continue") and at most three marked items that are due again
-("Review", §17.9.4). There is no introduction and no count of notes, courses or
-due items; a part with nothing to show is left out, and without both the panel
-shows the site's title. Below it are the links to the other pages and the jump
-links to the fields.
+The home page is a study desk (owner decisions, 2026-12-22 and 2026-12-29). At
+the left: the note opened last ("Continue"); one card per learning path with
+the thing to do now, the same card as on the overview of the paths (§17.17.5
+item 2); and at most three marked items that are due again ("Review",
+§17.9.4), with the number of all that are due. A card with nothing to show is
+left out. At the right the parts are drawn as a graph: a part stands under the
+parts it builds on, with a line for each direct prerequisite (at least two
+notes that need the other part; lines implied by others are left out). A part
+with marked notes is filled and has a ring for their share, a part that
+follows from one is drawn full, the others are pale; the parts of the cards
+at the left have a halo. The graph is not shown on phones. Below stand the
+parts by field, each a link to its page, with the same share. The chapters are
+in the drawer behind Topics, and the courses have their own page,
+`courses/index.html`, by field and by code inside a field.
 
-The home page shows an activity heatmap of the last 53 weeks (one square per
+The overview of the paths ends with an activity heatmap of the last 53 weeks (one square per
 day, shaded by the number of progress marks changed that day, filter by state,
 streaks, and the marks of a chosen day, notes and exercises listed apart, each
 exercise by its label in topic numbering and its note's title). It is drawn in the browser from the
