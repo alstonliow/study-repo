@@ -6,28 +6,27 @@
 //   <div class="anim" data-anim="<id>" [data-compare="<id>" data-compare-by="step|key|time"] tabindex="0">
 //     <div class="anim-stage">
 //       <div class="anim-view">
-//         <div class="anim-screen"> poster images (.anim-poster .k-light/.k-dark), button.anim-go </div>
+//         <div class="anim-screen"> poster images (.anim-poster .k-light/.k-dark) </div>
+//         <p class="anim-say"></p>
 //         <div class="anim-code"></div>
 //       </div>
 //       <div class="anim-bar"></div>
 //     </div>
-//     <ol class="anim-keys"> <li><button data-frame="<frame>"> images, .anim-k-t, .anim-k-c </button></li> ... </ol>
+//     <ol class="anim-keys"> <li><button data-frame="<frame>"> .anim-k-p with the images, .anim-k-t, .anim-k-c </button></li> ... </ol>
 //   </div>
 //
-// mount() puts the canvas in .anim-screen (cropped left of the pseudocode
-// column), the note's pseudocode as HTML in .anim-code, the controls, the
-// event minimap and the mode switches in .anim-bar, and makes the key-frame
-// buttons seek. Modes: scrollytelling (scrolly.ts), compare (compare.ts),
-// picture-in-picture (pip.ts), full screen. Styles: player.css (colours from
-// the --anim-* variables the page sets). Keys act only while the player has
-// focus.
+// mount() puts the canvas in .anim-screen (cropped to the drawing: the title,
+// the narration and the pseudocode column of the scene are text on the page),
+// the narration in .anim-say, the note's pseudocode or the list of steps in
+// .anim-code, one track and the controls in .anim-bar, and makes the key-frame
+// buttons seek. Compare mode: compare.ts. Styles: player.css (colours from the
+// --anim-* variables the page sets). Keys act only while the player has focus.
 import type {StepMark} from '../lib/contract.ts';
 import {codePanel} from './code.ts';
 import {createEngine, type Engine, type Theme} from './engine.ts';
 import {layoutProblems} from './layout.ts';
-import {pip, pipSupport} from './pip.ts';
-import {beats, eventAt, eventRole, formatHash, KEY_DELAY, liveLines, nextOnLine, settle, stepAt, type SyncBy} from './steps.ts';
-import {thumbs} from './thumbs.ts';
+import {stepList} from './list.ts';
+import {formatHash, KEY_DELAY, liveLines, nextOnLine, settle, stepAt, type SyncBy} from './steps.ts';
 import {floater, tooltips} from './tip.ts';
 
 export type {Engine, Theme};
@@ -66,18 +65,15 @@ export interface MountOptions {
 
 // Icons: 24 × 24 paths, filled with currentColor; stroked ones carry `s:`.
 const ICON = {
-  prevKey: 'M6 5h2v14H6zM20 5v14L9 12z',
-  prev: 'M16 5v14L5 12z',
+  prev: 'M6 5h2.5v14H6zM19 5v14L9.5 12z',
   play: 'M8 5v14l11-7z',
   pause: 'M7 5h4v14H7zM13 5h4v14h-4z',
-  next: 'M8 5v14l11-7z',
-  nextKey: 'M16 5h2v14h-2zM4 5v14l11-7z',
+  next: 'M15.5 5H18v14h-2.5zM5 5v14l9.5-7z',
+  replay: 'M12 5V1.5L7 6l5 4.5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z',
+  list: 's:M9.5 6h11M9.5 12h11M9.5 18h11M4 6h1.5M4 12h1.5M4 18h1.5',
+  compare: 's:M3.5 5.5h7v13h-7zM13.5 5.5h7v13h-7zM12 3v18',
   full: 'M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z',
   unfull: 'M8 4h2v6H4V8h4zM14 4h2v4h4v2h-6zM4 14h6v6H8v-4H4zM14 14h6v2h-4v4h-2z',
-  scrolly: 's:M3.5 4.5h9v7h-9zM15.5 5.5h5M15.5 9.5h5M3.5 15.5h17M3.5 19.5h11',
-  compare: 's:M3.5 5.5h7v13h-7zM13.5 5.5h7v13h-7zM12 3v18',
-  pip: 's:M3.5 5.5h17v13h-17zM12.5 11.5h6v5h-6z',
-  replay: 'M12 5V1.5L7 6l5 4.5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z',
 };
 const svg = (name: keyof typeof ICON, cls = '') => {
   const d = ICON[name], stroke = d.startsWith('s:');
@@ -85,6 +81,10 @@ const svg = (name: keyof typeof ICON, cls = '') => {
 };
 const btn = (act: string, label: string, key: string, icon: string, extra = '') =>
   `<button type="button" class="anim-b${extra}" data-do="${act}" data-tip data-key="${key}" aria-label="${label}">${icon}</button>`;
+
+const SPEEDS = [1, 1.5, 2, 0.5];
+/** Px a finger moves sideways before it scrubs the track or swipes a step; less is a tap, or the page scrolling. */
+const SLOP = 8, SWIPE = 40;
 
 const reducedQ = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 const reduced = () => !!reducedQ?.matches;
@@ -106,132 +106,122 @@ export async function mount(root: HTMLElement, id: string, theme: Theme, base: s
   const stage = q('.anim-stage');
   const screen = q('.anim-screen');
   const E = await createEngine(id, base, theme);
-  const {steps, events} = E;
+  const {steps} = E;
   const frames = () => E.frames;
 
-  // ---------------------------------------------------------------- canvas
+  // ---------------------------------------------------------------- canvas, narration
   const canvas = E.canvas;
   canvas.className = 'anim-canvas';
   canvas.setAttribute('aria-hidden', 'true');
   screen.prepend(canvas);
-  // the centre button (the poster's, when the page wrote one): play, then replay at the end
-  let go = root.querySelector<HTMLButtonElement>('.anim-go');
-  if (!go) {
-    go = document.createElement('button');
-    go.className = 'anim-go';
-    screen.append(go);
-  }
-  go.type = 'button';
-  go.setAttribute('aria-label', 'Play');
-  go.innerHTML = `${svg('play', 'g-play')}${svg('replay', 'g-replay')}`;
-  go.onclick = () => (root.focus({preventScroll: true}), touch(), setPlaying(true));
-  let codeBox = q('.anim-code');
-  if (!codeBox) {
-    // markup of an older page: add the view and the code panel
-    const view = document.createElement('div');
-    view.className = 'anim-view';
-    screen.replaceWith(view);
-    codeBox = document.createElement('div');
-    codeBox.className = 'anim-code';
-    view.append(screen, codeBox);
-  }
   root.style.setProperty('--split', String(E.split));
-  root.style.setProperty('--ar', `${Math.round(1920 * E.split)} / 1080`);
   root.classList.add('anim-cropped');
+  root.setAttribute('role', 'group');
+  root.setAttribute('aria-roledescription', 'animation');
+  root.setAttribute('aria-label', E.data.algorithm.caption.replace(/\$/g, ''));
+  // the longest narration, unseen in the same place, keeps the room, so nothing below moves from step to step
+  const sayBox = q('.anim-say');
+  const room = steps.reduce((m, s) => (s.say.length > m.length ? s.say : m), '');
+  sayBox.innerHTML = '<span class="anim-say-t" aria-atomic="true"></span><span class="anim-say-room" aria-hidden="true"></span>';
+  sayBox.lastElementChild!.textContent = room;
+  const said = sayBox.firstElementChild as HTMLElement;
 
-  // ---------------------------------------------------------------- code
-  const code = codePanel(codeBox, E.data, liveLines(events), i => {
-    const e = nextOnLine(events, i, E.frame());
+  // ---------------------------------------------------------------- the panel: pseudocode or steps
+  const code = codePanel(q('.anim-code'), E.data, liveLines(E.events), i => {
+    const e = nextOnLine(E.events, i, E.frame());
     if (!e) return;
+    setPlaying(false);
     touch();
     if (reduced()) return seek(Math.max(e.frame, e.end - 1));
     seek(e.frame);
     E.play(true, Math.max(e.frame, e.end - 1));
     syncPlay();
   });
+  const list = stepList(steps, k => goStep(k));
+  q('.anim-code').after(list.el);
+  const setList = (on: boolean) => {
+    root.classList.toggle('anim-listing', on);
+    listBtn.setAttribute('aria-pressed', String(on));
+    if (on) list.show(shown);
+  };
 
   // ---------------------------------------------------------------- bar
   const bar = q('.anim-bar');
   const partnerId = root.dataset.compare;
+  const dur = Math.max(1, frames());
+  const canFull = !!(stage.requestFullscreen || (stage as any).webkitRequestFullscreen); // not on an iPhone
   bar.innerHTML = `
-    <div class="anim-track">
-      <div class="anim-map" aria-hidden="true"></div>
-      <div class="anim-ticks" aria-hidden="true"></div>
-      <span class="anim-cursor" aria-hidden="true"></span>
-      <input class="anim-scrub" type="range" min="0" max="${frames()}" value="0" step="1" aria-label="Time">
+    <div class="anim-group anim-go">
+      ${btn('prev', 'Previous step', '←', svg('prev'), ' anim-step-b')}
+      ${btn('play', 'Play', 'Space', svg('play', 'g-play') + svg('pause', 'g-pause') + svg('replay', 'g-replay'), ' anim-play')}
+      ${btn('next', 'Next step', '→', svg('next'), ' anim-step-b')}
     </div>
-    <div class="anim-row">
-      <div class="anim-group">
-        ${btn('prevKey', 'Previous key frame', 'Shift ←', svg('prevKey'))}
-        ${btn('prev', 'Previous step', '←', svg('prev'))}
-        ${btn('play', 'Play', 'Space', svg('play', 'go') + svg('pause', 'pause'), ' anim-play')}
-        ${btn('next', 'Next step', '→', svg('next'))}
-        ${btn('nextKey', 'Next key frame', 'Shift →', svg('nextKey'))}
-      </div>
-      <div class="anim-step" aria-hidden="true"><span class="anim-step-n"></span><span class="anim-step-t"></span></div>
-      <div class="anim-group">
-        <select class="anim-speed" aria-label="Speed" data-tip><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
-        ${btn('scrolly', 'Scrollytelling', 'S', svg('scrolly'), ' anim-mode')}
-        ${partnerId || o.partner ? btn('compare', 'Compare', 'C', svg('compare'), ' anim-mode') : ''}
-        ${pipSupport() ? btn('pip', 'Picture in picture', 'P', svg('pip'), ' anim-mode') : ''}
-        ${btn('full', 'Full screen', 'F', svg('full', 'go') + svg('unfull', 'pause'))}
-      </div>
+    <div class="anim-track">
+      <div class="anim-segs" aria-hidden="true">${steps.map((s, k) => {
+        const a = k ? s.frame : 0, b = steps[k + 1]?.frame ?? dur;
+        return `<i${s.key ? ' class="key"' : ''} style="left:${(100 * a) / dur}%;width:${(100 * (b - a)) / dur}%"></i>`;
+      }).join('')}</div>
+      <span class="anim-head" aria-hidden="true"></span>
+      <span class="anim-cursor" aria-hidden="true"></span>
+      <input class="anim-scrub" type="range" min="1" max="${steps.length}" value="1" step="1" aria-label="Step">
+    </div>
+    <div class="anim-n" aria-hidden="true"></div>
+    <div class="anim-group">
+      <button type="button" class="anim-b anim-speed" data-do="speed" data-tip aria-label="Speed">1×</button>
+      ${partnerId || o.partner ? btn('compare', 'Compare', 'C', svg('compare')) : ''}
+      ${btn('list', 'Steps', 'S', svg('list'))}
+      ${canFull ? btn('full', 'Full screen', 'F', svg('full', 'g-play') + svg('unfull', 'g-pause')) : ''}
     </div>`;
   bar.setAttribute('role', 'toolbar');
   bar.setAttribute('aria-label', 'Animation controls');
-  for (const b of bar.querySelectorAll('[data-do="scrolly"],[data-do="compare"]')) b.setAttribute('aria-pressed', 'false');
+  const listBtn = q('[data-do="list"]');
+  for (const b of bar.querySelectorAll('[data-do="list"],[data-do="compare"]')) b.setAttribute('aria-pressed', 'false');
   const scrub = q<HTMLInputElement>('.anim-scrub');
   const playBtn = q('.anim-play');
-  const live = document.createElement('div');
-  live.className = 'anim-live';
-  live.setAttribute('aria-live', 'polite');
-  live.setAttribute('aria-atomic', 'true');
-  root.append(live);
+  const count = q('.anim-n');
+  const track = q('.anim-track');
+  const segs = [...q('.anim-segs').children] as HTMLElement[];
   tooltips(bar, stage);
-
-  // minimap: one segment per event, coloured by its kind; ticks: steps and key frames
-  const map = q('.anim-map');
-  const dur = Math.max(1, frames());
-  map.innerHTML = events
-    .map(e => `<i data-role="${eventRole(e.t)}" style="left:${(100 * e.frame) / dur}%;width:${(100 * (e.end - e.frame)) / dur}%"></i>`)
-    .join('');
-  const segs = [...map.children] as HTMLElement[];
-  q('.anim-ticks').innerHTML = steps
-    .map(m => `<i${m.key ? ' class="key"' : ''} style="left:${(100 * m.frame) / dur}%"></i>`)
-    .join('');
 
   // ---------------------------------------------------------------- state
   let want = -1; // frame of a seek still in flight, so repeated presses chain
+  let goal = -1; // the frame a step being played will stop at
   let touched = false; // the reader has used this player (only then does the address bar follow)
   let shown = -2; // the step shown last
   let firstFrame = 0;
   let slideshow = 0; // reduced motion: timer of the key-frame slideshow
+  let done = false; // the reduced-motion slideshow has shown its last key frame
+  let speed = 1;
+  // before the start the poster shows the first key frame: that is the step the reader is at
+  const poster = Math.max(0, steps.findIndex(s => s.key));
+  const begun = () => root.classList.contains('anim-on'); // set by the first use: hides the poster
   const touch = () => {
     touched = true;
     started();
   };
-  const started = () => root.classList.add('anim-on'); // hides the poster
+  const started = () => root.classList.add('anim-on');
   const seek = (f: number) => {
     started();
     done = false;
+    goal = -1;
     want = Math.max(0, Math.min(frames(), Math.round(f)));
     E.seek(want);
   };
-  // the centre button: play before the start, replay at the end, nothing in between
-  let done = false; // the reduced-motion slideshow has shown its last key frame
   const syncPlay = () => {
     const on = E.playing() || !!slideshow;
+    const end = !on && begun() && (done || E.frame() >= frames() - 1);
     playBtn.classList.toggle('on', on);
-    playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
+    playBtn.classList.toggle('end', end);
+    playBtn.setAttribute('aria-label', on ? 'Pause' : end ? 'Replay' : 'Play');
     root.classList.toggle('anim-playing', on);
-    const end = !on && root.classList.contains('anim-on') && (done || E.frame() >= frames() - 1);
-    root.classList.toggle('anim-ended', end);
-    go.setAttribute('aria-label', end ? 'Replay' : 'Play');
+    // while it plays, a screen reader is not read a sentence every second
+    said.setAttribute('aria-live', on && goal < 0 ? 'off' : 'polite');
   };
   const setPlaying = (p: boolean) => {
-    if (p) started(); // pausing (a mode switch, say) leaves an unstarted player on its poster
+    if (p) started();
     clearInterval(slideshow);
     slideshow = 0;
+    goal = -1;
     if (p && reduced()) {
       // reduced motion: jump from key frame to key frame instead of playing (from the start again once over)
       const keys = steps.map((s, k) => (s.key ? k : -1)).filter(k => k >= 0);
@@ -252,229 +242,266 @@ export async function mount(root: HTMLElement, id: string, theme: Theme, base: s
     } else E.play(p);
     syncPlay();
   };
-  let speed = 1;
 
   const keyButtons = [...root.querySelectorAll<HTMLButtonElement>('.anim-keys [data-frame]')];
+  const stepListeners: ((k: number) => void)[] = [];
   let lastLink = 0, linkTimer = 0;
+  /** Everything outside the canvas follows step k. */
+  const show = (k: number) => {
+    if (k === shown) return;
+    shown = k;
+    const cur = steps[k];
+    said.textContent = cur ? cur.say : '';
+    count.textContent = cur ? `${k + 1} / ${steps.length}` : '';
+    scrub.value = String(k + 1);
+    scrub.setAttribute('aria-valuetext', cur ? `Step ${k + 1} of ${steps.length}: ${cur.title}` : 'Start');
+    segs.forEach((s, i) => (s.classList.toggle('now', i === k), s.classList.toggle('past', i < k)));
+    if (root.classList.contains('anim-listing')) list.show(k);
+    for (const b of keyButtons) {
+      const here = cur?.key === true && Number(b.dataset.frame) === (cur.mark ?? cur.frame);
+      if (here && !b.classList.contains('here')) reveal(b);
+      b.classList.toggle('here', here);
+      if (here) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+    }
+    for (const cb of stepListeners) cb(k);
+    if (o.link && touched && k >= 0) {
+      // the address bar follows the reader, at most four times a second
+      clearTimeout(linkTimer);
+      const write = () => {
+        lastLink = performance.now();
+        history.replaceState(history.state, '', formatHash(id, shown));
+      };
+      if (performance.now() - lastLink > 250) write();
+      else linkTimer = window.setTimeout(write, 250);
+    }
+  };
+  /** Bring a key-frame card into the strip's view; the page itself never moves. */
+  const reveal = (b: HTMLElement) => {
+    const strip = b.closest<HTMLElement>('.anim-keys')!, li = b.parentElement!;
+    const x = li.offsetLeft - strip.offsetLeft;
+    if (x < strip.scrollLeft || x + li.offsetWidth > strip.scrollLeft + strip.clientWidth)
+      strip.scrollTo({left: x - 24, behavior: reduced() ? 'auto' : 'smooth'});
+  };
   E.onFrame(f => {
     if (!firstFrame) firstFrame = performance.now() - t0;
     if (f === want) want = -1;
-    scrub.value = String(f);
-    scrub.style.setProperty('--p', `${(100 * f) / dur}%`);
-    bar.style.setProperty('--p', `${(100 * f) / dur}`);
-    const k = stepAt(steps, f);
-    if (k !== shown) {
-      shown = k;
-      const cur = steps[k];
-      q('.anim-step-n').textContent = k >= 0 ? `${k + 1}/${steps.length}` : '';
-      q('.anim-step-t').textContent = cur ? cur.title : '';
-      scrub.setAttribute('aria-valuetext', cur ? `Step ${k + 1} of ${steps.length}: ${cur.title}` : 'Start');
-      code.light(cur?.lines ?? []);
-      const ev = cur?.event ?? null;
-      segs.forEach((s, i) => s.classList.toggle('now', events[i]?.i === ev));
-      for (const b of keyButtons) b.classList.toggle('here', cur?.key === true && Number(b.dataset.frame) === cur.frame);
-      if (cur && touched && root.classList.contains('anim-on')) live.textContent = `${cur.title}. ${cur.say}`;
-      for (const cb of stepListeners) cb(k);
-      if (o.link && touched && k >= 0) {
-        // the address bar follows the reader, at most four times a second
-        clearTimeout(linkTimer);
-        const write = () => {
-          lastLink = performance.now();
-          history.replaceState(history.state, '', formatHash(id, shown));
-        };
-        if (performance.now() - lastLink > 250) write();
-        else linkTimer = window.setTimeout(write, 250);
-      }
-    }
+    if (!begun()) return; // the poster is on screen, not this frame
+    bar.style.setProperty('--p', `${(100 * f) / dur}%`);
+    // a step's second half may light other lines than its first
+    code.light(E.parts[stepAt(E.parts, f)]?.lines ?? []);
+    if (want < 0) show(stepAt(steps, f)); // on the way to a far frame the text already shows the target
     if (!E.playing() && !slideshow) syncPlay();
   });
-  const stepListeners: ((k: number) => void)[] = [];
 
   // Steps land where they have settled. Forward by one step plays that step's
   // motion and stops there (a press while it plays finishes it at once and goes
-  // on); back, key frames and reduced motion jump.
-  let goal = -1;
+  // on); back, key frames and reduced motion jump, and the text follows at once,
+  // before the canvas (a jump back runs the scene again from its start).
+  const at = steps.map((_, k) => settle(steps, k, frames()));
+  const here = () => (goal >= 0 && E.playing() ? goal : want >= 0 ? want : begun() ? E.frame() : at[poster]);
+  const jump = (k: number) => {
+    seek(k < 0 ? 0 : at[k]);
+    show(k);
+  };
   const stepTo = (dir: 1 | -1, keyOnly = false) => {
-    const f = goal >= 0 && E.playing() ? goal : want >= 0 ? want : E.frame();
+    const f = here();
     setPlaying(false);
+    const fresh = !begun();
     touch();
     const ks = steps.map((_, k) => k).filter(k => !keyOnly || steps[k].key);
-    const at = ks.map(k => settle(steps, k, frames()));
-    const i = dir > 0 ? at.findIndex(x => x > f + 1) : at.map(x => x < f - 1).lastIndexOf(true);
-    const to = i >= 0 ? at[i] : dir > 0 ? frames() : 0;
-    if (dir < 0 || keyOnly || reduced() || i < 0) return seek(to);
-    const from = Math.max(f, steps[ks[i]].frame);
-    if (from !== E.frame()) seek(from);
-    goal = to;
-    E.play(true, to);
+    const i = dir > 0 ? ks.findIndex(k => at[k] > f + 1) : ks.map(k => at[k] < f - 1).lastIndexOf(true);
+    if (i < 0) return dir > 0 ? seek(frames()) : jump(keyOnly ? ks[0] ?? 0 : 0);
+    const k = ks[i];
+    if (dir < 0 || keyOnly || reduced()) return jump(k);
+    const from = Math.max(f, steps[k].frame);
+    if (fresh || from !== E.frame()) seek(from);
+    show(k);
+    goal = at[k];
+    E.play(true, goal);
     syncPlay();
   };
   const goStep = (k: number) => {
-    k = Math.max(0, Math.min(steps.length - 1, k));
     setPlaying(false);
-    seek(settle(steps, k, frames()));
+    touch();
+    jump(Math.max(0, Math.min(steps.length - 1, k)));
   };
 
-  // ---------------------------------------------------------------- modes
-  let mode: 'scrolly' | 'compare' | null = null;
-  let leave: (() => void) | null = null;
-  const ctx = () => ({root, stage, engine: E, base, theme, seek, goStep, setPlaying, touch, reduced,
-    transition: (c: () => void) => transition(stage, c),
-    onStep: (cb: (k: number) => void): void => void stepListeners.push(cb),
-    onTheme: (cb: (t: Theme) => void): void => void themeListeners.push(cb)});
-  const themeListeners: ((t: Theme) => void)[] = [];
-  const setMode = async (m: typeof mode) => {
-    const next = mode === m ? null : m;
-    const prev = leave;
-    leave = null;
-    mode = next;
-    for (const b of bar.querySelectorAll<HTMLElement>('[data-do="scrolly"],[data-do="compare"]'))
-      b.setAttribute('aria-pressed', String(b.dataset.do === next));
-    setPlaying(false);
-    if (next === 'scrolly') {
-      const {scrolly} = await import('./scrolly.ts');
-      await transition(stage, () => {
-        prev?.();
-        leave = scrolly(ctx());
-      });
-    } else if (next === 'compare') {
-      const {compare} = await import('./compare.ts');
-      const by = (root.dataset.compareBy as SyncBy) || 'step';
-      const load = o.partner ?? ((t: Theme) => createEngine(partnerId!, base, t));
-      prev?.();
-      leave = await compare(ctx(), load, by);
-    } else await transition(stage, () => prev?.());
-    if (next !== 'scrolly') stage.scrollIntoView({behavior: 'auto', block: 'nearest'});
+  // ---------------------------------------------------------------- the track
+  // A click shows that step settled; a drag moves freely and then plays on to
+  // where the step settles. A finger scrubs only once it moves sideways, so
+  // scrolling the page past the track changes nothing.
+  let grab: {id: number; x: number; y: number; on: boolean} | null = null;
+  const frameAt = (e: PointerEvent) => {
+    const r = track.getBoundingClientRect();
+    return Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * frames());
+  };
+  track.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    e.preventDefault();
     root.focus({preventScroll: true});
-  };
-  const full = () => {
-    const fs = document.fullscreenElement;
-    const go = () => (fs ? document.exitFullscreen() : stage.requestFullscreen?.() ?? (stage as any).webkitRequestFullscreen?.());
-    try {
-      void Promise.resolve(go()).catch(() => {});
-    } catch {
-      /* no full screen here */
-    }
-  };
-  document.addEventListener('fullscreenchange', () => {
-    const on = document.fullscreenElement === stage;
-    stage.querySelector('[data-do="full"]')?.classList.toggle('on', on);
-    stage.querySelector('[data-do="full"]')?.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+    grab = {id: e.pointerId, x: e.clientX, y: e.clientY, on: false};
   });
+  track.addEventListener('pointermove', e => {
+    if (!grab || grab.id !== e.pointerId) return;
+    const dx = Math.abs(e.clientX - grab.x), dy = Math.abs(e.clientY - grab.y);
+    if (!grab.on && dx > (e.pointerType === 'mouse' ? 3 : SLOP) && dx > dy) {
+      grab.on = true;
+      track.setPointerCapture(e.pointerId);
+      setPlaying(false);
+      touch();
+    }
+    if (!grab.on) return;
+    const f = frameAt(e);
+    seek(f);
+    show(stepAt(steps, f));
+  });
+  track.addEventListener('pointerup', e => {
+    if (!grab || grab.id !== e.pointerId) return;
+    const k = Math.max(0, stepAt(steps, frameAt(e)));
+    if (!grab.on || reduced() || at[k] <= frameAt(e)) goStep(k);
+    else {
+      goal = at[k];
+      E.play(true, goal);
+      syncPlay();
+    }
+    grab = null;
+  });
+  track.addEventListener('pointercancel', () => (grab = null));
+  // under the mouse: which step this is
+  const tag = floater(stage, 'anim-tip');
+  const cursor = q('.anim-cursor');
+  track.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const k = Math.max(0, stepAt(steps, frameAt(e)));
+    cursor.style.left = `${(100 * frameAt(e)) / dur}%`;
+    tag.el.textContent = `${k + 1} · ${steps[k].say || steps[k].title}`;
+    tag.show(cursor);
+  });
+  track.addEventListener('pointerleave', () => tag.hide());
+  scrub.oninput = () => goStep(Number(scrub.value) - 1); // keyboard and assistive technology
+
+  // ---------------------------------------------------------------- compare, full screen, speed
+  let comparing: (() => void) | null = null, busy = false;
+  const themeListeners: ((t: Theme) => void)[] = [];
+  const setCompare = async () => {
+    if (busy) return;
+    busy = true;
+    setPlaying(false);
+    q('[data-do="compare"]').setAttribute('aria-pressed', String(!comparing));
+    if (comparing) {
+      const leave = comparing;
+      comparing = null;
+      await transition(stage, leave);
+    } else {
+      const {compare} = await import('./compare.ts');
+      comparing = await compare(
+        {root, stage, engine: E, theme, transition: c => transition(stage, c), onTheme: cb => void themeListeners.push(cb)},
+        o.partner ?? ((t: Theme) => createEngine(partnerId!, base, t)), (root.dataset.compareBy as SyncBy) || 'step');
+    }
+    busy = false;
+  };
+  const isFull = () => (document.fullscreenElement ?? (document as any).webkitFullscreenElement) === stage;
+  const full = () => {
+    const d = document as any, s = stage as any;
+    const go = isFull() ? (d.exitFullscreen ?? d.webkitExitFullscreen) : (s.requestFullscreen ?? s.webkitRequestFullscreen);
+    void Promise.resolve(go?.call(isFull() ? d : s)).catch(() => {});
+  };
+  for (const ev of ['fullscreenchange', 'webkitfullscreenchange'])
+    document.addEventListener(ev, () => {
+      const b = stage.querySelector('[data-do="full"]');
+      b?.classList.toggle('on', isFull());
+      b?.setAttribute('aria-label', isFull() ? 'Exit full screen' : 'Full screen');
+    });
+  const setSpeed = () => {
+    speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+    E.setSpeed(speed);
+    q('.anim-speed').textContent = `${speed}×`;
+    if (slideshow) setPlaying(true);
+  };
 
   const act: Record<string, () => void> = {
     play: () => (touch(), setPlaying(!(E.playing() || slideshow))),
     prev: () => stepTo(-1),
     next: () => stepTo(1),
-    prevKey: () => stepTo(-1, true),
-    nextKey: () => stepTo(1, true),
+    list: () => setList(!root.classList.contains('anim-listing')),
+    compare: () => void setCompare(),
+    speed: setSpeed,
     full,
-    scrolly: () => void setMode('scrolly'),
-    compare: () => void setMode('compare'),
-    pip: () => void pip(root, stage, E, () => setPlaying(false), onKey).catch(() => {}),
   };
   bar.querySelectorAll<HTMLButtonElement>('[data-do]').forEach(b => (b.onclick = () => act[b.dataset.do!]()));
-  scrub.oninput = () => (setPlaying(false), touch(), seek(Number(scrub.value)));
-  q<HTMLSelectElement>('.anim-speed').onchange = e => {
-    speed = Number((e.target as HTMLSelectElement).value);
-    E.setSpeed(speed);
-  };
-  // a click anywhere on a screen toggles play, as in a video player, with a brief mark in the centre
+
+  // a click on the drawing toggles play, as in a video player, with a brief mark in the centre;
+  // a finger that swipes across it steps
   const flash = document.createElement('div');
   flash.className = 'anim-flash';
   flash.setAttribute('aria-hidden', 'true');
   screen.append(flash);
+  let swipe: {x: number; y: number} | null = null, swiped = false;
   stage.addEventListener('click', e => {
-    const t = e.target as HTMLElement;
-    if (!t.closest('.anim-screen') || t.closest('.anim-go')) return;
+    if (!(e.target as HTMLElement).closest('.anim-screen')) return;
+    if (swiped) return void (swiped = false);
+    root.focus({preventScroll: true});
     act.play();
-    const on = E.playing() || !!slideshow;
-    flash.innerHTML = on ? svg('play') : svg('pause');
+    flash.innerHTML = svg(E.playing() || slideshow ? 'play' : 'pause');
     flash.classList.remove('on');
     void flash.offsetWidth;
     flash.classList.add('on');
   });
+  screen.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    swiped = false;
+    // one finger, not from the edge of the window (the browser's own back gesture)
+    swipe = e.touches.length === 1 && t.clientX > 24 && t.clientX < innerWidth - 24 ? {x: t.clientX, y: t.clientY} : null;
+  }, {passive: true});
+  screen.addEventListener('touchend', e => {
+    const t = e.changedTouches[0];
+    const dx = swipe ? t.clientX - swipe.x : 0;
+    if (!swipe || Math.abs(dx) < SWIPE || Math.abs(dx) < 2 * Math.abs(t.clientY - swipe.y)) return;
+    swiped = true;
+    setTimeout(() => (swiped = false), 400); // no click may follow
+    stepTo(dx < 0 ? 1 : -1);
+  });
   for (const b of keyButtons)
     b.onclick = () => {
-      setPlaying(false);
-      touch();
-      seek(Math.min(Number(b.dataset.frame) + KEY_DELAY, frames()));
+      const f = Number(b.dataset.frame), k = steps.findIndex(s => s.key && (s.mark ?? s.frame) === f);
+      if (k >= 0) goStep(k);
       stage.scrollIntoView({behavior: reduced() ? 'auto' : 'smooth', block: 'nearest'});
     };
   const onKey = (e: KeyboardEvent): void => {
-    if (e.key === 'Enter' && e.target === root) return void (e.preventDefault(), act.play());
-    const t = e.target as HTMLElement;
-    if (t.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (t.closest('.anim-code') && (e.key === ' ' || e.key === 'Enter')) return; // a pseudocode line is a button
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // a focused button keeps its own Space and Enter
+    const t = (e.target as HTMLElement).closest('button');
+    if ((e.key === ' ' || e.key === 'Enter') && t) return;
     const n = Number(e.key);
-    const keys = steps.filter(s => s.key);
+    const keys = steps.map((_, k) => k).filter(k => steps[k].key);
+    const nudge = (d: 1 | -1) => (setPlaying(false), touch(), d > 0 ? E.player.requestNextFrame() : E.player.requestPreviousFrame());
     const k: Record<string, () => void> = {
       ' ': act.play,
       k: act.play,
-      ArrowRight: e.shiftKey ? act.nextKey : act.next,
-      ArrowLeft: e.shiftKey ? act.prevKey : act.prev,
-      '.': () => (setPlaying(false), touch(), E.player.requestNextFrame()),
-      ',': () => (setPlaying(false), touch(), E.player.requestPreviousFrame()),
-      Home: () => (setPlaying(false), touch(), seek(0)),
-      End: () => (setPlaying(false), touch(), seek(frames())),
-      f: act.full,
-      s: act.scrolly,
+      Enter: act.play,
+      ArrowRight: () => stepTo(1, e.shiftKey),
+      ArrowLeft: () => stepTo(-1, e.shiftKey),
+      '.': () => nudge(1),
+      ',': () => nudge(-1),
+      Home: () => goStep(0),
+      End: () => goStep(steps.length - 1),
+      s: act.list,
+      ...(canFull ? {f: act.full} : {}),
       ...(partnerId || o.partner ? {c: act.compare} : {}),
-      ...(pipSupport() ? {p: act.pip} : {}),
-      Escape: () => (mode ? void setMode(null) : undefined),
     };
-    if (n >= 1 && n <= keys.length && !e.shiftKey)
-      return void (e.preventDefault(), setPlaying(false), touch(), seek(Math.min(keys[n - 1].frame + KEY_DELAY, frames())));
+    if (n >= 1 && n <= keys.length && !e.shiftKey) return void (e.preventDefault(), goStep(keys[n - 1]));
     const fn = k[e.key.length === 1 ? e.key.toLowerCase() : e.key];
     if (fn) (e.preventDefault(), fn());
   };
   root.addEventListener('keydown', onKey);
-  stage.addEventListener('keydown', e => !root.contains(stage) && onKey(e)); // the stage in a picture-in-picture window
 
-  // ---------------------------------------------------------------- minimap peek
-  const track = q('.anim-track');
-  const cursor = q('.anim-cursor');
-  const peek = floater(stage, 'anim-peek');
-  peek.el.innerHTML = '<canvas width="240" height="225"></canvas><span class="anim-peek-k"></span><span class="anim-peek-t"></span>';
-  const pc = peek.el.querySelector('canvas')!;
-  const standIn = (f: number, t: Theme) => {
-    const b = [...keyButtons].reverse().find(b => Number(b.dataset.frame) <= f) ?? keyButtons[0];
-    return b?.querySelector<HTMLImageElement>(`img.k-${t}`) ?? null;
-  };
-  const th = thumbs(id, base, standIn);
-  let peekAt = -1;
-  const draw = (src: CanvasImageSource) => {
-    const w = (src as HTMLImageElement).naturalWidth || (src as HTMLCanvasElement).width;
-    const h = (src as HTMLImageElement).naturalHeight || (src as HTMLCanvasElement).height;
-    const g = pc.getContext('2d')!;
-    g.clearRect(0, 0, pc.width, pc.height);
-    g.drawImage(src, 0, 0, w * E.split, h, 0, 0, pc.width, pc.height);
-  };
-  pc.width = Math.round(225 * (1920 * E.split) / 1080);
-  track.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
-    const r = track.getBoundingClientRect();
-    const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-    const f = Math.round(x * frames());
-    const ev = eventAt(events, f);
-    const k = stepAt(steps, f);
-    cursor.style.left = `${100 * x}%`;
-    const at = ev ? Math.max(ev.frame, Math.min(ev.end - 1, ev.key !== null ? ev.key + KEY_DELAY : ev.end - 1)) : f;
-    if (at !== peekAt) {
-      peekAt = at;
-      const role = ev ? eventRole(ev.t) : 'sub';
-      peek.el.dataset.role = role;
-      (peek.el.querySelector('.anim-peek-k') as HTMLElement).textContent = ev ? ev.t : '';
-      (peek.el.querySelector('.anim-peek-t') as HTMLElement).textContent = steps[k]?.title ?? '';
-      th.get(at, (root.dataset.theme as Theme) || theme, src => peekAt === at && draw(src));
-    }
-    peek.show(cursor);
-  });
-  track.addEventListener('pointerleave', () => (peek.hide(), (peekAt = -1)));
-  track.addEventListener('pointerdown', () => peek.hide());
-
+  // before the start: the poster's step in the text, the lines and the track
+  show(poster);
+  code.light(steps[poster]?.lines ?? []);
+  bar.style.setProperty('--p', `${(100 * at[poster]) / dur}%`);
+  syncPlay();
   root.classList.add('anim-ready');
-  root.setAttribute('aria-roledescription', 'animation');
 
   // ---------------------------------------------------------------- the controller
   function setTheme(t: Theme) {
@@ -485,11 +512,11 @@ export async function mount(root: HTMLElement, id: string, theme: Theme, base: s
   }
   return {
     setTheme,
-    // off screen the render loop stops, unless the stage is in a picture-in-picture window
-    setActive: on => (on ? E.setActive(true) : root.classList.contains('anim-pip') ? undefined : (setPlaying(false), E.setActive(false))),
+    // off screen the render loop stops
+    setActive: on => (on ? E.setActive(true) : (setPlaying(false), E.setActive(false))),
     duration: () => frames(),
     marks: () => E.marks,
-    goStep: k => (touch(), goStep(k)),
+    goStep,
     steps: () => steps.length,
     firstFrameMs: () => firstFrame,
     play: () => (touch(), setPlaying(true)),
@@ -503,11 +530,11 @@ export async function mount(root: HTMLElement, id: string, theme: Theme, base: s
     async keyFrames(t) {
       setTheme(t);
       const out = [];
-      for (const m of beats(steps).filter(m => m.key)) {
-        const f = Math.min(m.frame + KEY_DELAY, frames());
-        await E.seekAndWait(f);
+      for (const m of steps.filter(m => m.key)) {
+        const mark = m.mark ?? m.frame;
+        await E.seekAndWait(Math.min(mark + KEY_DELAY, frames()));
         await E.render();
-        out.push({title: m.title, caption: m.caption, frame: m.frame, png: canvas.toDataURL('image/png'),
+        out.push({title: m.title, caption: m.caption, frame: mark, png: canvas.toDataURL('image/png'),
                   problems: layoutProblems(E.player.playback.currentScene as any, E.size)});
       }
       return out;

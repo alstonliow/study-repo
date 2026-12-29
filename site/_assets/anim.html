@@ -4,11 +4,15 @@
      fetches the runtime while the page is idle once a player is within two
      screens, mounts the player (anim/player.js, the shared runtime and the
      scene's small bundle) when it is near the viewport, pauses it off screen,
-     and opens deep links #<block-id>@<step>. The player's styles are
+     and opens deep links #<block-id>@<step>. A player takes the room beside its
+     column (fit); the right margin (table of contents) steps back while a player lies over it. The player's styles are
      anim/src/player/player.css, bundled into site.css by build/make_site.py. -->
 <style>
 body:not(.quarto-dark) .anim:not([data-theme]) .k-dark, body.quarto-dark .anim:not([data-theme]) .k-light { display: none; }
 main .anim { margin: 1rem 0 .5rem; }
+#quarto-margin-sidebar { transition: opacity .25s; }
+body.anim-over #quarto-margin-sidebar { opacity: 0; pointer-events: none; }
+body.anim-over #quarto-margin-sidebar * { pointer-events: none; }
 </style>
 <script>
 (function () {
@@ -26,6 +30,35 @@ main .anim { margin: 1rem 0 .5rem; }
       img.src = base + 'frames/' + el.dataset.anim + '/' + img.dataset.src;
     }
   }
+  // the room a player may take beyond the text column: the whole width on a phone, else
+  // to the right, over the table of contents, up to 1200 px
+  const toc = document.querySelector('#quarto-margin-sidebar');
+  function fit() {
+    const vw = document.documentElement.clientWidth;
+    for (const el of all) {
+      const r = el.getBoundingClientRect();
+      if (!r.width) continue;
+      const phone = vw < 640;
+      const right = phone ? vw - r.right : Math.max(0, Math.min(vw - r.right - 24, 1200 - r.width));
+      el.style.setProperty('--out-l', (phone ? r.left : 0) + 'px');
+      el.style.setProperty('--out-r', right + 'px');
+    }
+    over();
+  }
+  function over() {
+    if (!toc) return;
+    const t = toc.getBoundingClientRect();
+    document.body.classList.toggle('anim-over', t.width > 0 && all.some(el => {
+      const s = (el.querySelector('.anim-stage') || el).getBoundingClientRect(), k = el.getBoundingClientRect();
+      return s.width && s.right > t.left && s.top < t.bottom && k.bottom > t.top;
+    }));
+  }
+  let queued = false;
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; over(); }); } }, {passive: true});
+  addEventListener('resize', fit);
+  new ResizeObserver(fit).observe(document.querySelector('main') || document.body);
+  fit();
+
   new MutationObserver(() => {
     for (const el of all) {
       el.dataset.theme = theme();

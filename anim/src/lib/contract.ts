@@ -1,7 +1,7 @@
 /**
  * Scene contract v2 (meta/SPEC.md §18.2 item 4): what every scene's export
  * gives the website beside its key frames, for the synced HTML pseudocode and
- * the scrollytelling mode of the player (phase 0c).
+ * the list of steps of the player (phase 0c).
  *
  *   events.json  the event → line + frame map: per event of the scene's event
  *                stream, its type, the frame its step starts at and the

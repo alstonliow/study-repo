@@ -48,11 +48,17 @@ const LEFT = {x: -920, w: 1080};
 const CODE: Box = {x: 200, y: -472, w: 720, h: 944};
 /**
  * Where the web player crops the canvas (meta/SPEC.md §18.5): the fraction of
- * the 1920 px width left of the pseudocode column, one grid unit before it.
+ * the 1920 px width left of the pseudocode column and of the rail that marks
+ * its lit lines.
  * The website shows the pseudocode as HTML beside the cropped canvas; key
  * frames and the PDF keep the whole canvas.
  */
-export const CODE_SPLIT = (CODE.x - 8 + 960) / 1920;
+export const CODE_SPLIT = (CODE.x - 10 + 960) / 1920;
+/**
+ * The band of the 1080 px height the web player shows: from under the title to
+ * above the caption dock, which the website sets as text (player.css, --cut-*).
+ */
+export const WEB_CUT = {top: 104, h: 796} as const;
 const TITLE: [number, number] = [-920, -472];
 const TOP = -424; // the stage's top edge, under the title
 const CAPTION: Box = {...LEFT, y: 368, h: 104};

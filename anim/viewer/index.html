@@ -41,15 +41,16 @@ const man = await fetch(`../${OUT}/${id}/manifest.json`, {cache: 'no-store'}).th
 const img = (cls, file) => ['light', 'dark'].map(t => `<img class="${cls} k-${t}" src="../${OUT}/${id}/${t}/${file}" alt="">`).join('');
 document.getElementById('id').textContent = id;
 document.getElementById('slot').innerHTML = `
-  <div class="anim${man.split ? ' anim-cropped' : ''}" data-anim="${id}" data-theme="${theme}" tabindex="0"${partner ? ` data-compare="${partner}" data-compare-by="${by}"` : ''}${man.split ? ` style="--split:${man.split};--ar:${Math.round(1920 * man.split)} / 1080"` : ''}>
+  <div class="anim${man.split ? ' anim-cropped' : ''}" data-anim="${id}" data-theme="${theme}" tabindex="0"${partner ? ` data-compare="${partner}" data-compare-by="${by}"` : ''}${man.split ? ` style="--split:${man.split}"` : ''}>
     <div class="anim-stage">
       <div class="anim-view">
-        <div class="anim-screen">${man.figures[0] ? img('anim-poster', man.figures[0].file) : ''}<button class="anim-go" aria-label="Play"></button></div>
+        <div class="anim-screen">${man.figures[0] ? img('anim-poster', man.figures[0].file) : ''}</div>
+        <p class="anim-say"></p>
         <div class="anim-code"></div>
       </div>
       <div class="anim-bar"></div>
     </div>
-    <ol class="anim-keys">${man.figures.map(f => `<li><button data-frame="${f.frame}">${img('', f.file)}<span class="anim-k-t">${esc(f.title)}</span><span class="anim-k-c">${esc(f.caption)}</span></button></li>`).join('')}</ol>
+    <ol class="anim-keys">${man.figures.map(f => `<li><button data-frame="${f.frame}"><span class="anim-k-p">${img('', f.file)}</span><span class="anim-k-t">${esc(f.title)}</span><span class="anim-k-c">${esc(f.caption)}</span></button></li>`).join('')}</ol>
   </div>`;
 paint(theme);
 const root = document.querySelector('.anim');

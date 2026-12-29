@@ -1,6 +1,6 @@
 // One scene running in the page (meta/SPEC.md §18.5): the Motion Canvas player
 // and stage behind a small interface the player's chrome is built on. The main
-// view, the compare partner and the minimap's thumbnails are each an Engine.
+// view and the compare partner are each an Engine.
 // The contract (events and steps, src/lib/contract.ts) is computed here from
 // the marks, with the same function the export writes events.json and
 // steps.json with, so the website needs no second fetch.
@@ -9,7 +9,7 @@ import {contractDocs, type EventEntry, type Step, type StepMark} from '../lib/co
 import {type AnimData, dataOf} from '../lib/data.ts';
 import {CODE_SPLIT} from '../lib/layouts.ts';
 import {marksOf} from '../lib/marks.ts';
-import {beats} from './steps.ts';
+import {beats, type Beat, parts} from './steps.ts';
 
 export type Theme = 'light' | 'dark';
 
@@ -19,7 +19,9 @@ export interface Engine {
   readonly fps: number;
   readonly frames: number;
   /** Navigable steps (beats of the contract's steps). */
-  readonly steps: Step[];
+  readonly steps: Beat[];
+  /** The marks behind them: a step may light other lines in its second half. */
+  readonly parts: Step[];
   readonly events: EventEntry[];
   /** Every mark, unfiltered (scripts/export.mjs). */
   readonly marks: StepMark[];
@@ -114,6 +116,7 @@ export async function createEngine(id: string, base: string, theme: Theme, o: En
     get frames() { return frames; },
     get marks() { return marks; },
     steps: beats(docs.steps.steps),
+    parts: parts(docs.steps.steps),
     events: docs.events.events,
     frame: () => player.onFrameChanged.current,
     playing: () => playing,

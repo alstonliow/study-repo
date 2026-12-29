@@ -447,18 +447,17 @@ def anim_player(block_id: str) -> list[str] | None:
     size = f' width="{wh[0]}" height="{wh[1]}"' if wh else ""
     imgs = lambda cls, f: "".join(f'<img class="{cls}k-{t}" data-src="{t}/{f}"{size} alt="">'
                                   for t in ("light", "dark"))
-    keys = "".join(f'<li><button data-frame="{f["frame"]}">{imgs("", f["file"])}<span class="anim-k-t">{esc(f["title"])}</span>'
+    keys = "".join(f'<li><button data-frame="{f["frame"]}"><span class="anim-k-p">{imgs("", f["file"])}</span><span class="anim-k-t">{esc(f["title"])}</span>'
                    f'<span class="anim-k-c">{esc(f["caption"])}</span></button></li>' for f in figs)
-    play = '<button class="anim-go" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>'
-    # the canvas is cropped left of its pseudocode column, shown as HTML beside it (.anim-code)
+    # the canvas is cropped to the drawing: the scene's title, narration and pseudocode column are HTML (player.css)
     sp = anim_data.split(block_id)
-    attrs = f' class="anim anim-cropped" style="--split:{sp};--ar:{round(1920 * sp)} / 1080"' if sp else ' class="anim"'
+    attrs = f' class="anim anim-cropped" style="--split:{sp}"' if sp else ' class="anim"'
     pair = anim_data.partner(block_id)
     if pair:
         attrs += f' data-compare="{esc(pair[0])}" data-compare-by="{esc(pair[1])}"'
     return ["```{=html}",
             f'<div{attrs} data-anim="{esc(block_id)}" tabindex="0"><div class="anim-stage"><div class="anim-view">'
-            f'<div class="anim-screen">{imgs("anim-poster ", figs[0]["file"])}{play}</div><div class="anim-code"></div></div>'
+            f'<div class="anim-screen">{imgs("anim-poster ", figs[0]["file"])}</div><p class="anim-say"></p><div class="anim-code"></div></div>'
             f'<div class="anim-bar"></div></div>'
             f'<ol class="anim-keys">{keys}</ol></div>',
             "```"]

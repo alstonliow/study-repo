@@ -1,4 +1,4 @@
-// Tooltips and the minimap's peek, placed with CSS anchor positioning where the
+// Tooltips and the step's text over the track, placed with CSS anchor positioning where the
 // browser has it (Chrome 125+, Safari 26+): the hovered control gets this
 // player's anchor name and the floating box is positioned against it, flipping
 // below when there is no room above. Elsewhere the box is placed by script, in
