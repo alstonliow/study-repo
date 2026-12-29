@@ -23,7 +23,8 @@
   .toc-block { display: block; padding: 0.08rem 0 0.08rem 0.55rem; font-size: var(--fs-sm); line-height: 1.35;
                color: color-mix(in srgb, var(--bs-body-color) 62%, transparent) !important; text-decoration: none;
                border-left: 2px solid color-mix(in srgb, var(--k) 45%, transparent);
-               overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }   /* two lines, then cut */
+               overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;   /* two lines, then cut */
+               padding-bottom: 0 !important; border-bottom: 0.25rem solid transparent; }                /* not padding: the third line would show in it */
   .toc-block:focus-visible, #TOC a:focus-visible, .toc-mob a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: var(--r-sm); }
   .toc-block:hover { color: var(--bs-body-color) !important; border-left-color: var(--k); }
   .toc-block.on { color: var(--bs-body-color) !important; border-left-color: var(--k); font-weight: 600; }
