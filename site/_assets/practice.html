@@ -21,7 +21,7 @@
       all.forEach((c) => c.classList.toggle("lc-off", !first.has(c)));
       const more = document.createElement("button");
       more.type = "button";
-      more.className = "ui-chip lc-more";
+      more.className = "word lc-more";
       more.innerHTML = `All <b>${all.length}</b>`;
       more.onclick = () => { all.forEach((c) => c.classList.remove("lc-off")); more.remove(); };
       grid.after(more);
