@@ -392,8 +392,8 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
 
   const root = document.querySelector(".path");
   if (!root) return;
-  // the navbar entry goes to the overview: keep it lit on the stage pages too
-  for (const a of document.querySelectorAll(".navbar a.nav-link"))
+  // the navbar entry goes to the overview: keep it lit on the stage pages too, not on the home page, which has the same cards
+  if (!root.classList.contains("path-home")) for (const a of document.querySelectorAll(".navbar a.nav-link"))
     if (new URL(a.href, location.href).pathname.endsWith("/paths/index.html")) a.classList.add("active");
   const $ = (s, el = root) => el.querySelector(s), $$ = (s, el = root) => [...el.querySelectorAll(s)];
 
@@ -512,6 +512,9 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
   live.setAttribute("aria-live", "polite");
   root.append(live);
   const say = t => { live.textContent = t; };
+  // the line over a card of the overview or the home page: the path, the topic, its marks (the one to do ringed), Undo
+  const where = (D, topic, marks, side) => `<div class="top"><span class="lab next">${esc(D.title)}</span><span class="tn">${nm(topic)}</span>` +
+    (marks.length ? `<span class="run">${marks.map(([s, x]) => mk(s, x)).join("")}</span>` : "") + `<span class="ud">${side}</span></div>`;
   const dock = $(".dock");
 
   // ---------- problems to solve (a stage of the algorithms path, and its block on the overview) ----------
@@ -546,6 +549,7 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
     }
     function nowBlock() {
       const p = current(), queue = lineup();
+      now.dataset.note = "";
       if (!p) return `<div class="top"><span class="lab">Done</span><span>${undoButton(self)}</span></div><h2>Nothing to solve now</h2>`;
       const due = isDue(p.id), s = P.stateOf(p.id);
       const state = due ? ["due", "Due again"] : s === "new" ? ["next", p.opt ? "Optional" : "Next"] : ["", WORD[s]];
@@ -557,10 +561,16 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
         `<span><small>Read first</small>${nm(unread.title)}</span>${icon("right")}</a>` : "";
       const go = `<a class="go" data-k="open" data-open="${esc(p.id)}" href="${esc(p.url)}" target="_blank" rel="noopener" title="Enter">` +
         `Open${here === null ? "" : ` on ${esc(p.judge)}`} ${icon("up-right")}</a>`;
-      const later = here !== null && p.stage !== here && !due ? `<span>${esc(D.stages[p.stage].title)}</span>` : "";
+      if (here === null) {
+        const topic = D.topics[p.topic], row = D.problems.filter(x => x.topic === p.topic && !x.opt);
+        now.dataset.note = due ? "" : topic.read[0].id;
+        return where(D, due ? "Due again" : topic.title, due ? [] : row.map(x => [P.stateOf(x.id), x === p ? "cur" : ""]), `${side} ${undoButton(self)}`) +
+          `<h2>${esc(p.title)}</h2><div class="meta"><span>${esc(p.judge)}</span>${rt(p)}</div>${first}<div class="acts">${go}${outs(p, s, due)}</div>`;
+      }
+      const later = p.stage !== here && !due ? `<span>${esc(D.stages[p.stage].title)}</span>` : "";
       return `<div class="top"><span class="lab ${state[0]}">${state[1]}</span><span>${side} ${undoButton(self)}</span></div>` +
         `<h2>${esc(p.title)}</h2><div class="meta"><span>${esc(p.judge)}</span>${rt(p)}${later}</div>${first}` +
-        (here === null ? `<div class="acts">${go}${outs(p, s, due)}</div>` : `${go}<div class="two">${outs(p, s, due)}</div>`);
+        `${go}<div class="two">${outs(p, s, due)}</div>`;
     }
     function drawStage() {
       const p = current();
@@ -672,12 +682,15 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
         now.href = D.stages[x.stage].url;
         return `<i class="bi bi-book" aria-hidden="true"></i><span><small>Theory · ${KIND[x.kind]}</small>${nm(x.title)}</span>${icon("right")}`;
       }
+      now.dataset.note = "";
       if (!x) return `<div class="top"><span class="lab">Done</span><span>${undoButton(self)}</span></div><h2>Nothing left in this stage</h2>`;
       const side = picked && queue[0] && picked !== queue[0] ? '<button type="button" class="quiet" data-k="back">Back to next</button>' : "";
       const top = `<div class="top"><span class="lab next">${KIND[x.kind]}</span><span>${side} ${undoButton(self)}</span></div><h2>${nm(x.title)}</h2>`;
       if (here === null) {                 // the overview: the item itself opens on its stage page
         const stage = D.stages[x.stage];
-        return top + `<div class="meta"><span>${esc(x.src || stage.title)}</span></div>` +
+        now.dataset.note = (href(x).match(/notes\/(.+)\.html/) || ["", ""])[1];
+        return where(D, D.topics[x.topic], D.items.filter(y => y.topic === x.topic && !y.opt).map(y => [state(y), y === x ? "cur" : ""]), `${side} ${undoButton(self)}`) +
+          `<h2>${nm(x.title)}</h2>` + (x.src ? `<div class="meta"><span>${esc(x.src)}</span></div>` : "") +
           `<div class="acts"><a class="go" data-k="page" href="${esc(stage.url)}">Open ${icon("right")}</a>${doneButton(x)}</div>`;
       }
       // what the card says under the title: the course, and the stage when the item is from a later one
@@ -772,7 +785,7 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
       : $(D.kind === "theory" ? `[data-theory="${slug}"]` : `.now[data-live="${slug}"]`);
     return (D.kind === "problems" ? problemBlock : courseBlock)(D, now);
   });
-  const onStage = !root.classList.contains("path-all");
+  const onStage = root.classList.contains("path-stage");
   // a stage with two lines: keys, the dock and the list belong to the line shown
   const active = () => blocks.find(b => b.line === line) || blocks[0];
   const blockOf = el => blocks.find(b => b.now.contains(el) || (onStage && b.list && b.list.contains(el))) || (onStage ? active() : null);
@@ -781,6 +794,7 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
     const a = document.activeElement, held = a && root.contains(a) && a.closest(".now, .dock, .topics");
     const key = held && ["k", "sel", "f", "part"].map(n => a.dataset[n] && `[data-${n}="${a.dataset[n]}"]`).find(Boolean);
     blocks.forEach(b => b.draw());
+    document.dispatchEvent(new Event("study-now"));              // the home page lights the topics of the cards (home.html)
     if (dock) active().drawDock();
     if (key && !root.contains(a)) {
       const to = $(key, held) || $("[data-k=open]", held);
