@@ -1,7 +1,7 @@
 ---
 title: "Principal Component Analysis as a Statistical Method"
 sources: [mit18650-9]
-requires: [math/linear-algebra/matrix-methods/low-rank-approximation, math/probability/random-variables/covariance-and-correlation]
+requires: [math/linear-algebra/positive-definite/singular-value-decomposition, math/probability/random-variables/covariance-and-correlation]
 status: draft
 ---
 
@@ -66,9 +66,33 @@ and the maximal values are $\lambda_1,\dots,\lambda_d$. So the $k$ orthogonal di
 
 :::
 
+The theorem chooses the directions one after another. The subspace they span is also the best one of its dimension: it keeps the most variance and loses the least. @thm-pca-best-subspace says the same with singular values; here is a direct proof from $S$.
+
+::: {#prp-pca-lost-variance .proposition name="Kept and lost variance" related="thm-pca-best-subspace"}
+
+Let $\Pi$ be the orthogonal projection onto a $k$-dimensional subspace, and $\tilde X_i=X_i-\bar X$. Then
+$$
+\frac1n\sum_{i=1}^n\lVert\tilde X_i-\Pi\tilde X_i\rVert^2=\operatorname{tr}S-\operatorname{tr}(\Pi S),\qquad\operatorname{tr}(\Pi S)\le\lambda_1+\dots+\lambda_k,
+$$
+with equality for the span of $v_1,\dots,v_k$. So this subspace has the smallest mean squared error, $\lambda_{k+1}+\dots+\lambda_d$.
+
+:::
+
+::: {.proof}
+
+1. By Pythagoras $\lVert\tilde X_i-\Pi\tilde X_i\rVert^2=\lVert\tilde X_i\rVert^2-\lVert\Pi\tilde X_i\rVert^2$. The mean of $\lVert\tilde X_i\rVert^2=\operatorname{tr}(\tilde X_i\tilde X_i^{\mathsf T})$ is $\operatorname{tr}S$. Since $\Pi^{\mathsf T}\Pi=\Pi$, the mean of $\lVert\Pi\tilde X_i\rVert^2=\operatorname{tr}(\Pi\tilde X_i\tilde X_i^{\mathsf T})$ is $\operatorname{tr}(\Pi S)$.
+
+2. Let $u_1,\dots,u_k$ be an orthonormal basis of the subspace. Then $\operatorname{tr}(\Pi S)=\sum_{j}u_j^{\mathsf T}Su_j=\sum_l\lambda_lq_l$ with $q_l=\sum_j(u_j^{\mathsf T}v_l)^2=\lVert\Pi v_l\rVert^2$.
+
+3. So $0\le q_l\le1$, and $\sum_lq_l=\sum_j\lVert u_j\rVert^2=k$. A sum $\sum_l\lambda_lq_l$ under these conditions is largest when the weights $1$ lie on the $k$ largest $\lambda_l$, so it is at most $\lambda_1+\dots+\lambda_k$.
+
+4. For the span of $v_1,\dots,v_k$ we have $q_1=\dots=q_k=1$ and all other $q_l=0$, which gives equality.
+
+:::
+
 ::: {#def-pca-procedure .definition name="PCA procedure" related="def-principal-components"}
 
-Given $X_1,\dots,X_n\in\mathbb{R}^d$ and a target dimension $k<d$: compute the empirical covariance $S$, its eigendecomposition $S=PDP^{\mathsf T}$ with decreasing eigenvalues (the principal directions of @def-principal-components, there computed from the singular value decomposition of the centred data), set $P_k=(v_1,\dots,v_k)\in\mathbb{R}^{d\times k}$, and output the *principal component scores*
+Given $X_1,\dots,X_n\in\mathbb{R}^d$ and a target dimension $k<d$: compute the empirical covariance $S$, its eigendecomposition $S=PDP^{\mathsf T}$ with decreasing eigenvalues (the *principal directions*), set $P_k=(v_1,\dots,v_k)\in\mathbb{R}^{d\times k}$, and output the *principal component scores*
 $$Y_i=P_k^{\mathsf T}(X_i-\bar X)\in\mathbb{R}^k,\qquad i=1,\dots,n .$$
 The ratio $(\lambda_1+\dots+\lambda_k)/(\lambda_1+\dots+\lambda_d)$ is the fraction of the *total variance* $\operatorname{tr}S$ *explained* by the first $k$ components.
 
@@ -87,6 +111,12 @@ The ratio $(\lambda_1+\dots+\lambda_k)/(\lambda_1+\dots+\lambda_d)$ is the fract
 \end{algorithmic}
 \end{algorithm}
 ```
+
+*By the singular value decomposition.* The procedure above states the definition. A program should not form $S$, which squares the condition number. Let $\tilde{\mathbb X}=H\mathbb X=UCV^{\mathsf T}$ be the singular value decomposition (@thm-svd) of the centred data, one observation per row, with $\sigma_1\ge\sigma_2\ge\dots$ on the diagonal of $C$. Then $S=\frac1n\tilde{\mathbb X}^{\mathsf T}\tilde{\mathbb X}=V\bigl(\tfrac1nC^{\mathsf T}C\bigr)V^{\mathsf T}$. So the principal directions are the columns of $V$, $\lambda_j=\sigma_j^2/n$, and the scores are the first $k$ columns of $\tilde{\mathbb X}V$. Libraries often return $V^{\mathsf T}$, with the directions in its rows, and the sign of a direction is arbitrary.
+
+*Back to $d$ dimensions.* The approximation of $X_i$ is $\bar X+P_kY_i$. For new data use the mean and the directions of the training data.
+
+*Scaling.* The directions depend on the units: a feature measured in small units has large numbers and dominates. If the features have different units, divide each by its standard deviation first. Both computations are in @exm-pca-svd.
 
 The procedure leaves $k$ to the user. Besides a threshold on the explained variance, two common rules are to look for an "elbow" in the plot of $\lambda_1,\lambda_2,\dots$ against their index (the *scree plot*), and, for visualisation, simply to take $k=2$ or $3$.
 
@@ -137,8 +167,4 @@ The five points (black), their mean $\bar X=(3,4)$ (hollow) and the first princi
 
 :::
 
-::: {#rmk-pca-estimation .remark name="PCA in estimation"}
-
-PCA is used as a descriptive tool even for data that are not a random sample. In statistics it also serves estimation. For independent $X_i$ with covariance $\Sigma$, $S$ is a consistent estimator of $\Sigma$ when $n$ is large compared with $d$. If $\Sigma$ is known to have (nearly) low rank, the truncated matrix $P_kD_kP_k^{\mathsf T}$, keeping only the $k$ largest eigenvalues, is a better estimator than $S$ itself. When $n$ is small compared with $d$, as with gene expression data, $S$ is a poor estimator, and variants that force the principal directions to be sparse (*sparse PCA*) are used.
-
-:::
+PCA also serves estimation. For independent $X_i$ with covariance $\Sigma$, $S$ is a good estimator of $\Sigma$ when $n$ is large compared with $d$. If $\Sigma$ is nearly of low rank, the truncated matrix that keeps only the $k$ largest eigenvalues can be better than $S$ (not shown here). A model with few factors and separate noise for every coordinate is factor analysis (@def-factor-analysis).
