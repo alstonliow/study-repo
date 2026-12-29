@@ -1,7 +1,7 @@
 ---
 title: "Random Forests"
 sources: [res-esl-random-forest-definition, res-esl-random-forest-details]
-requires: [ai/nonparametric-methods/bagging]
+requires: [ai/nonparametric-methods/bagging, ai/nonparametric-methods/classification-and-regression-trees]
 status: draft
 ---
 
@@ -22,15 +22,16 @@ A *random forest* is a bagged ensemble of trees (@def-bagging) in which each tre
 \INPUT Training set of size $N$ with $p$ variables, number of trees $B$, subset size $m$, leaf size $n_{\min}$
 \FOR{$b=1,\dots,B$}
     \STATE draw a bootstrap sample $Z^{*b}$ of size $N$
-    \STATE grow a tree $T_b$ on $Z^{*b}$: at each node with more than $n_{\min}$ examples
-    \STATE choose $m$ of the $p$ variables at random, find the best variable and split point among them, split the node
+    \STATE grow a tree $T_b$ on $Z^{*b}$; at each node with more than $n_{\min}$ examples and different targets
+    \STATE $\quad$ draw $m$ of the $p$ variables at random and take the best split on one of them
+    \STATE $\quad$ if all $m$ are constant in the node, make it a leaf
 \ENDFOR
 \RETURN $\{T_b\}_{b=1}^B$
 \end{algorithmic}
 \end{algorithm}
 ```
 
-With $m=p$ the algorithm is bagging. Smaller $m$ makes the trees less alike (smaller $\rho$) at the price of a weaker, more random individual tree (larger variance $\sigma^2$ and some bias), and the better value depends on how many variables are informative. The usual defaults are $m=\lfloor\sqrt p\rfloor$ with $n_{\min}=1$ for classification and $m=\lfloor p/3\rfloor$ with $n_{\min}=5$ for regression; both are tuning parameters.
+The best split and the value of a leaf are those of @sec-ai-nonparametric-methods-classification-and-regression-trees; only the loop over the features runs over the $m$ drawn ones. With $m=p$ the algorithm is bagging. Smaller $m$ makes the trees less alike (smaller $\rho$) at the price of a weaker, more random individual tree (larger variance $\sigma^2$ and some bias), and the better value depends on how many variables are informative. The usual defaults are $m=\lfloor\sqrt p\rfloor$ with $n_{\min}=1$ for classification and $m=\lfloor p/3\rfloor$ with $n_{\min}=5$ for regression; both are tuning parameters.
 
 ::: {#fig-random-forests-1}
 
@@ -58,8 +59,8 @@ The variance of an average of $B$ trees as $B$ grows, for correlation $\rho=0.6$
 
 Adding trees does not overfit in the usual sense: the variance of the average only decreases with $B$ (@prp-correlated-average-variance), and the bias of the average equals that of one tree. A large $B$ costs time but not accuracy.
 
-::: {#rmk-rf-oob .remark name="Out-of-bag error and importance"}
+## Out-of-bag error and importance
 
-Every tree leaves out about a third of the data (@prp-bootstrap-omit), so the out-of-bag error comes with the fit, and training can stop once it levels off, with no cross-validation. A *variable importance* score adds up, for each variable, the improvement of the split criterion at every split on it across all trees, so that the variables that do most of the work stand out. A second measure permutes one variable among the out-of-bag examples of each tree and records how much the OOB accuracy drops.
+Every tree leaves out about a third of the data (@prp-bootstrap-omit). To predict training example $i$, let only the trees vote whose bootstrap sample does not contain $i$. The *out-of-bag error* is the error of these votes over all examples that have at least one such tree. To compute it, store with every tree which examples it has not seen. The estimate comes with the fit, needs no cross-validation, and shows when more trees stop helping. With few trees it is too high, because each example then gets the votes of about $B/3$ trees only.
 
-:::
+A *variable importance* score adds up, for each variable, the decrease of the cost at every split on it, over all trees. A second measure permutes the values of one variable among the out-of-bag examples of each tree and records how much the accuracy drops.
