@@ -2106,6 +2106,35 @@ class TestPractice(Repo):
                                                     for l in flat.split("\n")))
         self.assertIn("res-judge-two-gadgets: a problem of an unrated resource sits under a section node", self.check().stdout)
 
+class TestHomePage(Repo):
+    """The home page (SPEC §13): the parts as a graph and by field."""
+
+    BETA = "      - id: t/beta\n        title: Beta\n        desc: Second test branch\n        notes:\n          - third\n"
+
+    def home(self) -> str:
+        return (generate(self.root) / "index.qmd").read_text()
+
+    def test_one_part(self):
+        page = self.home()
+        self.assertEqual(page.count('href="parts/testing.html" data-part="Testing"'), 2)       # in the graph and in the list
+        self.assertNotIn("data-e=", page)
+        self.assertNotIn("data-live", page)                        # no path, no card
+
+    def test_a_line_needs_two_notes(self):
+        self.edit("meta/taxonomy.yml", self.BETA, "  - title: Later\n    branches:\n" + self.BETA)
+        self.assertNotIn("data-e=", self.home())                   # one note of Later needs Testing
+        self.edit("meta/taxonomy.yml", "          - third\n", "          - third\n          - fourth\n")
+        fourth = self.root / "notes/t/beta/fourth"
+        shutil.copytree(self.root / "notes/t/beta/third", fourth)
+        text = (fourth / "note.md").read_text()
+        (fourth / "note.md").write_text(re.sub(r"third", "fourth", text), encoding="utf-8")
+        page = self.home()
+        self.assertEqual(page.count("data-e="), 1)
+        self.assertIn('data-e="0 1"', page)
+        top = {t: float(y) for t, y in re.findall(r'data-part="(\w+)" style="left:[\d.]+%;top:([\d.]+)%', page)}
+        self.assertLess(top["Testing"], top["Later"])              # under what it builds on
+
+
 class TestLearningPaths(Repo):
     """Paths: meta/paths/<slug>.yml and one file per stage with a list (SPEC §17.17)."""
 
@@ -2186,6 +2215,19 @@ class TestLearningPaths(Repo):
         self.assertIn('class="sp aft"', page)                     # no ratings: after the goal
         self.assertIn('class="sp goalrow"', page)
         self.assertIn('"here":null', page)
+        self.assertIn('id="activity"', page)
+
+    def test_home_page_has_the_cards_of_the_overview(self):
+        self.write(self.topic("first", *range(8), title="Basics"))
+        site = generate(self.root)
+        home, overview = (site / "index.qmd").read_text(), (site / "paths/index.qmd").read_text()
+        for page in (home, overview):
+            self.assertIn('<div class="now" data-live="demo"', page)
+            self.assertIn('<span class="lab next">Demo</span><span class="tn">Basics</span>', page)
+            self.assertIn('class="path-data" data-path="demo">{"kind":"problems","title":"Demo","here":null', page)
+        self.assertIn('"url":"notes/t/alpha/first.html"', home)            # links from the page they stand on
+        self.assertIn('"url":"../notes/t/alpha/first.html"', overview)
+        self.assertNotIn('id="activity"', home)
 
     def test_overview_of_a_line(self):
         (self.root / "meta/paths").mkdir(exist_ok=True)
@@ -2439,7 +2481,7 @@ class TestCourseStages(Repo):
 
     def test_overview(self):
         page = (generate(self.root) / "paths/index.qmd").read_text()
-        self.assertIn('<div class="now" data-live="demo" role="region" aria-label="Demo now">', page)
+        self.assertIn('<div class="now" data-live="demo" role="region" aria-label="Demo now" style="--fc:', page)
         self.assertIn('<a class="go" href="demo/start.html">Open', page)
         self.assertIn('<a class="stg" href="demo/start.html">', page)
         self.assertIn('"url":"demo/start.html"', page)
@@ -2906,7 +2948,7 @@ class TestReadingCourses(PaperFixture):
         self.assertNotIn("**Before you read**", ch1)                  # first is read at 1.1
         data = json.loads((site / "site-data.json").read_text())
         self.assertEqual(data["fields"][-1], "Reading courses")
-        self.assertIn("### Reading courses", (site / "index.qmd").read_text())
+        self.assertIn("## Reading courses", (site / "courses/index.qmd").read_text())
 
     def test_before_you_read(self):
         self.edit(self.COURSE, "      - id: \"1.1\"\n        paper: res-jones-2010-widgets\n", "")

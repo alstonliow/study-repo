@@ -1,0 +1,11 @@
+---
+title: Courses
+---
+
+::: {.contents-field style="--fc:var(--field-3)"}
+```{=html}
+<ul class="contents-list">
+<li><a href="demo.html"><span class="contents-title">DEMO100</span><span class="contents-desc">Demo course</span></a></li>
+</ul>
+```
+:::

@@ -10,6 +10,7 @@ import os
 import re
 import html
 import json
+import math
 import textwrap
 from pathlib import Path
 
@@ -1597,15 +1598,21 @@ def path_data(p: LearningPath, here: int | None, up: str, nodes: dict) -> str:
             stages[s] = {"title": st.title}
             problems += [{**path_problem(*nodes[x]), "stage": s, "topic": len(topics),
                           **({"opt": True} if x in t.optional else {})} for x in t.problems]
-            topics.append({"stage": s, "read": [{"id": n, "title": REPO.notes[n].title, "url": up + page_url(n)[1:]}
+            topics.append({"stage": s, "title": topic_title(t), "read": [{"id": n, "title": REPO.notes[n].title, "url": up + page_url(n)[1:]}
                                                for n in t.read]})
-    return data_script(p, {"kind": "problems", "here": here, "stages": stages, "problems": problems, "topics": topics})
+    return data_script(p, {"kind": "problems", "title": p.title, "here": here, "stages": stages, "problems": problems, "topics": topics})
 
 
-def first_block(d: dict, verb: str) -> str:
+def where(p: LearningPath, topic: str) -> str:
+    """The line over what to do now in a path: the path and the topic."""
+    return (f'<div class="top"><span class="lab next">{html.escape(p.title)}</span>'
+            f'<span class="tn">{html.escape(topic)}</span></div>')
+
+
+def first_block(d: dict, verb: str, top: str = '<div class="top"><span class="lab next">Next</span></div>') -> str:
     """The "do this now" block as it is before the script fills it: the first problem of the list."""
     e = html.escape
-    return (f'<div class="top"><span class="lab next">Next</span></div><h2>{e(d["title"])}</h2>'
+    return (f'{top}<h2>{e(d["title"])}</h2>'
             f'<div class="meta"><span>{e(d["judge"])}</span>{level_span(d)}</div>'
             f'<a class="go" data-k="open" href="{e(d["url"])}" target="_blank" rel="noopener">{verb} '
             '<i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>')
@@ -1675,21 +1682,23 @@ def course_items(topics: list, up: str) -> list[tuple[str, list[dict]]]:
     return out
 
 
-def course_data(p: LearningPath, here: int | None, up: str, line: str = "study") -> str:
+def course_data(p: LearningPath, here: int | None, up: str, line: str = "study", base: str = "") -> str:
     """The items of the course stages of a path, or of its theory lines (line="theory"), for the page's
-    script."""
+    script; base: the way from a page outside a path to paths/."""
     items: list[dict] = []
     stages: dict[int, dict] = {}
-    topic, theory = 0, line == "theory"
+    topics: list[str] = []
+    theory = line == "theory"
     for s, st in enumerate(p.stages):
         if not getattr(st, line):
             continue
-        url = f"{'' if here is not None else p.slug + '/'}{st.id}.html"
+        url = f"{'' if here is not None else base + p.slug + '/'}{st.id}.html"
         stages[s] = {"title": st.title, "url": url + ("#theory" if theory else "")}
-        for _, rows in course_items(getattr(st, line), up):
-            items += [{**d, "stage": s, "topic": topic} for d in rows]
-            topic += 1
-    return data_script(p, {"kind": "theory" if theory else "items", "here": here, "stages": stages, "items": items})
+        for name, rows in course_items(getattr(st, line), up):
+            items += [{**d, "stage": s, "topic": len(topics)} for d in rows]
+            topics.append(name)
+    return data_script(p, {"kind": "theory" if theory else "items", "title": p.title, "here": here, "stages": stages,
+                           "items": items, "topics": topics})
 
 
 def item_link(d: dict, attrs: str, inner: str) -> str:
@@ -1895,11 +1904,11 @@ def stage_page(p: LearningPath, i: int) -> str:
     return path_qmd(stage.title, body, old)
 
 
-def theory_next(p: LearningPath, i: int) -> str:
-    """The line of the overview with the next theory item, filled by the script: a link to its stage."""
+def theory_next(p: LearningPath, i: int, base: str = "") -> str:
+    """The line with the next theory item, filled by the script: a link to its stage."""
     st = p.stages[i]
     d = course_items(st.theory, "../")[0][1][0]
-    return (f'<a class="first" data-theory="{p.slug}" href="{p.slug}/{st.id}.html#theory">'
+    return (f'<a class="first" data-theory="{p.slug}" href="{base}{p.slug}/{st.id}.html#theory">'
             f'<i class="bi bi-book" aria-hidden="true"></i><span><small>Theory · {KIND_LABEL[d["kind"]]}</small>'
             f'{math_html(d["title"])}</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a>')
 
@@ -1984,60 +1993,94 @@ def line_chart(p: LearningPath) -> str:
     return f'<ol class="line" style="--n:{len(p.stages)}">{"".join(items)}</ol>'
 
 
-def paths_page() -> str:
-    """The overview of the paths (SPEC §17.17.5 item 2): paths/index.qmd. The blocks with what to do now and
-    the wall of marks are filled by site/_assets/checklist.html; a path without a list yet links to its first
-    stage's course."""
+def path_field(p: LearningPath) -> str:
+    """The field of a path: the one with most of the notes it reads (a display colour only)."""
+    part_of = {b: t for t, bs in REPO.parts for b, _ in bs}
+    count: dict[str, int] = {}
+    for st in p.stages:
+        for n in [n for t in st.topics for n in t.read] + [n for c in [*st.study, *st.theory] for n in c.read]:
+            f = REPO.part_field.get(part_of.get(REPO.notes[n].branch, ""), "")
+            count[f] = count.get(f, 0) + 1
+    return max(count, key=lambda f: count[f], default="")
+
+
+def path_heads(base: str, up: str) -> tuple[list[str], list[str]]:
+    """What to do now, one block per path, and the data that site/_assets/checklist.html fills them from: on
+    the overview of the paths and on the home page. base: from the page to paths/; up: to the site's root.
+    A path without a list yet links to its first stage's course."""
     e = html.escape
     nodes = {n.id: (res, n) for res, n in practice_nodes()}
-    heads, charts, data = [], [], []
+    heads, data = [], []
     for p in path_order():
         listed = [st for st in p.stages if st.file]
-        live = f'<div class="now" data-live="{p.slug}" role="region" aria-label="{e(p.title)} now">'
+        colour = f' style="--fc:{field_colour(path_field(p))}"'
+        live = f'<div class="now" data-live="{p.slug}" role="region" aria-label="{e(p.title)} now"{colour}>'
         if listed and listed[0].study:
             st = listed[0]
-            _, items = course_items(st.study, "../")[0]
-            first = items[0]
-            meta = e(first.get("src") or st.title)
-            heads.append(f'{live}<div class="top"><span class="lab next">{KIND_LABEL[first["kind"]]}</span></div>'
-                         f'<h2>{e(first["title"])}</h2><div class="meta"><span>{meta}</span></div><div class="acts">'
-                         f'<a class="go" href="{p.slug}/{st.id}.html">Open <i class="bi bi-arrow-right" aria-hidden="true">'
+            title, items = course_items(st.study, up)[0]
+            heads.append(f'{live}{where(p, title)}'
+                         f'<h2>{e(items[0]["title"])}</h2><div class="acts">'
+                         f'<a class="go" href="{base}{p.slug}/{st.id}.html">Open <i class="bi bi-arrow-right" aria-hidden="true">'
                          '</i></a></div></div>')
-            data.append(course_data(p, None, "../"))
+            data.append(course_data(p, None, up, base=base))
         elif listed:
-            first = path_problem(*nodes[listed[0].topics[0].required[0]])
-            card = f'{live}{first_block(first, "Open")}</div>'
-            data.append(path_data(p, None, "../", nodes))
+            topic = listed[0].topics[0]
+            first = path_problem(*nodes[topic.required[0]])
+            card = f'{live}{first_block(first, "Open", where(p, topic_title(topic)))}</div>'
+            data.append(path_data(p, None, up, nodes))
             theory = next((k for k, st in enumerate(p.stages) if st.theory), None)
             if theory is not None:
-                card = f'<div class="col">{card}{theory_next(p, theory)}</div>'
-                data.append(course_data(p, None, "../", "theory"))
+                card = f'<div class="col">{card}{theory_next(p, theory, base)}</div>'
+                data.append(course_data(p, None, up, "theory", base))
             heads.append(card)
         else:
             st = p.stages[0]
             link = next((u for u in map(path_course, st.courses) if u), "")
-            go = (f'<div class="acts"><a class="go" href="../{link}">Open course <i class="bi bi-arrow-right" '
+            go = (f'<div class="acts"><a class="go" href="{up}{link}">Open course <i class="bi bi-arrow-right" '
                   'aria-hidden="true"></i></a></div>' if link else "")
-            heads.append(f'<div class="now" role="region" aria-label="{e(p.title)} now"><div class="top">'
-                         f'<span class="lab next">Next</span></div><h2>{e(st.title)}</h2>'
-                         f'<div class="meta"><span>{e(" · ".join(st.courses))}</span></div>{go}</div>')
+            heads.append(f'<div class="now" role="region" aria-label="{e(p.title)} now"{colour}>{where(p, st.title)}'
+                         f'<h2>{e(" · ".join(st.courses) or st.title)}</h2>{go}</div>')
+    return heads, data
+
+
+def paths_page() -> str:
+    """The overview of the paths (SPEC §17.17.5 item 2): paths/index.qmd. The blocks with what to do now and
+    the wall of marks are filled by site/_assets/checklist.html, the activity by site/_assets/activity.html."""
+    nodes = {n.id: (res, n) for res, n in practice_nodes()}
+    heads, data = path_heads("", "../")
+    charts = []
+    for p in path_order():
         chart = steps_chart(p, nodes) if isinstance(p.goal, int) else line_chart(p)
-        charts += [f'<div class="sec"><h2>{e(p.title)}</h2></div>', chart]
+        charts += [f'<div class="sec"><h2>{html.escape(p.title)}</h2></div>', chart]
         if p.courses and any(st.theory for st in p.stages):
             charts.append(brick_rows(p))
     body = ['<div class="path path-all">', '<h1 class="vh">Paths</h1>', f'<div class="heads">{"".join(heads)}</div>',
-            *charts, no_script("../"), *data, "</div>"]
+            *charts, '<div class="sec"><h2>Activity</h2></div>', no_script("../"), *data, "</div>",
+            '<section class="act" id="activity" aria-label="Activity"></section>']
     return path_qmd("Paths", body)
+
+
+def courses_page() -> str:
+    """The list of the courses by field (SPEC §13 item 6), taxonomy order, by code inside a field."""
+    rows: dict[str, list] = {}
+    for c in sorted(REPO.courses, key=lambda c: c.code):
+        rows.setdefault(c.field, []).append((f"{c.id}.html", c.code, c.name or "Knowledge points in course order"))
+    out = ["---", "title: Courses", "---", ""]
+    for f in REPO.field_order() + [""]:
+        if f in rows:
+            out += contents_block(f or ("Other" if len(rows) > 1 else ""), rows[f])
+    return "\n".join(out)
 
 
 def all_pages() -> list[Page]:
     """The registered pages, with the learning paths after Practice: the overview (the one navbar entry)
-    and a page for every stage that has a list."""
+    and a page for every stage that has a list; then the list of courses."""
     i = [p.file for p in PAGES].index("practice.qmd") + 1
     paths = [Page("paths/index.qmd", "Paths", paths_page)] if REPO.paths else []
     paths += [Page(f"paths/{p.slug}/{st.id}.qmd", "", functools.partial(stage_page, p, k))
               for p in path_order() for k, st in enumerate(p.stages) if st.file]
-    return PAGES[:i] + paths + PAGES[i:]
+    courses = [Page("courses/index.qmd", "Courses", courses_page)] if REPO.courses else []
+    return PAGES[:i] + paths + courses + PAGES[i:]
 
 
 @(page("projects.qmd", nav="Projects") if SHOW_PROJECTS else (lambda fn: fn))
@@ -2454,66 +2497,72 @@ def ctx():
                            block_courses=REPO.block_courses, review_courses=REPO.review_courses)
 
 
-HOME_LINKS = [("map.qmd", "Map", "How the topics build on each other", "diagram-3"),
-              ("library.qmd", "Library", "Books and course notes behind the notes", "book"),
-              ("practice.qmd", "Practice", "Online judge problems by topic", "code-square"),
-              ("export.qmd", "PDF", "Print any selection, or get its LaTeX command", "printer")]
-
-
 def field_colour(field: str) -> str:
     """The field's colour, as on the Map page (styles.css --field-0..3)."""
     order = REPO.field_order()
     return f"var(--field-{order.index(field) % 4 if field in order else 3})"
 
 
-def home_header(sections: list[str]) -> list[str]:
-    """Home page header: the panel with the note to continue and the items to
-    review (site/_assets/home.html; the title until there are any), links to the
-    other pages, jump links to the sections (fields get their colour), activity."""
-    import html
-    import re
-    have = {pg.file for pg in PAGES}
-    links = "".join(f'<a class="home-link" href="{f.replace(".qmd", ".html")}" title="{d}">'
-                    f'<i class="bi bi-{icon}" aria-hidden="true"></i><b>{t}</b></a>' for f, t, d, icon in HOME_LINKS if f in have)
-    jump = "".join(f'<a href="#{re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")}" style="--fc:{field_colour(s)}">'
-                   f'{html.escape(s)}</a>' for s in dict.fromkeys(sections))
-    return ["---", "pagetitle: Study Notes", "page-layout: full", "toc: false", "---", "",
-            "```{=html}",
-            '<header class="home-hero"><div class="home-title" role="heading" aria-level="1">Study Notes</div></header>',
-            # before the first paint: the panel as high as on the last visit, so the page does not jump (home.html)
-            '<script>try { const h = localStorage.getItem("study-home-height"), p = document.querySelector(".home-hero"); '
-            'if (h) { p.classList.add("on"); p.style.minHeight = h + "px"; } } catch (e) { /* private mode */ }</script>',
-            f'<nav class="home-links">{links}</nav>',
-            f'<nav class="home-jump" aria-label="Sections">{jump}</nav>',
-            '<section class="act" id="activity" aria-label="Activity"></section>',
-            "```", ""]
+def topic_graph(titles: list[str]) -> str:
+    """The parts as a drawn graph for the home page: a node per part, under the parts it builds on, a line for
+    each direct prerequisite. Places are shares of the width and of the height, so the graph fills any width
+    with type of one size, and the rows stand further apart (--tall) where the names wrap more; site/_assets/home.html lights it by the reader's progress."""
+    e = html.escape
+    part_of = {b: t for t, bs in REPO.parts for b, _ in bs if t in titles}
+    weight: dict[tuple[str, str], int] = {}
+    for n in REPO.topic_order():
+        for r in REPO.requires(n):
+            a, b = part_of.get(REPO.notes[r].branch), part_of.get(REPO.notes[n].branch)
+            if a and b and a != b:
+                weight[(a, b)] = weight.get((a, b), 0) + 1
+    strong = [(a, b) for a, b in graphs.acyclic(weight) if weight[(a, b)] >= GRAPH_MIN]
+    place, _, _ = _map_place(titles, strong, 100, GRAPH_ROW, 0, 0, cap=GRAPH_COLS, bounded=True)
+    width = max((x for x, _ in place.values()), default=0) + 100
+    at = {t: (100 * (x + 50) / width, y + 24) for t, (x, y) in place.items()}
+    # the room of a name: up to the next node of its row, two columns at most
+    room = {t: min([2 * 100 / GRAPH_COLS] + [abs(at[t][0] - x) for u, (x, y) in at.items() if u != t and y == at[t][1]]) for t in at}
+    size = {t: sum(len(REPO.branch_members(b)) for b, _ in bs) for t, bs in REPO.parts}
+    dot = {t: round(10 + 1.4 * math.sqrt(size[t])) for t in titles}            # a node's width
+    order = {t: i for i, t in enumerate(titles)}
+    lines = []
+    for a, b in sorted(graphs.reduction(titles, strong), key=lambda x: (order[x[0]], order[x[1]])):
+        (x, y), (u, v) = at[a], at[b]
+        m = (y + v) / 2
+        lines.append(f'<path data-e="{order[a]} {order[b]}" d="M{x:.1f} {y:.0f}C{x:.1f} {m:.0f} {u:.1f} {m:.0f} {u:.1f} {v:.0f}"/>')
+    height = round(max((y for _, y in at.values()), default=0) + GRAPH_ROW - 24)
+    nodes = "".join(
+        f'<a href="{rel_href("index.html", part_url(t))}" data-part="{e(t)}" style="left:{at[t][0]:.1f}%;top:{100 * at[t][1] / height:.2f}%;'
+        f'--w:{room[t]:.1f}%;--d:{dot[t]}px;--fc:{field_colour(REPO.part_field.get(t) or "")}"><i></i><span>{e(t)}</span></a>' for t in titles)
+    return (f'<nav class="home-graph" aria-label="Topics by prerequisites" style="--h:{height}px">'
+            f'<svg viewBox="0 0 100 {height}" preserveAspectRatio="none" aria-hidden="true">{"".join(lines)}</svg>{nodes}</nav>')
 
 
-def part_cards(heading: str, parts: list[tuple[str, list, str]]) -> list[str]:
-    """Home page: one card per part (its title) that opens to its branches;
-    parts are (title, branch rows of (href, title, desc, num, meta, note count), part page)."""
-    import html
-    esc = html.escape
-    cards = []
-    for title, rows, href in parts:
-        branches = f'<li class="part-all"><a href="{href}">Overview</a></li>' + "".join(f'<li><a href="{r[0]}" title="{esc(r[2])}"><span class="contents-num">{r[3]}</span>'
-                           f'{esc(r[1])}</a></li>' for r in rows)
-        cards.append(f'<li class="part-card"><details><summary><span class="contents-title">{esc(title)}</span></summary>'
-                     f'<ol class="part-branches">{branches}</ol></details></li>')
-    return [f'::: {{.contents-field style="--fc:{field_colour(heading)}"}}', f"## {heading}", "",
-            "```{=html}",
-            '<ul class="contents-list part-list">\n' + "\n".join(cards) + "\n</ul>", "```", ":::", ""]
+GRAPH_MIN = 2         # notes that need the other part, for a line of the home page's graph
+GRAPH_COLS = 7        # parts side by side
+GRAPH_ROW = 82        # px from one row to the next
 
 
-def contents_block(heading: str, rows: list, level: int = 2) -> list[str]:
-    """A card grid for the home page: rows of (href, title, desc, num[, meta]); meta is not shown."""
-    import html
-    items = "\n".join(
-        f'<li><a href="{r[0]}">'
-        + (f'<span class="contents-num">{r[3]}</span>' if r[3] else "")
-        + f'<span class="contents-title">{html.escape(r[1])}</span>'
-        + (f'<span class="contents-desc">{html.escape(r[2])}</span>' if r[2] else "")
-        + "</a></li>"
-        for r in rows)
-    return [f'::: {{.contents-field style="--fc:{field_colour(heading)}"}}', f"{'#' * level} {heading}", "", "```{=html}",
+def home_page(groups: list[tuple[str, list[str]]]) -> str:
+    """The home page (SPEC §13), the study desk: at the left what to go on with (site/_assets/home.html), what to
+    do now in each path (checklist.html, as on the overview of the paths) and what to review; at the right the graph
+    of the parts; below, the parts by field. groups: (field, its parts)."""
+    e = html.escape
+    heads, data = path_heads("paths/", "")
+    fields = "".join(
+        f'<section class="fd{" wide" if len(ts) > 14 else ""}" style="--fc:{field_colour(f)}"><h2>{e(f)}</h2><ul>'
+        + "".join(f'<li><a href="{rel_href("index.html", part_url(t))}" data-part="{e(t)}"><span>{e(t)}</span></a></li>' for t in ts)
+        + "</ul></section>" for f, ts in groups)
+    body = ['<div class="path path-home">', '<h1 class="vh">Study Notes</h1>', '<div class="home-top"><div class="home-desk">',
+            '<section class="home-cont" aria-label="Continue"></section>', *heads,
+            '<section class="now home-review" aria-label="Review" hidden></section>', "</div>",
+            topic_graph([t for _, ts in groups for t in ts]), "</div>", f'<div class="home-dir">{fields}</div>',
+            no_script(""), *data, "</div>"]
+    return path_qmd("", body).replace('title: ""', "pagetitle: Study Notes", 1)
+
+
+def contents_block(heading: str, rows: list[tuple[str, str, str]]) -> list[str]:
+    """A card grid: rows of (href, title, description); no heading when it is empty."""
+    items = "\n".join(f'<li><a href="{href}"><span class="contents-title">{html.escape(title)}</span>'
+                      f'<span class="contents-desc">{html.escape(desc)}</span></a></li>' for href, title, desc in rows)
+    return [f'::: {{.contents-field style="--fc:{field_colour(heading)}"}}', *([f"## {heading}", ""] if heading else []), "```{=html}",
             f'<ul class="contents-list">\n{items}\n</ul>', "```", ":::", ""]

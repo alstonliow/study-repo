@@ -39,7 +39,7 @@ import tikz
 import web
 import model
 from model import RAW, load
-from web import OUT_COURSES, OUT_NOTES, OUT_PARTS, SITE, TIKZ, branch_page, build_page, contents_block, ctx, part_cards
+from web import OUT_COURSES, OUT_NOTES, OUT_PARTS, SITE, TIKZ, branch_page, build_page, ctx
 
 
 MATH = re.compile(r"\$([^$]+)\$")
@@ -218,15 +218,13 @@ def main(argv: list[str]) -> int:
     sidebar: list[dict] = []
     branch_items = {}
     summary_courses: dict[str, list[str]] = {}
-    home: list[str] = []                 # body; the header with totals is added at the end
     part_secs = {}
-    part_rows: dict[str, list] = {}      # part -> its branch rows, for the home page
+    drawn: set[str] = set()              # the parts with notes, for the home page
     if OUT_PARTS.exists():
         shutil.rmtree(OUT_PARTS)
     OUT_PARTS.mkdir(parents=True)
     for part, branches in BRANCHES:
         sec = {"section": part, "contents": []}
-        rows = []
         in_part = []                     # (branch id, title, members) for the part page
         for bid, btitle in branches:
             members = REPO.branch_members(bid)
@@ -245,19 +243,12 @@ def main(argv: list[str]) -> int:
             sec["contents"].append({"section": f"{branch_num[bid]} {btitle}", "href": f"notes/{bid}/index.qmd",
                                     "contents": [f"notes/{n.id}.qmd" for n in members]
                                     + [f"notes/{bid}/summary.qmd"]})
-            rows.append((f"notes/{bid}/index.html", btitle, REPO.branch_desc.get(bid, ""), branch_num[bid],
-                         f"{len(members)} note{'s' if len(members) != 1 else ''}", len(members)))
-        if rows:
-            part_rows[part] = rows
+        if in_part:
+            drawn.add(part)
             page = web.part_url(part)
             (SITE / page[:-5]).with_suffix(".qmd").write_text(web.part_page(part, in_part, branch_num), encoding="utf-8")
             sec["href"] = page[:-5] + ".qmd"
         part_secs[part] = sec
-    # home: one card per part, grouped by field; a card opens to its branches
-    for f in REPO.field_order() + [""]:
-        cards = [(p, part_rows[p], web.part_url(p)) for p, _ in BRANCHES if p in part_rows and (REPO.part_field.get(p) or "") == f]
-        if cards:
-            home += part_cards(f or ("Topics" if REPO.field_order() else "Contents"), cards)
     for f, parts in REPO.fields:          # optional field level above the parts (SPEC §2.5)
         secs = [part_secs[p] for p in parts if p in part_secs]
         sidebar += [{"section": f, "contents": secs}] if f else secs
@@ -266,7 +257,6 @@ def main(argv: list[str]) -> int:
         shutil.rmtree(OUT_COURSES)
     OUT_COURSES.mkdir(parents=True)
     page_courses = {}
-    course_rows: dict[str, list] = {}   # field -> home page rows (SPEC §13 item 6)
     course_order: dict[str, list] = {}  # course id -> [{"title": chapter heading, "num", "pages": [note html paths]}]
     for c in REPO.courses:
         label = c.code + (f" – {c.name}" if c.name else "")
@@ -328,19 +318,7 @@ def main(argv: list[str]) -> int:
                 chap.notes, chap.reviews, ctx(), page, course=c,
                 in_scope=filters.Filter(REPO, course=c, omit_extra=True).in_scope), encoding="utf-8")
             summary_courses[page] = [c.id]
-        ncn = sum(len(ch.notes) for ch in co.chapters)
-        course_rows.setdefault(c.field, []).append(
-            (c.code, (f"courses/{c.id}.html", c.code, c.name or "Knowledge points in course order", "",
-                      (f"{sum(1 for p in c.points if p.paper)} papers, " if c.reading else "")
-                      + f"{ncn} note{'s' if ncn != 1 else ''}")))
         page_courses[f"courses/{c.id}.html"] = [c.id]
-    if list(course_rows) == [""]:          # no fields in the taxonomy: one flat list
-        home += contents_block("Courses", [r for _, r in course_rows[""]])
-    elif course_rows:                      # grouped by field, taxonomy order, by code inside
-        home += ["## Courses", ""]
-        for f in REPO.field_order() + [""]:
-            if course_rows.get(f):
-                home += contents_block(f or "Other", [r for _, r in sorted(course_rows[f], key=lambda x: x[0])], 3)
     for n in notes.values():
         page_courses[f"notes/{n.id}.html"] = n.courses
     page_courses.update(summary_courses)
@@ -383,10 +361,9 @@ def main(argv: list[str]) -> int:
     if (SITE / "pdf").exists():                   # ready-made PDFs, no longer offered
         shutil.rmtree(SITE / "pdf")
 
-    (SITE / "index.qmd").write_text("\n".join(web.home_header(
-        [f or ("Topics" if REPO.field_order() else "Contents") for f in REPO.field_order() + [""]
-         if any((REPO.part_field.get(p) or "") == f for p in part_rows)] + (["Courses"] if course_rows else []))
-        + home) + "\n", encoding="utf-8")
+    by_field = [(f or ("Topics" if REPO.field_order() else "Contents"),
+                 [p for p, _ in BRANCHES if p in drawn and (REPO.part_field.get(p) or "") == f]) for f in REPO.field_order() + [""]]
+    (SITE / "index.qmd").write_text(web.home_page([(f, ps) for f, ps in by_field if ps]), encoding="utf-8")
     for lp in REPO.paths:                               # no page of a stage that is gone (SPEC §17.17)
         shutil.rmtree(SITE / "paths" / lp.slug, ignore_errors=True)
         (SITE / "paths" / f"{lp.slug}.qmd").unlink(missing_ok=True)      # the old one-page checklist
@@ -394,8 +371,6 @@ def main(argv: list[str]) -> int:
         (SITE / pg.file).parent.mkdir(parents=True, exist_ok=True)       # paths/ (SPEC §17.17)
         (SITE / pg.file).write_text(pg.render(), encoding="utf-8")
     navbar = [{"href": pg.file.replace(".qmd", ".html"), "text": pg.nav} for pg in web.all_pages() if pg.nav]   # the title links home
-    if course_rows:
-        navbar.append({"href": "index.html#courses", "text": "Courses"})
     navbar.sort(key=lambda x: BAR.index(x["text"]) if x["text"] in BAR else len(BAR))
     # The full sidebar tree goes to sidebar.json and is built in the browser
     # (_assets/sidebar.html). Quarto gets a one-item placeholder: a full sidebar

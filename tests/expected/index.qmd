@@ -1,34 +1,21 @@
 ---
 pagetitle: Study Notes
-page-layout: full
+page-layout: custom
+sidebar: false
 toc: false
+page-navigation: false
 ---
 
 ```{=html}
-<header class="home-hero"><div class="home-title" role="heading" aria-level="1">Study Notes</div></header>
-<script>try { const h = localStorage.getItem("study-home-height"), p = document.querySelector(".home-hero"); if (h) { p.classList.add("on"); p.style.minHeight = h + "px"; } } catch (e) { /* private mode */ }</script>
-<nav class="home-links"><a class="home-link" href="map.html" title="How the topics build on each other"><i class="bi bi-diagram-3" aria-hidden="true"></i><b>Map</b></a><a class="home-link" href="library.html" title="Books and course notes behind the notes"><i class="bi bi-book" aria-hidden="true"></i><b>Library</b></a><a class="home-link" href="practice.html" title="Online judge problems by topic"><i class="bi bi-code-square" aria-hidden="true"></i><b>Practice</b></a><a class="home-link" href="export.html" title="Print any selection, or get its LaTeX command"><i class="bi bi-printer" aria-hidden="true"></i><b>PDF</b></a></nav>
-<nav class="home-jump" aria-label="Sections"><a href="#contents" style="--fc:var(--field-3)">Contents</a><a href="#courses" style="--fc:var(--field-3)">Courses</a></nav>
-<section class="act" id="activity" aria-label="Activity"></section>
+<div class="path path-home">
+<h1 class="vh">Study Notes</h1>
+<div class="home-top"><div class="home-desk">
+<section class="home-cont" aria-label="Continue"></section>
+<section class="now home-review" aria-label="Review" hidden></section>
+</div>
+<nav class="home-graph" aria-label="Topics by prerequisites" style="--h:82px"><svg viewBox="0 0 100 82" preserveAspectRatio="none" aria-hidden="true"></svg><a href="parts/testing.html" data-part="Testing" style="left:50.0%;top:29.27%;--w:28.6%;--d:12px;--fc:var(--field-3)"><i></i><span>Testing</span></a></nav>
+</div>
+<div class="home-dir"><section class="fd" style="--fc:var(--field-3)"><h2>Contents</h2><ul><li><a href="parts/testing.html" data-part="Testing"><span>Testing</span></a></li></ul></section></div>
+<noscript><link rel="stylesheet" href="bundle/site.css"><style>.path .bd[hidden] { display: grid !important; }</style></noscript>
+</div>
 ```
-
-::: {.contents-field style="--fc:var(--field-3)"}
-## Contents
-
-```{=html}
-<ul class="contents-list part-list">
-<li class="part-card"><details><summary><span class="contents-title">Testing</span></summary><ol class="part-branches"><li class="part-all"><a href="parts/testing.html">Overview</a></li><li><a href="notes/t/alpha/index.html" title="First test branch"><span class="contents-num">1</span>Alpha</a></li><li><a href="notes/t/beta/index.html" title="Second test branch"><span class="contents-num">2</span>Beta</a></li></ol></details></li>
-</ul>
-```
-:::
-
-::: {.contents-field style="--fc:var(--field-3)"}
-## Courses
-
-```{=html}
-<ul class="contents-list">
-<li><a href="courses/demo.html"><span class="contents-title">DEMO100</span><span class="contents-desc">Demo course</span></a></li>
-</ul>
-```
-:::
-

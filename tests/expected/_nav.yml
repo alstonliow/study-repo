@@ -4,7 +4,7 @@ website:
     left:
     - href: practice.html
       text: Practice
-    - href: index.html#courses
+    - href: courses/index.html
       text: Courses
     - href: library.html
       text: Library
