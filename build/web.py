@@ -688,6 +688,10 @@ def practice_facets(res, n) -> list[tuple[str, str, str]]:
     return out
 
 
+# the states of a problem in the words of the learning paths (checklist.html)
+PRACTICE_MARKS = (("new", "New"), ("reviewing", "With help"), ("learned", "Alone"), ("mastered", "Mastered"))
+
+
 def practice_cards(items: list, filter_bar: bool = False, grid: bool = True) -> str:
     """Cards linking out to online practice problems: number, official title,
     the site's difficulty; the whole card opens the problem in a new tab."""
@@ -697,7 +701,7 @@ def practice_cards(items: list, filter_bar: bool = False, grid: bool = True) -> 
     dist = "".join(f'<span class="lc-dot lc-{d}">{counts[d]} {words[d]}</span>' for d in counts if counts[d])
     head = (f'<div class="lc-head"><span class="lc-total">{len(items)} problem{"s" if len(items) != 1 else ""}</span>'
             f'{dist}<span class="lc-progress"></span></div>')
-    if filter_bar:                    # the Practice page: chip rows by group that filter every grid below
+    if filter_bar:                    # the Practice page: rows of words by group that filter every grid below
         groups: dict[str, dict[str, list]] = {}          # group -> value -> [label, count], in first-seen order
         names: dict[str, str] = {"diff": "Difficulty", "judge": "Judge", "list": "List", "cf": "Codeforces rating"}
         owners: dict[str, list[str]] = {}                # a judge's own scale -> the judges that use it
@@ -714,24 +718,23 @@ def practice_cards(items: list, filter_bar: bool = False, grid: bool = True) -> 
         for g in groups:
             if g.startswith("rating-"):
                 order[g] = tuple(v for _, v, _ in RATING_BANDS)
-        def row(g: str, lead: str = "", tail: str = "") -> str:
+        def row(g: str, lead: str = "") -> str:
             vals = groups.get(g, {})
             keys = (sorted(vals, key=order[g].index) if g in order
                     else sorted(vals, key=lambda v: vals[v][0].lower()) if g == "judge" else list(vals))
-            chips = "".join(f'<button type="button" class="lc-chip{" lc-" + e(v) if g == "diff" else " lc-list"}" '
-                            f'data-g="{e(g)}" data-v="{e(v)}">{e(vals[v][0])} <b>{vals[v][1]}</b></button>' for v in keys)
+            chips = "".join(f'<button type="button" class="lc-chip" data-g="{e(g)}" data-v="{e(v)}">{e(vals[v][0])} <b>{vals[v][1]}</b></button>' for v in keys)
             own = f' data-judges="{e(" ".join(owners[g]))}" hidden' if g in owners else ""      # shown with its judge
             return (f'<div class="lc-row" role="group" aria-label="{e(names[g])}"{own}>'
-                    f'<span class="lc-row-label">{e(names[g])}</span><span class="lc-chips">{lead}{chips}{tail}</span></div>')
+                    f'<span class="lc-row-label">{e(names[g])}</span><span class="lc-chips">{lead}{chips}</span></div>')
         sections = [g for g in groups if g not in ("diff", "judge", "list", "cf")]
         sections = [g for g in sections if g.startswith("rating-")] + [g for g in sections if not g.startswith("rating-")]
-        groups["state"] = {s: [s.capitalize(), 0] for s in ("new", "learned", "reviewing", "mastered")}
-        names["state"] = "Progress"                          # the reader's own marks: counted in the browser
-        head = ('<div class="lc-filter lc-filter-main">'     # All + judge: sticky while scrolling
-                + row("judge", f'<button type="button" class="lc-chip active" data-g="all">All <b>{len(items)}</b></button>',
-                      '<span class="lc-progress lc-progress-all"></span>')
+        marks = "".join(f'<button type="button" class="lc-chip" data-g="state" data-v="{s}"><i class="mk-i {s}" aria-hidden="true"></i>'
+                        f'{lab} <b></b></button>' for s, lab in PRACTICE_MARKS)          # counted in the browser
+        head = ('<div class="lc-filter">'
+                + row("judge", f'<button type="button" class="lc-chip active" data-g="all">All <b>{len(items)}</b></button>')
+                + f'<div class="lc-row lc-row-state" role="group" aria-label="Progress"><span class="lc-chips">{marks}</span></div>'
                 + '</div><div class="lc-filter lc-filter-more">'
-                + "".join(row(g) for g in ("list", "state", "diff", *sections, "cf") if g in groups)
+                + "".join(row(g) for g in ("list", "diff", *sections, "cf") if g in groups)
                 + "</div>")
     if not grid:
         return "```{=html}\n" + head + "\n```"
@@ -823,15 +826,40 @@ def summary_row(url: str, title: str = "Summary", icon: str = "card-checklist") 
 LIST_HEAD = ["::: {.list-head}", ":::", ""]     # progress.html: the next note to read and the progress over the page's lists
 
 
+def list_front(title: str, toc: bool = True) -> list[str]:
+    """The front matter of a page that is a list (a part, a branch, a course, Courses, Practice, Library,
+    Papers): one wide column, laid out by site/_assets/lists.html; its contents open from the bar."""
+    front = {"title": title, "body-classes": "lists", **({} if toc else {"toc": False})}
+    return ["---", yaml.safe_dump(front, allow_unicode=True, sort_keys=False).strip(), "---", ""]
+
+
+FIGURE_BOX = (420, 300)          # px: a drawing up to this size stays readable beside a list
+
+
+def chapter_figure(members: list) -> list[str]:
+    """The picture beside a chapter's list: the first drawing of its notes that is small enough and neither a
+    strip nor a column. A link to the note it is from."""
+    for n in members:
+        for m in RAW.finditer(n.body + "\n" + n.examples):
+            name = None if tikz.is_algorithm(m.group(2)) else SVGS.get(textwrap.dedent(m.group(2)))
+            if not name:
+                continue
+            w, h = tikz.svg_size(name, TIKZ)
+            if w <= FIGURE_BOX[0] and h <= FIGURE_BOX[1] and 0.5 <= w / h <= 3.2:
+                size = f'width={w}px height={h}px loading="lazy"'
+                return [f'[![](/tikz/{name}){{.tikz-day {size}}}![](/tikz/{tikz.dark_name(name)}){{.tikz-night {size}}}]'
+                        f'({page_url(n.id)}){{.chap-fig aria-label="{plain(n.display_title).replace(chr(34), "")}"}}', ""]
+    return []
+
+
 def branch_page(bid: str, btitle: str, members: list, bnum: int) -> str:
-    """Numbered, book-style contents for one branch."""
+    """The contents of one branch: at the left what it is about, with a drawing, at the right its notes."""
     desc = REPO.branch_desc.get(bid, "")
     def items(n) -> str:
         return " · ".join(n.key_items[:6]) + (" · …" if len(n.key_items) > 6 else "")
-    lines = ["---", yaml.safe_dump({"title": f"{bnum} {btitle}"}, allow_unicode=True).strip(), "---", ""]
-    if desc:
-        lines += [f"[{desc}]{{.branch-intro}}", ""]
-    lines += LIST_HEAD + ["::: {.branch-toc}"] + list_rows(members, desc=items) + [summary_row("summary.html"), ":::", ""]
+    side = ([f"[{desc}]{{.chap-desc}}", ""] if desc else []) + chapter_figure(members)
+    lines = list_front(f"{bnum} {btitle}") + LIST_HEAD + ["::: {.chap}", *side, "::: {.branch-toc}", *list_rows(members, desc=items),
+                                                          summary_row("summary.html"), ":::", "", ":::", ""]
     graph = dep_graph([n.id for n in members], f"notes/{bid}/index.html")
     if graph:
         lines += ["## Prerequisites", "", graph, ""]
@@ -849,16 +877,16 @@ def part_url(title: str) -> str:
 
 
 def part_page(title: str, branches: list[tuple[str, str, list]], branch_num: dict[str, int]) -> str:
-    """Overview of one part: every branch with its numbered contents, then the
+    """Overview of one part: every branch with its drawing and its numbered contents, then the
     prerequisite graph of all the part's notes. branches = (id, title, members)."""
     members = [n for _, _, ms in branches for n in ms]
-    lines = ["---", yaml.safe_dump({"title": title}, allow_unicode=True).strip(), "---", ""] + LIST_HEAD
+    lines = list_front(title) + LIST_HEAD
     for bid, btitle, ms in branches:
         desc = REPO.branch_desc.get(bid, "")
-        lines += [f"## {branch_num[bid]} [{btitle}](/notes/{bid}/index.html) {{.part-branch}}", ""]
+        lines += [f"## [{branch_num[bid]}]{{.chap-n}} [{btitle}](/notes/{bid}/index.html)", ""]
         if desc:
-            lines += [f"[{desc}]{{.part-branch-desc}}", ""]
-        lines += ["::: {.branch-toc}"] + list_rows(ms) + [":::", ""]
+            lines += [f"[{desc}]{{.chap-desc}}", ""]
+        lines += chapter_figure(ms) + ["::: {.branch-toc}"] + list_rows(ms) + [":::", ""]
     graph = part_graph([n.id for n in members], part_url(title))
     if graph:
         lines += ["## Prerequisites", "", graph, ""]
@@ -1399,49 +1427,46 @@ def course_head(c) -> list[str]:
 
 @page("library.qmd", nav="Library")
 def library_page() -> str:
-    """The Library: public resources (private ones only in a private build, SPEC §17.9),
-    grouped by type, each a row with a type icon, its field, and counts; chips and a search
-    box (site/_assets/library.html) narrow the rows."""
-    import math
-    items = []
-    for res in REPO.resources.values():
-        k, kt, icon = lib_kind(res)
-        items.append((k, res, resource_field(res), res_counts(res), icon))
+    """The Library: public resources (private ones only in a private build, SPEC §17.9): the types at the left,
+    at the right a row per resource with the topics that use it; site/_assets/library.html narrows them by
+    type, field and search."""
+    e = html.escape
+    items = [(lib_kind(res)[0], res, resource_field(res), res_counts(res)) for res in REPO.resources.values()]
     if not items:
         return "---\ntitle: Library\n---\n\n*No resources yet.*\n"
-    wmax = max(1, max(math.log1p(c[1] + c[2]) for _, _, _, c, _ in items))
     fields = [f for f in REPO.field_order() if any(i[2] == f for i in items)]
     kinds = [k for k in [*LIB_KINDS, "other"] if any(i[0] == k for i in items)]
-    esc = html.escape
-    chips_k = "".join(
-        f'<button type="button" class="lib-chip" data-g="kind" data-v="{k}"><i class="bi bi-{(LIB_KINDS.get(k) or LIB_OTHER)[1]}" aria-hidden="true"></i>'
-        f'{(LIB_KINDS.get(k) or LIB_OTHER)[0]}<b>{sum(1 for i in items if i[0] == k)}</b></button>' for k in kinds)
-    chips_f = "".join(
-        f'<button type="button" class="lib-chip" data-g="field" data-v="{esc(f)}" style="--fc:{field_colour(f)}"><span class="cf-dot"></span>'
-        f'{esc(f)}<b>{sum(1 for i in items if i[2] == f)}</b></button>' for f in fields)
-    out = ["---", "title: Library", "---", "", "```{=html}",
-           '<div class="lib-tools"><label class="lib-search"><i class="bi bi-search" aria-hidden="true"></i>'
+    name = {k: (LIB_KINDS.get(k) or LIB_OTHER)[0] for k in kinds}
+
+    def tab(v: str, label: str, n: int) -> str:
+        return f'<button type="button" class="lib-chip" data-g="field" data-v="{e(v)}">{e(label)} <b>{n}</b></button>'
+
+    def entry(v: str, label: str, n: int) -> str:
+        return f'<li><a href="#kind:{v}" data-v="{v}"><span>{e(label)}</span><small>{n}</small></a></li>'
+
+    out = [*list_front("Library", toc=False), "```{=html}",
+           '<div class="lib-tools"><div class="lib-chips" role="group" aria-label="Field">'
+           + tab("", "All", len(items)) + "".join(tab(f, f, sum(1 for i in items if i[2] == f)) for f in fields)
+           + '</div><label class="lib-search"><i class="bi bi-search" aria-hidden="true"></i>'
            '<input type="search" placeholder="Search" aria-label="Search the library" autocomplete="off" spellcheck="false">'
-           '<button type="button" class="lib-clear" aria-label="Clear the search"><i class="bi bi-x-lg"></i></button></label>'
-           f'<div class="lib-chips" role="group" aria-label="Type">{chips_k}</div>'
-           f'<div class="lib-chips" role="group" aria-label="Field">{chips_f}</div></div>', "```", ""]
+           '<button type="button" class="lib-clear" aria-label="Clear the search"><i class="bi bi-x-lg"></i></button></label></div>',
+           "```", "", "::: {.prac}", "", "```{=html}",
+           '<nav class="side side-one" aria-label="Type"><ul>' + entry("", "All", len(items))
+           + "".join(entry(k, name[k], sum(1 for i in items if i[0] == k)) for k in kinds) + "</ul></nav>", "```", "", "::: {.lib-list}", ""]
     for k in kinds:
         group = sorted((i for i in items if i[0] == k),
                        key=lambda i: ((fields.index(i[2]) if i[2] in fields else len(fields)), i[1].title.lower()))
-        out += [f"## {(LIB_KINDS.get(k) or LIB_OTHER)[0]} {{.lib-group data-kind=\"{k}\"}}", "", "::: {.lib-grid}"]
-        for _, res, field, (nparts, ntopics, ncited), icon in group:
+        out += [f"## {name[k]} {{.lib-group data-kind=\"{k}\"}}", "", "```{=html}", '<ul class="lib-rows">']
+        for _, res, field, (_, ntopics, ncited) in group:
             courses = " ".join(c.code for c in REPO.courses if c.id in (res.meta.get("courses") or []))
             q = " ".join([res.title, courses, " ".join(map(str, res.meta.get("authors") or [])), field]).lower()
-            weight = math.log1p(ntopics + ncited) / wmax
-            nums = " ".join(f'[{ico(i)} {n}]{{.lib-n title="{n} {t}"}}' for n, i, t in
-                            ((nparts, "list-nested", "parts"), (ntopics, "journal-text", "topics covered"), (ncited, "quote", "citations")) if n)
-            dot = (f'[`<span class="cf-dot" style="--fc:{field_colour(field)}" title="{esc(field)}"></span>`{{=html}}]{{.lib-field}}'
-                   if field else "[]{.lib-field}")
-            out += [f'::: {{.lib-row data-kind="{k}" data-field="{esc(field)}" data-q="{esc(q, quote=True)}" style="--w:{weight:.2f}"}}',
-                    "", f"[{ico(icon)}]{{.lib-ico}} [{res.title}]({library_url(res.id)}){{.lib-title}}",
-                    "", f"{dot} {nums}", "", "[]{.lib-bar}", "", ":::", ""]
-        out += [":::", ""]
-    return "\n".join(out) + "\n"
+            nums = "".join(f'<small title="{n} {t}"><i class="bi bi-{i}" aria-hidden="true"></i>{n}</small>' if n else "<small></small>"
+                           for n, i, t in ((ntopics, "journal-text", "topics covered"), (ncited, "quote", "citations")))
+            out.append(f'<li class="lib-row" data-kind="{k}" data-field="{e(field)}" data-q="{e(q)}">'
+                       f'<span class="cf-dot"{f" style={chr(34)}--fc:{field_colour(field)}{chr(34)} title={chr(34)}{e(field)}{chr(34)}" if field else ""}></span>'
+                       f'<a class="lib-title" href="{library_url(res.id).lstrip("/")}">{e(res.title)}</a>{nums}</li>')
+        out += ["</ul>", "```", ""]
+    return "\n".join(out + [":::", "", ":::", ""]) + "\n"
 
 
 # ---------------------------------------------------------------- Projects (SPEC §17.13.5)
@@ -1482,10 +1507,11 @@ def project_rows(projects) -> list[str]:
 
 @page("practice.qmd", nav="Practice")
 def practice_page() -> str:
-    """All online practice problems, grouped by the part and branch of the
-    first note each practises, with a difficulty filter (SPEC §17.12.7 item 6)."""
+    """All online practice problems by the part and branch of the first note each practises (SPEC §17.12.7
+    item 6): the filters, the topics at the left and the problems of the chosen one at the right
+    (site/_assets/practice.html)."""
     items = practice_nodes()
-    out = ["---", "title: Practice", "---", ""]
+    out = list_front("Practice", toc=False)
     if not items:
         return "\n".join(out + ["*No practice problems yet.*", ""])
     out += [practice_cards(items, filter_bar=True, grid=False), ""]
@@ -1495,26 +1521,40 @@ def practice_page() -> str:
         note = REPO.notes.get(t) or REPO.notes.get(REPO.entities[t].holder if t in REPO.entities else "")
         if note is not None:
             first[n.id] = note
+    side: list[str] = []
+    body: list[str] = []
+
+    def topic(tid: str, title: str, its: list) -> None:
+        side.append(f'<li><a href="#topic:{tid}" data-b="{tid}"><span>{html.escape(title)}</span><small>{len(its)}</small></a></li>')
+        body.extend([f'### {title} {{data-b="{tid}"}}', "", practice_cards(its), ""])
+
     for ptitle, branches in REPO.parts:
         rows = [(bid, btitle, [rn for rn in items if rn[1].id in first and first[rn[1].id].branch == bid])
                 for bid, btitle in branches]
         rows = [r for r in rows if r[2]]
         if not rows:
             continue
-        out += [f"## {ptitle}", ""]
+        side.append(f"<section><p>{html.escape(ptitle)}</p><ul>")
+        body += [f"## {ptitle}", ""]
         for bid, btitle, its in rows:
-            out += [f"### {btitle}", "", practice_cards(its), ""]
-            topics = []
+            topic(bid, btitle, its)
+            topics: list[str] = []
             for _, n in its:
                 note = first[n.id]
                 if note.id not in topics:
                     topics.append(note.id)
-            out += ["[Topics: " + ", ".join(f"[{REPO.notes[t].display_title}]({page_url(t)})" for t in topics)
-                    + "]{.note-meta}", ""]
+            body += ["[Topics: " + ", ".join(f"[{REPO.notes[t].display_title}]({page_url(t)})" for t in topics)
+                     + "]{.note-meta}", ""]
+        side.append("</ul></section>")
     loose = [rn for rn in items if rn[1].id not in first]      # practise no note (yet): still listed, last
     if loose:
-        out += ["## No note yet", "", "[Problems whose idea has no note in this repo yet.]{.note-meta}", "",
-                practice_cards(loose), ""]
+        side.append("<section><p>Other</p><ul>")
+        body += ["## Other", ""]
+        topic("other", "No note yet", loose)
+        side.append("</ul></section>")
+    out += ["::: {.prac}", "", "```{=html}", f'<nav class="side" aria-label="Topics">{"".join(side)}</nav>',
+            "<noscript><style>.prac-list section.level3 { display: block !important; }</style></noscript>", "```", "",
+            "::: {.prac-list}", "", *body, ":::", "", ":::", ""]
     return "\n".join(out)
 
 
@@ -2061,14 +2101,20 @@ def paths_page() -> str:
 
 
 def courses_page() -> str:
-    """The list of the courses by field (SPEC §13 item 6), taxonomy order, by code inside a field."""
-    rows: dict[str, list] = {}
+    """The list of the courses by field (SPEC §13 item 6), taxonomy order, by code inside a field: code, name
+    and number of notes. site/_assets/lists.html adds the share that is studied."""
+    e = html.escape
+    rows: dict[str, list[str]] = {}
     for c in sorted(REPO.courses, key=lambda c: c.code):
-        rows.setdefault(c.field, []).append((f"{c.id}.html", c.code, c.name or "Knowledge points in course order"))
-    out = ["---", "title: Courses", "---", ""]
+        n = len({n.id for ch in outline.course(REPO, c).chapters for n in ch.notes})
+        name = "" if c.code.endswith(c.name) else c.name           # "Cambridge IA Groups" says it already
+        rows.setdefault(c.field, []).append(f'<li><a href="{c.id}.html" data-course="{c.id}"><b>{e(c.code)}</b>'
+                                            f'<span>{e(name)}</span><small>{n}</small></a></li>')
+    out = list_front("Courses")
     for f in REPO.field_order() + [""]:
         if f in rows:
-            out += contents_block(f or ("Other" if len(rows) > 1 else ""), rows[f])
+            title = f or ("Other" if len(rows) > 1 else "")
+            out += [*([f"## {title}", ""] if title else []), "```{=html}", '<ul class="crs-list">', *rows[f], "</ul>", "```", ""]
     return "\n".join(out)
 
 
@@ -2276,10 +2322,10 @@ def plain(md: str) -> str:
 
 
 def paper_card(res) -> list[str]:
-    """One card of the Papers page: title (the whole card links to the paper), year and
-    authors, a few tags, the one-line summary, links to the notes it introduces and the
-    reading courses that place it. data-slug lets the page script show the reader's own
-    last position (localStorage), data-q is what the filter searches."""
+    """One row of the Papers page: year; title (the whole row links to the paper), authors, the
+    one-line summary, links to the notes it introduces and the reading courses that place it; tags.
+    data-slug lets the page script show the reader's own last position (localStorage), data-q is what
+    the filter searches."""
     pap = paper_of(res.id)
     title = pap.title if pap else res.title
     nowhere = SimpleNamespace(id=res.id, blocks={})
@@ -2298,7 +2344,7 @@ def paper_card(res) -> list[str]:
                   *(c.code for c, _ in rc)]).lower().translate({ord(c): " " for c in '"{}\\'})
     out = [f'::: {{.pp-card data-slug="{res.slug}" data-q="{q}"}}', "",
            f"[{title}]({paper_href(res)}){{.pp-title}}", "",
-           "[" + " ".join(f"[{x}]{{.pp-year}}" for x in [year] if x) + (f" [{who}]{{.pp-who}}" if who else "") + "]{.pp-meta}", ""]
+           "[" + " ".join(f"[{x}]{{.pp-{k}}}" for k, x in (("year", year), ("who", who)) if x) + "]{.pp-meta}", ""]
     if summ:
         out += ["::: {.pp-sum}", summ, ":::", ""]
     if chips or rc:
@@ -2310,9 +2356,9 @@ def paper_card(res) -> list[str]:
 
 @page("papers.qmd", nav="Papers")
 def papers_page() -> str:
-    """The Papers page: public paper resources as cards grouped by part and branch,
+    """The Papers page: public paper resources as rows by part (at the left) and branch,
     oldest first, then the lineage graph (SPEC §17.16.6)."""
-    out = ["---", "title: Papers", "page-layout: full", "toc: false", "---", ""]
+    out = list_front("Papers", toc=False)
     items = paper_resources()
     if not items:
         return "\n".join(out + ["*No papers yet.*", ""])
@@ -2323,19 +2369,19 @@ def papers_page() -> str:
         rows = [x for x in rows if x[1]]
         if not rows:
             continue
-        out += [f'::: {{.pp-part data-part="{ptitle}"}}', "", f"## {ptitle}", ""]
+        out += [f'::: {{.pp-part data-part="{ptitle}"}}', "", f"## {ptitle}", "", "::: {.pp-in}", ""]
         for btitle, rs in rows:
             out += [f"### {btitle}", "", "::: {.pp-grid}", ""]
             for r in rs:
                 out += paper_card(r)
             out += [":::", ""]
-        out += [":::", ""]
+        out += [":::", "", ":::", ""]
     loose = [r for r in items if not branch_of[r.id]]
     if loose:
-        out += ['::: {.pp-part data-part="Other"}', "", "## Not linked to a topic yet", "", "::: {.pp-grid}", ""]
+        out += ['::: {.pp-part data-part="Other"}', "", "## Not linked to a topic yet", "", "::: {.pp-in}", "", "::: {.pp-grid}", ""]
         for r in loose:
             out += paper_card(r)
-        out += [":::", "", ":::", ""]
+        out += [":::", "", ":::", "", ":::", ""]
     graph = lineage_graph([r.id for r in items], "papers.qmd")
     if graph:
         out += ["::: {.pp-lineage}", "", "## Lineage {#lineage}", "", graph, "", ":::", ""]
@@ -2367,6 +2413,11 @@ def paper_line(c, p) -> str:
             + (f" [{desc}]{{.toc-desc}}" if desc else ""))
 
 
+def chapter_heading(num, title: str) -> str:
+    """The heading of a course's chapter: 'Chapter 3 · Title', the number on a line of its own on the page."""
+    return f"## [Chapter {num}]{{.chap-k}} [·]{{.chap-s}} {title}" if title else f"## Chapter {num}"
+
+
 def reading_course_body(c, co, summary_of) -> list[str]:
     """The course page of a reading course (item 5.1): the lineage graph, then each
     chapter's points; a paper point shows its line and summary, then the notes it
@@ -2380,9 +2431,10 @@ def reading_course_body(c, co, summary_of) -> list[str]:
     for nid, p in c.order:
         placed.setdefault(p.id, []).append(nid)
     for ch in c.chapters:
-        out += [f"## Chapter {ch['num']}" + (f" · {ch['title']}" if ch["title"] else ""), ""]
+        out += [chapter_heading(ch["num"], ch["title"]), ""]
         if summary_of(ch["num"]):
             out += [f"[Chapter summary →](/{summary_of(ch['num'])}.html){{.chapter-summary-link}}", ""]
+        out += ["::: {.rc-list}"]
         for p in ch["points"]:
             if p.paper in REPO.resources and REPO.resources[p.paper].kind == "paper":
                 out.append("- " + paper_line(c, p))
@@ -2394,7 +2446,7 @@ def reading_course_body(c, co, summary_of) -> list[str]:
             for nid in placed.get(p.id, []):
                 n = REPO.notes[nid]
                 out.append(f"    - [{n.display_title}](/notes/{n.id}.html)")
-        out.append("")
+        out += [":::", ""]
     return out
 
 
@@ -2558,11 +2610,3 @@ def home_page(groups: list[tuple[str, list[str]]]) -> str:
             topic_graph([t for _, ts in groups for t in ts]), "</div>", f'<div class="home-dir">{fields}</div>',
             no_script(""), *data, "</div>"]
     return path_qmd("", body).replace('title: ""', "pagetitle: Study Notes", 1)
-
-
-def contents_block(heading: str, rows: list[tuple[str, str, str]]) -> list[str]:
-    """A card grid: rows of (href, title, description); no heading when it is empty."""
-    items = "\n".join(f'<li><a href="{href}"><span class="contents-title">{html.escape(title)}</span>'
-                      f'<span class="contents-desc">{html.escape(desc)}</span></a></li>' for href, title, desc in rows)
-    return [f'::: {{.contents-field style="--fc:{field_colour(heading)}"}}', *([f"## {heading}", ""] if heading else []), "```{=html}",
-            f'<ul class="contents-list">\n{items}\n</ul>', "```", ":::", ""]
