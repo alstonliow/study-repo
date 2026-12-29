@@ -1,21 +1,24 @@
-<!-- The sidebar, built in the browser from sidebar.json (build/make_site.py).
+<!-- The tree of topics, built in the browser from sidebar.json (build/make_site.py).
      Quarto renders only a one-item placeholder: the full tree in every page made
      rendering about 4x slower and each page about 500 KB larger. This script
      rebuilds Quarto's own markup (so Bootstrap collapse, filter.html and
      progress.html work unchanged), the breadcrumbs and the previous/next links
-     (on a course's, a chapter summary's and a resource's page too),
-     and adds the rows at the top of the sidebar: a box that narrows the tree to
-     the titles that match (f focuses it; arrows walk the matches), the recent
-     pages (window.StudyRecent), the button that hides the sidebar, and a
-     switch between the fields (the top-level nodes of the tree); on wide screens a
-     drag handle on the right edge sets the width (220-420 px, double-click resets).
-     The course picker and its chips are added to the same row by filter.html.
-     Remembered in localStorage: hidden sidebar, width, field, sections opened or
+     (on a course's, a chapter summary's and a resource's page too).
+     The tree is a drawer over the page (window.StudyDrawer), opened by Topics in the bar or by f,
+     closed by Esc, the cross or a click beside it; pages without Quarto's sidebar get one.
+     Its top row: a box that narrows the tree to the titles that match (arrows walk the matches),
+     the recent pages (window.StudyRecent), and a switch between the fields (the top-level nodes
+     of the tree); its foot: Map, Papers and PDF, taken from the bar (bar.html).
+     The course picker and its chips are added to the top row by filter.html.
+     A note has the rail on its left (window.StudyRail): the part, the chapter, the chapter's notes, and the
+     page's contents (#TOC, toc.html) under the note itself; with a course chosen, filter.html shows
+     the course's chapter there.
+     Remembered in localStorage: field, sections opened or
      closed by hand, recent pages. A branch's Summary page is not listed: its row gets an icon
      linking to the prerequisite graph. Numbers in titles sit in their own
      column (span.sb-num); a MutationObserver re-splits them when filter.html
      renumbers a title for a course.
-     Included right after site-data.html: StudySite.data resolves only after the
+     Included after site-data.html: StudySite.data resolves only after the
      sidebar is built, so every script that waits for it sees the full tree; the
      "study-sidebar-built" event fires just before (progress.html adds its dots). -->
 <style>
@@ -39,7 +42,6 @@
   .sb-filter.on .sb-clear { display: block; }
   .sb-filter.on input { padding-right: 1.6rem; }
   .sb-filter .sb-clear:hover { opacity: 1; }
-  html.pr-paper:not(.pr-sitenav) .sb-filter { display: none; }
   #quarto-sidebar.sb-filtering li.sidebar-item:not(.sb-hit) { display: none; }
   #quarto-sidebar.sb-filtering ul.collapse { display: block !important; height: auto !important; }
   #quarto-sidebar.sb-filtering .sidebar-item-toggle .bi-chevron-right { transform: rotate(90deg); }
@@ -63,7 +65,6 @@
   /* the switch names the field, so the chosen field's own heading goes and its parts stay open */
   #quarto-sidebar.sb-fielded:not(.sb-filtering):not(.cf-on) ul.sb-tree > li > .sidebar-item-container { display: none; }
   #quarto-sidebar.sb-fielded:not(.sb-filtering):not(.cf-on) ul.sb-tree > li > ul.collapse { display: block !important; height: auto !important; }
-  html.pr-paper:not(.pr-sitenav) .sb-seg, html.pr-paper:not(.pr-sitenav) .sb-recent-btn { display: none; }
   /* recent pages: a small list under the row */
   .sb-recent { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; margin: 0; padding: 0.25rem; list-style: none;
                background: var(--bs-body-bg); border: 1px solid var(--rule); border-radius: var(--r-md);
@@ -74,28 +75,70 @@
   .sb-recent a:hover, .sb-recent a:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); outline: none; }
   /* a course filter active (filter.html): the field switch does not apply */
   #quarto-sidebar.cf-on .sb-seg { display: none; }
-  /* drag handle on the right edge; the width is remembered, double-click resets */
-  .sb-resize { display: none; position: fixed; z-index: 1031; width: 9px; margin-left: -4px; cursor: col-resize; touch-action: none; }
-  .sb-resize::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px; background: var(--accent);
-                      opacity: 0; transition: opacity 0.12s; }
-  .sb-resize:hover::after, .sb-resize:focus-visible::after, html.sb-dragging .sb-resize::after { opacity: 0.55; }
-  .sb-resize:focus-visible { outline: none; }
-  html.sb-dragging, html.sb-dragging * { cursor: col-resize !important; user-select: none !important; }
-  .sb-show { display: none; position: fixed; left: 0.75rem; top: 4.25rem; z-index: 1030;
-             background: var(--bs-body-bg); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); opacity: 0.9; }
-  @media (min-width: 992px) {
-    .sb-resize { display: block; }
-    html.sb-hidden .sb-resize { display: none; }
-    html.sb-sized:not(.sb-hidden) #quarto-sidebar { width: var(--sb-w) !important; transition: none; }
-    html.sb-sized:not(.sb-hidden) #quarto-content > :not(#quarto-sidebar):not(#quarto-sidebar-glass):not(#quarto-margin-sidebar):not(script) { margin-left: var(--sb-shift, 0px); }
-    html.sb-hidden #quarto-sidebar { display: none !important; }
-    html.sb-hidden .sb-show { display: block; }
-    /* the article moves into the freed sidebar column, as with no sidebar at all */
-    html.sb-hidden #quarto-content.page-columns > main { grid-column: body-content-start / body-content-end; }
-    html.sb-hidden #quarto-content.page-columns { grid-template-columns:
-      [screen-start] 1.5em [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start]
-      minmax(500px, calc(1000px - 3em)) [body-content-end] 2rem [body-end body-end-outset margin-start page-end-inset] 240px
-      [margin-end page-end screen-end-inset] 1.5em [screen-end]; justify-content: center; }
+  /* breadcrumbs: the way up; this page's own name stands under them */
+  .quarto-title-breadcrumbs { margin-bottom: 0.5rem; }
+  .quarto-title-breadcrumbs .breadcrumb { margin: 0; font-size: var(--fs-ui); color: var(--notec); }
+  .quarto-title-breadcrumbs .breadcrumb a { color: inherit; text-decoration: none; }
+  .quarto-title-breadcrumbs .breadcrumb a:hover { color: var(--accent); }
+  .quarto-title-breadcrumbs .breadcrumb-item + .breadcrumb-item::before { content: "/"; color: var(--notec); opacity: 0.6; }
+  @media screen { .quarto-title-breadcrumbs .crumb-here { display: none; } }
+  @media screen and (max-width: 640px) { .quarto-title-breadcrumbs .breadcrumb-item:first-child:not(:has(a)) { display: none; }
+    .quarto-title-breadcrumbs .breadcrumb-item:first-child:not(:has(a)) + .breadcrumb-item { padding-left: 0; }
+    .quarto-title-breadcrumbs .breadcrumb-item:first-child:not(:has(a)) + .breadcrumb-item::before { content: none; } }
+  /* the drawer: over the page, from the left edge */
+  #quarto-sidebar-glass { display: none !important; }
+  #quarto-sidebar.sidebar { position: fixed; inset: 0 auto 0 0; top: 0 !important; z-index: 1060; width: min(23.5rem, 88vw); max-width: none; height: 100%; max-height: none !important;
+    display: flex !important; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; visibility: hidden; transform: translateX(-100%);
+    transition: transform 0.2s ease-out, visibility 0.2s; }
+  html.sb-open #quarto-sidebar.sidebar { visibility: visible; transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease-out, visibility 0s; }     /* visible at once: it takes the focus */
+  #quarto-sidebar.sidebar { padding-top: 0; padding-right: 0.8rem; }
+  #quarto-sidebar .sb-toggle-row { padding-top: 0.9rem; }
+  #quarto-sidebar .sidebar-menu-container { white-space: normal; }
+  .sb-veil { position: fixed; inset: 0; z-index: 1059; background: rgba(20, 22, 26, 0.4); opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; }   /* tokens:allow scrim */
+  html.sb-open .sb-veil { opacity: 1; visibility: visible; }
+  .sb-foot { position: sticky; bottom: 0; z-index: 3; flex: none; display: flex; gap: 1.4rem; margin-top: auto; padding: 0.75rem 1rem 0.75rem 0 !important; background: var(--sidebg); border-top: 1px solid var(--rule); }
+  .sb-foot a { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 1.75rem; color: var(--bs-body-color); text-decoration: none; font-size: var(--fs-ui); font-weight: 600; }
+  .sb-foot a:hover, .sb-foot a.active { color: var(--accent); }
+  .sb-foot i { color: var(--notec); }
+  /* the rail of a note: the chapter's notes, and the page's contents under the note itself */
+  .rail-top, .rail-notes, .rail-here { display: none; }
+  @media screen { h1.title .t-num { color: color-mix(in srgb, var(--bs-body-color) 48%, transparent); } }
+  @media screen and (min-width: 992px) {
+    body:has(main .note-meta[data-file]) #quarto-margin-sidebar { grid-column: page-start / rail-end; padding: 2.7rem 0 2.5rem; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+    body:has(main .note-meta[data-file]) #quarto-content > main { padding-top: 2.7rem; }
+    body:has(main .note-meta[data-file]) .quarto-title-breadcrumbs { display: none; }
+    html:not(.in-sheet) .rail-top, html:not(.in-sheet) .rail-notes { display: block; }
+    html:not(.in-sheet) .rail-here { display: flex; }
+    #quarto-margin-sidebar { font-family: "Source Sans 3", system-ui, sans-serif; }
+    #quarto-margin-sidebar :is(.rail-top, .rail-notes) a { color: var(--notec); text-decoration: none; }
+    #quarto-margin-sidebar :is(.rail-top, .rail-notes) a:hover { color: var(--accent); }
+    .rail-top { margin-bottom: 0.7rem; padding-bottom: 0.7rem; border-bottom: 2px solid var(--bs-body-color); }
+    .rail-top .rail-up { display: block; font-size: var(--fs-ui); font-weight: 500; }
+    .rail-top .rail-chapter { display: block; margin-top: 0.15rem; font: 400 1.5rem/1.2 "Source Serif 4", "Iowan Old Style", Georgia, serif; letter-spacing: -0.01em; text-wrap: balance; }
+    #quarto-margin-sidebar .rail-top a.rail-chapter { color: var(--bs-body-color); }
+    .rail-notes { list-style: none; margin: 0; padding: 0; }
+    .rail-notes a, .rail-here { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.36rem 0; font-size: var(--fs-ui); line-height: 1.35; }
+    .rail-here { margin: 0; font-weight: 600; color: var(--bs-body-color); }
+    :is(.rail-notes, .rail-here) .rail-num { flex: none; min-width: 1.75rem; font-variant-numeric: tabular-nums; }
+    :is(.rail-notes, .rail-here) .rail-name { flex: 1; min-width: 0; }
+    :is(.rail-notes, .rail-here) .pg-dot { flex: none; align-self: center; margin: 0; width: 0.45em; height: 0.45em; }
+    :is(.rail-notes, .rail-here) .pg-dot:is([data-state="new"], :not([data-state])) { display: none; }
+    /* the contents, in the column of the titles */
+    .rail-on #TOC { margin: 0; padding: 0 0 0.4rem 2.5rem; }
+    .rail-on #TOC > ul { margin-bottom: 0; }
+    .rail-on #TOC > h2, .rail-on #TOC .toc-progress { display: none; }
+    .rail-on #TOC > ul { margin-left: 0; }
+    .rail-on #TOC a { border-left: 0 !important; padding-left: 0; }
+    .rail-on #TOC > ul > li > a { padding: 0.25rem 0; font-size: var(--fs-md); line-height: 1.35; color: var(--notec); }
+    .rail-on #TOC .toc-blocks { margin: 0 0 0.3rem; padding-left: 0; }
+    .rail-on #TOC ul ul:not(.toc-blocks) { padding-left: 0.7rem; }
+    .rail-on #TOC .toc-block { padding: 0.22rem 1.1rem 0 0; font-size: var(--fs-md); }
+    .rail-on #TOC li:has(> a[data-scroll-target]) > .toc-blocks { padding-left: 0.7rem; }
+    .rail-on #TOC a:hover { color: var(--bs-body-color); }
+    /* an animation wider than the text passes on the right of the rail, not over it (anim.html) */
+    body.anim-over .rail-on#quarto-margin-sidebar { opacity: 1; pointer-events: auto; }
+    body.anim-over .rail-on#quarto-margin-sidebar * { pointer-events: auto; }
   }
 </style>
 <script>
@@ -190,7 +233,7 @@
     const nav = document.createElement("nav");
     nav.className = "quarto-page-breadcrumbs" + cls;
     nav.setAttribute("aria-label", "Breadcrumbs");
-    nav.innerHTML = '<ol class="breadcrumb">' + path.map(n => '<li class="breadcrumb-item">' +
+    nav.innerHTML = '<ol class="breadcrumb">' + path.map((n, i) => '<li class="breadcrumb-item' + (path.length > 1 && i === path.length - 1 ? " crumb-here" : "") + '">' +
       (n.h ? '<a href="' + url(n.h) + '">' + n.t + "</a>" : n.t) + "</li>").join("") + "</ol>";
     return nav;
   }
@@ -236,6 +279,7 @@
       typeset.push(...putCrumbs(path));
       const nav = pageNav(tree);
       if (nav) typeset.push(nav);
+      rail(path);
     }
     fields(tree, path, ul);
     recordVisit(path);
@@ -249,15 +293,51 @@
   }
 
   function putCrumbs(path) {
-    const put = [], header = document.getElementById("title-block-header");
-    if (header && !header.querySelector(".quarto-title-breadcrumbs")) {
-      const c = crumbs(path, " quarto-title-breadcrumbs d-none d-lg-block");
-      header.prepend(c); put.push(c);
-    }
-    const bar = document.querySelector(".quarto-secondary-nav .container-fluid, .quarto-secondary-nav");
-    const mob = bar && bar.querySelector(".quarto-page-breadcrumbs");
-    if (mob) { const c = crumbs(path, ""); mob.replaceWith(c); put.push(c); }
-    return put;
+    const header = document.getElementById("title-block-header");
+    if (!header || header.querySelector(".quarto-title-breadcrumbs")) return [];
+    const c = crumbs(path, " quarto-title-breadcrumbs");
+    header.prepend(c);
+    return [c];
+  }
+
+  // the rail of a note: v = {up, chapter, items}, each {t: title as HTML, h: page}; the topic's own without it
+  const num = t => { const m = t.match(/^\s*(\d+(?:\.\d+)*)\s+([\s\S]*)$/); return m ? [m[1], m[2]] : ["", t]; };
+  let topic = null;
+  window.StudyRail = v => {
+    const box = document.getElementById("quarto-margin-sidebar");
+    v = v || topic;
+    if (!box || !v) return;
+    box.querySelectorAll(".rail-top, .rail-notes, .rail-here").forEach(e => e.remove());
+    box.classList.add("rail-on");
+    const node = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; return e; };
+    const link = (n, cls) => { const a = node("a", cls, n.t); if (n.h) a.href = url(n.h); return a; };
+    const row = (n, e) => {
+      const [k, name] = num(n.t), dot = node("span", "pg-dot");
+      dot.dataset.item = n.h.replace(/^notes\/|\.html$/g, "");
+      if (window.StudyProgress) dot.dataset.state = window.StudyProgress.stateOf(dot.dataset.item);
+      if (k) e.append(node("span", "rail-num", k));
+      e.append(node("span", "rail-name", name), dot);
+      return e;
+    };
+    const list = ns => { const ul = node("ul", "rail-notes"); ul.append(...ns.map(n => { const li = document.createElement("li"); const a = row(n, node("a", "")); a.href = url(n.h); li.append(a); return li; })); return ul; };
+    const top = node("div", "rail-top");
+    if (v.up) top.append(link(v.up, "rail-up"));
+    top.append(link(v.chapter, "rail-chapter"));
+    const i = v.items.findIndex(n => n.h === here), toc = document.getElementById("TOC");
+    const me = i < 0 ? node("p", "rail-here") : row(v.items[i], node("p", "rail-here"));
+    me.setAttribute("aria-current", "page");
+    const above = [top, list(v.items.slice(0, Math.max(i, 0))), me];
+    toc ? toc.before(...above) : box.prepend(...above);
+    (toc || me).after(list(v.items.slice(i + 1)));
+    const m = me.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (m.top > b.top + box.clientHeight / 2) box.scrollTop += m.top - b.top - box.clientHeight / 4;
+    S.typeset && box.textContent.includes("\\(") && S.typeset(box).catch(() => {});
+  };
+  function rail(path) {
+    const chapter = path[path.length - 2], up = path[path.length - 3];
+    if (!chapter || !here.startsWith("notes/") || path[path.length - 1].c) return;
+    topic = { up: up && up.h ? up : null, chapter, items: chapter.c.filter(n => !n.c && !isSummary(n)) };
+    window.StudyRail();
   }
 
   // sections opened or closed by hand (the collapse events bubble up from each section's list)
@@ -346,14 +426,78 @@
     if (watch && watched) watch.observe(watched, { subtree: true, childList: true, characterData: true });
   }
 
-  // hide / show the sidebar (wide screens; on narrow ones Quarto has its own toggle)
+  // the drawer's place: over everything, outside the columns of the page
+  (function () {
+    let box = document.getElementById("quarto-sidebar");
+    if (!box) {
+      box = document.createElement("nav");
+      box.id = "quarto-sidebar";
+      box.className = "sidebar sidebar-navigation";
+      box.innerHTML = '<div class="sidebar-menu-container"></div>';
+    }
+    box.classList.remove("collapse", "collapse-horizontal", "quarto-sidebar-collapse-item");
+    box.setAttribute("aria-label", "Topics");
+    const veil = document.createElement("div");
+    veil.className = "sb-veil";
+    document.body.append(veil, box);
+    const root = document.documentElement, btn = document.querySelector("#quarto-header .navbar-toggler");
+    const set = on => {
+      if (on === root.classList.contains("sb-open")) return;
+      root.classList.toggle("sb-open", on);
+      document.querySelectorAll("#quarto-header, #quarto-content, .tabbar").forEach(e => { e.inert = on; });
+      if (btn) { btn.setAttribute("aria-expanded", String(on)); if (!on) btn.focus({ preventScroll: true }); }
+    };
+    window.StudyDrawer = {
+      open() {
+        set(true);
+        if (window.matchMedia("(hover: hover)").matches) box.querySelector(".sb-filter input").focus({ preventScroll: true });
+      },
+      close() { set(false); },
+    };
+    veil.addEventListener("click", () => set(false));
+    // Esc: first an open list of the top row or the text in the filter, then the drawer
+    document.addEventListener("keydown", ev => {
+      if (ev.key !== "Escape" || !root.classList.contains("sb-open")) return;
+      if (box.querySelector(".sb-recent:not([hidden]), .cf-pop:not([hidden]), .sb-filter.on")) return;
+      ev.stopPropagation();
+      set(false);
+    }, true);
+    window.addEventListener("pageshow", ev => { if (ev.persisted) set(false); });
+    if (!btn) return;
+    for (const a of ["data-bs-toggle", "data-bs-target", "onclick"]) btn.removeAttribute(a);
+    btn.setAttribute("aria-controls", "quarto-sidebar");
+    btn.setAttribute("aria-label", "Topics");
+    btn.addEventListener("click", () => window.StudyDrawer.open());
+    const places = [...document.querySelectorAll("#quarto-header .navbar-nav a.nav-link")].map(a => [a, (a.getAttribute("href").match(/(map|papers|export)\.html$/) || [])[1]]).filter(x => x[1]);
+    if (!places.length) return;
+    const foot = document.createElement("div");
+    foot.className = "sb-foot";
+    foot.append(...places.map(([a, k]) => {
+      const c = document.createElement("a");
+      c.href = a.getAttribute("href");
+      if (a.classList.contains("active")) c.className = "active";
+      c.innerHTML = '<i class="bi bi-' + { map: "diagram-3", papers: "journal-text", export: "file-earmark-pdf" }[k] + '" aria-hidden="true"></i>';
+      c.append(a.textContent.trim());
+      return c;
+    }));
+    box.append(foot);
+  })();
+
+  // a note's number stands back in its title
+  (function () {
+    const h1 = document.querySelector("#title-block-header h1.title"), n = h1 && here.startsWith("notes/") && h1.firstChild;
+    const m = n && n.nodeType === 3 && n.textContent.match(/^(\d+(?:\.\d+)*)(\s[\s\S]*)$/);
+    if (!m) return;
+    const s = document.createElement("span");
+    s.className = "t-num";
+    s.textContent = m[1];
+    n.textContent = m[2];
+    n.before(s);
+  })();
+
+  // the top row of the drawer
   function toggles() {
     const box = document.getElementById("quarto-sidebar");
-    if (!box) return;
-    const set = hidden => {
-      document.documentElement.classList.toggle("sb-hidden", hidden);
-      try { localStorage.setItem("sidebar-hidden", hidden ? "1" : ""); } catch (e) {}
-    };
     const row = document.createElement("div");
     row.className = "sb-toggle-row";
     row.innerHTML = '<div class="sb-filter"><i class="bi bi-search" aria-hidden="true"></i>' +
@@ -361,108 +505,23 @@
       '<button type="button" class="sb-clear" aria-label="Clear the filter"><i class="bi bi-x-lg"></i></button></div>' +
       '<button type="button" class="sb-toggle sb-recent-btn" title="Recent pages" aria-label="Recent pages" aria-expanded="false">' +
       '<i class="bi bi-clock-history"></i></button>' +
-      '<button type="button" class="sb-toggle sb-hide d-none d-lg-inline-block" title="Hide sidebar" aria-label="Hide sidebar">' +
-      '<i class="bi bi-layout-sidebar"></i></button>';
-    row.querySelector(".sb-hide").addEventListener("click", () => set(true));
+      '<button type="button" class="sb-toggle sb-hide" title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>';
+    row.querySelector(".sb-hide").addEventListener("click", () => window.StudyDrawer.close());
     box.prepend(row);
-    resizer(box);
     recents(row);
     row.style.top = -parseFloat(getComputedStyle(box).paddingTop || 0) + "px";   // flush with the top while the tree scrolls
     const input = filterBox(box, row.firstChild);
     // f: the filter box (capture phase, so Quarto's own search shortcut does not also open)
-    let before = null;
     document.addEventListener("keydown", ev => {
       if (ev.key !== "f" || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       const t = ev.target;
       if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
-      if (document.documentElement.classList.contains("sb-hidden") && window.matchMedia("(min-width: 992px)").matches) set(false);
-      if (!input.offsetParent) return;   // no visible sidebar (narrow screens)
       ev.preventDefault();
       ev.stopImmediatePropagation();
-      before = document.activeElement;
+      window.StudyDrawer.open();
       input.focus();
       input.select();
     }, true);
-    input.addEventListener("blur-request", () => {
-      if (before && before.focus) before.focus();
-      if (document.activeElement && document.activeElement !== document.body && document.activeElement !== before) document.activeElement.blur();
-      if (document.activeElement === input) input.blur();
-    });
-    const show = document.createElement("button");
-    show.type = "button";
-    show.className = "sb-toggle sb-show";
-    show.title = show.ariaLabel = "Show sidebar";
-    show.innerHTML = '<i class="bi bi-layout-sidebar-inset"></i>';
-    show.addEventListener("click", () => set(false));
-    document.body.appendChild(show);
-  }
-
-  // the drag handle: 220-420 px, kept in localStorage; the article moves over when the
-  // sidebar grows past the column Quarto reserves for it (--sb-shift, in the CSS above)
-  function resizer(box) {
-    const KEY = "sidebar-width", MIN = 220, MAX = 420;
-    const root = document.documentElement, wide = window.matchMedia("(min-width: 992px)");
-    const handle = document.createElement("div");
-    handle.className = "sb-resize";
-    handle.setAttribute("role", "separator");
-    handle.setAttribute("aria-orientation", "vertical");
-    handle.tabIndex = 0;
-    handle.title = handle.ariaLabel = "Resize the sidebar";
-    document.body.appendChild(handle);
-    let w = +store.get(KEY, 0) || 0;
-    const clamp = v => Math.round(Math.min(MAX, Math.max(MIN, Math.min(v, window.innerWidth * 0.45))));
-    const place = () => {
-      const r = box.getBoundingClientRect();
-      handle.style.left = r.right + "px";
-      const bar = document.getElementById("quarto-header");   // the handle starts under the top bar
-      const top = Math.max(r.top, bar ? bar.getBoundingClientRect().bottom : 0, 0);
-      handle.style.top = top + "px";
-      handle.style.height = Math.max(0, Math.min(r.bottom, window.innerHeight) - top) + "px";
-    };
-    const apply = () => {
-      const on = w > 0 && wide.matches;
-      root.classList.toggle("sb-sized", on);
-      if (on) {
-        root.style.setProperty("--sb-w", w + "px");
-        root.style.setProperty("--sb-shift", "0px");   // measure where the article starts without a shift
-        const main = document.querySelector("#quarto-content > main");
-        const left = main ? main.getBoundingClientRect().left : 0;
-        root.style.setProperty("--sb-shift", Math.max(0, w + 24 - left) + "px");
-      } else root.style.removeProperty("--sb-shift");
-      place();
-    };
-    handle.addEventListener("pointerdown", ev => {
-      ev.preventDefault();
-      handle.setPointerCapture(ev.pointerId);
-      root.classList.add("sb-dragging");
-    });
-    handle.addEventListener("pointermove", ev => {
-      if (!handle.hasPointerCapture(ev.pointerId)) return;
-      w = clamp(ev.clientX - box.getBoundingClientRect().left);
-      apply();
-    });
-    const end = ev => {
-      if (!root.classList.contains("sb-dragging")) return;
-      root.classList.remove("sb-dragging");
-      store.set(KEY, w);
-    };
-    handle.addEventListener("pointerup", end);
-    handle.addEventListener("pointercancel", end);
-    handle.addEventListener("dblclick", () => { w = 0; try { localStorage.removeItem(KEY); } catch (e) {} apply(); });
-    handle.addEventListener("keydown", ev => {
-      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
-      ev.preventDefault();
-      w = clamp((w || box.getBoundingClientRect().width) + (ev.key === "ArrowRight" ? 16 : -16));
-      store.set(KEY, w);
-      apply();
-    });
-    window.addEventListener("resize", apply);
-    box.addEventListener("scroll", place, { passive: true });
-    window.addEventListener("scroll", place, { passive: true });
-    new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["class"] });
-    wide.addEventListener("change", apply);
-    apply();
-    window.addEventListener("load", apply);
   }
 
   // the recent-pages button: a small list of the last five pages under the row
@@ -527,7 +586,7 @@
     // the links the arrows walk: the matching titles while filtering, else every visible one
     const links = () => [...box.querySelectorAll(".sidebar-menu-container a.sidebar-link")].filter(a => a.offsetParent &&
       (!box.classList.contains("sb-filtering") || a.closest("li").classList.contains("sb-match")));
-    const leave = () => { input.value = ""; run(); input.dispatchEvent(new Event("blur-request")); };
+    const leave = () => { input.value = ""; run(); input.focus(); };
     input.addEventListener("keydown", ev => {
       if (ev.key === "Escape") leave();
       else if (ev.key === "Enter" && first) { run(); if (first) window.location.href = first.href; }
