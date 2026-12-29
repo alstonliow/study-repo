@@ -8,7 +8,7 @@ import {
   sequence,
   tween,
 } from '@motion-canvas/core';
-import {type Box, SPACE, UNIT} from '../layouts.ts';
+import {type Box, LABEL_R, SPACE, UNIT} from '../layouts.ts';
 import {DUR, EASE} from '../motion.ts';
 import {DIM, linkLook, look, tint, type LinkState} from '../states.ts';
 import {watchEmpty} from '../checks.ts';
@@ -204,6 +204,17 @@ export class GraphView {
   edgeMid(u: string, v: string, off = 0) {
     const e = this.edge(u, v);
     return e.mid.add(e.nrm.scale(off));
+  }
+
+  /**
+   * Where a sum of w × h stands beside an edge: past the weight; on a steep edge in the weight's place (`over`: side by
+   * side they would read as one number); on the edge's other side where it would run into the pseudocode.
+   */
+  besideEdge(u: string, v: string, w: number, h: number): {at: Vector2; over: boolean} {
+    const n = this.edge(u, v).nrm, half = (Math.abs(n.x) * w + Math.abs(n.y) * h) / 2; // the text's extent across the edge
+    const over = Math.abs(n.x) > 0.75;
+    const at = this.edgeMid(u, v, over ? half + SPACE.s : 66 * this.k);
+    return at.x + w / 2 <= LABEL_R ? {at, over} : {at: this.edgeMid(u, v, -(half + SPACE.xs)), over: false};
   }
 
   /** Nodes pop in, then edges draw themselves, then weights fade in. */

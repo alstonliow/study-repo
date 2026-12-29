@@ -114,6 +114,7 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
   const {value, parent} = ctx;
   const B = beatsOf(beats, S.code, S.cap, ctx, SAY);
   let sum: Txt | null = null;
+  let under: Txt | null = null; // the weight a sum stands in for (GraphView.besideEdge)
   const say = (e: GraphEvent) => B.say(e);
   const focus = (t: GraphEvent['t']) => B.focus({t} as GraphEvent);
   // a step before the event's motion (slow when the scene says so); a key frame after it, or the step if it had none
@@ -173,11 +174,14 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         yield* all(focus('consider'), g.setEdge(e.u, e.v, 'active'), say(e));
         yield* g.travel(e.u, e.v);
         sum = (
-          <Txt text={S.sum ? S.sum(e, value) : `${fmt(value[e.u])} + ${e.w} = ${fmt(e.via)}`} position={g.edgeMid(e.u, e.v, 66 * k)}
+          <Txt text={S.sum ? S.sum(e, value) : `${fmt(value[e.u])} + ${e.w} = ${fmt(e.via)}`}
                fontFamily={FONT.serif} fontSize={36 * k} fill={T.frontier} opacity={0} shadowColor={T.bg} shadowBlur={12} />
         ) as Txt;
         fx.add(sum);
-        yield* sum.opacity(1, DUR.quick);
+        const {at, over} = g.besideEdge(e.u, e.v, sum.width(), sum.height());
+        sum.position(at);
+        under = over ? g.edge(e.u, e.v).w : null;
+        yield* all(sum.opacity(1, DUR.quick), under?.scale(0, DUR.quick));
         yield* waitFor(DUR.move);
         break;
       }
@@ -191,6 +195,7 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         yield* all(
           fly(fx, fmt(e.value), sum!.position(), g.tag(e.v).position(), {font: FONT.serif, size: 36 * k, color: T.update, toSize: 38 * k}, DUR.travel),
           sum!.opacity(0, DUR.move),
+          under?.scale(1, DUR.move),
           old ? g.setEdge(old, e.v, 'idle') : undefined,
         );
         g.tag(e.v).text(fmt(e.value));
@@ -211,7 +216,7 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         const back = parent[e.v] === e.u ? 'tree' : 'idle';
         yield* all(sum?.fill(T.reject, DUR.quick), g.setEdge(e.u, e.v, 'reject', DUR.quick), say(e));
         if (sum) yield* shake(sum);
-        yield* all(sum?.opacity(0, DUR.move), g.setEdge(e.u, e.v, back));
+        yield* all(sum?.opacity(0, DUR.move), under?.scale(1, DUR.move), g.setEdge(e.u, e.v, back));
         sum?.remove();
         sum = null;
         break;
@@ -314,7 +319,7 @@ export function* playGraph(S: GraphStage, events: GraphEvent[], beats: Beats<Gra
         step(e, 'Cycle');
         yield* all(focus('cycle'), say(e));
         if (sum) {
-          yield* sum.opacity(0, DUR.quick);
+          yield* all(sum.opacity(0, DUR.quick), under?.scale(1, DUR.quick));
           sum.remove();
           sum = null;
         }
