@@ -25,9 +25,11 @@ import reader
 import summaries
 import kinds
 import numbering
+import outline
 import tikz
 import refs
 import relations
+import resources
 from transforms import (add_example_levels, caption_figures, fix_claims, show_animations, level_badge, title_blocks,
                         wrap_plain_ids)
 from model import (MATH, RAW, REF, ROOT, Coding, LearningPath, Note, Repo, divs_in, fence_for, top_level_divs)
@@ -501,6 +503,7 @@ def connections(note: Note) -> str:
     def label(eid: str) -> str:
         return "This topic" if eid == note.id else at(eid)
     rel_rows, ref_rows, applied_rows, introduced_rows = [], [], [], []
+    seen_above = {r.node.id for r in recordings(note)}          # the lectures in the preview at the top
     for word, targets in note_relations(note):
         rel_rows.append(f"- {label(note.id)} *{word}* " + ", ".join(at(x) for x in targets))
     for eid in relations.page_entities(note):
@@ -517,6 +520,8 @@ def connections(note: Note) -> str:
                 continue
             if l.name == "introduces":                         # its own group (SPEC §17.16.6 item 4)
                 introduced_rows.append(f"- {label(eid)} ← {at(l.other)}")
+                continue
+            if l.name == "covers" and eid == note.id and l.other in seen_above:
                 continue
             rel_rows.append(f"- {label(eid)} *{GRAPH.word(l, False)}* {at(l.other)}")
         sources: list[str] = []
@@ -538,6 +543,91 @@ def connections(note: Note) -> str:
         if rows:
             out += ["::: {.cn-group}", f"**{word}**", ""] + rows + [":::", ""]
     return "\n".join(out + [":::"])
+
+
+# ---------- recordings of lectures (SPEC §17.12.7 item 7) ----------
+
+def watch_url(video: dict, second: int = 0) -> str:
+    """Where a recording is watched: YouTube at the second, else the lecture's own page."""
+    if video.get("youtube"):
+        return f"https://www.youtube.com/watch?v={video['youtube']}" + (f"&t={second}s" if second else "")
+    return str(video.get("page", ""))
+
+
+def lecture_page(video: dict) -> str:
+    """The lecture's own page, else YouTube."""
+    return str(video.get("page") or watch_url(video))
+
+
+def recordings(note: Note) -> list[SimpleNamespace]:
+    """The recorded lectures that teach this note, one entry per lecture: those that cover the note
+    first, then those that cover only some of its blocks (the earliest one is taken)."""
+    of_node: dict[str, SimpleNamespace] = {}
+    for eid in relations.page_entities(note):                 # the note, then its blocks
+        for l in GRAPH.incoming(eid):
+            res = REPO.resources.get(getattr(REPO.entities.get(l.other), "holder", ""))
+            node = res.nodes.get(l.other) if res else None
+            if l.name != "covers" or res is None or node is None or not node.extra.get("video"):
+                continue
+            start = (node.extra.get("starts") or {}).get(eid, 0)
+            frame = (node.extra.get("frames") or {}).get(eid)
+            old = of_node.get(node.id)
+            if old and (old.eid == note.id or old.start <= start):
+                continue
+            of_node[node.id] = SimpleNamespace(res=res, node=node, eid=eid, start=start, frame=frame, video=node.extra["video"],
+                                               label=res.short(res.locator(node.id)), title=node.title)
+    return sorted(of_node.values(), key=lambda r: (r.eid != note.id, r.frame is None))
+
+
+def note_video(note: Note) -> str:
+    """The preview at the top of a note (site/_assets/video.html): the blackboard at the moment the lecture
+    teaches it. A click on the picture plays the recording there; the lecture's name opens YouTube. A recording
+    without a picture is only its name. Without scripts everything is a plain link."""
+    e = html.escape
+    page = f"notes/{note.id}.html"
+    items = recordings(note)
+    if not items:
+        return ""
+
+    def link(r, k: int) -> str:
+        at_time = f", from {r.start // 60}:{r.start % 60:02d}" if r.start else ""
+        name = note.blocks.get(r.eid)
+        what = f" · {name}" if name and "$" not in name else ""     # a tooltip shows no formulas
+        src = (f' data-src="{e(rel_href(page, "frames/" + resources.frame_name(r.node.id, r.frame)))}"' if r.frame is not None else "")
+        yt = f' data-yt="{e(r.video["youtube"])}" data-t="{r.start}"' if r.video.get("youtube") else ""
+        return (f'<a class="nv-name" href="{e(watch_url(r.video, r.start))}" target="_blank" rel="noopener"{yt}{src}'
+                f' title="{e(r.title + what + at_time)}"{" aria-current=" + chr(34) + "true" + chr(34) if k == 0 and src else ""}>'
+                + ("" if src else '<i class="bi bi-play-btn" aria-hidden="true"></i>') + f"{e(r.label)}</a>")
+
+    first = items[0]
+    screen = ""
+    if first.frame is not None:
+        img = rel_href(page, "frames/" + resources.frame_name(first.node.id, first.frame))
+        screen = (f'<a class="nv-screen" href="{e(watch_url(first.video, first.start))}" target="_blank" rel="noopener" '
+                  f'aria-label="{e(f"Play {first.label}: {first.title}")}"><img src="{e(img)}" alt="" width="640" height="360">'
+                  '<i class="bi bi-play-fill" aria-hidden="true"></i></a>')
+    names = "".join(link(r, k) for k, r in enumerate(items))
+    return f'```{{=html}}\n<figure class="note-video{"" if screen else " nv-plain"}">{screen}<figcaption>{names}</figcaption></figure>\n```\n\n'
+
+
+def lecture_strips(c) -> dict[int, str]:
+    """For a course whose chapters are its lectures: chapter number -> the links to their recordings. A
+    lecture without a chapter on the page (its notes stand elsewhere) goes with the chapter before it."""
+    for res in REPO.resources.values():
+        lectures = {res.locator(n.id): n for n in res.nodes.values() if n.kind == "lecture"}
+        if (c.id in (res.meta.get("courses") or []) and res.legacy and res.legacy.prefix.rstrip("-") == c.source_prefix.rstrip("-")
+                and all(str(ch["num"]) in lectures for ch in c.chapters) and any(n.extra.get("video") for n in lectures.values())):
+            break
+    else:
+        return {}
+    shown = [int(ch.num) for ch in outline.course(REPO, c).chapters]
+    links: dict[int, list[str]] = {}
+    for loc, n in lectures.items():
+        if n.extra.get("video") and shown:
+            chapter = max((x for x in shown if x <= int(loc)), default=shown[0])
+            links.setdefault(chapter, []).append(f"[{ico('play-btn')} {res.short(loc)}]({lecture_page(n.extra['video'])})"
+                                                 f'{{.lec-video target="_blank" rel="noopener" title="{html.escape(n.title)}"}}')
+    return {ch: "[" + " ".join(ls) + "]{.lec-videos}" for ch, ls in links.items()}
 
 
 # ---------- online practice problems (SPEC §17.12.7 item 6) ----------
@@ -708,7 +798,7 @@ def build_page(note: Note, notes: dict[str, Note], owner: dict[str, str], svgs: 
               if editable(note) else "")              # online review (review.html, SPEC §6.2)
     if meta or review:
         head += "[" + " ".join(meta) + "]{.note-meta" + review + "}\n\n"
-    return head + body + "\n"
+    return head + note_video(note) + body + "\n"
 
 
 def list_rows(members: list, exercises=None, desc=None, keys=None) -> list[str]:
@@ -1244,6 +1334,8 @@ def resource_page(res) -> str:
         loc = res.locator(nid)
         title = f"[{n.title}]({n.extra['url']}){{.rn-title}}" if n.extra.get("url") else f"[{n.title}]{{.rn-title}}"
         s = (f"[{loc}]{{.node-loc}} " if loc else "") + title + level_badge(n.extra.get("difficulty"))
+        if n.extra.get("video"):
+            s += f' [{ico("play-btn")}]({lecture_page(n.extra["video"])}){{.rn-video target="_blank" rel="noopener" title="Lecture video" aria-label="Lecture video"}}'
         if count:
             s += f' [{ico("journal-text")} {count}]{{.rn-count title="{count} topics covered inside"}}'
         return s
