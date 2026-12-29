@@ -574,24 +574,6 @@ nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec);
 .lc-ext { width: 0.95rem; height: 0.95rem; transition: transform .15s ease, color .15s ease; }
 .lc-card:hover .lc-ext { transform: translate(2px, -2px); color: var(--c); }
 
-/* ---- filter controls: one look for every chip, segmented choice and filter panel (owner decision, 2026-12-16).
-   Summaries and the PDF page list their selectors here; the list pages choose in words (lists.html). */
-.ui-chip, .ex-seg span, .summary-filters label {
-  --c: var(--accent); display: inline-flex; align-items: center; gap: 0.35rem; margin: 0; padding: 0.3rem 0.8rem;
-  border: 1px solid var(--rule); border-radius: var(--r-pill); background: transparent; color: inherit;
-  font: 600 var(--fs-sm)/1.2 "Source Sans 3", system-ui, sans-serif; white-space: nowrap; cursor: pointer;
-  transition: background .12s ease, border-color .12s ease, color .12s ease; }
-.ui-chip b { font-weight: 600; opacity: .55; margin-left: 0; font-variant-numeric: tabular-nums; }
-.ui-chip:hover, .ex-seg label:hover span, .summary-filters label:hover { border-color: var(--c); color: var(--c); }
-.ui-chip.active, .ex-seg input:checked + span, .summary-filters label:has(input[type="radio"]:checked) { background: var(--c); border-color: var(--c); color: var(--bs-body-bg); }
-/* several can be on at once (checkboxes): a tint, so a row of all-on chips stays quiet */
-.ex-seg.ex-multi input:checked + span, .summary-filters label:has(input[type="checkbox"]:checked) {
-  background: color-mix(in srgb, var(--c) 14%, var(--bs-body-bg)); border-color: var(--c); color: var(--c); }
-.ui-chip.active b { opacity: .85; }
-.ui-chip:focus-visible, .ex-seg input:focus-visible + span, .summary-filters label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ui-label { font: 700 var(--fs-xs)/1.2 "Source Sans 3", system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--notec); }
-.ui-panel { background: var(--probbg); border-radius: var(--r-md); padding: 0.8rem 1rem; }
-
 .lc-more { margin: -0.4rem 0 1.4rem; }
 .lc-card.lc-off { display: none; }
 .lc-card.lc-flash { animation: lc-flash 2.4s ease-out; scroll-margin-top: 7rem; }
