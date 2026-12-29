@@ -34,6 +34,8 @@
 # chosen after reading the statements, in a meeting that the owner delegated.
 # (i) Path fill (2026-12-25): 35 problems rated 1600-2400 for topics of stage 6 of the algorithms path,
 # chosen after reading the statements, in a meeting that the owner delegated.
+# (j) Path fill (2026-12-28): 32 problems rated 1700-2200 for topics of stage 7 of the algorithms path,
+# chosen after reading the openings of the statements, in a meeting that the owner delegated.
 # Each node names the notes it practises (first = primary). Problems of USACO Guide modules that have
 # no note yet were left out (module and number of Codeforces problems skipped): Additional Practice for USACO Bronze (7), Additional Practice for USACO Gold (37), Additional Practice for USACO Silver (51), Basic Complete Search (1), Casework (1), Expected Knowledge (3), Fast Input & Output (1), Rectangle Geometry (2).
 # Node ids are the problem's title slug, never its number (numbers spelled out, a repeat gets -ii, -iii),
@@ -1344,6 +1346,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/126/B
   cf_rating: 1700
   practises: [cs/strings/knuth-morris-pratt, cs/data-structures/hashing, cs/strings/string-hashing]
+- id: res-codeforces-cutting-figure
+  kind: problem
+  title: Cutting Figure
+  at: {web: '193A'}
+  url: https://codeforces.com/problemset/problem/193/A
+  cf_rating: 1700
+  practises: [cs/graph-algorithms/bridges-and-articulation-points]
 - id: res-codeforces-planets
   kind: problem
   title: Planets
@@ -1379,6 +1388,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/339/D
   cf_rating: 1700
   practises: [cs/range-queries/segment-trees, cs/data-representation/bits-and-bit-operations]
+- id: res-codeforces-checkposts
+  kind: problem
+  title: Checkposts
+  at: {web: '427C'}
+  url: https://codeforces.com/problemset/problem/427/C
+  cf_rating: 1700
+  practises: [cs/graph-algorithms/strongly-connected-components]
 - id: res-codeforces-devu-and-his-brother
   kind: problem
   title: Devu and his Brother
@@ -1717,6 +1733,13 @@ nodes:
   cf_rating: 1800
   lists: [usaco-guide]
   practises: [cs/search-and-bits/meet-in-the-middle]
+- id: res-codeforces-travelling-salesman-and-special-numbers
+  kind: problem
+  title: Travelling Salesman and Special Numbers
+  at: {web: '914C'}
+  url: https://codeforces.com/problemset/problem/914/C
+  cf_rating: 1800
+  practises: [cs/dp-intervals-trees-subsets/digit-dp]
 - id: res-codeforces-perfect-security
   kind: problem
   title: Perfect Security
@@ -1824,6 +1847,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1509/C
   cf_rating: 1800
   practises: [cs/dp-intervals-trees-subsets/interval-subproblems, cs/sorting/comparison-sorting]
+- id: res-codeforces-lost-tree
+  kind: problem
+  title: Lost Tree
+  at: {web: '1534D'}
+  url: https://codeforces.com/problemset/problem/1534/D
+  cf_rating: 1800
+  practises: [cs/algorithm-patterns/interactive-problems, cs/greedy/construction-arguments]
 - id: res-codeforces-integers-have-friends
   kind: problem
   title: Integers Have Friends
@@ -1876,6 +1906,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1974/E
   cf_rating: 1800
   practises: [cs/dp-knapsack/knapsack]
+- id: res-codeforces-fish
+  kind: problem
+  title: Fish
+  at: {web: '16E'}
+  url: https://codeforces.com/problemset/problem/16/E
+  cf_rating: 1900
+  practises: [cs/dp-intervals-trees-subsets/bitmask-dp]
 - id: res-codeforces-roads-not-only-in-berland
   kind: problem
   title: Roads not only in Berland
@@ -1904,6 +1941,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/67/D
   cf_rating: 1900
   practises: [cs/algorithm-design/lis]
+- id: res-codeforces-little-elephant-and-elections
+  kind: problem
+  title: Little Elephant and Elections
+  at: {web: '258B'}
+  url: https://codeforces.com/problemset/problem/258/B
+  cf_rating: 1900
+  practises: [cs/dp-intervals-trees-subsets/digit-dp]
 - id: res-codeforces-copying-data
   kind: problem
   title: Copying Data
@@ -1963,6 +2007,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/577/B
   cf_rating: 1900
   practises: [cs/algorithm-design/subproblem-design, math/discrete/number-theory/modular-arithmetic]
+- id: res-codeforces-subsequences
+  kind: problem
+  title: Subsequences
+  at: {web: '597C'}
+  url: https://codeforces.com/problemset/problem/597/C
+  cf_rating: 1900
+  practises: [cs/algorithm-design/faster-transitions, cs/range-queries/fenwick-trees]
 - id: res-codeforces-zuma
   kind: problem
   title: Zuma
@@ -2085,7 +2136,7 @@ nodes:
   at: {web: '1486C2'}
   url: https://codeforces.com/problemset/problem/1486/C
   cf_rating: 1900
-  practises: [cs/sorting/binary-search]
+  practises: [cs/algorithm-patterns/interactive-problems, cs/sorting/binary-search]
 - id: res-codeforces-array-stabilization-gcd-version
   kind: problem
   title: Array Stabilization (GCD version)
@@ -2093,6 +2144,27 @@ nodes:
   url: https://codeforces.com/problemset/problem/1547/F
   cf_rating: 1900
   practises: [cs/range-queries/range-minimum-query, cs/algorithm-patterns/binary-search-on-the-answer]
+- id: res-codeforces-guess-the-string
+  kind: problem
+  title: Guess The String
+  at: {web: '1697D'}
+  url: https://codeforces.com/problemset/problem/1697/D
+  cf_rating: 1900
+  practises: [cs/algorithm-patterns/interactive-problems]
+- id: res-codeforces-dual-hard-version
+  kind: problem
+  title: Dual (Hard Version)
+  at: {web: '1854A2'}
+  url: https://codeforces.com/problemset/problem/1854/A2
+  cf_rating: 1900
+  practises: [cs/greedy/construction-arguments]
+- id: res-codeforces-xor-construction
+  kind: problem
+  title: XOR Construction
+  at: {web: '1895D'}
+  url: https://codeforces.com/problemset/problem/1895/D
+  cf_rating: 1900
+  practises: [cs/greedy/construction-arguments]
 - id: res-codeforces-unusual-entertainment
   kind: problem
   title: Unusual Entertainment
@@ -2107,6 +2179,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1902/E
   cf_rating: 1900
   practises: [cs/search-trees/tries]
+- id: res-codeforces-blocking-elements
+  kind: problem
+  title: Blocking Elements
+  at: {web: '1918D'}
+  url: https://codeforces.com/problemset/problem/1918/D
+  cf_rating: 1900
+  practises: [cs/algorithm-design/faster-transitions, cs/algorithm-patterns/binary-search-on-the-answer]
 - id: res-codeforces-good-trip
   kind: problem
   title: Good Trip
@@ -2114,6 +2193,27 @@ nodes:
   url: https://codeforces.com/problemset/problem/1925/D
   cf_rating: 1900
   practises: [cs/numbers-and-counting/expected-values, math/probability/random-variables/indicator-variables]
+- id: res-codeforces-shuffling-songs
+  kind: problem
+  title: Shuffling Songs
+  at: {web: '1950G'}
+  url: https://codeforces.com/problemset/problem/1950/G
+  cf_rating: 1900
+  practises: [cs/dp-intervals-trees-subsets/bitmask-dp]
+- id: res-codeforces-non-academic-problem
+  kind: problem
+  title: Non-academic Problem
+  at: {web: '1986F'}
+  url: https://codeforces.com/problemset/problem/1986/F
+  cf_rating: 1900
+  practises: [cs/graph-algorithms/bridges-and-articulation-points]
+- id: res-codeforces-prime-xor-coloring
+  kind: problem
+  title: Prime XOR Coloring
+  at: {web: '1991D'}
+  url: https://codeforces.com/problemset/problem/1991/D
+  cf_rating: 1900
+  practises: [cs/greedy/construction-arguments]
 - id: res-codeforces-coloring-game
   kind: problem
   title: Coloring Game
@@ -2154,6 +2254,13 @@ nodes:
   cf_rating: 1900
   lists: [usaco-guide]
   practises: [math/combinatorics/foundations/combinations]
+- id: res-codeforces-looking-for-order
+  kind: problem
+  title: Looking for Order
+  at: {web: '8C'}
+  url: https://codeforces.com/problemset/problem/8/C
+  cf_rating: 2000
+  practises: [cs/dp-intervals-trees-subsets/bitmask-dp]
 - id: res-codeforces-lets-play-osu
   kind: problem
   title: "Let's Play Osu!"
@@ -2196,6 +2303,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/383/C
   cf_rating: 2000
   practises: [cs/tree-algorithms/euler-tour-technique]
+- id: res-codeforces-roman-and-numbers
+  kind: problem
+  title: Roman and Numbers
+  at: {web: '401D'}
+  url: https://codeforces.com/problemset/problem/401/D
+  cf_rating: 2000
+  practises: [cs/dp-intervals-trees-subsets/bitmask-dp, cs/dp-intervals-trees-subsets/digit-dp]
 - id: res-codeforces-police-patrol
   kind: problem
   title: Police Patrol
@@ -2226,6 +2340,13 @@ nodes:
   cf_rating: 2000
   lists: [usaco-guide]
   practises: [cs/spanning-trees/union-find]
+- id: res-codeforces-pillars
+  kind: problem
+  title: Pillars
+  at: {web: '474E'}
+  url: https://codeforces.com/problemset/problem/474/E
+  cf_rating: 2000
+  practises: [cs/algorithm-design/faster-transitions, cs/range-queries/fenwick-trees]
 - id: res-codeforces-cgcdssq
   kind: problem
   title: CGCDSSQ
@@ -2247,6 +2368,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/514/C
   cf_rating: 2000
   practises: [cs/strings/string-hashing]
+- id: res-codeforces-babaei-and-birthday-cake
+  kind: problem
+  title: Babaei and Birthday Cake
+  at: {web: '629D'}
+  url: https://codeforces.com/problemset/problem/629/D
+  cf_rating: 2000
+  practises: [cs/algorithm-design/faster-transitions, cs/range-queries/fenwick-trees]
 - id: res-codeforces-vitya-and-strange-lesson
   kind: problem
   title: Vitya and Strange Lesson
@@ -2268,6 +2396,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/920/F
   cf_rating: 2000
   practises: [cs/range-queries/segment-trees]
+- id: res-codeforces-reachability-from-the-capital
+  kind: problem
+  title: Reachability from the Capital
+  at: {web: '999E'}
+  url: https://codeforces.com/problemset/problem/999/E
+  cf_rating: 2000
+  practises: [cs/graph-algorithms/strongly-connected-components]
 - id: res-codeforces-increasing-frequency
   kind: problem
   title: Increasing Frequency
@@ -2363,6 +2498,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/1416/C
   cf_rating: 2000
   practises: [cs/search-trees/tries]
+- id: res-codeforces-engineer-artem
+  kind: problem
+  title: Engineer Artem
+  at: {web: '1438C'}
+  url: https://codeforces.com/problemset/problem/1438/C
+  cf_rating: 2000
+  practises: [cs/greedy/construction-arguments]
 - id: res-codeforces-glass-half-spilled
   kind: problem
   title: Glass Half Spilled
@@ -2432,6 +2574,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/208/E
   cf_rating: 2100
   practises: [cs/tree-algorithms/level-ancestors, cs/tree-algorithms/euler-tour-technique]
+- id: res-codeforces-cactus
+  kind: problem
+  title: Cactus
+  at: {web: '231E'}
+  url: https://codeforces.com/problemset/problem/231/E
+  cf_rating: 2100
+  practises: [cs/graph-algorithms/bridges-and-articulation-points]
 - id: res-codeforces-kalila-and-dimna-in-the-logging-industry
   kind: problem
   title: Kalila and Dimna in the Logging Industry
@@ -2453,6 +2602,20 @@ nodes:
   url: https://codeforces.com/problemset/problem/343/D
   cf_rating: 2100
   practises: [cs/tree-algorithms/euler-tour-technique, cs/range-queries/segment-trees]
+- id: res-codeforces-watching-fireworks-is-fun
+  kind: problem
+  title: Watching Fireworks is Fun
+  at: {web: '372C'}
+  url: https://codeforces.com/problemset/problem/372/C
+  cf_rating: 2100
+  practises: [cs/algorithm-design/faster-transitions]
+- id: res-codeforces-random-task
+  kind: problem
+  title: Random Task
+  at: {web: '431D'}
+  url: https://codeforces.com/problemset/problem/431/D
+  cf_rating: 2100
+  practises: [cs/dp-intervals-trees-subsets/digit-dp, cs/algorithm-patterns/binary-search-on-the-answer]
 - id: res-codeforces-civilization
   kind: problem
   title: Civilization
@@ -2473,7 +2636,7 @@ nodes:
   at: {web: '498C'}
   url: https://codeforces.com/problemset/problem/498/C
   cf_rating: 2100
-  practises: [math/combinatorial-optimization/matching/augmenting-paths]
+  practises: [cs/graph-optimization/bipartite-matching, math/combinatorial-optimization/matching/augmenting-paths]
 - id: res-codeforces-a-and-b-and-lecture-rooms
   kind: problem
   title: A and B and Lecture Rooms
@@ -2539,6 +2702,13 @@ nodes:
   cf_rating: 2100
   lists: [usaco-guide]
   practises: [cs/dp-knapsack/knapsack]
+- id: res-codeforces-national-property
+  kind: problem
+  title: National Property
+  at: {web: '875C'}
+  url: https://codeforces.com/problemset/problem/875/C
+  cf_rating: 2100
+  practises: [cs/graph-algorithms/two-satisfiability]
 - id: res-codeforces-connected-components
   kind: problem
   title: Connected Components?
@@ -2570,6 +2740,13 @@ nodes:
   cf_rating: 2100
   lists: [usaco-guide]
   practises: [cs/strings/rabin-karp]
+- id: res-codeforces-pictures-with-kittens-hard-version
+  kind: problem
+  title: Pictures with Kittens (hard version)
+  at: {web: '1077F2'}
+  url: https://codeforces.com/problemset/problem/1077/F2
+  cf_rating: 2100
+  practises: [cs/algorithm-design/faster-transitions]
 - id: res-codeforces-tree-painting
   kind: problem
   title: Tree Painting
@@ -2600,6 +2777,13 @@ nodes:
   cf_rating: 2100
   lists: [usaco-guide]
   practises: [cs/sorting/ternary-search]
+- id: res-codeforces-ehab-s-last-corollary
+  kind: problem
+  title: Ehab's Last Corollary
+  at: {web: '1364D'}
+  url: https://codeforces.com/problemset/problem/1364/D
+  cf_rating: 2100
+  practises: [cs/greedy/construction-arguments, cs/graph-algorithms/depth-first-search]
 - id: res-codeforces-graph
   kind: problem
   title: Graph
@@ -2654,6 +2838,20 @@ nodes:
   url: https://codeforces.com/problemset/problem/1555/E
   cf_rating: 2100
   practises: [cs/range-queries/segment-trees, cs/algorithm-patterns/two-pointers, cs/range-queries/lazy-propagation]
+- id: res-codeforces-optimal-partition
+  kind: problem
+  title: Optimal Partition
+  at: {web: '1667B'}
+  url: https://codeforces.com/problemset/problem/1667/B
+  cf_rating: 2100
+  practises: [cs/algorithm-design/faster-transitions, cs/range-queries/fenwick-trees]
+- id: res-codeforces-gcd-queries
+  kind: problem
+  title: GCD Queries
+  at: {web: '1762D'}
+  url: https://codeforces.com/problemset/problem/1762/D
+  cf_rating: 2100
+  practises: [cs/algorithm-patterns/interactive-problems]
 - id: res-codeforces-grouped-carriages
   kind: problem
   title: Grouped Carriages
@@ -2662,6 +2860,20 @@ nodes:
   cf_rating: 2100
   lists: [usaco-guide]
   practises: [cs/algorithm-patterns/binary-search-on-the-answer]
+- id: res-codeforces-transitive-graph
+  kind: problem
+  title: Transitive Graph
+  at: {web: '1900E'}
+  url: https://codeforces.com/problemset/problem/1900/E
+  cf_rating: 2100
+  practises: [cs/graph-algorithms/strongly-connected-components]
+- id: res-codeforces-plus-minus-one
+  kind: problem
+  title: ±1
+  at: {web: '1971H'}
+  url: https://codeforces.com/problemset/problem/1971/H
+  cf_rating: 2100
+  practises: [cs/graph-algorithms/two-satisfiability]
 - id: res-codeforces-not-a-nim-problem
   kind: problem
   title: Not a Nim Problem
@@ -2748,6 +2960,13 @@ nodes:
   cf_rating: 2200
   lists: [usaco-guide]
   practises: [cs/dp-intervals-trees-subsets/digit-dp]
+- id: res-codeforces-delivery-bears
+  kind: problem
+  title: Delivery Bears
+  at: {web: '653D'}
+  url: https://codeforces.com/problemset/problem/653/D
+  cf_rating: 2200
+  practises: [cs/graph-optimization/ford-fulkerson, cs/algorithm-patterns/binary-search-on-the-answer]
 - id: res-codeforces-jon-and-orbs
   kind: problem
   title: Jon and Orbs
@@ -2762,6 +2981,13 @@ nodes:
   url: https://codeforces.com/problemset/problem/833/B
   cf_rating: 2200
   practises: [cs/algorithm-design/subproblem-design, cs/range-queries/segment-trees, cs/range-queries/lazy-propagation]
+- id: res-codeforces-salazar-slytherin-s-locket
+  kind: problem
+  title: Salazar Slytherin's Locket
+  at: {web: '855E'}
+  url: https://codeforces.com/problemset/problem/855/E
+  cf_rating: 2200
+  practises: [cs/dp-intervals-trees-subsets/digit-dp]
 - id: res-codeforces-almost-difference
   kind: problem
   title: Almost Difference
