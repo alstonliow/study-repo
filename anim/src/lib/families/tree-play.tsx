@@ -106,8 +106,10 @@ export function* playTree(S: TreeStage, events: TreeEvent[], beats: Beats<TreeEv
       case 'compare': {
         // the search key against the node's key, left of the node, a lead to its rim; it stays up until the next event
         const right = S.badgeSide === 'right';
-        const rim = right ? v.pos(e.id).addX(v.half(e.id).x + 4) : v.west(e.id);
-        if (badge) yield* badge.ask(rim, null, e.key, e.result, e.with, {at: rim.addX(right ? SPACE.l : -SPACE.l), align: right ? 1 : -1});
+        const west = v.west(e.id), rim = right ? v.pos(e.id).addX(v.half(e.id).x + 4) : west;
+        if (badge) yield* badge.ask(rim, null, e.key, e.result, e.with, {
+          at: rim.addX(right ? SPACE.l : -SPACE.l), align: right ? 1 : -1, flip: right ? {a: west, at: west.addX(-SPACE.l)} : undefined,
+        });
         shown = true;
         break;
       }

@@ -2,7 +2,7 @@ import {Line, Node, Rect, Txt} from '@motion-canvas/2d';
 import {Vector2, all, easeOutCubic} from '@motion-canvas/core';
 import {forget, roll, shake, strike} from './fx';
 import {DUR, EASE} from './motion.ts';
-import type {Box} from './layouts.ts';
+import {LABEL_R, type Box} from './layouts.ts';
 import {watchEmpty} from './checks.ts';
 import {DASH, WIDTH, tint} from './states.ts';
 import {FONT, FS, Theme} from './theme';
@@ -223,10 +223,12 @@ export class CompareBadge {
   /**
    * Show `lhs op rhs` with leads to the operands `a` and `b` (b may be null:
    * a single operand, the other a constant). The pill sits `lift` px above
-   * the higher operand, between them, unless `at` is given.
+   * the higher operand, between them, unless `at` is given. `flip` is the
+   * other place to stand (its own end of the lead and `at`, aligned the other
+   * way) when the pill would run into the pseudocode.
    */
   *ask(a: Vector2, b: Vector2 | null, lhs: string | number, op: string, rhs: string | number,
-       o: {at?: Vector2; lift?: number; align?: -1 | 0 | 1} = {}) {
+       o: {at?: Vector2; lift?: number; align?: -1 | 0 | 1; flip?: {a: Vector2; at: Vector2}} = {}) {
     const T = this.T, c = T.frontier;
     this.text.text(`${lhs} ${op} ${rhs}`.replace(/-(\d)/g, '−$1'));
     this.glyph.width(0).opacity(0);
@@ -236,7 +238,13 @@ export class CompareBadge {
     for (const l of this.leads) l.stroke(c);
     this.ends = [a, b];
     let at = o.at ?? new Vector2(b ? (a.x + b.x) / 2 : a.x, Math.min(a.y, b?.y ?? a.y) - (o.lift ?? 72));
-    if (o.align) at = at.addX((o.align * this.pill.width()) / 2); // -1: the pill ends at `at`, 1: it starts there
+    let align = o.align ?? 0;
+    if (o.flip && at.x + this.pill.width() > LABEL_R) {
+      this.ends = [o.flip.a, b];
+      at = o.flip.at;
+      align = -align as -1 | 0 | 1;
+    }
+    if (align) at = at.addX((align * this.pill.width()) / 2); // -1: the pill ends at `at`, 1: it starts there
     this.leads[1].opacity(b ? 1 : 0);
     if (this.root.opacity() === 0) {
       this.root.position(at);

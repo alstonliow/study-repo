@@ -54,6 +54,8 @@ const CODE: Box = {x: 200, y: -472, w: 720, h: 944};
  * frames and the PDF keep the whole canvas.
  */
 export const CODE_SPLIT = (CODE.x - 10 + 960) / 1920;
+/** A label set beside a view ends left of this x: past it stands the pseudocode, and the web player's crop. */
+export const LABEL_R = CODE.x - 24;
 /**
  * The band of the 1080 px height the web player shows: from under the title to
  * above the caption dock, which the website sets as text (player.css, --cut-*).

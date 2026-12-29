@@ -4,7 +4,7 @@ import {Circle, Line, Node, Rect, Txt} from '@motion-canvas/2d';
 import {type ThreadGenerator, Vector2, all, easeInOutCubic, sequence, tween} from '@motion-canvas/core';
 import {fly, ring, roll} from './fx';
 import {DUR, EASE, arc} from './motion.ts';
-import {SPACE, UNIT} from './layouts.ts';
+import {LABEL_R, SPACE, UNIT} from './layouts.ts';
 import {DIM, linkLook, look, type LinkState} from './states.ts';
 import {FONT, FS, Theme} from './theme';
 import {face} from './widgets';
@@ -452,7 +452,10 @@ export class Diagram {
     yield* all(...[...this.names.keys()].map(k => this.name(k, null)));
   }
 
-  /** The key being inserted or searched for, a chip beside a node (its right, where no link runs); it moves along an arc to the next node. */
+  /**
+   * The key being inserted or searched for, a chip beside a node (its right, where no link runs; under it where the
+   * pseudocode is too near); it moves along an arc to the next node.
+   */
   *carry(text: string | null, id?: string) {
     if (text === null) {
       const c = this.chip;
@@ -463,17 +466,21 @@ export class Diagram {
       }
       return;
     }
-    const beside = (i: string) => this.pos(i).addX(this.half(i).x + SPACE.xs + 40);
+    const beside = (i: string, c: Rect) => {
+      const p = this.pos(i), h = this.half(i), at = p.addX(h.x + SPACE.xs + 40);
+      return at.x + c.width() <= LABEL_R ? at : p.add([-c.width() / 2, h.y + SPACE.xs + c.height() / 2]);
+    };
     if (!this.chip) {
       const t = (<Txt text={text} fontFamily={face(text)} fontSize={FS.label} fill={this.T.ink} />) as Txt;
       const c = (<Rect layout padding={[2, 14]} radius={20} fill={this.T.bg} stroke={this.T.frontier} lineWidth={4} offset={[-1, 0]}
-                       position={beside(id!)} opacity={0}>{t}</Rect>) as Rect;
+                       opacity={0}>{t}</Rect>) as Rect;
       this.fx.add(c);
+      c.position(beside(id!, c));
       this.chip = c;
       yield* c.opacity(1, DUR.quick);
       return;
     }
-    const c = this.chip, from = c.position(), to = beside(id!);
+    const c = this.chip, from = c.position(), to = beside(id!, c);
     yield* arc(from, to, p => c.position(p), DUR.travel, -Math.min(60, from.sub(to).magnitude * 0.2));
   }
 
