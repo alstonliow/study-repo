@@ -11,7 +11,7 @@
 /* ---------- map of topics (build/web.py map_page; the script below) ---------- */
 body:has(#tmap) #title-block-header, body:has(#tmap) footer.footer, body:has(#tmap) #quarto-margin-sidebar { display: none; }
 body:has(#tmap) { overflow: hidden; }
-.tmap { font-family: "Source Sans 3", system-ui, sans-serif; position: fixed; top: var(--tm-top, 63px); left: var(--tm-left, 0px); right: 0; bottom: 0;
+.tmap { font-family: "Source Sans 3", system-ui, sans-serif; position: fixed; top: var(--tm-top, 63px); left: 0; right: 0; bottom: var(--tabbar);
   z-index: 5; background: var(--bs-body-bg); overflow: hidden; }
 .tmap [hidden] { display: none !important; }
 .tmap button { font-family: inherit; color: inherit; cursor: pointer; }
@@ -972,14 +972,7 @@ body:has(#tmap) { overflow: hidden; }
     const bodyBox = () => {
       const nav = document.querySelector("header#quarto-header") || document.querySelector("nav.navbar");
       const top = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
-      let left = 0;
-      const sb = document.getElementById("quarto-sidebar");
-      if (sb && window.innerWidth >= 992) {
-        const r = sb.getBoundingClientRect(), cs = getComputedStyle(sb);
-        if (cs.display !== "none" && cs.visibility !== "hidden" && r.width > 0 && r.right > 0) left = Math.max(0, r.right);
-      }
       root.style.setProperty("--tm-top", top + "px");
-      root.style.setProperty("--tm-left", left + "px");
     };
     let initDone = false;
     let lastW = 0;
@@ -990,8 +983,6 @@ body:has(#tmap) { overflow: hidden; }
       if (w && lastW && w !== lastW) { C = { ...C, x: C.x + (w - lastW) / 2 }; lastW = w; apply(); }
     }).observe(canvas);
     window.addEventListener("resize", bodyBox);
-    const sb0 = document.getElementById("quarto-sidebar");
-    if (sb0) new ResizeObserver(bodyBox).observe(sb0);
     mobile.addEventListener("change", () => { root.classList.toggle("phone", mobile.matches); bodyBox(); renderDetail(); if (!mobile.matches) fitAll(true); });
     root.classList.toggle("phone", mobile.matches);
     bodyBox();
