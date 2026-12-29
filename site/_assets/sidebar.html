@@ -217,7 +217,7 @@
     const c = m && d && (d.courses || []).find(x => x.id === m[1]);
     const h1 = document.querySelector("#title-block-header h1.title");
     if (c) {
-      const path = [{ t: "Courses", h: "index.html#courses" }, { t: c.code, h: "courses/" + c.id + ".html" }];
+      const path = [{ t: "Courses", h: "courses/index.html" }, { t: c.code, h: "courses/" + c.id + ".html" }];
       const chapters = (d.order[c.id] || []).filter(x => x.summary).map(x => ({ t: x.title, h: x.summary }));
       const i = chapters.findIndex(x => x.h === here);
       if (i >= 0) path.push(chapters[i]);
