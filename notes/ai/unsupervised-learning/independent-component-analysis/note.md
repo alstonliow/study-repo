@@ -1,7 +1,7 @@
 ---
 title: "Independent Components Analysis"
 sources: [cs229-13]
-requires: [ai/unsupervised-learning/k-means, math/linear-algebra/matrix-methods/matrix-derivatives, math/calculus/multivariable/multiple-integrals/change-of-variables, math/probability/estimation/jointly-gaussian]
+requires: [ai/linear-models/logistic-regression, math/linear-algebra/matrix-methods/matrix-derivatives, math/probability/estimation/jointly-gaussian]
 status: draft
 ---
 
@@ -30,7 +30,7 @@ A *source* vector $\mathbf{s}\in\mathbb{R}^d$ has independent coordinates $s_1,\
 
 :::
 
-So ICA needs non-Gaussian sources, and recovers them up to order and scale; for audio, scale and sign hardly matter.
+So ICA needs non-Gaussian sources. The converse also holds (it is not shown here): if at most one source is Gaussian, the sources are determined up to order, scale and sign. For audio these hardly matter.
 
 ::: {#prp-density-linear-map .proposition name="Density under an invertible linear map"}
 
@@ -46,7 +46,7 @@ $$
 
 1. For a region $B$, $P(\mathbf{x}\in B)=P(\mathbf{s}\in WB)=\int_{WB}p_{\mathbf{s}}(\mathbf{u})\,d\mathbf{u}$.
 
-2. Substitute $\mathbf{u}=W\mathbf{x}$, whose Jacobian determinant is $\det W$ (@thm-change-of-variables): the integral becomes $\int_Bp_{\mathbf{s}}(W\mathbf{x})\,\lvert\det W\rvert\,d\mathbf{x}$.
+2. Substitute $\mathbf{u}=W\mathbf{x}$. A linear map multiplies every volume by $\lvert\det W\rvert$, so $d\mathbf u=\lvert\det W\rvert\,d\mathbf x$ (@thm-change-of-variables is the case of two dimensions), and the integral becomes $\int_Bp_{\mathbf{s}}(W\mathbf{x})\,\lvert\det W\rvert\,d\mathbf{x}$.
 
 3. Since this holds for every $B$, the integrand is the density of $\mathbf{x}$.
 
@@ -56,7 +56,7 @@ The factor $\lvert\det W\rvert$ is not optional: for $s$ uniform on $[0,1]$ and 
 
 ::: {#def-ica-algorithm .definition name="Maximum likelihood ICA"}
 
-Model each source with the density $g'$ of the logistic distribution, where $g(u)=1/(1+e^{-u})$ is the sigmoid (a heavy-tailed, non-Gaussian choice that works well for speech). By @prp-density-linear-map the log-likelihood of $W$ is
+Model each source with the density $g'$ of the logistic distribution, where $g(u)=1/(1+e^{-u})$ is the sigmoid. The density $g'$ is symmetric about $0$ and has heavier tails than a Gaussian, as speech does. By @prp-density-linear-map the log-likelihood of $W$ is
 
 $$
 \ell(W)=\sum_{i=1}^N\Bigl(\sum_{j=1}^d\log g'\bigl(\mathbf{w}_j^{\mathsf T}\mathbf{x}^{(i)}\bigr)+\log\lvert\det W\rvert\Bigr).
@@ -88,8 +88,32 @@ The term of $\ell$ for one example has gradient $\bigl(\mathbf 1-2g(W\mathbf{x})
 
 :::
 
-::: {#rmk-ica-1 .remark name="Practical points" editor="No figure: unmixing shows only on long signals or large samples; a candidate is two mixed waveforms and their recovery, generated from simulated sources."}
+## Writing the program
 
-The data are usually centred first, so that the sources have mean $0$ (the logistic density is symmetric about $0$). The examples should be visited in random order, since consecutive audio samples are not independent; this affects only the speed of convergence, not the objective. ICA contrasts with PCA (@def-principal-components): PCA finds orthogonal directions of large variance, which for a Gaussian is all there is to find, while ICA uses higher-order structure to find non-orthogonal independent directions.
+```{=latex}
+\begin{algorithm}
+\caption{ICA by stochastic gradient ascent}
+\begin{algorithmic}
+\INPUT Observations $\mathbf x^{(1)},\dots,\mathbf x^{(N)}$, batch size $B$, first step size $\alpha_0$, number of passes $T$
+\STATE subtract the mean of the $\mathbf x^{(i)}$ from each of them
+\STATE $W\gets I$
+\FOR{$t=1,\dots,T$}
+    \STATE $\alpha\gets\alpha_0/t$; put the observations in a random order
+    \FOR{each batch $X_B$ of $B$ observations, one per column}
+        \STATE $W\gets W+\alpha\Bigl(\frac1B\bigl(\mathbf 1-2g(WX_B)\bigr)X_B^{\mathsf T}+(W^{\mathsf T})^{-1}\Bigr)$
+    \ENDFOR
+\ENDFOR
+\RETURN $W$
+\end{algorithmic}
+\end{algorithm}
+```
 
-:::
+- The data are centred because the logistic density is symmetric about $0$.
+- $1-2g(u)=-\tanh(u/2)$, which does not overflow.
+- Every step inverts $W$. A batch of $100$ observations needs one inversion instead of $100$.
+- With a constant step the iterates keep jumping, so the step shrinks. For the experiment of @exm-ica-experiment $B=1$, $\alpha_0=0.01$ and $20$ passes are enough. The gradient is a mean over the batch, so a larger $B$ makes fewer steps of the same size and needs a larger $\alpha_0$ and more passes: $B=100$, $\alpha_0=0.3$ and $100$ passes give a similar result there.
+- Neighbouring samples of a recording are not independent. The random order removes this dependence from the batches.
+
+The model density matters. With the logistic density, sources with heavy tails are recovered, but sources with light tails, for example uniform ones, are not: the likelihood then prefers a wrong rotation. @exm-ica-experiment shows both.
+
+PCA (@def-pca-procedure) finds orthogonal directions of large variance, and for a Gaussian there is nothing more to find. ICA uses more than the covariance and finds independent directions, which need not be orthogonal.
