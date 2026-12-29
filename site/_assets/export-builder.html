@@ -498,7 +498,7 @@
 
   // keep the chosen blocks and exercises of one note; solutions go to `sols` when they are printed later
   function filterNote(main, s, course, sols, where) {
-    main.querySelectorAll("#title-block-header, .note-meta, nav.page-navigation, .quarto-title-banner").forEach(e => e.remove());
+    main.querySelectorAll("#title-block-header, .note-meta, .note-video, nav.page-navigation, .quarto-title-banner").forEach(e => e.remove());
     if (s.extra !== "include" && course) {             // course scope: leave extra out, or mark it
       main.querySelectorAll(".scope-block[data-courses], .problem-group[data-courses]").forEach(e => {
         if (e.dataset.courses.split(/\s+/).includes(course.id)) return;
