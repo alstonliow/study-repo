@@ -118,10 +118,14 @@
   /* /tokens:light */
   --tint: 4%;
   /* the design scale: every small UI text size, radius and card shadow comes from here */
-  --fs-xs: 0.72rem;    /* small capitals: table heads, legends, tags */
-  --fs-sm: 0.8rem;     /* metadata, contents, buttons */
-  --fs-md: 0.88rem;    /* card text, tables, filter bars */
-  --fs-ui: 0.95rem;    /* block title strips, larger controls */
+  --fs-xs: 0.765rem;   /* 13px: small capitals, table heads, legends, tags */
+  --fs-sm: 0.824rem;   /* 14px: metadata, contents, buttons */
+  --fs-md: 0.882rem;   /* 15px: block title strips, captions, card text, tables, filter bars */
+  --fs-ui: 0.95rem;    /* larger controls */
+  --fs-h1: 2.65rem;    /* page title */
+  --fs-h2: 1.9rem;     /* section */
+  --fs-h3: 1.2rem;
+  --measure: 44rem;    /* the text column of a note; only an animation is wider */
   --r-sm: 4px;         /* inputs, small badges */
   --r-md: 8px;         /* every card and panel */
   --r-lg: 10px;        /* large panels (home hero) */
@@ -257,9 +261,16 @@ body.quarto-dark {
     transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-h2 { margin-top: 2.2rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--rule); font-size: 1.45rem; }
-h3 { margin-top: 1.6rem; font-size: 1.15rem; }
-.quarto-title h1.title { font-weight: 600; letter-spacing: -0.01em; }
+h2 { margin: 3.2rem 0 0.8rem; padding: 0; border: 0; font-size: var(--fs-h2); font-weight: 400; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+h3 { margin-top: 1.9rem; font-size: var(--fs-h3); }
+.quarto-title h1.title { font-size: var(--fs-h1); font-weight: 400; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+@media (max-width: 640px) { :root { --fs-h1: 2.05rem; --fs-h2: 1.65rem; } }
+
+/* a note: larger text in a column of about 85 characters */
+@media screen {
+  main:has(.note-meta[data-file]) { font-size: 1.06rem; }
+  main:has(.note-meta[data-file]) > :not(section, .animation), main:has(.note-meta[data-file]) section > :not(section, .animation) { max-width: var(--measure); }
+}
 .note-meta { display: block; color: var(--notec); font-size: var(--fs-sm); line-height: 1.5; }
 .note-meta a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); }
 
@@ -304,9 +315,9 @@ mjx-container[jax][display="true"] { display: block; max-width: 100%; overflow-x
 .proof > :last-child { margin-bottom: 0; }
 
 /* proofs: plain text with an end-of-proof square */
-.proof:not(.remark) { margin: 0.6em 0 1.3em; }
+.proof:not(.remark) { margin: 1rem 0 2rem; }
 .proof:not(.remark)::after { content: "\25A0"; display: block; text-align: right; font-size: 0.75em; color: var(--notec); margin-top: -1.2em; }
-.proof-title { font-size: 0.95em; }
+.proof-title { font-family: "Source Serif 4", "Iowan Old Style", Georgia, serif; }
 
 /* remarks: quiet */
 .proof.remark { color: color-mix(in srgb, currentColor 88%, transparent); font-size: 0.95em; margin: 1em 0; }
@@ -485,7 +496,8 @@ nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec);
 .part-branch > h2 a, h2.part-branch a { color: inherit; font-weight: inherit; text-decoration: none; }
 .part-branch > h2 a:hover, h2.part-branch a:hover { color: var(--bs-link-color); }
 .part-all a { font-style: italic; }
-section:has(> .branch-toc) > h2 { border-bottom: 0; padding-bottom: 0; margin-bottom: 0.5rem; font-size: 1.3rem; }
+section:has(> .branch-toc) > h2 { margin-bottom: 0.5rem; font-size: 1.55rem; }
+main > .branch-toc { margin-bottom: 2.4rem; }
 .branch-toc { font-family: "Source Sans 3", system-ui, sans-serif; }
 .branch-toc ul { list-style: none; padding: 0; margin: 0 0 0.6rem; border-top: 1px solid var(--rule); }
 .branch-toc li {
@@ -623,8 +635,9 @@ section:has(> .branch-toc) > h2 { border-bottom: 0; padding-bottom: 0; margin-bo
 
 /* ---------- numbered blocks and figures (numbering.py) ---------- */
 .anchor { position: relative; top: -4.5rem; }   /* keep linked titles clear of the navbar */
-.st-figure { margin: 1.4em 0; }
-.st-figure p:has(> .fig-label) { text-align: center; color: var(--notec); font-size: 0.9em; margin-top: 0.4em; }
+.st-figure { margin: 1.6rem 0 2rem; }
+.st-figure p:has(> .fig-label) { max-width: 38rem; margin: 0.7rem auto 0; color: var(--notec);
+  font: var(--fs-md)/1.5 "Source Sans 3", system-ui, sans-serif; text-align: center; text-wrap: pretty; }
 .st-figure .fig-label strong { color: var(--bs-body-color); font-weight: 600; }
 /* the label links to the figure; the anchor sits at the figure's top, in a paragraph of its own */
 .st-figure a.fig-label { color: inherit; text-decoration: none; }
