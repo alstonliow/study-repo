@@ -33,7 +33,7 @@
    with a secret sync key; newer mark wins); they stay there.
    The browser also keeps an append-only log of mark changes (localStorage
    `study-progress-log`, backfilled once from the last-change times). Only
-   the home-page activity heatmap reads it; it stays in the browser and is not
+   the activity heatmap (§13) reads it; it stays in the browser and is not
    synced.
    Block marks (owner decision, 2026-12-16): the note page also puts the same
    three-step mark (New, Learned, Reviewing, Mastered) on each definition,
@@ -53,7 +53,7 @@
    time, so a newer mark wins); exercises are not backfilled.
    Activity heatmap (owner decision, 2026-12-16): the day list shows each note
    with the blocks marked under it (labels and names from the generated
-   `blocks.json`, fetched on the home page only), and hovering a note opens a
+   `blocks.json`, fetched on the home page and the overview of the paths only), and hovering a note opens a
    card of its blocks as dots in their current state, grouped by kind, the ones
    marked that day solid; a dot links to its block and its tooltip gives label,
    state and date. The day's tooltip adds the block count and a colour per kind.
