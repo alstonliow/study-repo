@@ -12,6 +12,10 @@ outline_from: Stanford CS 97SI Introduction to Programming Contests (Jaehyun Par
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Algorithms stage 7 additions (2026-12-28): not in this course's material
+  - prp-bitmask-dp-groups
+  - exm-bitmask-dp-groups
+  - exm-bitmask-dp-tiling
   # Merged in from the note Manhattan Distance and Segment Traces (2026-12-27): not in this course's material
   - prp-manhattan-rotate
   # Algorithms stage 6 additions (2026-12-25): not in this course's material
