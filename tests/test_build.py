@@ -1169,11 +1169,13 @@ class TestMove(Repo):
         (paths / "demo.qmd").write_text('{"id": "def-first", "note": "t/alpha/first"}\n{"note": "t/alpha/first-gap"}\n')
         self.assertIn("site/paths/demo.qmd:2: unknown id t/alpha/first-gap", self.check().stdout)
         res = self.root / "resources/demo-moved.yml"
-        res.write_text("practises: [t/alpha/first, t/alpha/first-gap]\n")
+        res.write_text("practises: [t/alpha/first, t/alpha/first-gap]\nstarts: {t/alpha/first: 95, t/alpha/first-gap: 3}\n"
+                       "frames:\n  t/alpha/first: 200\n")
         r = run("move_note.py", self.root, "t/alpha/first", "t/beta/first")
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertEqual((paths / "demo.qmd").read_text(), '{"id": "def-first", "note": "t/beta/first"}\n{"note": "t/alpha/first-gap"}\n')
-        self.assertEqual(res.read_text(), "practises: [t/beta/first, t/alpha/first-gap]\n")
+        self.assertEqual(res.read_text(), "practises: [t/beta/first, t/alpha/first-gap]\nstarts: {t/beta/first: 95, t/alpha/first-gap: 3}\n"
+                                          "frames:\n  t/beta/first: 200\n")
 
     def test_learning_paths_follow(self):
         paths = self.root / "meta/paths"
@@ -1765,6 +1767,48 @@ class TestVideos(Repo):
                               "  video: {youtube: abcdefghij0}\n")
         self.assertIn("res-talks-gadgets: video abcdefghij0 is also res-talks-widgets", out)
 
+    def test_frames(self):
+        framed = self.GOOD + "  frames: {t/alpha/first: 200}\n"
+        self.assertIn("resources/frames/res-talks-widgets-200.jpg is missing", self.write(framed))
+        (self.root / "resources/frames").mkdir()
+        (self.root / "resources/frames/res-talks-widgets-200.jpg").write_bytes(b"jpg")
+        self.assertIn("0 error(s)", self.check().stdout)
+        self.assertIn("must be at or after its second in starts", self.write(framed.replace("200", "94")))
+        self.assertIn("res-talks-widgets-200.jpg belongs to no `frames` entry", self.write())
+
+    def test_preview_on_the_note(self):
+        """The picture and the names at the top of the note, plain links to the minute; nothing on other notes."""
+        two = ("- id: res-talks-gadgets\n  kind: lecture\n  title: Gadgets\n  at: {2020-spring: '4'}\n"
+               "  video: {page: https://talks.example/4}\n  covers: [def-widget]\n")
+        self.assertIn("def-widget", (self.root / "notes/t/alpha/first/note.md").read_text(), "fixture changed?")
+        self.write(self.GOOD + "  frames: {t/alpha/first: 200}\n", two)
+        (self.root / "resources/frames").mkdir()
+        (self.root / "resources/frames/res-talks-widgets-200.jpg").write_bytes(b"jpg")
+        site = generate(self.root)
+        first = (site / "notes/t/alpha/first.qmd").read_text()
+        self.assertIn('<a class="nv-screen" href="https://www.youtube.com/watch?v=abcdefghij0&amp;t=95s"', first)
+        self.assertIn('src="../../../frames/res-talks-widgets-200.jpg"', first)
+        self.assertTrue((site / "frames/res-talks-widgets-200.jpg").exists())
+        self.assertLess(first.index("Talks 3</a>"), first.index("Talks 4</a>"))     # the lecture that teaches the whole note first
+        self.assertIn('href="https://talks.example/4"', first)                       # no YouTube id: the lecture's page
+        self.assertNotIn("covered in* @res-talks-widgets", first)                    # not said again under Connections
+        self.assertNotIn("note-video", (site / "notes/t/alpha/second.qmd").read_text())
+        self.assertIn('](https://talks.example/4){.rn-video', (site / "library/talks.qmd").read_text())
+
+    def test_links_under_the_course_chapters(self):
+        """Only where the chapters are the lectures; a lecture without a chapter goes with the one before it."""
+        p = self.root / "resources/demo.yml"
+        text = p.read_text()
+        nodes = "".join(f"  - id: res-demo-l{k}\n    kind: lecture\n    title: Talk {k}\n    at: {{\"2026-01-01\": \"{k}\"}}\n"
+                        f"    video: {{page: https://talks.example/{k}}}\n" for k in (1, 2, 3, 99))
+        course = (self.root / "meta/courses/demo.yml").read_text()
+        self.assertNotIn(".lec-video", (generate(self.root) / "courses/demo.qmd").read_text())
+        p.write_text(text[:text.index("nodes:")] + "nodes:\n" + nodes)
+        page = (generate(self.root) / "courses/demo.qmd").read_text()
+        self.assertIn("num: 1", course, "fixture changed?")
+        self.assertIn('DEMO 1](https://talks.example/1){.lec-video', page)
+        self.assertGreater(page.index("DEMO 99]"), page.rindex("## Chapter"))
+
     # ---- build/videos.py add, on a gallery page of our own in the markup OCW uses
 
     def gallery(self, *items: tuple[str, str, str]) -> str:
@@ -1805,6 +1849,36 @@ class TestVideos(Repo):
         self.assertIn("youtube: another0003", text)
         self.assertNotIn("abcdefghij0", text)
         self.assertIn("covers: [t/alpha/first]", text)
+
+    def test_cover_writes_the_table_and_nothing_else(self):
+        self.write(self.GOOD.split("  covers")[0] + "  covers: [t/alpha/second]\n  # kept\n")
+        before = (self.root / self.RES).read_text()
+        table = self.tmp / "table.tsv"
+        table.write_text("# lecture, id, start, picture\n3\tt/alpha/first\t95\t200\n3\tdef-widget\t120\t-   # only a block\n")
+        self.assertEqual(run("videos.py", self.root, "cover", "talks", str(table)).returncode, 0)
+        self.assertEqual((self.root / self.RES).read_text(), before)                 # a dry run
+        run("videos.py", self.root, "cover", "talks", str(table), "--write")
+        self.assertEqual((self.root / self.RES).read_text(), before.replace(
+            "  covers: [t/alpha/second]\n", "  covers:\n  - t/alpha/second\n  - t/alpha/first\n  - def-widget\n"
+            "  starts:\n    t/alpha/first: 95\n    def-widget: 120\n  frames:\n    t/alpha/first: 200\n"))
+        table.write_text("3\tdef-widget\t130\t210\n3\tdef-third\t140\t-\n")        # again, on what the first run wrote
+        run("videos.py", self.root, "cover", "talks", str(table), "--write")
+        self.assertEqual((self.root / self.RES).read_text(), before.replace(
+            "  covers: [t/alpha/second]\n", "  covers:\n  - t/alpha/second\n  - t/alpha/first\n  - def-widget\n  - def-third\n"
+            "  starts:\n    t/alpha/first: 95\n    def-widget: 130\n    def-third: 140\n  frames:\n    t/alpha/first: 200\n    def-widget: 210\n"))
+        table.write_text("4\tt/alpha/first\t95\t200\n")
+        self.assertIn("no lecture 4", run("videos.py", self.root, "cover", "talks", str(table), "--write").stderr)
+
+    def test_captions_stay_outside_the_repository(self):
+        self.write()
+        r = run("videos.py", self.root, "captions", "talks", str(self.root / "captions"))
+        self.assertIn("captions are not kept in the repository", r.stderr)
+
+    def test_captions_as_lines_with_seconds(self):
+        out = subprocess.run([PY, "-c", "import videos; print(videos.spoken('WEBVTT\\n\\n00:00:01.000 --> 00:00:04.000\\nWidgets\\nare\\n\\n"
+                              "00:00:09.000 --> 00:00:12.000\\nround.\\n\\n01:00:20.500 --> 01:00:22.000\\nBye.\\n'))"],
+                             cwd=BUILD, capture_output=True, text=True, env=dict(os.environ, STUDY_ROOT=str(self.root)))
+        self.assertEqual(out.stdout.strip(), "['[1 0:01] Widgets are round.', '[3620 60:20] Bye.']", out.stderr)
 
 
 class TestLibrary(Repo):
