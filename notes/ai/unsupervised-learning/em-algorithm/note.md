@@ -27,7 +27,7 @@ $$
 \log p(\mathbf{x};\boldsymbol\theta)=\operatorname{ELBO}(\mathbf{x};Q,\boldsymbol\theta)+D\bigl(Q\,\big\|\,p(z\mid\mathbf{x};\boldsymbol\theta)\bigr)\ge\operatorname{ELBO}(\mathbf{x};Q,\boldsymbol\theta),
 $$
 
-with equality if and only if $Q(z)=p(z\mid\mathbf{x};\boldsymbol\theta)$ for all $z$. Here $D$ is the relative entropy of @def-relative-entropy.
+with equality if and only if $Q(z)=p(z\mid\mathbf{x};\boldsymbol\theta)$ for all $z$. Here $D$ is the relative entropy of @def-relative-entropy, taken with the natural logarithm like all logarithms in this note.
 
 :::
 
@@ -65,7 +65,8 @@ For independent observations $\mathbf{x}^{(1)},\dots,\mathbf{x}^{(N)}$ with late
     \FOR{$i=1,\dots,N$}
         \STATE $Q_i(z)\gets p(z\mid\mathbf{x}^{(i)};\boldsymbol\theta)$ for all $z$ \COMMENT{E-step}
     \ENDFOR
-    \STATE $\boldsymbol\theta\gets\operatorname{arg\,max}_{\boldsymbol\theta'}\sum_i\sum_zQ_i(z)\log p(\mathbf{x}^{(i)},z;\boldsymbol\theta')$ \COMMENT{M-step}
+    \STATE $\boldsymbol\theta\gets$ the $\boldsymbol\theta'$ that maximises \COMMENT{M-step}
+    \STATE $\quad\sum_i\sum_zQ_i(z)\log p(\mathbf{x}^{(i)},z;\boldsymbol\theta')$
 \UNTIL{$\ell(\boldsymbol\theta)$ changes by less than a tolerance}
 \end{algorithmic}
 \end{algorithm}
@@ -89,11 +90,11 @@ The iterates of EM satisfy $\ell(\boldsymbol\theta^{(t+1)})\ge\ell(\boldsymbol\t
 
 :::
 
-::: {#rmk-em-coordinate-ascent .remark name="EM as coordinate ascent" editor="No figure: the general algorithm is drawn through its mixture-of-Gaussians instance in fig-gaussian-mixtures-1."}
+Write $F(Q,\boldsymbol\theta)=\sum_i\operatorname{ELBO}(\mathbf{x}^{(i)};Q_i,\boldsymbol\theta)$. By @thm-elbo the E-step maximizes $F$ over $Q$ with $\boldsymbol\theta$ fixed, and the M-step maximizes it over $\boldsymbol\theta$ with $Q$ fixed: EM is coordinate ascent on $F$, as $k$-means is coordinate descent on the distortion.
 
-Write $F(Q,\boldsymbol\theta)=\sum_i\operatorname{ELBO}(\mathbf{x}^{(i)};Q_i,\boldsymbol\theta)$. By @thm-elbo the E-step maximizes $F$ over $Q$ with $\boldsymbol\theta$ fixed, and the M-step maximizes it over $\boldsymbol\theta$ with $Q$ fixed: EM is coordinate ascent on $F$, like $k$-means on the distortion. Since $\ell$ is bounded above in many models, the increasing sequence $\ell(\boldsymbol\theta^{(t)})$ then converges, though only to a stationary value, not necessarily the global maximum. When the exact posterior is intractable, one can maximize $F$ over a restricted family of $Q$ instead (@sec-ai-deep-unsupervised-learning-variational-autoencoders).
+If $\ell$ is bounded above, the increasing values $\ell(\boldsymbol\theta^{(t)})$ converge. Their limit need not be the global maximum, and $\ell$ is not bounded in every model: for a mixture of Gaussians it is not, unless the covariances are kept away from $0$. When the exact posterior is intractable, one maximizes $F$ over a restricted family of $Q$ instead (@def-variational-inference).
 
-:::
+When the M-step itself has no closed form, one may only improve the bound; that this is enough is @prob-cs229hw-3-q5.
 
 ::: {#thm-gmm-m-step .theorem name="The mixture of Gaussians M-step"}
 
