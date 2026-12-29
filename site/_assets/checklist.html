@@ -54,7 +54,7 @@ body:has(.path) > #quarto-content > #title-block-header { display: none; }      
 /* a column taller than the window scrolls until its end shows, then stays (--tall is set by the script) */
 .path .left { position: sticky; top: min(0px, calc(100vh - var(--tall, 0px))); padding: 36px 0 32px; transition: top .2s; }
 body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top: min(var(--quarto-nav-top, 3.6rem), calc(100vh - var(--tall, 0px))); }
-.path .left h1 { font-size: 2.7rem; line-height: 1.08; }
+.path .left h1 { font-size: var(--fs-h1); font-weight: 400; line-height: 1.08; letter-spacing: -0.02em; }
 .path .left .range { font: 400 1.2rem/1.4 var(--serif); color: var(--notec); margin-top: 6px; }
 .path .now { margin-top: 34px; border-top: 2px solid var(--ink); padding-top: 12px; }
 .path .now .top { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
@@ -302,7 +302,6 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
   .path-stage { padding-bottom: 140px; }
   .path .spread { display: block; }
   .path .left { position: static; padding: 22px 0 0; }
-  .path .left h1 { font-size: 2.1rem; }
   .path .left .head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
   .path .left .range { margin: 0; font-size: 1.05rem; }
   .path .now { margin-top: 18px; }
