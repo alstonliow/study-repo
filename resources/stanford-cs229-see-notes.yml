@@ -1,0 +1,21 @@
+# Stanford CS229 lecture notes of the public course (Andrew Ng; Stanford Engineering Everywhere,
+# see.stanford.edu/Course/CS229), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
+# SEE states that its content is licensed CC BY-NC-SA 4.0 unless otherwise indicated
+# (see.stanford.edu/UsingSEE). Only the parts that are not in the main notes of 2026
+# (resources/stanford-cs229-notes.yml) are listed. Locator = number of the handout.
+id: res-stanford-cs229-see-notes
+kind: course-notes
+title: Stanford CS229 Lecture Notes (public course)
+status: draft
+courses: [cs229]
+url: https://see.stanford.edu/Course/CS229
+editions:
+- id: see-2008
+  current: true
+nodes:
+- id: res-stanford-cs229-see-notes-factor-analysis
+  kind: chapter
+  title: Factor analysis
+  url: https://see.stanford.edu/materials/aimlcs229/cs229-notes9.pdf
+  at:
+    see-2008: '9'
