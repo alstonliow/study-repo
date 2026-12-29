@@ -194,9 +194,10 @@ and `meta/sources.yml` was removed.
    page per resource showing its hierarchy and, for each node, the notes it
    covers and the notes that cite it. A private build shows private resources
    as well (§17.9). The Library lists resources grouped by `kind` (textbooks,
-   papers, course notes, homework, ...), with a search box and chips to narrow
-   by kind and by field; a resource page's hierarchy is a tree whose nodes can
-   be folded (amended 2026-12-04).
+   papers, course notes, homework, ...): a row per resource with the numbers of
+   its topics and citations, narrowed by one kind (at the left), one field and
+   a search box; a resource page's hierarchy is a tree whose nodes can
+   be folded (amended 2026-12-04 and 2026-12-29).
 4. **Backlinks across the boundary.** A private resource may cover a public
    note, but that relationship is private: it is shown only in a private
    build. In a public build the public note's Connections, the Library,
@@ -280,8 +281,8 @@ and `meta/sources.yml` was removed.
      Liked ("Hot 100"): declared once in the resource file under `lists:`
      (`id`, `label`, `title`, `url`), and named on a node with
      `lists: [hot100]`. Cards show the label; the Practice page filters by it.
-     That page filters by judge, list and the reader's own marks; a judge's
-     own scale appears once that judge is chosen.
+     That page filters by judge (one at a time), list and the reader's own
+     marks; a judge's own scale appears once that judge is chosen.
      Every problem of the Hot 100 is included. There is no limit on the number
      of problems per note; problems are chosen because their intended
      solution is the note's algorithm, preferring frequent interview problems.
@@ -292,9 +293,13 @@ and `meta/sources.yml` was removed.
      block id in a note, no `origin`, `source` or number, and no course scope.
    - A note page lists the problems that practise it as cards under its
      exercises (title, number, difficulty, link opening the site); the
-     website also has one page listing all of them by part and branch, with
-     difficulty and list filters. Each card has the same progress mark as an
-     exercise (New, Learned, Reviewing, Mastered), stored under the node id.
+     website also has one page with all of them (amended 2026-12-29): the
+     branches, grouped by part, at the left, and the problems of the chosen
+     one at the right; with few problems left under a filter all their
+     branches are shown. Each problem has the same progress mark as an
+     exercise (New, Learned, Reviewing, Mastered), stored under the node id;
+     the Practice page sets it as the learning paths do (§17.17.4), with
+     Alone and With help.
 7. **Recordings of lectures** (owner decision, 2026-12-28). A node may name the
    recording of the lecture it stands for. The first four courses are MIT
    18.06, 18.02, 6.006 and 6.046; any other host works the same way:
