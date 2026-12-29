@@ -156,8 +156,8 @@ html body img.tikz-night { display: none !important; }
 body > :not(#quarto-content), #quarto-content:not(.print-page) > :not(.print-page) { display: none !important; }
 .print-page :is(nav, input, select, textarea, .anchorjs-link, .pg-mark, .pg-dot, .pg-note-row, .note-video, .lec-videos, .rn-video, .pg-end, .list-head, .rv-bar, .rv-status,
   .problem-table, .sol-none, .summary-filters, .summary-src, .beyond-summary, .course-banner, .export-builder, .wg, .t-bar, .tikz-src,
-  .run-bar, .run-edit, .run-out, .act, .path .now, .path .dock, .lc-head, .lc-filter, .lc-pick, .lib-tools, .pp-bar, .screen-reader-only, .visually-hidden),
-.print-page button:not(.anim-keys button) { display: none !important; }
+  .run-bar, .run-edit, .run-out, .act, .path .now, .path .first, .path .dock, .lc-head, .lc-filter, .lc-pick, .lib-tools, .pp-bar, .screen-reader-only, .visually-hidden),
+.print-page button:not(.anim-keys button, .path .hd, .path :is(.rows, .it) .hit, .tl-head) { display: none !important; }
 .print-page details:not([open]) { display: none; }
 .print-page details > summary { display: none; }
 .print-only { display: block; }
@@ -322,6 +322,19 @@ html body .print-page .example.example.example { --k: var(--exc); }
 
 /* ---------- lists of notes, graphs, path pages ---------- */
 .path { min-height: 0 !important; padding: 0 !important; }
+.print-page .path :is(ul, ol) { margin: 0; padding: 0; }
+.print-page .path li { margin: 0; }
+/* a stage with all its topics open, a mark before each problem */
+.print-page .path .bd[hidden] { display: grid !important; }
+.print-page .path .hd { min-height: 0; padding: 6pt 0; }
+.print-page .path .hd :is(.run, .bi) { display: none; }
+.print-page .path .th { margin: 0; }
+.print-page .path :is(.rw, .it li:not(.pj), .rw .hit) { min-height: 0; height: auto; }
+.print-page .path :is(.rw a, .it li:not(.pj) > a) { padding: 2.5pt 0; font-weight: 400; }
+.print-page .path :is(.rw, .it li).on::before { display: none; }
+/* the map: the parts by field, without the drawing */
+.print-page .tmap :is(.tm-bar, .tm-canvas, .tm-panel, .tl-body, .tl-head .bi) { display: none !important; }
+.print-page .tl-head { min-height: 0; padding: 3pt 0; }
 .page-layout-custom > #title-block-header { display: none; }
 .print-page .prac-list :is(section.level2:not(:has(.on)), section.level3:not(.on), .lc-off), .print-page :is(.lib-off, .pp-tags, .pp-chips) { display: none; }
 .print-page :is(.crs-list a, .lib-row) { min-height: 0; padding: 2.5pt 0; text-align: left; hyphens: manual; }
