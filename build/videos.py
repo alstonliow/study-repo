@@ -40,6 +40,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -76,9 +77,19 @@ class Card:
 
 
 def fetch(url: str) -> str:
+    """A page as text. A broken connection is tried again twice; an answer like 404 is an answer."""
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (study-notes link tool)"})
-    with urllib.request.urlopen(req, timeout=25) as r:
-        return r.read().decode("utf-8", "replace")
+    for wait in (2, 5, None):
+        try:
+            with urllib.request.urlopen(req, timeout=25) as r:
+                return r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError:
+            raise
+        except OSError:                     # URLError and time-outs
+            if wait is None:
+                raise
+            time.sleep(wait)
+    raise AssertionError
 
 
 def cards(page: str) -> list[Card]:
@@ -272,6 +283,9 @@ def captions(slug: str, folder: Path) -> int:
     folder.mkdir(parents=True, exist_ok=True)
 
     def one(n: resources.Node) -> str:
+        out = folder / f"{res.locator(n.id)}.txt"
+        if out.exists():
+            return f"{res.locator(n.id)}: already there"
         page = fetch(str(n.extra["video"]["page"]))
         m = VTT.search(page)
         if not m:
@@ -281,11 +295,12 @@ def captions(slug: str, folder: Path) -> int:
             note = repo.notes[i]
             head.append(f"- {i}: {note.title}; " + ", ".join(f"{b} ({name})" if name else b for b, name in note.blocks.items()))
         text = "\n".join([*head, "", *spoken(fetch(urljoin(OCW, m["href"])))]) + "\n"
-        (folder / f"{res.locator(n.id)}.txt").write_text(text, encoding="utf-8")
+        out.write_text(text, encoding="utf-8")
         return f"{res.locator(n.id)}: {len(may[n.id])} notes, {len(text)} characters"
     todo = [n for n in res.nodes.values() if (n.extra.get("video") or {}).get("page", "").startswith(OCW)]
     with ThreadPoolExecutor(WORKERS) as pool:
-        print("\n".join(pool.map(one, todo)))
+        for line in pool.map(one, todo):
+            print(line, flush=True)
     return 0
 
 
