@@ -82,9 +82,13 @@ chapters:
 Branch, part and course pages list notes in one way (2026-12-22): the reader's
 state, number, title, number of exercises (in the course's scope on a course
 page) and, on a course page, the course's own section numbers; a branch and a
-course chapter end with their summary. Each list shows how many of its notes
-are studied. At the top a button opens the first note of the page not studied
-yet, above the progress over all of them; no other counts are given. Course
+course chapter end with their summary. A chapter is one section of the page
+(2026-12-29): at the left its name, what it is about, the share of its notes
+that is studied once one is, and on part and branch pages the first drawing of
+its notes that is small enough, a link to that note; at the right its notes.
+At the top a button opens the first note of the page not studied yet, beside
+the progress over all of them; no other counts are given. These pages have one
+wide column; their contents open from the bar. Course
 pages, chapter summaries and Library resources have breadcrumbs (Courses,
 course, chapter), and a chapter summary links to the previous and next one.
 
@@ -101,7 +105,8 @@ follows from one is drawn full, the others are pale; the parts of the cards
 at the left have a halo. The graph is not shown on phones. Below stand the
 parts by field, each a link to its page, with the same share. The chapters are
 in the drawer behind Topics, and the courses have their own page,
-`courses/index.html`, by field and by code inside a field.
+`courses/index.html`, by field and by code inside a field: a row per course
+with its code, its name, the number of its notes and the share studied.
 
 The overview of the paths ends with an activity heatmap of the last 53 weeks (one square per
 day, shaded by the number of progress marks changed that day, filter by state,
