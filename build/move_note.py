@@ -38,9 +38,9 @@ def sec(nid: str) -> str:
 
 
 def replace_ids(text: str, mapping: dict[str, str]) -> str:
-    """Replace whole note ids inside YAML lists ([a, b] or '- a')."""
+    """Replace whole note ids inside YAML lists ([a, b] or '- a') and as keys ({a: 1} or 'a: 1')."""
     for old, new in mapping.items():
-        text = re.sub(r"(?<=[\[\s,])" + re.escape(old) + r"(?=[\],\s]|$)", new, text, flags=re.M)
+        text = re.sub(r"(?<=[\[{\s,])" + re.escape(old) + r"(?=[\],\s]|:\s|$)", new, text, flags=re.M)
     return text
 
 
@@ -117,7 +117,7 @@ def main(argv: list[str]) -> int:
             edit(file, replace_ids(file.read_text(encoding="utf-8"), moved))
 
     root = NOTES.parent
-    for path in [*sorted((root / "resources").glob("*.yml")), root / "anim" / "exempt.yml"]:     # `practises`, `covers`, `note`
+    for path in [*sorted((root / "resources").glob("*.yml")), root / "anim" / "exempt.yml"]:     # `practises`, `covers`, `starts`, `frames`, `note`
         if path.exists():
             edit(path, replace_ids(path.read_text(encoding="utf-8"), moved))
     for path in sorted((root / "site" / "paths").glob("*.qmd")):                               # a learning path's JSON
