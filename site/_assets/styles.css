@@ -344,34 +344,12 @@ mjx-container[jax][display="true"] { display: block; max-width: 100%; overflow-x
 /* ---------- figures ---------- */
 .tikz-figure { text-align: center; margin: 1.2em 0; }
 .tikz-figure img { max-width: 100%; height: auto; }
-.tikz-figure img.tikz-night, body.quarto-dark .tikz-figure img.tikz-day { display: none; }
-body.quarto-dark .tikz-figure img.tikz-night { display: inline; }
+img.tikz-night, body.quarto-dark img.tikz-day { display: none; }
+body.quarto-dark img.tikz-night { display: inline; }
 /* numbered figures (::: {#fig-...}): centred caption under the drawing */
 .quarto-figure .tikz-figure { margin: 0.4em 0 0; }
 .quarto-figure .tikz-figure p { margin: 0; }
 .quarto-float-caption.quarto-float-fig { text-align: center; font-size: var(--fs-md); color: var(--bs-secondary-color); margin: 0.4rem auto 0; max-width: 34rem; line-height: 1.45; }
-
-/* ---------- a grid of cards (the list of courses) ---------- */
-.contents-field { margin-top: 2.2rem; --fc: var(--accent); }
-.contents-field h2 { display: flex; align-items: center; gap: 0.55rem; border-bottom: none; margin: 0 0 0.15rem;
-  font-size: 1.4rem; font-weight: 700; color: var(--bs-body-color); letter-spacing: -0.01em; text-transform: none; }
-.contents-field h2::before { content: ""; width: 0.65rem; height: 0.65rem; border-radius: var(--r-sm); background: var(--fc); }
-.contents-field h2 + .contents-list { margin-top: 0.7rem; }
-
-.contents-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0.85rem; }
-.contents-list > li { position: relative; margin: 0; padding: 0.75rem 1rem 0.8rem; border: 1px solid var(--rule); border-radius: var(--r-md);
-  background: var(--lc-card); transition: border-color .15s, box-shadow .15s; }
-.contents-list > li:hover { border-color: color-mix(in srgb, var(--fc) 55%, var(--rule)); box-shadow: var(--sh-2); }
-.contents-list > li > a { display: grid; color: var(--bs-body-color); text-decoration: none; }
-.contents-list > li > a::after { content: ""; position: absolute; inset: 0; }          /* whole card is the link */
-.contents-list .contents-title { font-size: 1.08rem; font-weight: 600; line-height: 1.3; }
-.contents-list > li:hover > a .contents-title { color: var(--fc); }
-.contents-list .contents-desc { font-family: "Source Sans 3", system-ui, sans-serif; margin-top: 0.3rem; color: var(--notec); font-size: var(--fs-md); line-height: 1.45;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-
-@media (max-width: 640px) {
-  .contents-list { grid-template-columns: 1fr; }
-}
 
 /* ---------- "(a)" and "a)" list markers (see list-delims.lua) ---------- */
 .list-two-parens.list-lower-alpha > ol > li::marker { content: "(" counter(list-item, lower-alpha) ") "; }
@@ -430,37 +408,6 @@ nav.page-navigation .nav-page-previous .nav-page-text::before { content: "Previo
 nav.page-navigation .nav-page-next .nav-page-text::before { content: "Next"; }
 nav.page-navigation .pagination-link i { font-size: 1.3rem; color: var(--notec); }
 @media (max-width: 640px) { nav.page-navigation { flex-direction: column; } }
-
-/* ---------- branch pages: numbered contents ---------- */
-/* one design for every list of notes (web.py list_rows, progress.html decorateLists): state, number, title, exercises, course sections */
-.branch-intro { display: block; color: var(--notec); font-size: var(--fs-ui); margin: 0 0 1rem; }
-.part-graph svg { max-width: 100%; height: auto; }
-.part-branch-desc { display: block; color: var(--notec); font-size: var(--fs-md); line-height: 1.45; margin: -0.2rem 0 0.5rem; }
-.part-branch > h2 a, h2.part-branch a { color: inherit; font-weight: inherit; text-decoration: none; }
-.part-branch > h2 a:hover, h2.part-branch a:hover { color: var(--bs-link-color); }
-section:has(> .branch-toc) > h2 { margin-bottom: 0.5rem; font-size: 1.55rem; }
-main > .branch-toc { margin-bottom: 2.4rem; }
-.branch-toc { font-family: "Source Sans 3", system-ui, sans-serif; }
-.branch-toc ul { list-style: none; padding: 0; margin: 0 0 0.6rem; border-top: 1px solid var(--rule); }
-.branch-toc li {
-  position: relative; display: grid; grid-template-columns: 1.1rem 2.6rem 1fr auto auto; align-items: center; column-gap: 0;
-  min-height: 2.6rem; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); margin: 0; transition: background 0.1s;
-}
-.branch-toc li:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
-.branch-toc li > .pg-dot { grid-column: 1; }
-.branch-toc .toc-num { grid-column: 2; color: var(--notec); font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
-.branch-toc li > a { grid-column: 3; font-size: 1.02rem; font-weight: 550; line-height: 1.35; color: var(--bs-body-color); text-decoration: none; }
-.branch-toc li > a::after { content: ""; position: absolute; inset: 0; }        /* the whole row opens the note */
-.branch-toc li:hover > a { color: var(--accent); }
-.branch-toc li > a:focus-visible { outline: none; }
-.branch-toc li:has(> a:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-sm); }
-.branch-toc .note-ex { grid-column: 4; background: none; padding: 0 0 0 0.8rem; font-size: var(--fs-sm); }
-.branch-toc .note-keys { grid-column: 5; min-width: 3.4rem; max-width: 9rem; margin: 0; padding-left: 0.8rem; text-align: right; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-.branch-toc .toc-desc { grid-column: 3 / -1; display: block; margin-top: 0.1rem; color: var(--notec); font-size: var(--fs-sm); line-height: 1.45; }
-.branch-toc li > a.toc-sum { color: var(--notec); font-weight: 400; }
-@media (max-width: 575px) { .branch-toc li { grid-template-columns: 1.1rem 2.4rem 1fr auto; padding: 0.45rem 0.2rem; }
-  .branch-toc .note-keys { display: none; } }
-
 
 /* ---------- sidebar: tinted panel, coloured parts and current page ---------- */
 #quarto-sidebar, #quarto-sidebar .sidebar-menu-container { background: var(--sidebg); }
@@ -587,7 +534,7 @@ main > .branch-toc { margin-bottom: 2.4rem; }
 
 /* ---------- online practice problems (SPEC §17.12.7 item 6): cards that open the judge ---------- */
 /* colours: site/_assets/tokens.json */
-.lc-head, .lc-filter, .lc-card { font-family: "Source Sans 3", system-ui, -apple-system, sans-serif; }
+.lc-head, .lc-card { font-family: "Source Sans 3", system-ui, -apple-system, sans-serif; }
 .lc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; margin: 0.4rem 0 0.75rem;
   font-size: var(--fs-sm); color: var(--notec); }
 .lc-total { font-weight: 600; color: var(--probfg); margin-right: 0.2rem; }
@@ -624,94 +571,59 @@ main > .branch-toc { margin-bottom: 2.4rem; }
 .lc-card[data-state="mastered"] .lc-title::before { content: "✓ "; color: var(--pg-mastered); }
 .lc-progress:empty { display: none; }
 .lc-progress { margin-left: auto; color: var(--notec); font-variant-numeric: tabular-nums; }
-.lc-filter .lc-progress { align-self: center; font: var(--fs-sm) "Source Sans 3", system-ui, sans-serif; }
 .lc-ext { width: 0.95rem; height: 0.95rem; transition: transform .15s ease, color .15s ease; }
 .lc-card:hover .lc-ext { transform: translate(2px, -2px); color: var(--c); }
 
 /* ---- filter controls: one look for every chip, segmented choice and filter panel (owner decision, 2026-12-16).
-   Library, practice, papers, summaries and the PDF page list their selectors here; each keeps only its own colours and layout. */
-.ui-chip, .lib-chip, .lc-chip, .pp-chipbar button, .ex-seg span, .summary-filters label {
+   Summaries and the PDF page list their selectors here; the list pages choose in words (lists.html). */
+.ui-chip, .ex-seg span, .summary-filters label {
   --c: var(--accent); display: inline-flex; align-items: center; gap: 0.35rem; margin: 0; padding: 0.3rem 0.8rem;
   border: 1px solid var(--rule); border-radius: var(--r-pill); background: transparent; color: inherit;
   font: 600 var(--fs-sm)/1.2 "Source Sans 3", system-ui, sans-serif; white-space: nowrap; cursor: pointer;
   transition: background .12s ease, border-color .12s ease, color .12s ease; }
-.ui-chip b, .lib-chip b, .lc-chip b, .pp-chipbar b { font-weight: 600; opacity: .55; margin-left: 0; font-variant-numeric: tabular-nums; }
-.ui-chip:hover, .lib-chip:hover, .lc-chip:hover, .pp-chipbar button:hover, .ex-seg label:hover span, .summary-filters label:hover { border-color: var(--c); color: var(--c); }
-.ui-chip.active, .lib-chip.active, .lc-chip.active, .pp-chipbar button[aria-pressed="true"],
-.ex-seg input:checked + span, .summary-filters label:has(input[type="radio"]:checked) { background: var(--c); border-color: var(--c); color: var(--bs-body-bg); }
+.ui-chip b { font-weight: 600; opacity: .55; margin-left: 0; font-variant-numeric: tabular-nums; }
+.ui-chip:hover, .ex-seg label:hover span, .summary-filters label:hover { border-color: var(--c); color: var(--c); }
+.ui-chip.active, .ex-seg input:checked + span, .summary-filters label:has(input[type="radio"]:checked) { background: var(--c); border-color: var(--c); color: var(--bs-body-bg); }
 /* several can be on at once (checkboxes): a tint, so a row of all-on chips stays quiet */
 .ex-seg.ex-multi input:checked + span, .summary-filters label:has(input[type="checkbox"]:checked) {
   background: color-mix(in srgb, var(--c) 14%, var(--bs-body-bg)); border-color: var(--c); color: var(--c); }
-.ui-chip.active b, .lib-chip.active b, .lc-chip.active b, .pp-chipbar button[aria-pressed="true"] b { opacity: .85; }
-.ui-chip:focus-visible, .lib-chip:focus-visible, .lc-chip:focus-visible, .pp-chipbar button:focus-visible,
-.ex-seg input:focus-visible + span, .summary-filters label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ui-chip.active b { opacity: .85; }
+.ui-chip:focus-visible, .ex-seg input:focus-visible + span, .summary-filters label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ui-label { font: 700 var(--fs-xs)/1.2 "Source Sans 3", system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--notec); }
 .ui-panel { background: var(--probbg); border-radius: var(--r-md); padding: 0.8rem 1rem; }
 
-.lc-filter-main { margin-top: 0.6rem; position: sticky; top: 3.6rem; z-index: 5; padding: 0.15rem 0; background: var(--bs-body-bg); }
-.lc-filter-more { margin-bottom: 0.4rem; }
-.lc-row { display: flex; align-items: baseline; gap: 0.45rem; padding: 0.3rem 0; }
-.lc-chips { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
-.lc-row-label { flex: 0 0 8.5rem; font: 600 var(--fs-xs)/1 "Source Sans 3", system-ui, sans-serif; letter-spacing: 0.06em;
-  text-transform: uppercase; color: var(--notec); }
-@media (max-width: 640px) { .lc-row { flex-wrap: wrap; } .lc-row-label { flex-basis: 100%; } }
-.lc-row[hidden] { display: none; }
 .lc-more { margin: -0.4rem 0 1.4rem; }
-/* the Practice page's parts: closed rows that open their problems */
-h2:has(> .lc-part) { margin: 0; padding: 0; border: 0; }
-h2 > .lc-part ~ .anchorjs-link { display: none; }
-.lc-part { display: flex; align-items: center; gap: 0.7rem; width: 100%; padding: 0.7rem 0.2rem; border: 0; border-bottom: 1px solid var(--rule);
-  background: none; color: inherit; font: 600 1.05rem/1.3 "Source Sans 3", system-ui, sans-serif; text-align: left; cursor: pointer; }
-.lc-part:hover, .lc-part:focus-visible { color: var(--accent); }
-.lc-part-n { margin-left: auto; color: var(--notec); font-weight: 400; font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
-.lc-part .bi { font-size: 0.8rem; color: var(--notec); transition: transform .15s ease; }
-.lc-part[aria-expanded="true"] .bi { transform: rotate(90deg); }
-.lc-closed > :not(h2) { display: none; }
-.lc-chip { --c: var(--accent); }
-.lc-chip.lc-easy { --c: var(--lc-easy); } .lc-chip.lc-medium { --c: var(--lc-medium); } .lc-chip.lc-hard { --c: var(--lc-hard); }
-.lc-chip.lc-zero:not(.active) { opacity: .4; }   /* no card left under the other rows' choices */
 .lc-card.lc-off { display: none; }
 .lc-card.lc-flash { animation: lc-flash 2.4s ease-out; scroll-margin-top: 7rem; }
 @keyframes lc-flash { 0%, 55% { box-shadow: 0 0 0 3px var(--c); } 100% { box-shadow: none; } }
 .lc-top .lc-num { margin-right: auto; }
 .lc-tag { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.04em; padding: 0.06rem 0.45rem; border-radius: var(--r-sm);
   color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
-.lc-chip.lc-list { --c: var(--accent); }
-.lc-empty { display: none; }
 
 /* Difficulty colours, each in the judge's own terms: LeetCode Easy/Medium/Hard
    (green, amber, red), Codeforces rating bands in Codeforces' rank colours
    (grey, green, cyan, blue, indigo, violet, orange, then darker reds), USACO
    divisions as their metals, a course's 0-10 rating (POJ) as LeetCode's three.
-   Chips show a dot in their colour; cards use it for the side bar and the badge. */
+   Cards use it for the side bar and the badge, rows for the rating. */
 /* colours: site/_assets/tokens.json */
-.lc-chip[data-g="cf"][data-v="le1199"], .lc-card[data-f~="cf:le1199"] { --c: var(--lv-cf-le1199); }
-.lc-chip[data-g="cf"][data-v="1200-1399"], .lc-card[data-f~="cf:1200-1399"] { --c: var(--lv-cf-1200-1399); }
-.lc-chip[data-g="cf"][data-v="1400-1599"], .lc-card[data-f~="cf:1400-1599"] { --c: var(--lv-cf-1400-1599); }
-.lc-chip[data-g="cf"][data-v="1600-1799"], .lc-card[data-f~="cf:1600-1799"] { --c: var(--lv-cf-1600-1799); }
-.lc-chip[data-g="cf"][data-v="1800-1999"], .lc-card[data-f~="cf:1800-1999"] { --c: var(--lv-cf-1800-1999); }
-.lc-chip[data-g="cf"][data-v="2000-2199"], .lc-card[data-f~="cf:2000-2199"] { --c: var(--lv-cf-2000-2199); }
-.lc-chip[data-g="cf"][data-v="2200-2399"], .lc-card[data-f~="cf:2200-2399"] { --c: var(--lv-cf-2200-2399); }
-.lc-chip[data-g="cf"][data-v="2400-2599"], .lc-card[data-f~="cf:2400-2599"] { --c: var(--lv-cf-2400-2599); }
-.lc-chip[data-g="cf"][data-v="2600-2799"], .lc-card[data-f~="cf:2600-2799"] { --c: var(--lv-cf-2600-2799); }
-.lc-chip[data-g="cf"][data-v="2800-2999"], .lc-card[data-f~="cf:2800-2999"] { --c: var(--lv-cf-2800-2999); }
-.lc-chip[data-g="cf"][data-v="3000-plus"], .lc-card[data-f~="cf:3000-plus"] { --c: var(--lv-cf-3000-plus); }
-.lc-chip[data-g="sec-usaco"][data-v="bronze"], .lc-card[data-f~="sec-usaco:bronze"] { --c: var(--lv-usaco-bronze); }
-.lc-chip[data-g="sec-usaco"][data-v="silver"], .lc-card[data-f~="sec-usaco:silver"] { --c: var(--lv-usaco-silver); }
-.lc-chip[data-g="sec-usaco"][data-v="gold"], .lc-card[data-f~="sec-usaco:gold"] { --c: var(--lv-usaco-gold); }
-.lc-chip[data-g="sec-usaco"][data-v="platinum"], .lc-card[data-f~="sec-usaco:platinum"] { --c: var(--lv-usaco-platinum); }
-.lc-chip[data-g^="rating-"][data-v="0-3"], .lc-card[data-f*="rating-"][data-f*=":0-3"] { --c: var(--lc-easy); }
-.lc-chip[data-g^="rating-"][data-v="4-6"], .lc-card[data-f*="rating-"][data-f*=":4-6"] { --c: var(--lc-medium); }
-.lc-chip[data-g^="rating-"][data-v="7-10"], .lc-card[data-f*="rating-"][data-f*=":7-10"] { --c: var(--lc-hard); }
-.lc-chip:is([data-g="diff"], [data-g="cf"], [data-g="sec-usaco"], [data-g^="rating-"])::before {
-  content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.4em; border-radius: 50%;
-  background: var(--c); vertical-align: 0.05em; }
-.lc-chip:is([data-g="diff"], [data-g="cf"], [data-g="sec-usaco"], [data-g^="rating-"]):not(.active) {
-  color: color-mix(in srgb, var(--c) 80%, var(--bs-body-color)); border-color: color-mix(in srgb, var(--c) 40%, transparent);
-  background: color-mix(in srgb, var(--c) 8%, transparent); }
-.lc-chip:is([data-g="diff"], [data-g="cf"], [data-g="sec-usaco"], [data-g^="rating-"]):not(.active):hover {
-  border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
-.lc-chip.active::before { background: var(--bs-body-bg); }
+.lc-card[data-f~="cf:le1199"] { --c: var(--lv-cf-le1199); }
+.lc-card[data-f~="cf:1200-1399"] { --c: var(--lv-cf-1200-1399); }
+.lc-card[data-f~="cf:1400-1599"] { --c: var(--lv-cf-1400-1599); }
+.lc-card[data-f~="cf:1600-1799"] { --c: var(--lv-cf-1600-1799); }
+.lc-card[data-f~="cf:1800-1999"] { --c: var(--lv-cf-1800-1999); }
+.lc-card[data-f~="cf:2000-2199"] { --c: var(--lv-cf-2000-2199); }
+.lc-card[data-f~="cf:2200-2399"] { --c: var(--lv-cf-2200-2399); }
+.lc-card[data-f~="cf:2400-2599"] { --c: var(--lv-cf-2400-2599); }
+.lc-card[data-f~="cf:2600-2799"] { --c: var(--lv-cf-2600-2799); }
+.lc-card[data-f~="cf:2800-2999"] { --c: var(--lv-cf-2800-2999); }
+.lc-card[data-f~="cf:3000-plus"] { --c: var(--lv-cf-3000-plus); }
+.lc-card[data-f~="sec-usaco:bronze"] { --c: var(--lv-usaco-bronze); }
+.lc-card[data-f~="sec-usaco:silver"] { --c: var(--lv-usaco-silver); }
+.lc-card[data-f~="sec-usaco:gold"] { --c: var(--lv-usaco-gold); }
+.lc-card[data-f~="sec-usaco:platinum"] { --c: var(--lv-usaco-platinum); }
+.lc-card[data-f*="rating-"][data-f*=":0-3"] { --c: var(--lc-easy); }
+.lc-card[data-f*="rating-"][data-f*=":4-6"] { --c: var(--lc-medium); }
+.lc-card[data-f*="rating-"][data-f*=":7-10"] { --c: var(--lc-hard); }
 .lc-card .lc-diff, .lc-card .lc-rating { color: var(--c); }
 
 /* phones: a wide table scrolls by itself (the whole page did), and what goes on to the right fades out until scrolled to its end */
