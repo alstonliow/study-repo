@@ -143,13 +143,13 @@ Unlike `covers`, both stay on the resource when it has nodes
    sorted by year within a branch. A paper's branch is derived, never
    written: the branch that holds most of the notes it introduces or
    covers (a block counts for its note; a tie goes to the branch that comes
-   first in the taxonomy). Each paper is a card: official title, year,
+   first in the taxonomy). Each paper is a row: year, official title,
    authors, its one-line summary when a paper note exists, and links to its
-   paper note and reader. A filter box and one chip per part narrow the list
+   paper note and reader. A filter box and one word per part narrow the list
    (kept in the URL, `?q=`, `?part=`); a paper last opened in the reader
    (§17.16.11 item 10.6) offers to continue there (amended 2026-12-04). A
    paper resource may carry an optional `venue` (for example `NeurIPS`),
-   shown on its card when present.
+   shown in its row when present.
 2. One page per paper note (and, with the reader of §17.16.11, per paper
    with a reader), rendered from `paper.md`, with a link to the paper, its
    resource page in the Library, what it introduces, and the papers it
