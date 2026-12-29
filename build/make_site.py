@@ -79,7 +79,7 @@ def sidebar_tree(items: list) -> list:
 # files (site/bundle/), not inlined into every page: pages are smaller, and a
 # change to a script does not mean rendering the pages again.
 BUNDLE = ["site-data", "hash-hold", "sidebar", "toc", "search", "filter", "progress", "home", "activity", "summary", "export-builder", "pseudocode",
-          "widgets", "runnable", "copy-tex", "doc-blocks", "review", "map", "note-graph", "hover-card", "practice", "checklist", "paper-reader", "library", "anim", "quicklook", "print"]
+          "widgets", "runnable", "copy-tex", "doc-blocks", "review", "map", "note-graph", "hover-card", "practice", "checklist", "paper-reader", "library", "video", "anim", "quicklook", "print"]
 BLOCK = re.compile(r"<!--.*?-->|<(script|style)\b([^>]*)>(.*?)</\1>", re.S)
 OFFSET = "document.querySelector('meta[name=\"quarto:offset\"]').content"
 
@@ -286,6 +286,7 @@ def main(argv: list[str]) -> int:
             done = {str(ch.num) for ch in co.chapters}
             lines += web.reading_course_body(
                 c, co, lambda num: f"courses/{c.id}/chapter-{num}" if str(num) in done else "")
+        strips = web.lecture_strips(c)              # SPEC §17.12.7 item 7
         for chap in co.chapters:
             heading = f"Chapter {chap.num}" + (f" · {chap.title}" if chap.title else "")
             summary = f"courses/{c.id}/chapter-{chap.num}"
@@ -294,7 +295,8 @@ def main(argv: list[str]) -> int:
                                        "summary": summary + ".html"})
             if c.reading:
                 continue
-            lines += ["", f"## {heading}", "", "::: {.branch-toc}"] + web.list_rows(
+            lines += ["", f"## {heading}", ""] + ([strips[int(chap.num)], ""] if int(chap.num) in strips else [])
+            lines += ["::: {.branch-toc}"] + web.list_rows(
                 chap.notes, exercises=lambda n: sum(1 for pr in n.problems if c.id in REPO.block_courses(n, pr.id)),
                 keys=lambda n: ", ".join("§" + x for x in points_of.get(n.id, [])))
             lines.append(web.summary_row(f"/{summary}.html"))
@@ -427,6 +429,12 @@ def main(argv: list[str]) -> int:
     lib.mkdir(parents=True)
     for res in REPO.resources.values():
         (lib / f"{res.slug}.qmd").write_text(web.resource_page(res), encoding="utf-8")
+    # the blackboard pictures of the previews at the top of notes (SPEC §17.12.7 item 7)
+    frames = SITE / "frames"
+    if frames.exists():
+        shutil.rmtree(frames)
+    if (model.ROOT / "resources" / "frames").is_dir():
+        shutil.copytree(model.ROOT / "resources" / "frames", frames, ignore=lambda _, names: [n for n in names if not n.endswith(".jpg")])
     # one page per project, with the files beside project.md (figures), SPEC §17.13.5
     prj_dir = SITE / "projects"
     if prj_dir.exists():
