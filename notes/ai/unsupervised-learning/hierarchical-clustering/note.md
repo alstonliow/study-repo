@@ -125,10 +125,6 @@ Consider the complete graph on the observations with weights $d_{ii'}$. Single-l
 
 :::
 
-This makes single linkage cheap to compute from a minimum spanning tree. For the other linkages a direct implementation keeps all $O(N^2)$ cluster dissimilarities, finds the minimum $N-1$ times and updates them after each merge, which takes $O(N^3)$ time in the plain form and $O(N^2\log N)$ with a priority queue.
+This makes single linkage cheap to compute from a minimum spanning tree. For the other linkages keep a table of all $O(N^2)$ cluster dissimilarities. After a merge the new row needs only the two old ones: for another cluster $K$, $d(G\cup H,K)$ is the minimum (single), the maximum (complete) or the mean with weights $\lvert G\rvert,\lvert H\rvert$ (average) of $d(G,K)$ and $d(H,K)$, as in the proof of @prp-linkage-monotone. For $k$ clusters, stop after $N-k$ merges. Finding the minimum $N-1$ times takes $O(N^3)$ time in the plain form and $O(N^2\log N)$ with a priority queue.
 
-::: {#rmk-dendrogram-caution .remark name="How far to trust a dendrogram"}
-
-The method imposes a hierarchy whether or not the data have one, and different linkages, or small changes in the data, can give quite different trees. The dissimilarity at which two observations first meet in the tree, their *cophenetic dissimilarity*, takes at most $N-1$ distinct values and satisfies the ultrametric inequality $C_{ii'}\le\max(C_{ik},C_{i'k})$, a much more restrictive structure than arbitrary dissimilarities. The correlation between the $d_{ii'}$ and the $C_{ii'}$ measures how faithfully the tree represents the data. A dendrogram is therefore best viewed as a description of the structure the algorithm found, rather than of the data themselves.
-
-:::
+The method produces a hierarchy whether or not the data have one, and different linkages, or small changes in the data, can give quite different trees. So a dendrogram describes the structure the algorithm found, not the data themselves.
