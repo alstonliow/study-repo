@@ -310,6 +310,8 @@ and `meta/sources.yml` was removed.
      covers: [cs/sorting/merge-sort]
      starts:
        cs/sorting/merge-sort: 2487            # whole seconds (41:27)
+     frames:
+       cs/sorting/merge-sort: 2667            # the picture in the preview (44:27)
    ```
 
    - `video` has `page` (the lecture's own page), `youtube` (the id of the
@@ -319,18 +321,41 @@ and `meta/sources.yml` was removed.
      this node `covers`. It needs `video.youtube`, because the seconds belong to
      that one recording: a recording is never exchanged while `starts` is there.
      Seconds, not `41:27`, which YAML reads as a number of its own.
+   - `frames` (owner decision, 2026-12-28) says which second the picture in the
+     note's preview is taken from. It is chosen by looking at the picture, never
+     derived from `starts`: the board is filled minutes after the talk starts,
+     so a picture at the start still shows the topic before. The pictures are
+     `resources/frames/<node id>-<second>.jpg`, at most 640 pixels wide, taken
+     from the video file MIT publishes itself (CC BY-NC-SA 4.0, NOTICES.md),
+     not from YouTube. `make check` reports a missing and an unused picture.
+     Without `frames` a recording is shown by its name only.
    - A recording is given once, on one node; never on a `problem` node or on
      the resource itself. It is not the node's `url`.
    - A note is linked to a recording only through `covers` (§17.12.4), checked
-     against what the lecture really teaches, never through `sources`. A note
-     links to the minute (`youtube` with `starts`), a course page and the
-     Library to `page`.
-   - Only addresses, ids and seconds are stored. Captions and transcripts are
-     read outside the repository to find the minute and are never copied.
-   - `build/videos.py add` fills `video` from the course's video gallery,
-     matching by lecture number, and `build/videos.py check` asks the sites
-     whether the recordings are still there. It needs the network, so it is not
-     part of `make check` or CI.
+     against what the lecture really teaches, never through `sources`.
+   - **Preview at the top of a note:** the picture beside the title; on a phone,
+     and while it plays, under the prerequisites at full width. A click plays the
+     recording in the page from its second (youtube-nocookie, loaded only on that
+     click; nothing is asked of another site before it). The lecture's name under
+     the picture opens YouTube at the same second. With several lectures there is
+     one picture and the names choose it; those that teach the whole note come
+     first. Without scripts, or without a network, all of it is plain links.
+     Notes without a recording show nothing. Such a lecture is not named again
+     under Connections. The minute is in the link's title only, because beside a
+     play button it reads as the length. Nothing of this is printed.
+   - **Course page:** when a course's chapters are its lectures, the recordings
+     are named under each chapter's heading and open `page`; a lecture without a
+     chapter there goes with the chapter before it. The Library has the same link
+     on the lecture's row.
+   - Of the recordings only addresses, ids, seconds and these pictures are
+     stored. Captions and transcripts are read outside the repository to find
+     the seconds and are never copied.
+   - `build/videos.py` does the work: `add` fills `video` from the course's video
+     gallery, matching by lecture number; `captions` fetches what is to be read;
+     `cover` writes the table the owner has reviewed; `frames` fetches the
+     pictures; `gaps` lists notes that cite a lecture without being covered by
+     it; `check` asks the sites whether the recordings are still there. It needs
+     the network, so it is not part of `make check` or CI.
 
 #### 17.12.8 Build order for phase 3
 
