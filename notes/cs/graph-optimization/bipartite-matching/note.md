@@ -5,6 +5,8 @@ requires: [cs/graph-optimization/ford-fulkerson, math/discrete/graph/bipartite-g
 status: draft
 ---
 
+<!-- 2026-12-28: minimum vertex cover from the residual network and Hall's theorem, proofs written and tested by script. -->
+
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 14 and Recitation 7, in our own wording; example our own (checked by computation); proofs written out in steps. Split from cs/graph-optimization/flow-applications on 2026-11-25 (one algorithm per note, SPEC §8.6). -->
 
 A maximum matching in a bipartite graph is a maximum flow in a network built from it, by integrality (@cor-integral-flow).
@@ -72,4 +74,38 @@ Bipartite matching as a flow problem: every edge has capacity $1$. An integral m
 
 :::
 
-Hall's theorem (@sec-math-discrete-graph-bipartite-graphs) also follows: a minimum cut that is smaller than $|L|$ exhibits a set of vertices of $L$ with too few neighbours.
+## A minimum vertex cover
+
+How can one see that no larger matching exists? A *vertex cover* (@def-vertex-cover-graph), a set of vertices touching every edge, is a certificate: each edge of a matching needs its own vertex of the cover, so a matching is never larger than a cover. The finished flow hands us a cover of exactly the matching's size.
+
+::: {#prp-cover-from-residual .proposition name="A minimum vertex cover from the residual network"}
+
+Let $f$ be an integral maximum flow in the network of @thm-matching-by-flow, $M$ its matching, and $S$ the set of vertices reachable from $s$ in $G_f$. Then
+$$C=(L\setminus S)\cup(R\cap S)$$
+is a vertex cover with $|C|=|M|$.
+
+:::
+
+::: {.proof}
+
+1. *$C$ covers.* Suppose an edge $uv$ had $u\in L\cap S$ and $v\in R\setminus S$. As $v$ is not reached, $c_f(u,v)=0$, so $uv\in M$. Then $s\to u$ is saturated, so $u$ was reached over a residual edge $(w,u)$ with $w\in R$, that is, $uw\in M$. A matching forces $w=v$, so $v\in S$: a contradiction.
+
+2. *Every vertex of $C$ is matched.* An unmatched $u\in L$ is reached directly from $s$, so $u\in S$. An unmatched $v\in R\cap S$ has a residual edge to $t$, so $t$ would be reached.
+
+3. *No edge of $M$ has both ends in $C$.* If $uv\in M$ and $v\in S$, then $v\to u$ is residual, so $u\in S$.
+
+4. By steps 2 and 3 different vertices of $C$ lie on different edges of $M$, so $|C|\le|M|$. A cover is never smaller than a matching, so $|C|=|M|$.
+
+:::
+
+So in a bipartite graph a maximum matching and a minimum vertex cover have the same size: this is König's theorem (@thm-konig).
+
+Hall's theorem follows too. Let $N(A)$ be the set of neighbours of $A\subseteq L$. Some matching *covers* $L$ (touches all of it) if and only if $|N(A)|\ge|A|$ for every $A\subseteq L$.
+
+1. *Necessity.* The vertices of $A$ have distinct partners, all in $N(A)$.
+
+2. *Sufficiency.* Take $M$ and $C$ as above and let $A=L\setminus C$. Every edge at $A$ is covered at its other end, so $N(A)\subseteq R\cap C$. Therefore
+$$\begin{aligned}
+|M|=|C|&=|L\cap C|+|R\cap C|\\
+&\ge|L\cap C|+|A|=|L|.
+\end{aligned}$$
