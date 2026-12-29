@@ -1,7 +1,7 @@
 ---
 title: "AdaBoost"
 sources: [res-esl-boosting-methods, res-esl-exponential-loss-adaboost]
-requires: [ai/nonparametric-methods/decision-trees]
+requires: [ai/nonparametric-methods/classification-and-regression-trees]
 status: draft
 ---
 
@@ -32,6 +32,12 @@ The output is $G(\mathbf x)=\operatorname{sign}\Bigl(\sum_{m=1}^M\alpha_mG_m(\ma
 \FOR{$m=1,\dots,M$}
     \STATE fit $G_m$ to the data with weights $w$
     \STATE $\mathrm{err}_m\gets\sum_iw_i\mathbf 1\{y_i\ne G_m(\mathbf x_i)\}/\sum_iw_i$
+    \IF{$\mathrm{err}_m=0$}
+        \RETURN $G_m$
+    \ENDIF
+    \IF{$\mathrm{err}_m\ge\tfrac12$}
+        \STATE set $M\gets m-1$ and leave the loop
+    \ENDIF
     \STATE $\alpha_m\gets\log\bigl((1-\mathrm{err}_m)/\mathrm{err}_m\bigr)$
     \STATE $w_i\gets w_i\exp\bigl(\alpha_m\mathbf 1\{y_i\ne G_m(\mathbf x_i)\}\bigr)$ for all $i$
 \ENDFOR
@@ -40,7 +46,9 @@ The output is $G(\mathbf x)=\operatorname{sign}\Bigl(\sum_{m=1}^M\alpha_mG_m(\ma
 \end{algorithm}
 ```
 
-A classifier with $\mathrm{err}_m<\tfrac12$ has $\alpha_m>0$: the better it is, the larger its vote. A misclassified example has its weight multiplied by $e^{\alpha_m}=(1-\mathrm{err}_m)/\mathrm{err}_m>1$, so the next learner pays more attention to it. If the weak learner cannot use weights, one draws a bootstrap sample with probabilities proportional to $w_i$ instead.
+A classifier with $\mathrm{err}_m<\tfrac12$ has $\alpha_m>0$: the better it is, the larger its vote. A misclassified example has its weight multiplied by $e^{\alpha_m}=(1-\mathrm{err}_m)/\mathrm{err}_m>1$, so the next learner pays more attention to it. The two tests in the loop are the cases in which $\alpha_m$ makes no sense: a classifier without error needs no vote, and if even the best one has error $\tfrac12$, the weak learner has nothing left to offer. If this happens in the first round, there is no classifier. If the final sum is $0$, predict $+1$.
+
+*The best stump.* Normalise the weights to sum $1$. The stump that says $+1$ for $x_j\le t$ and $-1$ otherwise has $1-2\,\mathrm{err}=s_L-s_R$, where $s_L,s_R$ are the sums of $w_iy_i$ on the two sides; the opposite stump has $1-2\,\mathrm{err}=s_R-s_L$. So the better of the two has error $\frac12(1-\lvert s_L-s_R\rvert)$. Sort every feature once, before the first round, and find the best threshold in each round by running sums, as in @sec-ai-nonparametric-methods-classification-and-regression-trees. A round then costs $O(pN)$. If a weak learner cannot use weights, draw a sample with probabilities proportional to $w_i$ instead.
 
 ::: {#exm-adaboost-stumps .example name="Three stumps on a line"}
 
@@ -106,11 +114,11 @@ AdaBoost is not an ad hoc rule: it fits an additive model by minimising a partic
 
 ::: {#thm-adaboost-exponential-loss .theorem name="AdaBoost minimises exponential loss"}
 
-AdaBoost is forward stagewise additive modelling of $f(\mathbf x)=\sum_m\beta_mG_m(\mathbf x)$, with $\beta_m=\alpha_m/2$, under the exponential loss $L(y,f)=e^{-yf}$. That is, with $f_{m-1}$ the model after $m-1$ rounds, round $m$ solves
+Suppose that in every round $G_m$ has the smallest weighted error of all classifiers of the weak learner, and that $0<\mathrm{err}_m<\tfrac12$. Then AdaBoost is forward stagewise additive modelling of $f(\mathbf x)=\sum_m\beta_mG_m(\mathbf x)$, with $\beta_m=\alpha_m/2$, under the exponential loss $L(y,f)=e^{-yf}$. That is, with $f_{m-1}$ the model after $m-1$ rounds, round $m$ solves
 $$
 (\beta_m,G_m)=\operatorname*{arg\,min}_{\beta,G}\ \sum_{i=1}^Ne^{-y_i\left(f_{m-1}(\mathbf x_i)+\beta G(\mathbf x_i)\right)}
 $$
-over classifiers $G\colon\mathbf x\mapsto\{-1,+1\}$ and $\beta>0$, and $f_m=f_{m-1}+\beta_mG_m$.
+over the classifiers $G$ of the weak learner and $\beta>0$, and $f_m=f_{m-1}+\beta_mG_m$.
 
 :::
 
@@ -123,7 +131,7 @@ $$
 e^{-\beta}\sum_iw_i^{(m)}+(e^{\beta}-e^{-\beta})\sum_iw_i^{(m)}\mathbf 1\{y_i\ne G(\mathbf x_i)\}.
 $$
 
-3. For any fixed $\beta>0$ we have $e^\beta-e^{-\beta}>0$, so the criterion is minimised over $G$ by the classifier with the smallest weighted error $\sum_iw_i^{(m)}\mathbf 1\{y_i\ne G(\mathbf x_i)\}$. That is step 2(a) of AdaBoost, with the weights $w_i^{(m)}$.
+3. For any fixed $\beta>0$ we have $e^\beta-e^{-\beta}>0$, so the criterion is minimised over $G$ by the classifier with the smallest weighted error $\sum_iw_i^{(m)}\mathbf 1\{y_i\ne G(\mathbf x_i)\}$. That is step 1 of AdaBoost, with the weights $w_i^{(m)}$.
 
 4. Let $\mathrm{err}_m$ be that minimal weighted error divided by $\sum_iw_i^{(m)}$. The criterion divided by $\sum_iw_i^{(m)}$ is $e^{-\beta}(1-\mathrm{err}_m)+e^{\beta}\mathrm{err}_m$. Its derivative in $\beta$ is $-e^{-\beta}(1-\mathrm{err}_m)+e^{\beta}\mathrm{err}_m$, which vanishes at $e^{2\beta}=(1-\mathrm{err}_m)/\mathrm{err}_m$, that is $\beta_m=\tfrac12\log\frac{1-\mathrm{err}_m}{\mathrm{err}_m}=\alpha_m/2$. The function is convex in $\beta$, so this is the minimum.
 
@@ -133,7 +141,7 @@ $$
 
 ::: {#thm-adaboost-training-error .theorem name="Training error of AdaBoost"}
 
-Let $\gamma_m=\tfrac12-\mathrm{err}_m$ be the edge of round $m$. The training error of the AdaBoost classifier satisfies
+Let $0<\mathrm{err}_m<\tfrac12$ in every round and let $\gamma_m=\tfrac12-\mathrm{err}_m$ be the *edge* of round $m$. The training error of the AdaBoost classifier satisfies
 $$
 \frac1N\sum_{i=1}^N\mathbf 1\{y_i\ne G(\mathbf x_i)\}\ \le\ \prod_{m=1}^M2\sqrt{\mathrm{err}_m(1-\mathrm{err}_m)}\ =\ \prod_{m=1}^M\sqrt{1-4\gamma_m^2}\ \le\ \exp\Bigl(-2\sum_{m=1}^M\gamma_m^2\Bigr).
 $$
@@ -156,8 +164,4 @@ $$
 
 If every round has an edge of at least $\gamma>0$, the training error is at most $e^{-2M\gamma^2}$, so it falls exponentially in the number of rounds. In @exm-adaboost-stumps the bound is $\frac{\sqrt5}{3}\cdot0.8\cdot\frac{\sqrt{39}}{8}\approx0.47$, while the actual error is $0$.
 
-::: {#rmk-adaboost-loss .remark name="Beyond zero training error"}
-
-The training error can reach $0$ while the exponential loss $\frac1N\sum_ie^{-y_if_M(\mathbf x_i)}$ keeps decreasing, since every correct vote can still be made more confident. The test error often keeps improving at the same time, so one cannot read AdaBoost as minimising the number of training mistakes; it minimises the exponential loss, which is more sensitive to the margins $y_if(\mathbf x_i)$. The same loss makes AdaBoost sensitive to mislabelled examples, whose weights grow without bound as the rounds go on. Replacing it by another loss, and the weighted fit by a fit to the gradient of that loss, gives gradient boosting.
-
-:::
+The training error can reach $0$ while the exponential loss $\frac1N\sum_ie^{-y_if_M(\mathbf x_i)}$ keeps falling, since every correct vote can still become more confident. The test error often keeps improving at the same time. The same loss makes AdaBoost sensitive to mislabelled examples, whose weights grow without bound. Replacing the loss by another one, and the weighted fit by a fit to the gradient of that loss, gives gradient boosting.
