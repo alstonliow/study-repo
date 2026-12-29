@@ -6,7 +6,7 @@
 
 *Solution:*
 
-1. *First search.* Run Full-DFS on $G$. Use the adjacency orders $\operatorname{Adj}(c)=(g,d)$, $\operatorname{Adj}(g)=(f,h)$, $\operatorname{Adj}(b)=(c,e,f)$ (the others have one choice or only finished targets), and let the outer loop start at $c$ and then at the first unvisited vertex, $b$. A counter increases at every start and finish; write $d/f$ for the two values.
+1. *First search.* Run Full-DFS on $G$. Use the adjacency orders $\operatorname{Adj}(c)=(g,d)$, $\operatorname{Adj}(g)=(f,h)$, $\operatorname{Adj}(b)=(c,e,f)$ (the others have one choice or only finished targets), and let the outer loop start at $c$ and then at $b$. A counter increases at every start and finish; write $d/f$ for the two values. Here $f$ is the time on this counter, not the finishing position of the note; both give the same order.
 
 2. From $c$: $d(c)=1$. Go to $g$ ($2$), then to $f$ ($3$); $f$ has only the edge back to $g$, so $f$ finishes at $4$. Then $g\to h$: $h$ starts at $5$, its loop edge leads to itself, and it finishes at $6$. So $g$ finishes at $7$. Back in $c$, the edge to $d$ starts $d$ at $8$; its edges lead to $c$ (running) and $h$ (finished), so $d$ finishes at $9$, and $c$ at $10$.
 
@@ -30,6 +30,6 @@
 
 6. So the SCCs are $\{a,b,e\}$, $\{c,d\}$, $\{f,g\}$, $\{h\}$.
 
-7. *Component graph.* The edges between components are $b\to c$ and $b\to f$ from $\{a,b,e\}$, $c\to g$ from $\{c,d\}$, $d\to h$ and $g\to h$. So $G^{\mathrm{SCC}}$ has the edges $\{a,b,e\}\to\{c,d\}$, $\{a,b,e\}\to\{f,g\}$, $\{c,d\}\to\{f,g\}$, $\{c,d\}\to\{h\}$, $\{f,g\}\to\{h\}$, a DAG. The components came out of the second search in the order $\{a,b,e\},\{c,d\},\{f,g\},\{h\}$, a topological order of it, as @lem-scc-finishing predicts. The largest finishing time of each component, $16,10,7,6$, decreases along every edge.
+7. *Component graph.* The edges between components are $b\to c$ and $b\to f$ from $\{a,b,e\}$, $c\to g$ from $\{c,d\}$, $d\to h$ and $g\to h$. So $G^{\mathrm{SCC}}$ has the edges $\{a,b,e\}\to\{c,d\}$, $\{a,b,e\}\to\{f,g\}$, $\{c,d\}\to\{f,g\}$, $\{c,d\}\to\{h\}$, $\{f,g\}\to\{h\}$, a DAG. The components came out of the second search in the order $\{a,b,e\},\{c,d\},\{f,g\},\{h\}$, a topological order of it, as @thm-kosaraju states: $\mathrm{comp}=1,2,3,4$ in this order. The largest finishing time of each component, $16,10,7,6$, decreases along every edge.
 
 :::
