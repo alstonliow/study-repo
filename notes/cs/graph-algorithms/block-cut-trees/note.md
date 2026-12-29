@@ -89,4 +89,15 @@ The block search is the low-link search of @sec-cs-graph-algorithms-bridges-and-
 The search on the graph of @exm-bct-1: the stack $S$ holds the open vertices, a block leaves it when its test passes, and the block-cut tree grows on the right.
 :::
 
-To list or count the forbidden vertices of many queries, root the tree and use a prefix count of cut nodes along root paths together with the lowest common ancestor (@sec-cs-tree-algorithms-lowest-common-ancestor): the count on $s\to t$ is $c(s)+c(t)-2c(\mathrm{lca})+[\mathrm{lca}\text{ is a cut node}]$ with the appropriate adjustment for $s,t$ themselves. Critical-city problems on a directed graph need dominator trees, not block-cut trees.
+<!-- 2026-12-28: the query formula made exact. -->
+
+To count the forbidden vertices for many queries, give every vertex $v$ a node: the cut node $v$ if $v$ is an articulation point, else its only block node. Root the tree, let $d(y)$ be the number of cut nodes on the path from the root to the node $y$ (including $y$), and let $\ell$ be the lowest common ancestor (@sec-cs-tree-algorithms-lowest-common-ancestor) of the nodes $y_s,y_t$ of $s\ne t$. With $[\cdot]$ equal to $1$ if true and $0$ if not, the count is
+
+$$
+\begin{aligned}
+&d(y_s)+d(y_t)-2d(\ell)+[\ell\text{ is a cut node}]\\
+&\quad-[s\text{ is a cut vertex}]-[t\text{ is a cut vertex}].
+\end{aligned}
+$$
+
+Critical-city problems on a directed graph need dominator trees, not block-cut trees.
