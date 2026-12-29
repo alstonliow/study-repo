@@ -21,6 +21,7 @@ from typing import Callable
 
 from kinds import ID_PREFIXES, LAYOUT_CLASSES, NO_ID_CLASSES
 import readme_stats
+import resources
 from model import MATH, META, REF, ROOT, load, structure_problems
 
 REQUIRED_YAML = ["title", "sources", "requires", "status"]
@@ -361,6 +362,11 @@ def check_resources() -> None:
             elif eid in seen and seen[eid] != where:
                 errors.append(f"{where}: '{eid}' is also an id in {seen[eid]}")
             seen[eid] = where
+    used = {resources.frame_name(n.id, sec) for r in REPO.resources.values() if r.visibility == "public"
+            for n in r.nodes.values() if isinstance(n.extra.get("frames"), dict) for sec in n.extra["frames"].values()}
+    there = {f.name for f in (ROOT / "resources" / "frames").glob("*.jpg")}
+    errors.extend(f"resources/frames/{f} is missing (python3 build/videos.py frames)" for f in sorted(used - there))
+    errors.extend(f"resources/frames/{f} belongs to no `frames` entry" for f in sorted(there - used))
     nodes = sum(len(r.nodes) for r in REPO.resources.values())
     print(f"resources: {len(REPO.resources)} ({nodes} nodes)")
 
