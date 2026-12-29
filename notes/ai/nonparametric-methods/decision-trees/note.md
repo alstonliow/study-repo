@@ -16,34 +16,7 @@ For inputs described by discrete *attributes* $A_1,\dots,A_n$, a *decision tree*
 
 :::
 
-::: {#fig-decision-trees-3}
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-\draw[cell frame] (0,0) rectangle (4,3);
-\draw[emph] (2.2,0) -- (2.2,3);
-\draw[emph] (2.2,1.4) -- (4,1.4);
-\draw[emph] (0,2.1) -- (2.2,2.1);
-\path[shade] (2.2,1.4) rectangle (4,3);
-\path[shade] (0,2.1) rectangle (2.2,3);
-\draw[emph] (2.2,0) -- (2.2,3) (2.2,1.4) -- (4,1.4) (0,2.1) -- (2.2,2.1);
-\node[tick, below] at (2.2,0) {$x_1=t_1$};
-\node[tick, right] at (4,1.4) {$x_2=t_2$};
-\node[tick, left] at (0,2.1) {$x_2=t_3$};
-\node[tick] at (3.1,2.2) {$+1$};
-\node[tick] at (3.1,0.7) {$-1$};
-\node[tick] at (1.1,2.55) {$+1$};
-\node[tick] at (1.1,1.0) {$-1$};
-\end{tikzpicture}
-\end{center}
-```
-
-A depth-two tree on two real features cuts the plane into axis-parallel rectangles, one per leaf, each labelled with a class (shaded: $+1$)
-
-:::
-
-Decision trees can express every function of the attributes: a tree that tests all attributes along every path has one leaf per combination of values. For $n$ Boolean attributes there are $2^{2^{n}}$ Boolean functions, so the hypothesis class is enormous, much larger than that of a linear classifier (which cannot even represent exclusive or of two attributes), and a tree that fits the training data perfectly can always be found when no two examples with equal attributes have different labels. The aim is a *small* consistent tree; finding the smallest is NP-hard, so trees are grown greedily, choosing at each node the attribute that best separates the labels.
+Decision trees can express every function of the attributes: a tree that tests all attributes along every path has one leaf per combination of values. For $n$ Boolean attributes there are $2^{2^{n}}$ Boolean functions, so the hypothesis class is enormous, much larger than that of a linear classifier (which cannot even represent exclusive or of two attributes), and a tree that fits the training data perfectly can always be found when no two examples with equal attributes have different labels. The aim is a *small* consistent tree; finding the smallest is NP-hard (not shown here), so trees are grown greedily, choosing at each node the attribute that best separates the labels.
 
 ::: {#def-entropy-information-gain .definition name="Entropy, information gain"}
 
@@ -77,13 +50,13 @@ A split of ten examples. Each child is purer than the parent, and the informatio
 
 :::
 
-Entropy is the average number of yes/no questions needed to identify a label drawn from the distribution, with an optimal code: $1$ bit for a fair coin, $0$ for a certain outcome, $\log_2k$ for $k$ equally likely values. Information gain is never negative (conditioning cannot increase entropy on average) and is $0$ for an attribute independent of the label in $S$.
+Entropy measures how uncertain a label is: $0$ bits for a certain outcome, $1$ for a fair coin, $\log_2k$ for $k$ equally likely values. Every scheme of yes/no questions that finds out the label needs at least this many on average, and the best scheme at most one more (not shown here). Information gain is never negative (conditioning cannot increase entropy on average) and is $0$ for an attribute independent of the label in $S$.
 
 ::: {#def-decision-tree-learning .definition name="Greedy decision tree learning"}
 
 To learn a tree from a set $S$ of examples and a set of attributes:
 
-1. if all examples in $S$ have the same label, or no attributes are left, return a leaf with the most frequent label of $S$ (if $S$ is empty, that of the parent's examples);
+1. if all examples in $S$ have the same label, or no attributes are left, return a leaf with the most frequent label of $S$ (if $S$ is empty, that of the parent's examples; ties are broken by a fixed order of the labels);
 2. otherwise choose the attribute $A$ with the largest $\mathrm{IG}(S,A)$, create a node testing $A$, and for each value $v$ learn a subtree from $S_v$ and the remaining attributes.
 
 :::
@@ -118,7 +91,7 @@ Eight commuters are described by weather (sunny or rainy) and distance (short or
 - Weather: the sunny subset is pure ($H=0$), the rainy subset has $1$ of $4$ cycling ($H\approx0.811$); remaining entropy $\tfrac12\cdot0+\tfrac12\cdot0.811\approx0.406$, so $\mathrm{IG}\approx0.549$.
 - Distance: short has $3$ of $4$ cycling ($H\approx0.811$), long $2$ of $4$ ($H=1$); remaining entropy $\approx0.906$, so $\mathrm{IG}\approx0.049$.
 
-The root tests weather; the sunny branch is a leaf "cycles". On the rainy branch the only attribute left, distance, has gain $0.811-\tfrac12\cdot1=0.311$, and splits it into "long: does not cycle" and "short", a leaf with one example of each label, where the most frequent label is a tie.
+The root tests weather; the sunny branch is a leaf "cycles". On the rainy branch the only attribute left, distance, has gain $0.811-\tfrac12\cdot1=0.311$, and splits it into "long: does not cycle" and "short", a leaf with one example of each label, where the fixed order of the labels decides.
 
 :::
 
@@ -144,8 +117,6 @@ The tree learnt greedily in @exm-decision-tree-cycling: weather has the larger i
 
 :::
 
-::: {#rmk-decision-tree-overfitting .remark name="Overfitting and pruning"}
+Grown until every leaf is pure, a tree fits the training data exactly, including its noise, and overfits (@def-overfitting): with enough attributes, some split will separate a handful of examples by chance. One remedy stops early or limits the depth, a hyperparameter tuned on held-out data. The other grows the full tree and then *prunes* the splits whose gain is not statistically significant: let $n_{vk}$ be the number of examples with label $k$ in branch $v$, and $e_{vk}=\lvert S_v\rvert\,n_k/\lvert S\rvert$ the number expected if the attribute were irrelevant, where $n_k$ counts label $k$ in $S$. Leave out empty branches and labels that do not occur. From the leaves upwards, a node whose children are all leaves becomes a leaf if $\sum_{v,k}(n_{vk}-e_{vk})^2/e_{vk}$ is below the $95\%$ point of the $\chi^2$ distribution with (branches $-1$)(labels $-1$) degrees of freedom, the test of @thm-independence-test.
 
-Grown until every leaf is pure, a tree fits the training data exactly, including its noise, and overfits (@def-overfitting) badly on data with many attributes: with enough attributes, some split will separate a handful of examples by chance. Two remedies limit the tree. One stops early or limits the depth, a hyperparameter tuned on held-out data. The other grows the full tree and then *prunes* splits whose gain is not statistically significant: a $\chi^{2}$ test compares the label counts in the branches with those expected if the attribute were irrelevant (each branch receiving the parent's label proportions), and the split is removed when the deviation is plausible as chance. Both trade a worse fit to the training data for better generalisation.
-
-:::
+Numeric features and numeric outputs need another kind of question, "is $x_j\le t$?" (@def-cart).
