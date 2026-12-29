@@ -223,7 +223,8 @@ Learned:
    `site/paths/<slug>/<stage id>.qmd` for every stage with a file. The navbar
    entry "Paths" opens the overview; the old address of a path,
    `paths/<slug>.html`, redirects to its first stage with a file.
-2. **Overview**: at the top one block per path with the thing to do now (a
+2. **Overview**: at the top one block per path, which the home page shows too
+   (§13): the path, the topic with its marks, and the thing to do now (a
    problem: Open, Alone, With help; an item of a course stage: Open, which goes
    to the stage page, and Done), then the algorithms stages as rising steps to
    the goal and the AI stages as one line with its milestone and its
