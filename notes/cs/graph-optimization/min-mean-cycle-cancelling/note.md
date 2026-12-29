@@ -1,7 +1,7 @@
 ---
 title: "Minimum Mean Cycle Cancelling and Cancel-and-Tighten"
 sources: [mit6854-4, mit6854-5, mit6854-7]
-requires: [cs/graph-optimization/min-cost-circulation]
+requires: [cs/graph-optimization/min-cost-circulation, cs/graph-optimization/flow-decomposition]
 status: draft
 ---
 
