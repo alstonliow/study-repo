@@ -55,7 +55,7 @@ parts:
       - id: ai/nonparametric-methods
         title: Nonparametric Methods
         desc: Nearest neighbours, decision trees and tree ensembles (bagging, random forests, boosting)
-        notes: [nearest-neighbors, decision-trees, bagging, random-forests, adaboost, gradient-boosting]   # topic order on the website
+        notes: [nearest-neighbors, decision-trees, classification-and-regression-trees, bagging, random-forests, adaboost, gradient-boosting]   # topic order on the website
       - id: ai/kernel-methods
         title: Kernel Methods and Support Vector Machines
         desc: Feature maps, kernels, the kernel trick, optimal margin classifiers, soft margins, SMO
@@ -67,7 +67,7 @@ parts:
       - id: ai/unsupervised-learning
         title: Unsupervised Learning
         desc: k-means, hierarchical clustering, mixtures of Gaussians, the EM algorithm, principal component analysis, independent components analysis
-        notes: [k-means, hierarchical-clustering, gaussian-mixtures, expectation-maximization, em-algorithm, principal-component-analysis, independent-component-analysis]   # topic order on the website
+        notes: [k-means, hierarchical-clustering, gaussian-mixtures, expectation-maximization, em-algorithm, principal-component-analysis, factor-analysis, independent-component-analysis]   # topic order on the website
   - title: Deep Learning
     field: Artificial Intelligence
     branches:
