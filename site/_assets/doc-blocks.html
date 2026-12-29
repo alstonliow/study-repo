@@ -21,7 +21,7 @@
 .concept > i.db-icon, .pitfall > i.db-icon { position: absolute; left: 1rem; top: 1rem; font-size: 1.05rem; line-height: 1.4; color: var(--db-blue-icon); }
 .pitfall > i.db-icon { color: var(--db-yel-icon); }
 .concept a, .pitfall a { color: inherit; text-decoration: underline; }
-.concept code, .pitfall code { color: inherit; background: rgb(127 127 127 / 14%); }
+:is(.concept, .pitfall) code:not(.sourceCode) { color: inherit; background: rgb(127 127 127 / 14%); }
 
 /* command: a small table card */
 .command { margin: 1.1rem 0; border: 1px solid var(--db-line); border-radius: var(--r-md); overflow: hidden;
@@ -60,7 +60,7 @@ div.callout.callout-note .callout-header { background: none !important; border: 
 div.callout.callout-note .callout-icon::before { content: "\F46A" !important; font-family: "bootstrap-icons"; color: var(--db-pur-icon); background: none !important; }
 div.callout.callout-note .callout-icon-container .callout-icon { background-image: none !important; }
 div.callout.callout-note .callout-body-container { padding: 0 1rem 0.9rem 2.75rem; }
-div.callout.callout-note code { color: inherit; background: rgb(127 127 127 / 14%); }
+div.callout.callout-note code:not(.sourceCode) { color: inherit; background: rgb(127 127 127 / 14%); }
 
 /* platform tabs: a segmented control */
 .panel-tabset .nav-tabs { border: 0; gap: 0.25rem; font-family: "Source Sans 3", system-ui, sans-serif; font-size: var(--fs-sm); }
