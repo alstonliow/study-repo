@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-11-21 from Stanford CS229 lecture notes (version of 23 August 2026), Chapter 11.1 (the mixture of Gaussians model and its EM algorithm), in our own wording. The justification of the updates is in @sec-ai-unsupervised-learning-em-algorithm (Chapter 11.4); the numerical example is our own and was computed in Python. -->
 
-A mixture of Gaussians is GDA (@def-gda) with the labels hidden: each point comes from one of $k$ Gaussian clusters, but we are not told which.
+A mixture of Gaussians is like GDA (@def-gda) with the labels hidden, but with $k$ classes and a covariance for each class: each point comes from one of $k$ Gaussian clusters, but we are not told which.
 
 ::: {#def-gaussian-mixture .definition name="Mixture of Gaussians"}
 
@@ -21,7 +21,7 @@ where $\mathcal N(\mathbf{x};\boldsymbol\mu,\Sigma)$ is the Gaussian density of 
 
 :::
 
-The log-likelihood $\sum_i\log\sum_j\phi_j\mathcal N(\mathbf{x}^{(i)};\boldsymbol\mu_j,\Sigma_j)$ has a sum inside the logarithm, and setting its gradient to zero gives no closed form. If the labels $z^{(i)}$ were known, the estimates would be those of GDA: class frequencies, class means and class covariances. EM alternates between guessing the labels softly and refitting.
+The log-likelihood $\sum_i\log\sum_j\phi_j\mathcal N(\mathbf{x}^{(i)};\boldsymbol\mu_j,\Sigma_j)$ has a sum inside the logarithm, and setting its gradient to zero gives no closed form. If the labels $z^{(i)}$ were known, the estimates would be the class frequencies, the class means and the covariance within each class. EM alternates between guessing the labels softly and refitting.
 
 ::: {#def-em-gmm .definition name="EM for a mixture of Gaussians" related="def-expectation-maximization"}
 
@@ -47,8 +47,9 @@ Starting from initial parameters, repeat until the log-likelihood stops improvin
 \begin{algorithmic}
 \INPUT Points $\mathbf{x}^{(1)},\dots,\mathbf{x}^{(N)}$, number of components $k$, initial $\phi,\boldsymbol\mu,\Sigma$
 \REPEAT
-    \FOR{$i=1,\dots,N$ and $j=1,\dots,k$}
-        \STATE $w_j^{(i)}\gets\phi_j\mathcal N(\mathbf{x}^{(i)};\boldsymbol\mu_j,\Sigma_j)\big/\sum_l\phi_l\mathcal N(\mathbf{x}^{(i)};\boldsymbol\mu_l,\Sigma_l)$ \COMMENT{E-step}
+    \FOR{$i=1,\dots,N$}
+        \STATE $a_j\gets\phi_j\,\mathcal N(\mathbf{x}^{(i)};\boldsymbol\mu_j,\Sigma_j)$ for $j=1,\dots,k$ \COMMENT{E-step}
+        \STATE $w_j^{(i)}\gets a_j\big/\sum_la_l$ for $j=1,\dots,k$
     \ENDFOR
     \FOR{$j=1,\dots,k$}
         \STATE $N_j\gets\sum_iw_j^{(i)}$, $\phi_j\gets N_j/N$, $\boldsymbol\mu_j\gets\sum_iw_j^{(i)}\mathbf{x}^{(i)}/N_j$ \COMMENT{M-step}
@@ -97,8 +98,18 @@ One EM iteration of @exm-em-gmm-step: the weighted components $\phi_j\mathcal N(
 
 :::
 
-::: {#rmk-gaussian-mixtures-1 .remark name="Soft k-means"}
+## Writing the program
 
-The E-step is a soft version of the assignment step of $k$-means and the M-step a weighted version of its update step. If every covariance is fixed at $\sigma^2I$, the weights are equal and $\sigma\to0$, each responsibility tends to $1$ for the nearest mean and $0$ for the others, and EM becomes $k$-means (@def-k-means). Like $k$-means, EM finds only a local optimum, and a component that collapses onto a single point drives the likelihood to $+\infty$; in practice one restarts, or adds a small multiple of $I$ to each $\Sigma_j$.
+*Logarithms.* In high dimension the densities are smaller than the smallest floating-point number, and the E-step divides $0$ by $0$. Compute with logarithms,
+$$
+l_{ij}=\log\phi_j-\tfrac12\Bigl(d\log2\pi+\log\det\Sigma_j+(\mathbf x^{(i)}-\boldsymbol\mu_j)^{\mathsf T}\Sigma_j^{-1}(\mathbf x^{(i)}-\boldsymbol\mu_j)\Bigr).
+$$
+With $M_i=\max_jl_{ij}$, $\;s_i=\log\sum_je^{l_{ij}}=M_i+\log\sum_je^{l_{ij}-M_i}$, where the largest term of the last sum is $1$. Then $w_j^{(i)}=e^{l_{ij}-s_i}$, and the log-likelihood is $\sum_is_i$. From the Cholesky factor $\Sigma_j=LL^{\mathsf T}$ (@def-cholesky-factorization) one gets $\log\det\Sigma_j=2\sum_r\log L_{rr}$, and the quadratic form is $\lVert\mathbf y\rVert^2$ for the solution of $L\mathbf y=\mathbf x^{(i)}-\boldsymbol\mu_j$.
 
-:::
+*Collapse.* A component that shrinks onto a single point drives the likelihood to $+\infty$. Add a small multiple of $I$, for example $10^{-6}I$, to every $\Sigma_j$ in the M-step. If the responsibilities of a component add up to almost $0$, put its mean on a random point.
+
+*Start.* Take the means from $k$-means++ (@def-k-means-plus-plus), the covariance of all the data for every $\Sigma_j$, and $\phi_j=1/k$. Components with equal parameters get equal responsibilities and stay equal for ever, so the starting means must differ. Like $k$-means, EM need not reach the global maximum: start several times.
+
+*Test.* The log-likelihood never decreases (@thm-em-monotone). @exm-em-gmm-run lists it for a whole run.
+
+$k$-means is a limiting case. If every covariance is fixed at $\sigma^2I$, the weights $\phi_j$ are equal and $\sigma\to0$, each responsibility tends to $1$ for the nearest mean and to $0$ for the others, and the two steps become those of $k$-means (@def-k-means).
