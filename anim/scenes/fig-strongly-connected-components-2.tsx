@@ -54,7 +54,7 @@ export default makeScene2D(function* (view) {
   const total = pass2.filter(e => e.t === 'component').length;
   const summary = `The result: ${total} strongly connected components: ${pass2.flatMap(x => (x.t === 'component' ? [`{${x.nodes.join(', ')}}`] : [])).join(', ')}.`;
   yield* playGraph({T, g: gt, code: F.code, cap: F.cap, times: 'none'}, pass2, {
-    lines: {discover: ['u\\gets$ pop', 'run DFS from'], 'discover:from': 'run DFS from', component: 'run DFS from'} as never,
+    lines: {discover: ['u\\gets$ pop', 'run DFS from'], 'discover:from': 'run DFS from', component: 'comp}(v)'} as never,
     say: {
       discover: e => (e.from ? `${e.u} is reached from ${e.from} in the transpose.` : `Pop ${e.u} from S: unvisited, so a new search starts.`),
       component: e => (e.index === total ? summary : `Nothing more is reachable: ${e.nodes.join(', ')} is the ${names[e.index] ?? e.index} component.`),

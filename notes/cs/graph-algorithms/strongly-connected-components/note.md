@@ -110,6 +110,24 @@ A directed graph with four SCCs, $\{a,b,c\}$, $\{d,e\}$, $\{f,g\}$ and $\{h\}$, 
 
 Run Full-DFS on $G$ and number the vertices $1,2,\dots,|V|$ in the order in which their visits finish; call this number the *finishing position* $f(u)$. For a set $C$ of vertices let $f(C)=\max_{u\in C}f(u)$, the position of the last vertex of $C$ to finish.
 
+<!-- Added 2026-12-28: the lemma on unvisited walks, the order of the trees in the theorem and the numbering comp in the pseudocode; our own wording. -->
+
+::: {#lem-scc-unvisited-walk .lemma name="Unvisited walks are followed"}
+
+In a Full-DFS let $x=w_0,w_1,\dots,w_k$ be a walk whose vertices are all unvisited when the visit of $x$ is about to start. Then every $w_i$ is visited during the visit of $x$.
+
+:::
+
+::: {.proof}
+
+1. By induction on $i$. The case $i=0$ is clear.
+
+2. Let $w_i$ be visited during the visit of $x$. Its own visit examines $w_{i+1}$ before it finishes.
+
+3. At that moment $w_{i+1}$ is either unvisited, and is visited now, or already visited. In the second case it was visited after the visit of $x$ began, because it was unvisited before. Either way this happens during the visit of $x$.
+
+:::
+
 ::: {#lem-scc-finishing .lemma name="Edges between components go to earlier finishes"}
 
 Let $C\ne C'$ be SCCs of $G$, and suppose $G$ has an edge from a vertex of $C$ to a vertex of $C'$. Then $f(C)>f(C')$ for every Full-DFS of $G$.
@@ -118,15 +136,15 @@ Let $C\ne C'$ be SCCs of $G$, and suppose $G$ has an edge from a vertex of $C$ t
 
 ::: {.proof}
 
-Let $x$ be the first vertex of $C\cup C'$ that the search visits. When the visit of $x$ starts, every other vertex of $C\cup C'$ is unvisited.
+Let $x$ be the first vertex of $C\cup C'$ that the search visits. When the visit of $x$ starts, every other vertex of $C\cup C'$ is unvisited. A walk between two vertices of one SCC stays inside it, since each vertex on the walk reaches, and is reached from, both ends.
 
-1. *Case $x\in C$.* Every vertex of $C$ is reachable from $x$, and through the edge from $C$ to $C'$ so is every vertex of $C'$. As in the proof of @thm-dfs, all of them are visited during the visit of $x$, so they finish before $x$ does. Hence $f(C)=f(x)>f(C')$.
+1. *Case $x\in C$.* From $x$ there is a walk inside $C$ to every vertex of $C$, and through the edge from $C$ to $C'$ and then inside $C'$ to every vertex of $C'$. By @lem-scc-unvisited-walk all of them are visited during the visit of $x$, so they finish no later than $x$. Hence $f(C)=f(x)>f(C')$.
 
-2. *Case $x\in C'$.* Every vertex of $C'$ is reachable from $x$, so all of $C'$ is visited and finishes during the visit of $x$, and $f(C')=f(x)$.
+2. *Case $x\in C'$.* The walks from $x$ inside $C'$ are unvisited, so all of $C'$ is visited and finishes during the visit of $x$ (@lem-scc-unvisited-walk), and $f(C')=f(x)$.
 
 3. No vertex of $C$ is reachable from $x$. Otherwise a walk from $x$ into $C$, the edge from $C$ to $C'$ and a walk inside $C'$ back to $x$ would make $C$ and $C'$ strongly connected, so $C=C'$.
 
-4. So no vertex of $C$ is visited during the visit of $x$. They are all still unvisited when $x$ finishes, and each finishes later. Hence $f(C)>f(x)=f(C')$.
+4. A visit of $x$ reaches only vertices reachable from $x$. So no vertex of $C$ is visited during the visit of $x$. They are all still unvisited when $x$ finishes, and each finishes later. Hence $f(C)>f(x)=f(C')$.
 
 :::
 
@@ -142,7 +160,7 @@ The following algorithm finds the SCCs of $G$ in $O(|V|+|E|)$ time.
 2. Build $G^{\mathsf T}$.
 3. Run Full-DFS on $G^{\mathsf T}$, taking the start vertices of the outer loop in decreasing order of $f$.
 
-Each DFS tree of the second search consists of exactly the vertices of one SCC.
+Each DFS tree of the second search consists of exactly the vertices of one SCC. Number the trees $1,2,\dots$ in the order in which they are found, and let $\mathrm{comp}(v)$ be the number of the tree of $v$. Then $\mathrm{comp}(u)\le\mathrm{comp}(v)$ for every edge $(u,v)$ of $G$: the numbering is a topological order of $G^{\mathrm{SCC}}$.
 
 :::
 
@@ -154,11 +172,13 @@ Each DFS tree of the second search consists of exactly the vertices of one SCC.
 
 3. Suppose the first $k$ trees are SCCs, and the $(k+1)$-st tree starts at $u$, in the SCC $C$. The vertices visited so far form whole SCCs, and $u$ is unvisited, so all of $C$ is unvisited. Since $u$ comes first in decreasing order of $f$ among unvisited vertices, $f(C)=f(u)$, and $f(C)\ge f(C'')$ for every SCC $C''$ that is still unvisited.
 
-4. In $G^{\mathsf T}$ every vertex of $C$ is reachable from $u$ (@lem-component-graph-dag), so the tree from $u$ contains all of $C$.
+4. In $G^{\mathsf T}$ there is a walk inside $C$ from $u$ to every vertex of $C$ (@lem-component-graph-dag), and all of $C$ is unvisited. So the tree from $u$ contains all of $C$ (@lem-scc-unvisited-walk).
 
 5. Let $(v,w)$ be an edge of $G^{\mathsf T}$ with $v\in C$ and $w$ in another SCC $C'$. Then $(w,v)$ is an edge of $G$ from $C'$ to $C$, so $f(C')>f(C)$ by @lem-scc-finishing. By step 3, $C'$ is not unvisited, so it is one of the earlier trees.
 
 6. So the search from $u$ can leave $C$ only towards vertices that are already visited, and its tree is exactly $C$.
+
+7. *Order.* The tree of $C$ starts at the vertex of $C$ with the largest $f$, and the starts are taken by decreasing $f$. So the trees appear by decreasing $f(C)$. An edge of $G$ from $C$ to $C'\ne C$ has $f(C)>f(C')$ (@lem-scc-finishing), so $C$ gets the smaller number.
 
 :::
 
@@ -167,13 +187,15 @@ Each DFS tree of the second search consists of exactly the vertices of one SCC.
 \caption{Strongly connected components (two passes)}
 \begin{algorithmic}
 \INPUT directed graph $G=(V,E)$ as adjacency lists
-\OUTPUT the SCCs of $G$
+\OUTPUT the SCCs of $G$, numbered in topological order
 \STATE run Full-DFS on $G$; push each vertex onto a stack $S$ when its visit finishes
 \STATE build $G^{\mathsf T}$; mark every vertex unvisited
+\STATE $c\gets 0$
 \WHILE{$S$ is not empty}
     \STATE $u\gets$ pop$(S)$
     \IF{$u$ is unvisited}
-        \STATE run DFS from $u$ in $G^{\mathsf T}$; output the vertices it visits as one SCC
+        \STATE $c\gets c+1$; run DFS from $u$ in $G^{\mathsf T}$
+        \STATE $\mathrm{comp}(v)\gets c$ for every vertex $v$ it visits
     \ENDIF
 \ENDWHILE
 \end{algorithmic}
@@ -184,6 +206,6 @@ Each DFS tree of the second search consists of exactly the vertices of one SCC.
 The two passes of Kosaraju's algorithm on the graph of @fig-strongly-connected-components-1.
 :::
 
-Tarjan's algorithm finds the SCCs with a single depth-first search. It records for each vertex the earliest vertex on the current DFS path that it can reach, and outputs an SCC when a vertex can reach nothing earlier than itself. The running time is also $O(|V|+|E|)$. The two-pass algorithm above is easier to prove correct.
+In a program, two recursive searches on $2\cdot10^5$ vertices can overflow the call stack; the remedy is a stack of your own (@sec-cs-graph-algorithms-depth-first-search) or a larger stack limit. Tarjan's algorithm finds the same components with one depth-first search; it is not described here.
 
 Once the SCCs are known, the component graph is built in $O(|V|+|E|)$ time, and many problems on general directed graphs reduce to a problem on the DAG $G^{\mathrm{SCC}}$, solved in topological order. Within one SCC every vertex reaches every other.
