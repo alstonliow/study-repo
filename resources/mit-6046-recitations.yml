@@ -25,6 +25,18 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/recitation-1-divide-conquer-smarter-interval-scheduling-master-theorem-strassens-algorithm/
     youtube: 09vU-wVwW3U
+  covers:
+  - cs/algorithm-design/weighted-interval-scheduling
+  - cs/algorithm-topics/strassen
+  - thm-master-theorem
+  starts:
+    cs/algorithm-design/weighted-interval-scheduling: 140
+    cs/algorithm-topics/strassen: 1341
+    thm-master-theorem: 1969
+  frames:
+    cs/algorithm-design/weighted-interval-scheduling: 1031
+    cs/algorithm-topics/strassen: 1840
+    thm-master-theorem: 2126
 - id: res-mit-6046-recitations-b-trees
   kind: recitation
   title: 2-3 trees and B-trees
@@ -33,6 +45,17 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/recitation-2-b-trees/
     youtube: TOb1tuEZ2X4
+  covers:
+  - cs/search-trees/b-trees
+  - prp-two-three-insert
+  - prp-two-three-delete
+  starts:
+    cs/search-trees/b-trees: 94
+    prp-two-three-insert: 832
+    prp-two-three-delete: 1303
+  frames:
+    cs/search-trees/b-trees: 1019
+    prp-two-three-insert: 1188
 - id: res-mit-6046-recitations-union-find
   kind: recitation
   title: Union-find and amortization
@@ -46,6 +69,15 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/recitation-4-randomization-randomized-median/
     youtube: QPk8MUtq5yA
+  covers:
+  - cs/selection/randomized-selection
+  - thm-randomized-quicksort
+  starts:
+    cs/selection/randomized-selection: 286
+    thm-randomized-quicksort: 1314
+  frames:
+    cs/selection/randomized-selection: 448
+    thm-randomized-quicksort: 2105
 - id: res-mit-6046-recitations-dynamic-programming
   kind: recitation
   title: Dynamic programming
@@ -54,6 +86,15 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/recitation-5-dynamic-programming-more-examples/
     youtube: krZI60lKPek
+  covers:
+  - exm-stacking-blocks
+  - cs/dp-knapsack/coin-change
+  starts:
+    exm-stacking-blocks: 864
+    cs/dp-knapsack/coin-change: 304
+  frames:
+    exm-stacking-blocks: 1804
+    cs/dp-knapsack/coin-change: 495
 - id: res-mit-6046-recitations-greedy
   kind: recitation
   title: Greedy algorithms
@@ -62,6 +103,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/recitation-6-greedy-algorithms-more-examples/
     youtube: -QcPo_DWJk4
+  covers:
+  - prp-shortest-processing-time
+  starts:
+    prp-shortest-processing-time: 323
+  frames:
+    prp-shortest-processing-time: 602
 - id: res-mit-6046-recitations-flow-matching
   kind: recitation
   title: Network flow and matching
@@ -70,6 +117,18 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/recitation-7-incremental-improvement-applications-of-network-flow-matching/
     youtube: 0CdxkgAjsDA
+  covers:
+  - thm-matching-by-flow
+  - thm-edmonds-karp
+  - math/combinatorial-optimization/matching/konig-theorem
+  starts:
+    thm-matching-by-flow: 2142
+    thm-edmonds-karp: 264
+    math/combinatorial-optimization/matching/konig-theorem: 2549
+  frames:
+    thm-matching-by-flow: 2478
+    thm-edmonds-karp: 1905
+    math/combinatorial-optimization/matching/konig-theorem: 2861
 - id: res-mit-6046-recitations-np-complete
   kind: recitation
   title: NP-complete problems
@@ -86,6 +145,15 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/recitation-9-complexity-approximations/
     youtube: zM5MW5NKZJg
+  covers:
+  - thm-metric-tsp-2-approx
+  - cs/approximation-algorithms/christofides
+  starts:
+    thm-metric-tsp-2-approx: 17
+    cs/approximation-algorithms/christofides: 692
+  frames:
+    thm-metric-tsp-2-approx: 663
+    cs/approximation-algorithms/christofides: 1770
 - id: res-mit-6046-recitations-distributed
   kind: recitation
   title: Distributed algorithms
@@ -102,3 +170,14 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/recitation-11-cryptography-more-primitives/
     youtube: ZLOhV4XQ_tI
+  covers:
+  - def-digital-signature
+  - def-signature-scheme
+  - prp-textbook-rsa-sign
+  starts:
+    def-digital-signature: 51
+    def-signature-scheme: 51
+    prp-textbook-rsa-sign: 477
+  frames:
+    def-digital-signature: 454
+    def-signature-scheme: 454
