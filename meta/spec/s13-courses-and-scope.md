@@ -102,14 +102,24 @@ parts it builds on, with a line for each direct prerequisite (at least two
 notes that need the other part; lines implied by others are left out). A part
 with marked notes is filled and has a ring for their share, a part that
 follows from one is drawn full, the others are pale; the parts of the cards
-at the left have a halo. The graph is not shown on phones. Below stand the
-parts by field, each a link to its page, with the same share. The chapters are
+at the left have a halo. The graph is not shown on phones. Below stands the
+reader's activity, then the parts by field, each a link to its page, with the
+same share. The chapters are
 in the drawer behind Topics, and the courses have their own page,
 `courses/index.html`, by field and by code inside a field: a row per course
 with its code, its name, the number of its notes and the share studied.
 
-The overview of the paths ends with an activity heatmap of the last 53 weeks (one square per
-day, shaded by the number of progress marks changed that day, filter by state,
-streaks, and the marks of a chosen day, notes and exercises listed apart, each
-exercise by its label in topic numbering and its note's title). It is drawn in the browser from the
-local change log of §17.9.4 and is never stored in the repository.
+The activity on the home page (owner decision, 2026-12-29; before, it ended the
+overview of the paths) is a heatmap of the last 53 weeks: one square per day,
+shaded by the number of progress marks changed that day, with a filter by state,
+streaks and, beside it, the marks of a chosen day, notes and exercises listed
+apart, each exercise by its label in topic numbering and its note's title. It is
+drawn in the browser from the local change log of §17.9.4 and is never stored in
+the repository.
+
+The Map (`map.html`) is the graph of the home page, with the same places and the
+same lines, on a canvas that pans and zooms (2026-12-29). A part that is chosen
+lights what it builds on and what builds on it, and opens a column with its
+page, its chapters and their notes, and the notes to read first; a part set as
+the goal keeps the way to it lit; the chapters of a part have their own graph.
+On phones and on paper the Map is a list of the parts by field.
