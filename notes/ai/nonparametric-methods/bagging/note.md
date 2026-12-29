@@ -1,17 +1,17 @@
 ---
 title: "Bagging"
 sources: [res-esl-bagging]
-requires: [ai/nonparametric-methods/decision-trees, ai/machine-learning/bias-variance-tradeoff, math/statistics/interval-estimation/bootstrap]
+requires: [ai/nonparametric-methods/decision-trees, ai/machine-learning/bias-variance-tradeoff]
 status: draft
 ---
 
 <!-- Added 2026-12-02 from Hastie, Tibshirani and Friedman, The Elements of Statistical Learning (2nd ed.), section 8.7 (bootstrap aggregation, voting versus averaged probabilities) and the variance of correlated averages from section 15.2, in our own wording. Out-of-bag samples are used in section 15.3.1 of the same book; the survival probability is our own derivation. Averaging of ensembles with squared loss is @prp-ensemble-squared-error. -->
 
-A decision tree (@def-decision-tree-learning) changes a great deal when the training set changes a little: it has a low bias but a high variance (@def-bias-variance-setting). Averaging many noisy predictors with the same expected value keeps that value and lowers the noise. If we had many training sets we could fit one tree to each and average. We have one, and the bootstrap (@def-empirical-distribution) supplies the others.
+A decision tree (@def-decision-tree-learning) changes a great deal when the training set changes a little: it has a low bias but a high variance (@def-bias-variance-setting). Averaging many noisy predictors with the same expected value keeps that value and lowers the noise. If we had many training sets we could fit one tree to each and average. We have one. Drawing $N$ examples from it with replacement gives a new one, a *bootstrap sample* (@def-empirical-distribution), as often as we like.
 
 ::: {#def-bagging .definition name="Bagging (bootstrap aggregation)"}
 
-Given a training set $S$ of $N$ examples and a learning algorithm that returns a predictor $\hat f_Z$ from a data set $Z$, *bagging* draws $B$ bootstrap samples $Z^{*1},\dots,Z^{*B}$ (each $N$ examples drawn from $S$ with replacement), fits $\hat f^{*b}=\hat f_{Z^{*b}}$ to each, and predicts
+Given a training set $S$ of $N$ examples and a learning algorithm that returns a predictor $\hat f_Z$ from a data set $Z$, *bagging* draws $B$ bootstrap samples $Z^{*1},\dots,Z^{*B}$ from $S$, fits $\hat f^{*b}=\hat f_{Z^{*b}}$ to each, and predicts
 
 - for regression, by the average $\hat f_{\text{bag}}(\mathbf x)=\dfrac1B\sum_{b=1}^B\hat f^{*b}(\mathbf x)$;
 - for classification, by the *vote* $\hat G_{\text{bag}}(\mathbf x)=\operatorname{arg\,max}_k\sum_{b}\mathbf 1\{\hat G^{*b}(\mathbf x)=k\}$, the class most of the $B$ classifiers predict.
@@ -63,7 +63,7 @@ Bagging: bootstrap samples of one training set, one model per sample, and their 
 
 :::
 
-As $B\to\infty$ the bagged estimate tends to the expectation of $\hat f^*$ over bootstrap samples. It differs from the single fit $\hat f$ only when the algorithm is a nonlinear or adaptive function of the data: for a linear smoother with fixed inputs, the average of the fits to resamples is close to the fit itself, so bagging brings nothing, whereas trees, which split on whichever variable looks best, vary a lot from sample to sample and gain most.
+As $B\to\infty$ the bagged estimate tends to the expectation of $\hat f^*$ over bootstrap samples. It differs from the single fit $\hat f$ only when the algorithm is a nonlinear or adaptive function of the data: for a method whose prediction is linear in the targets, such as least squares, the average of the fits to resamples is close to the fit itself, so bagging brings almost nothing, whereas trees, which split on whichever variable looks best, vary a lot from sample to sample and gain most.
 
 ::: {#prp-correlated-average-variance .proposition name="Variance of an average of correlated predictions"}
 
@@ -86,11 +86,7 @@ $$
 
 Bootstrap trees are identically distributed, so by the proposition bagging leaves the bias of one bootstrap tree unchanged and removes the second term of the variance as $B$ grows; the first term, $\rho\sigma^2$, remains, so the correlation between the trees limits what averaging can do. (Reducing it is the aim of random forests, @def-random-forest.) A bootstrap tree is fitted to a sample with only about two thirds of the distinct training points, so its bias is a little larger than that of a tree fitted to all of $S$, and bagging can in rare cases make a stable classifier slightly worse.
 
-::: {#rmk-bagging-votes .remark name="Votes are not probabilities"}
-
-The vote shares $p_k(\mathbf x)=\frac1B\#\{b:\hat G^{*b}(\mathbf x)=k\}$ should not be read as class probabilities. If the true probability of class $1$ at $\mathbf x$ is $0.75$ and every bootstrap classifier predicts $1$ there, then $p_1(\mathbf x)=1$. When the classifier has an underlying probability estimate (for a tree, the class proportions in the leaf), averaging these estimates instead of the votes gives better probabilities and a lower-variance classifier, especially for small $B$.
-
-:::
+Vote shares are not probabilities. If the true probability of class $1$ at $\mathbf x$ is $0.75$ and every bootstrap classifier predicts $1$ there, the share of votes is $1$. When each classifier has its own estimate of the probabilities (for a tree, the class shares in the leaf), averaging these estimates gives better probabilities, especially for small $B$.
 
 ::: {#prp-bootstrap-omit .proposition name="Out-of-bag samples"}
 
