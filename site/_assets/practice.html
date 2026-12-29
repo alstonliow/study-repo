@@ -1,10 +1,11 @@
 <!-- Online practice problems (meta/SPEC.md §17.12.7 item 6).
-     Practice page: chip rows filter the cards by judge, named list (Hot 100, ...) and the
-     reader's own marks; a judge's own scale (difficulty, rating, division, section) shows
-     once that judge is chosen and filters only its cards. Chips in one row combine with
-     OR, rows with AND; chip counts follow the other rows' choices. The filter is kept in
-     the URL hash (#judge:leetcode+diff:hard) and in this browser for the next visit.
-     The parts are closed until opened, or until few enough cards are left to show them all.
+     Practice page (styles in lists.html): at the left the topics, at the right the problems of the chosen one. The
+     words above narrow them: one judge; the reader's own marks and the named lists (Hot 100, ...); a judge's own
+     scale (difficulty, rating, division, section) shows once that judge is chosen and filters only its problems.
+     Marks, and the choices of a scale, combine with OR, the groups with AND; the counts follow the other choices.
+     With few problems left under a filter all their topics are shown, one after the other. The choices are kept in
+     the URL hash (#judge:leetcode+diff:hard+topic:math/discrete/sets) and in this browser for the next visit.
+     A problem is marked Alone or With help by the rule of the learning paths (checklist.html).
      Note page: a long list starts with the first eight problems not marked yet. -->
 <script>
 (() => {
@@ -28,116 +29,176 @@
     return;
   }
   const KEY = "study-practice-filter", FEW = 60;
-  const allChip = document.querySelector('.lc-filter .lc-chip[data-g="all"]');
-  const cards = [...document.querySelectorAll(".lc-card")].map((c) => {
-    const f = (c.dataset.f || "").split(" ");
-    return { el: c, f, judge: f.find((t) => t.startsWith("judge:")).slice(6) };
+  const P = window.StudyProgress;
+  const cards = [...document.querySelectorAll(".prac .lc-card")].map((el) => {
+    const f = (el.dataset.f || "").split(" ");
+    return { el, item: el.dataset.item, f, judge: f.find((t) => t.startsWith("judge:")).slice(6) };
   });
+  const allChip = document.querySelector('.lc-filter .lc-chip[data-g="all"]');
   const chips = [...document.querySelectorAll(".lc-filter .lc-chip[data-v]")];
   const scales = new Map([...document.querySelectorAll(".lc-row[data-judges]")]      // group -> its row and judges
     .map((el) => [el.querySelector(".lc-chip").dataset.g, { el, judges: el.dataset.judges.split(" ") }]));
   const sel = new Map();                       // group -> Set of values
-  const holds = (card, g, v) => g === "state" ? stateOf(card.el.dataset.item) === v : card.f.includes(g + ":" + v);
+  const holds = (card, g, v) => g === "state" ? stateOf(card.item) === v : card.f.includes(g + ":" + v);
   const passes = (card, skip) => [...sel].every(([g, set]) => g === skip || [...set].some((v) => holds(card, g, v)) ||
     (scales.has(g) && !scales.get(g).judges.includes(card.judge)));
   const chosen = (judges) => judges.some((j) => sel.get("judge")?.has(j));
 
-  // the parts: a heading that opens its problems, with how many are left (and done)
-  const opened = new Set();
-  let few = false;
-  const parts = [...document.querySelectorAll("main section.level2")].filter((s) => s.querySelector(".lc-card")).map((s) => {
-    const h = s.querySelector("h2"), b = document.createElement("button");
-    b.type = "button";
-    b.className = "lc-part";
-    b.append(...h.childNodes);
-    b.insertAdjacentHTML("beforeend", '<span class="lc-part-n"></span><i class="bi bi-chevron-right" aria-hidden="true"></i>');
-    h.append(b);
-    const part = { el: s, b, n: b.querySelector(".lc-part-n"), cards: cards.filter((c) => s.contains(c.el)) };
-    b.onclick = () => { opened[b.getAttribute("aria-expanded") === "true" ? "delete" : "add"](part); drawParts(); };
-    return part;
+  // ---------- the topics: a link at the left, a section at the right, an option on a phone
+  const prac = document.querySelector(".prac"), side = prac.querySelector(".side");
+  const pick = document.createElement("select");
+  pick.className = "lc-pick";
+  pick.setAttribute("aria-label", "Topic");
+  const topics = [...side.querySelectorAll("a[data-b]")].map((a) => {
+    const el = [...prac.querySelectorAll("section.level3")].find((s) => s.dataset.b === a.dataset.b);
+    const o = new Option(a.querySelector("span").textContent, a.dataset.b), part = a.closest("section");
+    if (!part.group) {
+      part.group = document.createElement("optgroup");
+      part.group.label = part.querySelector("p").textContent;
+      pick.append(part.group);
+    }
+    part.group.append(o);
+    return { id: a.dataset.b, a, el, o, small: a.querySelector("small"), cards: cards.filter((c) => el.contains(c.el)) };
   });
-  function drawParts() {
-    parts.forEach((p) => {
-      const left = p.cards.filter((c) => !c.el.classList.contains("lc-off"));
-      const done = left.filter((c) => stateOf(c.el.dataset.item) !== "new").length;
-      const open = opened.has(p);
-      p.n.textContent = done ? `${done}/${left.length}` : left.length;
-      p.b.setAttribute("aria-expanded", open);
-      p.el.classList.toggle("lc-closed", !open);
-      p.el.style.display = left.length ? "" : "none";
-    });
+  prac.prepend(pick);
+  const recent = (window.StudyRecent && window.StudyRecent()) || [];         // at first the topic of the note opened last
+  let topic = topics.find((t) => recent.some((r) => r.h.startsWith(`notes/${t.id}/`))) || topics[0];
+
+  const text = () => [...sel].flatMap(([g, set]) => [...set].map((v) => g + ":" + v)).concat("topic:" + topic.id).join("+");
+  const keep = () => { try { localStorage.setItem(KEY, text()); } catch (err) { /* private mode */ } };
+  function save(how) {
+    history[how](null, "", "#" + text());
+    keep();
   }
-  const text = () => [...sel].flatMap(([g, set]) => [...set].map((v) => g + ":" + v)).join("+");
-  const apply = () => {
-    scales.forEach((s, g) => { s.el.hidden = !chosen(s.judges); if (s.el.hidden) sel.delete(g); });
-    cards.forEach((c) => c.el.classList.toggle("lc-off", !passes(c)));
-    allChip.classList.toggle("active", sel.size === 0);
+  const count = (list) => {
+    const done = list.filter((c) => stateOf(c.item) !== "new").length;
+    return done ? `${done}/${list.length}` : list.length;
+  };
+  function drawCounts() {
+    topics.forEach((t) => {
+      const left = t.cards.filter((c) => !c.el.classList.contains("lc-off")), n = count(left);
+      t.left = left.length;
+      t.small.textContent = n;
+      t.a.parentElement.hidden = t.o.hidden = t.o.disabled = !left.length;
+      t.o.textContent = `${t.a.querySelector("span").textContent} (${n})`;
+    });
+    side.querySelectorAll(":scope > section").forEach((s) => { s.hidden = s.group.hidden = !s.querySelector("li:not([hidden])"); });
     chips.forEach((b) => {
-      const g = b.dataset.g;
-      b.classList.toggle("active", !!sel.get(g)?.has(b.dataset.v));
-      const n = cards.filter((c) => holds(c, g, b.dataset.v) && passes(c, g)).length;
+      const g = b.dataset.g, n = cards.filter((c) => holds(c, g, b.dataset.v) && passes(c, g)).length;
       b.querySelector("b").textContent = n;
       b.classList.toggle("lc-zero", n === 0);
     });
-    const left = cards.filter((c) => passes(c)).length;
-    allChip.querySelector("b").textContent = cards.length;
-    document.querySelectorAll("main section.level3").forEach((s) => {
-      if (s.querySelector(".lc-card")) s.style.display = s.querySelector(".lc-card:not(.lc-off)") ? "" : "none";
+  }
+  function apply() {
+    scales.forEach((s, g) => { s.el.hidden = !chosen(s.judges); if (s.el.hidden) sel.delete(g); });
+    cards.forEach((c) => c.el.classList.toggle("lc-off", !passes(c)));
+    allChip.classList.toggle("active", !sel.has("judge"));
+    allChip.setAttribute("aria-pressed", String(!sel.has("judge")));
+    allChip.querySelector("b").textContent = cards.filter((c) => passes(c, "judge")).length;
+    chips.forEach((b) => {
+      const on = !!sel.get(b.dataset.g)?.has(b.dataset.v);
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
     });
-    document.querySelectorAll(".lc-grid").forEach((g) => {
-      const head = g.previousElementSibling;
-      if (head && head.classList.contains("lc-head")) head.style.display = sel.size ? "none" : "";
+    drawCounts();
+    const few = sel.size > 0 && topics.reduce((n, t) => n + t.left, 0) <= FEW;
+    const at = topics.indexOf(topic), one = topic.left ? topic : topics.slice(at).find((t) => t.left) || topics.find((t) => t.left);
+    prac.classList.toggle("few", few);
+    topics.forEach((t) => {
+      t.el.classList.toggle("on", few ? t.left > 0 : t === one);
+      !few && t === one ? t.a.setAttribute("aria-current", "true") : t.a.removeAttribute("aria-current");
     });
-    const now = sel.size > 0 && left <= FEW;    // few enough: all open; back to a long list: closed again
-    if (now) parts.forEach((p) => opened.add(p));
-    else if (few) opened.clear();
-    few = now;
-    drawParts();
-    window.StudyProgress?.refresh?.();          // "N/M studied" counts only the cards shown
-  };
+    if (one) pick.value = one.id;
+  }
+  function choose(t, how) {
+    topic = t;
+    apply();
+    save(how);
+    if (prac.classList.contains("few")) t.el.scrollIntoView();
+    else if (prac.getBoundingClientRect().top < 0) prac.scrollIntoView();
+  }
+  side.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-b]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    choose(topics.find((t) => t.a === a), "pushState");
+  });
+  pick.addEventListener("change", () => choose(topics.find((t) => t.id === pick.value), "pushState"));
+
+  // ---------- the words above
   bars.forEach((bar) => bar.addEventListener("click", (e) => {
     const b = e.target.closest(".lc-chip");
     if (!b) return;
-    if (b.dataset.g === "all") sel.clear();
+    const { g, v } = b.dataset;
+    if (g === "all") sel.delete("judge");
+    else if (g === "judge") sel.set(g, new Set([v]));
     else {
-      const set = sel.get(b.dataset.g) || new Set();
-      set.has(b.dataset.v) ? set.delete(b.dataset.v) : set.add(b.dataset.v);
-      set.size ? sel.set(b.dataset.g, set) : sel.delete(b.dataset.g);
+      const set = sel.get(g) || new Set();
+      set.has(v) ? set.delete(v) : set.add(v);
+      set.size ? sel.set(g, set) : sel.delete(g);
     }
     apply();
-    history.replaceState(null, "", text() ? "#" + text() : location.pathname);
-    try { localStorage.setItem(KEY, text()); } catch (err) { /* private mode */ }
+    save("replaceState");
   }));
-  document.addEventListener("study-progress-change", () => drawParts());
 
+  // ---------- the mark of a problem
+  const press = (item, s) => {
+    const now = stateOf(item), due = P.again(item);
+    if (s === "help") P.set(item, now === "reviewing" && !due ? "new" : "reviewing");
+    else P.set(item, now === "learned" || now === "mastered" ? "new" : due ? "mastered" : "learned");
+  };
+  const button = (kind, state, word) => `<button type="button" data-k="${kind}" title="${word}" aria-label="${word}"><i class="mk-i ${state}"></i></button>`;
+  cards.forEach((c) => {
+    c.el.querySelector(".lc-mark-slot").innerHTML = button("alone", "learned", "Alone") + button("help", "reviewing", "With help");
+    c.el.insertAdjacentHTML("afterbegin", '<button type="button" class="lc-ring" aria-label="Mark"></button>');
+  });
+  prac.addEventListener("click", (e) => {
+    const b = e.target.closest(".lc-mark-slot button, .lc-ring"), card = b && b.closest(".lc-card");
+    prac.querySelectorAll(".lc-card.open").forEach((c) => { if (c !== card) c.classList.remove("open"); });
+    if (!b) return;
+    card.classList.toggle("open", b.matches(".lc-ring") && !card.classList.contains("open"));    // on a touch screen
+    if (b.dataset.k) press(card.dataset.item, b.dataset.k);
+  });
+  function drawMarks() {
+    cards.forEach((c) => {
+      const s = stateOf(c.item), [alone, help] = c.el.querySelectorAll(".lc-mark-slot button");
+      alone.setAttribute("aria-pressed", String(s === "learned" || s === "mastered"));
+      help.setAttribute("aria-pressed", String(s === "reviewing" && !P.again(c.item)));
+    });
+  }
+  // a problem just marked stays where it is until the filter is changed: only the counts move
+  document.addEventListener("study-progress-change", () => { drawMarks(); drawCounts(); });
+
+  // ---------- the address: choices, a problem (#res-cses-…, from the activity list) or a heading
   const legacy = { easy: "diff", medium: "diff", hard: "diff" };   // old hashes: #hard+hot100
   function read(filter) {
+    sel.clear();
     for (const part of filter.split("+").filter(Boolean)) {
-      const [g, v] = part.includes(":") ? part.split(":") : [legacy[part] || "list", part];
-      if (chips.some((b) => b.dataset.g === g && b.dataset.v === v)) sel.set(g, (sel.get(g) || new Set()).add(v));
+      const [g, v] = part.includes(":") ? part.split(/:(.*)/s) : [legacy[part] || "list", part];
+      if (g === "topic") topic = topics.find((t) => t.id === v) || topic;
+      else if (chips.some((b) => b.dataset.g === g && b.dataset.v === v)) sel.set(g, (sel.get(g) || new Set()).add(v));
     }
     scales.forEach((s, g) => {                 // a link that names a scale only: its judges
       if (sel.has(g) && !chosen(s.judges)) sel.set("judge", new Set([...(sel.get("judge") || []), ...s.judges]));
     });
   }
-  // the hash: a filter, a card (#res-cses-…, from the activity list) or a heading
-  const goTo = () => {
+  function goTo() {
     const id = decodeURIComponent(location.hash.slice(1)), at = id && document.getElementById(id);
-    const part = at && parts.find((p) => p.el.contains(at));
-    if (!part) return false;
-    opened.add(part);
-    drawParts();
+    if (!at || !prac.contains(at)) { read(id); apply(); return; }
+    sel.clear();
+    topic = topics.find((t) => t.el.contains(at)) || topics.find((t) => at.contains(t.el)) || topic;
+    apply();
     const card = at.classList.contains("lc-card");
     at.scrollIntoView({ block: card ? "center" : "start" });
     if (card) at.classList.add("lc-flash");
-    return true;
-  };
-  read(decodeURIComponent(location.hash.slice(1)));
+  }
   let last = "";
   try { last = localStorage.getItem(KEY) || ""; } catch (err) { /* private mode */ }
-  if (!location.hash) read(last);
-  apply();
-  goTo();
-  window.addEventListener("hashchange", goTo);
+  drawMarks();
+  if (location.hash.length > 1) goTo();
+  else { read(last); apply(); }
+  const now = side.querySelector("[aria-current]");
+  if (now) side.scrollTop = now.offsetTop - side.clientHeight / 3;
+  window.addEventListener("hashchange", () => { goTo(); if (location.hash.includes("topic:")) keep(); });      // back and forward
 })();
 </script>
