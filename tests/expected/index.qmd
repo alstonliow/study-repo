@@ -15,6 +15,7 @@ page-navigation: false
 </div>
 <nav class="home-graph" aria-label="Topics by prerequisites" style="--h:82px"><svg viewBox="0 0 100 82" preserveAspectRatio="none" aria-hidden="true"></svg><a href="parts/testing.html" data-part="Testing" style="left:50.0%;top:29.27%;--w:28.6%;--d:12px;--fc:var(--field-3)"><i></i><span>Testing</span></a></nav>
 </div>
+<section class="act" id="activity" aria-label="Activity"></section>
 <div class="home-dir"><section class="fd" style="--fc:var(--field-3)"><h2>Contents</h2><ul><li><a href="parts/testing.html" data-part="Testing"><span>Testing</span></a></li></ul></section></div>
 <noscript><link rel="stylesheet" href="bundle/site.css"><style>.path .bd[hidden] { display: grid !important; }</style></noscript>
 </div>
