@@ -70,7 +70,22 @@ The pseudo-residual at $f=f(\mathbf x_i)$ is
 
 :::
 
-For squared error the pseudo-residual is the ordinary residual, so each round fits a tree to the current residuals: the algorithm repeatedly corrects its own errors. For the absolute error it fits the sign of the residual, which makes it robust to outliers. For the logistic loss each round fits the gap between the label and the predicted probability, and $\sigma(f_M)$ is the probability estimate. For $K>1$ classes there is one model per class, fitted with the multinomial deviance, and the pseudo-residual of class $k$ is $\mathbf 1\{y=k\}-p_k(\mathbf x)$.
+For squared error the pseudo-residual is the ordinary residual, so each round fits a tree to the current residuals: the algorithm repeatedly corrects its own errors. For the absolute error it fits the sign of the residual, which makes it robust to outliers. For the logistic loss each round fits the gap between the label and the predicted probability, and $\sigma(f_M)$ is the probability estimate. For $K>2$ classes there is one model per class, fitted with the multinomial deviance, and the pseudo-residual of class $k$ is $\mathbf 1\{y=k\}-p_k(\mathbf x)$; the leaf values for this case are not given here.
+
+## Trees and leaf values
+
+*The tree.* Grow a regression tree (@sec-ai-nonparametric-methods-classification-and-regression-trees) on the targets $r_i$, either to a small depth, or by always splitting the leaf whose best split lowers the squared error most, until there are $J$ leaves.
+
+*The leaves.* The tree is fitted by squared error, but the value in a leaf $R$ must minimise the loss $L$ itself (step 3).
+
+| loss | $f_0$ | leaf value $\gamma$ |
+|---|---|---|
+| squared error | mean of the $y_i$ | mean of the $r_i$ in $R$ |
+| absolute error | median of the $y_i$ | median of $y_i-f_{m-1}(\mathbf x_i)$ in $R$ |
+| logistic | $\log(N_+/N_-)$ | $\sum_{R}r_i\big/\sum_{R}p_i(1-p_i)$, one Newton step |
+| exponential | $\tfrac12\log(N_+/N_-)$ | $\tfrac12\log\bigl(\sum_{R,\,y_i=+1}w_i\big/\sum_{R,\,y_i=-1}w_i\bigr)$ with $w_i=e^{-y_if_{m-1}(\mathbf x_i)}$ |
+
+Here $N_+$ and $N_-$ count the two labels. For the exponential loss the sum over $R$ is $e^{-\gamma}W_++e^{\gamma}W_-$ with the two sums of weights $W_\pm$, smallest at $e^{2\gamma}=W_+/W_-$. For the logistic loss the minimum over $\gamma$ has no closed form; in a leaf with one label only it is even infinite (for the exponential loss too; there, add a tiny number to both sums). Therefore take one Newton step (@def-newton-step) from $\gamma=0$: the first derivative of $\sum_RL(y_i,f_{m-1}(\mathbf x_i)+\gamma)$ there is $-\sum_Rr_i$, and the second is $\sum_Rp_i(1-p_i)$. Keep the denominator above a tiny bound such as $10^{-12}$. @exm-gradient-boosting-logistic computes two rounds.
 
 ::: {#exm-gradient-boosting-squares .example name="Boosting stumps with squared error"}
 
@@ -107,14 +122,8 @@ The data of @exm-gradient-boosting-squares with the models after rounds $0$ (gre
 
 :::
 
-::: {#rmk-boosting-regularization .remark name="Number of rounds, shrinkage and subsampling"}
+## How many rounds, and how fast
 
-Each round lowers the training loss, so a large enough $M$ overfits (@def-overfitting); the best number of rounds is estimated by monitoring the loss on a validation set and stopping early. The other tuning parameters are the tree size $J$ and the learning rate. With *shrinkage*, each tree's contribution is scaled by $\nu<1$ (step 4). A smaller $\nu$ gives a larger training loss for the same $M$, so it needs a larger $M$, but it generally gives a better test error: a good recipe is a small $\nu$ (below $0.1$) with $M$ chosen by early stopping. This trades computation for accuracy. *Subsampling* fits each tree to a random fraction of the training data drawn without replacement, borrowing the variance reduction of bagging (@def-bagging), and also makes each round cheaper.
+With a small step the training loss keeps falling, so many rounds overfit (@def-overfitting). (A full Newton step can overshoot and raise it.) Watch the loss on a validation set and stop when it no longer falls. A learning rate $\nu<1$ (*shrinkage*, step 4) needs more rounds but usually gives a smaller test error: take a small $\nu$, below $0.1$, and let early stopping choose $M$. *Subsampling* fits each tree to a random part of the training data, drawn without replacement; this lowers the variance, as in bagging (@def-bagging), and makes each round cheaper.
 
-:::
-
-::: {#rmk-boosting-adaboost .remark name="Relation to AdaBoost and to forests"}
-
-With the exponential loss, the pseudo-residual is $y_ie^{-y_if_{m-1}(\mathbf x_i)}$, which is the example weight of AdaBoost (@thm-adaboost-exponential-loss) times the label. Gradient boosting is a boosting method for losses that AdaBoost's weights do not cover, such as the logistic loss and the absolute error. Unlike the trees of a random forest (@def-random-forest), which are independent and reduce variance, the trees of a boosted model are fitted in sequence and reduce bias, so they are small, with a few leaves each.
-
-:::
+With the exponential loss the pseudo-residual is $y_ie^{-y_if_{m-1}(\mathbf x_i)}$, the label times the weight of AdaBoost (@thm-adaboost-exponential-loss). The trees of a random forest (@def-random-forest) are grown separately from one another, and their average has a smaller variance, so they are deep. The trees of a boosted model come one after another and reduce the bias, so they are small, with a few leaves each.
