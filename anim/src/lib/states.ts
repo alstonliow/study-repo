@@ -55,7 +55,7 @@ export function tint(hex: string, a: number): string {
 }
 
 /** Opacity of everything outside the current operation while a view is focused. */
-export const DIM = 0.28;
+export const DIM = 0.45;
 
 /** Border widths: the cue of `final` and `path` is a border at least this much thicker than the rest. */
 export const WIDTH = {thin: 3, mid: 4, strong: 5, thick: 8} as const;
