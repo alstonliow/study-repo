@@ -157,11 +157,11 @@ class Resource:
 
 
 def video_problems(item: dict, locators: list[str]) -> list[str]:
-    """What is wrong with a node's recording, `video` and `starts` (SPEC §17.12.7 item 7)."""
+    """What is wrong with a node's recording: `video`, `starts` and `frames` (SPEC §17.12.7 item 7)."""
     out = []
     if "videos" in item:                       # unknown fields are kept silently, so the likely slip is named
         out.append("the field is 'video', not 'videos'")
-    v, starts = item.get("video"), item.get("starts")
+    v = item.get("video")
     if "video" in item:
         if item.get("kind") == "problem":
             out.append("a problem node has no video")
@@ -181,19 +181,33 @@ def video_problems(item: dict, locators: list[str]) -> list[str]:
                     out.append(f"video.page is number {n['n']}, but the node is at {', '.join(locators) or 'no locator'}")
         if "youtube" in v and not (isinstance(v["youtube"], str) and YOUTUBE.fullmatch(v["youtube"])):
             out.append("video.youtube must be a YouTube id (11 characters, quoted if YAML reads it as something else)")
-    if "starts" in item:
+    covers = {str(x) for x in item.get("covers") or []}
+    seconds: dict[str, dict[str, int]] = {}
+    for name in ("starts", "frames"):
+        if name not in item:
+            continue
         if not (isinstance(v, dict) and v.get("youtube")):
-            out.append("starts needs video.youtube: the seconds belong to that recording")
-        if not isinstance(starts, dict) or not starts:
-            out.append("starts must map covered ids to seconds")
-        else:
-            covers = {str(x) for x in item.get("covers") or []}
-            for eid, sec in starts.items():
-                if str(eid) not in covers:
-                    out.append(f"starts: '{eid}' is not under covers")
-                if not isinstance(sec, int) or isinstance(sec, bool) or sec < 0:
-                    out.append(f"starts: '{eid}' must be a whole number of seconds")
+            out.append(f"{name} needs video.youtube: the seconds belong to that recording")
+        if not isinstance(item[name], dict) or not item[name]:
+            out.append(f"{name} must map covered ids to seconds")
+            continue
+        for eid, sec in item[name].items():
+            if str(eid) not in covers:
+                out.append(f"{name}: '{eid}' is not under covers")
+            if not isinstance(sec, int) or isinstance(sec, bool) or sec < 0:
+                out.append(f"{name}: '{eid}' must be a whole number of seconds")
+            else:
+                seconds.setdefault(name, {})[str(eid)] = sec
+    for eid, sec in seconds.get("frames", {}).items():      # the board follows the talk, never the other way round
+        start = seconds.get("starts", {}).get(eid)
+        if start is None or sec < start:
+            out.append(f"frames: '{eid}' must be at or after its second in starts")
     return out
+
+
+def frame_name(node_id: str, second: int) -> str:
+    """The picture of the blackboard at one second of a node's recording, in resources/frames/."""
+    return f"{node_id}-{second}.jpg"
 
 
 def parse(path: Path) -> Resource:
@@ -283,7 +297,7 @@ def parse(path: Path) -> Resource:
     for key in ("authors", "url"):
         if key in d and not d[key]:
             problems.append(f"'{key}' is empty; leave it out instead")
-    for key in ("video", "videos", "starts"):
+    for key in ("video", "videos", "starts", "frames"):
         if key in d:
             problems.append(f"'{key}' belongs on a node, not on the resource")
     known = {"id", "kind", "title", "status", "editions", "legacy_keys", "nodes"}
