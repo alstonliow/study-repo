@@ -9,22 +9,19 @@
      note pages. The bar is collapsed to one line (toggle + count) by default;
      whether it is open is kept per browser too. Printing the page prints what the filters show. -->
 <style>
-  .summary-filters { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin: 0.6rem 0 1.4rem; padding: 0.7rem 0.9rem;
-    background: var(--probbg); border-radius: var(--r-md); font: var(--fs-sm)/1.5 "Source Sans 3", system-ui, sans-serif; }
-  .summary-filters fieldset { border: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
-  .summary-filters legend { float: left; margin: 0 0.5rem 0 0; padding: 0; font-weight: 700; color: var(--notec);
-    text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--fs-xs); }
-  .summary-filters label { position: relative; background: var(--bs-body-bg); }   /* chip: see styles.css, filter controls */
-  .summary-filters label input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
-  .summary-filters .sf-count { margin-left: auto; color: var(--notec); align-self: center; }
-  .summary-filters .sf-toggle { flex-basis: 100%; display: flex; align-items: center; gap: 0.35rem; margin: 0; padding: 0;
-    border: none; background: none; color: var(--notec); font: inherit; font-size: var(--fs-xs); font-weight: 700;
-    text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; text-align: left; }
-  .summary-filters .sf-toggle::before { content: "▸"; display: inline-block; transition: transform 0.15s; }
-  .summary-filters .sf-toggle[aria-expanded="true"]::before { transform: rotate(90deg); }
-  .summary-filters.sf-collapsed { padding: 0.4rem 0.9rem; }
-  .summary-filters.sf-collapsed .sf-toggle { flex-basis: auto; }
-  .summary-filters.sf-collapsed fieldset, .summary-filters.sf-collapsed .sf-reset { display: none; }
+  .summary-filters { position: relative; margin: 0.6rem 0 1.4rem; border: solid var(--rule); border-width: 1px 0; font: var(--fs-ui)/1.5 "Source Sans 3", system-ui, sans-serif; }
+  .summary-filters fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.4rem; margin: 0; padding: 0.15rem 0 0.15rem 7rem; border: 0; border-top: 1px solid var(--rule); }
+  .summary-filters legend { float: left; flex: 0 0 5.6rem; width: auto; margin: 0 0 0 -7rem; padding: 0; color: var(--notec); font: 600 var(--fs-md)/1.35 "Source Sans 3", system-ui, sans-serif; }
+  .sf-toggle, .sf-reset { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .sf-toggle { display: flex; align-items: center; gap: 0.7rem; width: 100%; min-height: 2.75rem; font-weight: 600; text-align: left; }
+  .sf-toggle::after { content: ""; width: 0.45rem; height: 0.45rem; margin-top: -0.2rem; border: solid var(--notec); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .sf-toggle[aria-expanded="true"]::after { margin-top: 0.2rem; transform: rotate(225deg); }
+  .sf-reset { min-height: 2.6rem; color: var(--notec); }
+  :is(.sf-toggle, .sf-reset):hover { color: var(--accent); }
+  :is(.sf-toggle, .sf-reset):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+  .sf-count { position: absolute; top: 0; right: 0; line-height: 2.75rem; color: var(--notec); font-size: var(--fs-md); font-variant-numeric: tabular-nums; pointer-events: none; }
+  .sf-collapsed :is(fieldset, .sf-reset) { display: none; }
+  @media (max-width: 640px) { .summary-filters fieldset { padding-left: 0; } .summary-filters legend { flex-basis: 100%; margin: 0; padding-top: 0.45rem; } .summary-filters :is(.word, .tick) { min-height: 2.75rem; } }
   .sf-hidden { display: none !important; }
   .solutions-hidden .problem-group :is(.callout, .sol-none) { display: none !important; }
 </style>
@@ -124,7 +121,7 @@
       c.classList.toggle("callout-titled-expanded", open);
     });
     const count = box.querySelector(".sf-count");
-    if (count) count.textContent = `${shown} of ${total} shown`;
+    if (count) count.textContent = shown === total ? total : `${shown} of ${total}`;
   }
 
   // the facets this page can use: a facet with one value on the page is left out
@@ -187,7 +184,9 @@
         input.value = value;
         input.checked = g.type === "radio" ? s[g.key] === value
                       : PER_PAGE.includes(g.key) ? !s[g.key].includes(value) : s[g.key].includes(value);
+        label.className = g.type === "radio" ? "word" + (input.checked ? " active" : "") : "tick";
         input.addEventListener("change", () => {
+          if (g.type === "radio") fs.querySelectorAll(".word").forEach(w => w.classList.toggle("active", w === label));
           if (g.type === "radio") s[g.key] = value;
           else if (PER_PAGE.includes(g.key))
             s[g.key] = Array.from(fs.querySelectorAll("input:not(:checked)")).map(i => i.value);
@@ -206,7 +205,7 @@
     const reset = document.createElement("button");
     reset.type = "button";
     reset.textContent = "Reset";
-    reset.className = "btn btn-sm btn-link p-0 sf-reset";
+    reset.className = "sf-reset";
     reset.addEventListener("click", () => {
       history.replaceState(null, "", location.pathname + location.hash);   // drops ?topic=
       s = Object.assign({}, DEFAULT, Object.fromEntries(PER_PAGE.map(k => [k, []]))); save(key, s); box.innerHTML = ""; build(box, key, summary);
