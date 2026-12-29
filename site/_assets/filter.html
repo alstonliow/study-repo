@@ -276,6 +276,7 @@
   // Previous/next links at the bottom follow the course order of the first
   // selected course that contains this page.
   function applyNav(data, sel) {
+    if (window.StudyRail) window.StudyRail();
     const nav = document.querySelector("nav.page-navigation");
     if (!nav) return;
     if (navOriginal === null) navOriginal = nav.innerHTML;
@@ -303,6 +304,10 @@
       nav.innerHTML = "";
       nav.appendChild(navLink(flat[i - 1], flat[i - 1] && title(flat[i - 1]), "previous"));
       nav.appendChild(navLink(flat[i + 1], flat[i + 1] && title(flat[i + 1]), "next"));
+      const ch = data.order[c.id].find(x => x.pages.includes(here)), esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      if (window.StudyRail) window.StudyRail({ up: { t: esc(c.code), h: "courses/" + c.id + ".html" },
+        chapter: { t: esc(ch.title.replace(/^Chapter (\d+) · /, "$1 ")), h: ch.summary },
+        items: ch.pages.filter(p => leaves[p]).map(p => ({ t: esc(title(p)), h: p })) });
       return;
     }
   }
