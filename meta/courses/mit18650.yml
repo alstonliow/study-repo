@@ -10,6 +10,9 @@ outline_from: MIT 18.650 Statistics for Applications, Fall 2016 lecture slides (
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Learning path AI stage 6 (2026-12-28): added to the shared PCA note, not in the lecture
+  - prp-pca-lost-variance
+  - exm-pca-svd
 # CMU 36-705 problems (cmu36705hw-*) in notes this course covers (SPEC §13).
   - prob-cmu36705hw-6-q4
   - prob-cmu36705hw-7-q2
