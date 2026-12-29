@@ -18,7 +18,7 @@
 body:has(.path) > #quarto-content > #title-block-header { display: none; }          /* the page has its own heading */
 #quarto-content > .path { padding-top: 0; }                                        /* Quarto pads every child */
 .path a, .path a:hover, .path a:visited { color: inherit; text-decoration: none; }
-.path button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.path button:where(:not(.word)) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .path :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .path :is(h1, h2) { font-family: var(--serif); margin: 0; padding: 0; border: 0; font-weight: 600; letter-spacing: -.01em; color: var(--ink); opacity: 1; }
 .path :is(ol, ul) { list-style: none; margin: 0; padding: 0; }
@@ -180,8 +180,8 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
 .path .heads > .col { min-width: 0; }
 .path .heads .first { margin-top: 16px; }
 .path .first[hidden] { display: none; }
-.path .sec { margin-top: 40px; }
-.path .sec h2 { font-size: 1.7rem; }
+.path .sec { margin-top: 3rem; padding-top: 0.8rem; border-top: 2px solid var(--ink); }
+.path .sec h2 { font-size: 1.95rem; font-weight: 400; letter-spacing: -0.01em; }
 /* the algorithms stages as steps: each at its ratings, the goal a line across */
 .path .climb { position: relative; display: flex; column-gap: 12px; height: calc(var(--span) * .2px); margin: 4px 0 0 56px; }
 .path .climb .ln { position: absolute; left: -56px; width: 50px; height: 0; bottom: calc((var(--v) - var(--base)) * .2px); }
