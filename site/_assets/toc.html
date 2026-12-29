@@ -6,8 +6,8 @@
         The Exercises section lists its problems the same way, shown only while
         that section is being read: a progress dot
         (coloured by progress.html) and the exercise label, the source muted.
-     2. On narrow screens, where Quarto hides #TOC, a button at the right of the
-        top bar opens the same contents as a panel.
+     2. On narrow screens, where #TOC is hidden, a button in the bar's tools
+        opens the same contents as a panel.
      3. A reading-progress line: a thin accent bar along the left edge of the
         contents that fills as the page is read, and on narrow screens along
         the bottom edge of the top bar.
@@ -42,13 +42,11 @@
   .toc-progress i { display: block; width: 100%; height: 100%; background: var(--accent); transform-origin: top; transform: scaleY(0); }
   .toc-progress-m { display: none; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none; }
   .toc-progress-m i { display: block; width: 100%; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
-  .quarto-secondary-nav { position: relative; }
   main .anchor, main .block[id] { scroll-margin-top: 5rem; }
 
-  .toc-mob-btn { display: none; flex: none; margin-left: auto; border: 0; background: none; color: inherit;
-                 font-size: 1.2rem; line-height: 1; padding: 0.45rem 0.6rem; border-radius: var(--r-md); cursor: pointer; }
-  .toc-mob-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
-  .toc-mob { display: none; position: fixed; left: 0.6rem; right: 0.6rem; z-index: 1040; max-height: 65vh; overflow-y: auto;
+  #quarto-header .quarto-navbar-tools > .toc-mob-btn { display: none; order: -1; }
+  #quarto-header .toc-mob-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+  .toc-mob { font-family: "Source Sans 3", system-ui, sans-serif; display: none; position: fixed; left: 0.6rem; right: 0.6rem; z-index: 1040; max-height: 65vh; overflow-y: auto;
              padding: 0.6rem 0.9rem; background: var(--bs-body-bg); border: 1px solid var(--rule); border-radius: var(--r-lg);
              box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); }
   .toc-mob.open { display: block; }
@@ -57,7 +55,7 @@
   .toc-mob a { display: block; padding: 0.55rem 0.2rem; color: var(--bs-body-color); text-decoration: none; }
   .toc-mob a.toc-block { padding: 0.45rem 0 0.45rem 0.6rem; font-size: var(--fs-md); }
   .toc-mob .toc-blocks { display: block; margin: 0 0 0.3rem; }
-  @media (max-width: 991.98px) { .toc-mob-btn { display: inline-block; } .toc-progress-m { display: block; } }
+  @media (max-width: 991.98px) { #quarto-header .quarto-navbar-tools > .toc-mob-btn { display: grid; } .toc-progress-m { display: block; } }
 </style>
 <script>
 (function () {
@@ -231,7 +229,7 @@
 
   // ---- 3. reading progress (declared here, started below)
   const list0 = toc.querySelector(":scope > ul");
-  const bar0 = document.querySelector(".quarto-secondary-nav");
+  const bar0 = document.getElementById("quarto-header");
   let vLine = null, hLine = null;
   if (list0) {
     vLine = document.createElement("div");
@@ -271,7 +269,7 @@
   window.addEventListener("load", place);
 
   // ---- 2. narrow screens: the contents as a panel from the top bar
-  const bar = document.querySelector(".quarto-secondary-nav .container-fluid") || document.querySelector(".quarto-secondary-nav");
+  const bar = document.querySelector("#quarto-header .quarto-navbar-tools");
   const list = toc.querySelector(":scope > ul");
   if (!bar || !list) return;
   const btn = document.createElement("button");
@@ -280,7 +278,7 @@
   btn.setAttribute("aria-label", "On this page");
   btn.setAttribute("aria-expanded", "false");
   btn.innerHTML = '<i class="bi bi-list-nested" aria-hidden="true"></i>';
-  bar.appendChild(btn);
+  bar.prepend(btn);
   const panel = document.createElement("nav");
   panel.className = "toc-mob";
   panel.setAttribute("aria-label", "On this page");
@@ -291,13 +289,13 @@
       panel.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
       const sp = window.StudyProgress;
       if (sp && sp.stateOf) panel.querySelectorAll(".pg-dot[data-item]").forEach(d => { d.dataset.state = sp.stateOf(d.dataset.item); });
-      panel.style.top = (bar.getBoundingClientRect().bottom + 6) + "px";
+      panel.style.top = (document.getElementById("quarto-header").getBoundingClientRect().bottom + 6) + "px";
     }
     panel.classList.toggle("open", open);
     btn.setAttribute("aria-expanded", open ? "true" : "false");
   };
   btn.addEventListener("click", ev => {
-    ev.stopPropagation();   // the bar itself opens the sidebar drawer
+    ev.stopPropagation();
     set(!panel.classList.contains("open"));
   });
   panel.addEventListener("click", ev => { if (ev.target.closest("a")) set(false); });
