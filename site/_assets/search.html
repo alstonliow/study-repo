@@ -18,11 +18,19 @@
      Opened by the navbar button, "/", "s" and Ctrl/Cmd-K (not "f": the sidebar
      filter uses it). Quarto's own search widget is hidden. -->
 <style>
-  #quarto-search { display: none !important; }
-  .sp-open { background: none; border: 0; color: inherit; opacity: 0.75; padding: 0.25rem 0.55rem; font-size: 1rem; line-height: 1;
-             border-radius: var(--r-md); cursor: pointer; }
-  .navbar .sp-open { color: var(--bs-navbar-color); }
-  .sp-open:hover, .sp-open:focus-visible { opacity: 1; background: rgba(127, 127, 127, 0.2); }
+  /* a field in the bar on wide screens, an icon on others; Quarto's box holds it, so its room is there from the start */
+  #quarto-search { display: block !important; width: 15.6rem; height: 2.25rem; }
+  #quarto-search > :not(.sp-open) { display: none !important; }
+  .sp-open { display: flex; align-items: center; gap: 0.6rem; width: 100%; height: 100%; padding: 0 0.75rem; border: 1px solid color-mix(in srgb, var(--bs-body-color) 24%, transparent); border-radius: var(--r-md);
+             background: none; color: var(--notec); font: 400 var(--fs-ui)/1 "Source Sans 3", system-ui, sans-serif; cursor: pointer; }
+  .sp-open::after { content: "Search"; }
+  .sp-open:hover, .sp-open:focus-visible { border-color: var(--accent); color: var(--bs-body-color); }
+  @media (max-width: 1099.98px) {
+    #quarto-search { width: auto; }
+    .sp-open { display: grid; place-items: center; width: 2.25rem; padding: 0; border: 0; color: var(--bs-body-color); font-size: 1.1rem; }
+    .sp-open::after { content: none; }
+    .sp-open:hover { color: var(--accent); }
+  }
   #sp { position: fixed; inset: 0; z-index: 2000; display: flex; justify-content: center; align-items: flex-start; padding: 9vh 1rem 1rem; }
   #sp[hidden] { display: none; }
   #sp .sp-back { position: absolute; inset: 0; background: rgba(20, 22, 26, 0.45); }   /* tokens:allow scrim */
@@ -574,9 +582,7 @@
     b.innerHTML = '<i class="bi bi-search"></i>';
     b.addEventListener("click", e => { e.preventDefault(); open(); });
     ["pointerenter", "focus"].forEach(ev => b.addEventListener(ev, () => loadIndex(), { once: true }));   // about to search
-    // beside the dark-mode switch, where the navbar keeps its tools; else where Quarto's box was
-    const tools = document.querySelector(".navbar .quarto-navbar-tools");
-    tools ? tools.appendChild(b) : host.parentNode.insertBefore(b, host);
+    host.prepend(b);
   }
   button();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", button);
