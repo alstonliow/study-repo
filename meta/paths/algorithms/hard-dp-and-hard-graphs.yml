@@ -1,0 +1,177 @@
+# Algorithms stage 7, 1900-2300 (meta/SPEC.md §17.17). List decided 2026-12-28 in a meeting (prover,
+# coder, coach) that the owner delegated; he can still change it.
+# Two lines. `topics`: problems, topics in learning order, problems from easy to hard.
+# `theory`: what to read, write in C++, prove and hand in.
+# Titles, judges, ratings and links are not written here: they come from the notes and resource files.
+topics:
+- title: Subsets
+  read:
+  - cs/dp-intervals-trees-subsets/bitmask-dp
+  - cs/search-and-bits/meet-in-the-middle
+  problems:
+  - res-cses-hamiltonian-flights
+  - res-cses-elevator-rides
+  - res-codeforces-kefa-and-dishes
+  - res-cses-counting-tilings
+  - res-codeforces-fish
+  - res-codeforces-shuffling-songs
+  - res-codeforces-looking-for-order
+  - res-cses-meet-in-the-middle
+  - res-codeforces-maximum-subsequence
+  - res-codeforces-xor-paths
+  optional:
+  - res-cses-counting-tilings
+  - res-codeforces-shuffling-songs
+- title: Digits
+  read:
+  - cs/dp-intervals-trees-subsets/digit-dp
+  problems:
+  - res-cses-counting-numbers
+  - res-codeforces-travelling-salesman-and-special-numbers
+  - res-codeforces-classy-numbers
+  - res-codeforces-little-elephant-and-elections
+  - res-codeforces-roman-and-numbers
+  - res-cses-removing-digits-ii
+  - res-codeforces-random-task
+  - res-codeforces-magic-numbers
+  - res-codeforces-salazar-slytherin-s-locket
+  - res-codeforces-segment-sum
+  optional:
+  - res-cses-removing-digits-ii
+  - res-codeforces-random-task
+  - res-codeforces-salazar-slytherin-s-locket
+- title: Faster Transitions
+  read:
+  - cs/algorithm-design/faster-transitions
+  - cs/dp-intervals-trees-subsets/convex-hull-trick
+  problems:
+  - res-codeforces-subsequences
+  - res-codeforces-blocking-elements
+  - res-codeforces-babaei-and-birthday-cake
+  - res-codeforces-pillars
+  - res-codeforces-pictures-with-kittens-hard-version
+  - res-codeforces-watching-fireworks-is-fun
+  - res-codeforces-optimal-partition
+  - res-cses-monster-game-i
+  - res-codeforces-kalila-and-dimna-in-the-logging-industry
+  - res-cses-monster-game-ii
+  optional:
+  - res-cses-monster-game-ii
+- title: Constructions and Interaction
+  read:
+  - cs/greedy/construction-arguments
+  - cs/algorithm-patterns/interactive-problems
+  problems:
+  - res-cses-hidden-permutation
+  - res-codeforces-lost-tree
+  - res-codeforces-prime-xor-coloring
+  - res-codeforces-guessing-the-greatest-hard-version
+  - res-codeforces-xor-construction
+  - res-codeforces-guess-the-string
+  - res-codeforces-dual-hard-version
+  - res-codeforces-engineer-artem
+  - res-codeforces-gcd-queries
+  - res-codeforces-ehab-s-last-corollary
+  optional:
+  - res-codeforces-lost-tree
+- title: Strongly Connected Components and 2-SAT
+  read:
+  - cs/graph-algorithms/strongly-connected-components
+  - cs/graph-algorithms/two-satisfiability
+  problems:
+  - res-cses-flight-routes-check
+  - res-cses-planets-and-kingdoms
+  - res-codeforces-checkposts
+  - res-cses-coin-collector
+  - res-codeforces-reachability-from-the-capital
+  - res-codeforces-transitive-graph
+  - res-cses-giant-pizza
+  - res-codeforces-national-property
+  - res-codeforces-plus-minus-one
+  - res-cses-new-flight-routes
+  optional:
+  - res-cses-new-flight-routes
+- title: Bridges
+  read:
+  - cs/graph-algorithms/bridges-and-articulation-points
+  problems:
+  - res-cses-necessary-roads
+  - res-cses-necessary-cities
+  - res-cses-strongly-connected-edges
+  - res-codeforces-cutting-figure
+  - res-codeforces-non-academic-problem
+  - res-codeforces-we-need-more-bosses
+  - res-codeforces-cactus
+  - res-codeforces-pursuit-for-artifacts
+  - res-cses-network-renovation
+  - res-codeforces-tourist-reform
+  optional:
+  - res-cses-network-renovation
+  - res-codeforces-tourist-reform
+- title: Flows and Matchings
+  read:
+  - cs/graph-optimization/ford-fulkerson
+  - cs/graph-optimization/flow-applications
+  - cs/graph-optimization/bipartite-matching
+  problems:
+  - res-cses-download-speed
+  - res-cses-police-chase
+  - res-cses-distinct-routes
+  - res-cses-school-dance
+  - res-cses-coin-grid
+  - res-cses-grid-puzzle-i
+  - res-codeforces-soldier-and-traveling
+  - res-codeforces-array-and-operations
+  - res-codeforces-delivery-bears
+  optional:
+  - res-cses-grid-puzzle-i
+theory:
+- title: Depth-first search
+  read:
+  - cs/graph-algorithms/strongly-connected-components
+  - cs/graph-algorithms/two-satisfiability
+  - cs/graph-algorithms/bridges-and-articulation-points
+  prove:
+  - lem-scc-finishing
+  - thm-kosaraju
+  - thm-two-sat
+  - thm-bridges
+- title: Maximum flow
+  read:
+  - cs/graph-optimization/maximum-flow
+  - cs/graph-optimization/ford-fulkerson
+  - cs/graph-optimization/flow-decomposition
+  code:
+  - id: edmonds-karp
+    title: Edmonds–Karp
+    block: def-ford-fulkerson
+  prove:
+  - lem-augment
+  - thm-max-flow-min-cut
+  - cor-integral-flow
+  - thm-edmonds-karp
+  - thm-flow-decomposition
+  homework:
+  - prob-mit6046s15-7-q1
+- title: Flows at work
+  read:
+  - cs/graph-optimization/flow-applications
+  - math/discrete/graph/bipartite-graphs
+  - cs/graph-optimization/bipartite-matching
+  prove:
+  - thm-matching-by-flow
+  - prp-cover-from-residual
+  homework:
+  - prob-mit6046s15-7-q3
+  - prob-clrs3e-26-q2
+- title: NP-completeness
+  read:
+  - cs/time-complexity/np-complete-reductions
+  prove:
+  - thm-independent-set-np-complete
+  - cor-vertex-cover-clique
+  - thm-subset-sum-np-complete
+  - cor-partition-np-complete
+  homework:
+  - prob-mit6046s15-8-q2
+  - prob-clrs3e-34-q2
