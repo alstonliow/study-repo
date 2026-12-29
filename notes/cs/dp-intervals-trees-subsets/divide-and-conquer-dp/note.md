@@ -56,7 +56,7 @@ If the split property holds and $c(p,i)$ can be evaluated in $O(1)$ time, a laye
 
 ::: {#exm-dc-opt-1 .example name="Splitting an array into $k$ groups"}
 
-To split $x_1,\dots,x_n$ into $k$ groups minimising the sum of $(\text{group sum})^2$, take $c(p,i)=(S_i-S_p)^2$ with prefix sums $S$. Since $x\mapsto x^2$ is convex, $c$ satisfies the quadrangle inequality, so each layer is solved by Theorem @thm-dc-opt-algorithm. Group costs such as "number of distinct values" are evaluated by moving two pointers while the recursion runs, which keeps the amortised cost of $c$ low.
+To split $x_1,\dots,x_n$ into $k$ groups minimising the sum of $(\text{group sum})^2$, take $c(p,i)=(S_i-S_p)^2$ with prefix sums $S$. If all $x_i\ge0$, then, since $x\mapsto x^2$ is convex, $c$ satisfies the quadrangle inequality, so each layer is solved by Theorem @thm-dc-opt-algorithm. Group costs such as "number of distinct values" are evaluated by moving two pointers while the recursion runs, which keeps the amortised cost of $c$ low.
 
 :::
 
@@ -89,4 +89,4 @@ To split $x_1,\dots,x_n$ into $k$ groups minimising the sum of $(\text{group sum
 The recursion of @exm-dc-opt-2: each call takes the middle index, scans only the split points between its two bounds, and passes the best one down as a bound to its two halves.
 :::
 
-The condition is easy to check by the "inequality of mixed differences": $c(a,d)-c(b,d)$ must be non-increasing in $d$... for $a<b$ the difference $c(b,d)-c(a,d)$ must be monotone in $d$. When the layers are not needed one at a time, the convex hull trick (@sec-cs-dp-intervals-trees-subsets-convex-hull-trick) or Knuth's optimization (@sec-cs-dp-intervals-trees-subsets-knuth-optimization) may apply.
+To check the condition, verify this: for $a<b$ the difference $c(a,d)-c(b,d)$ must not decrease as $d$ grows. When the layers are not needed one at a time, the convex hull trick (@sec-cs-dp-intervals-trees-subsets-convex-hull-trick) or Knuth's optimization (@sec-cs-dp-intervals-trees-subsets-knuth-optimization) may apply.
