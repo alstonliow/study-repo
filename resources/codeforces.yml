@@ -2134,7 +2134,7 @@ nodes:
   kind: problem
   title: Guessing the Greatest (hard version)
   at: {web: '1486C2'}
-  url: https://codeforces.com/problemset/problem/1486/C
+  url: https://codeforces.com/problemset/problem/1486/C2
   cf_rating: 1900
   practises: [cs/algorithm-patterns/interactive-problems, cs/sorting/binary-search]
 - id: res-codeforces-array-stabilization-gcd-version
