@@ -8,8 +8,8 @@
      pages, split by section ids (S3, S3.SS1, A1); PDF originals are drawn with
      pdf.js, fetched from a pinned version and checked against its hash.
      The URL keeps tab and node: #summary, #full, #full/<node>, #sections/<node>.
-     Layout (item 10): the contents take the place of the site's sidebar (a
-     link switches back), each section shows its row of note links, the text
+     Layout (item 10): the contents on the left (a panel from the bar on
+     narrow screens), each section shows its row of note links, the text
      keeps a reading width with our layer beside it on wide screens, the tab
      bar stays in view, arrow keys move between sections, citations and
      footnotes open a popover, and the last section opened is remembered in
@@ -36,21 +36,18 @@
   .pr-continue { font-size: var(--fs-md); padding-bottom: 0.35rem; }
   .pr-source { font-size: var(--fs-sm); color: var(--pr-muted); margin: 0 0 0.8rem; }
   .pr-pane-summary { max-width: 50rem; }
-  /* contents: in the site sidebar (item 10.1), or beside the view when there is none */
-  html.pr-paper:not(.pr-sitenav) #quarto-sidebar .sidebar-menu-container { display: none; }
-  html.pr-paper.pr-sitenav #quarto-sidebar .pr-tree { display: none; }
-  .pr-side { font-family: "Source Sans 3", system-ui, sans-serif; font-size: var(--fs-md); padding: 0.4rem 0.2rem 1rem; }
-  .pr-switch { display: block; font-size: var(--fs-sm); margin: 0.2rem 0 0.7rem; text-decoration: none; }
+  /* contents: on the left of the view (item 10.1), as a note's rail; on narrow screens a panel from the bar's contents button */
+  .pr-side { position: sticky; top: calc(var(--pr-top, 0px) + 0.6rem); max-height: calc(100vh - var(--pr-top, 0px) - 1.2rem); overflow: auto; padding: 0.4rem 0 1rem;
+    font-family: "Source Sans 3", system-ui, sans-serif; font-size: var(--fs-md); scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
   .pr-side-title { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
     color: var(--bs-secondary-color); margin-bottom: 0.4rem; }
-  .pr-body { display: block; }
-  .pr-body.pr-own-contents { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.2rem; align-items: start; }
-  .pr-body.pr-own-contents > .pr-tree { position: sticky; top: 4.5rem; max-height: calc(100vh - 6rem); overflow: auto; }
-  @media (max-width: 900px) { .pr-body.pr-own-contents { grid-template-columns: minmax(0, 1fr); } }
+  .pr-body { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2.6rem; align-items: start; }
+  @media (max-width: 991.98px) { .pr-body { display: block; } .pr-side { display: none; } }
   .pr-tree ul { list-style: none; margin: 0; padding-left: 0.8rem; }
   .pr-tree > ul { padding-left: 0; }
   .pr-tree li { margin: 0.18rem 0; line-height: 1.3; }
   .pr-tree a { text-decoration: none; color: inherit; }
+  .toc-mob .pr-tree a { display: inline-block; }
   .pr-tree a.pr-here { font-weight: 700; color: var(--bs-link-color); }
   .pr-tree .pr-num { color: var(--bs-secondary-color); margin-right: 0.3rem; }
   .pr-dot { border: 0; background: none; padding: 0 0.2rem; color: var(--bs-link-color); font-size: 0.6rem;
@@ -195,8 +192,6 @@
     .pr-src { padding: 0.3rem 0 0.4rem 0.5rem; margin-left: auto; }
     .pr-where ~ .pr-src, .pr-barnav ~ .pr-src { margin-left: 0.3rem; }
   }
-  /* full-width page: let the article use the freed columns */
-  html.pr-paper.sb-hidden #quarto-content.page-columns > main { grid-column: page-start / page-end; }
 </style>
 <script>
 (function () {
@@ -409,31 +404,29 @@
   if (summary) { summary.classList.add("pr-pane-summary"); view.appendChild(summary); }
   view.append(fullPane, secPane);
 
-  // contents in the sidebar (item 10.1); without one, beside the view
-  const sidebar = document.getElementById("quarto-sidebar");
-  if (sidebar) {
-    const side = el("div", "pr-side");
-    const sw = link("", "#");
-    sw.className = "pr-switch";
-    const setSw = () => { sw.textContent = document.documentElement.classList.contains("pr-sitenav") ? "← Paper contents" : "← Site navigation"; };
-    sw.addEventListener("click", e => { e.preventDefault(); document.documentElement.classList.toggle("pr-sitenav"); setSw(); });
-    setSw();
-    const t = makeTree();
-    const head = el("div", "pr-side-title pr-tree", "Contents");
-    side.append(sw, head, t);
-    const menu = sidebar.querySelector(".sidebar-menu-container");
-    menu ? sidebar.insertBefore(side, menu) : sidebar.appendChild(side);
-    // on narrow screens the sidebar is a drawer: close it once a section is chosen
-    t.addEventListener("click", e => {
-      if (e.target.closest("a[data-node]") && sidebar.classList.contains("show")) {
-        const glass = document.getElementById("quarto-sidebar-glass");
-        if (glass) glass.click();
-      }
-    });
-    body.appendChild(view);
-  } else {
-    body.classList.add("pr-own-contents");
-    body.append(makeTree(), view);
+  // contents on the left of the view (item 10.1); on narrow screens a panel from the bar, as a note's (toc.html)
+  const side = el("div", "pr-side");
+  side.append(el("div", "pr-side-title", "Contents"), makeTree());
+  body.append(side, view);
+  const tools = document.querySelector("#quarto-header .quarto-navbar-tools");
+  if (tools) {
+    const btn = el("button", "toc-mob-btn"), panel = el("div", "toc-mob");
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Contents");
+    btn.innerHTML = '<i class="bi bi-list-nested" aria-hidden="true"></i>';
+    panel.appendChild(makeTree());
+    const set = open => {
+      if (open) panel.style.top = (document.getElementById("quarto-header").getBoundingClientRect().bottom + 6) + "px";
+      panel.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", String(open));
+    };
+    set(false);
+    btn.addEventListener("click", ev => { ev.stopPropagation(); set(!panel.classList.contains("open")); });
+    document.addEventListener("click", ev => { if (!panel.contains(ev.target) || ev.target.closest("a")) set(false); });
+    document.addEventListener("keydown", ev => { if (ev.key === "Escape") set(false); });
+    window.addEventListener("resize", () => set(false));
+    tools.prepend(btn);
+    document.body.appendChild(panel);
   }
 
   // the bar stays below the site header while that header is shown

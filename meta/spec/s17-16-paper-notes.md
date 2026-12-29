@@ -393,8 +393,8 @@ is opened, as a PDF viewer would.
       section: previous and next again, and the whole contents, folded.
    4. A **contents panel** shows the whole node tree with numbers and our
       titles, marks the nodes that cover or introduce something, and in
-      either tab jumps to that node. It takes the place of the site's
-      sidebar (item 10.1); our titles appear only here and in the
+      either tab jumps to that node. It stands at the left of the view
+      (item 10.1); our titles appear only here and in the
       breadcrumb. The URL keeps the tab and node
       (`#sections/res-…-pretraining-tasks`), so a section can be linked.
    5. Every view names the source with one short link, for example
@@ -437,12 +437,14 @@ is opened, as a PDF viewer would.
    kept as records outside the reader's browser (private records,
    §17.16.9; item 10.6 is not one); hosts other than arXiv; storing or
    caching any copy of a paper; splitting a PDF finer than pages.
-10. **Layout** (amended 2026-12-04, approved by the owner). How the paper page is laid
+10. **Layout** (amended 2026-12-04, approved by the owner; items 1 and 3
+    amended 2026-12-29 with the site's redesign). How the paper page is laid
     out; item 4 says what it holds.
-    1. **Contents in the sidebar.** On a paper page with a reader, the left
-       sidebar shows the contents panel instead of the site navigation,
-       with a link at its top that switches back to the site navigation.
-       On narrow screens it opens as the site's sidebar drawer does.
+    1. **Contents at the left.** On a paper page with a reader, the contents
+       panel is the left column of the view and stays while the text
+       scrolls. On narrow screens a button in the top bar opens it, as it
+       opens the contents of a note. The site navigation is in the drawer
+       behind Topics, as on every page.
     2. **Links to notes.** Every node that introduces or covers something
        shows a row of links under its heading, in both the Sections and
        the Full tab: one per referenced note or block, Introduces first,
@@ -457,7 +459,8 @@ is opened, as a PDF viewer would.
        - wide (1400 px and up): contents | text | our layer, the layer
          staying in view while the text scrolls;
        - medium: contents | text, the layer at the top of the section;
-       - narrow (below 768 px): one column, the contents in the drawer.
+       - narrow (below 992 px): one column, the contents behind the button
+         in the top bar.
     4. **Header.** Year, authors, status, then short links: the original,
        the Library entry, and the reading courses that include the paper.
        Introduces, Builds on and Built on by move into the Summary tab.
