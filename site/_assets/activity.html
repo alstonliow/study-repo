@@ -1,13 +1,14 @@
-<!-- Home-page activity heatmap: the last 53 weeks of progress marks, one square per day, counted from the
+<!-- Activity heatmap: the last 53 weeks of progress marks, one square per day, counted from the
      browser's change log (StudyProgress.log(), progress.html). Columns are weeks (Monday first), the shade is
      the number of marks that day (local time), the segmented control filters by state, and a click (or the
      arrow keys and Enter) lists that day's marks with links, notes and exercises apart (a practice problem shows its title and judge and links to its card on the Practice page; an exercise
      shows its label and its note's title; blocks are listed under their note, and hovering a note opens a card of its
      blocks as dots). Titles and labels come from StudySite.items (site-data.html). Nothing is
-     stored or sent anywhere. Mounts into #activity (build/web.py home_header). -->
+     stored or sent anywhere. Mounts into #activity, at the end of the overview of the paths (build/web.py paths_page). -->
 <style>
+  .path-all:has(~ .act) { padding-bottom: 0; }
   .act { --act-cell: 11px; --act-gap: 2px; --act-empty: color-mix(in srgb, var(--bs-body-color) 9%, transparent);
-         margin: 0 0 1.8rem; font-family: "Source Sans 3", system-ui, sans-serif; }
+         box-sizing: border-box; width: 100%; max-width: calc(var(--page) + 2 * var(--edge)); margin: 0 auto; padding: 0.9rem var(--edge) 5rem; font-family: "Source Sans 3", system-ui, sans-serif; }
   .act-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.4rem; margin-bottom: 0.7rem; }
   .act-stats { display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; }
   .act-stat b { display: block; font-size: 1.25rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
