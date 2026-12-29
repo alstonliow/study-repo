@@ -53,7 +53,7 @@ Dijkstra's algorithm from $s$ on the graph of @exm-dijkstra-1.
 5. Length: 30–150 s at 1×. Text on the canvas is a one-line narration, the
    pseudocode, and labels; explanations stay in the note.
 6. **Contract v2** (phase 0b, 2026-12-14; `src/lib/contract.ts`), for the
-   synced HTML pseudocode and the scrollytelling mode of phase 0c. Every mark
+   synced HTML pseudocode and the list of steps of the player. Every mark
    records the event it belongs to (`mark(title, {of: event})`; a family's
    step and its key frame share one event), the pseudocode lines lit at that
    moment and the narration under the canvas; the pseudocode and the caption
@@ -234,48 +234,61 @@ Dijkstra's algorithm from $s$ on the graph of @exm-dijkstra-1.
    out (`build/transforms.py`, `show_animations`). Its caption and number are
    those of any figure.
 1. `build/web.py` emits an `.animation` block as a player: poster (first key
-   frame), a code slot, the control bar, then the key frames as a strip of
-   captioned thumbnails that also navigate. Both themes' images are in the
-   page; the site theme picks one. The player itself is `anim/src/player/`
-   (shared with the viewer page; player 2.0, phase 0c, 2026-12-14), its
-   styles `player.css`, bundled into the site's styles; its colours are the
-   `anim` tokens as `--anim-<role>`, tints mixed from them in OKLCH, no colour
+   frame), a narration line, a panel, the control bar, then the key frames as
+   one row of captioned thumbnails that slides sideways and also navigates.
+   Both themes' images are in the page; the site theme picks one. The player
+   itself is `anim/src/player/` (shared with the viewer page; player 2.0,
+   phase 0c, 2026-12-14; its interface redone 2026-12-29), its styles
+   `player.css`, bundled into the site's styles; its colours are the `anim`
+   tokens as `--anim-<role>`, tints mixed from them in OKLCH, no colour
    literal (a test checks). Files: `player.ts` (entry: `mount`, `preload`,
    `engine`), `engine.ts` (one scene: the Motion Canvas player and stage, and
    the contract computed in the browser with `contractDocs`, the function the
    export writes `events.json` and `steps.json` with), `mount.ts` (chrome,
-   keys, deep links), `code.ts`, `scrolly.ts`, `compare.ts`, `pip.ts`,
-   `tip.ts`, `thumbs.ts`, and `steps.ts` (plain arithmetic, tested).
-2. **Pseudocode beside the canvas.** The note's pseudocode is set as HTML
-   in `.anim-code` from the scene's data (`anim/gen/<id>.json`, bundled with
-   the scene), its maths as SVG from the runtime's own MathJax (the page's
-   MathJax is never touched). Decision: the web player **crops** the canvas
-   left of its pseudocode column (`CODE_SPLIT` in `src/lib/layouts.ts`, one
-   grid unit before the column; the export writes it to the manifest as
-   `split`, and `web.py` sets the crop from it, so the poster is cropped
-   before the runtime loads). Hiding the column inside the scene would change
-   the layout the key-frame checks pass; cropping keeps every frame identical
-   to the key frames, which with the PDF keep the whole canvas. The lines lit
-   at the current step are lit in HTML too, under one marker that glides from
-   line to line; a click on a line (or Enter, with ↑/↓ moving between lines)
-   seeks to the next event that runs it and plays that event. Lines no event
-   lights are not links.
-3. **Stepping.** Steps are the contract's steps; a step is shown *settled*
-   (its key frame, else the frame before the next step). Forward by one
-   plays that step's motion and stops where it settles; back, key-frame jumps
-   and deep links jump. The scrubber is free.
-4. **Event minimap.** Above the scrubber, one segment per event of
-   `events.json`, coloured by its kind (`eventRole`: look, wait, change,
-   fail, finish, set up; other kinds grey); the current event is full
-   colour. Hovering shows a peek: a live thumbnail of that event settled,
-   drawn by a second engine of the scene at a fifth of the size (the nearest
-   key-frame PNG stands in until it is ready), with the event's kind and step.
-5. **Modes**, switched by icon buttons in the bar (no hint text, owner rule;
-   tooltips give the name and key):
-   - *scrollytelling*: the steps (title, narration, key-frame caption) become
-     beats that scroll past a sticky stage; the beat crossing the reading
-     line below the stage is the current one, moving on by one plays its
-     step, a jump shows it settled. An alternative view, never the default;
+   keys, deep links), `code.ts`, `list.ts`, `compare.ts`, `tip.ts`, and
+   `steps.ts` (plain arithmetic, tested).
+2. **The drawing alone on the canvas; words are HTML.** The web player crops
+   the canvas to the drawing: left of the pseudocode column (`CODE_SPLIT` in
+   `src/lib/layouts.ts`; the export writes it to the manifest as `split`, and
+   `web.py` sets the crop from it, so the poster is cropped before the
+   runtime loads), below the title and above the narration (`WEB_CUT`, the
+   same for every scene; `--cut-top` and `--cut-h` in `player.css`, a test
+   compares them). A scene keeps everything it draws inside its stage and
+   docks, so nothing crosses these lines. Hiding the parts inside the scene
+   would change the layout the key-frame checks pass; cropping keeps every
+   frame identical to the key frames, which with the PDF keep the whole
+   canvas. The narration (`say`) stands under the drawing at reading size, in
+   a place as high as the scene's longest one, so nothing moves from step to
+   step.
+3. **The panel** beside the drawing (under it on a phone) holds the note's
+   pseudocode, set as HTML from the scene's data (`anim/gen/<id>.json`,
+   bundled with the scene), its maths as SVG from the runtime's own MathJax
+   (the page's MathJax is never touched). The lines lit at the current step
+   are lit under one marker that glides from line to line; a click on a line
+   (or Enter, with ↑/↓ moving between lines) seeks to the next event that runs
+   it and plays that event. Lines no event lights are not links. A button (S)
+   puts the **list of steps** in its place: every narration of the run, the
+   key frames with their titles as landmarks, the current one marked; a click
+   goes there.
+4. **Stepping.** Steps are the contract's steps, with neighbours that say the
+   same (a motion and its key frame) taken as one (`beats`), so one press is
+   one new sentence. A step is shown *settled* (its key frame, else the frame
+   before the next step). Forward by one plays that step's motion and stops
+   where it settles, a press while it plays finishes it at once; back,
+   key-frame jumps and deep links jump, the text and the lit lines at once and
+   the canvas as soon as it is drawn. Before the first use the player stands
+   at the poster's step.
+   **The track** is the only timeline: one segment per step, as long as it
+   plays, a dot over each key frame, the current step in colour. A click shows
+   that step settled; a drag moves freely and then plays on to where the step
+   settles; under the mouse stands the step's narration. A finger scrubs only
+   once it moves sideways, so scrolling past changes nothing. Keyboard and
+   assistive technology use the range input under it (one step at a time).
+5. **Bar and modes.** Step back, play (replay at the end), step on, the
+   track, the step's number, speed (one button: 1, 1.5, 2, 0.5), the list,
+   full screen (not where the browser has none, an iPhone). Icon buttons with
+   tooltips that give the name and key, no hint text (owner rule). A click on
+   the drawing plays and pauses; a swipe across it steps.
    - *compare*: a second scene beside the first, configured in
      `anim/compare.yml` (`left`, `right`, `by`: step, key or time; `demo`:
      viewer only). The second follows the first through a piecewise-linear
@@ -283,35 +296,36 @@ Dijkstra's algorithm from $s$ on the graph of @exm-dijkstra-1.
      i at each scene's own pace. On the website both players of a non-demo
      pair get the switch. The demo pairs Dijkstra with the gallery (its own
      build and runtime) on the viewer page: `?id=fig-dijkstra-2&compare=gallery&by=key`.
-     `make check` checks the file;
-   - *picture in picture*: Document Picture-in-Picture (Chrome) moves the
-     whole stage into the floating window and back; Safari streams the
-     canvas into a video in picture-in-picture; Firefox has neither and gets
-     no button. The player keeps running off screen while in it;
-   - *full screen*: the stage, canvas and pseudocode side by side.
-   Mode switches run as view transitions where the browser has them.
+     `make check` checks the file.
+   Taken out 2026-12-29 (meeting of six readers: they took room from the
+   drawing and doubled what the track and the list do): scrollytelling,
+   picture in picture, the event minimap with its peek.
 6. **Deep links.** `#<block-id>@<step>` (step from 1) scrolls to the
    player, mounts it at once and shows that step settled; once the reader has
    used the player, the address follows the step through
    `history.replaceState` (at most four times a second). `hashchange` is
    followed too.
-7. **Layout.** The player is a container (`container-type: inline-size`):
-   from 34rem of stage the canvas and the pseudocode sit side by side, below
-   that the pseudocode goes under the canvas (scrolling within 14.5em), and
-   under 34rem of player the key-frame and speed controls and step titles go.
-   Tooltips and the peek use CSS anchor positioning (a script places them
-   where it is missing).
+7. **Layout.** The drawing is as large as the window allows. On a wide window
+   the player runs out of the text column to the right, up to 1200 px
+   (`fit` in `site/_assets/anim.html`); the right margin (table of contents)
+   fades while a player lies over it. On a phone it takes the whole width.
+   The player is a container (`container-type: inline-size`): from 34rem of
+   stage the drawing and the panel sit side by side, in a low window the
+   drawing gives way so that it, the narration and the bar are seen together;
+   below 34rem the panel goes under the drawing (scrolling within 13.5em) and
+   the track takes a row of its own above larger buttons (at least 42 px).
+   Tooltips use CSS anchor positioning (a script places them where it is
+   missing).
 8. **Accessibility.** Keys while the player has focus: Space or K play and
    pause, ←/→ step, Shift+←/→ key frame, `,`/`.` one frame, Home/End,
-   1–9 key frame n, F full screen, S scrollytelling, C compare, P
-   picture in picture, Esc leaves a mode. A polite live region reads each
-   step's title and narration once the reader has used the player; the
-   scrubber's value text names the step. Visible focus rings
-   (`--anim-current`, 2 px). `prefers-reduced-motion`: no autoplay, no
-   transitions, the key frames first; play becomes a slideshow of key frames
-   (one every 3 s at 1×) and every step jumps to where it settles.
+   1–9 key frame n, S list of steps, F full screen, C compare; a focused
+   button keeps its own Space. The narration is a polite live region, silent
+   while the run plays; the range input's value text names the step. Visible
+   focus rings (`--anim-current`, 2 px). `prefers-reduced-motion`: no
+   autoplay, no transitions; play becomes a slideshow of key frames (one
+   every 3 s at 1×) and every step jumps to where it settles.
    `tests/player.test.ts` checks the chrome's contrast in both themes (text
-   4.5:1, controls 3:1).
+   4.5:1, controls 3:1). What a scene dims stays readable (`DIM` 0.45).
 9. **Loading.** The Motion Canvas runtime (with MathJax, `src/lib` and the
    player's chrome) is one shared file, about 0.71 MB gzip (budget 1 MB);
    the eight fonts are files of their own (`dist/assets/`, 0.17 MB, fetched
@@ -378,9 +392,9 @@ their titles and captions; the block caption below (§15). `build/book.py`,
    writes an mp4 and `build/anim_sheet.py` the day/night and deuteranopia
    contact sheets for review.
 4. The player (§18.5): `tests/player.test.ts` checks its arithmetic (steps,
-   settling, line seeks, deep links, the compare warp, event roles), the
-   contrast of its chrome and that `player.css` has no colour literal; `make
-   check` checks `anim/compare.yml` (both sides are animation blocks, the
+   settling, line seeks, deep links, the compare warp), its crop against
+   `layouts.ts`, the contrast of its chrome and that `player.css` has no
+   colour literal; `make check` checks `anim/compare.yml` (both sides are animation blocks, the
    gallery only in a demo pair, `by` is step, key or time, no pair twice).
 
 ### 18.8 Workflow

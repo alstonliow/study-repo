@@ -16,8 +16,8 @@ gen/<id>.json                from the note: caption, algorithm source and its li
 src/player/                  the player 2.0 (website and viewer; SPEC §18.5): player.ts entry
                              (mount, preload, engine), engine.ts (one scene + its contract),
                              mount.ts (chrome, keys, deep links), code.ts (HTML pseudocode),
-                             scrolly.ts, compare.ts, pip.ts, tip.ts (anchor-positioned tooltips),
-                             thumbs.ts (minimap peeks), steps.ts (plain arithmetic, tested),
+                             list.ts (the list of steps), compare.ts, tip.ts (anchor-positioned
+                             tooltips), steps.ts (plain arithmetic, tested),
                              player.css, layout.ts (the key-frame text check)
 compare.yml                  compare-mode pairs (left, right, by: step|key|time, demo)
 src/lib/theme.ts             colours by role from tokens.gen.ts (make tokens); fonts
@@ -87,15 +87,15 @@ anim/output-gallery/gallery <dir>` (day|night pairs and deuteranopia).
 In `anim/`: `npm run dev` (Motion Canvas editor), `npm test`, `npm run serve`
 then http://127.0.0.1:5180/viewer/index.html?id=fig-dijkstra-2.
 
-The web player crops the canvas left of its pseudocode column (`CODE_SPLIT`,
-written to the manifest as `split`) and shows the pseudocode as HTML beside it,
-synced both ways. Modes: scrollytelling, compare, picture in picture, full
-screen. Deep links: `#<id>@<step>`. Compare demo (gallery from its own build):
+The web player crops the canvas to the drawing (`CODE_SPLIT`, written to the
+manifest as `split`, and `WEB_CUT`) and shows the narration and the pseudocode
+as HTML beside it, the pseudocode synced both ways. Deep links: `#<id>@<step>`.
+Compare demo (gallery from its own build):
 http://127.0.0.1:5180/viewer/index.html?id=fig-dijkstra-2&compare=gallery&by=key
 
 Player keys (while it has focus): Space/K play/pause, ←/→ step (forward plays
 the step), Shift+←/→ key frame, `,`/`.` one frame, Home/End, 1–9 key frame,
-F full screen, S scrollytelling, C compare, P picture in picture, Esc leaves a mode.
+S list of steps, F full screen, C compare.
 
 The website shows an animation once it is built: `make anim`, then
 `python3 build/make_site.py` copies dist/ and output/ to site/anim/.
