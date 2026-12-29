@@ -1,11 +1,10 @@
 ---
 title: Courses
+body-classes: lists
 ---
 
-::: {.contents-field style="--fc:var(--field-3)"}
 ```{=html}
-<ul class="contents-list">
-<li><a href="demo.html"><span class="contents-title">DEMO100</span><span class="contents-desc">Demo course</span></a></li>
+<ul class="crs-list">
+<li><a href="demo.html" data-course="demo"><b>DEMO100</b><span>Demo course</span><small>3</small></a></li>
 </ul>
 ```
-:::

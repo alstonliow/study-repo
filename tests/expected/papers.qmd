@@ -1,6 +1,6 @@
 ---
 title: Papers
-page-layout: full
+body-classes: lists
 toc: false
 ---
 

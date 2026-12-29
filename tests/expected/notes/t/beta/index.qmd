@@ -1,15 +1,19 @@
 ---
 title: 2 Beta
+body-classes: lists
 ---
-
-[Second test branch]{.branch-intro}
 
 ::: {.list-head}
 :::
 
+::: {.chap}
+[Second test branch]{.chap-desc}
+
 ::: {.branch-toc}
 - [2.1]{.toc-num} [Third note](/notes/t/beta/third.html) [Third · Not covered]{.toc-desc}
 - [`<i class="bi bi-card-checklist" aria-hidden="true"></i>`{=html}]{.toc-num} [Summary](summary.html){.toc-sum}
+:::
+
 :::
 
 ## Prerequisites

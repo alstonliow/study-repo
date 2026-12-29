@@ -1,5 +1,6 @@
 ---
 title: DEMO100 – Demo course
+body-classes: lists
 ---
 
 ::: {.res-head .course-head}
@@ -11,7 +12,7 @@ title: DEMO100 – Demo course
 :::
 
 
-## Chapter 1 · Basics
+## [Chapter 1]{.chap-k} [·]{.chap-s} Basics
 
 ::: {.branch-toc}
 - [1.1]{.toc-num} [First note](/notes/t/alpha/first.html) [`<i class="bi bi-pencil-square" aria-hidden="true"></i>`{=html} 4]{.note-ex title="4 exercises"} [§1.1]{.note-keys}
@@ -20,7 +21,7 @@ title: DEMO100 – Demo course
 :::
 
 
-## Chapter 2 · More
+## [Chapter 2]{.chap-k} [·]{.chap-s} More
 
 ::: {.branch-toc}
 - [2.1]{.toc-num} [Third note](/notes/t/beta/third.html) [§2.1]{.note-keys}

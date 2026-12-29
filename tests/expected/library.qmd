@@ -1,21 +1,28 @@
 ---
 title: Library
+body-classes: lists
+toc: false
 ---
 
 ```{=html}
-<div class="lib-tools"><label class="lib-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" placeholder="Search" aria-label="Search the library" autocomplete="off" spellcheck="false"><button type="button" class="lib-clear" aria-label="Clear the search"><i class="bi bi-x-lg"></i></button></label><div class="lib-chips" role="group" aria-label="Type"><button type="button" class="lib-chip" data-g="kind" data-v="course-notes"><i class="bi bi-journal-text" aria-hidden="true"></i>Course notes<b>1</b></button></div><div class="lib-chips" role="group" aria-label="Field"></div></div>
+<div class="lib-tools"><div class="lib-chips" role="group" aria-label="Field"><button type="button" class="lib-chip" data-g="field" data-v="">All <b>1</b></button></div><label class="lib-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" placeholder="Search" aria-label="Search the library" autocomplete="off" spellcheck="false"><button type="button" class="lib-clear" aria-label="Clear the search"><i class="bi bi-x-lg"></i></button></label></div>
 ```
+
+::: {.prac}
+
+```{=html}
+<nav class="side side-one" aria-label="Type"><ul><li><a href="#kind:" data-v=""><span>All</span><small>1</small></a></li><li><a href="#kind:course-notes" data-v="course-notes"><span>Course notes</span><small>1</small></a></li></ul></nav>
+```
+
+::: {.lib-list}
 
 ## Course notes {.lib-group data-kind="course-notes"}
 
-::: {.lib-grid}
-::: {.lib-row data-kind="course-notes" data-field="" data-q="demo course notes demo100  " style="--w:1.00"}
-
-[`<i class="bi bi-journal-text" aria-hidden="true"></i>`{=html}]{.lib-ico} [Demo course notes](/library/demo.html){.lib-title}
-
-[]{.lib-field} [`<i class="bi bi-list-nested" aria-hidden="true"></i>`{=html} 4]{.lib-n title="4 parts"} [`<i class="bi bi-quote" aria-hidden="true"></i>`{=html} 6]{.lib-n title="6 citations"}
-
-[]{.lib-bar}
+```{=html}
+<ul class="lib-rows">
+<li class="lib-row" data-kind="course-notes" data-field="" data-q="demo course notes demo100  "><span class="cf-dot"></span><a class="lib-title" href="library/demo.html">Demo course notes</a><small></small><small title="6 citations"><i class="bi bi-quote" aria-hidden="true"></i>6</small></li>
+</ul>
+```
 
 :::
 
