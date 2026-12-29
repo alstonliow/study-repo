@@ -5,7 +5,7 @@ requires: [math/combinatorial-optimization/matching/augmenting-paths]
 status: draft
 ---
 
-<!-- Added 2026-11-26 from MIT 18.433 (Spring 2015), lecture notes on bipartite matching (Sections 1.1 and 1.1.1), in our own wording; example our own (checked by computation); proofs written out in steps. Hall's theorem is kept once, as @cor-cn-cor-22 with the graph form in @rmk-bipartite-graphs-hall; its derivation from König's theorem is an exercise here. -->
+<!-- Added 2026-11-26 from MIT 18.433 (Spring 2015), lecture notes on bipartite matching (Sections 1.1 and 1.1.1), in our own wording; example our own (checked by computation); proofs written out in steps. Hall's theorem is kept once, as @cor-cn-cor-22 with the graph form in @sec-math-discrete-graph-bipartite-graphs and a proof by flows after @prp-cover-from-residual; its derivation from König's theorem is an exercise here. -->
 
 To prove that a matching is maximum without referring to an algorithm, we want an upper bound on the size of every matching that is attained. This is the first instance of the duality that runs through combinatorial optimisation.
 
