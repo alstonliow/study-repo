@@ -1095,67 +1095,88 @@ def _map_curves(place: dict[str, tuple[float, float]], edges: list[tuple[str, st
     return d
 
 
+GRAPH_MIN = 2         # notes that need the other part, for a line of the graph of the parts
+GRAPH_COLS = 7        # parts side by side
+GRAPH_ROW = 82        # px from one row to the next
+GRAPH_TOP = 24        # px from the top of a row to the middle of its nodes
+
+
+def part_edges(titles: list[str]) -> dict[tuple[str, str], int]:
+    """(part, part that builds on it): how many of the note-level `requires` say so."""
+    part_of = {b: t for t, bs in REPO.parts for b, _ in bs if t in titles}
+    weight: dict[tuple[str, str], int] = {}
+    for n in REPO.topic_order():
+        for r in REPO.requires(n):
+            a, b = part_of.get(REPO.notes[r].branch), part_of.get(REPO.notes[n].branch)
+            if a and b and a != b:
+                weight[(a, b)] = weight.get((a, b), 0) + 1
+    return weight
+
+
+def part_places(titles: list[str], weight: dict[tuple[str, str], int]) -> tuple[dict[str, tuple[float, float]], float, list[tuple[str, str]]]:
+    """The graph of the parts, the same on the home page and on the Map: the middle of each node (x in hundredths
+    of a column, y in px), the width in the same unit, and the lines, one for each direct prerequisite."""
+    strong = [e for e in graphs.acyclic(weight) if weight[e] >= GRAPH_MIN]
+    place, _, _ = _map_place(titles, strong, 100, GRAPH_ROW, 0, 0, cap=GRAPH_COLS, bounded=True)
+    width = max((x for x, _ in place.values()), default=0) + 100
+    order = {t: i for i, t in enumerate(titles)}
+    lines = sorted(graphs.reduction(titles, strong), key=lambda e: (order[e[0]], order[e[1]]))
+    return {t: (x + 50, y + GRAPH_TOP) for t, (x, y) in place.items()}, width, lines
+
+
+def _line(a: tuple[float, float], b: tuple[float, float]) -> str:
+    """The line of the Map from the middle of one node to the middle of another."""
+    (x, y), (u, v) = a, b
+    m = (y + v) / 2 if y != v else y + GRAPH_ROW / 2          # side by side: a line hanging between them
+    return f"M{x:.0f} {y:.0f}C{x:.0f} {m:.0f} {u:.0f} {m:.0f} {u:.0f} {v:.0f}"
+
+
 @page("map.qmd", nav="Map")
 def map_page() -> str:
-    """Map of topics. Everything the browser needs is emitted as JSON (nodes with
-    their drawn positions, edges with their curves, the branches and notes of every
-    part, branch-level edges for the drill-down); site/_assets/map.html draws it and
-    only pans, zooms and lights paths. Part-to-part edges are the note-level
-    `requires` summed up; edges implied by a longer path are not 'core'."""
-    import json
-    esc = html.escape
-    part_of = {bid: title for title, bs in REPO.parts for bid, _ in bs}
-    field_of = {t: f for f, ts in REPO.fields for t in ts}
+    """Map of topics: the graph of the home page with its chapters. Everything the browser needs is emitted as
+    JSON (nodes with their places, edges with their curves, the branches and notes of every part, branch-level
+    edges for the graph of a part's chapters); site/_assets/map.html draws it and only pans, zooms and lights
+    paths. Part-to-part edges are the note-level `requires` summed up; only the `core` ones, those of the home
+    page, are always drawn."""
     fields = REPO.field_order()
-    slug = {t: "p-" + part_slug(t) for t, _ in REPO.parts}
-    weight: dict[tuple[str, str], int] = {}
+    titles = [t for t, _ in REPO.parts]
+    slug = {t: "p-" + part_slug(t) for t in titles}
+    weight = part_edges(titles)
+    at, width, core = part_places(titles, weight)
+    COL, BW, BH = 180, 180, GRAPH_ROW + 8          # px of a column, and of the room of a chapter
+    middle = {t: (x * COL / 100, y) for t, (x, y) in at.items()}
+
+    all_branches = [bid for _, bs in REPO.parts for bid, _ in bs]
+    bidx = {b: i for i, b in enumerate(all_branches)}
     bweight: dict[tuple[str, str], int] = {}
     for n in REPO.topic_order():
         for r in REPO.requires(n):
-            ba, bb = REPO.notes[r].branch, REPO.notes[n].branch
-            if ba != bb:
-                bweight[(ba, bb)] = bweight.get((ba, bb), 0) + 1
-            a, b = slug[part_of[ba]], slug[part_of[bb]]
+            a, b = REPO.notes[r].branch, REPO.notes[n].branch
             if a != b:
-                weight[(a, b)] = weight.get((a, b), 0) + 1
-    nodes = list(slug.values())
-    dag = graphs.acyclic(weight)
-    core = graphs.reduction(nodes, dag)
-    PW, PH = 172, 50
-    place, width, height = _map_place(nodes, dag, PW, PH, 20, 34, cap=8)
-    curve = _map_curves(place, dag, PW, PH)
-    layer = {n: round(place[n][1] / (PH + 34)) for n in nodes}
-
-    all_branches = [bid for _, bs in REPO.parts for bid, _ in bs]
+                bweight[(a, b)] = bweight.get((a, b), 0) + 1
     bdag = graphs.acyclic(bweight)
-    brank = {b: p[0] for b, p in graphs.layout(all_branches, bdag).items()}
-    bidx = {b: i for i, b in enumerate(all_branches)}
-    parts = []
-    branches = {}
-    drill = {}
-    BW, BH = 196, 50
-    for title, bs in REPO.parts:
-        ids = [b for b, _ in bs]
-        inside = {(a, b): w for (a, b), w in bweight.items() if a in ids and b in ids}
-        ed = graphs.acyclic(inside)
-        bp, bwid, bhei = _map_place(ids, ed, BW, BH, 22, 40, cap=5)
-        bc = _map_curves(bp, ed, BW, BH)
+    rank = {b: p[0] for b, p in graphs.layout(all_branches, bdag).items()}
+    parts, branches, drill = [], {}, {}
+    chapters = dict(REPO.parts)
+    for title in titles:
+        ids = [b for b, _ in chapters[title]]
+        ed = graphs.acyclic({(a, b): w for (a, b), w in bweight.items() if a in ids and b in ids})
+        bp, bwid, bhei = _map_place(ids, ed, BW, BH, 0, 0, cap=5)
+        mid = {b: (x + BW / 2, y + GRAPH_TOP) for b, (x, y) in bp.items()}
         drill[slug[title]] = {"w": round(bwid), "h": round(bhei),
-                              "e": [[bidx[a], bidx[b], inside[(a, b)], bc[(a, b)]] for a, b in ed]}
-        for bid, btitle in bs:
-            members = REPO.branch_members(bid)
-            branches[bid] = {"i": bidx[bid], "t": btitle, "p": slug[title], "r": brank[bid],
+                              "e": [[bidx[a], bidx[b], _line(mid[a], mid[b])] for a, b in graphs.reduction(ids, ed)]}
+        for bid, btitle in chapters[title]:
+            branches[bid] = {"i": bidx[bid], "t": btitle, "p": slug[title], "r": rank[bid],
                              "pos": [round(bp[bid][0]), round(bp[bid][1])],
                              "href": rel_href("map.html", f"notes/{bid}/index.html"),
-                             "notes": [[n.id, n.display_title, rel_href("map.html", f"notes/{n.id}.html")] for n in members]}
-        field = field_of.get(title, "")
-        parts.append({"id": slug[title], "t": title, "href": rel_href("map.html", part_url(title)), "f": fields.index(field) if field in fields else len(fields),
-                      "x": place[slug[title]][0], "y": place[slug[title]][1], "layer": layer[slug[title]],
-                      "lines": textwrap.wrap(title, 18, break_long_words=False)[:3],
-                      "b": [b for b, _ in bs]})
-    data = {"fields": fields, "size": [round(width), round(height)], "box": [PW, PH, BW, BH],
-            "parts": parts,
-            "edges": [[a, b, weight[(a, b)], int((a, b) in core), curve[(a, b)]] for a, b in dag],
+                             "notes": [[n.id, n.display_title, rel_href("map.html", f"notes/{n.id}.html")] for n in REPO.branch_members(bid)]}
+        parts.append({"id": slug[title], "t": title, "href": rel_href("map.html", part_url(title)),
+                      "f": fields.index(field) if (field := REPO.part_field.get(title) or "") in fields else len(fields),
+                      "x": round(middle[title][0] - COL / 2, 1), "y": middle[title][1] - GRAPH_TOP,
+                      "b": ids})
+    data = {"fields": fields, "size": [round(width * COL / 100), round(max((y for _, y in at.values()), default=0) + GRAPH_ROW - GRAPH_TOP)],
+            "box": [COL, GRAPH_ROW, BW, BH, GRAPH_TOP], "parts": parts,
+            "edges": [[slug[a], slug[b], weight[(a, b)], int((a, b) in core), _line(middle[a], middle[b])] for a, b in graphs.acyclic(weight)],
             "branches": branches, "drill": drill,
             "bedges": [[bidx[a], bidx[b]] for a, b in bdag]}
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
@@ -2085,7 +2106,7 @@ def path_heads(base: str, up: str) -> tuple[list[str], list[str]]:
 
 def paths_page() -> str:
     """The overview of the paths (SPEC §17.17.5 item 2): paths/index.qmd. The blocks with what to do now and
-    the wall of marks are filled by site/_assets/checklist.html, the activity by site/_assets/activity.html."""
+    the wall of marks are filled by site/_assets/checklist.html."""
     nodes = {n.id: (res, n) for res, n in practice_nodes()}
     heads, data = path_heads("", "../")
     charts = []
@@ -2095,8 +2116,7 @@ def paths_page() -> str:
         if p.courses and any(st.theory for st in p.stages):
             charts.append(brick_rows(p))
     body = ['<div class="path path-all">', '<h1 class="vh">Paths</h1>', f'<div class="heads">{"".join(heads)}</div>',
-            *charts, '<div class="sec"><h2>Activity</h2></div>', no_script("../"), *data, "</div>",
-            '<section class="act" id="activity" aria-label="Activity"></section>']
+            *charts, no_script("../"), *data, "</div>"]
     return path_qmd("Paths", body)
 
 
@@ -2535,7 +2555,7 @@ def export_page() -> str:
     """PDF page: the Export builder. It prints the chosen content from the browser and
     writes build/make_pdf.py commands (PDF or LaTeX source) to run locally. The site
     offers no ready-made PDFs (owner decision, 2026-11-30)."""
-    return ("---\ntitle: PDF\n---\n\n"
+    return ("\n".join(list_front("PDF", toc=False)) + "\n"
             "[$\\,$]{.d-none}\n\n"                       # loads MathJax for the assembled content
             "```{=html}\n<div class=\"export-builder\"></div>\n<div id=\"export-output\"></div>\n```\n")
 
@@ -2560,28 +2580,19 @@ def topic_graph(titles: list[str]) -> str:
     each direct prerequisite. Places are shares of the width and of the height, so the graph fills any width
     with type of one size, and the rows stand further apart (--tall) where the names wrap more; site/_assets/home.html lights it by the reader's progress."""
     e = html.escape
-    part_of = {b: t for t, bs in REPO.parts for b, _ in bs if t in titles}
-    weight: dict[tuple[str, str], int] = {}
-    for n in REPO.topic_order():
-        for r in REPO.requires(n):
-            a, b = part_of.get(REPO.notes[r].branch), part_of.get(REPO.notes[n].branch)
-            if a and b and a != b:
-                weight[(a, b)] = weight.get((a, b), 0) + 1
-    strong = [(a, b) for a, b in graphs.acyclic(weight) if weight[(a, b)] >= GRAPH_MIN]
-    place, _, _ = _map_place(titles, strong, 100, GRAPH_ROW, 0, 0, cap=GRAPH_COLS, bounded=True)
-    width = max((x for x, _ in place.values()), default=0) + 100
-    at = {t: (100 * (x + 50) / width, y + 24) for t, (x, y) in place.items()}
+    place, width, edges = part_places(titles, part_edges(titles))
+    at = {t: (100 * x / width, y) for t, (x, y) in place.items()}
     # the room of a name: up to the next node of its row, two columns at most
     room = {t: min([2 * 100 / GRAPH_COLS] + [abs(at[t][0] - x) for u, (x, y) in at.items() if u != t and y == at[t][1]]) for t in at}
     size = {t: sum(len(REPO.branch_members(b)) for b, _ in bs) for t, bs in REPO.parts}
     dot = {t: round(10 + 1.4 * math.sqrt(size[t])) for t in titles}            # a node's width
     order = {t: i for i, t in enumerate(titles)}
     lines = []
-    for a, b in sorted(graphs.reduction(titles, strong), key=lambda x: (order[x[0]], order[x[1]])):
+    for a, b in edges:
         (x, y), (u, v) = at[a], at[b]
         m = (y + v) / 2
         lines.append(f'<path data-e="{order[a]} {order[b]}" d="M{x:.1f} {y:.0f}C{x:.1f} {m:.0f} {u:.1f} {m:.0f} {u:.1f} {v:.0f}"/>')
-    height = round(max((y for _, y in at.values()), default=0) + GRAPH_ROW - 24)
+    height = round(max((y for _, y in at.values()), default=0) + GRAPH_ROW - GRAPH_TOP)
     nodes = "".join(
         f'<a href="{rel_href("index.html", part_url(t))}" data-part="{e(t)}" style="left:{at[t][0]:.1f}%;top:{100 * at[t][1] / height:.2f}%;'
         f'--w:{room[t]:.1f}%;--d:{dot[t]}px;--fc:{field_colour(REPO.part_field.get(t) or "")}"><i></i><span>{e(t)}</span></a>' for t in titles)
@@ -2589,15 +2600,10 @@ def topic_graph(titles: list[str]) -> str:
             f'<svg viewBox="0 0 100 {height}" preserveAspectRatio="none" aria-hidden="true">{"".join(lines)}</svg>{nodes}</nav>')
 
 
-GRAPH_MIN = 2         # notes that need the other part, for a line of the home page's graph
-GRAPH_COLS = 7        # parts side by side
-GRAPH_ROW = 82        # px from one row to the next
-
-
 def home_page(groups: list[tuple[str, list[str]]]) -> str:
     """The home page (SPEC §13), the study desk: at the left what to go on with (site/_assets/home.html), what to
     do now in each path (checklist.html, as on the overview of the paths) and what to review; at the right the graph
-    of the parts; below, the parts by field. groups: (field, its parts)."""
+    of the parts; below, the marks of the last year (activity.html) and the parts by field. groups: (field, its parts)."""
     e = html.escape
     heads, data = path_heads("paths/", "")
     fields = "".join(
@@ -2607,6 +2613,7 @@ def home_page(groups: list[tuple[str, list[str]]]) -> str:
     body = ['<div class="path path-home">', '<h1 class="vh">Study Notes</h1>', '<div class="home-top"><div class="home-desk">',
             '<section class="home-cont" aria-label="Continue"></section>', *heads,
             '<section class="now home-review" aria-label="Review" hidden></section>', "</div>",
-            topic_graph([t for _, ts in groups for t in ts]), "</div>", f'<div class="home-dir">{fields}</div>',
+            topic_graph([t for _, ts in groups for t in ts]), "</div>",
+            '<section class="act" id="activity" aria-label="Activity"></section>', f'<div class="home-dir">{fields}</div>',
             no_script(""), *data, "</div>"]
     return path_qmd("", body).replace('title: ""', "pagetitle: Study Notes", 1)
