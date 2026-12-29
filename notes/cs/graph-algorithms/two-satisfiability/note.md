@@ -7,13 +7,28 @@ status: draft
 
 <!-- Added 2026-11-26 for the CSES problem Giant Pizza, in our own wording. TODO: add a source. -->
 
-A boolean formula in conjunctive normal form is a *2-CNF* if every clause has at most two literals. Deciding satisfiability of such a formula is easy, in contrast with 3-CNF.
+Given yes/no variables and constraints that each involve at most two of them, can all constraints hold at once? Such a constraint can be written with clauses of at most two literals, a *2-CNF*. Deciding satisfiability of a 2-CNF is easy, in contrast with 3-CNF, because each clause says that one literal forces another, and forced literals can be followed in a graph.
 
 ::: {#def-implication-graph .definition name="Implication graph"}
 
 For a 2-CNF $\varphi$ on variables $x_1,\dots,x_n$, the implication graph has the $2n$ literals $x_i,\lnot x_i$ as vertices, and for each clause $(a\lor b)$ two edges $\lnot a\to b$ and $\lnot b\to a$. A one-literal clause $(a)$ is treated as $(a\lor a)$ and gives the edge $\lnot a\to a$.
 
 :::
+
+<!-- Added 2026-12-28: table of constraints, literal numbering and runs in numbers (example.md), our own wording. -->
+
+Common constraints on literals $a,b$ become clauses as follows.
+
+| constraint | clauses |
+|:---|:---|
+| $a$ or $b$ | $(a\lor b)$ |
+| not both | $(\lnot a\lor\lnot b)$ |
+| $a=b$ | $(\lnot a\lor b),\ (a\lor\lnot b)$ |
+| $a\ne b$ | $(a\lor b),\ (\lnot a\lor\lnot b)$ |
+| force $a$ | $(a\lor a)$ |
+| $a$ implies $b$ | $(\lnot a\lor b)$ |
+
+In a program let variables be numbered from $0$, let $x_i$ be vertex $2i$ and $\lnot x_i$ vertex $2i+1$. The negation of vertex $\ell$ is then $\ell\oplus1$ (bitwise exclusive or), and the clause $(a\lor b)$ adds the edges $a\oplus1\to b$ and $b\oplus1\to a$. Two runs in numbers are @exm-two-satisfiability-unsat and @exm-two-satisfiability-assign.
 
 ::: {#thm-two-sat .theorem name="2-SAT by strongly connected components"}
 
@@ -27,11 +42,9 @@ $\varphi$ is unsatisfiable if and only if some $x_i$ and $\lnot x_i$ lie in the 
 
 2. *Necessity.* If $x_i$ and $\lnot x_i$ are in one component, they get the same value, which is impossible, so $\varphi$ is unsatisfiable.
 
-3. *The graph is skew-symmetric.* An edge $u\to v$ exists iff $\lnot v\to\lnot u$ exists, so a path $u\leadsto v$ gives a path $\lnot v\leadsto\lnot u$, and components come in complementary pairs, with the order of the pair reversed in the topological order.
+3. *Sufficiency.* Assume no variable shares a component with its negation, and set $\ell$ true iff its component is later than that of $\lnot\ell$. The components of $x_i$ and $\lnot x_i$ differ, so exactly one of the two is true. Suppose a clause $(a\lor b)$ were false: then $\lnot a$ and $\lnot b$ are true, so $\operatorname{comp}(\lnot a)$ is later than $\operatorname{comp}(a)$ and $\operatorname{comp}(\lnot b)$ is later than $\operatorname{comp}(b)$. The edge $\lnot a\to b$ gives $\operatorname{comp}(\lnot a)\le\operatorname{comp}(b)$, and $\lnot b\to a$ gives $\operatorname{comp}(\lnot b)\le\operatorname{comp}(a)$. Chaining, $\operatorname{comp}(a)<\operatorname{comp}(\lnot a)\le\operatorname{comp}(b)<\operatorname{comp}(\lnot b)\le\operatorname{comp}(a)$, a contradiction.
 
-4. *Sufficiency.* Assume no variable shares a component with its negation, and set $\ell$ true iff its component is later than that of $\lnot\ell$. By step 3 exactly one of $x_i,\lnot x_i$ is true. Suppose a clause $(a\lor b)$ were false: then $\lnot a$ and $\lnot b$ are true, so $\operatorname{comp}(\lnot a)$ is later than $\operatorname{comp}(a)$ and $\operatorname{comp}(\lnot b)$ is later than $\operatorname{comp}(b)$. The edge $\lnot a\to b$ gives $\operatorname{comp}(\lnot a)\le\operatorname{comp}(b)$, and $\lnot b\to a$ gives $\operatorname{comp}(\lnot b)\le\operatorname{comp}(a)$. Chaining, $\operatorname{comp}(a)<\operatorname{comp}(\lnot a)\le\operatorname{comp}(b)<\operatorname{comp}(\lnot b)\le\operatorname{comp}(a)$, a contradiction.
-
-5. *Time.* The graph has $2n$ vertices and $2m$ edges, and the components are found in linear time.
+4. *Time.* The graph has $2n$ vertices and $2m$ edges, and the components are found in linear time.
 
 :::
 
@@ -59,7 +72,7 @@ For $\varphi=(x\lor y)\land(\lnot x\lor y)\land(\lnot y\lor z)$ the edges are $\
 
 :::
 
-The test and the assignment of @thm-two-sat, in order:
+The test and the assignment of @thm-two-sat, in order. The algorithm of @thm-kosaraju numbers the components in topological order:
 
 ```{=latex}
 \begin{algorithm}
