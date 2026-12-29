@@ -1,0 +1,305 @@
+<!-- The pages that are lists (body.lists, build/web.py list_front): a topic, a chapter, a course, Courses, Practice,
+     Library, Papers. One wide column; the page's contents open from the bar (toc.html).
+     A section (.chap, or a section that holds a list) has its name, what it is about and a drawing at the left and one
+     row per note at the right: state, number, title, exercises, the course's sections. Practice and Library have what
+     can be chosen at the left (.side) and the rows at the right; a choice above them is a row of words (.lc-chip,
+     .lib-chip, .pp-chipbar).
+     Script: the share of each course that is studied, on the list of the courses. -->
+<style>
+/* the state of a row: the same shapes as on the learning paths (checklist.html) */
+:root {
+  --mk-learned: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cmask id='m'%3E%3Crect width='16' height='16' fill='white'/%3E%3Cpath d='M4.9 8.3l2.1 2.1 4.1-4.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='8' cy='8' r='7.3' mask='url(%23m)'/%3E%3C/svg%3E");
+  --mk-reviewing: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M1.4 8a6.6 6.6 0 0 0 13.2 0z'/%3E%3C/svg%3E");
+  --mk-mastered: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cmask id='m'%3E%3Crect width='16' height='16' fill='white'/%3E%3Cpath d='M5 8.2l2 2 4-4.2' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Cpath d='M8 0l8 8-8 8-8-8z' mask='url(%23m)'/%3E%3C/svg%3E");
+  --mk-new: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+.branch-toc li > .pg-dot, .prac .lc-ring::before, .mk-i { flex: none; width: 1rem; height: 1rem; border: 0; border-radius: 0; background: var(--pg-new);
+  -webkit-mask: var(--mk-new) center / contain no-repeat; mask: var(--mk-new) center / contain no-repeat; }
+.branch-toc li > .pg-dot[data-state="learned"], .prac .lc-card[data-state="learned"] .lc-ring::before, .mk-i.learned { background: var(--pg-learned); -webkit-mask-image: var(--mk-learned); mask-image: var(--mk-learned); }
+.branch-toc li > .pg-dot[data-state="reviewing"], .prac .lc-card[data-state="reviewing"] .lc-ring::before, .mk-i.reviewing { background: var(--pg-reviewing); -webkit-mask-image: var(--mk-reviewing); mask-image: var(--mk-reviewing); }
+.branch-toc li > .pg-dot[data-state="mastered"], .prac .lc-card[data-state="mastered"] .lc-ring::before, .mk-i.mastered { background: var(--pg-mastered); -webkit-mask-image: var(--mk-mastered); mask-image: var(--mk-mastered); }
+
+/* ---- the list of notes (web.py list_rows, progress.html decorateLists): state, number, title, exercises, the course's sections */
+.branch-toc, .crs-list, .lib-rows { font-family: "Source Sans 3", system-ui, sans-serif; }
+:is(.branch-toc ul, .crs-list, .lib-rows) { list-style: none; padding: 0; margin: 0; }
+.branch-toc li { position: relative; display: grid; grid-template-columns: 2.1rem 3.4rem minmax(0, 1fr) auto auto; align-items: center; min-height: 2.9rem; margin: 0; padding: 0.5rem 0;
+  border-bottom: 1px solid var(--rule); }
+.branch-toc li > .pg-dot { grid-column: 1; }
+.branch-toc .toc-num { grid-column: 2; color: var(--notec); font-size: var(--fs-ui); font-variant-numeric: tabular-nums; }
+.branch-toc li > a { grid-column: 3; font: 600 1.06rem/1.35 "Source Serif 4", "Iowan Old Style", Georgia, serif; color: var(--bs-body-color); text-decoration: none; }
+.branch-toc li > a::after { content: ""; position: absolute; inset: 0; }        /* the whole row opens the note */
+.branch-toc li:hover > a { color: var(--accent); }
+.branch-toc li > a:focus-visible { outline: none; }
+.branch-toc li:has(> a:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-sm); }
+.branch-toc .note-ex { grid-column: 4; background: none; padding: 0 0 0 0.8rem; font-size: var(--fs-sm); flex-direction: row-reverse; }
+.branch-toc .note-keys { grid-column: 5; min-width: 3.8rem; max-width: 9rem; margin: 0; padding-left: 0.8rem; text-align: right; color: var(--notec); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.branch-toc .toc-desc { grid-column: 3 / -1; display: block; margin-top: 0.15rem; color: var(--notec); font-size: var(--fs-sm); line-height: 1.45; }
+.branch-toc li > a.toc-sum { color: var(--notec); font-weight: 400; }
+.branch-toc li:has(> .toc-sum) .toc-num { font-size: 1rem; }
+.part-graph svg { max-width: 100%; height: auto; }
+
+@media screen {
+  /* ---- one column, as wide as the bar */
+  body.lists :is(#quarto-content.page-columns, #quarto-content .page-columns) { grid-template-columns:
+    [screen-start] minmax(var(--edge), 1fr) [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start] minmax(0, var(--page))
+    [body-content-end body-end body-end-outset page-end-inset page-end screen-end-inset] minmax(var(--edge), 1fr) [screen-end]; }
+  body.lists #quarto-margin-sidebar { display: none; }
+  body.lists #quarto-header .quarto-navbar-tools > .toc-mob-btn { display: grid; }
+  body.lists .toc-mob { left: auto; right: max(var(--edge), calc(50vw - var(--page) / 2)); width: 24rem; max-width: calc(100vw - 2 * var(--edge)); }
+  body.lists .toc-mob a { padding: 0.35rem 0.2rem; font-size: var(--fs-ui); }
+  body.lists .list-head { margin: 0.5rem 0 2.4rem; }
+  body.lists .cf-read { min-height: 2.9rem; padding: 0 1.05rem; border-color: color-mix(in srgb, var(--notec) 45%, var(--bs-body-bg)); border-radius: var(--r-md); font-size: var(--fs-ui); }
+  body.lists .cf-read:not([aria-pressed="true"]) { color: var(--bs-body-color); }
+
+  /* ---- a chapter: its name, what it is about and a drawing | its notes. The last row takes what the list is longer */
+  body.lists :is(.chap, section.level2:has(> :is(.branch-toc, .crs-list, .pp-in, .rc-list))) { display: grid; grid-template-columns: 21.5rem minmax(0, 1fr); grid-template-rows: repeat(5, auto) minmax(0, 1fr);
+    column-gap: 4rem; align-items: start; margin: 0; padding: 1.1rem 0 3.4rem; border-top: 2px solid var(--bs-body-color); }
+  body.lists :is(.chap, section.level2) > * { min-width: 0; }
+  body.lists :is(.chap, section.level2) > :is(.branch-toc, .crs-list, .pp-in, .rc-list) { grid-column: 2; grid-row: 1 / -1; margin-top: -0.55rem; }
+  body.lists section.level2 > h2 { margin: 0; padding: 0; border: 0; font: 400 1.75rem/1.16 "Source Serif 4", "Iowan Old Style", Georgia, serif; letter-spacing: -0.01em; text-wrap: balance; }
+  body.lists section.level2 > h2 a:not(.anchorjs-link) { color: inherit; font-weight: inherit; text-decoration: none; }
+  body.lists section.level2 > h2 a:not(.anchorjs-link):hover { color: var(--accent); }
+  .chap-n { margin-right: 0.15em; color: color-mix(in srgb, var(--notec) 70%, var(--bs-body-bg)); }
+  h2 > .chap-s { display: none; }
+  h2 > .chap-k { display: block; margin-bottom: 0.2rem; color: var(--notec); font: 600 var(--fs-md)/1.4 "Source Sans 3", system-ui, sans-serif; letter-spacing: 0; }
+  body.lists :is(.chap, section.level2:has(> .branch-toc)) > p { margin: 0; }
+  .chap-desc { display: block; margin-top: 0.45rem; color: var(--notec); font: var(--fs-ui)/1.5 "Source Sans 3", system-ui, sans-serif; }
+  .chap > p:first-child .chap-desc { margin-top: 0; }
+  .chap-fig { display: block; margin-top: 1.1rem; }
+  .chap-fig img { width: auto; height: auto; max-width: 100%; max-height: 13rem; }
+  body.lists .lec-videos { margin-top: 0.4rem; }
+  .pg-sec { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.7rem; color: var(--notec); font: var(--fs-sm)/1.4 "Source Sans 3", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  .pg-sec[hidden] { display: none; }
+  .pg-sec .pg-bar { width: 5rem; }
+  /* the graph of prerequisites after the chapters */
+  body.lists section.level2:has(> :is(.dep-graph-wrap, .column-screen-inset-right)) { padding-top: 1.1rem; border-top: 2px solid var(--bs-body-color); }
+  body.lists section.level2:has(> :is(.dep-graph-wrap, .column-screen-inset-right)) > h2 { margin-bottom: 1.4rem; }
+}
+
+/* ---- Courses: code, name, share, notes */
+.crs-list li { margin: 0; border-bottom: 1px solid var(--rule); }
+.crs-list a { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr) 5rem 3.6rem; column-gap: 1.4rem; align-items: center; min-height: 2.9rem; padding: 0.45rem 0; color: var(--bs-body-color); text-decoration: none; }
+.crs-list b { font: 600 1.06rem/1.35 "Source Serif 4", "Iowan Old Style", Georgia, serif; }
+.crs-list a:hover b { color: var(--accent); }
+.crs-list b:has(+ span:empty) { grid-column: 1 / 3; }
+.crs-list a > span:empty { display: none; }
+.crs-list a > span { color: var(--notec); font-size: var(--fs-ui); line-height: 1.35; }
+.crs-list small { grid-column: 4; text-align: right; color: var(--notec); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.crs-list .pg-bar { grid-column: 3; grid-row: 1; }
+
+/* ---- a reading course: a row per paper, with what it says and the notes it places */
+.rc-list > ul { list-style: none; margin: 0; padding: 0; }
+.rc-list > ul > li { margin: 0; padding: 0.8rem 0; border-bottom: 1px solid var(--rule); }
+.rc-list li p { margin: 0 0 0.3rem; }
+.rc-list > ul > li > p:first-child > strong { display: block; color: var(--notec); font: 600 var(--fs-md)/1.4 "Source Sans 3", system-ui, sans-serif; }
+.rc-list > ul > li > p:first-child > a { font-weight: 600; font-size: 1.1rem; color: var(--bs-body-color); text-decoration: none; }
+.rc-list > ul > li > p:first-child > a:hover { color: var(--accent); }
+.rc-list .toc-desc { display: block; color: var(--notec); font: var(--fs-ui)/1.5 "Source Sans 3", system-ui, sans-serif; }
+.rc-list li ul { list-style: none; margin: 0.2rem 0 0; padding: 0; font: var(--fs-ui)/1.6 "Source Sans 3", system-ui, sans-serif; }
+
+/* ---- a choice in words: the chosen one has a line under it */
+.lc-chip, .lib-chip, .pp-chipbar button { --c: var(--accent); display: inline-flex; align-items: baseline; gap: 0.35rem; min-height: 2.4rem; margin: 0; padding: 0.35rem 0 0.3rem; border: 0;
+  border-bottom: 2px solid transparent; background: none; color: var(--notec); font: 400 var(--fs-ui)/1.4 "Source Sans 3", system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+:is(.lc-chip, .lib-chip, .pp-chipbar button) b { font-weight: 400; font-size: var(--fs-xs); opacity: 0.75; font-variant-numeric: tabular-nums; }
+:is(.lc-chip, .lib-chip, .pp-chipbar button):hover { color: var(--accent); }
+:is(.lc-chip, .lib-chip).active, .pp-chipbar button[aria-pressed="true"] { color: var(--bs-body-color); border-bottom-color: var(--accent); font-weight: 600; }
+:is(.lc-chip, .lib-chip, .pp-chipbar button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+.lc-chip .mk-i { align-self: center; width: 0.9rem; height: 0.9rem; }
+.lib-tools, .pp-bar:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 2.5rem; margin: 0.4rem 0 1.6rem; }
+.lib-chips, .pp-chipbar, .lc-chips { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.pp-chipbar { flex: 1 1 0; min-width: min(100%, 36rem); column-gap: 1.3rem; }
+.lib-search, .pp-find { position: relative; flex: 0 1 17rem; margin: 0; }
+.pp-bar:not([hidden]) { column-gap: 1.6rem; }
+.pp-find { flex-basis: 14rem; }
+.lib-search > i, .pp-find > i { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: var(--notec); font-size: var(--fs-md); pointer-events: none; }
+.lib-search input, .pp-find input { box-sizing: border-box; width: 100%; height: 2.5rem; padding: 0 2rem 0 2.3rem; border: 1px solid color-mix(in srgb, var(--notec) 45%, var(--bs-body-bg)); border-radius: var(--r-md);
+  background: var(--lc-card); color: inherit; font: var(--fs-ui)/1.2 "Source Sans 3", system-ui, sans-serif; outline: none; }
+.lib-search input:focus, .pp-find input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+
+/* ---- what can be chosen | the rows */
+@media screen {
+  .prac { display: grid; grid-template-columns: 16.5rem minmax(0, 1fr); column-gap: 4.5rem; align-items: start; }
+  .prac > * { min-width: 0; }
+  .side { position: sticky; top: calc(64px + 1rem); max-height: calc(100vh - 64px - 2rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 0.6rem 1rem 0; font-family: "Source Sans 3", system-ui, sans-serif; }
+  .side p { margin: 1.5rem 0 0; padding: 0.7rem 0 0.35rem; border-top: 2px solid var(--bs-body-color); font: 400 1.3rem/1.2 "Source Serif 4", "Iowan Old Style", Georgia, serif; }
+  .side > section:not([hidden]):not(section:not([hidden]) ~ section) p { margin-top: 0; }
+  .side-one > ul { padding-top: 0.6rem !important; border-top: 2px solid var(--bs-body-color); }
+  .side ul { list-style: none; margin: 0; padding: 0; }
+  .side li { margin: 0; }
+  .side a { display: flex; align-items: baseline; justify-content: space-between; gap: 0.9rem; padding: 0.35rem 0; color: var(--notec); font-size: var(--fs-ui); line-height: 1.3; text-decoration: none; }
+  .side a:hover, .side a[aria-current] { color: var(--accent); }
+  .side a[aria-current] { font-weight: 600; }
+  .side a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-sm); }
+  .side small { font-weight: 400; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+  .side [hidden] { display: none; }
+  .prac :is(section.level3 > h3, section.level2 > h2.lib-group) { margin: 0 0 0.35rem; padding: 0.7rem 0 0; border: 0; border-top: 2px solid var(--bs-body-color); font: 400 1.85rem/1.2 "Source Serif 4", "Iowan Old Style", Georgia, serif; letter-spacing: -0.01em; }
+  .prac section { margin: 0; }
+  .prac section.level3, .prac .lib-list > section { padding-bottom: 2.6rem; }
+}
+
+/* ---- Practice */
+.lc-row { display: flex; align-items: baseline; gap: 0 1rem; }
+.lc-row-label { display: none; }
+[data-judges] > .lc-row-label { display: block; min-width: 5.5rem; color: var(--notec); font: var(--fs-sm)/1.4 "Source Sans 3", system-ui, sans-serif; }
+.lc-filter { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2.5rem; }
+.lc-filter-more { margin-bottom: 1.6rem; }
+.lc-filter-more .lc-row { flex: 1 0 100%; }
+.lc-filter-more .lc-chip { min-height: 2rem; font-size: var(--fs-md); }
+.lc-row[hidden] { display: none; }
+.lc-chip.lc-zero:not(.active) { opacity: .4; }   /* no problem left under the other rows' choices */
+.lc-pick { display: none; }
+@media screen {
+  .prac-list section.level2 > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+  .prac-list section.level3 { display: none; }
+  .prac-list section.level3.on { display: block; }
+  .prac .lc-head { display: none; }
+  .prac .lc-grid { display: block; margin: 0 0 1rem; }
+  .prac .lc-card { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr) auto auto 8.6rem 4.6rem; align-items: center; gap: 0; min-height: 2.9rem; padding: 0.4rem 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0;
+    background: none; overflow: visible; box-shadow: none; transition: none; }
+  .prac .lc-card.lc-off { display: none; }
+  .prac .lc-card[data-state] { background: none; }
+  .prac .lc-card:hover, .prac .lc-card:focus-within { box-shadow: none; border-color: var(--rule); }
+  .prac .lc-card::before { content: none; }
+  .prac .lc-ring { position: relative; z-index: 2; grid-column: 1; grid-row: 1; display: grid; align-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; background: none; cursor: pointer; }
+  .prac .lc-ring::before { content: ""; }
+  .prac .lc-card :is(.lc-top, .lc-foot) { display: contents; }
+  .prac .lc-num { display: none; }
+  .prac .lc-title { grid-column: 2; grid-row: 1; display: block; font: 600 1.06rem/1.35 "Source Serif 4", "Iowan Old Style", Georgia, serif; color: var(--bs-body-color) !important; overflow: visible; }
+  .prac .lc-card[data-state="mastered"] .lc-title::before { content: none; }
+  .prac .lc-card:hover .lc-title { color: var(--accent) !important; }
+  .prac .lc-mark-slot { grid-column: 3; grid-row: 1; display: flex; gap: 0.3rem; padding: 0 0.6rem; opacity: 0; }
+  .prac .lc-card:is(:hover, :focus-within, .open) .lc-mark-slot { opacity: 1; }
+  .prac .lc-mark-slot button { position: relative; z-index: 2; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 1px solid color-mix(in srgb, var(--notec) 45%, var(--bs-body-bg)); border-radius: var(--r-md); background: var(--lc-card); cursor: pointer; }
+  .prac .lc-mark-slot button:hover { border-color: var(--bs-body-color); }
+  .prac .lc-mark-slot button[aria-pressed="true"] { border-color: var(--pg-learned); box-shadow: inset 0 0 0 1px var(--pg-learned); }
+  .prac .lc-mark-slot button[aria-pressed="true"]:last-child { border-color: var(--pg-reviewing); box-shadow: inset 0 0 0 1px var(--pg-reviewing); }
+  .prac :is(.lc-tag, .lc-section) { grid-column: 4; grid-row: 1; padding: 0 0 0 0.8rem; border: 0; background: none; color: var(--notec); font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0; }
+  .prac :is(.lc-tag + .lc-tag, .lc-tag:has(~ .lc-section)) { display: none; }
+  .prac .lc-site { grid-column: 5; grid-row: 1; justify-content: flex-end; color: var(--notec); font-size: var(--fs-sm); }
+  .prac .lc-ext { display: none; }
+  .prac :is(.lc-diff, .lc-rating) { grid-column: 6; grid-row: 1; padding: 0; background: none; text-align: right; text-transform: none; letter-spacing: 0; font-size: var(--fs-ui); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .prac .lc-card.lc-flash { animation: none; }
+  .prac .lc-card.lc-flash::after { content: ""; position: absolute; inset: 0 -0.8rem; border-radius: var(--r-md); pointer-events: none; animation: lc-flash 2.4s ease-out; }
+  .prac .note-meta { color: var(--notec); }
+}
+
+/* ---- Library */
+.lib-rows li { margin: 0; }
+.lib-row { position: relative; display: grid; grid-template-columns: 2.1rem minmax(0, 1fr) 4.2rem 4.2rem; align-items: center; min-height: 2.9rem; padding: 0.4rem 0; border-bottom: 1px solid var(--rule); }
+.lib-row .cf-dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--fc, transparent); }
+.lib-title { font: 600 1.06rem/1.35 "Source Serif 4", "Iowan Old Style", Georgia, serif; color: var(--bs-body-color); text-decoration: none; }
+.lib-title::after { content: ""; position: absolute; inset: 0; }
+.lib-row:hover .lib-title { color: var(--accent); }
+.lib-row small { text-align: right; color: var(--notec); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lib-row small .bi { margin-right: 0.35em; font-size: 0.9em; }
+.lib-row.lib-off, .lib-list > section[hidden] { display: none; }
+
+/* ---- Papers: year, title, authors, what it says, where it is used | write-up, full text, the place left at */
+.pp-linklin { margin-left: auto; color: var(--notec); font-size: 1.15rem; line-height: 1; }
+.pp-linklin:hover { color: var(--accent); }
+.pp-empty { color: var(--notec); }
+.pp-card[hidden], .pp-part[hidden], .pp-lineage[hidden], .pp-empty[hidden] { display: none !important; }
+@media screen {
+  .pp-in section { margin: 0; }
+  .pp-in section.level3 > h3, .pp-in.level3 > h3 { margin: 0; padding: 0.7rem 0 0.3rem; border: 0; color: var(--notec); font: 600 var(--fs-md)/1.4 "Source Sans 3", system-ui, sans-serif; letter-spacing: 0; }
+  .pp-in section.level3 + section.level3 > h3 { margin-top: 1.4rem; }
+  .pp-card { position: relative; display: grid; grid-template-columns: 3.9rem minmax(0, 1fr) auto; column-gap: 0; padding: 0.75rem 0 0.85rem; border-bottom: 1px solid var(--rule); font-family: "Source Sans 3", system-ui, sans-serif; }
+  .pp-card > * { margin: 0; grid-column: 2; min-width: 0; }
+  .pp-card p { margin: 0; }
+  .pp-card > p:first-child { grid-row: 1; }
+  .pp-title { font: 600 1.1rem/1.35 "Source Serif 4", "Iowan Old Style", Georgia, serif; color: var(--bs-body-color); text-decoration: none; }
+  .pp-title::after { content: ""; position: absolute; inset: 0; }
+  .pp-card:hover .pp-title { color: var(--accent); }
+  .pp-card:has(.pp-title:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-sm); }
+  .pp-title:focus-visible { outline: none; }
+  .pp-card > p:has(> .pp-meta), .pp-meta { display: contents; }
+  .pp-year { grid-column: 1; grid-row: 1; padding-top: 0.15rem; color: var(--notec); font-size: var(--fs-ui); font-variant-numeric: tabular-nums; }
+  .pp-who { grid-column: 2; color: var(--notec); font-size: var(--fs-ui); }
+  .pp-sum { max-width: 46rem; margin-top: 0.3rem; font-size: var(--fs-ui); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pp-chips p { display: flex; flex-wrap: wrap; gap: 0.1rem 1rem; margin-top: 0.35rem; font-size: var(--fs-sm); }
+  .pp-chips .pr-chip a, .pp-chips a { position: relative; z-index: 1; padding: 0; border: 0; background: none; color: var(--accent); font-size: inherit; text-decoration: none; }
+  .pp-chips a:hover { text-decoration: underline; }
+  .pp-tags { grid-column: 3; grid-row: 1 / 4; display: flex; flex-direction: column; align-items: flex-end; gap: 0.15rem; padding-left: 1.6rem; color: var(--notec); font-size: var(--fs-sm); white-space: nowrap; }
+  .pp-tags p { display: contents; }
+  .pp-resume { position: relative; z-index: 1; margin-top: 0.4rem; padding: 0.3rem 0.8rem; border-radius: var(--r-md); background: var(--accent); color: var(--bs-body-bg) !important; font-weight: 600; text-decoration: none; }
+  .pp-prog { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; }
+  .pp-prog i { display: block; height: 100%; background: var(--pg-learned); }
+}
+
+/* ---- narrower screens */
+@media screen and (max-width: 1239.98px) {
+  body.lists :is(.chap, section.level2:has(> :is(.branch-toc, .crs-list, .pp-in, .rc-list))) { grid-template-columns: 17.5rem minmax(0, 1fr); column-gap: 2.8rem; }
+  .prac { grid-template-columns: 14.5rem minmax(0, 1fr); column-gap: 3rem; }
+  .crs-list a { grid-template-columns: minmax(0, 16rem) minmax(0, 1fr) 4rem 3.2rem; }
+}
+@media screen and (max-width: 899.98px) {
+  body.lists :is(.chap, section.level2:has(> :is(.branch-toc, .crs-list, .pp-in, .rc-list))) { display: block; padding-bottom: 2.2rem; }
+  body.lists :is(.chap, section.level2) > :is(.branch-toc, .crs-list, .pp-in, .rc-list) { margin-top: 0.7rem; }
+  .chap-fig img { max-height: 9.5rem; }
+  .prac { grid-template-columns: 12rem minmax(0, 1fr); column-gap: 2rem; }
+  .prac .lc-card { grid-template-columns: 2.1rem minmax(0, 1fr) auto 0 6.4rem 4.4rem; }
+  .prac :is(.lc-tag, .lc-section) { display: none; }
+  .prac .lc-mark-slot { display: none; padding-right: 0; }          /* the state opens them */
+  .prac .lc-card.open .lc-mark-slot { display: flex; }
+}
+@media screen and (max-width: 640px) {
+  /* a row of words is one line that slides */
+  .lib-chips, .pp-chipbar, .lc-chips, .side-one > ul { flex-wrap: nowrap !important; overflow-x: auto; margin: 0 calc(-1 * var(--edge)); padding: 0 var(--edge); scrollbar-width: none; }
+  :is(.lib-chips, .pp-chipbar, .lc-chips, .side-one > ul)::-webkit-scrollbar { display: none; }
+  .lib-tools, .pp-bar:not([hidden]), .lc-filter { display: block; }
+  .lc-row { display: block; }
+  .pp-chipbar { min-width: 0; }
+  .pp-linklin { display: none; }
+  :is(.lib-search, .pp-find) { display: block; margin-top: 0.6rem; }
+  body.lists #quarto-content section.level2 > h2 { margin-top: 0; }     /* over the theme, which sets the first one apart */
+  .lh-progress { margin-left: 0; }
+  .prac { display: block; }
+  .prac > .side { display: none; }
+  .prac > .side-one { display: block; position: static; max-height: none; margin-bottom: 1.2rem; padding: 0; }
+  .side-one > ul { display: flex; gap: 0 1.4rem; border-top: 0; padding-top: 0 !important; }
+  .side-one a { white-space: nowrap; gap: 0.35rem; min-height: 2.5rem; align-items: center; }
+  .lc-pick:not([hidden]) { display: block; width: 100%; height: 2.75rem; margin: 0 0 1.4rem; padding: 0 0.7rem; border: 1px solid color-mix(in srgb, var(--notec) 45%, var(--bs-body-bg)); border-radius: var(--r-md);
+    background: var(--lc-card); color: inherit; font: 600 1rem/1.2 "Source Sans 3", system-ui, sans-serif; }
+  .prac .lc-card { grid-template-columns: 1.9rem minmax(0, 1fr) auto 4.2rem; row-gap: 0.1rem; padding: 0.55rem 0; }
+  .prac .lc-ring { grid-row: 1 / 3; }
+  .prac .lc-site { grid-column: 2; grid-row: 2; justify-content: flex-start; }
+  .prac .lc-mark-slot { grid-row: 1 / 3; }
+  .prac .lc-mark-slot button { width: 2.5rem; height: 2.5rem; }
+  .prac :is(.lc-diff, .lc-rating) { grid-column: 4; grid-row: 1 / 3; }
+  .branch-toc li { grid-template-columns: 1.7rem 2.7rem minmax(0, 1fr) auto; }
+  .branch-toc .note-keys { display: none; }
+  .crs-list a { grid-template-columns: minmax(0, 1fr) 3rem 3rem; }
+  .crs-list :is(b, b:has(+ span:empty)) { grid-column: 1; }
+  .crs-list span { grid-column: 1; grid-row: 2; margin-top: -0.2rem; }
+  .crs-list .pg-bar { grid-column: 2; }
+  .crs-list small { grid-column: 3; }
+  .lib-row { grid-template-columns: 1.4rem minmax(0, 1fr) 3.4rem; }
+  .lib-row small:last-child { display: none; }
+  .pp-card { grid-template-columns: 3.4rem minmax(0, 1fr); }
+  .pp-tags { grid-column: 2; grid-row: auto; flex-flow: row wrap; align-items: center; gap: 0.2rem 1rem; margin-top: 0.4rem; padding: 0; }
+  .pp-resume { margin-top: 0; }
+  .lib-search, .pp-find { flex-basis: 100%; }
+  .lib-search input, .pp-find input { height: 2.75rem; font-size: 1rem; }
+}
+</style>
+<script>
+(function () {
+  // the list of the courses: how much of each is studied
+  const site = window.StudySite, SP = window.StudyProgress, links = [...document.querySelectorAll(".crs-list a[data-course]")];
+  if (!links.length || !site || !SP) return;
+  site.data.then(d => {
+    const rows = links.map(a => ({ a, small: a.querySelector("small"),
+      notes: [...new Set((d.order[a.dataset.course] || []).flatMap(c => c.pages))].map(p => p.replace(/^notes\/|\.html$/g, "")) }));
+    const draw = () => rows.forEach(({ a, small, notes }) => {
+      const n = notes.filter(id => SP.stateOf(id) !== "new").length;
+      let bar = a.querySelector(".pg-bar");
+      small.textContent = n ? `${n}/${notes.length}` : notes.length;
+      if (!n) { if (bar) bar.remove(); return; }
+      if (!bar) { bar = document.createElement("div"); bar.className = "pg-bar"; bar.innerHTML = "<span></span>"; a.append(bar); }
+      bar.firstChild.style.cssText = `width: ${100 * n / notes.length}%; background: var(--pg-learned)`;
+    });
+    draw();
+    document.addEventListener("study-progress-change", draw);
+  });
+})();
+</script>
