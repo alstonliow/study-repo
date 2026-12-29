@@ -44,6 +44,9 @@ licences of this repository. MIT does not endorse these notes.
 | Files | Course | Lecturers |
 |---|---|---|
 | `res-mit-6006-lectures-*` | 6.006 Introduction to Algorithms, Spring 2020 | Erik Demaine, Jason Ku, Justin Solomon |
+| `res-mit-6046-lectures-*`, `res-mit-6046-recitations-*` | 6.046J Design and Analysis of Algorithms, Spring 2015 | Erik Demaine, Srini Devadas, Nancy Lynch; recitations by Ling Ren, Amartya Shankha Biswas and others |
+| `res-mit-1806-lectures-*` | 18.06 Linear Algebra, Spring 2010 | Gilbert Strang |
+| `res-mit-1802-lectures-*` | 18.02 Multivariable Calculus, Fall 2007 | Denis Auroux |
 
 ## New Computer Modern (fonts of the printed pages)
 
