@@ -8,6 +8,8 @@ status: draft
 
 <!-- Added 2026-11-26 for the CSES problem Counting Numbers, in our own wording. TODO: add a source. -->
 
+<!-- 2026-12-28: the memo by the number of digits left (shared by all bounds), count and sum, digit sets, remainders, other bases and F(-1)=0 added, in our own words; values checked against direct counting. -->
+
 How many integers in $[a,b]$ have some property of their decimal digits (no two equal adjacent digits, digit sum divisible by $7$, ...)? When the range is huge ($b\sim10^{18}$), count digit by digit.
 
 ::: {#def-digit-dp .definition name="Digit dynamic program"}
@@ -30,7 +32,7 @@ $$
 F(i,t,r)=\sum_{c=0}^{u}F\bigl(i+1,\; t\wedge(c=u),\; \delta(r,c)\bigr),\qquad u=\begin{cases}d_{i+1}&t\\9&\text{otherwise,}\end{cases}
 $$
 
-where $\delta$ updates the memory with the chosen digit $c$ (and rejects invalid choices, contributing $0$), gives the number $F(0,\text{true},r_0)$ of integers in $[0,N]$ with the property. The number of states is $L\cdot 2\cdot|\text{rest}|$, each with $10$ transitions. The count for $[a,b]$ is $F_b-F_{a-1}$.
+where $\delta$ updates the memory with the chosen digit $c$ (and rejects invalid choices, contributing $0$), gives the number $F(0,\text{true},r_0)$ of integers in $[0,N]$ with the property. The number of states is $L\cdot 2\cdot|\text{rest}|$, each with $10$ transitions. With $F_N$ the number for the bound $N$ and $F_{-1}=0$, the count for $[a,b]$ is $F_b-F_{a-1}$.
 
 :::
 
@@ -102,3 +104,71 @@ Count the $0\le x\le25$ with no two equal adjacent digits. Of the $26$ numbers e
 ::: {#fig-digit-dp-2 .animation}
 The calls of the digit DP for $N=25$ as a tree: the root with the first digit $0$, $1$ or $2$, and under each of those the second digit, tried on a strip of the digits $0$ to $9$.
 :::
+
+## Many bounds: count the digits still to choose
+
+A state that is not tight does not depend on $N$. Name it by the number $k$ of digits *still to choose*, and its value serves every bound: with many queries, or with $F_b-F_{a-1}$, the memo is filled once and never cleared. The tight states need no memo, since they lie on one path, along the digits of $N$.
+
+::: {#prp-digit-dp-free-states .proposition name="Splitting at the first smaller digit"}
+
+Let $r_0$ be the start memory, $r_i=\delta(r_{i-1},d_i)$, and let $\mathrm{Free}(k,r)$ count the accepted ways to choose $k$ more digits from memory $r$. Then $F_N$ is the sum of $\mathrm{Free}(L-i,\delta(r_{i-1},c))$ over all positions $i$ and digits $c<d_i$, plus $1$ if $r_L$ is accepted. Choices that $\delta$ rejects count $0$, together with everything after them.
+
+:::
+
+::: {.proof}
+
+A number $x<N$ has a first position $i$ where its digit $c$ is smaller than $d_i$. Before it the digits are those of $N$, and after it all $L-i$ digits are free. So each $x<N$ is counted in exactly one term, and the last $1$ is for $x=N$.
+
+:::
+
+The same walk gives the *sum* of the accepted numbers, if $\mathrm{Free}$ returns the pair (count, sum of the values of the $k$ digits).
+
+```{=latex}
+\begin{algorithm}
+\caption{Count and sum with a shared memo}
+\begin{algorithmic}
+\INPUT Digits $d_1\dots d_L$ of $N$, memory $r_0$, update $\delta$
+\OUTPUT Count and sum of the accepted $x$ with $0\le x\le N$
+\PROCEDURE{Free}{$k,r$}
+    \IF{$k=0$}
+        \RETURN $(1,0)$ if $r$ is accepted, else $(0,0)$
+    \ENDIF
+    \IF{$M(k,r)$ is not stored}
+        \STATE $n\gets0$; $s\gets0$
+        \FOR{$c=0$ to $9$ with $\delta(r,c)$ not rejected}
+            \STATE $(n',s')\gets$ \CALL{Free}{$k-1,\delta(r,c)$}
+            \STATE $n\gets n+n'$; $s\gets s+s'+c\cdot10^{k-1}\cdot n'$
+        \ENDFOR
+        \STATE $M(k,r)\gets(n,s)$
+    \ENDIF
+    \RETURN $M(k,r)$
+\ENDPROCEDURE
+\STATE $r\gets r_0$; $h\gets0$; $n\gets0$; $s\gets0$ \COMMENT{$h$: digits of $N$ so far}
+\FOR{$i=1$ \TO $L$}
+    \FOR{$c=0$ to $d_i-1$ with $\delta(r,c)$ not rejected}
+        \STATE $(n',s')\gets$ \CALL{Free}{$L-i,\delta(r,c)$}
+        \STATE $n\gets n+n'$; $s\gets s+s'+(10h+c)\cdot10^{L-i}\cdot n'$
+    \ENDFOR
+    \IF{$\delta(r,d_i)$ is rejected}
+        \RETURN $(n,s)$
+    \ENDIF
+    \STATE $r\gets\delta(r,d_i)$; $h\gets10h+d_i$
+\ENDFOR
+\IF{$r$ is accepted}
+    \STATE $n\gets n+1$; $s\gets s+N$
+\ENDIF
+\RETURN $(n,s)$
+\end{algorithmic}
+\end{algorithm}
+```
+
+What the memory holds depends on the property:
+
+- *Which digits were used:* a $10$-bit mask. While it is empty, a digit $0$ leaves it empty, so leading zeros do not count.
+- *Digit sum:* the sum itself, or its remainder if only that matters.
+- *Divisible by $m$:* the value so far mod $m$, updated by $r\gets(10r+c)\bmod m$.
+- *Base $B$:* the same program with digits $0..B-1$ and powers of $B$.
+
+Under a modulus, keep $h$, the powers of $10$, $n$ and $s$ reduced, and reduce after every single multiplication. Add the modulus before reducing a difference $F_b-F_{a-1}$. If $a$ is given as a string of thousands of digits, do not subtract $1$: the count is $F_b-F_a$, plus $1$ if $a$ itself is accepted.
+
+@exm-digit-dp-sum runs the walk for $N=253$ and a digit sum divisible by $5$.
