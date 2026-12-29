@@ -24,6 +24,7 @@ import unittest
 
 os.environ["STUDY_SHOW_PROJECTS"] = "1"      # tests cover the projects feature, which the real site hides for now
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 HERE = Path(__file__).resolve().parent
@@ -1274,6 +1275,35 @@ class TestPages(Repo):
                   "      - id: t/beta\n        title: Beta\n        desc: Second test branch\n"
                   "        notes:\n          - third\n  - title: Testing\n    field: Alpha\n")
 
+    def test_list_pages(self):
+        """Parts, branches and courses are lists: one front matter, a section per chapter, a row per course."""
+        site = generate(self.root)
+        part, branch, courses, course = ((site / p).read_text() for p in (
+            "parts/testing.qmd", "notes/t/alpha/index.qmd", "courses/index.qmd", "courses/demo.qmd"))
+        for page in (part, branch, courses, course):
+            self.assertIn("\nbody-classes: lists\n---\n", page)
+        self.assertIn("## [1]{.chap-n} [Alpha](/notes/t/alpha/index.html)", part)
+        self.assertIn("::: {.chap}", branch)
+        self.assertRegex(course, r"## \[Chapter 1\]\{\.chap-k\} \[·\]\{\.chap-s\} \w")
+        self.assertRegex(courses, r'<li><a href="demo\.html" data-course="demo"><b>[^<]+</b><span>[^<]*</span><small>\d+</small>')
+
+    def test_chapter_figure(self):
+        """The first drawing of a chapter that fits beside its list; none if none fits."""
+        sys.path.insert(0, str(BUILD))
+        import web
+
+        def note(nid: str, *codes: str) -> SimpleNamespace:
+            body = "\n\n".join(f"```{{=latex}}\n{c}\n```" for c in codes)
+            return SimpleNamespace(id=nid, body=body, examples="", display_title=f'1.1 "{nid}"')
+        sizes = {"wide.svg": (600, 200), "strip.svg": (400, 40), "good.svg": (300, 200)}
+        codes = {n: f"\\begin{{tikzpicture}}% {n}\n\\end{{tikzpicture}}" for n in sizes}
+        with mock.patch.dict(web.SVGS, {c: n for n, c in codes.items()}, clear=True), \
+                mock.patch.object(web.tikz, "svg_size", lambda name, _: sizes[name]):
+            fig = "".join(web.chapter_figure([note("t/a", codes["wide.svg"], codes["strip.svg"]), note("t/b", codes["good.svg"])]))
+            self.assertIn("(/tikz/good.svg){.tikz-day width=300px height=200px", fig)
+            self.assertIn("(/notes/t/b.html){.chap-fig aria-label=\"1.1 t/b\"}", fig)
+            self.assertEqual(web.chapter_figure([note("t/a", codes["wide.svg"])]), [])
+
     def test_course_field_is_majority_of_covered_notes(self):
         self.split_fields()
         data = json.loads((generate(self.root) / "site-data.json").read_text())
@@ -1807,7 +1837,7 @@ class TestVideos(Repo):
         page = (generate(self.root) / "courses/demo.qmd").read_text()
         self.assertIn("num: 1", course, "fixture changed?")
         self.assertIn('DEMO 1](https://talks.example/1){.lec-video', page)
-        self.assertGreater(page.index("DEMO 99]"), page.rindex("## Chapter"))
+        self.assertGreater(page.index("DEMO 99]"), page.rindex("## [Chapter"))
 
     # ---- build/videos.py add, on a gallery page of our own in the markup OCW uses
 
@@ -1970,7 +2000,12 @@ class TestLibrary(Repo):
         lib = (site / "library/demo.qmd").read_text()
         self.assertIn("## 1 Basics {#res-demo-basics}", lib)
         self.assertIn("[1.10]{.node-loc} [Basics exercises]{.rn-title}", lib)
-        self.assertIn("[Demo course notes](/library/demo.html){.lib-title}", (site / "library.qmd").read_text())
+        index = (site / "library.qmd").read_text()
+        self.assertIn('<a class="lib-title" href="library/demo.html">Demo course notes</a>', index)
+        kinds = dict(re.findall(r'<a href="#kind:([\w-]*)" data-v="[\w-]*"><span>[^<]*</span><small>(\d+)</small>', index))
+        rows = re.findall(r'<li class="lib-row" data-kind="([\w-]+)"', index)
+        self.assertEqual(kinds.pop(""), str(len(rows)))              # the types at the left count the rows at the right
+        self.assertEqual(kinds, {k: str(rows.count(k)) for k in rows})
         import make_site
         nav = re.findall(r"text: (\w+)", (site / "_nav.yml").read_text())
         self.assertEqual([x for x in nav if x in make_site.BAR], [x for x in make_site.BAR if x in nav])     # the bar's order
@@ -2014,6 +2049,9 @@ class TestPractice(Repo):
         self.assertIn('data-g="diff" data-v="hard">Hard <b>1</b>', page)
         self.assertIn('data-g="judge" data-v="judge">Judge <b>1</b>', page)
         self.assertIn("Two Gadgets", page)
+        self.assertIn('<a href="#topic:t/alpha" data-b="t/alpha"><span>Alpha</span><small>1</small></a>', page)      # at the left
+        self.assertIn('### Alpha {data-b="t/alpha"}', page)                                                   # at the right
+        self.assertEqual(re.findall(r'data-g="state" data-v="(\w+)"', page), ["new", "reviewing", "learned", "mastered"])
         self.assertNotIn("## Practice", (site / "notes/t/alpha/second.qmd").read_text())
 
     def test_named_lists(self):
@@ -2098,7 +2136,7 @@ class TestPractice(Repo):
         self.assertIn('data-f="judge:judge sec-judge:basics"', first)                   # section filter, a row named after the judge
         page = (generate(self.root) / "practice.qmd").read_text()
         self.assertIn('<span class="lc-row-label">Judge</span><span class="lc-chips"><button type="button" '
-                      'class="lc-chip lc-list" data-g="sec-judge" data-v="basics">Basic Tasks <b>2</b>', page)
+                      'class="lc-chip" data-g="sec-judge" data-v="basics">Basic Tasks <b>2</b>', page)
         (self.root / self.RES).write_text(text.replace("    practises: [t/alpha/first]\n", "    difficulty: easy\n    practises: [t/alpha/first]\n", 1))
         self.assertIn("res-judge-two-gadgets: an unrated resource has no difficulty or rating", self.check().stdout)
         flat = text.replace("- id: res-judge-basics\n  kind: section\n  title: Basic Tasks\n  nodes:\n", "")
@@ -2742,7 +2780,7 @@ class TestPapers(PaperFixture):
         self.assertIn("## Lineage", page)
         papers = (site / "papers.qmd").read_text()
         self.assertIn('class="dep-graph"', papers)
-        self.assertIn("## Testing\n\n### Alpha\n\n::: {.pp-grid}", papers)          # cards, one grid per branch
+        self.assertIn("## Testing\n\n::: {.pp-in}\n\n### Alpha\n\n::: {.pp-grid}", papers)     # the part, then a list per branch
         self.assertIn("[Widgets (Jones, 2010)](/library/jones-2010-widgets.html){.pp-title}", papers)
         self.assertIn("[Gadgets](/papers/smith-2020-gadgets/index.html){.pp-title}", papers)
         self.assertIn("[2020]{.pp-year} [Smith, Lee]{.pp-who}", papers)
