@@ -43,6 +43,11 @@ nodes:
     at:
       2e: '9.2.5'
     covers: [ai/machine-learning/evaluation-metrics]
+  - id: res-esl-tree-based-methods
+    kind: section
+    title: Regression and classification trees
+    at:
+      2e: '9.2'
 - id: res-esl-boosting
   kind: chapter
   title: Boosting and additive trees
