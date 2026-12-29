@@ -32,13 +32,13 @@ Generated from the notes by `make readme`:
 |  | Advanced Probability | 6 | 38 | 38 | 38 |
 |  | Information Theory | 5 | 33 | 68 | 14 |
 |  | Statistics | 10 | 79 | 209 | 57 |
-|  | Convex Optimization | 9 | 53 | 28 | 129 |
+|  | Convex Optimization | 9 | 53 | 29 | 129 |
 |  | Combinatorial Optimization | 3 | 23 | 71 | 23 |
 |  | Numerical Analysis | 7 | 32 | 10 | 60 |
 |  | Mathematical Finance | 3 | 11 | 5 | 11 |
-| Computer Science | Foundations | 8 | 53 | 62 | 77 |
-|  | Trees and Graphs | 8 | 68 | 107 | 119 |
-|  | Dynamic Programming | 3 | 29 | 35 | 47 |
+| Computer Science | Foundations | 8 | 54 | 62 | 77 |
+|  | Trees and Graphs | 8 | 69 | 107 | 119 |
+|  | Dynamic Programming | 3 | 30 | 35 | 47 |
 |  | Advanced Data Structures | 4 | 24 | 22 | 19 |
 |  | Strings, Algebra, Optimization, Geometry | 4 | 37 | 39 | 37 |
 |  | Theory of Computation | 5 | 38 | 58 | 61 |
@@ -49,11 +49,11 @@ Generated from the notes by `make readme`:
 |  | Computer Systems | 8 | 51 | 21 | 165 |
 | Artificial Intelligence | Search, Games and Constraints | 3 | 15 | 21 | 17 |
 |  | Probabilistic Reasoning | 4 | 27 | 17 | 21 |
-|  | Machine Learning | 7 | 35 | 29 | 52 |
+|  | Machine Learning | 7 | 37 | 36 | 54 |
 |  | Deep Learning | 5 | 40 | 47 | 73 |
 |  | Natural Language Processing and Language Models | 7 | 49 | 21 | 49 |
-|  | Reinforcement Learning and Control | 3 | 26 | 25 | 15 |
-| **Total** | | **245** | **1601** | **3095** | **2172** |
+|  | Reinforcement Learning and Control | 3 | 26 | 27 | 15 |
+| **Total** | | **245** | **1606** | **3105** | **2174** |
 
 55 courses are mapped onto the topic tree:
 
