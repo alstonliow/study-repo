@@ -1,0 +1,7 @@
+<!-- Day and night follow the system (respect-user-color-scheme in _quarto.yml). A choice made with
+     the button in the bar holds until the system shows the same: it is then forgotten here, before
+     Quarto's own script reads it, and the pages follow the system again. -->
+<script>try {
+  const system = matchMedia("(prefers-color-scheme: dark)").matches ? "alternate" : "default";
+  if (localStorage.getItem("quarto-color-scheme") === system) localStorage.removeItem("quarto-color-scheme");
+} catch (e) {}</script>

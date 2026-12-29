@@ -35,9 +35,11 @@ format:
     theme:
       light: [cosmo, _assets/theme-light.scss]
       dark: [cosmo, _assets/theme-dark.scss]
+    respect-user-color-scheme: true
     css: _assets/styles.css
     include-in-header:
       - _assets/mathjax-config.html
+      - _assets/theme-system.html
       - _assets/sidebar-state.html
       - _bundle-head.html
     include-after-body:
