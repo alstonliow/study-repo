@@ -23,6 +23,6 @@ $$M'=\{l_1r_1,\ l_2r_3,\ l_3r_2\},\qquad |M'|=3.$$
 
 5. *Next search.* The unmatched left vertices are $l_4,l_5$. Both have only the neighbour $r_3$, which is matched to $l_2$; from $l_2$ the other edge goes to $r_1$ (matched to $l_1$, whose only edge is $l_1r_1$). The reachable vertices are $l_4,l_5,r_3,l_2,r_1,l_1$, and none of them is adjacent to a free vertex of $R$ (free: $r_4$, adjacent only to $l_3$, which is not reached). So no augmenting path exists, and by the flow argument (@thm-matching-by-flow) $M'$ is a maximum matching, of size $3$.
 
-6. *Certificate.* The set $\{r_1,r_3,l_3\}$ covers every edge: $l_1r_1$, $l_2r_1$, $l_2r_3$, $l_4r_3$, $l_5r_3$ by $r_1$ or $r_3$, and $l_3r_2$, $l_3r_3$, $l_3r_4$ by $l_3$. A cover of $3$ vertices bounds every matching by $3$, because each matching edge needs its own cover vertex. This matches the cut $S=\{s,l_1,l_2,l_4,l_5,r_1,r_3\}$ in the flow network, whose capacity is $3$: the edges leaving it are exactly $s\to l_3$, $r_1\to t$ and $r_3\to t$.
+6. *Certificate* (@prp-cover-from-residual). The set $\{r_1,r_3,l_3\}$ covers every edge: $l_1r_1$, $l_2r_1$, $l_2r_3$, $l_4r_3$, $l_5r_3$ by $r_1$ or $r_3$, and $l_3r_2$, $l_3r_3$, $l_3r_4$ by $l_3$. A cover of $3$ vertices bounds every matching by $3$, because each matching edge needs its own cover vertex. This matches the cut $S=\{s,l_1,l_2,l_4,l_5,r_1,r_3\}$ in the flow network, whose capacity is $3$: the edges leaving it are exactly $s\to l_3$, $r_1\to t$ and $r_3\to t$.
 
 :::
