@@ -117,6 +117,7 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
   const site = window.StudySite;
   if (!site) return;
   const OPEN_MS = 260, SIDEBAR_MS = 600, CLOSE_MS = 180;
+  const SIDE = "#quarto-sidebar, .rail-top, .rail-notes";
   let data = null, kinds = [], prefixes = new Set(), graph = null;
   site.data.then(d => {
     data = d;
@@ -217,8 +218,8 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
     const r = rects.length ? rects[0] : a.getBoundingClientRect();
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
     const w = card.offsetWidth, h = card.offsetHeight;
-    const side = a.closest("#quarto-sidebar");
-    if (side && side.getBoundingClientRect().width) {     // beside the sidebar, level with the link
+    const side = a.closest(SIDE);
+    if (side && side.getBoundingClientRect().width) {     // beside the tree or the rail, level with the link
       const sr = side.getBoundingClientRect();
       card.classList.remove("above");
       card.style.left = (window.scrollX + Math.min(sr.right + 10, vw - w - 8)) + "px";
@@ -465,13 +466,13 @@ body.quarto-dark .hc { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -12px
   }
   const scope = () => document.querySelector("main#quarto-document-content") || document.querySelector("main");
   const TRIGGERS = [".src-key[data-src]", ".problem-title", ".ng-panel g[data-id]", "a[href]"];   // a source key wins over its own link
-  const inScope = a => { const s = scope(); return (s && s.contains(a)) || !!a.closest(".cf-chips, .ng-panel, #quarto-sidebar, nav.quarto-page-breadcrumbs, nav.page-navigation"); };
+  const inScope = a => { const s = scope(); return (s && s.contains(a)) || !!a.closest(".cf-chips, .ng-panel, #quarto-sidebar, .rail-top, .rail-notes, nav.quarto-page-breadcrumbs, nav.page-navigation"); };
   const linkIn = e => {
     if (!e.target.closest) return null;
     for (const q of TRIGGERS) { const a = e.target.closest(q); if (a) return inScope(a) ? a : null; }
     return null;
   };
-  document.addEventListener("mouseover", e => { const a = linkIn(e); if (a) arm(a, a.closest("#quarto-sidebar") ? SIDEBAR_MS : OPEN_MS); });
+  document.addEventListener("mouseover", e => { const a = linkIn(e); if (a) arm(a, a.closest(SIDE) ? SIDEBAR_MS : OPEN_MS); });
   document.addEventListener("mouseout", e => { const a = linkIn(e); if (a && !a.contains(e.relatedTarget)) disarm(); });
   document.addEventListener("focusin", e => { const a = linkIn(e); if (a && a.matches(":focus-visible")) arm(a, 0); });
   document.addEventListener("focusout", e => { if (linkIn(e)) disarm(); });
