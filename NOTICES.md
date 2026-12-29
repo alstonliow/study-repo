@@ -30,6 +30,21 @@ otherwise indicated (https://see.stanford.edu/UsingSEE):
 https://creativecommons.org/licenses/by-nc-sa/4.0/. The statements are copied
 unchanged; lines marked "Note (these notes)" are our own.
 
+## MIT OpenCourseWare lecture pictures
+
+`resources/frames/*.jpg` are single pictures from the lecture videos of MIT
+OpenCourseWare, https://ocw.mit.edu, (C) Massachusetts Institute of Technology,
+licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+International, https://creativecommons.org/licenses/by-nc-sa/4.0/. The name of
+a picture is the lecture's node id and the second it is taken from; the
+lecture's page is that node's `video.page` in `resources/`. Changes: one
+picture taken, made smaller. They keep this licence and are not covered by the
+licences of this repository. MIT does not endorse these notes.
+
+| Files | Course | Lecturers |
+|---|---|---|
+| `res-mit-6006-lectures-*` | 6.006 Introduction to Algorithms, Spring 2020 | Erik Demaine, Jason Ku, Justin Solomon |
+
 ## New Computer Modern (fonts of the printed pages)
 
 `site/_assets/fonts/study-cm-*.woff` are subsets of New Computer Modern 7.1.1,
