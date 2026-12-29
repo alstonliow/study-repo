@@ -149,15 +149,15 @@
   --db-code-bg: #f1f3f5; --db-code-fg: #000; --db-code-dim: var(--notec); --db-code-prompt: var(--exc);   /* tokens:allow print: code on a light ground */
   --code-str: var(--exc); --code-kw: var(--defc); --code-num: var(--thmc); --code-fn: #000;   /* tokens:allow print */
 }
-html body.quarto-dark .tikz-figure img.tikz-day { display: inline !important; }
-html body .tikz-figure img.tikz-night { display: none !important; }
+html body.quarto-dark img.tikz-day { display: inline !important; }
+html body img.tikz-night { display: none !important; }
 
 /* ---------- only the content: whatever else is on the page stays on the screen ---------- */
 body > :not(#quarto-content), #quarto-content:not(.print-page) > :not(.print-page) { display: none !important; }
 .print-page :is(nav, input, select, textarea, .anchorjs-link, .pg-mark, .pg-dot, .pg-note-row, .note-video, .lec-videos, .rn-video, .pg-end, .list-head, .rv-bar, .rv-status,
   .problem-table, .sol-none, .summary-filters, .summary-src, .beyond-summary, .course-banner, .export-builder, .wg, .t-bar, .tikz-src,
-  .run-bar, .run-edit, .run-out, .act, .path .now, .path .dock, .lc-head, .lc-filter, .screen-reader-only, .visually-hidden),
-.print-page button:not(.anim-keys button, .lc-part) { display: none !important; }
+  .run-bar, .run-edit, .run-out, .act, .path .now, .path .dock, .lc-head, .lc-filter, .lc-pick, .lib-tools, .pp-bar, .screen-reader-only, .visually-hidden),
+.print-page button:not(.anim-keys button) { display: none !important; }
 .print-page details:not([open]) { display: none; }
 .print-page details > summary { display: none; }
 .print-only { display: block; }
@@ -306,7 +306,7 @@ html body .print-page .example.example.example { --k: var(--exc); }
 .print-page .lc-card, .print-page .lc-card :is(.lc-top, .lc-foot) { color: #000; }   /* tokens:allow print */
 .print-page .lc-card { display: flex; flex-direction: row; align-items: baseline; gap: 0.45em; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; break-inside: avoid; }
 .print-page #practice .lc-card.lc-off { display: flex; }
-.print-page .lc-card::before, .print-page :is(.lc-ext, .lc-tag, .lc-mark-slot, .lc-section, .lc-site img, .lc-site svg) { display: none; }
+.print-page .lc-card::before, .print-page :is(.lc-ext, .lc-tag, .lc-mark-slot, .lc-ring, .lc-section, .lc-site img, .lc-site svg) { display: none; }
 .print-page .lc-card :is(.lc-top, .lc-foot) { display: contents; }
 .print-page .lc-card :is(.lc-site, .lc-num), .print-page .lc-card .lc-site * { order: 1; color: inherit; font-size: 9.5pt; font-weight: 400; letter-spacing: 0; white-space: nowrap; }
 .print-page .lc-card .lc-num { order: 2; margin: 0; }
@@ -323,6 +323,12 @@ html body .print-page .example.example.example { --k: var(--exc); }
 /* ---------- lists of notes, graphs, path pages ---------- */
 .path { min-height: 0 !important; padding: 0 !important; }
 .page-layout-custom > #title-block-header { display: none; }
+.print-page .prac-list :is(section.level2:not(:has(.on)), section.level3:not(.on), .lc-off), .print-page :is(.lib-off, .pp-tags, .pp-chips) { display: none; }
+.print-page :is(.crs-list a, .lib-row) { min-height: 0; padding: 2.5pt 0; text-align: left; hyphens: manual; }
+.print-page .crs-list a { grid-template-columns: 17em 1fr 0 2.5em; column-gap: 0.8em; }
+.print-page .crs-list .pg-bar { display: none; }
+.print-page :is(.crs-list b, .lib-title) { font-size: 1rem; font-weight: 400; color: inherit; }
+.print-page .pp-title { font-weight: 700; }
 .print-page .branch-toc ul { border-top: 0.5pt solid var(--rule); }
 .print-page .branch-toc li { min-height: 0; grid-template-columns: 0 2.8em 1fr auto auto; padding: 2.5pt 0; border-bottom: 0.5pt solid var(--rule); break-inside: avoid; text-align: left; }
 .print-page .branch-toc li > a, .print-page .branch-toc .toc-num { font-size: 1rem; font-weight: 400; color: inherit; }
