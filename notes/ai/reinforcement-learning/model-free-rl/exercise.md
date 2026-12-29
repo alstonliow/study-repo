@@ -146,3 +146,42 @@ def test_learns_a_chain():
     assert np.allclose(q.Q[:3, 0], [0.729, 0.81, 0.9], atol=1e-6)
 ```
 :::
+
+::: {.problem #prob-cs229hw-4-q5 origin="external" source="cs229hw-4-q5"}
+**Reinforcement Learning: The Mountain Car**
+
+In this problem you will implement the Q-Learning reinforcement learning algorithm described in class on a standard control domain known as the Mountain Car. (The dynamics of this domain were taken from Sutton and Barto, 1998.) The Mountain Car domain simulates a car trying to drive up a hill, as shown in the figure below.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[x=4cm, y=3cm]
+\draw[->] (-1.3,-0.7) -- (0.65,-0.7);
+\draw[->] (-1.3,-0.7) -- (-1.3,0.7);
+\foreach \x in {-1.2,-0.8,-0.4,0,0.4} \node[tick, below] at (\x,-0.7) {$\x$};
+\foreach \y in {-0.6,-0.4,-0.2,0,0.2,0.4,0.6} \node[tick, left] at (-1.3,\y) {$\y$};
+\draw (-1.2,0.133) .. controls (-0.95,-0.13) and (-0.8,-0.3) .. (-0.52,-0.3) .. controls (-0.2,-0.3) and (0.1,0.29) .. (0.5,0.299);
+\draw[hl, rotate around={36:(-0.12,-0.07)}] (-0.16,-0.095) rectangle (-0.08,-0.045);
+\end{tikzpicture}
+\end{center}
+```
+
+All states except those at the top of the hill have a constant reward $R(s)=-1$, while the goal state at the hilltop has reward $R(s)=0$; thus an optimal agent will try to get to the top of the hill as fast as possible (when the car reaches the top of the hill, the episode is over, and the car is reset to its initial position). However, when starting at the bottom of the hill, the car does not have enough power to reach the top by driving forward, so it must first accerlaterate accelerate backwards, building up enough momentum to reach the top of the hill. This strategy of moving away from the goal in order to reach the goal makes the problem difficult for many classical control algorithms.
+
+As discussed in class, Q-learning maintains a table of Q-values, $Q(s,a)$, for each state and action. These Q-values are useful because, in order to select an action in state $s$, we only need to check to see which Q-value is greatest. That is, in state $s$ we take the action
+$$
+\arg\max_{a\in\mathcal{A}}Q(s,a).
+$$
+
+The Q-learning algorithm adjusts its estimates of the Q-values as follows. If an agent is in state $s$, takes action $a$, then ends up in state $s'$, Q-learning will update $Q(s,a)$ by
+$$
+Q(s,a)=(1-\alpha)Q(s,a)+\gamma(R(s')+\gamma\max_{a'\in\mathcal{A}}Q(s',a').
+$$
+
+At each time, your implementation of Q-learning can execute the greedy policy $\pi(s)=\arg\max_{a\in\mathcal{A}}Q(s,a)$
+
+Implement the `[q, steps_per_episode] = qlearning(episodes)` function in the `q5/` directory. As input, the function takes the total number of episodes (each episode starts with the car at the bottom of the hill, and lasts until the car reaches the top), and outputs a matrix of the Q-values and a vector indicating how many steps it took before the car was able to reach the top of the hill. You should use the `[x, s, absorb] = mountain_car(x, actions(a))` function to simulate one control cycle for the task — the `x` variable describes the true (continuous) state of the system, whereas the `s` variable describes the discrete index of the state, which you’ll use to build the $Q$ values.
+
+Plot a graph showing the average number of steps before the car reaches the top of the hill versus the episode number (there is quite a bit of variation in this quantity, so you will probably want to average these over a large number of episodes, as this will give you a better idea of how the number of steps before reaching the hilltop is decreasing). You can also visualize your resulting controller by calling the `draw_mountain_car(q)` function.
+
+Editor's note: in the update the factor in front of the bracket is a misprint for $\alpha$: $Q(s,a)\leftarrow(1-\alpha)Q(s,a)+\alpha\bigl(R(s')+\gamma\max_{a'}Q(s',a')\bigr)$, as in @def-q-learning. The sentence in parentheses about the dynamics is a footnote in the original.
+:::
