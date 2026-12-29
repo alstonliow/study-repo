@@ -25,6 +25,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-1-algorithms-and-computation/
     youtube: ZA-tUyM_y7s
+  covers:
+  - cs/algorithms/problems-and-algorithms
+  starts:
+    cs/algorithms/problems-and-algorithms: 184
+  frames:
+    cs/algorithms/problems-and-algorithms: 1195
 - id: res-mit-6006-lectures-data-structures
   kind: lecture
   title: Data structures
@@ -33,6 +39,23 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-2-data-structures-and-dynamic-arrays/
     youtube: CHhwJjR0mZA
+  covers:
+  - cs/data-structures/dynamic-arrays
+  - def-sequence-interface
+  - def-static-array
+  - cs/data-structures/linked-lists
+  - cs/data-structures/linked-lists-and-dynamic-arrays
+  starts:
+    cs/data-structures/dynamic-arrays: 2024
+    def-sequence-interface: 338
+    def-static-array: 487
+    cs/data-structures/linked-lists: 1287
+    cs/data-structures/linked-lists-and-dynamic-arrays: 1533
+  frames:
+    cs/data-structures/dynamic-arrays: 2746
+    def-sequence-interface: 465
+    cs/data-structures/linked-lists: 1451
+    cs/data-structures/linked-lists-and-dynamic-arrays: 2947
 - id: res-mit-6006-lectures-sorting
   kind: lecture
   title: Sorting
@@ -41,6 +64,21 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-3-sets-and-sorting/
     youtube: oS9aPzUNG-s
+  covers:
+  - cs/sorting/merge-sort
+  - def-set-interface
+  - cs/sorting/comparison-sorting
+  - def-selection-sort
+  starts:
+    cs/sorting/merge-sort: 2487
+    def-set-interface: 192
+    cs/sorting/comparison-sorting: 1125
+    def-selection-sort: 1584
+  frames:
+    cs/sorting/merge-sort: 2667
+    def-set-interface: 373
+    cs/sorting/comparison-sorting: 1443
+    def-selection-sort: 2257
 - id: res-mit-6006-lectures-hashing
   kind: lecture
   title: Hashing
@@ -49,6 +87,15 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-4-hashing/
     youtube: Nu8YGneFCWE
+  covers:
+  - cs/data-structures/hashing
+  - cs/sorting/comparison-lower-bounds
+  starts:
+    cs/data-structures/hashing: 940
+    cs/sorting/comparison-lower-bounds: 263
+  frames:
+    cs/data-structures/hashing: 3092
+    cs/sorting/comparison-lower-bounds: 531
 - id: res-mit-6006-lectures-linear-sorting
   kind: lecture
   title: Linear sorting
@@ -57,6 +104,21 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-5-linear-sorting/
     youtube: yndgIDO0zQQ
+  covers:
+  - thm-comparison-sort-lower-bound
+  - cs/sorting/linear-sorting
+  - cs/sorting/counting-sort
+  - cs/sorting/radix-sort
+  starts:
+    thm-comparison-sort-lower-bound: 597
+    cs/sorting/linear-sorting: 1051
+    cs/sorting/counting-sort: 2323
+    cs/sorting/radix-sort: 1433
+  frames:
+    thm-comparison-sort-lower-bound: 984
+    cs/sorting/linear-sorting: 1243
+    cs/sorting/counting-sort: 2534
+    cs/sorting/radix-sort: 2916
 - id: res-mit-6006-lectures-binary-trees
   kind: lecture
   title: Binary trees
@@ -65,6 +127,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-6-binary-trees-part-1/
     youtube: 76dhtgZt38A
+  covers:
+  - cs/search-trees/binary-trees
+  starts:
+    cs/search-trees/binary-trees: 242
+  frames:
+    cs/search-trees/binary-trees: 1140
 - id: res-mit-6006-lectures-avl-trees
   kind: lecture
   title: AVL trees
@@ -73,6 +141,17 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-7-binary-trees-part-2-avl/
     youtube: U1JYwHcFfso
+  covers:
+  - cs/search-trees/avl-trees
+  - def-binary-search-tree
+  - prp-subtree-at
+  starts:
+    cs/search-trees/avl-trees: 914
+    def-binary-search-tree: 227
+    prp-subtree-at: 506
+  frames:
+    cs/search-trees/avl-trees: 1981
+    def-binary-search-tree: 410
 - id: res-mit-6006-lectures-binary-heaps
   kind: lecture
   title: Binary heaps
@@ -81,6 +160,15 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-8-binary-heaps/
     youtube: Xnpo1atN-Iw
+  covers:
+  - cs/heaps/binary-heaps
+  - cs/heaps/heap-sort
+  starts:
+    cs/heaps/binary-heaps: 30
+    cs/heaps/heap-sort: 2696
+  frames:
+    cs/heaps/binary-heaps: 1628
+    cs/heaps/heap-sort: 2869
 - id: res-mit-6006-lectures-bfs
   kind: lecture
   title: Breadth-first search
@@ -89,6 +177,17 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-9-breadth-first-search/
     youtube: oFVYVzlvk9c
+  covers:
+  - cs/graph-algorithms/breadth-first-search
+  - def-digraph
+  - prp-digraph-degree-sum
+  starts:
+    cs/graph-algorithms/breadth-first-search: 946
+    def-digraph: 118
+    prp-digraph-degree-sum: 1103
+  frames:
+    cs/graph-algorithms/breadth-first-search: 2923
+    def-digraph: 262
 - id: res-mit-6006-lectures-dfs
   kind: lecture
   title: Depth-first search
@@ -97,6 +196,18 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-10-depth-first-search/
     youtube: IBfWDYSffUU
+  covers:
+  - cs/graph-algorithms/depth-first-search
+  - cs/graph-algorithms/topological-sort
+  - def-connected-graph-component
+  starts:
+    cs/graph-algorithms/depth-first-search: 418
+    cs/graph-algorithms/topological-sort: 1934
+    def-connected-graph-component: 1499
+  frames:
+    cs/graph-algorithms/depth-first-search: 786
+    cs/graph-algorithms/topological-sort: 3081
+    def-connected-graph-component: 1579
 - id: res-mit-6006-lectures-weighted-shortest-paths
   kind: lecture
   title: Weighted shortest paths
@@ -105,6 +216,15 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-11-weighted-shortest-paths/
     youtube: 5cF5Bgv59Sc
+  covers:
+  - cs/shortest-paths/weighted-shortest-paths
+  - cs/shortest-paths/dag-shortest-paths
+  starts:
+    cs/shortest-paths/weighted-shortest-paths: 205
+    cs/shortest-paths/dag-shortest-paths: 2150
+  frames:
+    cs/shortest-paths/weighted-shortest-paths: 1200
+    cs/shortest-paths/dag-shortest-paths: 3253
 - id: res-mit-6006-lectures-bellman-ford
   kind: lecture
   title: Bellman-Ford
@@ -113,6 +233,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-12-bellman-ford/
     youtube: f9cVS_URPc0
+  covers:
+  - cs/shortest-paths/bellman-ford
+  starts:
+    cs/shortest-paths/bellman-ford: 589
+  frames:
+    cs/shortest-paths/bellman-ford: 2896
 - id: res-mit-6006-lectures-dijkstra
   kind: lecture
   title: Dijkstra's algorithm
@@ -121,6 +247,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-13-dijkstra/
     youtube: NSHizBK9JD8
+  covers:
+  - cs/shortest-paths/dijkstra
+  starts:
+    cs/shortest-paths/dijkstra: 340
+  frames:
+    cs/shortest-paths/dijkstra: 2349
 - id: res-mit-6006-lectures-johnson
   kind: lecture
   title: Johnson's algorithm
@@ -129,6 +261,15 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-14-apsp-and-johnson/
     youtube: EmSmaW-ud6A
+  covers:
+  - cs/shortest-paths/all-pairs-shortest-paths
+  - cs/shortest-paths/johnson
+  starts:
+    cs/shortest-paths/all-pairs-shortest-paths: 84
+    cs/shortest-paths/johnson: 504
+  frames:
+    cs/shortest-paths/all-pairs-shortest-paths: 430
+    cs/shortest-paths/johnson: 3010
 - id: res-mit-6006-lectures-recursive-algorithms
   kind: lecture
   title: Recursive algorithms
@@ -137,6 +278,15 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-15-dynamic-programming-part-1-srtbot-fib-dags-bowling/
     youtube: r4-cftqTcdI
+  covers:
+  - cs/algorithm-design/recursive-algorithms
+  - cs/algorithm-design/bowling
+  starts:
+    cs/algorithm-design/recursive-algorithms: 45
+    cs/algorithm-design/bowling: 2215
+  frames:
+    cs/algorithm-design/recursive-algorithms: 342
+    cs/algorithm-design/bowling: 3021
 - id: res-mit-6006-lectures-dp-subproblems
   kind: lecture
   title: Dynamic programming subproblems
@@ -145,6 +295,18 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-16-dynamic-programming-part-2-lcs-lis-coins/
     youtube: KLBCUx1is2c
+  covers:
+  - cs/algorithm-design/lcs
+  - exm-lis
+  - cs/dp-intervals-trees-subsets/coin-game
+  starts:
+    cs/algorithm-design/lcs: 238
+    exm-lis: 1308
+    cs/dp-intervals-trees-subsets/coin-game: 2561
+  frames:
+    cs/algorithm-design/lcs: 962
+    exm-lis: 2046
+    cs/dp-intervals-trees-subsets/coin-game: 3159
 - id: res-mit-6006-lectures-dp-examples
   kind: lecture
   title: Dynamic programming examples
@@ -153,6 +315,18 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-17-dynamic-programming-part-3-apsp-parens-piano/
     youtube: TDo3r5M1LNo
+  covers:
+  - cs/algorithm-design/piano-fingering
+  - cs/dp-intervals-trees-subsets/arithmetic-parenthesization
+  - cs/shortest-paths/floyd-warshall
+  starts:
+    cs/algorithm-design/piano-fingering: 2800
+    cs/dp-intervals-trees-subsets/arithmetic-parenthesization: 1519
+    cs/shortest-paths/floyd-warshall: 470
+  frames:
+    cs/algorithm-design/piano-fingering: 3351
+    cs/dp-intervals-trees-subsets/arithmetic-parenthesization: 2430
+    cs/shortest-paths/floyd-warshall: 1116
 - id: res-mit-6006-lectures-pseudopolynomial
   kind: lecture
   title: Pseudopolynomial time
@@ -161,6 +335,18 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-18-dynamic-programming-part-4-rods-subset-sum-pseudopolynomial/
     youtube: i9OAOk0CUQE
+  covers:
+  - cs/dp-knapsack/pseudopolynomial-time
+  - cs/dp-knapsack/rod-cutting
+  - cs/dp-knapsack/subset-sum
+  starts:
+    cs/dp-knapsack/pseudopolynomial-time: 2684
+    cs/dp-knapsack/rod-cutting: 258
+    cs/dp-knapsack/subset-sum: 1413
+  frames:
+    cs/dp-knapsack/pseudopolynomial-time: 2986
+    cs/dp-knapsack/rod-cutting: 923
+    cs/dp-knapsack/subset-sum: 2064
 - id: res-mit-6006-lectures-complexity
   kind: lecture
   title: Complexity
@@ -169,6 +355,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-19-complexity/
     youtube: JbafQJx1CIA
+  covers:
+  - cs/time-complexity/complexity-classes
+  starts:
+    cs/time-complexity/complexity-classes: 97
+  frames:
+    cs/time-complexity/complexity-classes: 2613
 - id: res-mit-6006-lectures-review
   kind: lecture
   title: Course review
