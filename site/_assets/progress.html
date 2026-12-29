@@ -76,16 +76,14 @@ window.STUDY_PROGRESS_CONFIG = {
   /* the head of a list of notes (branch, part, course): the next note to read, other buttons, the progress over the lists */
   .list-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 0.8rem; margin: 0.4rem 0 1.4rem; font: var(--fs-md)/1.4 "Source Sans 3", system-ui, sans-serif; }
   .list-head > p { display: contents; }
-  .lh-next { display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%; min-width: 0; padding: 0.45rem 1rem; border-radius: var(--r-pill); font-weight: 600;
-             background: var(--accent); color: var(--bs-body-bg) !important; text-decoration: none !important; transition: filter 0.12s; }
-  .lh-next:hover { filter: brightness(1.12); }
-  .lh-next > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lh-next .lh-num { flex: none; opacity: 0.75; font-variant-numeric: tabular-nums; }
-  .lh-progress { flex: 1 0 100%; display: flex; align-items: center; gap: 0.9rem; color: var(--notec); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .lh-progress .pg-bar { flex: 1; height: 5px; border-radius: 3px; }
-  .pg-sec { float: right; display: inline-flex; align-items: center; gap: 0.5rem; padding-top: 0.45em; color: var(--notec);
-            font: 400 var(--fs-sm)/1.4 "Source Sans 3", system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0; }
-  .pg-sec .pg-bar { width: 3rem; margin: 0; }
+  .lh-next { display: inline-flex; align-items: center; gap: 0.6rem; max-width: 100%; min-width: 0; min-height: 2.9rem; padding: 0.5rem 1.15rem; border-radius: var(--r-md); font-weight: 600; font-size: 1rem;
+             background: var(--accent); color: var(--bs-body-bg) !important; text-decoration: none !important; }
+  .lh-next:hover { background: color-mix(in srgb, var(--accent) 88%, var(--bs-body-color)); }
+  .lh-next[hidden] { display: none; }
+  .lh-next > .lh-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lh-next :is(.lh-num, .bi) { flex: none; font-variant-numeric: tabular-nums; }
+  .lh-progress { display: inline-flex; align-items: center; gap: 0.8rem; margin-left: 0.7rem; color: var(--notec); font-size: var(--fs-ui); font-variant-numeric: tabular-nums; }
+  .lh-progress .pg-bar { width: 8.5rem; }
   .pg-bar { display: flex; height: 3px; background: var(--rule); border-radius: 2px; overflow: hidden; }
   .pg-bar span { display: block; height: 100%; }
   .pg-auth { margin: 0.4rem 0 1rem; font: var(--fs-sm)/1.5 "Source Sans 3", system-ui, sans-serif; color: var(--notec); }
@@ -318,9 +316,8 @@ window.STUDY_PROGRESS_CONFIG = {
     // practice cards: state on the card, and "x/n studied" per grid (the Practice page also in total)
     document.querySelectorAll(".lc-card[data-item]").forEach(c => { c.dataset.state = stateOf(c.dataset.item); });
     document.querySelectorAll(".lc-progress").forEach(el => {
-      const all = el.classList.contains("lc-progress-all");   // the Practice page total: cards the filter shows
-      const scope = all ? document : el.closest(".lc-head").nextElementSibling;
-      const items = scope ? [...scope.querySelectorAll(all ? ".lc-card[data-item]:not(.lc-off)" : ".lc-card[data-item]")].map(c => c.dataset.item) : [];
+      const scope = el.closest(".lc-head").nextElementSibling;
+      const items = scope ? [...scope.querySelectorAll(".lc-card[data-item]")].map(c => c.dataset.item) : [];
       const c = tally(items), done = items.length - c.new;
       el.textContent = done ? `${done}/${items.length} studied` + (c.mastered ? ` · ${c.mastered} mastered` : "") : "";
     });
@@ -369,14 +366,14 @@ window.STUDY_PROGRESS_CONFIG = {
       if (!h || !rows.length) return;
       const el = document.createElement("span");
       el.className = "pg-sec";
-      h.prepend(el);
-      lists.push({ el, ids: rows.map(a => noteIdOf(a.getAttribute("href"))) });
+      (h.nextElementSibling.tagName === "P" ? h.nextElementSibling : h).after(el);      // under the name and what it is about
+      lists.push({ el, part: true, ids: rows.map(a => noteIdOf(a.getAttribute("href"))) });
     });
     const head = document.querySelector(".list-head");
     if (!head || !all.length) return;
     const a = document.createElement("a");
     a.className = "lh-next";
-    a.innerHTML = '<i class="bi bi-play-fill" aria-hidden="true"></i><span class="lh-num"></span><span class="lh-title"></span>';
+    a.innerHTML = '<span class="lh-num"></span><span class="lh-title"></span><i class="bi bi-arrow-right" aria-hidden="true"></i>';
     head.prepend(a);
     next = { el: a, rows: all };
     const el = document.createElement("span");
@@ -385,8 +382,9 @@ window.STUDY_PROGRESS_CONFIG = {
     lists.push({ el, ids: [...new Set(all.map(x => noteIdOf(x.getAttribute("href"))))] });
   }
   function renderLists() {
-    lists.forEach(({ el, ids }) => {
+    lists.forEach(({ el, ids, part }) => {
       const c = tally(ids);
+      el.hidden = part && c.new === ids.length;           // no empty bars beside the chapters
       el.replaceChildren(bar(c, ids.length), `${ids.length - c.new}/${ids.length}`);
       el.title = ["mastered", "reviewing", "learned", "new"].filter(s => c[s]).map(s => `${c[s]} ${LABEL[s].toLowerCase()}`).join(" · ");
     });
@@ -427,7 +425,7 @@ window.STUDY_PROGRESS_CONFIG = {
       host.insertBefore(mark(p.id), host.firstChild);
     });
     // online practice problems (LeetCode cards): one mark per card, keyed by its resource node id
-    document.querySelectorAll(".lc-card[data-item]").forEach(c => {
+    document.querySelectorAll(".lc-card[data-item]:not(.prac .lc-card)").forEach(c => {       // the Practice page has its own (practice.html)
       const slot = c.querySelector(".lc-mark-slot");
       if (slot) slot.appendChild(mark(c.dataset.item));
     });
@@ -490,8 +488,14 @@ window.STUDY_PROGRESS_CONFIG = {
     return pick;
   }
 
+  // a problem solved with help is to be tried again after a week (the learning paths, the Practice page)
+  function again(item) {
+    const m = store[item];
+    return !!m && m.s === "reviewing" && Math.round((midnight(Date.now()) - midnight(m.since || m.t)) / 864e5) >= 7;
+  }
+
   // read-only access for other page scripts (summary filters); refresh redraws counts after a filter change
-  window.StudyProgress = { stateOf, markOf: item => store[item] || null, due,
+  window.StudyProgress = { stateOf, markOf: item => store[item] || null, due, again,
     set: (item, s) => { if (STATES.includes(s)) setState(item, s); },   // a learning path; the same state again renews its time
     restore,
     refresh: () => render(), log: () => log.slice() };
