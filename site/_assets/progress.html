@@ -60,15 +60,15 @@ window.STUDY_PROGRESS_CONFIG = {
   @media (pointer: coarse) { .pg-mark.pg-bmark { opacity: 0.6; } .pg-bmark .pg-step { width: 0.8rem; height: 0.8rem; } .pg-bmark .pg-steps { gap: 14px; }
     .has-bmark > p:first-child:not(:has(> .theorem-title)), .has-bmark > p:first-child > .theorem-title { padding-right: 5.4rem; } }
   /* under the title: the note's mark, then what to know first; the same mark again at the end of the page */
-  .pg-note-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.35rem 1.4rem; margin: 0.9rem 0 1.3rem; }
-  .pg-note-row .pg-mark { align-self: center; }
-  .pg-note-row .note-meta { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.9rem; }
+  .pg-note-row { display: flex; align-items: baseline; gap: 1.4rem; margin: 1.1rem 0 1.9rem; padding: 0.7rem 0; border-block: 1px solid var(--rule); }
+  .pg-note-row .pg-mark { order: 2; margin-left: auto; align-self: center; }
+  .pg-note-row .note-meta { min-width: 0; display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.9rem; }
   .pg-note-row .note-meta:empty { display: none; }
   .pg-end { display: flex; justify-content: center; margin: 3rem 0 -0.6rem; }
   .pg-end .pg-step { width: 1.05rem; height: 1.05rem; } .pg-end .pg-steps { gap: 0.6rem; }
   .pg-end .pg-mark { gap: 0.8rem; font-size: var(--fs-sm); }
   .nm-note > .pg-dot { margin-right: 0.4em; }
-  @media (max-width: 575px) { .pg-note-row { align-items: flex-start; flex-direction: column; gap: 0.6rem; } .pg-note-row .pg-mark { align-self: auto; } }
+  @media (max-width: 575px) { .pg-note-row .nm-label { display: none; } }
   #quarto-sidebar .pg-dot { margin-right: 0.45em; width: 0.45em; height: 0.45em; }
   .pg-ring { flex: none; width: 0.8em; height: 0.8em; margin-left: 0.35em; border-radius: 50%;
              -webkit-mask: radial-gradient(circle, transparent 36%, #000 39%); mask: radial-gradient(circle, transparent 36%, #000 39%); }   /* tokens:allow mask, not a colour */
