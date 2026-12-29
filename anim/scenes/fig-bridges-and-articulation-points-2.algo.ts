@@ -1,4 +1,4 @@
-// note-source: 1023fae6
+// note-source: 1351abd2
 // Bridges and articulation points by low-links (notes/cs/graph-algorithms/bridges-and-articulation-points): input and events.
 import {defineAlgorithm} from '../src/lib/algo.ts';
 import {ringLayout} from '../src/lib/input.ts';
