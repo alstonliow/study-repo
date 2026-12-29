@@ -78,9 +78,10 @@ def sidebar_tree(items: list) -> list:
 # The page scripts in site/_assets/, in the order they run. They are served as
 # files (site/bundle/), not inlined into every page: pages are smaller, and a
 # change to a script does not mean rendering the pages again.
-BUNDLE = ["site-data", "hash-hold", "sidebar", "toc", "search", "filter", "progress", "home", "activity", "summary", "export-builder", "pseudocode",
+BUNDLE = ["site-data", "hash-hold", "bar", "sidebar", "toc", "search", "filter", "progress", "home", "activity", "summary", "export-builder", "pseudocode",
           "widgets", "runnable", "copy-tex", "doc-blocks", "review", "map", "note-graph", "hover-card", "practice", "checklist", "paper-reader", "library", "video", "anim", "quicklook", "print"]
 BLOCK = re.compile(r"<!--.*?-->|<(script|style)\b([^>]*)>(.*?)</\1>", re.S)
+BAR = ["Paths", "Practice", "Courses", "Library"]     # the bar's links; Map, Papers and PDF follow and show at the foot of the drawer (_assets/bar.html)
 OFFSET = "document.querySelector('meta[name=\"quarto:offset\"]').content"
 
 
@@ -393,6 +394,9 @@ def main(argv: list[str]) -> int:
         (SITE / pg.file).parent.mkdir(parents=True, exist_ok=True)       # paths/ (SPEC §17.17)
         (SITE / pg.file).write_text(pg.render(), encoding="utf-8")
     navbar = [{"href": pg.file.replace(".qmd", ".html"), "text": pg.nav} for pg in web.all_pages() if pg.nav]   # the title links home
+    if course_rows:
+        navbar.append({"href": "index.html#courses", "text": "Courses"})
+    navbar.sort(key=lambda x: BAR.index(x["text"]) if x["text"] in BAR else len(BAR))
     # The full sidebar tree goes to sidebar.json and is built in the browser
     # (_assets/sidebar.html). Quarto gets a one-item placeholder: a full sidebar
     # in every page made each page about 4x slower to render and 500 KB larger.

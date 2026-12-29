@@ -1971,7 +1971,10 @@ class TestLibrary(Repo):
         self.assertIn("## 1 Basics {#res-demo-basics}", lib)
         self.assertIn("[1.10]{.node-loc} [Basics exercises]{.rn-title}", lib)
         self.assertIn("[Demo course notes](/library/demo.html){.lib-title}", (site / "library.qmd").read_text())
-        self.assertIn("href: library.html", (site / "_nav.yml").read_text())
+        import make_site
+        nav = re.findall(r"text: (\w+)", (site / "_nav.yml").read_text())
+        self.assertEqual([x for x in nav if x in make_site.BAR], [x for x in make_site.BAR if x in nav])     # the bar's order
+        self.assertLess(nav.index("Library"), nav.index("Map"))      # Map, Papers, PDF after it: they show in the drawer
 
 
 def update_expected() -> None:

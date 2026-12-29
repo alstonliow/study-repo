@@ -2,12 +2,14 @@
 website:
   navbar:
     left:
-    - href: map.html
-      text: Map
-    - href: library.html
-      text: Library
     - href: practice.html
       text: Practice
+    - href: index.html#courses
+      text: Courses
+    - href: library.html
+      text: Library
+    - href: map.html
+      text: Map
     - href: projects.html
       text: Projects
     - href: papers.html
