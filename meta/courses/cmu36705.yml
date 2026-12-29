@@ -97,6 +97,9 @@ exclude:
 - prob-run-of-heads-code
 # Stanford CS229 problem sets (learning path AI stage 2, 2026-12-23): its problem in a shared note
 - prob-cs229hw-2-q5
+# CS229 problem sets 3 and 4 (learning path AI stage 6, 2026-12-28): its problems in shared notes
+- prob-cs229hw-3-q1
+- prob-cs229hw-3-q2
 
 chapters:
 - num: 1
