@@ -523,10 +523,7 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
     const list = $("#line-problems") || $(".topics");
     const byId = new Map(D.problems.map(p => [p.id, p]));
     const rt = p => `<span class="rt"${p.colour ? ` style="--c:var(${p.colour})"` : ""}>${esc(p.level)}</span>`;
-    const isDue = id => {
-      const m = P.markOf(id);
-      return !!m && m.s === "reviewing" && Math.round((midnight(Date.now()) - midnight(m.since || m.t)) / 864e5) >= 7;
-    };
+    const isDue = P.again;
     const later = new Set();                 // put off for this visit
     let picked = null;                       // a problem chosen in the list
     const dues = () => D.problems.filter(p => isDue(p.id) && !later.has(p.id));
