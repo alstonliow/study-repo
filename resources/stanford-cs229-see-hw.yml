@@ -34,3 +34,15 @@ nodes:
   url: https://see.stanford.edu/materials/aimlcs229/problemset2.pdf
   at:
     see-2008: '2'
+- id: res-stanford-cs229-see-hw-ps3
+  kind: homework
+  title: Learning theory and clustering
+  url: https://see.stanford.edu/materials/aimlcs229/problemset3.pdf
+  at:
+    see-2008: '3'
+- id: res-stanford-cs229-see-hw-ps4
+  kind: homework
+  title: Latent variables and reinforcement learning
+  url: https://see.stanford.edu/materials/aimlcs229/problemset4.pdf
+  at:
+    see-2008: '4'
