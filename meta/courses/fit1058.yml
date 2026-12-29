@@ -117,7 +117,6 @@ exclude:
   # MIT 6.042J material added 2026-11-17 (not in this course's notes)
   - thm-bookkeeper-rule
   - def-matching
-  - rmk-bipartite-graphs-hall
   - exm-platonic-solids
   - exm-nontransitive-dice
   - exm-simpsons-paradox

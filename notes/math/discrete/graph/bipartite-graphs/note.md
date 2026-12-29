@@ -102,8 +102,8 @@ A *matching* in a graph is a set of edges no two of which share a vertex. In a b
 
 :::
 
-::: {#rmk-bipartite-graphs-hall .remark name="Hall's matching theorem"}
+<!-- 2026-12-28: the remark on Hall's theorem turned into text. -->
 
-A bipartite graph has a matching that covers $L$ if and only if $|N(S)|\ge|S|$ for every $S\subseteq L$. This is @cor-cn-cor-22 read in graph language: the edges form a relation $E\subseteq L\times R$, a matching covering $L$ is an injection $L\to R$ contained in $E$, and $E(S)=N(S)$. The condition is clearly necessary, since the vertices of $S$ need $|S|$ distinct partners in $N(S)$. A useful special case: if every vertex of $L$ has degree at least $d$ and every vertex of $R$ degree at most $d$ ($d\ge1$), then counting the edges leaving $S$ gives $d|S|\le d|N(S)|$, so a matching covering $L$ exists.
+*Hall's matching theorem* says that a bipartite graph has a matching that covers $L$ if and only if $|N(S)|\ge|S|$ for every $S\subseteq L$. The condition is necessary, since the vertices of $S$ need $|S|$ distinct partners in $N(S)$. That it is also sufficient is not proved in this note: a proof by maximum flow follows @prp-cover-from-residual, and in the language of relations the statement is @cor-cn-cor-22, with $E(S)=N(S)$.
 
-:::
+A useful special case: if every vertex of $L$ has degree at least $d$ and every vertex of $R$ degree at most $d$ ($d\ge1$), then the at least $d|S|$ edges leaving $S$ all end in $N(S)$, which receives at most $d|N(S)|$. So $|N(S)|\ge|S|$, and a matching covering $L$ exists.
