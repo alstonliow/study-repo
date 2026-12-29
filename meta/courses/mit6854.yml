@@ -11,6 +11,8 @@ outline_from: MIT 6.854J / 18.415J Advanced Algorithms, Fall 2008 lecture notes 
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Algorithms stage 7 additions (2026-12-28): not in this course's material
+  - prp-cover-from-residual
   # CLRS 3e problems in shared notes (2026-12-09)
   - prob-clrs3e-19-q1
   - prob-clrs3e-19-q3
