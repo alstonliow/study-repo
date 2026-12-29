@@ -26,9 +26,9 @@ Given points $\mathbf{x}^{(1)},\dots,\mathbf{x}^{(N)}\in\mathbb{R}^d$ and a numb
 \STATE choose initial centroids $\boldsymbol\mu_1,\dots,\boldsymbol\mu_k$
 \REPEAT
     \FOR{$i=1,\dots,N$}
-        \STATE $c^{(i)}\gets\operatorname{arg\,min}_j\lVert\mathbf{x}^{(i)}-\boldsymbol\mu_j\rVert^2$
+        \STATE $c^{(i)}\gets\operatorname{arg\,min}_j\lVert\mathbf{x}^{(i)}-\boldsymbol\mu_j\rVert^2$ \COMMENT{on a tie keep $c^{(i)}$; at first the smallest $j$}
     \ENDFOR
-    \FOR{$j=1,\dots,k$}
+    \FOR{each $j$ with at least one point}
         \STATE $\boldsymbol\mu_j\gets$ mean of $\{\mathbf{x}^{(i)}:c^{(i)}=j\}$
     \ENDFOR
 \UNTIL{no $c^{(i)}$ changes}
@@ -61,9 +61,9 @@ Each step of $k$-means does not increase the distortion, and the algorithm stops
 
 2. *Update step.* With $c$ fixed, the terms of cluster $j$ are $\sum_{i:c^{(i)}=j}\lVert\mathbf{x}^{(i)}-\boldsymbol\mu_j\rVert^2$. Its gradient in $\boldsymbol\mu_j$ is $-2\sum_{i:c^{(i)}=j}(\mathbf{x}^{(i)}-\boldsymbol\mu_j)$, zero exactly at the mean, and the function is a strictly convex quadratic, so the mean minimizes it. So $J$ does not increase.
 
-3. There are at most $k^N$ assignments. The centroids after an update step are determined by the assignment, so the pair after each full iteration is determined by the assignment alone.
+3. There are at most $k^N$ assignments. The distortion after an update step depends on the assignment alone: the centroids of the nonempty clusters are the means, and an empty cluster contributes nothing.
 
-4. If an iteration changes the assignment, the tie-breaking rule means some point moved to a strictly closer centroid, so $J$ strictly decreased. Since $J$ never increases, no assignment can occur twice, and after at most $k^N$ iterations the assignment stops changing.
+4. If an iteration changes the assignment, the tie-breaking rule means some point moved to a strictly closer centroid, so $J$ strictly decreased. Since $J$ never increases, the values of $J$ after the update steps are strictly decreasing as long as the assignment changes. By step 3 no assignment can occur twice, and after at most $k^N$ iterations the assignment stops changing.
 
 5. At that point the assignment step changes nothing and the update step reproduces the same centroids, so neither step can lower $J$.
 
@@ -126,8 +126,20 @@ $k$-means on the six points of @exm-k-means-line: centroids ($\times$) and clust
 
 :::
 
-::: {#rmk-k-means-1 .remark name="Local optima and the choice of k"}
+One iteration computes $Nk$ distances, so it costs $O(Nkd)$.
 
-$k$-means is coordinate descent on $J$ (@thm-k-means-converges), and $J$ is not convex in $(c,\boldsymbol\mu)$, so the result depends on the starting centroids. The usual remedy is to run it from several random starts and keep the run of smallest distortion; spreading the initial centroids apart (as in *k-means++*) also helps. The number of clusters $k$ is a modelling choice: the distortion always falls as $k$ grows, so it cannot choose $k$ by itself. A probabilistic version with soft assignments is the Gaussian mixture model of @sec-ai-unsupervised-learning-gaussian-mixtures.
+## Starting centroids and the choice of $k$
+
+$J$ is not convex in $(c,\boldsymbol\mu)$, so the result depends on the starting centroids: neither step can improve it, but another start may give a smaller distortion. Run the algorithm several times and keep the best run. Starting centroids that are spread out help.
+
+::: {#def-k-means-plus-plus .definition name="k-means++ seeding"}
+
+Choose $\boldsymbol\mu_1$ uniformly among the points. For $j=2,\dots,k$ let $D(\mathbf x)$ be the distance from $\mathbf x$ to the nearest centroid chosen so far, and choose $\boldsymbol\mu_j=\mathbf x^{(i)}$ with probability $D(\mathbf x^{(i)})^2\big/\sum_lD(\mathbf x^{(l)})^2$. If all these distances are $0$ (fewer than $k$ different points), take any point. Then run $k$-means.
 
 :::
+
+A point far from all chosen centroids is likely to be next, but outliers do not win every time, as they would if one always took the farthest point. Keep the squared distances in an array: after each new centroid, replace every entry by the minimum of itself and the distance to the new one. The seeding costs $O(Nkd)$, the same as one iteration. A run is @exm-k-means-seeding.
+
+A cluster can lose all its points. The rule above leaves its centroid where it is; one may also move it to the point farthest from its centroid.
+
+The smallest possible distortion never grows with $k$, and it is $0$ for $k=N$, so it cannot choose $k$ by itself. Plot it against $k$ and look for the value after which it falls only slowly, or choose the $k$ that serves the purpose of the clustering. A probabilistic version with soft assignments is the Gaussian mixture model (@def-gaussian-mixture).
