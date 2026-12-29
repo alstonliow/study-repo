@@ -8,11 +8,13 @@ status: draft
 
 <!-- Added 2026-12-01 for the CSES and Codeforces search problems, in our own wording. TODO: add a source. -->
 
+<!-- 2026-12-28: exact count, the best partner and the search from both ends added, in our own words; checked against brute force. -->
+
 Brute force over $2^n$ choices is too slow for $n=40$, but $2^{20}\approx10^6$ is cheap. *Meet in the middle* splits the input into two halves, enumerates each half separately, and combines the two lists in near-linear time.
 
 ::: {#def-mitm .definition name="Meet in the middle"}
 
-Split the items into halves $L,R$ with $|L|,|R|\approx n/2$. Enumerate all $2^{|L|}$ partial solutions of $L$ and all $2^{|R|}$ of $R$, each with a summary value (a sum, a XOR, a state). A full solution is a pair (partial of $L$, partial of $R$) whose summaries *compatible*, and the pairs are found by sorting, hashing or two pointers instead of testing all $2^n$ pairs.
+Split the items into halves $L,R$ with $|L|,|R|\approx n/2$. Enumerate all $2^{|L|}$ partial solutions of $L$ and all $2^{|R|}$ of $R$, each with a summary value (a sum, a XOR, a state). A full solution is a pair (partial of $L$, partial of $R$) whose summaries are *compatible*, and the pairs are found by sorting, hashing or two pointers instead of testing all $2^n$ pairs.
 
 :::
 
@@ -28,7 +30,7 @@ Given integers $x_1,\dots,x_n$ and a target $t$, one can count the subsets with 
 
 2. Sort $B$ (or build a hash map of counts). The answer is $\sum_{a\in A}\#\{b\in B: b=t-a\}$, each term found by binary search in $O(n)$ time.
 
-3. Generating the lists takes $O(2^{n/2})$ time if they are built by merging (adding one item at a time and merging the sorted lists), and the sorting dominates otherwise. $\square$
+3. Generating the lists takes $O(2^{n/2})$ time if they are built by merging (adding one item at a time and merging the sorted lists), and the sorting dominates otherwise.
 
 :::
 
@@ -61,4 +63,12 @@ With items $1,2,3,4$ and $t=5$, the halves $\{1,2\},\{3,4\}$ give sums $A=\{0,1,
 The two pointers on the lists of @exm-mitm-1: $q$ only moves down while $a$ moves up.
 :::
 
-The summary of a half must be small and combine independently (sums, XORs, a path of a grid reaching the diagonal). Typical uses: subset sums and knapsack with small $n$ but huge values, grid path counting with $n+m\le40$ where the middle antidiagonal is the meeting point, and searches whose state splits into two independent halves. The cost $2^{n/2}$ often needs the combination step to be $O(\log)$ per element.
+## Other ways to split and to join
+
+*Exactly $t$.* For integers, the number of subsets with sum exactly $t$ is the number with sum at most $t$ minus the number with sum at most $t-1$.
+
+*The best partner.* If the task asks for a best pair and not for a count, fix $a\in A$ and ask which $b\in B$ is best for it. In a sorted $B$ this is usually one or two positions, found by binary search or two pointers.
+
+*Search from both ends.* The halves can also be halves of a *path*. To find a shortest sequence of $d$ moves between two states, when every state has $b$ moves and moves can be undone, search from the start and backwards from the end, one level at a time in turn, until a state is found from both sides. Each side goes only about $d/2$ levels deep, so about $2b^{d/2}$ states are visited instead of $b^d$. @exm-mitm-both-ends is a small run.
+
+The summary of a half must be small and combine independently (sums, XORs, the state in the middle). Typical uses are subset sums and knapsack with small $n$ but huge values, grid paths, and searches whose state splits into two independent halves. The cost $2^{n/2}$ often needs the combination step to be $O(\log)$ per element.
