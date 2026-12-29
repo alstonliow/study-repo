@@ -26,6 +26,14 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-1-dot-product/
     youtube: PxCxlsl_YwY
+  covers:
+  - def-dot-product
+  - def-angle-between-vectors
+  starts:
+    def-dot-product: 956
+    def-angle-between-vectors: 1558
+  frames:
+    def-dot-product: 1096
 - id: res-mit-1802-lectures-determinants-and-the-cross-product
   kind: lecture
   title: Determinants and the cross product
@@ -34,6 +42,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-2-determinants/
     youtube: 9FLItlbBUPY
+  covers:
+  - math/calculus/multivariable/vectors/cross-product
+  starts:
+    math/calculus/multivariable/vectors/cross-product: 596
+  frames:
+    math/calculus/multivariable/vectors/cross-product: 2178
 - id: res-mit-1802-lectures-planes-matrices-and-inverses
   kind: lecture
   title: Planes, matrices and inverses
@@ -42,6 +56,17 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-3-matrices/
     youtube: bHdzkFrgRcA
+  covers:
+  - def-matrix-product
+  - prp-matrix-product-laws
+  - def-inverse-matrix
+  starts:
+    def-matrix-product: 882
+    prp-matrix-product-laws: 1528
+    def-inverse-matrix: 2250
+  frames:
+    def-matrix-product: 1449
+    def-inverse-matrix: 2377
 - id: res-mit-1802-lectures-equations-of-planes-and-square-systems
   kind: lecture
   title: Equations of planes and square systems
@@ -50,6 +75,16 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-4-square-systems/
     youtube: YBajUR3EFSM
+  covers:
+  - prp-plane-equation
+  - exm-vector-and-plane
+  - thm-square-system-geometry
+  starts:
+    prp-plane-equation: 57
+    exm-vector-and-plane: 648
+    thm-square-system-geometry: 1004
+  frames:
+    prp-plane-equation: 431
 - id: res-mit-1802-lectures-lines-and-parametric-curves
   kind: lecture
   title: Lines and parametric curves
@@ -58,6 +93,17 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-5-parametric-equations/
     youtube: 57jzPlxf4fk
+  covers:
+  - def-parametric-line
+  - exm-line-meets-plane
+  - exm-cycloid
+  starts:
+    def-parametric-line: 68
+    exm-line-meets-plane: 659
+    exm-cycloid: 1560
+  frames:
+    def-parametric-line: 610
+    exm-cycloid: 2485
 - id: res-mit-1802-lectures-velocity-acceleration-kepler-s-second-law
   kind: lecture
   title: Velocity, acceleration, Kepler's second law
@@ -66,6 +112,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-6-keplers-second-law/
     youtube: 0D4BbCa4gHo
+  covers:
+  - math/calculus/multivariable/vectors/vector-valued-functions
+  starts:
+    math/calculus/multivariable/vectors/vector-valued-functions: 256
+  frames:
+    math/calculus/multivariable/vectors/vector-valued-functions: 2822
 - id: res-mit-1802-lectures-functions-of-several-variables-and-partial-derivatives
   kind: lecture
   title: Functions of several variables and partial derivatives
@@ -74,6 +126,15 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-8-partial-derivatives/
     youtube: dK3NEf13nPc
+  covers:
+  - math/calculus/multivariable/differentiation/functions-of-several-variables
+  - def-partial-derivative
+  starts:
+    math/calculus/multivariable/differentiation/functions-of-several-variables: 33
+    def-partial-derivative: 2098
+  frames:
+    math/calculus/multivariable/differentiation/functions-of-several-variables: 1676
+    def-partial-derivative: 2489
 - id: res-mit-1802-lectures-tangent-planes-critical-points-least-squares
   kind: lecture
   title: Tangent planes, critical points, least squares
@@ -82,6 +143,22 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-9-max-min-and-least-squares/
     youtube: UYe98CcxPbs
+  covers:
+  - def-tangent-plane-graph
+  - def-critical-point-two-variables
+  - prp-local-extremum-critical
+  - exm-critical-point-completing-square
+  - math/calculus/multivariable/differentiation/least-squares-fitting
+  starts:
+    def-tangent-plane-graph: 223
+    def-critical-point-two-variables: 638
+    prp-local-extremum-critical: 716
+    exm-critical-point-completing-square: 966
+    math/calculus/multivariable/differentiation/least-squares-fitting: 1637
+  frames:
+    def-tangent-plane-graph: 493
+    def-critical-point-two-variables: 944
+    math/calculus/multivariable/differentiation/least-squares-fitting: 2599
 - id: res-mit-1802-lectures-second-derivative-test
   kind: lecture
   title: Second derivative test
@@ -90,6 +167,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-10-second-derivative-test/
     youtube: 3_goGnJm5sA
+  covers:
+  - math/calculus/multivariable/differentiation/critical-points
+  starts:
+    math/calculus/multivariable/differentiation/critical-points: 33
+  frames:
+    math/calculus/multivariable/differentiation/critical-points: 2068
 - id: res-mit-1802-lectures-differentials-and-the-chain-rule
   kind: lecture
   title: Differentials and the chain rule
@@ -98,6 +181,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-11-chain-rule/
     youtube: 7eZVshlT33Q
+  covers:
+  - math/calculus/multivariable/differentiation/differentials-and-chain-rule
+  starts:
+    math/calculus/multivariable/differentiation/differentials-and-chain-rule: 75
+  frames:
+    math/calculus/multivariable/differentiation/differentials-and-chain-rule: 2410
 - id: res-mit-1802-lectures-gradient-and-directional-derivative
   kind: lecture
   title: Gradient and directional derivative
@@ -106,6 +195,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-12-gradient/
     youtube: 2XraaWefBd8
+  covers:
+  - math/calculus/multivariable/differentiation/gradient
+  starts:
+    math/calculus/multivariable/differentiation/gradient: 91
+  frames:
+    math/calculus/multivariable/differentiation/gradient: 2500
 - id: res-mit-1802-lectures-lagrange-multipliers
   kind: lecture
   title: Lagrange multipliers
@@ -114,6 +209,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-13-lagrange-multipliers/
     youtube: 15HVevXRsBA
+  covers:
+  - math/calculus/multivariable/differentiation/lagrange-multipliers
+  starts:
+    math/calculus/multivariable/differentiation/lagrange-multipliers: 37
+  frames:
+    math/calculus/multivariable/differentiation/lagrange-multipliers: 926
 - id: res-mit-1802-lectures-non-independent-variables
   kind: lecture
   title: Non-independent variables
@@ -122,6 +223,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-14-non-independent-variables/
     youtube: 23xbkrpQuAo
+  covers:
+  - math/calculus/multivariable/differentiation/non-independent-variables
+  starts:
+    math/calculus/multivariable/differentiation/non-independent-variables: 83
+  frames:
+    math/calculus/multivariable/differentiation/non-independent-variables: 2634
 - id: res-mit-1802-lectures-partial-differential-equations-review
   kind: lecture
   title: Partial differential equations; review
@@ -130,6 +237,15 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-15-partial-differential-equations/
     youtube: ChiM2-MV-qM
+  covers:
+  - prp-constrained-partial-methods
+  - def-partial-differential-equation
+  starts:
+    prp-constrained-partial-methods: 1382
+    def-partial-differential-equation: 320
+  frames:
+    prp-constrained-partial-methods: 1806
+    def-partial-differential-equation: 475
 - id: res-mit-1802-lectures-double-integrals
   kind: lecture
   title: Double integrals
@@ -138,6 +254,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-16-double-integrals/
     youtube: YP_B0AapU0c
+  covers:
+  - math/calculus/multivariable/multiple-integrals/double-integrals
+  starts:
+    math/calculus/multivariable/multiple-integrals/double-integrals: 33
+  frames:
+    math/calculus/multivariable/multiple-integrals/double-integrals: 2748
 - id: res-mit-1802-lectures-polar-coordinates-mass-and-moments
   kind: lecture
   title: Polar coordinates; mass and moments
@@ -146,6 +268,15 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-17-polar-coordinates/
     youtube: 60e4hdCi1D4
+  covers:
+  - math/calculus/multivariable/multiple-integrals/polar-double-integrals
+  - math/calculus/multivariable/multiple-integrals/mass-and-moments
+  starts:
+    math/calculus/multivariable/multiple-integrals/polar-double-integrals: 149
+    math/calculus/multivariable/multiple-integrals/mass-and-moments: 868
+  frames:
+    math/calculus/multivariable/multiple-integrals/polar-double-integrals: 643
+    math/calculus/multivariable/multiple-integrals/mass-and-moments: 3043
 - id: res-mit-1802-lectures-change-of-variables
   kind: lecture
   title: Change of variables
@@ -154,6 +285,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-18-change-of-variables/
     youtube: UZb9hZIAvL4
+  covers:
+  - math/calculus/multivariable/multiple-integrals/change-of-variables
+  starts:
+    math/calculus/multivariable/multiple-integrals/change-of-variables: 62
+  frames:
+    math/calculus/multivariable/multiple-integrals/change-of-variables: 1697
 - id: res-mit-1802-lectures-vector-fields-and-line-integrals
   kind: lecture
   title: Vector fields and line integrals
@@ -162,6 +299,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-19-vector-fields/
     youtube: xrypSZU8cBE
+  covers:
+  - math/calculus/multivariable/line-integrals/vector-fields-and-line-integrals
+  starts:
+    math/calculus/multivariable/line-integrals/vector-fields-and-line-integrals: 48
+  frames:
+    math/calculus/multivariable/line-integrals/vector-fields-and-line-integrals: 2850
 - id: res-mit-1802-lectures-path-independence-and-conservative-fields
   kind: lecture
   title: Path independence and conservative fields
@@ -170,6 +313,15 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-20-path-independence/
     youtube: o7UCBjGsRTE
+  covers:
+  - math/calculus/multivariable/line-integrals/conservative-fields
+  - exm-line-integral-sector
+  starts:
+    math/calculus/multivariable/line-integrals/conservative-fields: 837
+    exm-line-integral-sector: 106
+  frames:
+    math/calculus/multivariable/line-integrals/conservative-fields: 2988
+    exm-line-integral-sector: 799
 - id: res-mit-1802-lectures-gradient-fields-potentials-curl
   kind: lecture
   title: Gradient fields, potentials, curl
@@ -178,6 +330,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-21-gradient-fields/
     youtube: z5TPjZrsp2k
+  covers:
+  - math/calculus/multivariable/line-integrals/gradient-fields-and-potentials
+  starts:
+    math/calculus/multivariable/line-integrals/gradient-fields-and-potentials: 138
+  frames:
+    math/calculus/multivariable/line-integrals/gradient-fields-and-potentials: 1454
 - id: res-mit-1802-lectures-green-s-theorem
   kind: lecture
   title: Green's theorem
@@ -186,6 +344,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-22-greens-theorem/
     youtube: tYdoS0tkAHA
+  covers:
+  - math/calculus/multivariable/line-integrals/greens-theorem
+  starts:
+    math/calculus/multivariable/line-integrals/greens-theorem: 70
+  frames:
+    math/calculus/multivariable/line-integrals/greens-theorem: 253
 - id: res-mit-1802-lectures-flux-and-the-normal-form-of-green-s-theorem
   kind: lecture
   title: Flux and the normal form of Green's theorem
@@ -194,6 +358,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-23-flux/
     youtube: _CdoRiNSrqI
+  covers:
+  - math/calculus/multivariable/line-integrals/flux-and-normal-form-of-greens-theorem
+  starts:
+    math/calculus/multivariable/line-integrals/flux-and-normal-form-of-greens-theorem: 33
+  frames:
+    math/calculus/multivariable/line-integrals/flux-and-normal-form-of-greens-theorem: 2131
 - id: res-mit-1802-lectures-simply-connected-regions-review
   kind: lecture
   title: Simply connected regions; review
@@ -202,6 +372,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-24-simply-connected-regions/
     youtube: PnPIqh7Frlw
+  covers:
+  - math/calculus/multivariable/line-integrals/simply-connected-regions
+  starts:
+    math/calculus/multivariable/line-integrals/simply-connected-regions: 34
+  frames:
+    math/calculus/multivariable/line-integrals/simply-connected-regions: 461
 - id: res-mit-1802-lectures-triple-integrals
   kind: lecture
   title: Triple integrals
@@ -210,6 +386,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-25-triple-integrals/
     youtube: 44R5HgbrUmc
+  covers:
+  - math/calculus/multivariable/multiple-integrals/triple-integrals
+  starts:
+    math/calculus/multivariable/multiple-integrals/triple-integrals: 105
+  frames:
+    math/calculus/multivariable/multiple-integrals/triple-integrals: 1261
 - id: res-mit-1802-lectures-spherical-coordinates-and-gravitation
   kind: lecture
   title: Spherical coordinates and gravitation
@@ -218,6 +400,15 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-26-spherical-coordinates/
     youtube: RMBGQtwkoyU
+  covers:
+  - math/calculus/multivariable/multiple-integrals/spherical-coordinates
+  - math/calculus/multivariable/multiple-integrals/gravitational-attraction
+  starts:
+    math/calculus/multivariable/multiple-integrals/spherical-coordinates: 41
+    math/calculus/multivariable/multiple-integrals/gravitational-attraction: 2225
+  frames:
+    math/calculus/multivariable/multiple-integrals/spherical-coordinates: 1454
+    math/calculus/multivariable/multiple-integrals/gravitational-attraction: 2922
 - id: res-mit-1802-lectures-vector-fields-in-space-and-flux
   kind: lecture
   title: Vector fields in space and flux
@@ -226,6 +417,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-27-vector-fields-in-3d/
     youtube: phk05iSMezA
+  covers:
+  - math/calculus/multivariable/vector-calculus-in-space/surface-integrals-and-flux
+  starts:
+    math/calculus/multivariable/vector-calculus-in-space/surface-integrals-and-flux: 64
+  frames:
+    math/calculus/multivariable/vector-calculus-in-space/surface-integrals-and-flux: 2677
 - id: res-mit-1802-lectures-flux-through-graphs-the-divergence-theorem
   kind: lecture
   title: Flux through graphs; the divergence theorem
@@ -234,6 +431,14 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-28-divergence-theorem/
     youtube: WfEQabCGAqI
+  covers:
+  - prp-normal-and-surface-element
+  - exm-flux-paraboloid
+  starts:
+    prp-normal-and-surface-element: 89
+    exm-flux-paraboloid: 700
+  frames:
+    prp-normal-and-surface-element: 677
 - id: res-mit-1802-lectures-divergence-theorem-proof-and-diffusion
   kind: lecture
   title: 'Divergence theorem: proof and diffusion'
@@ -242,6 +447,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-29-divergence-theorem-cont/
     youtube: wu8kXZSAp20
+  covers:
+  - math/calculus/multivariable/vector-calculus-in-space/divergence-theorem
+  starts:
+    math/calculus/multivariable/vector-calculus-in-space/divergence-theorem: 18
+  frames:
+    math/calculus/multivariable/vector-calculus-in-space/divergence-theorem: 300
 - id: res-mit-1802-lectures-line-integrals-in-space-and-curl
   kind: lecture
   title: Line integrals in space and curl
@@ -250,6 +461,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-30-line-integrals/
     youtube: seO7-TwXH_I
+  covers:
+  - math/calculus/multivariable/vector-calculus-in-space/line-integrals-in-space
+  starts:
+    math/calculus/multivariable/vector-calculus-in-space/line-integrals-in-space: 196
+  frames:
+    math/calculus/multivariable/vector-calculus-in-space/line-integrals-in-space: 1500
 - id: res-mit-1802-lectures-stokes-theorem
   kind: lecture
   title: Stokes' theorem
@@ -258,6 +475,12 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-31-stokes-theorem/
     youtube: tzoYhe3H5dM
+  covers:
+  - math/calculus/multivariable/vector-calculus-in-space/stokes-theorem
+  starts:
+    math/calculus/multivariable/vector-calculus-in-space/stokes-theorem: 400
+  frames:
+    math/calculus/multivariable/vector-calculus-in-space/stokes-theorem: 622
 - id: res-mit-1802-lectures-stokes-theorem-and-path-independence
   kind: lecture
   title: Stokes' theorem and path independence
@@ -266,6 +489,16 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-32-stokes-theorem-cont/
     youtube: sr7kCpzAuYw
+  covers:
+  - def-simply-connected-space
+  - thm-curl-free-conservative
+  - thm-div-curl-zero
+  starts:
+    def-simply-connected-space: 155
+    thm-curl-free-conservative: 500
+    thm-div-curl-zero: 1526
+  frames:
+    def-simply-connected-space: 289
 - id: res-mit-1802-lectures-div-and-curl-in-physics
   kind: lecture
   title: Div and curl in physics
@@ -274,3 +507,9 @@ nodes:
   video:
     page: https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/resources/lecture-33-maxwells-equations/
     youtube: BChhAS1sFvA
+  covers:
+  - math/calculus/multivariable/vector-calculus-in-space/div-and-curl-in-physics
+  starts:
+    math/calculus/multivariable/vector-calculus-in-space/div-and-curl-in-physics: 18
+  frames:
+    math/calculus/multivariable/vector-calculus-in-space/div-and-curl-in-physics: 1157
