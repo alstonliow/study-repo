@@ -14,7 +14,7 @@ The paper surveys what was then known, in the simplest setting that still shows 
 
 ## Key idea
 
-Treat coordinate descent as a family (@def-coordinate-descent) and separate its design choices: how the coordinate is picked (cyclic, randomized, or by some rule), how far to step (exact minimization, line search, or a fixed short step), and whether a nonsmooth separable term is handled by a proximal step (@rmk-coordinate-descent-prox).
+Treat coordinate descent as a family (@def-coordinate-descent) and separate its design choices: how the coordinate is picked (cyclic, randomized, or by some rule), how far to step (exact minimization, line search, or a fixed short step), and whether a nonsmooth separable term is handled by a proximal step (@sec-math-optimization-first-order-methods-coordinate-descent).
 Analyse each variant with Lipschitz constants measured along coordinates, not along the full space.
 Randomized selection gives simple, expected-value bounds that are often better than those known for the cyclic order (@thm-randomized-coordinate-descent-rate).
 
@@ -59,7 +59,7 @@ Note the separability assumption: it is what makes one-coordinate steps possible
 
 ### @res-wright-2015-coordinate-descent-algorithm-outline
 
-Algorithm 1 is the basic step (@def-coordinate-descent); Algorithm 2 adds a proximal step for the regularizer (@rmk-coordinate-descent-prox, @def-proximal-operator).
+Algorithm 1 is the basic step (@def-coordinate-descent); Algorithm 2 adds a proximal step for the regularizer (@sec-math-optimization-first-order-methods-coordinate-descent, @def-proximal-operator).
 Read the list of choices, coordinate order and step length, since the later sections analyse each combination.
 
 ### @res-wright-2015-coordinate-descent-linear-equations
