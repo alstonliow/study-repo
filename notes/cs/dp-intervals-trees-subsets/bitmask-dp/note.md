@@ -8,6 +8,8 @@ status: draft
 
 <!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 4 (subset DP), in our own wording; proofs written out in steps. The example and figure are our own; values checked by computation. -->
 
+<!-- 2026-12-28: pair values, the order of the loop, reconstruction, the lowest unused item, tiling by profile and the submask loop added, and the proof for the tour shortened; our own words and examples, all values checked by computation. -->
+
 When the state must remember *which* items have been used, the subproblems are indexed by subsets. A subset of $\{0,\dots,n-1\}$ is stored as an $n$-bit integer $S$ (a *bitmask*) with bit $i$ set when $i\in S$: then $i\in S$ is `S >> i & 1`, $S\cup\{i\}$ is `S | 1 << i`, and looping $S$ from $0$ to $2^n-1$ visits every subset after all of its proper subsets. This is practical up to $n\approx20$.
 
 ::: {#exm-bitmask-dp-tsp .example name="Travelling salesman by subset DP (Held–Karp)"}
@@ -16,7 +18,7 @@ Given $n$ cities and distances $d(u,v)\ge0$, find the length of a shortest tour 
 
 1. *Subproblems:* $x(S,v)$ for $0\in S\subseteq\{0,\dots,n-1\}$ and $v\in S$: the length of a shortest path that starts at $0$, visits exactly the cities of $S$, and ends at $v$.
 2. *Relation:* the path's last step enters $v$ from some $u\in S\setminus\{v\}$:
-   $$x(S,v)=\min_{u\in S\setminus\{v\},\ u\ne v}\bigl(x(S\setminus\{v\},u)+d(u,v)\bigr)\qquad(v\ne0).$$
+   $$x(S,v)=\min_{u\in S\setminus\{v\}}\bigl(x(S\setminus\{v\},u)+d(u,v)\bigr)\qquad(v\ne0).$$
 3. *Order:* increasing $S$ as an integer (removing $v$ makes the mask smaller).
 4. *Base:* $x(\{0\},0)=0$; $x(S,0)=\infty$ for $S\ne\{0\}$.
 5. *Original:* $\min_{v\ne0}\bigl(x(\{0,\dots,n-1\},v)+d(v,0)\bigr)$.
@@ -55,11 +57,9 @@ $x(S,v)$ is the length of a shortest path from $0$ through exactly the cities of
 
 ::: {.proof}
 
-1. Induct on $|S|$. For $S=\{0\}$ the only such path is the empty path at $0$.
+1. Induct on $|S|$; for $S=\{0\}$ the only such path is the empty one. For $v\ne0$ a path for $(S,v)$ is a path for some $(S\setminus\{v\},u)$ followed by the edge $uv$. So it is at least as long as $x(S\setminus\{v\},u)+d(u,v)$, and a shortest path for $(S\setminus\{v\},u)$ extended by $uv$ has exactly this length.
 
-2. For $v\ne0$, a path from $0$ through $S$ ending at $v$ consists of a path from $0$ through $S\setminus\{v\}$ ending at its last city $u\ne v$, followed by the edge $uv$. Its length is at least $x(S\setminus\{v\},u)+d(u,v)$ by induction, and a shortest path for $(S\setminus\{v\},u)$ extended by $uv$ achieves it. Minimising over $u$ gives $x(S,v)$.
-
-3. A tour is a path from $0$ through all cities ending at some $v\ne0$, followed by the edge back to $0$; minimising over $v$ gives the original.
+2. A tour is a path through all cities ending at some $v\ne0$, followed by the edge back to $0$.
 
 :::
 
@@ -98,4 +98,84 @@ The optimal tour of @exm-bitmask-dp-tsp-small as a path through the subset table
 
 :::
 
-Assignment problems ("give each of $n$ workers one of $n$ jobs") use $x(S)$ with $|S|$ telling whose turn it is, in $O(n2^n)$. Iterating over all submasks $T\subseteq S$ of every $S$ (with `T = (T - 1) & S`) costs $3^n$ in total and handles partitions into groups. Profile DP for tilings keeps a bitmask of the cells of the current column that are already covered.
+## A pair as the value
+
+A state may need more than one number. Items with weights $w_i\le X$ are to be put into as few groups of total weight at most $X$ as possible. Write the groups one after another and fill the last one. The number of groups alone does not say whether the next item still fits, so the value of $S$ is the pair (groups, weight in the last group), and pairs are compared by the first number, then the second.
+
+::: {#prp-bitmask-dp-groups .proposition name="Fewest groups"}
+
+Let $\operatorname{put}((r,l),w)$ be $(r,l+w)$ if $l+w\le X$ and $(r+1,w)$ otherwise. With $\mathrm{best}(\emptyset)=(1,0)$ and
+$$\mathrm{best}(S)=\min_{i\in S}\operatorname{put}\bigl(\mathrm{best}(S\setminus\{i\}),w_i\bigr),$$
+the first number of $\mathrm{best}$ of the full set is the fewest groups. The time is $O(n2^n)$.
+
+:::
+
+::: {.proof}
+
+1. Every grouping is obtained by putting the items one at a time, group after group, and putting in this way never uses more groups than the grouping.
+
+2. A smaller pair stays at least as good after $\operatorname{put}$. With fewer groups, the result has at most one group more, and if the group counts then agree, its last weight is $w$, the least possible. With equal counts, the lighter last group accepts $w$ whenever the heavier one does.
+
+3. So among the orders of $S$ ending in $i$, the best one starts with a best order of $S\setminus\{i\}$.
+
+:::
+
+@exm-bitmask-dp-groups lists all sixteen values for four items.
+
+## Order, reconstruction, unordered groups
+
+If values flow from a set to its *subsets*, as when items disappear one by one, loop $S$ from $2^n-1$ down to $0$.
+
+To get a solution back, not only its value, store for each $S$ the choice that gave $\mathrm{best}(S)$, and walk from the full set, removing what was chosen.
+
+If the groups have no order, as when items are split into teams, the same partition would be built once for every order of its groups. Build it only in the order of the smallest items: from $S$, add only a group containing the lowest item not in $S$. No partition is lost.
+
+## Tilings by profile
+
+To count the ways to cover an $n\times m$ board with dominoes, $n$ small, fill the cells column by column, each column from top to bottom. Before a cell, only this cell and the next $n-1$ in this order can already be covered, so $n$ bits suffice: bit $k$ says that the $k$-th cell from here is covered.
+
+```{=latex}
+\begin{algorithm}
+\caption{Domino tilings by profile}
+\begin{algorithmic}
+\INPUT Board with $n$ rows and $m$ columns
+\OUTPUT The number of domino tilings
+\STATE $D[0..2^n-1]\gets0$; $D[0]\gets1$
+\FOR{$c=1$ \TO $m$}
+    \FOR{$r=1$ \TO $n$}
+        \STATE $E[0..2^n-1]\gets0$
+        \FOR{$S$ with $D[S]\ne0$}
+            \STATE $T\gets\lfloor S/2\rfloor$ \COMMENT{one cell on}
+            \IF{bit $0$ of $S$ is set}
+                \STATE add $D[S]$ to $E[T]$
+            \ELSE
+                \IF{$c<m$}
+                    \STATE add $D[S]$ to $E[T+2^{n-1}]$ \COMMENT{right}
+                \ENDIF
+                \IF{$r<n$ and bit $1$ of $S$ is clear}
+                    \STATE add $D[S]$ to $E[T+1]$ \COMMENT{down}
+                \ENDIF
+            \ENDIF
+        \ENDFOR
+        \STATE $D\gets E$
+    \ENDFOR
+\ENDFOR
+\RETURN $D[0]$
+\end{algorithmic}
+\end{algorithm}
+```
+
+It is right because the first uncovered cell in this order can only be covered by a domino going right or down: the cells above it and to its left are done. So every tiling is built exactly once, in $O(nm2^n)$ time. A $4\times7$ board has $781$ tilings; @exm-bitmask-dp-tiling follows a $2\times3$ board cell by cell.
+
+## Submasks
+
+Assignment problems ("give each of $n$ workers one of $n$ jobs") let $x(S)$ be the best value when the first $|S|$ workers have taken exactly the jobs in $S$. The next worker tries every job outside $S$, so the time is $O(n2^n)$. If a group may be any subset, try all submasks $T$ of $S$, the empty one included:
+
+```
+for (T = S; ; T = (T - 1) & S) {
+    // use T
+    if (T == 0) break;
+}
+```
+
+Over all $S$ this takes $3^n$ steps, since each item is outside $S$, in $S\setminus T$, or in $T$.
