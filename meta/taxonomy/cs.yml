@@ -72,6 +72,7 @@ parts:
           - greedy-algorithms
           - sorting-and-sweeping
           - construction-techniques
+          - construction-arguments
           - greedy-exchange
       - id: cs/search-and-bits
         title: Backtracking and Bits
@@ -185,6 +186,7 @@ parts:
         notes:   # topic order on the website
           - maximum-flow
           - ford-fulkerson
+          - flow-decomposition
           - flow-applications
           - bipartite-matching
           - min-cost-flow
@@ -199,7 +201,7 @@ parts:
     branches:
       - id: cs/algorithm-design
         title: Basics and Sequences
-        desc: Recursion and memoization, subproblems on prefixes and suffixes, weighted intervals, common and increasing subsequences, edit distance
+        desc: Recursion and memoization, subproblems on prefixes and suffixes, weighted intervals, common and increasing subsequences, edit distance, faster transitions
         notes:   # topic order on the website
           - recursive-algorithms
           - bowling
@@ -211,6 +213,7 @@ parts:
           - edit-distance
           - piano-fingering
           - dynamic-programming-techniques
+          - faster-transitions
       - id: cs/dp-knapsack
         title: Knapsack
         desc: Pseudopolynomial time, rod cutting, subset sum, knapsack, coin change
