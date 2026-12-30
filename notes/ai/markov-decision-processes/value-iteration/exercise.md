@@ -209,3 +209,109 @@ def test_ties_take_smallest_action():
     assert np.isclose(V[0], 2.0) and pi[0] == 0
 ```
 :::
+
+<!-- Added 2026-12-30 from Stanford CS234 (Winter 2026) Assignment 1, problem 1. Point values dropped. No solution: the course does not allow solutions to be published. -->
+
+::: {.problem #prob-cs234hw-1-q1 origin="external" source="cs234hw-1-q1"}
+Consider an agent managing inventory for a store, which is represented as an MDP. The stock level $s$ refers to the number of items currently in stock (between $0$ and $10$, inclusive). At any time, the agent has two actions: sell (decrease stock by one, if possible) or buy (increase stock by one, if possible).
+
+- If $s>0$ and the agent sells, it receives $+1$ reward for the sale and the stock level transitions to $s-1$. If $s=0$ nothing happens.
+- If $s<9$ and the agent buys, it receives no reward and the stock level transitions to $s+1$.
+- The owner of the store likes to see a fully stocked inventory at the end of the day, so the agent is rewarded with $+100$ if the stock level ever reaches the maximum level $s=10$.
+- $s=10$ is also a terminal state and the problem ends if it is reached.
+
+The reward function, denoted as $r(s,a,s')$, can be summarized concisely as follows:
+
+- $r(s,\text{sell},s-1)=1$ for $s>0$ and $r(0,\text{sell},0)=0$
+- $r(s,\text{buy},s+1)=0$ for $s<9$ and $r(9,\text{buy},10)=100$. The last condition indicates that transitioning from $s=9$ to $s=10$ (fully stocked) yields $+100$ reward.
+
+The stock level is assumed to always start at $s=3$ at the beginning of the day. We will consider how the agent's optimal policy changes as we adjust the finite horizon $H$ of the problem. Recall that the horizon $H$ refers to a limit on the number of time steps the agent can interact with the MDP before the episode terminates, regardless of whether it has reached a terminal state. We will explore properties of the optimal policy (the policy that achieves highest episode reward) as the horizon $H$ changes.
+
+Consider, for example, $H=4$. The agent can sell for three steps, transitioning from $s=3$ to $s=2$ to $s=1$ to $s=0$ receiving rewards $+1$, $+1$, and $+1$ for each sell action. At the fourth step, the inventory is empty so it can sell or buy, receiving no reward regardless. Then the problem terminates since time has expired.
+
+(a) Starting from the initial state $s=3$, is it possible to a choose a value of $H$ that results in the optimal policy taking both buy and sell steps during its execution? Explain why or why not.
+
+(b) In the infinite-horizon discounted setting, is it possible to choose a fixed value of $\gamma\in[0,1)$ such that the optimal policy starting from $s=3$ never fully stocks the inventory? You do not need to propose a specific value, but simply explain your reasoning either way.
+
+(c) Consider two versions of this inventory MDP. In the first version, the MDP is an infinite-horizon MDP with discount factor $\gamma$. In the second version, the MDP is a finite-horizon MDP with horizon $H$, no discount factor, and episodes that terminate after exactly $H$ time steps even if a terminal state has not been reached. Does there ever exist a choice of $\gamma$ such that the optimal policy for the infinite-horizon MDP is the same as the optimal policy for the finite-horizon MDP with horizon $H$? If so, give a concrete example of values of $\gamma$ and $H$ for which this holds.
+
+(d) Using the same setup as in part (c), does there always exist a discount factor $\gamma$ such that the optimal policy for the infinite-horizon MDP matches the optimal policy for the finite-horizon MDP for any $H$? Briefly justify your answer in 1--2 sentences.
+:::
+
+<!-- Added 2026-12-30 from Stanford CS234 (Winter 2026) Assignment 1, problem 3. Point values dropped. No solution: the course does not allow solutions to be published. -->
+
+::: {.problem #prob-cs234hw-1-q3 origin="external" source="cs234hw-1-q3"}
+In this problem, we will study value functions and properties of the Bellman backup operator.
+
+**Definitions:** Recall that a value function is a $|S|$-dimensional vector where $|S|$ is the number of states of the MDP. When we use the term $V$ in these expressions as an "arbitrary value function", we mean that $V$ is an arbitrary $|S|$-dimensional vector which need not be aligned with the definition of the MDP at all. On the other hand, $V^\pi$ is a value function that is achieved by some policy $\pi$ in the MDP. For example, say the MDP has $2$ states and only negative immediate rewards. $V=[1,1]$ would be a valid choice for $V$ even though this value function can never be achieved by any policy $\pi$, but we can never have a $V^\pi=[1,1]$. This distinction between $V$ and $V^\pi$ is important for this question and more broadly in reinforcement learning.
+
+**Properties of Bellman Operators:** In the first part of this problem, we will explore some general and useful properties of the Bellman backup operator, which was introduced during lecture. We know that the Bellman backup operator $B$, defined below is a contraction with the fixed point as $V^*$, the optimal value function of the MDP. The symbols have their usual meanings. $\gamma$ is the discount factor and $0\le\gamma<1$. In all parts, $\|v\|=\max_s|v(s)|$ is the infinity norm of the vector.
+$$
+(BV)(s)=\max_a\Bigl(r(s,a)+\gamma\sum_{s'\in S}p(s'|s,a)V(s')\Bigr)
+$$
+We also saw the contraction operator $B^\pi$ with the fixed point $V^\pi$, which is the Bellman backup operator for a particular policy given below:
+$$
+(B^\pi V)(s)=r(s,\pi(s))+\gamma\sum_{s'\in S}p(s'|s,\pi(s))V(s')
+$$
+In this case, we'll assume $\pi$ is deterministic, but it doesn't have to be in general. In class, we showed that $\|BV-BV'\|\le\gamma\|V-V'\|$ for two arbitrary value functions $V$ and $V'$.
+
+(a) Show that the analogous inequality, $\|B^\pi V-B^\pi V'\|\le\gamma\|V-V'\|$, also holds.
+
+(b) Prove that the fixed point for $B^\pi$ is unique. Recall that the fixed point is defined as $V$ satisfying $V=B^\pi V$. You may assume that a fixed point exists. *Hint: Consider proof by contradiction.*
+
+(c) Suppose that $V$ and $V'$ are vectors satisfying $V(s)\le V'(s)$ for all $s$. Show that $B^\pi V(s)\le B^\pi V'(s)$ for all $s$. Note that all of these inequalities are elementwise.
+
+**Bellman Residuals:** Having gained some intuition for value functions and the Bellman operators, we now turn to understanding how policies can be extracted and what their performance might look like. We can extract a greedy policy $\pi$ from an arbitrary value function $V$ using the equation below.
+$$
+\pi(s)=\operatorname*{arg\,max}_a\Bigl[r(s,a)+\gamma\sum_{s'\in S}p(s'|s,a)V(s')\Bigr]
+$$
+It is often helpful to know what the performance will be if we extract a greedy policy from an arbitrary value function. To see this, we introduce the notion of a Bellman residual.
+
+Define the Bellman residual to be $(BV-V)$ and the Bellman error magnitude to be $\|BV-V\|$.
+
+(d) For what value function $V$ does the Bellman error magnitude $\|BV-V\|$ equal $0$? Why?
+
+(e) Prove the following statements for an arbitrary value function $V$ and any policy $\pi$. *Hint: Try leveraging the triangle inequality by inserting a zero term.*
+$$
+\|V-V^\pi\|\le\frac{\|V-B^\pi V\|}{1-\gamma}
+$$
+$$
+\|V-V^*\|\le\frac{\|V-BV\|}{1-\gamma}
+$$
+
+The result you proved in part (e) will be useful in proving a bound on the policy performance in the next few parts. Given the Bellman residual, we will now try to derive a bound on the policy performance, $V^\pi$.
+
+(f) Let $V$ be an arbitrary value function and $\pi$ be the greedy policy extracted from $V$. Let $\varepsilon=\|BV-V\|$ be the Bellman error magnitude for $V$. Prove the following for any state $s$. *Hint: Try to use the results from part (e).*
+$$
+V^\pi(s)\ge V^*(s)-\frac{2\varepsilon}{1-\gamma}
+$$
+
+(g) Give an example real-world application or domain where having a lower bound on $V^\pi(s)$ would be useful.
+
+(h) Suppose we have another value function $V'$ and extract its greedy policy $\pi'$. $\|BV'-V'\|=\varepsilon=\|BV-V\|$. Does the above lower bound imply that $V^\pi(s)=V^{\pi'}(s)$ at any $s$?
+
+A little bit more notation: define $V\le V'$ if $\forall s$, $V(s)\le V'(s)$.
+
+What if our algorithm returns a $V$ that satisfies $V^*\le V$? I.e., it returns a value function that is better than the optimal value function of the MDP. Once again, remember that $V$ can be any vector, not necessarily achievable in the MDP but we would still like to bound the performance of $V^\pi$ where $\pi$ is extracted from said $V$. We will show that if this condition is met, then we can achieve an even tighter bound on policy performance.
+
+(i) Using the same notation and setup as part (e), if $V^*\le V$, show the following holds for any state $s$.
+$$
+V^\pi(s)\ge V^*(s)-\frac{\varepsilon}{1-\gamma}
+$$
+where $\varepsilon=\|BV-V\|$ (as above) and the policy $\pi$ is the greedy policy induced by $V$. *Hint: Recall that $\forall\pi$, $V^\pi\le V^*$. (why?)*
+
+**Intuition:** A useful way to interpret the results from parts (h) (and (i)) is based on the observation that a constant immediate reward of $r$ at every time-step leads to an overall discounted reward of $r+\gamma r+\gamma^2r+\ldots=\frac{r}{1-\gamma}$. Thus, the above results say that a state value function $V$ with Bellman error magnitude $\varepsilon$ yields a greedy policy whose reward per step (on average), differs from optimal by at most $2\varepsilon$. So, if we develop an algorithm that reduces the Bellman residual, we're also able to bound the performance of the policy extracted from the value function outputted by that algorithm, which is very useful!
+
+**Challenges:** Try to prove the following if you're interested. These parts will not be graded.
+
+(j) It's not easy to show that the condition $V^*\le V$ holds because we often don't know $V^*$ of the MDP. Show that if $BV\le V$ then $V^*\le V$. Note that this sufficient condition is much easier to check and does not require knowledge of $V^*$. *Hint: Try to apply induction. What is $\lim_{n\to\infty}B^nV$?*
+
+(k) It is possible to make the bounds from parts (i) and (f) tighter. Let $V$ be an arbitrary value function and $\pi$ be the greedy policy extracted from $V$. Let $\varepsilon=\|BV-V\|$ be the Bellman error magnitude for $V$. Prove the following for any state $s$:
+$$
+V^\pi(s)\ge V^*(s)-\frac{2\gamma\varepsilon}{1-\gamma}
+$$
+Further, if $V^*\le V$, prove for any state $s$
+$$
+V^\pi(s)\ge V^*(s)-\frac{\gamma\varepsilon}{1-\gamma}
+$$
+:::
