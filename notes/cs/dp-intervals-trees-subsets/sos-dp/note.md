@@ -14,7 +14,7 @@ Given values $a_S$ for all subsets $S\subseteq\{0,\dots,n-1\}$ (stored as bitmas
 
 The *zeta transform* of $a$ is
 $$\hat a(S)=\sum_{T\subseteq S}a(T).$$
-The *Möbius transform* is the inverse transformation, obtained by replacing $\hat a$ with $a$ and recovering the original values.
+The *Möbius transform* is its inverse: it recovers $a$ from $\hat a$.
 
 :::
 
@@ -38,7 +38,7 @@ Then $g_n=\hat a$, and the computation takes $O(n2^n)$ time.
 
 ::: {#thm-sos-mobius .theorem name="Inverse"}
 
-Running the same loops with subtraction, $g_{b+1}(S)=g_b(S)-g_b(S\setminus\{b\})$ for $b\in S$, recovers $a$ from $\hat a$. For supersets, apply the step to the masks without $b$ and add to those containing $b$ the other way round.
+Running the same loops with subtraction, $g_{b+1}(S)=g_b(S)-g_b(S\setminus\{b\})$ for $b\in S$, recovers $a$ from $\hat a$.
 
 :::
 
@@ -52,7 +52,7 @@ Running the same loops with subtraction, $g_{b+1}(S)=g_b(S)-g_b(S\setminus\{b\})
 
 ::: {#exm-sos-1 .example name="Counting subsets"}
 
-To count, for each mask $S$, the number of array elements that are submasks of $S$, set $a(x)$ to the number of occurrences of $x$ and apply the zeta transform. Counting elements $x$ with $x\,\&\,y=0$ for a given $y$ is the same as counting the submasks of the complement of $y$.
+To count, for each mask $S$, the number of array elements that are submasks of $S$, set $a(x)$ to the number of occurrences of $x$ and apply the zeta transform. @exm-sos-2 runs this on six numbers.
 
 :::
 
@@ -77,4 +77,10 @@ To count, for each mask $S$, the number of array elements that are submasks of $
 The eight masks of three bits for @exm-sos-2: the zeta transform in three rounds (bit 0, 1, 2), then the Möbius transform in three rounds that gives the counts back.
 :::
 
-The transform turns OR-convolution into pointwise multiplication: for the OR-convolution $c(S)=\sum_{T\cup U=S}a(T)b(U)$ one has $\hat c=\hat a\cdot\hat b$ pointwise, so $c$ is found by two zeta transforms, a product, and a Möbius transform. Counting subsets of an array with a given AND uses the superset sum and inclusion-exclusion.
+Sums over *supersets*, $h(S)=\sum_{T\supseteq S}a(T)$, use the same rounds in the other direction: for every $S$ without bit $b$, set $g(S)\gets g(S)+g(S\cup\{b\})$. Subtraction inverts them. This is correct because complementing the masks turns supersets into subsets.
+
+The zeta rounds need no subtraction, so $+$ may be replaced by any associative and commutative operation. Each submask is still met exactly once, since the two parts in step 2 of the proof of @thm-sos-zeta are disjoint. With $\max$, each $S$ gets the largest value on its submasks (or supersets). The state may also be a short summary that can be merged, such as the two largest values. The inverse does not carry over: a maximum cannot be undone.
+
+The transform also turns the *OR-convolution*
+$$c(S)=\sum_{T\cup U=S}a(T)b(U)$$
+into a pointwise product, $\hat c=\hat a\cdot\hat b$. Indeed, $\hat a(S)\,\hat b(S)$ is the sum of $a(T)b(U)$ over $T\subseteq S$ and $U\subseteq S$. These are all pairs with $T\cup U\subseteq S$, so the sum is $\hat c(S)$. Hence $c$ costs two zeta transforms, a product and a Möbius transform.
