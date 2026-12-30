@@ -152,7 +152,7 @@ With $\varepsilon=0$, $\boldsymbol\gamma=\mathbf{1}$, $\boldsymbol\beta=\mathbf{
 
 :::
 
-For example, $(1,2,3)$ and $(100,200,300)$ both normalize to $\approx(-1.22,\,0,\,1.22)$. Whatever the size of a layer's input, its output has a fixed size, which keeps activations away from $0$ and $\infty$ (batch normalization normalizes over the examples of a batch instead).
+For example, $(1,2,3)$ and $(100,200,300)$ both normalize to $\approx(-1.22,\,0,\,1.22)$. To test a program: $(3,-4,0,5)$ has mean $1$ and variance $11.5$ and becomes $(0.590,-1.474,-0.295,1.180)$. Whatever the size of a layer's input, its output has a fixed size, which keeps activations away from $0$ and $\infty$ (batch normalization normalizes over the examples of a batch instead).
 
 ::: {#prp-initialization-variance .proposition name="Scaling the initialization"}
 
