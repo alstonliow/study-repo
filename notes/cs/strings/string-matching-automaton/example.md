@@ -29,3 +29,46 @@ $$
 The automaton reports one occurrence, with shift $2$, after $11$ table look-ups, one per text character.
 
 :::
+
+::: {#exm-string-matching-automaton-aho .example name="Four patterns at once"}
+
+*Problem:* Build the Aho–Corasick automaton (@def-aho-corasick) of the patterns $ab$, $b$, $bab$, $aa$ over $\{a,b\}$. Run it on $T=aabab$ and count the occurrences of each pattern.
+
+*Solution:*
+
+1. The trie has the nodes $\varepsilon,a,b,aa,ab,ba,bab$, listed in breadth-first order. A letter leads to a child if there is one. Otherwise it goes where the link goes (@thm-aho-corasick).
+
+| node | link | go by a | go by b | end | out |
+|---|---|---|---|---|---|
+| $\varepsilon$ | | $a$ | $b$ | 0 | 0 |
+| $a$ | $\varepsilon$ | $aa$ | $ab$ | 0 | 0 |
+| $b$ | $\varepsilon$ | $ba$ | $b$ | 1 | 1 |
+| $aa$ | $a$ | $aa$ | $ab$ | 1 | 1 |
+| $ab$ | $b$ | $ba$ | $b$ | 1 | 2 |
+| $ba$ | $a$ | $aa$ | $bab$ | 0 | 0 |
+| $bab$ | $ab$ | $ba$ | $b$ | 1 | 3 |
+
+2. Read $T$ from the root.
+
+| letter | state | out | total |
+|---|---|---|---|
+| $a$ | $a$ | 0 | 0 |
+| $a$ | $aa$ | 1 | 1 |
+| $b$ | $ab$ | 2 | 3 |
+| $a$ | $ba$ | 0 | 3 |
+| $b$ | $bab$ | 3 | 6 |
+
+3. Each of the states $a,aa,ab,ba,bab$ was visited once. Now add each count to the link, in reverse breadth-first order.
+
+| node added | into | new count there |
+|---|---|---|
+| $bab$ | $ab$ | 2 |
+| $ba$ | $a$ | 2 |
+| $ab$ | $b$ | 2 |
+| $aa$ | $a$ | 3 |
+| $b$ | $\varepsilon$ | 2 |
+| $a$ | $\varepsilon$ | 5 |
+
+4. The counts at the pattern nodes are $ab$: 2, $b$: 2, $bab$: 1, $aa$: 1. Their sum is the total, $6$.
+
+:::
