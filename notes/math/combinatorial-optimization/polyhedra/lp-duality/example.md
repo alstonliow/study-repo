@@ -34,6 +34,6 @@ so $y$ is feasible. Its value is $24\cdot\frac16+36\cdot\frac23=4+24=28$.
 
 6. The pair also fits complementary slackness (@thm-lp-complementary-slackness). The first primal constraint is slack ($12<30$) and $y_1=0$. The third dual constraint is slack ($\frac{13}6>2$) and $x_3=0$. The other constraints are tight on both sides.
 
-7. The same numbers are read off the last slack form of the simplex method: the objective ends as $z=28-\frac{x_3}6-\frac{x_5}6-\frac{2x_6}3$. The slack variables $x_5,x_6$ belong to constraints $2$ and $3$, and their coefficients, with sign changed, are $y_2=\frac16$ and $y_3=\frac23$; the first slack $x_4$ is basic, so $y_1=0$.
+7. The simplex method finds $x$ and $y$ at once. @exm-linear-programming-simplex runs it on this program.
 
 :::
