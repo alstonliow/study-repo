@@ -5,9 +5,9 @@ requires: [cs/computational-geometry/vector-geometry, cs/data-structures/stacks-
 status: draft
 ---
 
-<!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 9, in our own wording; proofs written out in steps. The example is our own. -->
+<!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 9, in our own wording; proofs written out in steps. The example is our own. 2026-12-30: proof of the pops written out; the monotone chain (standard, our own wording, checked by program) has its own section. -->
 
-The convex hull (@def-convex-hull) of $n$ points can be found by divide and conquer (@sec-cs-computational-geometry-convex-hull). The Graham scan is the version usually written in contests: one sort and one pass with a stack.
+Which of $n$ points are the corners of their convex hull (@def-convex-hull)? Divide and conquer answers this (@sec-cs-computational-geometry-convex-hull), but contest code usually does one sort and one pass with a stack: the Graham scan, or its variant the monotone chain.
 
 ::: {#prp-hull-edge-test .proposition name="Hull edges by orientation"}
 
@@ -35,7 +35,7 @@ Let $o$ be the point with the smallest $x$ (the smallest $y$ among ties). Sort t
 \begin{algorithm}
 \caption{Graham scan}
 \begin{algorithmic}
-\INPUT Points $P$, $|P|=n\ge3$, no three collinear
+\INPUT Points $P$, $|P|=n\ge3$, no three collinear with $o$
 \OUTPUT The hull vertices in counter-clockwise order
 \STATE $o\gets$ the leftmost point (lowest among ties)
 \STATE sort $P\setminus\{o\}$ by angle around $o$ into $q_1,\dots,q_{n-1}$
@@ -59,13 +59,13 @@ The Graham scan returns the vertices of the convex hull in counter-clockwise ord
 
 ::: {.proof}
 
-1. *Invariant.* After $q_i$ is pushed, the stack holds, in order, the hull vertices of $\{o,q_1,\dots,q_i\}$, ending with $q_i$. For $i=1$ the stack is $(o,q_1)$, which is right.
+1. *Invariant.* After $q_i$ is pushed, the stack holds, in order, the hull corners of $\{o,q_1,\dots,q_i\}$. For $i=1$ the stack is $(o,q_1)$.
 
-2. *The new point is on the hull.* The points $q_1,\dots,q_i$ lie in the angular sector at $o$ that ends with the ray through $q_i$, so $q_i$ is extreme in its direction from $o$, and $o$ and $q_i$ are hull vertices of the first $i+1$ points.
+2. *A pop is right.* Let $s,t$ be on top and $\operatorname{ccw}(s,t,q_i)\le0$. The points $s,t,q_i$ come in increasing angle around $o$. So $t$ lies between the rays $os$ and $oq_i$, and on the same side of the line $sq_i$ as $o$, or on it. Hence $t$ is in the triangle $o\,s\,q_i$ and is not a corner.
 
-3. *Pops remove exactly the dead vertices.* A stack entry $t$ with predecessor $s$ for which $\operatorname{ccw}(s,t,q_i)\le0$ lies inside the triangle $o\,s\,q_i$ (or on its boundary), so it is not a hull vertex any more. Once $\operatorname{ccw}(s,t,q_i)>0$, the chain $o,\dots,s,t,q_i$ turns left at every vertex; together with the closing edge $q_i\to o$ (all points lie to its left, since $q_i$ has the largest angle) it is a convex polygon containing all the points, so all its vertices stay.
+3. *The stop.* Now the chain $o,\dots,s,t,q_i$ turns left at every inner point, and its points come in increasing angle within a half turn. So closing it from $q_i$ back to $o$ gives a convex polygon.
 
-4. By induction the final stack is the hull of all points, counter-clockwise from $o$.
+4. *Nothing is left outside.* A popped point lay in the triangle of $o$, the entry below it and the new point. Those two are on the final stack or were popped later. So, going back from the last pop to the first, every popped point is inside the polygon. Hence the stack is the hull of all points so far.
 
 5. *Time.* Sorting costs $O(n\log n)$. Every point is pushed once and popped at most once, so the scan costs $O(n)$ in total.
 
@@ -103,8 +103,36 @@ The scan pops $(2,2)$ when $(6,3)$ arrives, $(3,3)$ when $(4,4)$ arrives and $(4
 
 :::
 
-::: {#rmk-graham-scan-1 .remark name="Collinear points and the monotone chain"}
+Points may be collinear with $o$. Then order equal angles by increasing distance from $o$, and popping on $\le0$ keeps only the corners.
 
-With collinear points, break angle ties by increasing distance from $o$; popping on $\le0$ then keeps only the corners. To keep all points on hull edges, pop only on $<0$ and sort the points of the last angle by *decreasing* distance, since the scan comes back to $o$ along them (this assumes that the points are not all on one line). A common variant, Andrew's monotone chain, sorts by $(x,y)$ instead of by angle and builds the lower and upper hulls with the same stack rule; it avoids angle comparisons altogether.
+## Monotone chain
 
-:::
+Andrew's monotone chain sorts by $(x,y)$ instead of by angle, so it needs no angle comparison. One scan with the stack rule of the Graham scan builds the lower hull. The same scan over the reversed list builds the upper hull.
+
+```{=latex}
+\begin{algorithm}
+\caption{Monotone chain}
+\begin{algorithmic}
+\PROCEDURE{Chain}{list $L$}
+    \STATE $S\gets$ empty stack
+    \FOR{each $p$ in $L$}
+        \WHILE{$|S|\ge2$ \AND $\operatorname{ccw}(S_{-2},S_{-1},p)\le0$}
+            \STATE pop $S$
+        \ENDWHILE
+        \STATE push $p$ onto $S$
+    \ENDFOR
+    \STATE remove the last point of $S$
+    \RETURN $S$
+\ENDPROCEDURE
+\STATE sort the distinct points $P$ by $(x,y)$, $|P|\ge2$
+\STATE $R\gets P$ in reverse order
+\RETURN \CALL{Chain}{$P$} followed by \CALL{Chain}{$R$}
+\end{algorithmic}
+\end{algorithm}
+```
+
+The result lists the corners counter-clockwise, starting at the leftmost point. Each chain drops its last point because the other chain starts with it. @exm-graham-scan-chain runs it on the nine points above.
+
+It is correct for the same reason as the scan. A popped point $t$, between $s$ and $p$ in the order with $\operatorname{ccw}(s,t,p)\le0$, lies on or above the segment $sp$, so it is not a corner of the lower side. The ends $s$ and $p$ stay on the stack or are popped later. Going back from the last pop to the first, every popped point therefore lies on or above the final chain. This chain turns left at every inner point and runs from the first point to the last, so it is the lower side of the hull. The upper chain is the same seen upside down.
+
+To keep **all** points on the hull's boundary, pop only when $\operatorname{ccw}<0$. This needs points that are not all on one line; if they are, each chain lists all of them but its last, and the two together list every inner point twice.
