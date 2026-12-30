@@ -1,52 +1,41 @@
 ---
-title: "Target Networks, DDPG and TD3"
+title: "DDPG and TD3"
 sources: [res-spinningup-ddpg, res-spinningup-td3, res-cs285-homework-q-learning-and-actor-critic]
 requires: [ai/reinforcement-learning/deep-q-networks, ai/reinforcement-learning/improving-policy-gradient]
 status: draft
 ---
 
 <!-- Added 2026-12-08 from Spinning Up (the DDPG and TD3 pages) and UC Berkeley CS285 (Fall 2023) Homework 3 (hard and soft target updates), in our own wording. The two propositions and their proofs are our own. -->
+<!-- 2026-12-30: the target network and the overestimation proposition moved to ai/reinforcement-learning/deep-q-networks; algorithm block and settings added after the Spinning Up DDPG and TD3 pages, in our own words; the settings are usual values of programs. -->
 
-Deep Q-learning (@def-q-network) takes a maximum over actions, which is a table lookup for a few actions but an optimization problem for continuous ones. DDPG replaces the maximum by a learned deterministic policy, and TD3 repairs the overestimation that this invites.
+Deep Q-learning takes a maximum over actions. With a few actions it looks at each output of the network. With continuous actions, such as a torque, the maximum is an optimization problem at every step. How can Q-learning still be used?
 
-::: {#def-target-network .definition name="Target network"}
-
-The regression target of Q-learning, $y=r+\gamma(1-d)\max_{a'}Q_\phi(s',a')$, depends on the weights $\phi$ being trained, so every gradient step moves its own target. A *target network* $Q_{\phi'}$ is a lagging copy of the critic used only inside $y$. A *hard update* sets $\phi'\leftarrow\phi$ every $K$ steps; a *soft (Polyak) update* after every step sets
-$$
-\phi'\leftarrow\rho\,\phi'+(1-\rho)\,\phi,\qquad\rho\in(0,1)\text{ close to }1 .
-$$
-
-:::
-
-The soft update is an exponential moving average: after $k$ steps $\phi'_k=\rho^k\phi'_0+(1-\rho)\sum_{j=0}^{k-1}\rho^j\phi_{k-j}$, so the target follows the weights with a delay of about $1/(1-\rho)$ steps. The first DQN of @def-experience-replay had no target network; later versions use the hard update.
+DDPG trains a second network, a policy, to return the maximizing action. TD3 repairs the overestimation that this invites. Both use a replay buffer and target networks (@def-target-network), updated softly. As in @sec-ai-reinforcement-learning-deep-q-networks, $d=1$ only if $s'$ is terminal, not if a time limit cut the episode. Each action coordinate is taken to lie in $[-1,1]$; rescale it before it goes to the environment.
 
 ::: {#def-ddpg .definition name="Deep deterministic policy gradient (DDPG)"}
 
-DDPG learns a critic $Q_\phi(s,a)$ and a deterministic actor $\mu_\theta(s)$ from a replay buffer $\mathcal{D}$ of transitions $(s,a,r,s',d)$, with target copies $\phi',\theta'$ of both. The critic minimizes
+DDPG learns a critic $Q_\phi(s,a)$ and a deterministic actor $\mu_\theta(s)$ from a replay buffer $\mathcal{D}$ of transitions $(s,a,r,s',d)$, with target copies $\phi',\theta'$ of both. The critic minimizes the mean of $\bigl(Q_\phi(s,a)-y\bigr)^2$ over $\mathcal{D}$, where
+
 $$
-\mathbb{E}_{\mathcal{D}}\Bigl[\bigl(Q_\phi(s,a)-r-\gamma(1-d)\,Q_{\phi'}(s',\mu_{\theta'}(s'))\bigr)^2\Bigr],
+y=r+\gamma(1-d)\,Q_{\phi'}\bigl(s',\mu_{\theta'}(s')\bigr),
 $$
-the target policy $\mu_{\theta'}$ standing in for the maximizing action. The actor takes gradient ascent steps on $\mathbb{E}_{s\sim\mathcal{D}}\bigl[Q_\phi(s,\mu_\theta(s))\bigr]$ with $\phi$ held fixed, and both target networks follow by Polyak updates. Since $\mu_\theta$ is deterministic, the behaviour policy adds noise, $a=\operatorname{clip}(\mu_\theta(s)+\epsilon)$; at test time there is none.
+
+the target policy $\mu_{\theta'}$ standing in for the maximizing action. The actor takes gradient ascent steps on $\mathbb{E}_{s\sim\mathcal{D}}\bigl[Q_\phi(s,\mu_\theta(s))\bigr]$ with $\phi$ held fixed, and both target networks follow by Polyak updates. Since $\mu_\theta$ is deterministic, the behaviour policy adds noise $\epsilon$, giving $a=\operatorname{clip}(\mu_\theta(s)+\epsilon,-1,1)$; at test time there is none.
 
 :::
 
-The actor gradient is the chain rule $\nabla_\theta Q_\phi(s,\mu_\theta(s))=\nabla_aQ_\phi(s,a)|_{a=\mu_\theta(s)}\,\nabla_\theta\mu_\theta(s)$, which is why $Q$ must be differentiable in the action. Because the buffer holds data of old policies, the method is off-policy.
+The actor gradient is the chain rule:
 
-::: {#prp-max-overestimation .proposition name="Maximizing noisy estimates overestimates"}
+$$
+\begin{aligned}
+&\nabla_\theta Q_\phi(s,\mu_\theta(s))\\
+&\quad=\nabla_aQ_\phi(s,a)\big|_{a=\mu_\theta(s)}\,\nabla_\theta\mu_\theta(s).
+\end{aligned}
+$$
 
-If $\hat Q(a)$ are random estimates of $Q(a)$, then $\mathbb{E}\max_a\hat Q(a)\ge\max_a\mathbb{E}\hat Q(a)$, and $\mathbb{E}\min_{i}\hat Q_i(a)\le\min_i\mathbb{E}\hat Q_i(a)$ for estimates $\hat Q_1,\hat Q_2$ of the same value.
+So $Q$ must be differentiable in the action. Because the buffer holds data of old policies, the method is off-policy.
 
-:::
-
-::: {.proof}
-
-1. For each $a$, $\max_{a'}\hat Q(a')\ge\hat Q(a)$ pointwise; taking expectations, $\mathbb{E}\max_{a'}\hat Q(a')\ge\mathbb{E}\hat Q(a)$ for every $a$, hence for the maximizing $a$.
-
-2. The second claim follows in the same way from $\min_i\hat Q_i\le\hat Q_j$ for each $j$. $\square$
-
-:::
-
-So even when each $\hat Q$ is unbiased, the Bellman target $r+\gamma\max_{a'}\hat Q(s',a')$ is biased upwards, and a policy maximizing $\hat Q$ also exploits the errors of the critic. TD3 (twin delayed DDPG) adds three remedies to DDPG.
+The actor searches for actions where the critic is large, and so also for actions where the critic is wrong on the high side. This adds to the bias of @prp-max-overestimation. TD3 (twin delayed DDPG) has three remedies.
 
 ::: {#def-td3 .definition name="Twin delayed DDPG (TD3)"}
 
@@ -54,7 +43,43 @@ So even when each $\hat Q$ is unbiased, the Bellman target $r+\gamma\max_{a'}\ha
 $$
 y=r+\gamma(1-d)\min_{i=1,2}Q_{\phi_i'}\bigl(s',\tilde a'\bigr).
 $$
-2. *Target policy smoothing.* The next action is the smoothed target action $\tilde a'=\operatorname{clip}\bigl(\mu_{\theta'}(s')+\operatorname{clip}(\epsilon,-c,c),a_{\mathrm{low}},a_{\mathrm{high}}\bigr)$, $\epsilon\sim\mathcal{N}(0,\sigma^2)$, which regularizes sharp peaks of $Q$ in the action.
+2. *Target policy smoothing.* The next action is the smoothed target action $\tilde a'=\operatorname{clip}\bigl(\mu_{\theta'}(s')+\operatorname{clip}(\epsilon,-c,c),-1,1\bigr)$, $\epsilon\sim\mathcal{N}(0,\sigma^2I)$, which regularizes sharp peaks of $Q$ in the action.
 3. *Delayed updates.* The actor, trained to maximize $Q_{\phi_1}(s,\mu_\theta(s))$, and the target networks are updated less often than the critics.
 
 :::
+
+```{=latex}
+\begin{algorithm}
+\caption{TD3}
+\begin{algorithmic}
+\INPUT Environment, $T$, $B$, $p$, $n_0$, $n_1$, $\sigma_e$, $\sigma$, $c$
+\STATE initialize $\theta,\phi_1,\phi_2$ and the copies $\theta',\phi_1',\phi_2'$
+\STATE $D\gets$ empty; $s\gets$ reset the environment
+\FOR{$t=1,\dots,T$}
+    \IF{$t\le n_0$}
+        \STATE $a\gets$ uniform in $[-1,1]^m$
+    \ELSE
+        \STATE $a\gets\operatorname{clip}(\mu_\theta(s)+\mathcal{N}(0,\sigma_e^2I),-1,1)$
+    \ENDIF
+    \STATE take $a$; store $(s,a,r,s',d)$, $d=$ terminated
+    \STATE $s\gets s'$; reset if terminated or truncated
+    \IF{$t\ge n_1$}
+        \STATE sample $B$ transitions from $D$
+        \STATE $\epsilon\gets\operatorname{clip}(\mathcal{N}(0,\sigma^2I),-c,c)$
+        \STATE $\tilde a'\gets\operatorname{clip}(\mu_{\theta'}(s')+\epsilon,-1,1)$
+        \STATE $y\gets r+\gamma(1-d)\min_iQ_{\phi_i'}(s',\tilde a')$
+        \STATE descend on the mean of $(Q_{\phi_i}(s,a)-y)^2$, $i=1,2$
+        \IF{$t$ is a multiple of $p$}
+            \STATE ascend in $\theta$ on the mean of $Q_{\phi_1}(s,\mu_\theta(s))$
+            \STATE $\theta'\gets\rho\theta'+(1-\rho)\theta$
+            \STATE $\phi_i'\gets\rho\phi_i'+(1-\rho)\phi_i$, $i=1,2$
+        \ENDIF
+    \ENDIF
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+```
+
+Here $m$ is the number of action coordinates, $n_0$ the number of random first steps, $n_1\ge B$ the step at which updates begin and $p$ the delay of the actor. The noise has standard deviation $\sigma_e$ for exploration, and $\sigma$ clipped at $c$ for smoothing. DDPG is the same program with one critic, no smoothing noise ($\sigma=0$) and $p=1$. @exm-ddpg-and-td3-run does one update by hand.
+
+Usual settings are $\rho=0.995$, step size $10^{-3}$, $B=100$ to $256$, a buffer of $10^6$, $n_0=10^4$ and $\sigma_e=0.1$; for TD3 also $\sigma=0.2$, $c=0.5$ and $p=2$. If $Q$ grows far above any possible return, check $d$ and that no gradient flows into $y$. Seeds matter as much as for DQN.
