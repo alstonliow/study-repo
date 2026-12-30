@@ -1,6 +1,6 @@
 # OpenAI Spinning Up in Deep RL documentation (Josh Achiam, 2018; MIT licence), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
 # Kept locally in raw/ai/rl/OPENAI_SPINNINGUP (docs .rst). Locator = the page name under docs/ (algorithms/ddpg -> ddpg).
-# Selective (2026-12-08): only the pages used by the CS285 notes are listed. Titles are our own short titles. Node ids are stable.
+# Selective (2026-12-08): only the pages used by the notes are listed (TRPO and PPO added 2026-12-30). Titles are our own short titles. Node ids are stable.
 id: res-spinningup
 kind: course-notes
 title: Spinning Up in Deep RL (OpenAI)
@@ -39,3 +39,15 @@ nodes:
   at:
     '2018': sac
   covers: [ai/reinforcement-learning/soft-actor-critic]
+- id: res-spinningup-trpo
+  kind: section
+  title: Trust region policy optimization
+  at:
+    '2018': trpo
+  covers: [ai/reinforcement-learning/proximal-policy-optimization]
+- id: res-spinningup-ppo
+  kind: section
+  title: Proximal policy optimization
+  at:
+    '2018': ppo
+  covers: [ai/reinforcement-learning/proximal-policy-optimization]
