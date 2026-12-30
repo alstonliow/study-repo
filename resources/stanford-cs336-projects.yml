@@ -1,0 +1,46 @@
+# Stanford CS336 assignments, Spring 2026, the programming side (handouts and starter code are public on
+# GitHub; no code is copied), as a resource (meta/SPEC.md §17.12): projects for the AI learning path (§17.17).
+# Their written questions are the homework nodes of res-cs336-assignments. No source keys come from here.
+# DRAFT for owner review. The handouts are kept locally in raw/ai/nlp/STANFORD_CS336.
+# Assignment 1 is cut into three projects, one per topic of the path; parts are its 'Problem (...)' headings:
+#   tokenizer:    train_bpe, train_bpe_tinystories, tokenizer, tokenizer_experiments
+#   model:        linear ... transformer_lm (10)
+#   training:     cross_entropy, learning_rate_tuning, adamw, learning_rate_schedule, gradient_clipping, data_loading,
+#                 checkpointing, training_together, decoding, experiment_log, learning_rate, batch_size_experiment,
+#                 generate and the four ablations (17)
+# Left out: the runs on OpenWebText (train_bpe_expts_owt, main_experiment, leaderboard), which need more than a laptop.
+# Locator = assignment and first section of its handout. Titles are our own short titles. Node ids are stable.
+id: res-stanford-cs336-projects
+kind: homework
+title: Stanford CS336 Assignment Code (Spring 2026)
+status: draft
+courses:
+- cs336
+editions:
+- id: 2026-spring
+  current: true
+nodes:
+- id: res-stanford-cs336-projects-tokenizer
+  kind: project
+  title: Byte-level BPE tokenizer
+  url: https://github.com/stanford-cs336/assignment1-basics
+  at:
+    2026-spring: '1.2'
+- id: res-stanford-cs336-projects-model
+  kind: project
+  title: Transformer language model
+  url: https://github.com/stanford-cs336/assignment1-basics
+  at:
+    2026-spring: '1.3'
+- id: res-stanford-cs336-projects-training
+  kind: project
+  title: Training and generating text
+  url: https://github.com/stanford-cs336/assignment1-basics
+  at:
+    2026-spring: '1.4'
+- id: res-stanford-cs336-projects-scaling-laws
+  kind: project
+  title: Fitting a scaling law
+  url: https://github.com/stanford-cs336/assignment3-scaling
+  at:
+    2026-spring: '3.2'
