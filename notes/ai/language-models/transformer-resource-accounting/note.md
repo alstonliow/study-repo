@@ -5,7 +5,7 @@ requires: [ai/language-models/transformer-lm-components, ai/dl-training/momentum
 status: draft
 ---
 
-<!-- Added 2026-12-03 from Stanford CS336 (Spring 2025), Lecture 2 (resource accounting: FLOPs of matrix multiplication, forward and backward cost, memory of parameters, gradients and optimizer state, model FLOPs utilization) and the Assignment 1 handout (transformer accounting problem, GPT-2 XL configuration), in our own wording; the per-layer formulas and every number below were recomputed by a short program. -->
+<!-- Added 2026-12-03 from Stanford CS336 (Spring 2025), Lecture 2 (resource accounting: FLOPs of matrix multiplication, forward and backward cost, memory of parameters, gradients and optimizer state, model FLOPs utilization) and the Assignment 1 handout (transformer accounting problem), in our own wording; the per-layer formulas and every number below were recomputed by a short program. 2026-12-29: the counted model is our own, so that the exercises of the assignment stay open. -->
 
 Training a language model is limited by compute and memory, so one learns to count both before running anything. All counts are for the architecture of @def-transformer-block with the components of @def-rmsnorm, @def-swiglu and @def-rope, no biases.
 
@@ -76,17 +76,26 @@ $$
 
 :::
 
-The first and third terms are $2T$ times the layer parameters, so for moderate $T$ the forward cost is close to $2T$ times the parameter count, as @prp-training-flops predicts; the attention term $4LT^2d$ is the part that grows quadratically with the context length.
+The first, third and fourth terms are $2T$ times the parameters of their matrices, as @prp-training-flops predicts. So $F\approx2T(N-Vd)+4LT^2d$: the $Vd$ parameters of the input embedding cost no FLOPs, and the attention term is the part that grows quadratically with the context length.
 
-::: {#exm-gpt2-xl-accounting .example name="GPT-2 XL"}
+::: {#exm-gpt2-xl-accounting .example name="A small model, counted"}
 
-Take $V=50{,}257$, $T=1024$, $L=48$, $d=1600$, $d_{\text{ff}}=4288$ (25 heads, which do not enter the counts). Each layer has $4\cdot1600^2+3\cdot1600\cdot4288+2\cdot1600=30{,}825{,}600$ parameters, so $N=1{,}640{,}452{,}800$, about $1.64$ billion. In float32 (4 bytes each) these take $6.56$ GB to load.
+Take $V=8000$, $T=512$, $L=6$, $d=384$ and $d_{\text{ff}}=\tfrac83d=1024$. The number of heads does not enter the counts.
 
-A forward pass costs $F=3.52$ teraFLOPs, of which the projections take $28.6\%$, the attention products $9.2\%$, SwiGLU $57.5\%$ and the output projection $4.7\%$. The feed-forward networks dominate.
+1. *Parameters.* Each layer has $4\cdot384^2+3\cdot384\cdot1024+2\cdot384=1{,}770{,}240$ parameters. With the two matrices of size $8000\cdot384$ and the last RMSNorm this gives $N=16{,}765{,}824$. In float32 (4 bytes each) they take $67$ MB.
 
-Across the GPT-2 sizes, the share of the SwiGLU grows with $d$ and that of the attention products and the output projection shrinks: for $d=768$ (12 layers) the shares of projections, attention products, SwiGLU and output are $19.9\%,13.3\%,39.8\%,27.1\%$; for $d=1600$ they are $28.6\%,9.2\%,57.5\%,4.7\%$, because the $T^2d$ and $dV$ terms are linear in $d$ while the others are quadratic.
+2. *One forward pass* costs $F=16.4$ gigaFLOPs:
 
-With the context raised to $T=16{,}384$ the forward pass costs $134$ teraFLOPs, $38$ times more; the attention products, quadratic in $T$, now take $61.7\%$ and SwiGLU $24.2\%$.
+    | products | gigaFLOPs | share |
+    |---|---|---|
+    | Q, K, V, O projections | $3.62$ | $22.1\%$ |
+    | attention products | $2.42$ | $14.7\%$ |
+    | SwiGLU | $7.25$ | $44.1\%$ |
+    | output projection | $3.15$ | $19.1\%$ |
+
+3. *The short formula* $2T(N-Vd)+4LT^2d$ gives $16.438$ gigaFLOPs, the exact sum is $16.433$. The difference is $2T$ times the $13\cdot384$ gains of the RMSNorms, which are in $N$ but not in a matrix product.
+
+How the shares change with the size of the model and with the context length is the question of @prob-cs336a-1-q18.
 
 :::
 
@@ -95,25 +104,23 @@ With the context raised to $T=16{,}384$ the forward pass costs $134$ teraFLOPs, 
 ```{=latex}
 \begin{center}
 \begin{tikzpicture}
-\node[lab, anchor=east] at (-0.2,0.0) {$d=768$};
-\draw[cell frame] (0,-0.2) rectangle (1.99,0.2);
-\draw[hl cell] (1.99,-0.2) rectangle (3.32,0.2);
-\draw[cell frame] (3.32,-0.2) rectangle (7.3,0.2);
-\draw[hl cell] (7.3,-0.2) rectangle (10.0,0.2);
-\node[lab, anchor=east] at (-0.2,-0.8) {$d=1600$};
-\draw[cell frame] (0,-1.0) rectangle (2.86,-0.6);
-\draw[hl cell] (2.86,-1.0) rectangle (3.78,-0.6);
-\draw[cell frame] (3.78,-1.0) rectangle (9.53,-0.6);
-\draw[hl cell] (9.53,-1.0) rectangle (10.0,-0.6);
-\node[tick] at (1.0,0.55) {proj.};
-\node[tick] at (2.65,0.55) {attn};
-\node[tick] at (5.3,0.55) {SwiGLU};
-\node[tick] at (8.65,0.55) {output};
+\draw[cell frame] (0,-0.2) rectangle (2.21,0.2);
+\draw[hl cell] (2.21,-0.2) rectangle (3.68,0.2);
+\draw[cell frame] (3.68,-0.2) rectangle (8.09,0.2);
+\draw[hl cell] (8.09,-0.2) rectangle (10.0,0.2);
+\node[tick] at (1.1,-0.5) {$22\%$};
+\node[tick] at (2.95,-0.5) {$15\%$};
+\node[tick] at (5.9,-0.5) {$44\%$};
+\node[tick] at (9.05,-0.5) {$19\%$};
+\node[tick] at (1.1,0.55) {proj.};
+\node[tick] at (2.95,0.55) {attention};
+\node[tick] at (5.9,0.55) {SwiGLU};
+\node[tick] at (9.05,0.55) {output};
 \end{tikzpicture}
 \end{center}
 ```
 
-Shares of the forward FLOPs ($T=1024$) of the four matrix-product groups for $d=768$ and $d=1600$ (GPT-2 small and XL widths), as segments of a bar of width $10$: from left, projections, attention products, SwiGLU, output projection; the feed-forward share grows with the model
+Shares of the forward FLOPs of the small model above
 
 :::
 
@@ -123,4 +130,4 @@ Training with AdamW (@def-adamw) in float32 stores, for each parameter, the para
 
 :::
 
-For GPT-2 XL this is $16\cdot1.64\times10^{9}=26.2$ GB before activations, four times the memory needed to load the model. The same count in bfloat16 for the parameters and gradients is smaller, which is one reason for mixed-precision training.
+For the small model above this is $16N=268$ MB before activations, four times the memory needed to load the model. An activation of shape $(B,T,d)$ that is kept for the backward pass takes another $4BTd$ bytes. Which ones are kept follows from what the backward step reads: a matrix product, for example, keeps its input. In a 16-bit format the kept activations take half as many bytes, which is one reason for mixed-precision training.
