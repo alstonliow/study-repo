@@ -7,6 +7,8 @@ status: draft
 
 <!-- Migrated from 1058note notes/chapters/07-number-theory.tex: Primitive roots. -->
 
+Working modulo $n$, is there a single number whose powers reach every number coprime to $n$?
+
 ::: {#def-primitive-root .definition name="Primitive root"}
 
 Let $\gcd(x,n)=1$. Then $x$ is a *primitive root* of $n$ if $x^k\not\equiv1\pmod n$ for all $1\le k<\varphi(n)$, i.e. $\varphi(n)$ is the least positive exponent with $x^{\varphi(n)}\equiv1$. Equivalently, the powers $x,x^2,x^3,\dots$ run through all of $\mathbb{Z}_n^*$; we say $x$ *generates* $\mathbb{Z}_n^*$.
@@ -43,17 +45,15 @@ Multiplying by $3$ modulo $7$ visits all six elements of $\mathbb{Z}_7^*$ before
 
 :::
 
-::: {#rmk-primitive-roots-1 .remark name="Primitive roots have the widest range"}
-
-Among the members of $\mathbb{Z}_n^*$, the primitive roots are exactly those whose powers take the greatest possible number of values. This is what makes them useful in cryptography (@sec-math-discrete-number-theory-diffie-hellman).
-
-:::
+So if $n$ has a primitive root, the primitive roots are exactly the members of $\mathbb{Z}_n^*$ whose powers take the greatest possible number of values, $\varphi(n)$. This is what makes them useful in cryptography (@sec-math-discrete-number-theory-diffie-hellman). Not every modulus has one.
 
 ::: {#thm-primrootexists .theorem name="Which moduli have primitive roots"}
 
 $n$ has a primitive root if and only if $n\in\{1,2,4\}$, or $n=p^k$ or $n=2p^k$ for an odd prime $p$ and $k\in\mathbb{N}$.
 
 :::
+
+This theorem is stated here without proof.
 
 ::: {#exm-no-primitive-root .example name="No primitive root"}
 
@@ -101,8 +101,4 @@ For $n=7$: $\varphi(\varphi(7))=\varphi(6)=2$. Indeed the primitive roots are $3
 
 :::
 
-::: {#rmk-primitive-roots-2 .remark name="Finding primitive roots is hard"}
-
-No fast algorithm is known for finding a primitive root of a given $n$.
-
-:::
+Counting primitive roots does not find one: no fast algorithm is known for finding a primitive root of a given $n$.
