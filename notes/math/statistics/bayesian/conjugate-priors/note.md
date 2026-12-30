@@ -115,11 +115,7 @@ $$\mu_{\mathrm{post}}=\frac{a\,\mu_{\mathrm{prior}}+b\,\bar x}{a+b},\qquad\sigma
 
 :::
 
-::: {#rmk-precision-weights .remark name="Precisions add"}
-
-The reciprocal of a variance is called a *precision*. The posterior precision $a+b$ is the prior precision plus the precision of the data, and the posterior mean is the average of the prior mean and $\bar x$ weighted by their precisions. As $n$ grows, $b$ dominates: the posterior mean tends to $\bar x$ and the posterior variance to $0$.
-
-:::
+The reciprocal of a variance is called a *precision*. The posterior precision $a+b$ is the prior precision plus the precision of the data. The posterior mean averages the prior mean and $\bar x$, weighted by these precisions. As $n$ grows, $b$ dominates: the posterior mean approaches $\bar x$ and the posterior variance tends to $0$.
 
 ::: {#exm-normal-normal-one-point .example name="One measurement"}
 
