@@ -8,7 +8,7 @@ status: draft
 
 <!-- Added 2026-12-24 in our own words (owner decision 2026-12-24: techniques that many problems use get their own notes). No registered source; TODO: add a source if one is integrated later. -->
 
-A heap helps when a collection keeps changing and only its largest or smallest item is ever read or removed. Five situations come up again and again.
+A heap helps when a collection keeps changing and only its largest or smallest item is ever read or removed. Six situations come up again and again.
 
 | situation | heap |
 |---|---|
@@ -16,6 +16,7 @@ A heap helps when a collection keeps changing and only its largest or smallest i
 | the best candidate among those available so far | a heap of candidates, filled while sweeping |
 | take everything, and undo the worst choice when a limit is broken | a heap of the choices made |
 | combine the two smallest items until one is left | a min-heap |
+| spend a budget step by step where it helps most | a max-heap of the next gains |
 | the middle item | two heaps |
 
 ## `std::priority_queue`
@@ -93,6 +94,30 @@ Integers $a_1,\dots,a_n$ arrive in order, and each may be taken or skipped. The 
 For $4,-3,-2,1,-2$ the sums are $4,1$, then $-1$: give back $-3$, sum $2$. Then $3$ and $1$. Four numbers are taken: $4,-2,1,-2$.
 
 *Combine the two smallest.* If joining two parts costs their total size, join the two smallest parts each time and push the result back. The total cost is then as small as possible; this is Huffman's algorithm (@def-huffman-code, with the proof in @thm-huffman-optimal). For the sizes $2,3,4,6$ the joins cost $5,9,15$, in total $29$ (the parts are $2+3$, then $4+5$, then $6+9$).
+
+## The largest next gain
+
+A budget of $k$ steps can be spread over several places, and every further step at the same place helps less, or at least not more. Then always take the step that gains most now.
+
+::: {#prp-heap-next-gain .proposition name="The largest next gain"}
+
+Place $i$ offers gains $g_{i,1}\ge g_{i,2}\ge\dots$, which can only be taken in this order. Keep the next gain of every place in a max-heap; $k$ times, take the largest and push the next gain of the same place. This gives the largest total that $k$ steps can give. With $m$ places it takes $O((m+k)\log m)$ time.
+
+:::
+
+::: {.proof}
+
+1. All gains of a place that are not yet taken are at most its next one. So the top of the heap is the largest of *all* gains not yet taken.
+
+2. Hence the $k$ steps take the $k$ largest of all gains. No choice of $k$ gains has a larger sum.
+
+3. The heap holds at most one gain per place, so each push and pop takes $O(\log m)$ time.
+
+:::
+
+For the gains $5,2,1$ and $4,4,0$ and $k=3$ the steps are $5,4,4$, in total $13$. The order of the gains matters: with $0,10$ and $1,1$ and $k=2$ the rule takes $1,1$, but $0+10$ is better. So before using the rule, check that no step gains more than the step before it at the same place. When a gain depends on the state of the place, compute it anew at every push.
+
+The same heap lists the $k$ largest numbers of $m$ lists, each sorted from large to small, in order: the lists are the places, and their entries are the gains.
 
 ## Two heaps for the middle item
 
