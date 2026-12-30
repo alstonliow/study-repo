@@ -7,6 +7,8 @@ status: draft
 
 <!-- Migrated from 1058note notes/chapters/06-sequences-series.tex: The Fibonacci sequence. -->
 
+How fast does the Fibonacci sequence grow, and is there a formula for its $n$-th term?
+
 ::: {#def-fibonacci-sequence .definition name="Fibonacci sequence"}
 
 $f_1=1$, $f_2=1$, and $f_n=f_{n-1}+f_{n-2}$ for $n\ge3$. It begins $1,1,2,3,5,8,13,21,34,55,\dots$
@@ -32,11 +34,7 @@ Squares with sides $1,1,2,3,5,8$ tile a $13\times8$ rectangle, whose sides are a
 
 :::
 
-::: {#rmk-fibonacci-1 .remark name="No obvious formula"}
-
-The recurrence does not suggest a formula. But the ratio $f_{n+1}/f_n$ seems to settle down (e.g. $f_{10}/f_9=55/34\approx1.618$), suggesting exponential growth at some fixed rate. We explore this with upper and lower bounds.
-
-:::
+The recurrence gives no formula. But the ratios $f_{n+1}/f_n$ settle near $1.618$ (for example $f_{10}/f_9=55/34$), which suggests exponential growth. We prove bounds first and then the exact formula.
 
 ### Upper bounds
 
@@ -52,11 +50,7 @@ We use strong induction, with base cases $f_1=1\le2$ and $f_2=1\le4$. For the in
 
 :::
 
-::: {#rmk-fibonacci-2 .remark name="Tightening the bound"}
-
-The inductive step only used $2^k+2^{k-1}\le2^{k+1}$, i.e. (dividing by $2^{k-1}$) $2+1\le2^2$. Any $r$ with $r+1\le r^2$ would work in place of $2$, so the smallest such $r$ gives the best bound of this form.
-
-:::
+The inductive step used only $2^k+2^{k-1}\le2^{k+1}$, that is $2+1\le2^2$. So any $r$ with $r+1\le r^2$ can replace $2$. The smallest positive such $r$, a root of $r^2=r+1$, gives the best bound of this form.
 
 ::: {#prp-best-bound-of-this-form .proposition name="Best bound of this form"}
 
@@ -86,19 +80,11 @@ By strong induction. The base cases are $f_1=1\ge\varphi^{-1}$ and $f_2=1=\varph
 
 ### Asymptotic behaviour
 
-::: {#rmk-fibonacci-3 .remark name="Squeezing $f_n$"}
-
-Together the bounds give $\varphi^{n-2} \le f_n \le \varphi^n$, i.e. $\varphi^{-2} \le f_n/\varphi^n \le 1$. So $f_n/\varphi^n$ stays between two constants: $f_n$ grows like $\varphi^n$, up to a bounded factor. The number $\varphi$ is the *golden ratio*.
-
-:::
+Together the bounds give $\varphi^{n-2}\le f_n\le\varphi^n$. So $f_n$ grows like $\varphi^n$, up to a bounded factor. The number $\varphi$ is the *golden ratio*.
 
 ### An exact formula
 
-::: {#rmk-fibonacci-4 .remark name="Why two roots are needed"}
-
-Since $\varphi^2=\varphi+1$, multiplying by $\varphi^{n-2}$ shows that $\varphi^n$ satisfies the Fibonacci recurrence. But a formula $\alpha\varphi^n$ has only one free constant, and cannot match both initial terms $f_1=f_2=1$. The other root of $r^2=r+1$, namely $\psi=\frac{1-\sqrt5}{2}\approx-0.618$, also gives a solution $\psi^n$. Since the recurrence is linear, $\alpha\varphi^n+\beta\psi^n$ is a solution for any $\alpha,\beta$, and now there are two constants to match the two initial terms.
-
-:::
+An exact formula comes from solving the recurrence itself. Both roots of $r^2=r+1$, namely $\varphi$ and $\psi=\frac{1-\sqrt5}{2}\approx-0.618$, satisfy $r^n=r^{n-1}+r^{n-2}$. The recurrence is linear, so $\alpha\varphi^n+\beta\psi^n$ satisfies it for any constants $\alpha,\beta$. These two constants are what we need to match the two initial terms.
 
 ::: {#thm-binet .theorem name="Binet's formula"}
 
@@ -109,15 +95,17 @@ $$f_n = \frac{\varphi^n - \psi^n}{\sqrt5}, \qquad \varphi=\frac{1+\sqrt5}{2},\qu
 
 ::: {.proof}
 
-By the note above, $f_n = \alpha\varphi^n + \beta\psi^n$ satisfies the recurrence for any $\alpha,\beta$. Matching $f_1=f_2=1$ gives $\alpha\varphi+\beta\psi = 1$ and $\alpha\varphi^2+\beta\psi^2 = 1$. Solving, using $\varphi-\psi=\sqrt5$, gives $\alpha=\frac1{\sqrt5}$ and $\beta=-\frac1{\sqrt5}$. Since a sequence satisfying the recurrence is determined by its first two terms, $f_n=(\varphi^n-\psi^n)/\sqrt5$ for all $n$.
+1. A sequence satisfying the recurrence is fixed by its first two terms. So it is enough to choose $\alpha,\beta$ with $\alpha\varphi+\beta\psi=1$ and $\alpha\varphi^2+\beta\psi^2=1$.
+
+2. Multiply the first equation by $\psi$ and subtract it from the second: $\alpha\varphi(\varphi-\psi)=1-\psi$.
+
+3. Here $1-\psi=\varphi$ and $\varphi-\psi=\sqrt5$, so $\alpha=1/\sqrt5$.
+
+4. The first equation gives $\beta\psi=1-\varphi/\sqrt5=(\sqrt5-\varphi)/\sqrt5=-\psi/\sqrt5$, so $\beta=-1/\sqrt5$.
 
 :::
 
-::: {#rmk-fibonacci-5 .remark name="Consistency with the bounds"}
-
-Since $|\psi|<1$, $\psi^n\to0$, so $f_n \approx \varphi^n/\sqrt5$ for large $n$, consistent with $\varphi^{-2}\le f_n/\varphi^n\le1$. In fact $f_n$ is the integer nearest to $\varphi^n/\sqrt5$, since $|\psi^n/\sqrt5|<\frac12$. It is surprising that a formula full of $\sqrt5$ always gives integers: the irrational parts cancel.
-
-:::
+Since $|\psi|<1$, the term $\psi^n$ tends to $0$. So $f_n/\varphi^n\to1/\sqrt5$, which agrees with the two bounds.
 
 ## Computing $f_n$ fast
 
