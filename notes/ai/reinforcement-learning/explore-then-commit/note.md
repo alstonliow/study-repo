@@ -5,9 +5,11 @@ requires: [ai/reinforcement-learning/multi-armed-bandits, math/probability/limit
 status: draft
 ---
 
+<!-- Repaired 2026-12-30: the condition of the two-arm bound made strict, the number in the example corrected (the theorem has n-mk, not n), and our own gap-free choice of m added. -->
+
 <!-- Added 2026-12-03 from Lattimore and Szepesvári, Bandit Algorithms (2020), chapter 6 (explore-then-commit), in our own wording. We assume rewards in an interval of length $2$ and use Hoeffding's inequality, where the book assumes 1-subgaussian rewards, and split the failure event in two, so our constants differ from the book's; the choice of $m$ and the numbers in the example are our own. -->
 
-The simplest way to learn which arm is best, and then use it, is to separate the two phases.
+How much regret does a bandit player pay (@def-bandit-regret) if it first learns which arm is best and only then uses it? This is the simplest way to separate exploring from exploiting.
 
 ::: {#def-explore-then-commit .definition name="Explore-then-commit"}
 
@@ -49,7 +51,7 @@ The bound shows the trade-off. The first term, the price of exploring, grows wit
 
 ::: {#prp-etc-two-arms .proposition name="Choosing $m$ for two arms"}
 
-Let $k=2$ with gap $\Delta$ and $n\Delta^2\ge8$. With $m=\bigl\lceil\frac{8}{\Delta^2}\ln\frac{n\Delta^2}{8}\bigr\rceil$ (assumed $\le n/2$),
+Let $k=2$ with gap $\Delta$ and $n\Delta^2>8$. With $m=\bigl\lceil\frac{8}{\Delta^2}\ln\frac{n\Delta^2}{8}\bigr\rceil$ (assumed $\le n/2$),
 
 $$
 R_n\ \le\ \Delta+\frac{8}{\Delta}\Bigl(\ln\frac{n\Delta^2}{8}+2\Bigr).
@@ -71,8 +73,34 @@ So the regret is of order $\frac1\Delta\log(n\Delta^2)$: logarithmic in the hori
 
 ::: {#exm-etc-numbers .example name="Numbers for two arms"}
 
-Let $\Delta=0.5$ and $n=1000$. Then $n\Delta^2/8=31.25$, $\ln31.25\approx3.44$, and @prp-etc-two-arms takes $m=\lceil32\cdot3.44\rceil=111$ pulls per arm. The bound of @thm-etc-regret is $111\cdot0.5+2\cdot1000\cdot0.5\,e^{-111\cdot0.25/8}\approx55.5+31.1=86.6$. Always pulling the worse arm would cost $n\Delta=500$.
+Let $\Delta=0.5$ and $n=1000$. Then $n\Delta^2/8=31.25$, $\ln31.25\approx3.44$, and @prp-etc-two-arms takes $m=\lceil32\cdot3.44\rceil=111$ pulls per arm. Then $n-2m=778$, and the bound of @thm-etc-regret is
+
+$$
+\begin{aligned}
+R_n&\le111\cdot0.5+778\cdot2\cdot0.5\,e^{-111\cdot0.25/8}\\
+&\approx55.5+24.2=79.7.
+\end{aligned}
+$$
+
+Always pulling the worse arm would cost $n\Delta=500$.
 
 :::
 
-The weakness of ETC is that the good $m$ depends on $\Delta$, which the agent does not know, and on the horizon $n$. With $m$ chosen without knowing $\Delta$ the guarantee is much weaker, and no choice of $m$ adapts to all gaps. The *upper confidence bound* algorithm needs neither, and explores continually, by choosing arms that could still be best.
+The weakness of ETC is that the good $m$ depends on the gap $\Delta$, which the agent does not know. For two arms one can still choose $m$ from $n$ alone, at a price: take $m=\lceil n^{2/3}\rceil$, which is at most $n/2$ for $n\ge10$.
+
+1. By @thm-etc-regret, $R_n\le m\Delta+2n\Delta e^{-m\Delta^2/8}$.
+
+2. Rewards in $[-1,1]$ give $\Delta\le2$, so $m\Delta\le2n^{2/3}+2$.
+
+3. As a function of $\Delta$, $\Delta e^{-m\Delta^2/8}$ is largest at $\Delta=2/\sqrt m$, where it equals $2e^{-1/2}/\sqrt m$. With $\sqrt m\ge n^{1/3}$, the second term is at most $4e^{-1/2}n^{2/3}$.
+
+4. So for every gap
+
+   $$
+   \begin{aligned}
+   R_n&\le(2+4e^{-1/2})\,n^{2/3}+2\\
+   &\approx4.43\,n^{2/3}+2.
+   \end{aligned}
+   $$
+
+This grows like $n^{2/3}$, much faster than $\log n$. The *upper confidence bound* algorithm (@def-ucb) does better without knowing $\Delta$: it keeps exploring, by choosing arms that could still be best. A run of both on the same rewards is in @exm-upper-confidence-bound-run.
