@@ -1,13 +1,15 @@
 ---
 title: "Minimum-Cost Maximum Flow"
 sources: [cs97si-8]
-requires: [cs/graph-optimization/ford-fulkerson, cs/shortest-paths/bellman-ford]
+requires: [cs/graph-optimization/ford-fulkerson, cs/shortest-paths/bellman-ford, cs/shortest-paths/dijkstra]
 status: draft
 ---
 
 <!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 8 (min-cost max-flow), in our own wording; proofs written out in steps. The example and figure are our own; values checked by computation. -->
 
-When every edge also has a cost per unit of flow, one wants, among all maximum flows, one of least total cost. Ford–Fulkerson (@def-ford-fulkerson) still works if every augmenting path is a *cheapest* one.
+<!-- 2026-12-30: the potentials version, the modelling list and the run with potentials are our own wording, checked by script against the Bellman-Ford version; the remark became prose. -->
+
+Every edge now has a cost per unit of flow besides its capacity. Among all maximum flows, or all flows of a wanted value $K$, which one costs least? Ford–Fulkerson (@def-ford-fulkerson) still works if every augmenting path is a *cheapest* one.
 
 ::: {#def-min-cost-flow .definition name="Min-cost flow, residual costs"}
 
@@ -37,6 +39,8 @@ Start with $f=0$. While the residual network has an $s$–$t$ path, find a cheap
 \end{algorithmic}
 \end{algorithm}
 ```
+
+Store each edge and its reverse as a pair of numbers $e$ and $e\oplus1$ (bitwise XOR); the reverse starts with capacity $0$ and cost $-a$. Pushing $b$ units subtracts $b$ from $c_f(e)$ and adds it to $c_f(e\oplus1)$. To rebuild $P$, remember for each vertex the edge that reached it. A run is @exm-min-cost-flow-1.
 
 ::: {#lem-min-cost-flow-optimality .lemma name="Negative cycle optimality"}
 
@@ -72,42 +76,50 @@ If all costs $a(e)$ are non-negative and the capacities are integers, the method
 
 :::
 
-::: {#exm-min-cost-flow-1 .example name="Four vertices"}
+## Faster rounds: Dijkstra with potentials
 
-Edges, written (capacity, cost): $s\to a\,(2,1)$, $s\to b\,(2,4)$, $a\to b\,(1,1)$, $a\to t\,(1,5)$, $b\to t\,(3,1)$. The method finds
+Bellman–Ford is slow when there are many rounds. Dijkstra (@def-dijkstra) is faster but needs non-negative lengths. So give every vertex a number $h(v)$, its *potential*, and use the reduced length
 
-1. $s\,a\,b\,t$ of cost $3$, pushing $1$;
-2. $s\,b\,t$ of cost $5$, pushing $2$;
-3. $s\,a\,t$ of cost $6$, pushing $1$.
+$$
+a_f(u,v)+h(u)-h(v).
+$$
 
-The maximum flow has value $4$ and least cost $3+2\cdot5+6=19$.
-
-:::
-
-::: {#fig-min-cost-flow-1}
+Along any path from $s$ to $t$ the potentials cancel except $h(s)-h(t)$. So the cheapest paths stay the same. Taking $h$ to be the distances of the previous round makes every reduced length non-negative (step 2 of the proof above).
 
 ```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=2.1cm,y=1.3cm,>=Stealth]
-\node[small vertex] (s) at (0,0) {$s$};
-\node[small vertex] (a) at (1,1) {$a$};
-\node[small vertex] (b) at (1,-1) {$b$};
-\node[small vertex] (t) at (2,0) {$t$};
-\draw[->,hl] (s) -- node[edge label] {$2/2,\ 1$} (a);
-\draw[->,hl] (s) -- node[edge label] {$2/2,\ 4$} (b);
-\draw[->,hl] (a) -- node[edge label] {$1/1,\ 1$} (b);
-\draw[->,hl] (a) -- node[edge label] {$1/1,\ 5$} (t);
-\draw[->,hl] (b) -- node[edge label] {$3/3,\ 1$} (t);
-\end{tikzpicture}
-\end{center}
+\begin{algorithm}
+\caption{Min-cost flow with potentials}
+\begin{algorithmic}
+\INPUT Network with costs $a\ge0$, source $s$, sink $t$, value $K$
+\OUTPUT Value and cost of the flow sent (at most $K$)
+\STATE $f\gets0$; $h(v)\gets0$ for all $v$
+\STATE $\mathrm{sent}\gets0$; $\mathrm{cost}\gets0$
+\WHILE{$\mathrm{sent}<K$ and $G_f$ has an $s$--$t$ path}
+    \STATE $\ell(u,v)\gets a_f(u,v)+h(u)-h(v)$ on the edges of $G_f$
+    \STATE $d\gets$ Dijkstra distances from $s$ with lengths $\ell$
+    \STATE $h(v)\gets h(v)+d(v)$ for every reached $v$
+    \STATE $P\gets$ the $s$--$t$ path that Dijkstra found
+    \STATE $b\gets\min(\min_{e\in P}c_f(e),\ K-\mathrm{sent})$
+    \STATE push $b$ units along $P$
+    \STATE $\mathrm{sent}\gets\mathrm{sent}+b$
+    \STATE $\mathrm{cost}\gets\mathrm{cost}+b\,(h(t)-h(s))$
+\ENDWHILE
+\RETURN $\mathrm{sent}$, $\mathrm{cost}$
+\end{algorithmic}
+\end{algorithm}
 ```
 
-The final flow of @exm-min-cost-flow-1; each edge shows flow/capacity and cost. Every edge is saturated, and the cost is $2+8+1+5+3=19$.
+If the loop ends with $\mathrm{sent}<K$, no flow of value $K$ exists; $K=\infty$ gives a maximum flow.
 
-:::
+Why the lengths stay non-negative: on the edges between reached vertices this is step 2 above, and the reverse edges of $P$ get reduced length $0$. A push only creates edges between reached vertices, so a vertex that was not reached once is never reached later, and its potential does not matter.
 
-::: {#rmk-min-cost-flow-1 .remark name="Faster versions and uses"}
+With a binary heap the time is $O(K\,|E|\log|V|)$. In a dense network use the array version of Dijkstra, $O(|V|^2+|E|)$ per round.
 
-Keeping the distances $d$ as *potentials* makes all reduced costs $a_f(u,v)+d(u)-d(v)$ non-negative (step 2 of the proof), so later rounds can use Dijkstra (@def-dijkstra) instead of Bellman–Ford. Typical contest uses: the assignment problem (bipartite matching of least total weight), choosing $k$ disjoint paths of least total length (send $k$ units), and transport problems.
+## Using it as a model
 
-:::
+* **Path costs never fall.** After a round the reduced lengths are non-negative, so the next distance from $s$ to $t$ is at least the old one. To minimise the total over all flow values, for instance negated profits, stop before the first path with $h(t)-h(s)\ge0$.
+* **Negative costs** are allowed if $G$ has no cycle of negative cost. Start $h$ as the Bellman–Ford distances from $s$ (keep $0$ for unreached vertices).
+* **Maximising a total.** Suppose every flow of the wanted value uses exactly $K$ units on a certain class of edges. To maximise the sum of their weights $w\ge0$, use the costs $C-w\ge0$ for a large constant $C$. The maximum is $KC$ minus the minimum cost.
+* **Convex costs.** If the $k$-th unit on an edge costs at least as much as the $(k-1)$-st, replace the edge by parallel edges of capacity $1$ with these unit costs. The cheaper ones are used first.
+
+Typical uses are the assignment problem (bipartite matching of least total weight), $k$ disjoint paths of least total length (send $k$ units), and transport problems.
