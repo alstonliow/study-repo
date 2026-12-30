@@ -8,7 +8,7 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lectures 19-20 and Recitation 10, in our own wording; proofs written out in steps. -->
 
-In a *distributed* system, many processes, each knowing only its own part of the input, cooperate by sending messages along the edges of a network. We measure *time* (rounds) and *communication* (messages), not the work of one machine.
+How can many machines that each see only their neighbours solve a problem together, such as choosing one of themselves as leader or building a tree? In a *distributed* system, many processes, each knowing only its own part of the input, cooperate by sending messages along the edges of a network. We measure *time* (rounds) and *communication* (messages), not the work of one machine.
 
 ## Synchronous networks
 
@@ -24,13 +24,13 @@ The task is for exactly one process to output "leader". The basic obstacle is sy
 
 ::: {#thm-no-symmetric-leader .theorem name="Identical processes cannot elect a leader"}
 
-In a complete graph on $n\ge2$ vertices, with ports numbered consistently, there is no algorithm in which all processes are deterministic and start in the same state that is guaranteed to elect a leader.
+Number the vertices of a complete graph $0,\dots,n-1$ ($n\ge2$) and let port $k$ of vertex $i$, $1\le k<n$, lead to vertex $i+k\bmod n$. On this network, no algorithm in which all processes are deterministic and start in the same state is guaranteed to elect a leader.
 
 :::
 
 ::: {.proof}
 
-1. By induction on the round $r$, all processes are in the same state after $r$ rounds: in the same state they send the same message on each port, by symmetry they receive the same messages, and they make the same state change.
+1. By induction on $r$, all processes are in the same state after $r$ rounds. In equal states they send the same message $m_k$ on port $k$. What $i$ sends on port $k$ arrives at $i+k$ on its port $n-k$. So every process receives $m_k$ on port $n-k$, and all make the same state change.
 
 2. Since the algorithm succeeds, some process eventually outputs "leader"; at that moment all processes are in the same state, so all of them do. That contradicts "exactly one".
 
@@ -42,9 +42,11 @@ Symmetry is broken by *unique identifiers* (UIDs): in a complete graph, every pr
 
 ::: {#def-luby-mis .definition name="Luby's algorithm"}
 
-The goal is a *maximal independent set* (MIS): independent, and no vertex can be added. In each phase every *active* process picks a random number and sends it to its active neighbours; a process whose number is larger than all its neighbours' joins the MIS and tells its neighbours, who then leave (they will not join). Processes that joined or left become inactive. Repeat until no process is active.
+The goal is a *maximal independent set* (MIS): independent, and no vertex can be added. In each phase every *active* process picks a number uniformly from $[0,1]$, independently of everything before (so all numbers differ with probability $1$), and sends it to its active neighbours; a process whose number is larger than all its neighbours' joins the MIS and tells its neighbours, who then leave (they will not join). Processes that joined or left become inactive. Repeat until no process is active.
 
 :::
+
+One run on a cycle is worked in @exm-distributed-algorithms-luby.
 
 ::: {#thm-luby .theorem name="Luby's algorithm"}
 
@@ -58,7 +60,18 @@ The output is a maximal independent set. With high probability the algorithm end
 
 2. *Maximal:* a process stops being active only by joining, or by having a neighbour join.
 
-3. *Speed (sketch):* one shows that each phase removes, in expectation, at least half of the remaining edges. Then after $4\log_2n$ phases the expected number of edges left is at most $n^2/n^4<1/n$, so by Markov's inequality the algorithm has finished with probability at least $1-1/n$.
+3. *One phase halves the edges in expectation.* Let $N(v)$ be the set of active neighbours of $v$, and $d_v=|N(v)|$. For an edge $\{u,v\}$, let $A_{u\to v}$ be the event that $u$'s number is the largest in $N(u)\cup N(v)$, a set of at most $d_u+d_v$ vertices. Then $u$ joins, and $v$ leaves with all its $d_v$ edges. Moreover, $\Pr(A_{u\to v})\ge\frac1{d_u+d_v}$.
+
+4. For a fixed $v$, the events $A_{u\to v}$, $u\in N(v)$, are disjoint: two neighbours of $v$ cannot both exceed each other. Each removed edge has two ends, so summing over $v$ counts it at most twice. Hence
+$$
+\begin{aligned}
+\mathbb E[\text{edges removed}]
+&\ge\frac12\sum_v\sum_{u\in N(v)}\frac{d_v}{d_u+d_v}\\
+&=\frac12\sum_{\{u,v\}}\frac{d_u+d_v}{d_u+d_v}=\frac{|E|}2.
+\end{aligned}
+$$
+
+5. *Speed.* The bound holds for whatever graph is left, so after $k=\lceil4\log_2n\rceil$ phases the expected number of edges is at most $|E|2^{-k}\le n^2\cdot n^{-4}=n^{-2}$. By Markov's inequality no edge is left with probability at least $1-n^{-2}$. One more phase then lets every remaining process join.
 
 :::
 
@@ -103,9 +116,11 @@ Synchronous BFS from $v_0$: a process is reached in the round equal to its dista
 
 :::
 
-By induction on $d$, after round $d$ exactly the processes at distance at most $d$ from $i_0$ are marked, and each process at distance $d$ has a parent at distance $d-1$. So the parent pointers form a BFS tree after $\mathrm{diam}(G)$ rounds, using $O(|E|)$ messages (each process sends once to each neighbour). To let $i_0$ know that the tree is finished, children report back to parents (*convergecast*): a process reports "done" once all its children have; this doubles the time and adds $O(|V|)$ messages.
+By induction on $d$, after round $d$ exactly the processes at distance at most $d$ from $i_0$ are marked, and each process at distance $d$ has a parent at distance $d-1$. So the parent pointers form a BFS tree after $\mathrm{diam}(G)$ rounds, using $O(|E|)$ messages (each process sends once to each neighbour).
 
-With edge weights, the same scheme with relaxations is distributed *Bellman–Ford*: every process keeps an estimate $d(v)$ of its distance to $i_0$ and, whenever it improves, sends it to its neighbours, who relax (@def-relaxation). After $|V|-1$ rounds every estimate is exact (as in @thm-bellman-ford), and the parents form a shortest-path tree.
+To let $i_0$ know that the tree is finished, each process that receives "search" answers whether it took the sender as parent, so that every process learns its children. Then a process reports "done" to its parent once all its children have (*convergecast*). This doubles the time and adds $O(|E|)$ messages.
+
+With nonnegative edge weights, the same scheme with relaxations is distributed *Bellman–Ford*: every process keeps an estimate $d(v)$ of its distance to $i_0$ and, whenever it improves, sends it to its neighbours, who relax (@def-relaxation). After $|V|-1$ rounds every estimate is exact (as in @thm-bellman-ford), and the parents form a shortest-path tree.
 
 ## Asynchronous networks
 
@@ -115,4 +130,8 @@ In an *asynchronous* network, processes and communication channels proceed at ar
 
 :::
 
-Running the BFS algorithm above asynchronously still produces a spanning tree, but not necessarily a *BFS* tree: a message along a long path can arrive before one along a short path. The fix is relaxation, as in Bellman–Ford: each process keeps its best known distance and parent, and *changes* them (forwarding the new distance) whenever a shorter one arrives. The final tree is correct, but the number of messages can be much larger, because estimates may change many times; for weighted shortest paths the worst case is exponential in $|V|$. Termination is detected by convergecast that is restarted whenever a process changes its parent.
+Running the BFS algorithm above asynchronously still produces a spanning tree, but not necessarily a *BFS* tree: a message along a long path can arrive before one along a short path. The fix is relaxation, as in Bellman–Ford: each process keeps its best known distance and parent, and *changes* them (forwarding the new distance) whenever a shorter one arrives.
+
+The final tree is correct. Each estimate is the length of a real path. When no message is in transit, $d(v)\le d(u)+1$ on every edge, since every improvement was sent on and has arrived. So $d$ is the distance from $i_0$.
+
+The number of messages can be much larger than before, because estimates may change many times; for weighted shortest paths the worst case is exponential in $|V|$ (not proved here). Termination is detected by convergecast that is restarted whenever a process changes its parent.
