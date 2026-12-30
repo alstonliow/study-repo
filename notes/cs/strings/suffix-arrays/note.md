@@ -1,7 +1,7 @@
 ---
 title: "Suffix Arrays and the LCP Array"
 sources: [cs97si-10, vladu2005-sa]
-requires: [cs/strings/suffix-tries, cs/sorting/radix-sort]
+requires: [cs/strings/suffix-tries, cs/sorting/radix-sort, cs/range-queries/range-minimum-query]
 aliases: [cs/algorithm-topics/suffix-arrays]   # old ids (moved)
 status: draft
 ---
@@ -28,12 +28,14 @@ Let $r_k(i)$ be the rank of the length-$k$ prefix $T[i..i+k-1]$ among all such p
 \begin{algorithmic}
 \INPUT A string $T$ of length $n$
 \OUTPUT Its suffix array $\mathrm{SA}$
-\STATE $r(i)\gets$ rank of $T[i]$ among the characters of $T$ (from $1$), for all $i$; $k\gets1$
+\STATE $r(i)\gets$ rank of the letter $T[i]$, from $1$; $k\gets1$
+\STATE $\mathrm{SA}\gets(0,1,\dots,n-1)$
 \REPEAT
-    \STATE $\mathrm{SA}\gets$ positions sorted by $\bigl(r(i),\ r(i+k)\bigr)$ \COMMENT{$r(i+k)=0$ if $i+k\ge n$}
+    \STATE sort $\mathrm{SA}$ by $\bigl(r(i),r(i+k)\bigr)$ \COMMENT{$r=0$ past the end}
     \STATE $r'(\mathrm{SA}[0])\gets1$
     \FOR{$j=1$ \TO $n-1$}
-        \STATE $r'(\mathrm{SA}[j])\gets r'(\mathrm{SA}[j-1])+[\text{pair of }\mathrm{SA}[j]\ne\text{pair of }\mathrm{SA}[j-1]]$
+        \STATE $x\gets\mathrm{SA}[j-1]$; $y\gets\mathrm{SA}[j]$
+        \STATE $r'(y)\gets r'(x)+[\text{pairs of }x,y\text{ differ}]$
     \ENDFOR
     \STATE $r\gets r'$; $k\gets2k$
 \UNTIL{$r(\mathrm{SA}[n-1])=n$}
@@ -62,7 +64,7 @@ Prefix doubling returns the suffix array after at most $\lceil\log_2n\rceil+1$ r
 
 ::: {#thm-kasai .theorem name="LCP array in linear time (Kasai et al.)"}
 
-Let $\mathrm{rank}$ be the inverse of $\mathrm{SA}$. Process the positions $i=0,1,\dots,n-1$ in text order, keeping a counter $h$: if $\mathrm{rank}(i)>0$, let $j=\mathrm{SA}[\mathrm{rank}(i)-1]$, increase $h$ while $T[i+h]=T[j+h]$, set $\mathrm{LCP}[\mathrm{rank}(i)]=h$, and then decrease $h$ by one if $h>0$ (if $\mathrm{rank}(i)=0$, set $h=0$). This computes the LCP array in $O(n)$ time.
+Let $\mathrm{rank}$ be the inverse of $\mathrm{SA}$. Process the positions $i=0,1,\dots,n-1$ in text order, keeping a counter $h$: if $\mathrm{rank}(i)>0$, let $j=\mathrm{SA}[\mathrm{rank}(i)-1]$, increase $h$ while $i+h<n$, $j+h<n$ and $T[i+h]=T[j+h]$, set $\mathrm{LCP}[\mathrm{rank}(i)]=h$, and then decrease $h$ by one if $h>0$ (if $\mathrm{rank}(i)=0$, set $h=0$). This computes the LCP array in $O(n)$ time.
 
 :::
 
@@ -76,41 +78,103 @@ Let $\mathrm{rank}$ be the inverse of $\mathrm{SA}$. Process the positions $i=0,
 
 :::
 
-::: {#exm-suffix-arrays-1 .example name="banana"}
+The rounds on $banana$, with its suffix and LCP arrays and a picture of them, are in @exm-suffix-arrays-1.
 
-For $T=banana$ the character ranks are $a=1$, $b=2$, $n=3$, so $r_1=(2,1,3,1,3,1)$. Round $k=1$ sorts the pairs $(2,1),(1,3),(3,1),(1,3),(3,1),(1,0)$ and gives $r_2=(3,2,4,2,4,1)$; round $k=2$ sorts $(3,4),(2,2),(4,4),(2,1),(4,0),(1,0)$ and gives $r_4=(4,3,6,2,5,1)$, all distinct. Hence
+## Finding a pattern
 
-$$
-\mathrm{SA}=(5,3,1,0,4,2),\qquad \mathrm{LCP}=(\,\cdot\,,1,3,0,0,2),
-$$
+<!-- Added 2026-12-30: block search, common prefix of two suffixes and LCP intervals, in our own words; checked by script against brute force. TODO: add a source. -->
 
-for the sorted suffixes $a$, $ana$, $anana$, $banana$, $na$, $nana$.
-
-:::
-
-::: {#fig-suffix-arrays-1}
+The suffixes that begin with a pattern $P$ stand together in $\mathrm{SA}$. They form a *block* of ranks $[lo,hi)$. Cut every suffix to its first $|P|$ letters (or fewer at the end of $T$). These cut strings are still in sorted order, so two binary searches find the block.
 
 ```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=0.62cm]
-\node[lab,tick] at (0,1) {$k$}; \node[lab,tick] at (1,1) {$\mathrm{SA}[k]$}; \node[lab,tick] at (2.2,1) {LCP};
-\node[lab,tick,anchor=west] at (3,1) {suffix};
-\node[lab,tick] at (0,-0) {$0$}; \node[lab] at (1,-0) {$5$};  \node[lab,anchor=west] at (3,-0) {\texttt{a}};
-\node[lab,tick] at (0,-1) {$1$}; \node[lab] at (1,-1) {$3$}; \node[lab] at (2.2,-1) {$1$}; \node[lab,anchor=west] at (3,-1) {\texttt{\textcolor{accent}{\textbf{a}}na}};
-\node[lab,tick] at (0,-2) {$2$}; \node[lab] at (1,-2) {$1$}; \node[lab] at (2.2,-2) {$3$}; \node[lab,anchor=west] at (3,-2) {\texttt{\textcolor{accent}{\textbf{ana}}na}};
-\node[lab,tick] at (0,-3) {$3$}; \node[lab] at (1,-3) {$0$}; \node[lab] at (2.2,-3) {$0$}; \node[lab,anchor=west] at (3,-3) {\texttt{banana}};
-\node[lab,tick] at (0,-4) {$4$}; \node[lab] at (1,-4) {$4$}; \node[lab] at (2.2,-4) {$0$}; \node[lab,anchor=west] at (3,-4) {\texttt{na}};
-\node[lab,tick] at (0,-5) {$5$}; \node[lab] at (1,-5) {$2$}; \node[lab] at (2.2,-5) {$2$}; \node[lab,anchor=west] at (3,-5) {\texttt{\textcolor{accent}{\textbf{na}}na}};
-\end{tikzpicture}
-\end{center}
+\begin{algorithm}
+\caption{The block of a pattern}
+\begin{algorithmic}
+\INPUT $T$, $\mathrm{SA}$, pattern $P$
+\PROCEDURE{Bound}{$\mathit{after}$}
+    \STATE $x\gets0$; $y\gets n$
+    \WHILE{$x<y$}
+        \STATE $h\gets\lfloor(x+y)/2\rfloor$
+        \STATE $w\gets$ at most $|P|$ letters of $T$ from $\mathrm{SA}[h]$
+        \IF{$w<P$, or $\mathit{after}$ and $w=P$}
+            \STATE $x\gets h+1$
+        \ELSE
+            \STATE $y\gets h$
+        \ENDIF
+    \ENDWHILE
+    \RETURN $x$
+\ENDPROCEDURE
+\STATE $lo\gets$ \CALL{Bound}{false}; $hi\gets$ \CALL{Bound}{true}
+\end{algorithmic}
+\end{algorithm}
 ```
 
-The suffix array of $banana$ (@exm-suffix-arrays-1). Each LCP value is the length of the common prefix with the row above (bold); for example $ana$ and $anana$ share $ana$.
+This takes $O(|P|\log n)$ time. $P$ occurs $hi-lo$ times. Its first occurrence is $\min\mathrm{SA}[lo..hi-1]$, a range minimum (@sec-cs-range-queries-range-minimum-query).
+
+## Common prefixes and substrings
+
+::: {#prp-suffix-arrays-lcp-range .proposition name="Common prefix of two suffixes"}
+
+For ranks $p<q$, the longest common prefix of the suffixes at $\mathrm{SA}[p]$ and $\mathrm{SA}[q]$ has length $\min\mathrm{LCP}[p+1..q]$.
 
 :::
 
-::: {#rmk-suffix-arrays-1 .remark name="Uses"}
+::: {.proof}
 
-All occurrences of a pattern $P$ form one block of $\mathrm{SA}$, found by two binary searches in $O(|P|\log n)$. The number of distinct substrings is $\binom{n+1}{2}-\sum_k\mathrm{LCP}[k]$ ($21-6=15$ for $banana$). The longest repeated substring is a maximum of LCP; for two strings, the longest common substring is found from the suffix array of $A\#B$ with a separator $\#$, as the largest LCP between neighbours that come from different strings. The LCP of any two suffixes is a range minimum of the LCP array.
+1. Let $d$ be that length. Every suffix sorted between the two begins with the same $d$ letters. So each of $\mathrm{LCP}[p+1],\dots,\mathrm{LCP}[q]$ is at least $d$.
+
+2. If all of them were at least $d+1$, neighbour after neighbour would agree on $d+1$ letters, and so would the two ends.
 
 :::
+
+Set $\mathrm{LCP}[0]=0$. The suffix at rank $k$ has $n-\mathrm{SA}[k]$ prefixes, and the first $\mathrm{LCP}[k]$ of them already occur at rank $k-1$. The others are longer than any prefix shared with an earlier rank (@prp-suffix-arrays-lcp-range), so they are new. Hence $T$ has $\binom{n+1}{2}-\sum_k\mathrm{LCP}[k]$ distinct substrings ($21-6=15$ for $banana$). The longest repeated substring has length $\max_k\mathrm{LCP}[k]$. For the longest common substring of $A$ and $B$, take the suffix array of $A\#B$ with a new letter $\#$. It is the largest LCP between neighbours that start in different strings.
+
+## LCP intervals
+
+Many questions need, for every distinct substring, how often it occurs. Substrings that share a block can be handled together. Take a block $[lo,hi)$ and let $m$ be the length of the common prefix of all its suffixes. Suppose the block is exactly the set of suffixes beginning with the first $d+1$ of these letters. Then each prefix of length $d+1,\dots,m$ occurs exactly $hi-lo$ times. Longer prefixes split the block: cut it before every rank $i$ with $\mathrm{LCP}[i]=m$.
+
+```{=latex}
+\begin{algorithm}
+\caption{Visiting the LCP intervals}
+\begin{algorithmic}
+\INPUT $\mathrm{SA}$, $\mathrm{LCP}$
+\PROCEDURE{Visit}{$lo,hi,d$}
+    \IF{$hi-lo=1$}
+        \STATE $m\gets n-\mathrm{SA}[lo]$
+    \ELSE
+        \STATE $m\gets\min\mathrm{LCP}[lo+1..hi-1]$
+    \ENDIF
+    \STATE report: lengths $d+1..m$, each $hi-lo$ times
+    \IF{$hi-lo>1$}
+        \STATE $i\gets lo$
+        \WHILE{$i<hi$}
+            \STATE $j\gets$ first $t$ in $(i,hi)$ with $\mathrm{LCP}[t]=m$
+            \STATE (if there is none, $j\gets hi$)
+            \STATE \CALL{Visit}{$i,j,m$}; $i\gets j$
+        \ENDWHILE
+    \ENDIF
+\ENDPROCEDURE
+\STATE \CALL{Visit}{$0,n,0$}
+\end{algorithmic}
+\end{algorithm}
+```
+
+::: {#prp-suffix-arrays-intervals .proposition name="LCP intervals"}
+
+Every distinct non-empty substring is reported in exactly one call, with its number of occurrences. There are fewer than $2n$ calls.
+
+:::
+
+::: {.proof}
+
+1. A child of a call is a longest run with no cut inside. Its suffixes agree on $m+1$ letters, or it is one suffix of length $m$. So it is exactly the block of a prefix of length $m+1$ (in the second case there is nothing longer to report).
+
+2. Hence in every call the lengths $d+1..m$ give strings whose block is $[lo,hi)$. At the root this is clear, since the block is all ranks.
+
+3. A substring $u$ is found by going from the root into the child that holds its block, until $m\ge|u|$. Blocks of different children are disjoint, so no other call reports $u$.
+
+4. A call with $hi-lo>1$ has a cut, so at least two children. The leaves are at most $n$, so there are fewer than $2n$ calls.
+
+:::
+
+To find $m$ and the cuts, build a sparse table (@thm-sparse-table) on $\mathrm{LCP}$ that returns the leftmost minimum (keep the left one on ties). Then ask for the minimum on $[i+1,hi-1]$: it is a cut if its value is $m$. Each call costs $O(1)$ per child, so the total is $O(n\log n)$ with the table. The recursion can be $n$ deep. All three methods are run on one string in @exm-suffix-arrays-intervals.
