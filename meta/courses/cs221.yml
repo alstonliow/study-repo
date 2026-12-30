@@ -17,6 +17,10 @@ coursework_repo:
   url: https://github.com/alstonliow/cs221-homework
 
 exclude:
+  # Learning paths, last stages (2026-12-30): CS234 homework and a definition added to shared notes.
+  - prob-cs234hw-1-q1
+  - prob-cs234hw-1-q3
+  - def-gaussian-policy
   # Blocks added to shared notes for AI path stage 3 (2026-12-25).
   - prp-vector-jacobian-product
   - prp-mlp-backward
@@ -227,7 +231,7 @@ chapters:
     points:
       - id: "12.1"
         title: "Improving policy gradient"
-        covers: [ai/reinforcement-learning/improving-policy-gradient]
+        covers: [ai/reinforcement-learning/improving-policy-gradient, def-ppo, def-grpo]
   - num: 13
     title: "Games"
     points:
