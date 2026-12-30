@@ -5,9 +5,11 @@ requires: [ai/reinforcement-learning/multi-armed-bandits, math/probability/limit
 status: draft
 ---
 
+<!-- Repaired 2026-12-30: algorithm block; the remark became prose with the proof of the gap-free bound (the book, Theorem 7.2, in our own steps); two paragraphs on optimism in MDPs (UCBVI as reported in section 38.9) and on contextual bandits (the confidence ellipsoid of chapter 19, one per arm), in our own words; the bonus on the estimated reward is the usual form. -->
+
 <!-- Added 2026-12-03 from Lattimore and Szepesvári, Bandit Algorithms (2020), chapter 7 (the optimism principle, the UCB algorithm and its logarithmic regret bound), in our own wording. The proof is written out in our own steps with our own choice of the constants; the numbers in the example are our own. -->
 
-*Optimism in the face of uncertainty*: act as if each arm were as good as is plausible given the data. An arm that has been tried rarely has a wide range of plausible means, so it looks promising and is tried; an arm that has been tried often is judged on its average. Rewards lie in an interval of length $2$ (or are $1$-subgaussian), so that for $s$ independent rewards of an arm with mean $\mu$ and empirical mean $\hat\mu$ (@thm-hoeffding-inequality),
+Exploring for a fixed number of rounds needs a guess of how hard the problem is (@thm-etc-regret). Can the data decide how much each arm is explored? The answer here is *optimism in the face of uncertainty*: act as if each arm were as good as is plausible given the data. An arm that has been tried rarely has a wide range of plausible means, so it looks promising and is tried; an arm that has been tried often is judged on its average. Rewards lie in an interval of length $2$, so that for $s$ independent rewards of an arm with mean $\mu$ and empirical mean $\hat\mu$ (@thm-hoeffding-inequality),
 
 $$
 \Pr(\hat\mu-\mu\ge\varepsilon)\le e^{-s\varepsilon^2/2},\qquad \Pr(\mu-\hat\mu\ge\varepsilon)\le e^{-s\varepsilon^2/2}.
@@ -25,7 +27,31 @@ and the *UCB algorithm* pulls, in round $t+1$, an arm maximizing $\operatorname{
 
 :::
 
-By the tail bound, the index of an arm overestimates its mean $\mu_i$ except with probability about $\delta$. The bonus is large for arms with few pulls and shrinks as $1/\sqrt{T_i}$ when the arm is pulled. Every arm is pulled once first, since an unpulled arm has index $\infty$.
+By the tail bound, the index of an arm lies above its mean $\mu_i$ except with probability about $\delta$. The bonus is large for arms with few pulls and shrinks as $1/\sqrt{T_i}$ when the arm is pulled. Every arm is pulled once first, since an unpulled arm has index $\infty$.
+
+With $\delta=1/n^2$, the choice of @thm-ucb-regret, the bonus is $\sqrt{4\ln n/T_i}$. A program keeps only the number of pulls $T_i$ and the sum $S_i$ of rewards of each arm.
+
+```{=latex}
+\begin{algorithm}
+\caption{UCB}
+\begin{algorithmic}
+\INPUT $k$ arms, horizon $n$
+\STATE $T_i\gets0$, $S_i\gets0$ for $i=1,\dots,k$
+\FOR{$t=1,\dots,n$}
+    \IF{some arm has $T_i=0$}
+        \STATE $a\gets$ the smallest such $i$
+    \ELSE
+        \STATE $I_i\gets S_i/T_i+\sqrt{4\ln n/T_i}$ for all $i$
+        \STATE $a\gets$ smallest $i$ with maximal $I_i$
+    \ENDIF
+    \STATE pull arm $a$, receive reward $x$
+    \STATE $T_a\gets T_a+1$, $S_a\gets S_a+x$
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+```
+
+Rewards in $[0,1]$, such as $0/1$ rewards, lie in an interval of length $2$, so everything here applies to them. A bonus half as large already has the same tail bound for them. A run of $14$ rounds with every index is in @exm-upper-confidence-bound-run.
 
 ::: {#exm-ucb-choice .example name="Choosing an arm"}
 
@@ -90,10 +116,27 @@ For the analysis, let the rewards be generated in advance: for each arm $i$ an i
 
 :::
 
-So UCB has regret of order $\sum_i\frac{\log n}{\Delta_i}$ without knowing any gap, the same order as well-tuned explore-then-commit (@thm-etc-regret needs $m$ tuned to the unknown $\Delta$). Arms with large gaps are abandoned quickly, and arms with small gaps are pulled more, but each of them contributes at most about $\log n/\Delta_i$ to the regret.
+So UCB has regret of order $\sum_i\frac{\log n}{\Delta_i}$ without knowing any gap. For two arms this is the order that explore-then-commit reaches only with $m$ tuned to the unknown $\Delta$ (@prp-etc-two-arms). Arms with large gaps are soon pulled rarely; arms with small gaps are pulled more, but a pull of them costs little.
 
-::: {#rmk-ucb-1 .remark name="Beyond this bound"}
+The bound is useless when some gap is tiny, since it divides by $\Delta_i$. A second bound uses no gaps: for every bandit,
+$$
+R_n\le8\sqrt{nk\ln n}+3\sum_i\Delta_i.
+$$
+To prove it, fix a threshold $\Delta>0$. The arms with $\Delta_i<\Delta$ cost at most $n\Delta$ in all, since there are only $n$ pulls. By step 1 of the proof above and @lem-regret-decomposition, the others cost at most
+$$
+\sum_{\Delta_i\ge\Delta}\Bigl(\frac{16\ln n}{\Delta_i}+3\Delta_i\Bigr)
+\le\frac{16k\ln n}{\Delta}+3\sum_i\Delta_i.
+$$
+Now put $\Delta=4\sqrt{k\ln n/n}$: the two main terms are each $4\sqrt{nk\ln n}$. No algorithm can have worst-case regret of smaller order than $\sqrt{nk}$ (not proved here). The choice $\delta=1/n^2$ needs the horizon $n$ in advance; other versions let $\delta$ depend on the round.
 
-The same chapter of Lattimore and Szepesvári gives a bound that does not depend on the gaps, of order $\sqrt{nk\ln n}$, and shows that it is close to the best possible over all algorithms. The choice $\delta=1/n^2$ makes the proof simple but needs the horizon; variants choose $\delta$ depending on the current round instead. The *optimism principle* also extends to settings where the arms share structure, as in the linear and contextual bandits. These are not covered here.
+Optimism also works when there are states. In a tabular MDP (finitely many states and actions), a simple form adds a bonus proportional to $1/\sqrt{N(s,a)}$ to the estimated reward, $N(s,a)$ the visit count, and plans with the estimated model. UCBVI, an algorithm of this kind for episodes of length $H$, has regret of leading order $\sqrt{HSAn}$ up to logarithms after $n$ steps, with $S$ states and $A$ actions (not proved here).
 
-:::
+In a *contextual bandit* a feature vector $x$ is seen before choosing, and arm $a$ has mean reward $\theta_a^{\mathsf T}x$ with $\theta_a$ unknown. *LinUCB* fits $\theta_a$ by ridge regression on the rounds that pulled $a$:
+$$
+A_a=\lambda I+\sum xx^{\mathsf T},\qquad b_a=\sum rx,
+$$
+with $r$ the reward and $\lambda>0$, and $\hat\theta_a=A_a^{-1}b_a$. It pulls the arm with the largest
+$$
+\hat\theta_a^{\mathsf T}x+\beta\sqrt{x^{\mathsf T}A_a^{-1}x}.
+$$
+The square root is large when few earlier features point in the direction of $x$; $\beta>0$ sets the size of the bonus.
