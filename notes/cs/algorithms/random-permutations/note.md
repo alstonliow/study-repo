@@ -19,7 +19,7 @@ It is not enough that each element lands in each position with probability $\fra
 
 ## Permuting by sorting
 
-Give each element a random priority and sort the elements by priority. To make ties unlikely, draw each priority independently from $\{1,\dots,n^3\}$. Assume that all priorities are distinct (this holds with probability at least $1-\frac1n$).
+Give each element a random priority and sort the elements by priority. To make ties unlikely, draw each priority independently from $\{1,\dots,n^3\}$. There are $n(n-1)/2$ pairs, and a given pair is equal with probability $1/n^3$. So some two priorities are equal with probability below $\frac1{2n}$. Below we assume that all are distinct.
 
 ```{=latex}
 \begin{algorithm}
@@ -111,5 +111,7 @@ which is the invariant for the next iteration, with $i+1$ in place of $i$.
 5. *Termination* ($i=n+1$). Every $n$-permutation $\sigma$ is the array $A[1..n]$ with probability $\frac{(n-(n+1)+1)!}{n!}=\frac{0!}{n!}=\frac1{n!}$.
 
 :::
+
+A common mistake is to draw $j$ from all of $\{1,\dots,n\}$ at every step. This gives $n^n$ equally likely runs, and for $n\ge3$ they cannot be shared equally among $n!$ arrangements: $n-1$ divides $n!$ but has no factor in common with $n^n$. For $n=3$, the $27$ runs give $123$, $312$ and $321$ four times each, and $132$, $213$ and $231$ five times each.
 
 A run of Randomize-in-place on three elements, where all six choice sequences give six different arrangements, is in @exm-randomize-in-place-three.
