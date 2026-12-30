@@ -1,6 +1,6 @@
 <!-- Added 2026-12-09: examples after CLRS 3e (Sections 5.1-5.3, ranks of ten candidates) in our own words. -->
 
-::: {#exm-hiring-counts .example name="Counting hires on ten candidates, and on all orders of five" level="easy"}
+::: {#exm-hiring-counts .example name="Counting hires on ten candidates, and on all orders of three" level="easy"}
 
 *Problem:* Ten candidates have ranks $1,\dots,10$ (rank $10$ is the best). Count the hires of Hire-assistant on the orders $\langle1,2,\dots,10\rangle$, $\langle10,9,\dots,1\rangle$ and $\langle5,2,1,8,4,7,10,9,3,6\rangle$. Then check @thm-expected-hires for $n=3$.
 
