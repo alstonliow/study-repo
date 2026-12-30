@@ -7,6 +7,8 @@ status: draft
 
 <!-- Migrated from 1058note notes/chapters/07-number-theory.tex: One-way functions; Modular exponentiation with fixed base; Diffie–Hellman key agreement. -->
 
+Two people who share no secret talk over a channel that everyone reads. How can they end up with a key that only they know? The answer rests on a function that is easy to compute and seemingly hard to invert.
+
 ## One-way functions
 
 ::: {#def-one-way-function-informal .definition name="One-way function, informal"}
@@ -15,17 +17,9 @@ A function $f$ is *one-way* if it is easy to compute but hard to invert, for alm
 
 :::
 
-::: {#rmk-diffie-hellman-1 .remark name="None are proved"}
+No function has been *proved* to be one-way; a proof would imply $P\ne NP$ (@sec-cs-time-complexity-complexity-classes). Several functions are believed to be one-way and are used as such.
 
-No function has been *proved* to be one-way; doing so would resolve $P\ne NP$ (@sec-math-discrete-sequences-big-o). Several functions are believed to be one-way and are used as such.
-
-:::
-
-::: {#rmk-diffie-hellman-2 .remark name="Application: password storage"}
-
-Instead of storing each password $P_i$, a system stores $(U_i,f(P_i))$ for a one-way $f$. A login with password $P$ is accepted iff $f(P)=f(P_i)$, which is fast to check. An attacker who steals $f(P_i)$ still faces the inversion problem. This is not encryption: no key is involved, and nobody is meant to recover $P_i$.
-
-:::
+Password storage shows the use. Instead of each password $P_i$, a system stores $(U_i,f(P_i))$ for a one-way $f$. A login with password $P$ is accepted iff $f(P)=f(P_i)$, which is fast to check. A thief of the file cannot simply invert $f$, but can still try likely passwords, so weak ones are not safe. This is not encryption: there is no key, and nobody is meant to recover $P_i$.
 
 ## Modular exponentiation with fixed base
 
@@ -47,11 +41,7 @@ With $n=7$ and $a=3$, the table in @sec-math-discrete-number-theory-primitive-ro
 
 :::
 
-::: {#rmk-diffie-hellman-3 .remark name="Choosing the parameters"}
-
 The base is chosen to be a primitive root because then $a^x$ takes the widest range of values, which maximises the search space for an attacker. Discrete Logarithm is believed to have no fast algorithm, and in practice is about as hard as integer factorisation. Since $\varphi(n)$ is largest when $n$ is prime, the best candidate one-way function uses a large prime $p$ and a primitive root $a$ of $p$.
-
-:::
 
 ## Diffie–Hellman key agreement
 
@@ -76,7 +66,7 @@ In $\mathbb{Z}_p^*$,  $k_{AB}=y_B^{\,x_A}=(a^{x_B})^{x_A}=a^{x_Ax_B}=(a^{x_A})^
 
 ::: {#exm-diffie-hellman-with-small-numbers .example name="Diffie–Hellman with small numbers"}
 
-Take $p=11$ and $a=2$, a primitive root of $11$ (Exercise 7.17). Alice picks $x_A=3$ and Bob picks $x_B=6$, so $y_A=2^3\bmod11=8$ and $y_B=2^6\bmod11=64\bmod11=9$. They exchange $y_A$ and $y_B$, and compute
+Take $p=11$ and $a=2$, a primitive root of $11$: the order of $2$ divides $\varphi(11)=10$ (@lem-order), and $2^2=4$ and $2^5=32\equiv10$ are not $1$, so it is $10$. Alice picks $x_A=3$ and Bob picks $x_B=6$, so $y_A=2^3\bmod11=8$ and $y_B=2^6\bmod11=64\bmod11=9$. They exchange $y_A$ and $y_B$, and compute
 $$k_{AB}=9^3\bmod11=729\bmod11=3, \qquad k_{BA}=8^6\bmod11=262144\bmod11=3.$$
 Both equal $a^{x_Ax_B}=2^{18}\equiv3\pmod{11}$, which an eavesdropper who sees only $8$ and $9$ cannot easily compute.
 
@@ -104,11 +94,7 @@ Diffie–Hellman with $p=11$, $a=2$: only $8$ and $9$ cross the public channel, 
 
 :::
 
-::: {#rmk-diffie-hellman-4 .remark name="Agreement, not encryption"}
-
 Diffie–Hellman is a key *agreement* scheme, not a cryptosystem: neither party can use it to send a message of their choosing. The shared $k_{AB}$ is then used as the key of a conventional secret-key cryptosystem. Its value is that no secure channel is needed to set up the shared key, and neither party alone decides it.
-
-:::
 
 ::: {#def-diffie-hellman-problem .definition name="Diffie–Hellman problem"}
 
@@ -128,8 +114,4 @@ Give $p,a,a^{x_A}$ to the Discrete Logarithm algorithm to recover $x_A$. Then co
 
 :::
 
-::: {#rmk-diffie-hellman-5 .remark name="Open problem"}
-
 Whether the reduction also goes the other way (an efficient algorithm for the Diffie–Hellman problem giving one for Discrete Logarithm) is widely believed but unproven.
-
-:::
