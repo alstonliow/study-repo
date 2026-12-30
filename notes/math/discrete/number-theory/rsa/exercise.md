@@ -25,6 +25,5 @@ Similar to the original method, for any message $x \in \{0, 1, \ldots, N - 1\}$,
 
 (b) Now consider the RSA scheme: the public key is $(N = p^2 q^2, e)$ for primes $p$ and $q$, with $e$ relatively prime to $p(p - 1)q(q - 1)$. The private key is $d = e^{-1} \pmod{p(p - 1)q(q - 1)}$. Prove that the scheme is correct for $x$ relatively prime to both $p$ and $q$, i.e. $x^{ed} \equiv x \pmod N$. (Hint: Try to mimic the proof of RSA correctness from the notes.)
 
-*Note (these notes):* Part (b) assumes $p
-e q$.
+*Note (these notes):* Part (b) assumes $p\ne q$.
 :::
