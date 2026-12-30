@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-11-26 from MIT 18.433 (Spring 2015), lecture notes on polyhedral theory and linear programming (Section 3.1), in our own wording; example our own (checked by computation); proofs written out in steps. Farkas' lemma itself is derived in exercise prob-mit18433-3-q1. -->
 
-A system of linear *equations* $Ax=b$ has no solution exactly when some combination of the equations reads $0=c$ with $c\ne0$. The same holds for linear *inequalities*, with nonnegative multipliers: infeasibility always has a short certificate.
+When a system of linear inequalities has no solution, is there a short proof of that? A system of linear *equations* $Ax=b$ has no solution exactly when some combination of the equations reads $0=c$ with $c\ne0$. The same holds for linear *inequalities*, with nonnegative multipliers: infeasibility always has a short certificate.
 
 ::: {#thm-theorem-of-alternatives .theorem name="Theorem of the alternatives"}
 
@@ -30,6 +30,8 @@ $$y\ge0,\qquad A^{\mathsf T}y=0,\qquad b^{\mathsf T}y<0.$$
 4. Every row produced by elimination is a nonnegative combination of the rows of the original system. So the row $0\le c_i$ is $y^{\mathsf T}(Ax)\le y^{\mathsf T}b$ for some $y\ge0$ with $A^{\mathsf T}y=0$ (all coefficients vanish) and $b^{\mathsf T}y=c_i<0$.
 
 :::
+
+The same argument applies to systems that mix inequalities and equalities: write each equality as two inequalities. The multiplier of an inequality is then nonnegative, while the multiplier of an equality, a difference of two nonnegative numbers, is free. The proof of strong duality (@thm-strong-duality) uses this form.
 
 ::: {#lem-farkas .lemma name="Farkas' lemma"}
 
@@ -68,11 +70,5 @@ The lemma follows from @thm-theorem-of-alternatives by writing $Ax=b$, $x\ge0$ a
 ::: {#exm-farkas-certificate .example name="A certificate of infeasibility"}
 
 The system $x_1+x_2\le1$, $-x_1\le-1$, $-x_2\le-1$ (that is, $x_1,x_2\ge1$ and $x_1+x_2\le1$) has no solution. The multipliers $y=(1,1,1)\ge0$ give $A^{\mathsf T}y=(1-1,\ 1-1)=(0,0)$ and $b^{\mathsf T}y=1-1-1=-1<0$: adding the three inequalities yields $0\le-1$.
-
-:::
-
-::: {#rmk-farkas-lemma-1 .remark name="Mixed systems"}
-
-The same argument applies to systems mixing inequalities and equalities: write each equality as two inequalities. The multipliers of an inequality are then $\ge0$, while the multiplier of an equality, the difference of two nonnegative numbers, is free. This form is used in the proof of strong duality (@thm-strong-duality).
 
 :::
