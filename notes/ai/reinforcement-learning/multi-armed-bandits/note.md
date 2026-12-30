@@ -59,6 +59,8 @@ $$
 
 The decomposition says that regret is the number of pulls of each bad arm, weighted by how bad it is. A policy needs few pulls of arms with a large gap, and may afford more pulls of nearly optimal arms. Every analysis of a bandit algorithm bounds $E[T_i(n)]$ for each $i$ with $\Delta_i>0$.
 
+The lemma also says how to measure regret in a simulation, where the program knows the means: add $\Delta_{A_t}$ in every round, and average the total over many independent runs. This estimates $R_n$ with less noise than summing the random rewards.
+
 ::: {#prp-epsilon-greedy-linear-regret .proposition name="Fixed exploration gives linear regret"}
 
 Let a policy pull, in each round, an arm drawn uniformly from all $k$ arms with probability $\epsilon$, and otherwise any arm. Then
@@ -79,7 +81,7 @@ In particular the $\epsilon$-greedy policy with a fixed $\epsilon>0$ has regret 
 
 :::
 
-So the exploration rate must shrink over time. The next two notes give algorithms with regret growing only like $\log n$, or like a power of $n$ below $1$.
+So the exploration rate must shrink over time. The next notes give algorithms whose regret grows only like $\log n$, or like a power of $n$ below $1$.
 
 ::: {#exm-bandit-two-arms .example name="Two arms"}
 
