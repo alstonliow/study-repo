@@ -12,6 +12,16 @@ outline_from: Stanford CS 97SI Introduction to Programming Contests (Jaehyun Par
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Learning paths, last stages (2026-12-30): blocks added to shared notes for the path; they are not in the course slides.
+  - thm-any-segments-intersect
+  - exm-segment-intersection-sweep
+  - prp-point-in-polygon
+  - thm-pick
+  - exm-vector-geometry-polygon
+  - exm-graham-scan-chain
+  - prp-suffix-arrays-lcp-range
+  - prp-suffix-arrays-intervals
+  - exm-suffix-arrays-intervals
   # Algorithms stage 7 additions (2026-12-28): not in this course's material
   - prp-bitmask-dp-groups
   - exm-bitmask-dp-groups
