@@ -7,13 +7,15 @@ status: draft
 
 <!-- Added 2026-12-03 from Stanford CS336 (Spring 2025), Lecture 6 (GPU execution model, benchmarking and profiling, kernel fusion, tiling), in our own wording; the intensity formulas, the break-even batch size, the traffic count for fusion and tiling, and the figure are our own. -->
 
-FLOP counts (@prp-transformer-flops) say how much arithmetic a model needs, not how long it takes. On a GPU the arithmetic units are fast and the data are far away, so time is often set by how much data moves.
+Why can two programs that do the same arithmetic differ many times in speed, and how does one write the faster one? FLOP counts (@prp-transformer-flops) say how much arithmetic a model needs, not how long it takes. On a GPU the arithmetic units are fast and the data are far away, so time is often set by how much data moves.
 
 ::: {#def-gpu-hierarchy .definition name="GPU compute and memory hierarchy"}
 
 A GPU has many *streaming multiprocessors* (SMs; 108 on an A100), each with arithmetic units and a small fast memory (L1 cache and *shared memory*, on the order of 100 KB), a larger L2 cache shared by all SMs (tens of MB), and a large, slower *high-bandwidth memory* (HBM, tens of GB). A program runs a function $f(i)$ for $i=0,\dots,N-1$: each index is a *thread*; threads are grouped into *thread blocks*, each scheduled on one SM, whose threads share that SM's shared memory and can synchronise with each other; all blocks form the *grid*. Blocks run on the SMs in waves, so the number of blocks should be a large multiple of the number of SMs, or the last wave leaves SMs idle.
 
 :::
+
+A laptop has the same shape with smaller numbers: a few CPU cores or GPU units, small fast caches, and a main memory much slower than the arithmetic. What follows therefore also holds for a program run on it.
 
 ::: {#def-arithmetic-intensity .definition name="Arithmetic intensity and the roofline"}
 
@@ -53,6 +55,8 @@ It is compute-bound on an H100 only if $I>295$, that is, for $B$ of the order of
 
 :::
 
+The batch size decides how much of the H100 is used. With $D=F=8192$, the sizes $B=1,32,318,1024$ give $I\approx1,\ 32,\ 295,\ 819$, so the speed is at most $3.35$, $106$, $989$ and $989$ teraFLOP/s.
+
 Elementwise operations (GeLU, adding vectors) do a constant number of FLOPs per number moved, so they are memory-bound at any size; only large matrix products are compute-bound.
 
 ::: {#prp-fusion .proposition name="Kernel fusion"}
@@ -88,6 +92,36 @@ Computing $C=AB$ for $n\times n$ matrices, with every output entry computed by i
 3. The total is $(n/t)^2\cdot2tn=2n^3/t$. Every loaded number is then reused $t$ times from fast shared memory.
 
 :::
+
+The same idea as a program. The three outer loops walk over tiles and the three inner loops multiply one pair of tiles; indices start at $0$, and the `min` handles an $n$ that $t$ does not divide.
+
+```{=latex}
+\begin{algorithm}
+\caption{Tiled matrix product}
+\begin{algorithmic}
+\INPUT $n\times n$ matrices $A,B$; tile size $t\ge1$
+\OUTPUT $C=AB$
+\STATE $C\gets$ zero matrix
+\FOR{$i_0=0,t,2t,\dots$ with $i_0<n$}
+    \FOR{$j_0=0,t,2t,\dots$ with $j_0<n$}
+        \FOR{$k_0=0,t,2t,\dots$ with $k_0<n$}
+            \FOR{$i=i_0$ \TO $\min(i_0+t,n)-1$}
+                \FOR{$j=j_0$ \TO $\min(j_0+t,n)-1$}
+                    \STATE $s\gets C_{ij}$
+                    \FOR{$k=k_0$ \TO $\min(k_0+t,n)-1$}
+                        \STATE $s\gets s+A_{ik}B_{kj}$
+                    \ENDFOR
+                    \STATE $C_{ij}\gets s$
+                \ENDFOR
+            \ENDFOR
+        \ENDFOR
+    \ENDFOR
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+```
+
+Each $C_{ij}$ adds the same terms in the same order as the plain triple loop, which is the test of the program (in floating point, as long as the compiler does not reorder the sums). On a CPU the cache plays the part of shared memory: choose $t$ so that three $t\times t$ tiles fit in it, $12t^2$ bytes in float32. A run, tile by tile, is @exm-gpu-memory-and-arithmetic-intensity-tiled-run.
 
 ::: {#fig-gpu-memory-and-arithmetic-intensity-1}
 
