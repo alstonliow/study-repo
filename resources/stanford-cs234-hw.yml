@@ -1,0 +1,41 @@
+# Stanford CS234 assignments, Winter 2026 (web.stanford.edu/class/cs234, Emma Brunskill), their written questions, as a
+# resource (meta/SPEC.md §17.12). DRAFT for owner review. No licence is stated on the handouts; the course's honour code
+# forbids public solutions, so the exercises here carry statements only and never a solution.
+# Homework problems may be copied as exercises (owner decision, 2026-11-17; meta/SPEC.md §10). Left out: opinion and
+# ethics questions (assignment 1 problem 2, assignment 2 problem 4, assignment 3 problems 1 and 5). The programming
+# parts are the projects of res-stanford-cs234-projects. Locator = assignment number; a source key is cs234hw-2-q3
+# (assignment 2, problem 3; one exercise per handout problem, its lettered parts kept together).
+# Titles are our own short titles. Node ids are stable: never renamed when a title or a locator changes.
+id: res-stanford-cs234-hw
+kind: homework
+title: Stanford CS234 Assignments (Winter 2026)
+status: draft
+url: https://web.stanford.edu/class/cs234/
+editions:
+- id: 2026-winter
+  current: true
+legacy_keys:
+  prefix: cs234hw-
+  edition: 2026-winter
+  pattern: ^cs234hw-(?P<section>\d+)(?:-q(?P<n>\d+))?$
+  label: CS234 A{section}
+  problem_label: CS234 A{section} Q{n}
+nodes:
+- id: res-stanford-cs234-hw-ps1
+  kind: homework
+  title: Horizons and Bellman residuals
+  url: https://web.stanford.edu/class/cs234/assignments/a1/CS234_A1_Questions.pdf
+  at:
+    2026-winter: '1'
+- id: res-stanford-cs234-hw-ps2
+  kind: homework
+  title: Deep Q-learning and policy gradients
+  url: https://web.stanford.edu/class/cs234/assignments/a2/CS234_A2_Questions.pdf
+  at:
+    2026-winter: '2'
+- id: res-stanford-cs234-hw-ps3
+  kind: homework
+  title: Preferences and best arms
+  url: https://web.stanford.edu/class/cs234/assignments/a3/hw3_questions.pdf
+  at:
+    2026-winter: '3'
