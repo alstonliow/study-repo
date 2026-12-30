@@ -5,11 +5,9 @@ requires: [cs/graph-optimization/push-relabel]
 status: draft
 ---
 
-<!-- Added 2026-12-09 from CLRS 3e, Section 26.5 (The relabel-to-front algorithm), in our own words; a run in example.md (checked by computation). -->
+<!-- Added 2026-12-09 from CLRS 3e, Section 26.5 (The relabel-to-front algorithm), in our own words; a run in example.md (checked by computation). 2026-12-30: pseudocode of Discharge and of the main loop, in our own arrangement, run against brute force. -->
 
-Fixing the order of operations in generic push-relabel (@def-generic-push-relabel) and organising the edges well brings the time down to $O(V^3)$, which beats $O(V^2E)$ on dense networks. The algorithm keeps a list of vertices, repeatedly *discharges* an overflowing one, and moves a vertex to the front of the list whenever it is relabelled.
-
-A full run on a four-vertex network is worked in @exm-relabel-to-front-four-vertices.
+In which order should a program apply the pushes and relabels of @def-generic-push-relabel, so that it finds the next one at once? This method keeps a list of vertices. It goes down the list and *discharges* each vertex, that is, works on it until it holds no excess. A vertex that was relabelled moves to the front of the list. The time is $O(V^3)$, which beats $O(V^2E)$ on dense networks.
 
 ## Admissible edges
 
@@ -66,7 +64,30 @@ $\textsc{Discharge}(u)$ repeats the following while $e(u)>0$, with $v=u.\mathrm{
 
 :::
 
-A call that starts with $e(u)>0$ ends with a push, since only a push lowers $e(u)$. A nonsaturating push ends the call at once, as it empties $u$.
+As pseudocode, with $\textsc{Push}$ and $\textsc{Relabel}$ as in @def-push and @def-relabel:
+
+```{=latex}
+\begin{algorithm}
+\caption{Discharge$(u)$}
+\begin{algorithmic}
+\WHILE{$e(u)>0$}
+    \IF{$u.\mathrm{cur}$ is past the end of $u.N$}
+        \STATE \CALL{Relabel}{$u$}
+        \STATE $u.\mathrm{cur}\gets$ head of $u.N$
+    \ELSE
+        \STATE $v\gets u.\mathrm{cur}$
+        \IF{$c_f(u,v)>0$ and $h(u)=h(v)+1$}
+            \STATE \CALL{Push}{$u,v$}
+        \ELSE
+            \STATE advance $u.\mathrm{cur}$
+        \ENDIF
+    \ENDIF
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}
+```
+
+A call that starts with $e(u)>0$ ends with a push, since only a push lowers $e(u)$. A nonsaturating push ends the call at once, as it empties $u$. The pointer $u.\mathrm{cur}$ keeps its place from one call to the next.
 
 ::: {#lem-discharge-applicable .lemma name="Discharge only does applicable operations"}
 
@@ -93,6 +114,27 @@ When $\textsc{Discharge}(u)$ calls a push, the push applies; when it relabels, t
 Initialise the preflow and heights as in @def-generic-push-relabel. Let $L$ be a list of the vertices other than $s,t$ in any order. Starting at the head of $L$, for each vertex $u$ in turn: discharge $u$; if its height rose, move $u$ to the front of $L$; continue with the vertex after $u$ in its (possibly new) position. Stop when the end of $L$ is passed.
 
 :::
+
+```{=latex}
+\begin{algorithm}
+\caption{Relabel-to-front}
+\begin{algorithmic}
+\STATE initialise the preflow and the heights
+\STATE set every $u.\mathrm{cur}$ to the head of $u.N$
+\STATE $L\gets$ list of $V-\{s,t\}$; $i\gets1$
+\WHILE{$i\le|L|$}
+    \STATE $u\gets L[i]$; $\mathrm{old}\gets h(u)$
+    \STATE \CALL{Discharge}{$u$}
+    \IF{$h(u)>\mathrm{old}$}
+        \STATE move $u$ to the front of $L$; $i\gets1$
+    \ENDIF
+    \STATE $i\gets i+1$
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}
+```
+
+An array is enough for $L$: a move to the front costs $O(V)$, and by @cor-relabel-count there are $O(V^2)$ relabels. A run in which both vertices are relabelled several times is worked in @exm-relabel-to-front-four-vertices.
 
 ::: {#thm-relabel-to-front-correct .theorem name="Correctness"}
 
