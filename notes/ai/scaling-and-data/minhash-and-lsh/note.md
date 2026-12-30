@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-12-03 from Stanford CS336 (Spring 2025), Lecture 14 (near-duplicate detection: Jaccard similarity, MinHash, banding for locality-sensitive hashing), in our own wording; the proofs and the numerical example are our own. -->
 
-Exact hashing misses documents that differ in a few tokens. Treat each document as a set of its word $n$-grams ("shingles") and compare sets.
+How can near-copies among millions of documents be found without comparing every pair? Exact hashing misses documents that differ in a few tokens. Treat each document as the set of its *shingles*, the runs of $w$ consecutive words, and compare sets.
 
 ::: {#def-jaccard .definition name="Jaccard similarity and near duplicates"}
 
@@ -41,7 +41,9 @@ For nonempty sets $A,B$, $\Pr_\pi[h_\pi(A)=h_\pi(B)]=J(A,B)$.
 
 :::
 
-One MinHash gives a yes/no collision with probability $J$, far too noisy to threshold. Using many independent MinHashes and a band structure sharpens it.
+One MinHash gives a yes/no collision with probability $J$, far too noisy to threshold. With $n$ independent MinHashes, the fraction $\hat J$ of agreeing positions estimates $J$: it is a binomial proportion, with mean $J$ and variance $J(1-J)/n$. For $n=100$ and $J=0.7$ its standard deviation is $0.046$.
+
+Finding the similar pairs without comparing all of them needs one more idea, a band structure.
 
 ::: {#def-lsh-banding .definition name="Banding (locality-sensitive hashing)"}
 
@@ -68,6 +70,38 @@ This rises steeply around $s^\ast\approx(1/b)^{1/r}$.
 3. At $s=(1/b)^{1/r}$ we have $s^r=1/b$ and $P=1-(1-1/b)^b\to1-1/e\approx0.63$ for large $b$; the "and" within a band pushes the curve down for smaller $s$, the "or" across bands pushes it up for larger $s$.
 
 :::
+
+The whole method ends with a check of the candidates, because banding can propose a dissimilar pair. Pairs that pass are merged with a union-find structure (@def-union-find), and one document of each group is kept.
+
+```{=latex}
+\begin{algorithm}
+\caption{Removing near duplicates}
+\begin{algorithmic}
+\INPUT documents $0,\dots,N-1$; $b$, $r$; threshold $\tau$
+\INPUT hash functions $g_1,\dots,g_{br}$
+\FOR{each document $d$}
+    \STATE $A_d\gets$ set of its word $w$-grams
+    \STATE $M_d[i]\gets\min_{x\in A_d}g_i(x)$ for $i=1,\dots,br$
+\ENDFOR
+\STATE make each document its own group
+\FOR{each band $\beta=1,\dots,b$}
+    \STATE empty table $T$
+    \FOR{$d=0$ \TO $N-1$}
+        \STATE key $\gets$ the $r$ values of $M_d$ in band $\beta$
+        \FOR{each earlier $e$ in $T[\text{key}]$}
+            \IF{$J(A_e,A_d)\ge\tau$}
+                \STATE merge the groups of $e$ and $d$
+            \ENDIF
+        \ENDFOR
+        \STATE add $d$ to $T[\text{key}]$
+    \ENDFOR
+\ENDFOR
+\RETURN the smallest index of every group
+\end{algorithmic}
+\end{algorithm}
+```
+
+The signature $M_d$ stores hash values: two sets have equal $\min g$ exactly when their first elements in the order given by $g$ agree, if $g$ has no ties, as with 64-bit values. Band $\beta$ consists of the positions $(\beta-1)r+1,\dots,\beta r$. A document with fewer than $w$ words has no $w$-gram and must be handled apart. Merging is transitive: a chain of near duplicates ends in one group, even if its two ends are less similar than $\tau$. A run on three small sets is @exm-minhash-and-lsh-three-sets.
 
 ::: {#exm-lsh-numbers .example name="Twenty bands of five"}
 
