@@ -9,7 +9,13 @@ source_prefix: cs285hw
 outline_from: UC Berkeley CS285 Deep Reinforcement Learning, Fall 2023 homework 1, 2, 3 and 5
 status: draft  # draft until the owner has reviewed the mapping
 
-exclude: []
+exclude:
+  # Learning paths, last stages (2026-12-30): CS234 homework and two results that the CS285 handouts do not contain.
+  - prob-cs234hw-2-q1
+  - prob-cs234hw-2-q2
+  - prob-cs234hw-2-q3
+  - prp-performance-difference
+  - prp-ope-importance
 
 chapters:
 - num: 1
@@ -30,6 +36,9 @@ chapters:
   - id: '2.3'
     title: Generalized advantage estimation
     covers: [ai/reinforcement-learning/generalized-advantage-estimation]
+  - id: '2.4'
+    title: Proximal policy optimization
+    covers: [ai/reinforcement-learning/proximal-policy-optimization]
 - num: 3
   title: Q-learning and actor-critic
   points:
