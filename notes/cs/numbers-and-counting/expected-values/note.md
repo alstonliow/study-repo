@@ -59,7 +59,7 @@ In each step one of $3$ cards is drawn at random and put back. How many steps do
 
 :::
 
-So a step that succeeds with probability $p$ takes $1/p$ tries on average. If longer returns are possible, the equations are a system of linear equations (@sec-math-probability-markov-chains-hitting-times).
+So a step that succeeds with probability $p$ takes $1/p$ tries on average. If longer returns are possible, the equations are a system of linear equations (@sec-math-probability-markov-chains-hitting-times). With many states a general solver is too slow. But often the equations can be ordered so that each one brings in only one new unknown. Then call the first unknown $X$, write the others one after another as $a+bX$, and get $X$ from the last equation. Modulo a prime this is exact. With `double` the rounding errors can grow at every step, so a long chain may give a completely wrong result.
 
 ## Two ways to print the answer
 
