@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lecture 11 (imitation learning, policy gradient theorem, REINFORCE), in our own wording; proof written out in steps. -->
 
-Model-based methods estimate the MDP and value-based methods estimate Q-values; both derive a policy at the end. *Policy-based* methods learn the policy directly. A policy is a classifier from states to actions, and as in classification (@prp-zero-one-loss-gradient) a hard choice gives no useful gradient, so the policy is made probabilistic.
+Can an agent improve its policy directly from rewards, without estimating the MDP or Q-values first? *Policy-based* methods do this. A policy is a classifier from states to actions, and as in classification (@prp-zero-one-loss-gradient) a hard choice gives no useful gradient, so the policy is made probabilistic.
 
 ::: {#def-stochastic-policy .definition name="Stochastic policy, imitation learning"}
 
@@ -45,6 +45,25 @@ $$
 
 The transitions dropped out: the gradient can be estimated from rollouts without knowing the MDP. Sampling one rollout $\tau\sim p_\theta$ gives an unbiased estimate $u(\tau)\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)$ of $\nabla_\theta V(\theta)$ (but $u(\tau)\log p_\theta(\tau)$ is not an estimate of $V(\theta)$ itself).
 
+To use this, a program needs $\nabla_\theta\log\pi_\theta$. For finitely many actions the usual choice is a softmax: a network gives one logit $z_a$ per action and $\pi_\theta(\cdot\mid s)=\operatorname{softmax}(\mathbf z)$. The gradient of $\log\pi_\theta(a\mid s)$ with respect to the logits is $\mathbf e_a-\pi_\theta(\cdot\mid s)$, where $\mathbf e_a$ is the one-hot vector of $a$ (@thm-cross-entropy-gradient). A motor torque is a real number, so it needs a density instead.
+
+::: {#def-gaussian-policy .definition name="Gaussian policy"}
+
+For actions $a\in\mathbb R^d$, a *Gaussian policy* draws each coordinate from its own normal distribution, $a_i\sim\mathcal N(\mu_i,\sigma_i^2)$. A network computes the means $\mu=\mu_\theta(s)$. The logarithms $\xi_i=\log\sigma_i$ are learned numbers that do not depend on $s$, and $\theta$ includes them. Then
+
+$$
+\begin{aligned}
+\log\pi_\theta(a\mid s)=-\sum_{i=1}^d\Bigl[&\frac{(a_i-\mu_i)^2}{2\sigma_i^2}\\
+&+\xi_i+\tfrac12\log2\pi\Bigr].
+\end{aligned}
+$$
+
+:::
+
+In a program the action is sampled without gradient and then treated as a fixed number inside $\log\pi_\theta$. Per coordinate, the derivative of $\log\pi_\theta$ is $(a_i-\mu_i)/\sigma_i^2$ in $\mu_i$, and $(a_i-\mu_i)^2/\sigma_i^2-1$ in $\xi_i$.
+
+The proof above covers finitely many rollouts. With continuous actions the sums become integrals, and the same formula holds when the gradient may be taken inside the integral (not proved here).
+
 ::: {#def-reinforce .definition name="REINFORCE"}
 
 *REINFORCE* repeatedly samples a rollout $\tau$ from the current policy $\pi_\theta$ and takes a gradient *ascent* step
@@ -54,6 +73,8 @@ $$
 $$
 
 :::
+
+With automatic differentiation, do not write the gradient by hand. Minimise the loss $-u(\tau)\sum_t\log\pi_\theta(a_t\mid s_t)$: its gradient is minus the estimate. $u(\tau)$ is a constant in it.
 
 ```{=latex}
 \begin{algorithm}
@@ -78,12 +99,18 @@ REINFORCE is imitation learning on the agent's own rollouts, each weighted by it
 On a flaky tram with $n=6$ and $\gamma=1$, suppose the rollout walks from $1$ to $2$ and from $2$ to $3$, then takes the tram from $3$ to $6$: rewards $-1,-1,-2$ and $u(\tau)=-4$. The REINFORCE step is
 
 $$
-\theta\gets\theta-4\eta\bigl(\nabla_\theta\log\pi_\theta(\text{walk}\mid1)+\nabla_\theta\log\pi_\theta(\text{walk}\mid2)+\nabla_\theta\log\pi_\theta(\text{tram}\mid3)\bigr),
+\begin{aligned}
+\theta\gets\theta-4\eta\bigl(&\nabla_\theta\log\pi_\theta(\text{walk}\mid1)\\
+&+\nabla_\theta\log\pi_\theta(\text{walk}\mid2)\\
+&+\nabla_\theta\log\pi_\theta(\text{tram}\mid3)\bigr).
+\end{aligned}
 $$
 
-which makes all three actions less likely. A rollout with a less negative utility pushes its actions down less, so on average the better actions win (@thm-policy-gradient).
+With one logit per state and action, this makes all three actions less likely. A rollout with a less negative utility pushes its actions down less, so on average the better actions win (@thm-policy-gradient).
 
 :::
+
+A step on a softmax policy, with every number, is run in @exm-policy-gradient-run.
 
 ::: {#fig-policy-gradient-1}
 
