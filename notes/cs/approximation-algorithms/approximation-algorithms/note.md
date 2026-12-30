@@ -8,7 +8,7 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 17 and Recitation 9, in our own wording; proofs written out in steps. -->
 
-When an optimisation problem is NP-hard, we may settle for a solution that is provably close to optimal, found in polynomial time.
+When finding the best solution is NP-hard, how close to it can a polynomial-time algorithm be guaranteed to come? The method is always to compare the answer with a bound on the optimum that is easy to compute.
 
 ::: {#def-approximation-ratio .definition name="Approximation ratio, PTAS"}
 
@@ -31,6 +31,8 @@ Repeatedly pick any remaining edge $\{u,v\}$, put *both* $u$ and $v$ into the co
 2. The picked edges share no endpoints (their endpoints were deleted with them), so they form a matching $M$, and the cover has $2|M|$ vertices.
 
 3. Any vertex cover contains an end of each edge of $M$, and these ends are distinct, so $C^*\ge|M|$. Hence $C=2|M|\le2C^*$.
+
+4. *Time.* Go once through the list of edges. If neither end of an edge is in the cover, put both in; otherwise the edge counts as deleted. This takes $O(|V|+|E|)$.
 
 :::
 
@@ -60,7 +62,7 @@ The $2$-approximation for vertex cover: the highlighted edges were picked (a mat
 
 :::
 
-Greedily taking a vertex of largest degree sounds better but has ratio $\Theta(\log n)$ on some graphs. A run on a seven-vertex graph, where the bound $2$ is reached, is worked in @exm-vertex-cover-2-approx-run.
+Greedily taking a vertex of largest degree sounds better, but on some graphs it is a factor $\Theta(\log n)$ from the optimum (not proved here). A run on a seven-vertex graph, where the bound $2$ is reached, is worked in @exm-vertex-cover-2-approx-run.
 
 ## Set cover
 
@@ -80,11 +82,13 @@ Given sets $S_1,\dots,S_m$ whose union is a set $X$ of $n$ elements, repeatedly 
 
 :::
 
+A run on eight elements is worked in @exm-set-cover-greedy-run.
+
 ## Travelling salesman with the triangle inequality
 
 ::: {#thm-metric-tsp-2-approx .theorem name="TSP via spanning trees"}
 
-On a complete graph whose costs satisfy the triangle inequality $c(u,w)\le c(u,v)+c(v,w)$, the following tour costs at most twice the optimum: find a minimum spanning tree $T$, walk around it (depth-first, visiting every edge twice), and visit the vertices in the order of their first appearance on this walk.
+On a complete graph with nonnegative symmetric costs that satisfy the triangle inequality $c(u,w)\le c(u,v)+c(v,w)$, the following tour costs at most twice the optimum: find a minimum spanning tree $T$, walk around it (depth-first, visiting every edge twice), and visit the vertices in the order of their first appearance on this walk.
 
 :::
 
@@ -98,7 +102,9 @@ On a complete graph whose costs satisfy the triangle inequality $c(u,w)\le c(u,v
 
 :::
 
-(Christofides' algorithm improves the ratio to $\frac32$ by adding a minimum matching on the odd-degree vertices of $T$.)
+The tree, the walk and the shortcuts are followed on five points in @exm-metric-tsp-run.
+
+Christofides' algorithm improves the ratio to $\frac32$ by adding a minimum matching on the odd-degree vertices of $T$ (not proved here, see @thm-christofides).
 
 ## Partition: an approximation scheme
 
