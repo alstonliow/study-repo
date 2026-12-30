@@ -10,6 +10,11 @@ outline_from: MIT 6.851 Advanced Data Structures, Spring 2012 lecture notes (scr
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Learning paths, last stages (2026-12-30): blocks added to shared notes for the path.
+  - prp-suffix-arrays-lcp-range
+  - prp-suffix-arrays-intervals
+  - exm-suffix-arrays-intervals
+  - exm-persistent-data-structures-kth
   # CLRS 3e problems in shared notes (2026-12-09)
   - prob-clrs3e-13-q1
   - prob-clrs3e-20-q1
