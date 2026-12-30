@@ -11,6 +11,9 @@ outline_from: UC Berkeley CS188 Introduction to Artificial Intelligence, Fall 20
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Learning paths, last stages (2026-12-30): CS234 homework in a shared note.
+  - prob-cs234hw-1-q1
+  - prob-cs234hw-1-q3
   # AI stage 5 (2026-12-25): the backward pass added to the self-attention note is not taught here.
   - exm-self-attention-backward
   - prp-attention-backward
@@ -18,6 +21,10 @@ exclude:
   - prp-vector-jacobian-product
   - prp-mlp-backward
   - exm-neural-networks-backward-pass
+  # Byte-level BPE as in Stanford CS336, added for AI path stage 7 (2026-12-29).
+  - def-byte-bpe
+  - prp-bpe-local-update
+  - exm-subword-tokenization-byte-run
   # Stanford CS336 problems in the shared subword tokenization note (2026-12-03).
   - prob-cs336a-1-q1
   - prob-cs336a-1-q2
