@@ -23,7 +23,7 @@ Keep $\mathrm{cnt}[v]$, the number of occurrences of value $v$ in the current wi
 \FUNCTION{Mex}{}
     \STATE $v\gets1$; $l\gets0$; $r\gets m$
     \WHILE{$l<r$}
-        \IF{$s(2v)<(l+r)/2-l+1$}
+        \IF{$s(2v)<\lfloor(l+r)/2\rfloor-l+1$}
             \STATE go to the left child: $v\gets2v$; $r\gets\lfloor(l+r)/2\rfloor$
         \ELSE
             \STATE go to the right child: $v\gets2v+1$; $l\gets\lfloor(l+r)/2\rfloor+1$
@@ -76,4 +76,4 @@ Keep $\mathrm{cnt}[v]$ and $\mathrm{freq}[k]$, the number of values occurring ex
 The counts and the frequencies of frequencies in @exm-mex-and-mode-queries-2: four additions and two removals, and the maximum count after each.
 :::
 
-If the mode value itself is wanted, keep the values with each count in an ordered set (one set per count), or pair the counts $(\mathrm{cnt}[v],v)$ in a balanced tree; each step then costs $O(\log n)$. For arbitrary ranges rather than sliding windows, offline square-root ordering of the queries (Mo's algorithm) reuses the same add and remove steps.
+If the mode value itself is wanted, keep the values with each count in an ordered set (one set per count), or pair the counts $(\mathrm{cnt}[v],v)$ in a balanced tree; each step then costs $O(\log n)$. For arbitrary ranges instead of sliding windows, answer the queries offline in Mo's order (@thm-mo-order), which reuses the same add and remove steps.

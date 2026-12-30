@@ -1,4 +1,4 @@
-// note-source: bde4cde6
+// note-source: 6c456237
 // Mex of a sliding window (notes/cs/range-queries/mex-and-mode-queries, exm-mex-and-mode-queries-1): the sequence 1 0 3 2, windows of three,
 // a segment tree over the values 0..3 that stores how many values below a node have a positive count.
 import {defineAlgorithm} from '../src/lib/algo.ts';
