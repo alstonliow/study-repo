@@ -83,4 +83,13 @@ If a query counts the positions where a chosen $n$-bit string agrees with the hi
 
 :::
 
+## Ask at random places
+
+Sometimes no fixed query is sure to help, but many queries would. If $g$ of the $N$ places are useful, then $k$ independent random places all miss them with probability
+$$\Bigl(1-\frac gN\Bigr)^k\le e^{-kg/N}.$$
+
+For example, a hidden string of $n$ bits has at least $n/4$ ones, and a place with a $1$ is wanted. In a fixed order the first $\frac34n$ places may all hold $0$. But $50$ random places all miss with probability at most $(\frac34)^{50}<10^{-6}$, however large $n$ is. So a fixed budget that is larger than $\log_2n$ and far smaller than $n$ may point to random places.
+
+This needs an object that is fixed before the first query; an adaptive judge could answer $0$ at the first $\frac34n$ places asked. Take the random numbers from `mt19937`, seeded with the clock, so that no test can be prepared against them.
+
 Test with a local judge that holds the hidden object, counts the queries and rejects any beyond the limit.
