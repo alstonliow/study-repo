@@ -12,6 +12,8 @@ outline_from: Stanford CS231n course notes (cs231n.github.io, snapshot of Novemb
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Own layers and optimizers in PyTorch, added for AI path stage 7 (2026-12-29).
+  - cmd-own-layers
   # Stanford CS336 coding exercises in the shared optimizer note (2026-12-03).
   - prob-adamw-step-code
   - prob-cosine-schedule-code
