@@ -7,6 +7,8 @@ status: draft
 
 <!-- Added 2026-11-17 from CS70 Note 6 §6 (cs70-6.6), in our own wording; proofs written out in steps. -->
 
+If we know the remainders of a number modulo $n$ and modulo $m$, with $\gcd(m,n)=1$, does such a number exist, is it determined, and how is it computed?
+
 ::: {#thm-crt-two .theorem name="Chinese Remainder Theorem, two moduli"}
 
 Let $m,n\ge1$ with $\gcd(m,n)=1$. For all integers $a,b$ there is exactly one $x\in\{0,1,\dots,mn-1\}$ with
@@ -77,8 +79,4 @@ $$x=\Bigl(\sum_{i=1}^{k}a_ib_i\Bigr)\bmod N,\qquad b_i=\frac N{n_i}\Bigl(\Bigl(\
 
 :::
 
-::: {#rmk-crt-vector-view .remark name="Arithmetic in pieces"}
-
-The theorem gives a bijection between $\{0,\dots,mn-1\}$ and pairs $(x\bmod n,\ x\bmod m)$, and it respects arithmetic: the pair of $x+y$ is the sum of the pairs, and likewise for products (@thm-congarith). So working modulo $mn$ is the same as working modulo $n$ and modulo $m$ side by side. The numbers $b_i$ behave like basis vectors: $b_i$ is the number whose pair has $1$ in place $i$ and $0$ elsewhere.
-
-:::
+The theorem gives a bijection between $\{0,\dots,mn-1\}$ and pairs $(x\bmod n,\ x\bmod m)$, and it respects arithmetic: the pair of $x+y$ is the sum of the pairs, and likewise for products (@thm-congarith). So working modulo $mn$ is the same as working modulo $n$ and modulo $m$ side by side. The numbers $b_i$ behave like basis vectors: $b_i$ has remainder $1$ modulo $n_i$ and $0$ modulo the others.
