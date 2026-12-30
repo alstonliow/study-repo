@@ -8,7 +8,11 @@ status: draft
 
 <!-- Added 2026-11-26 from MIT 6.851 (Spring 2012), Lecture 1, in our own wording; proofs written out in steps. Full and confluent persistence are only stated (owner scope: competition-relevant parts first). The figure is our own. -->
 
-A *persistent* data structure keeps all its past versions. In contests the usual instance is the persistent segment tree, which is path copying applied to a segment tree; the general theory says when one can do better than copying.
+<!-- 2026-12-30: the persistent segment tree section, its pseudocode, the merge and the run are our own wording, checked by script against brute force; the two remarks became prose. -->
+
+How can a program answer questions about an old state of its data after later updates? Copying everything before each update is far too slow. The idea is to copy only the nodes that an update changes and to share all the others.
+
+A data structure that keeps all its past versions is *persistent*. The usual case in contests is the persistent segment tree below.
 
 ::: {#def-persistence .definition name="Kinds of persistence"}
 
@@ -54,6 +58,66 @@ Path copying: changing node $4$ copies $4$, its parent $3$ and the root $5$ (sha
 
 :::
 
+To return to version $k$, one starts from its root again. Keeping $\mathrm{root}[\mathrm{new}]=\mathrm{root}[k]$ makes a copy of a version in $O(1)$.
+
+## Persistent segment trees
+
+Take a segment tree (@sec-cs-range-queries-segment-trees) over the values $1,\dots,m$ (replace each number by its rank). A node $v$ stores its children $\mathrm{left}[v]$, $\mathrm{right}[v]$ and the count $s[v]$ of numbers whose value lies in its interval. Node $0$ is the empty tree: $s[0]=0$ and both its children are $0$.
+
+Insert the elements $a_1,\dots,a_n$ one at a time and keep every root. Then $\mathrm{root}[i]$ is the tree of $a_1,\dots,a_i$, and $\mathrm{root}[0]=0$.
+
+All these trees cut $[1,m]$ in the same way. So for two nodes at the same place in $\mathrm{root}[L-1]$ and $\mathrm{root}[R]$, the difference of their counts is the number of elements of $a_L,\dots,a_R$ in that interval. To find the $k$-th smallest of $a_L..a_R$, walk down both trees together: go left if the left half holds at least $k$ of them.
+
+```{=latex}
+\begin{algorithm}
+\caption{Persistent segment tree}
+\begin{algorithmic}
+\INPUT Arrays $\mathrm{left},\mathrm{right},s$; node $0$ is empty
+\FUNCTION{Insert}{$v,l,r,x$}
+    \STATE $u\gets$ a new node, a copy of node $v$
+    \STATE $s[u]\gets s[u]+1$
+    \IF{$l<r$}
+        \STATE $c\gets\lfloor(l+r)/2\rfloor$
+        \IF{$x\le c$}
+            \STATE $\mathrm{left}[u]\gets$ \CALL{Insert}{$\mathrm{left}[v],l,c,x$}
+        \ELSE
+            \STATE $\mathrm{right}[u]\gets$ \CALL{Insert}{$\mathrm{right}[v],c+1,r,x$}
+        \ENDIF
+    \ENDIF
+    \RETURN $u$
+\ENDFUNCTION
+\FUNCTION{Kth}{$u,w,k$}
+    \STATE $l\gets1$; $r\gets m$
+    \WHILE{$l<r$}
+        \STATE $c\gets\lfloor(l+r)/2\rfloor$
+        \STATE $d\gets s[\mathrm{left}[w]]-s[\mathrm{left}[u]]$
+        \IF{$k\le d$}
+            \STATE $u\gets\mathrm{left}[u]$; $w\gets\mathrm{left}[w]$; $r\gets c$
+        \ELSE
+            \STATE $k\gets k-d$; $l\gets c+1$
+            \STATE $u\gets\mathrm{right}[u]$; $w\gets\mathrm{right}[w]$
+        \ENDIF
+    \ENDWHILE
+    \RETURN $l$
+\ENDFUNCTION
+\end{algorithmic}
+\end{algorithm}
+```
+
+Build with $\mathrm{root}[i]=\text{Insert}(\mathrm{root}[i-1],1,m,a_i)$. The answer for $a_L..a_R$ is $\text{Kth}(\mathrm{root}[L-1],\mathrm{root}[R],k)$ for $1\le k\le R-L+1$. A run with every node is @exm-persistent-data-structures-kth.
+
+An insertion creates at most $\lceil\log_2 m\rceil+1$ nodes, so reserve $n(\lceil\log_2 m\rceil+1)+1$ nodes. A query takes $O(\log m)$.
+
+Other uses of the same tree:
+
+* Indexed by positions, it is a persistent array: a point update copies one path, and each copied node recomputes its sum from its two children.
+* Any segment tree query runs on one version from its root. It also runs on a difference of two versions if it uses only counts or sums, not minima.
+* The order of insertion is free, for instance by value. One may then binary search on the version number.
+
+Two trees over the same interval can be merged without changing either. If one of the two nodes is $0$, return the other; otherwise create a node whose children are the merged children, and combine the two stored values (add counts, or take the minimum). Each created node stands for two old ones. So merging small trees all the way up a rooted tree creates no more nodes than the small trees had together.
+
+## Better than copying
+
 ::: {#thm-partial-persistence .theorem name="Partial persistence with bounded in-degree (Driscoll–Sarnak–Sleator–Tarjan)"}
 
 Every pointer-machine structure in which each node has $O(1)$ pointers into it can be made partially persistent with $O(1)$ amortized extra time and $O(1)$ extra space per update, and $O(1)$ extra time per read of a field in any version.
@@ -74,14 +138,4 @@ Let at most $p$ pointers point into any node and let $d$ be the fields per node.
 
 :::
 
-::: {#rmk-persistent-data-structures-1 .remark name="Full, confluent and functional"}
-
-Full persistence has the same bounds, again for bounded in-degree (Driscoll et al.). Versions now form a tree, so the log entry to use is the nearest ancestor version that wrote the field; the version tree is stored as a list of nested begin/end markers in an order-maintenance structure, which supports "insert after" and "is $x$ before $y$" in $O(1)$, and a full node is split into two by cutting its log along a subtree of versions. For confluent persistence the number of paths in the version DAG can be $2^u$ after $u$ updates, and the general overhead known (Fiat–Kaplan) depends on the logarithm of the number of root-to-version paths. For purely functional structures there are general lower bounds on what can be done (Pippenger), and efficient special cases such as persistent deques with concatenation and tries. The lecture lists as open whether the amortised bounds for full persistence can be made worst-case.
-
-:::
-
-::: {#rmk-persistent-data-structures-2 .remark name="Persistent segment trees in contests"}
-
-Path copying on a segment tree gives $O(\log n)$ time and space per update and one root per version. The classic uses are the $k$-th smallest in a range (version $i$ = counts of the first $i$ elements, answer by walking versions $r$ and $l-1$ together) and rolling back or branching an array.
-
-:::
+Full persistence has the same bounds for bounded in-degree (Driscoll et al.). The versions then form a tree, and the log entry to read is the one of the nearest ancestor version that wrote the field. For confluent persistence a general method is known with a larger overhead (Fiat and Kaplan), and purely functional structures have lower bounds (Pippenger). These results are stated here without proof.
