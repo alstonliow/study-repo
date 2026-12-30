@@ -7,9 +7,11 @@ status: draft
 
 <!-- Added 2026-12-03 from Stanford CS336 (Spring 2025), Lecture 14 (filtering algorithms and applications), in our own wording; the importance-resampling theorem with its proof and the example are our own. Dataset-specific thresholds quoted in the lecture are not reproduced. -->
 
+A crawl holds far more text than can be trained on, and most of it is poor. Given a few examples of good text, how can the good part of the crawl be picked out fast?
+
 ::: {#def-filtering-framework .definition name="The filtering problem"}
 
-Given a small *target* set $T$ of examples that look like the data wanted and a huge *raw* set $R$, find a subset $T'\subseteq R$ similar to $T$ but not a copy of it. The method must generalise beyond $T$ and be extremely fast, since it runs on all of $R$. Three instantiations score each $x\in R$ with a model estimated from $R$ and $T$ and keep it by score:
+Given a small *target* set $T$ of examples that look like the data wanted and a huge *raw* set $R$, find a subset $T'\subseteq R$ similar to $T$ but not a copy of it. The method must generalise beyond $T$ and be extremely fast, since it runs on all of $R$. Three instantiations score each $x\in R$ with a model estimated from $T$ (and, for the last two, $R$) and keep it by score:
 
 - a *generative model of $T$* (a language model): $\operatorname{score}(x)=p_T(x)$; keep $x$ if the score passes a threshold, possibly stochastically;
 - a *discriminative classifier* of $T$ against $R$: $\operatorname{score}(x)=P(T\mid x)$, same rule;
@@ -17,7 +19,7 @@ Given a small *target* set $T$ of examples that look like the data wanted and a 
 
 :::
 
-For the first, an $n$-gram language model (@def-n-gram-model) with Kneser–Ney smoothing, implemented in the KenLM library, is fast and crude: counts are only counted and normalised. CCNet scores paragraphs by perplexity (@def-perplexity) under such a model of Wikipedia and keeps the lowest third. For the second, a *fastText* classifier represents a text by the average of learned embeddings of its words (and of hashed $n$-grams, so that the number of parameters stays bounded) followed by a linear layer; it needs $H(V+K)$ parameters instead of the $VK$ of a bag-of-words linear model, with $H$ the embedding size, $V$ the vocabulary and $K$ the number of classes. For quality filtering $K=2$: positives are curated text (Wikipedia, books, pages referenced by Wikipedia), negatives are random crawl text. Any classifier works but slower ones cost more on a huge $R$.
+For the first, an $n$-gram language model (@def-n-gram-model) with Kneser–Ney smoothing, implemented in the KenLM library, is fast and crude: training is little more than counting. CCNet scores paragraphs by perplexity (@def-perplexity) under such a model of Wikipedia and keeps the lowest third. For the second, a *fastText* classifier represents a text by the average of learned embeddings of its words (and of hashed $n$-grams, so that the number of parameters stays bounded) followed by a linear layer; it needs $H(V+K)$ parameters instead of the $VK$ of a bag-of-words linear model, with $H$ the embedding size, $V$ the vocabulary and $K$ the number of classes. For quality filtering $K=2$: positives are curated text (Wikipedia, books, pages referenced by Wikipedia), negatives are random crawl text. Any classifier works but slower ones cost more on a huge $R$.
 
 ::: {#thm-importance-resampling .theorem name="Importance resampling"}
 
@@ -33,7 +35,9 @@ Let $x_1,\dots,x_n$ be independent draws from a distribution $q$ (the raw data),
 
 3. By the law of large numbers $N_y/n\to q(y)$ and $S/n\to\mathbb E_q[w]=\sum_xq(x)\dfrac{p(x)}{q(x)}=1$.
 
-4. Hence the probability tends to $q(y)\,w(y)=p(y)$.
+4. Hence the probability given the sample tends to $q(y)\,w(y)=p(y)$.
+
+5. These conditional probabilities lie in $[0,1]$, so their expectations converge too (bounded convergence): $P(x_I=y)\to p(y)$.
 
 :::
 
