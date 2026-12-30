@@ -5,9 +5,11 @@ requires: [ai/llm-systems/gpu-memory-and-arithmetic-intensity]
 status: draft
 ---
 
+<!-- 2026-12-29: HBM bandwidth set to 3.35 TB/s as in the other notes on the H100 (lecture 8 writes 3.9). The ring indices are our own. -->
+
 <!-- Added 2026-12-03 from Stanford CS336 (Spring 2025), Lecture 8 (collective operations, NCCL and torch.distributed, data parallelism on a deep MLP), in our own wording; the ring all-reduce cost and the equivalence theorem with proofs are our own. -->
 
-A model or batch that does not fit on one GPU is spread over several. The theme of the single-GPU lecture, avoiding data movement, returns one level up: now the slow link is between GPUs (NVLink inside a node, about $900$ GB/s per H100, against $3.9$ TB/s for HBM; much slower across nodes), and the remedy is to replicate or shard data so that little has to be communicated.
+How do several GPUs train one model, and how much must they send each other? A model or batch that does not fit on one GPU is spread over several. The theme of the single-GPU lecture, avoiding data movement, returns one level up: now the slow link is between GPUs (NVLink inside a node, about $900$ GB/s per H100, against $3.35$ TB/s for HBM; much slower across nodes), and the remedy is to replicate or shard data so that little has to be communicated.
 
 ::: {#def-collective-operations .definition name="Collective operations"}
 
@@ -35,13 +37,17 @@ less than $2S$ and almost independent of $n$.
 
 1. After a reduce-scatter, rank $r$ holds piece $r$ of the sum; an all-gather of the pieces gives every rank the whole sum. This is the definition of the all-reduce.
 
-2. Reduce-scatter on a ring: split every tensor into $n$ pieces of $S/n$. In each of $n-1$ steps every rank sends one piece to its neighbour, which adds it to its own copy of that piece; after $n-1$ steps each rank holds one fully summed piece.
+2. Number the ranks and pieces $0,\dots,n-1$, all indices mod $n$; rank $r$ sends to rank $r+1$. Each piece has $S/n$ bytes.
 
-3. All-gather on a ring: in each of $n-1$ steps every rank forwards a finished piece to its neighbour, so all pieces arrive everywhere.
+3. Reduce-scatter: in step $t=1,\dots,n-1$ rank $r$ sends its current piece $r-t+1$, and the receiver adds it to its own copy. After the last step rank $r$ holds the full sum of piece $r+1$.
 
-4. Each of the $2(n-1)$ steps sends $S/n$ bytes per rank, in total $2(n-1)S/n$.
+4. All-gather: in step $t=1,\dots,n-1$ rank $r$ sends piece $r-t+2$, and the receiver overwrites its own copy. So the finished pieces travel round the ring and arrive everywhere.
+
+5. Each of the $2(n-1)$ steps sends $S/n$ bytes per rank, in total $2(n-1)S/n$.
 
 :::
+
+A run on three ranks, message by message, is @exm-collective-communication-and-data-parallelism-ring.
 
 ::: {#def-data-parallelism .definition name="Data parallelism"}
 
