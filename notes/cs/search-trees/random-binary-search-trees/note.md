@@ -29,14 +29,14 @@ $$2^{\mathbb E[X_n]}\le\frac14\binom{n+3}3=\frac{n^3+6n^2+11n+6}{24}.$$
 
 1. *Set-up.* Let $X_n$ be the height and $Y_n=2^{X_n}$ the *exponential height*; put $Y_0=0$ and note $Y_1=1$. Let $R_n$ be the rank of the key inserted first, which becomes the root. It is uniform on $\{1,\dots,n\}$.
 
-2. *Recursion.* If $R_n=i$, the left subtree is a randomly built tree on the $i-1$ smaller keys and the right subtree one on the $n-i$ larger keys. The height of a tree is $1$ plus the larger subtree height, so the exponential height is twice the larger one:
+2. *Recursion.* Let $n\ge2$. If $R_n=i$, the left subtree is a randomly built tree on the $i-1$ smaller keys and the right subtree one on the $n-i$ larger keys. The height of a tree is $1$ plus the larger subtree height, so the exponential height is twice the larger one:
 $$Y_n=2\max(Y_{i-1},Y_{n-i}).$$
 
-3. Let $Z_{n,i}$ be the indicator variable of $R_n=i$, so $\mathbb E[Z_{n,i}]=\tfrac1n$ and $Y_n=\sum_{i=1}^nZ_{n,i}\cdot2\max(Y_{i-1},Y_{n-i})$.
+3. Let $Z_{n,i}$ be the indicator variable of $R_n=i$. For $n\ge2$, $\mathbb E[Z_{n,i}]=\tfrac1n$ and $Y_n=\sum_{i=1}^nZ_{n,i}\cdot2\max(Y_{i-1},Y_{n-i})$.
 
-4. *Independence.* Given $R_n=i$, the left subtree is an ordinary random tree on $i-1$ keys, whose structure does not depend on the value of $i$ except through its size; likewise the right subtree. So $Z_{n,i}$ is independent of $Y_{i-1}$ and $Y_{n-i}$.
+4. *Independence.* Among the insertion orders that start with key $i$, the $i-1$ smaller keys appear in each of their $(i-1)!$ relative orders equally often. So, given $R_n=i$, the left subtree is a random tree on $i-1$ keys. Let $Y_{i-1}$ denote the exponential height of such a tree. Its law does not depend on which key came first, so $Z_{n,i}$ is independent of $Y_{i-1}$. The same holds on the right with $Y_{n-i}$.
 
-5. *Recurrence.* By linearity of expectation (@thm-linearity-of-expectation), independence (@thm-expectation-of-product), and $\max(a,b)\le a+b$ for $a,b\ge0$,
+5. *Recurrence.* For $n\ge2$, by linearity of expectation (@thm-linearity-of-expectation), independence (@thm-expectation-of-product), and $\max(a,b)\le a+b$ for $a,b\ge0$,
 $$\mathbb E[Y_n]=\sum_{i=1}^n\frac1n\cdot2\,\mathbb E[\max(Y_{i-1},Y_{n-i})]\le\frac2n\sum_{i=1}^n\bigl(\mathbb E[Y_{i-1}]+\mathbb E[Y_{n-i}]\bigr).$$
 Each of $\mathbb E[Y_0],\dots,\mathbb E[Y_{n-1}]$ occurs once in each of the two parts, so
 $$\mathbb E[Y_n]\le\frac4n\sum_{i=0}^{n-1}\mathbb E[Y_i].$$
