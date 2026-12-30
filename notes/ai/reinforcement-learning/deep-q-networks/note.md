@@ -1,13 +1,16 @@
 ---
 title: "Deep Q-Networks and Experience Replay"
-sources: [res-mnih-2013-dqn-background, res-mnih-2013-dqn-deep-q-learning, res-mnih-2013-dqn-architecture, res-mnih-2013-dqn-experiments]
+sources: [res-mnih-2013-dqn-background, res-mnih-2013-dqn-deep-q-learning, res-mnih-2013-dqn-architecture, res-mnih-2013-dqn-experiments, res-spinningup-ddpg, res-cs285-homework-q-learning-and-actor-critic]
 requires: [ai/reinforcement-learning/function-approximation, ai/convolutional-networks/convolutional-layers]
 status: draft
 ---
 
-<!-- Added 2026-12-03 from Mnih et al., Playing Atari with Deep Reinforcement Learning (arXiv 1312.5602, 2013), sections 2, 4, 4.1 and 5, in our own wording. The variance proposition and its proof, and the size computations in the example, are our own. The paper has no target network; that idea comes from later work whose source is not in raw/, so it is mentioned in the last remark; its definition is in ai/reinforcement-learning/ddpg-and-td3 (Spinning Up, Homework 3 of CS285). -->
+<!-- Added 2026-12-03 from Mnih et al., Playing Atari with Deep Reinforcement Learning (arXiv 1312.5602, 2013), sections 2, 4, 4.1 and 5, in our own wording. The variance proposition and its proof, and the size computations in the example, are our own. The paper has no target network. -->
+<!-- 2026-12-30: the target network and the overestimation proposition with its proof moved here from ai/reinforcement-learning/ddpg-and-td3 (Spinning Up, CS285 Homework 3, our own wording); the algorithm now has the target network, the epsilon schedule and the warm-up. Terminated against truncated after Spinning Up and the Gymnasium interface. Double DQN (van Hasselt et al. 2016), prioritized replay (Schaul et al. 2016) and the n-step target in our own words; TODO source: the two papers are not in raw/. The settings are usual values of programs. The Atari example moved to example.md. The old remark on later improvements is now prose. -->
 
-Q-learning with function approximation (@def-q-function-approximation) works with any parametrized $Q_\theta$. A *deep Q-network* takes $Q_\theta$ to be a deep neural network, so that the agent can learn from raw inputs such as the pixels of a game screen, without hand-designed features. Two things make this hard. Neural networks are trained on (nearly) independent samples from a fixed distribution, while the successive states of an agent are strongly correlated, and the distribution changes as the agent's policy changes. And the Q-learning target depends on the weights being learned, so the problem is not a supervised one with fixed labels.
+Q-learning with function approximation (@def-q-function-approximation) works with any parametrized $Q_\theta$. How can it learn when $Q_\theta$ is a deep network that reads raw inputs, such as the pixels of a game screen?
+
+Two things make this hard. Networks are trained on (nearly) independent samples from a fixed distribution, but successive states of an agent are strongly correlated, and their distribution changes with the policy. And the target depends on the weights being learned. A *deep Q-network* answers with two ideas: learn from a large store of old transitions, and hold the target still for a while.
 
 ::: {#def-q-network .definition name="Q-network"}
 
@@ -15,17 +18,24 @@ A *Q-network* is a neural network $Q(s;\theta)\in\mathbb{R}^{K}$ that takes a st
 
 :::
 
-The alternative, a network that takes the pair $(s,a)$ as input, needs one forward pass per action. For a transition $(s,a,r,s')$ the squared loss to minimise is, with the target $y$ held constant,
+A network that takes the pair $(s,a)$ as input would need one pass per action. For a transition $(s,a,r,s')$ let $d=1$ if $s'$ is terminal and $d=0$ otherwise. The squared loss to minimise is, with the target $y$ held constant,
 
 $$
-L(\theta)=\bigl(y-Q(s,a;\theta)\bigr)^2,\qquad y=\begin{cases}r&s'\text{ is terminal,}\\ r+\gamma\max_{a'}Q(s',a';\theta)&\text{otherwise.}\end{cases}
+\begin{aligned}
+L(\theta)&=\bigl(y-Q(s,a;\theta)\bigr)^2,\\
+y&=r+\gamma(1-d)\max_{a'}Q(s',a';\theta).
+\end{aligned}
 $$
 
-A gradient step on it, averaged over transitions, is the update of @def-q-function-approximation. The network aims at the optimal Q-values and learns them off-policy: the data come from an $\epsilon$-greedy behaviour policy (@def-epsilon-greedy) while the update aims at the greedy one.
+A gradient step on it is the update of @def-q-function-approximation; the factor $\tfrac12$ used there is absorbed in the step size. The learning is off-policy: the data come from an $\epsilon$-greedy behaviour policy (@def-epsilon-greedy), while the target takes the greedy action.
+
+An episode can stop for two reasons, and programs must keep them apart. It *terminates* when the task itself ends (the pole falls). There is no next state to value, so $d=1$.
+
+It is *truncated* when a time limit cuts it. The state $s'$ still has a future, so $d=0$ and the target keeps $\gamma\max_{a'}Q(s',a')$. Gymnasium returns the two flags as `terminated` and `truncated`. Store $d=$ `terminated`, and reset the environment when either is true.
 
 ::: {#def-experience-replay .definition name="Experience replay"}
 
-*Experience replay* stores every transition $e_t=(s_t,a_t,r_t,s_{t+1})$ in a *replay memory* $D$ that keeps the most recent $N$ of them. Each learning step does not use the latest transition alone, but a *minibatch* of transitions drawn uniformly at random from $D$, and takes one gradient step on the average loss over the minibatch.
+*Experience replay* stores every transition $e_t=(s_t,a_t,r_t,s_{t+1},d_t)$ in a *replay memory* $D$ that keeps the most recent $N$ of them. Each learning step does not use the latest transition alone, but a *minibatch* of transitions drawn uniformly at random from $D$, and takes one gradient step on the average loss over the minibatch.
 
 :::
 
@@ -51,28 +61,61 @@ $$
 
 For independent samples ($\rho=0$) the variance is $\sigma^2/m$ and falls with the batch size. For $\rho>0$ it tends to $\sigma^2\rho$ as $m\to\infty$: a larger batch of consecutive, similar transitions does not help beyond a point. Sampling from a large memory brings $\rho$ close to $0$.
 
+Replay deals with the correlation. The moving target remains: a gradient step changes $Q(\cdot;\theta)$, and with it the value $y$ that the step aimed at.
+
+::: {#def-target-network .definition name="Target network"}
+
+A *target network* is a lagging copy $Q(\cdot;\theta^-)$ of the trained network, used only inside the target:
+
+$$
+y=r+\gamma(1-d)\max_{a'}Q(s',a';\theta^-).
+$$
+
+A *hard update* sets $\theta^-\leftarrow\theta$ every $C$ steps. A *soft (Polyak) update* sets, after every step,
+
+$$
+\theta^-\leftarrow\rho\,\theta^-+(1-\rho)\,\theta,
+$$
+
+with $\rho\in(0,1)$ close to $1$.
+
+:::
+
+The soft update is an exponential moving average: after $k$ steps $\theta^-_k=\rho^k\theta^-_0+(1-\rho)\sum_{j=0}^{k-1}\rho^j\theta_{k-j}$, so the target follows the weights with a delay of about $1/(1-\rho)$ steps. The DQN of 2013 had no target network; later versions use the hard update.
+
 ```{=latex}
 \begin{algorithm}
-\caption{Deep Q-learning with experience replay}
+\caption{Deep Q-learning with replay and a target network}
 \begin{algorithmic}
-\INPUT Environment, Q-network $Q(\cdot;\theta)$, memory capacity $N$, minibatch size $B$, exploration rate $\epsilon$, number of episodes $M$
+\INPUT Environment, $Q$, $\gamma$, $N$, $B$, $C$, $T$, $t_0$, $t_1$, $\epsilon_{\text{end}}$
 \OUTPUT Parameters $\theta$
-\STATE Initialize the replay memory $D$ (empty, capacity $N$) and $\theta$ at random
-\FOR{episode $=1$ \TO $M$}
-    \STATE $s\gets s_{\text{start}}$
-    \WHILE{not $\text{IsEnd}(s)$}
-        \STATE $a\gets$ random action with probability $\epsilon$, else $\operatorname{arg\,max}_{a'}Q(s,a';\theta)$
-        \STATE take $a$; observe $r$ and $s'$; store $(s,a,r,s')$ in $D$
-        \STATE sample $B$ transitions $(s_j,a_j,r_j,s_j')$ uniformly from $D$
-        \STATE $y_j\gets r_j$ \textbf{if} $s_j'$ is terminal \textbf{else} $r_j+\gamma\max_{a'}Q(s_j',a';\theta)$
-        \STATE take a gradient step on $\frac1B\sum_j\bigl(y_j-Q(s_j,a_j;\theta)\bigr)^2$ with $y_j$ held constant
-        \STATE $s\gets s'$
-    \ENDWHILE
+\STATE initialize $\theta$ at random; $\theta^-\gets\theta$; $D\gets$ empty
+\STATE $s\gets$ reset the environment
+\FOR{$t=1,\dots,T$}
+    \STATE $\epsilon\gets\max(\epsilon_{\text{end}},\,1-(1-\epsilon_{\text{end}})\,t/t_1)$
+    \STATE with probability $\epsilon$: $a\gets$ random action
+    \STATE otherwise: $a\gets\operatorname{arg\,max}_{a'}Q(s,a';\theta)$
+    \STATE take $a$; observe $r$, $s'$ and the two flags
+    \STATE store $(s,a,r,s',d)$ in $D$, with $d=$ terminated
+    \STATE $s\gets s'$
+    \IF{terminated or truncated}
+        \STATE $s\gets$ reset the environment
+    \ENDIF
+    \IF{$t\ge t_0$}
+        \STATE sample $B$ transitions from $D$
+        \STATE $y_j\gets r_j+\gamma(1-d_j)\max_{a'}Q(s_j',a';\theta^-)$
+        \STATE step in $\theta$ on the mean of $(y_j-Q(s_j,a_j;\theta))^2$
+    \ENDIF
+    \IF{$t$ is a multiple of $C$}
+        \STATE $\theta^-\gets\theta$
+    \ENDIF
 \ENDFOR
 \RETURN $\theta$
 \end{algorithmic}
 \end{algorithm}
 ```
+
+The targets $y_j$ are constants in the step. Here $N$ is the size of the memory, $t_0\ge B$ the number of warm-up steps before learning, and $\epsilon$ falls linearly from $1$ to $\epsilon_{\text{end}}$ by step $t_1$. In programs the square is often replaced by the Huber loss (quadratic up to an error of $1$, linear beyond) and the gradient norm is clipped; both limit the harm of one large error. @exm-deep-q-networks-run does one update by hand.
 
 ::: {#fig-deep-q-networks-1}
 
@@ -93,20 +136,56 @@ The loop of deep Q-learning. The agent acts on the current network; the transiti
 
 :::
 
-::: {#exm-dqn-atari .example name="The Atari network"}
+@exm-dqn-atari gives the network and settings of the Atari experiments.
 
-Mnih et al. train one network and one set of hyperparameters on seven Atari 2600 games, with the screen pixels, the score and the legal actions as the only inputs. A screen of $210\times160$ pixels is converted to grey, scaled to $110\times84$ and cropped to $84\times84$; the last four frames are stacked, so the state is an $84\times84\times4$ array. The network (@def-q-network with $K$ between $4$ and $18$ outputs) has two convolutional layers and a fully connected layer: $16$ filters of size $8\times8$ with stride $4$, $32$ filters of size $4\times4$ with stride $2$, and $256$ units, all with rectifier nonlinearities, followed by a linear output layer.
+For a small task such as CartPole, usual starting values are $\gamma=0.99$, Adam with step size $2.5\cdot10^{-4}$ to $10^{-3}$, $B=64$ to $128$, $N=10^4$ to $10^5$, $t_0=1000$, $C=500$, and $\epsilon$ down to $0.05$ over $10^4$ steps. Failure sign: the largest $Q$ grows far above the largest possible return (here $1/(1-\gamma)=100$). Then check the $d$ flag, that no gradient flows into $y$, and the shapes: $Q(s,a)$ of shape $(B,1)$ minus $y$ of shape $(B,)$ silently gives a $B\times B$ array.
 
-Without padding the feature maps have sizes $20\times20\times16$ and $9\times9\times32=2592$. The weights and biases then number $4112+8224+663{,}808=676{,}144$, plus $257K$ in the output layer: $677{,}172$ for $K=4$ (our computation).
+Set the seeds of the environment, its action space, NumPy and PyTorch. Results still differ much between seeds. Compare methods by the mean and spread over at least $3$ to $5$ seeds, measuring the return without exploration noise.
 
-The training uses RMSProp on minibatches of $32$, a replay memory of the last million frames, $\epsilon$ decreasing linearly from $1$ to $0.1$ over the first million frames, and rewards clipped to $\{-1,0,1\}$ so that one learning rate suits all games. The agent sees every fourth frame only, repeating its action on the skipped frames. It beat the previous methods on six of the seven games and a human expert on three of them.
+The score of an episode is a noisy measure of progress, since small changes of the weights change which states are visited. A steadier one is the average, over a fixed set of states collected before training, of the largest predicted $Q$ value. Mnih et al. report that it rose smoothly and that the training did not diverge, although nothing guarantees convergence when Q-learning is combined with a nonlinear function approximator and off-policy data.
+
+The target still has a flaw: it takes a maximum over estimates that contain errors.
+
+::: {#prp-max-overestimation .proposition name="Maximizing noisy estimates overestimates"}
+
+If $\hat Q(a)$ are random estimates of $Q(a)$, then $\mathbb{E}\max_a\hat Q(a)\ge\max_a\mathbb{E}\hat Q(a)$, and $\mathbb{E}\min_{i}\hat Q_i(a)\le\min_i\mathbb{E}\hat Q_i(a)$ for estimates $\hat Q_1,\hat Q_2$ of the same value.
+
+:::
+
+::: {.proof}
+
+1. For each $a$, $\max_{a'}\hat Q(a')\ge\hat Q(a)$ pointwise; taking expectations, $\mathbb{E}\max_{a'}\hat Q(a')\ge\mathbb{E}\hat Q(a)$ for every $a$, hence for the maximizing $a$.
+
+2. The second claim follows in the same way from $\min_i\hat Q_i\le\hat Q_j$ for each $j$. $\square$
 
 :::
 
-The score of an episode is a noisy measure of progress, since small changes of the weights change which states are visited. A steadier one is the average, over a fixed set of states collected before training, of the largest predicted $Q$ value; the paper reports that it rose smoothly and that the training did not diverge, although nothing guarantees convergence when Q-learning is combined with a nonlinear function approximator and off-policy data.
+So a maximum over noisy values is biased upwards, even when each value is unbiased.
 
-::: {#rmk-deep-q-networks-1 .remark name="Limits and later improvements"}
+::: {#def-double-dqn .definition name="Double DQN"}
 
-Uniform sampling treats all transitions as equally useful, and the finite memory overwrites old ones by recent ones; sampling transitions from which the network can learn most is a natural refinement. Later versions of deep Q-learning also compute the target $y$ from a separate copy of the network whose weights are updated only occasionally, so that the target does not move with every step (@def-target-network). The 2013 algorithm above does not do this.
+*Double DQN* lets the trained network choose the next action and the target network evaluate it:
+
+$$
+\begin{aligned}
+a^\star&=\operatorname{arg\,max}_{a'}Q(s',a';\theta),\\
+y&=r+\gamma(1-d)\,Q(s',a^\star;\theta^-).
+\end{aligned}
+$$
 
 :::
+
+Separating the choice from the evaluation reduces the overestimation (an observation from experiments, not proved here).
+
+The target can also use more real reward. The *n-step target* takes $n$ observed rewards before it bootstraps:
+
+$$
+\begin{aligned}
+y_t={}&\sum_{k=0}^{n-1}\gamma^kr_{t+k}\\
+&{}+\gamma^n\max_{a'}Q(s_{t+n},a';\theta^-).
+\end{aligned}
+$$
+
+If the episode ends before $n$ rewards are seen, the sum stops at the last one. After termination the last term is dropped. After a time limit it stays, taken at the last state with the matching power of $\gamma$. For $n>1$ the actions $a_{t+1},\dots,a_{t+n-1}$ come from the older policy that filled the memory, so with replay this target is biased. Programs keep $n$ small and accept that.
+
+Uniform sampling treats all transitions as equally useful. *Prioritized replay* draws transition $i$ with probability $P(i)\propto(|\delta_i|+\kappa)^\alpha$, where $\delta_i$ is its last TD error $y-Q(s,a;\theta)$, computed again each time $i$ is drawn, and $\alpha,\beta,\kappa>0$ are constants. A new transition gets the largest priority in the memory. To correct for the non-uniform draw, its loss is weighted by $w_i=(N\,P(i))^{-\beta}$, divided by the largest weight in the batch.
