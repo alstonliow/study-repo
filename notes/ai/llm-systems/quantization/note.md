@@ -5,13 +5,15 @@ requires: [ai/llm-systems/inference-prefill-and-generation]
 status: draft
 ---
 
+<!-- 2026-12-29: the 16 to 3 bits figure is in lecture 10; the remark on the factor 4 is our own arithmetic, the paper was not checked. The Llama latency numbers are our own. -->
+
 <!-- Added 2026-12-03 from Stanford CS336 (Spring 2025), Lecture 10 (reducing precision, post-training quantization, outliers and LLM.int8(), activation-aware quantization, pruning), in our own wording; the error bound and the numerical example are our own. -->
 
-Since generation is memory-bound, storing numbers in fewer bits makes it faster, if accuracy survives. Training keeps float32 for parameters and optimizer states; inference defaults to bfloat16 (2 bytes), and can go to 8 bits (fp8 or int8, 1 byte) or 4 bits (int4, half a byte).
+How many bits does a stored number need? Since generation is memory-bound, fewer bits make it faster, if accuracy survives. Training keeps float32 for parameters and optimizer states; inference defaults to bfloat16 (2 bytes), and can go to 8 bits (fp8 or int8, 1 byte) or 4 bits (int4, half a byte).
 
 ::: {#def-absmax-quantization .definition name="Absmax integer quantization"}
 
-To store a vector $x\in\mathbb R^n$ in int8, let $s=127/\max_i|x_i|$ be the *scale* and store $q_i=\operatorname{round}(s\,x_i)\in\{-127,\dots,127\}$ together with $s$. The dequantized value is $\hat x_i=q_i/s$.
+To store a vector $x\in\mathbb R^n$ in int8, let $s=127/\max_i|x_i|$ be the *scale* and store $q_i=\operatorname{round}(s\,x_i)\in\{-127,\dots,127\}$ together with $s$. The dequantized value is $\hat x_i=q_i/s$. If $x=0$, store zeros.
 
 :::
 
@@ -35,13 +37,11 @@ For $x=(0.1,-0.5,2.0,-1.27)$ the scale is $s=63.5$ and the integers are $(6,-32,
 
 :::
 
-Large language models develop such outlier coordinates in their activations. *LLM.int8()* treats the few outlier coordinates separately, computing them in 16 bits and the rest in int8 (it works but is slower than 16-bit). *Activation-aware* methods keep the $0.1$ to $1\%$ of weights that matter most for the activations in higher precision; $16\to3$ bits then gives a $4\times$ smaller model and a $3.2\times$ speedup, in the lecture's report. *Post-training quantization* chooses scales on sample data; *quantization-aware training* trains with quantization but does not scale up well.
+Large language models develop such outlier coordinates in their activations. *LLM.int8()* treats the few outlier coordinates separately, computing them in 16 bits and the rest in int8 (it works but is slower than 16-bit). *Activation-aware* methods keep the $0.1$ to $1\%$ of weights that matter most for the activations in higher precision. The lecture reports $4\times$ less memory and a $3.2\times$ speedup. *Post-training quantization* chooses scales on sample data; *quantization-aware training* trains with quantization but does not scale up well.
 
-::: {#rmk-quantization-pruning .remark name="Pruning and distillation, and other shortcuts"}
+The gain shows in memory and in the latency bound of @prp-generation-latency. For Llama 2 13B at $B=1$, $S=1024$ (@exm-llama-latency), weights in $16$, $8$ and $4$ bits take $26$, $13$ and $6.5$ GB, and a token takes at least $8.0$, $4.1$ and $2.2$ ms (the cache is unchanged).
 
-Another lossy shortcut removes the least important layers, heads or hidden dimensions of a model, found on a small calibration set, and repairs the smaller model by distillation from the original. Replacing attention by state-space or linear-attention layers, whose state has a fixed size instead of a cache growing with the context, is a more radical architecture change in the same spirit as @def-gqa.
-
-:::
+Another lossy shortcut, *pruning*, removes the least important layers, heads or hidden dimensions, found on a small calibration set, and repairs the smaller model by distillation from the original. Replacing attention by state-space or linear-attention layers, whose state has a fixed size instead of a cache that grows with the context, is a more radical change in the same spirit as @def-gqa.
 
 ::: {#fig-quantization-1}
 
