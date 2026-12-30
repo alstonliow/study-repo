@@ -10,7 +10,7 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lectures 23-24, in our own wording; proofs written out in steps. -->
 
-Real memory is a hierarchy: registers, several levels of cache, main memory, disk. Each level is larger but slower, and data moves between levels in *blocks*. Counting operations ignores this; counting *block transfers* captures it.
+How should an algorithm move data when memory is read in blocks, and it knows neither the block size nor the size of the cache? Real memory is a hierarchy: registers, several levels of cache, main memory, disk. Each level is larger but slower, and data moves between levels in *blocks*. Counting operations ignores this; counting *block transfers* captures it.
 
 ::: {#def-external-memory-model .definition name="External-memory and cache-oblivious models"}
 
@@ -18,7 +18,7 @@ In the *external-memory model* there is a fast memory (*cache*) of $M$ words and
 
 :::
 
-A cache-oblivious algorithm that is efficient for one pair of levels is efficient for every pair at once, since it never used $M$ or $B$. LRU replacement with a cache of size $2M$ makes at most twice the transfers of the optimal policy with size $M$, so assuming the optimal policy costs only constant factors.
+A cache-oblivious algorithm that is efficient for one pair of levels is efficient for every pair at once, since it never used $M$ or $B$. LRU replacement with a cache of size $2M$ makes at most twice the transfers of the optimal policy with size $M$ (not proved here), so assuming the optimal policy costs only constant factors.
 
 ::: {#prp-scanning .proposition name="Scanning"}
 
@@ -38,7 +38,7 @@ The analysis of a recursive cache-oblivious algorithm uses the recursion tree, b
 
 ::: {#prp-co-median .proposition name="Median finding"}
 
-The linear-time selection algorithm (@def-median-of-medians), implemented with scans, uses $O(N/B+1)$ memory transfers.
+The linear-time selection algorithm (@def-median-of-medians), implemented with scans, uses $O(N/B+1)$ memory transfers if the cache can hold a certain constant number of blocks.
 
 :::
 
@@ -46,9 +46,9 @@ The linear-time selection algorithm (@def-median-of-medians), implemented with s
 
 1. Each level does a constant number of scans: $MT(N)\le MT(N/5)+MT(7N/10+6)+O(N/B+1)$.
 
-2. Stop the recursion at subproblems of size $O(B)$, which cost $O(1)$ transfers each: $MT(O(B))=O(1)$.
+2. Stop the recursion at subproblems of size $O(B)$. Such a subproblem lies in $O(1)$ blocks. By assumption the cache can hold them together. So $MT(O(B))=O(1)$.
 
-3. At depth $i$ of the recursion tree the subproblem sizes add up to at most $(\frac9{10})^iN$, because $\frac15+\frac7{10}=\frac9{10}$. So the $N/B$ parts of the scanning costs form a decreasing geometric series and sum to $O(N/B)$.
+3. The $+6$ matters only for small subproblems and changes only the constants, so leave it out. At depth $i$ of the recursion tree the subproblem sizes then add up to at most $(\frac9{10})^iN$, because $\frac15+\frac7{10}=\frac9{10}$. So the $N/B$ parts of the scanning costs form a decreasing geometric series and sum to $O(N/B)$.
 
 4. The "$+1$" parts are paid once per node of the tree. The number of nodes is dominated by the number $\ell(N)$ of leaves, with $\ell(N)=\ell(N/5)+\ell(7N/10)$ and $\ell(B)=1$, so $\ell(N)=O((N/B)^c)$ where $(\frac15)^c+(\frac7{10})^c=1$, that is $c\approx0.84<1$. This is $O(N/B+1)$ as well.
 
@@ -66,29 +66,29 @@ Multiplying $N\times N$ matrices by recursive block multiplication (four quadran
 
 2. When $3N^2\le M$, the three matrices fit in cache and cost $O(N^2/B+1)$ to load, then nothing more.
 
-3. The recursion reaches that size after depth $\log_2(N/\sqrt{M/3})$, with $8^{\text{depth}}=(N/\sqrt{M/3})^3$ leaves, each costing $O(M/B)$: $O\bigl(\frac{N^3}{M^{3/2}}\cdot\frac MB\bigr)=O\bigl(\frac{N^3}{B\sqrt M}\bigr)$. The levels above cost less (a geometric series dominated by the leaves).
+3. The recursion reaches that size after depth $\log_2(N/\sqrt{M/3})$, with $8^{\text{depth}}=(N/\sqrt{M/3})^3$ leaves, each costing $O(M/B)$ (this uses $M\ge B$): $O\bigl(\frac{N^3}{M^{3/2}}\cdot\frac MB\bigr)=O\bigl(\frac{N^3}{B\sqrt M}\bigr)$. The levels above cost less (a geometric series dominated by the leaves).
 
 :::
 
-The naive triple loop costs about $N^3/B$ transfers, so recursion saves a factor $\sqrt M$.
+With $A$ stored by rows and $B$ by columns, the triple loop costs $\Theta(N^3/B)$ transfers once a matrix is much larger than the cache. With $B$ stored by rows it costs $\Theta(N^3)$ once $N$ is far larger than $M/B$. So the recursion saves a factor $\sqrt M$ over the better layout.
 
 ## Searching: the van Emde Boas layout
 
-A B-tree (@def-b-tree) with nodes of $\Theta(B)$ keys searches in $O(\log_BN)$ transfers, which is optimal, but it needs to know $B$. A binary search tree stored in sorted order or in BFS order costs $\Theta(\log(N/B))$ transfers.
+A B-tree (@def-b-tree) with nodes of $\Theta(B)$ keys searches in $O(\log_BN)$ transfers, which is optimal (not proved here), but it needs to know $B$. A binary search tree stored in sorted order or in BFS order costs $\Theta(\log(N/B))$ transfers.
 
 ::: {#thm-veb-layout .theorem name="Cache-oblivious search"}
 
-Store a complete binary search tree of $N$ keys in the *van Emde Boas layout*: cut the tree at the middle level of edges into a top tree of height $\frac h2$ and about $\sqrt N$ bottom trees of height $\frac h2$; lay out the top tree recursively, followed by each bottom tree recursively. Then a root-to-leaf search costs $O(\log_BN)$ memory transfers, for every $B$.
+Store a complete binary search tree of $N$ keys in the *van Emde Boas layout*: cut the tree at the middle level of edges into a top tree of height $\frac h2$ and about $\sqrt N$ bottom trees of height $\frac h2$; lay out the top tree recursively, followed by each bottom tree recursively. Then a root-to-leaf search costs $O(\log_BN)$ memory transfers, for every $B$ with $2\le B\le N$.
 
 :::
 
 ::: {.proof}
 
-1. Consider the level of the recursion at which the pieces first have at most $B$ nodes. Each piece then has height between $\frac12\log_2B$ and $\log_2B$ and is stored contiguously, so it occupies at most $2$ blocks.
+1. Let $h$ be a power of $2$, so that all halves are whole; for other heights the rounding changes only the constant. Consider the level of the recursion at which the pieces first have at most $B$ nodes. Each piece is stored contiguously, so it occupies at most $2$ blocks.
 
-2. A search path of length $\log_2N$ passes through at most $\frac{\log_2N}{\frac12\log_2B}=2\log_BN$ such pieces.
+2. A tree of twice the height of a piece has more than $B$ nodes, so a piece has height at least $\frac12\log_2B$. A search path has $\log_2(N+1)$ nodes, so it passes through at most $\frac{\log_2(N+1)}{\frac12\log_2B}=2\log_B(N+1)$ pieces.
 
-3. So it costs at most $4\log_BN$ transfers.
+3. So it costs at most $4\log_B(N+1)=O(\log_BN)$ transfers.
 
 :::
 
@@ -135,6 +135,10 @@ The van Emde Boas layout of a complete binary tree with $15$ nodes; each node sh
 
 :::
 
+One search path on this tree is counted in @exm-cache-oblivious-veb-path.
+
 ## Sorting
 
-Merge sort with binary merges costs $O(\frac NB\log_2\frac NM)$ transfers. External-memory *$M/B$-way merge sort*, which merges $M/B$ runs at once (one block of each in cache), achieves the optimal $O(\frac NB\log_{M/B}\frac NB)$; cache-oblivious algorithms such as *funnelsort* reach the same bound without knowing $M$ and $B$ (assuming $M=\Omega(B^2)$).
+Merge sort with binary merges costs $O(\frac NB\log_2\frac NM)$ transfers once $N$ is much larger than $M$. Each pass over all runs costs $O(N/B)$, and there are about $\log_2(N/M)$ passes after the runs that fit in cache are sorted. Merging $M/B$ runs at once, with one block of each in cache, makes this $\log_{M/B}(N/M)$ passes.
+
+This external-memory *$M/B$-way merge sort* achieves the optimal $O(\frac NB\log_{M/B}\frac NB)$. Cache-oblivious algorithms such as *funnelsort* reach the same bound without knowing $M$ and $B$, assuming $M=\Omega(B^2)$. The optimality and funnelsort are not proved here.
