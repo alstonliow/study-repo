@@ -1,4 +1,4 @@
-::: {#prob-bloom-filter-code .problem .coding origin="adapted" source="res-cs336-assignments-ps4"}
+::: {#prob-bloom-filter-code .problem .coding origin="adapted" source="res-cs336-lectures-filtering-and-deduplication"}
 Implement the Bloom filter of @def-bloom-filter as a class `BloomFilter(m, k)` with methods `add(item)` and `__contains__(item)` (so that `item in bf` works).
 
 - `item` is a string; use $m$ bits and $k$ hash functions. Derive the $k$ hash values deterministically, for example from `hashlib.blake2b` with $k$ different salts, and reduce them modulo $m$.
