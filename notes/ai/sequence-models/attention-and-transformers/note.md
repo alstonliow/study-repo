@@ -49,7 +49,7 @@ Multi-head attention runs several attention heads with their own projections in 
 
 :::
 
-Different heads can attend to different things at once, say one to the previous token and another to the subject of the sentence. In code, with $d_k=d_v=d/h$, the matrix $W_Q^{(i)}$ is a block of $d/h$ columns of one matrix $W_Q\in\mathbb R^{d\times d}$, and all heads are computed together by rearranging axes (@exm-einsum-heads):
+Different heads can attend to different things at once, say one to the previous token and another to the subject of the sentence. @exm-attention-and-transformers-heads computes two heads by hand. In code, with $d_k=d_v=d/h$, the matrix $W_Q^{(i)}$ is a block of $d/h$ columns of one matrix $W_Q\in\mathbb R^{d\times d}$, and all heads are computed together by rearranging axes (@exm-einsum-heads):
 
 1. $XW_Q$, of shape $(n,d)$, is reshaped to $(n,h,d/h)$ and transposed to $(h,n,d/h)$; the same for keys and values.
 2. Each head runs the attention of @def-self-attention, with scores divided by $\sqrt{d/h}$, giving $(h,n,d/h)$.
