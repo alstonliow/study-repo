@@ -8,6 +8,8 @@ status: draft
 <!-- Added 2026-11-26 from MIT 18.433 (Spring 2015), lecture notes on polyhedral theory and linear programming (Section 3.2), in our own wording; example our own (checked by computation); proofs written out in steps.
      Merged 2026-11-26 (owner decision, best-version rule) with the duality blocks of cs/algorithm-topics/linear-programming (MIT 6.046, Lecture 15): the ids def-dual-lp, thm-weak-duality and thm-strong-duality are kept from there; the statements and proofs are the 18.433 general form; the standard-form dual in def-dual-lp and the "primal has an optimum" case of strong duality come from the 6.046 version. Lagrange duality (@thm-weak-strong-duality, @prp-complementary-slackness) is the convex generalisation and stays separate. -->
 
+Given a linear program that maximises, how can we prove that no feasible point does better than the one we found? By adding up its constraints with nonnegative weights. The best such proof is again a linear program, and its value is exactly the true maximum.
+
 ::: {#def-dual-lp .definition name="Primal and dual linear programs"}
 
 For $A\in\mathbb R^{m\times n}$, $b\in\mathbb R^m$ and $c\in\mathbb R^n$, the *primal* and *dual* linear programs are
@@ -109,8 +111,4 @@ The example: the objective $c=(1,1)$ at the optimal vertex lies in the cone of t
 
 :::
 
-::: {#rmk-lp-duality-1 .remark name="Algorithms"}
-
-The simplex method walks along vertices of the feasible region (@sec-math-combinatorial-optimization-polyhedra-vertices-of-polyhedra); no variant is known to run in polynomial time. The ellipsoid method (@sec-math-combinatorial-optimization-polyhedra-ellipsoid-method) and interior-point methods (@sec-math-optimization-descent-newton-interior-point-barrier-method) do.
-
-:::
+To find optimal solutions, the simplex method walks along vertices of the feasible region (@sec-math-combinatorial-optimization-polyhedra-vertices-of-polyhedra); no variant is known to run in polynomial time. The ellipsoid method (@sec-math-combinatorial-optimization-polyhedra-ellipsoid-method) and interior-point methods (@sec-math-optimization-descent-newton-interior-point-barrier-method) do.
