@@ -36,24 +36,24 @@ Generated from the notes by `make readme`:
 |  | Combinatorial Optimization | 3 | 23 | 71 | 23 |
 |  | Numerical Analysis | 7 | 32 | 10 | 60 |
 |  | Mathematical Finance | 3 | 11 | 5 | 11 |
-| Computer Science | Foundations | 8 | 54 | 62 | 77 |
-|  | Trees and Graphs | 8 | 69 | 107 | 119 |
+| Computer Science | Foundations | 8 | 58 | 62 | 77 |
+|  | Trees and Graphs | 8 | 70 | 107 | 119 |
 |  | Dynamic Programming | 3 | 30 | 35 | 47 |
 |  | Advanced Data Structures | 4 | 24 | 22 | 19 |
-|  | Strings, Algebra, Optimization, Geometry | 4 | 37 | 39 | 37 |
+|  | Strings, Algebra, Optimization, Geometry | 4 | 38 | 39 | 38 |
 |  | Theory of Computation | 5 | 38 | 58 | 61 |
 |  | Algorithmic Game Theory | 8 | 39 | 105 | 37 |
 |  | Cryptography | 4 | 21 | 20 | 2 |
 |  | Quantum Computing | 10 | 74 | 179 | 48 |
 |  | Developer Tools | 6 | 36 | 39 | 36 |
 |  | Computer Systems | 8 | 51 | 21 | 165 |
-| Artificial Intelligence | Search, Games and Constraints | 3 | 15 | 21 | 17 |
+| Artificial Intelligence | Search, Games and Constraints | 3 | 16 | 21 | 18 |
 |  | Probabilistic Reasoning | 4 | 27 | 17 | 21 |
 |  | Machine Learning | 7 | 37 | 36 | 54 |
 |  | Deep Learning | 5 | 40 | 47 | 73 |
-|  | Natural Language Processing and Language Models | 7 | 49 | 21 | 49 |
-|  | Reinforcement Learning and Control | 3 | 26 | 27 | 15 |
-| **Total** | | **245** | **1606** | **3105** | **2174** |
+|  | Natural Language Processing and Language Models | 7 | 50 | 22 | 50 |
+|  | Reinforcement Learning and Control | 3 | 28 | 33 | 15 |
+| **Total** | | **245** | **1616** | **3112** | **2177** |
 
 55 courses are mapped onto the topic tree:
 
