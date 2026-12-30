@@ -6,7 +6,7 @@ aliases: [cs/sorting/minimum-and-maximum]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-12-09 after CLRS 3e, Section 9.1, in our own words; proofs written out in steps. -->
+<!-- Added 2026-12-09 after CLRS 3e, Section 9.1, in our own words; proofs written out in steps. 2026-12-30: the lower bound for both together, the adversary argument of Section 9.1, in our own words and states. -->
 
 How many comparisons does it take to find the smallest of $n$ elements? Scanning once gives an upper bound; a tournament argument shows that nothing can do better. Finding the smallest and the largest together shows that two independent scans are not optimal.
 
@@ -90,4 +90,33 @@ $$1+3\cdot\frac{n-2}2=\frac{3n}2-2\le3\Bigl\lfloor\frac n2\Bigr\rfloor.$$
 The pair method on the seven numbers of @exm-min-max-seven, counting every comparison.
 :::
 
-A count for seven elements is worked in @exm-min-max-seven. The pair method is optimal: the matching lower bound $\lceil3n/2\rceil-2$ comes from an adversary argument that counts how many elements can still be the minimum or the maximum, and the pair method uses exactly that many comparisons (for odd $n$, $3\lfloor n/2\rfloor=\lceil3n/2\rceil-2$).
+A count for seven elements is worked in @exm-min-max-seven.
+
+The pair method makes $\lceil3n/2\rceil-2$ comparisons for every $n$: this is $3(n-1)/2$ for odd $n$ and $3n/2-2$ for even $n$. No method can do with fewer. The reason is that many facts have to be learnt, and only a few comparisons can teach two of them.
+
+::: {#thm-min-max-lower-bound .theorem name="Minimum and maximum need $\lceil3n/2\rceil-2$ comparisons"}
+
+Every algorithm that finds both the minimum and the maximum of $n$ distinct elements by comparing pairs makes at least $\lceil3n/2\rceil-2$ comparisons in the worst case.
+
+:::
+
+::: {.proof}
+
+1. *Facts.* To be sure of the maximum, the algorithm must have seen each of the other $n-1$ elements come out smaller in some comparison. To be sure of the minimum, it must have seen each of the other $n-1$ elements come out larger. This is $2n-2$ facts to learn. An element that has never come out smaller could, for all the algorithm knows, be larger than every other one, and likewise for the minimum.
+
+2. *States.* At any moment an element is *new* (never compared), *high* (so far only larger), *low* (so far only smaller) or *both*.
+
+3. *Adversary.* We choose the answers, to teach as little as possible:
+
+   - new against high: the new one is smaller;
+   - new against low: the new one is larger;
+   - high against low or both: the high one is larger;
+   - low against both: the low one is smaller;
+   - otherwise: any answer that fits the earlier ones.
+
+4. *The answers can be kept true.* A high element has only come out larger, so its value may be raised at any time without contradicting an earlier answer. A low value may be lowered in the same way.
+
+5. *Count.* A comparison teaches two facts only if both elements are new, which happens at most $\lfloor n/2\rfloor$ times. Every other comparison teaches at most one. So with $c$ comparisons, $2n-2\le c+\lfloor n/2\rfloor$, that is,
+$$c\ge2n-2-\Bigl\lfloor\frac n2\Bigr\rfloor=\Bigl\lceil\frac{3n}2\Bigr\rceil-2.$$
+
+:::
