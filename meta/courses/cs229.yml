@@ -16,6 +16,10 @@ status: draft  # draft until the owner has reviewed the mapping
 
 # Exercises from other courses in the notes CS229 covers.
 exclude:
+# Learning paths, last stages (2026-12-30): CS234 homework and a definition added to shared notes.
+- prob-cs234hw-1-q1
+- prob-cs234hw-1-q3
+- def-gaussian-policy
 # Learning path AI stage 6 (2026-12-28): the seeding added to the k-means note is not in the lecture notes.
 - def-k-means-plus-plus
 - exm-k-means-seeding
@@ -312,4 +316,4 @@ chapters:
   points:
   - id: '21.1'
     title: REINFORCE
-    covers: [ai/reinforcement-learning/policy-gradient, ai/reinforcement-learning/improving-policy-gradient]
+    covers: [ai/reinforcement-learning/policy-gradient, ai/reinforcement-learning/improving-policy-gradient, def-ppo]
