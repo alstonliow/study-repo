@@ -7,13 +7,46 @@ status: draft
 
 <!-- Added 2026-12-03 from Stanford CS336 (Spring 2025), Lecture 10 (inference: workload, KV cache, arithmetic intensity of prefill and generation, latency and throughput), in our own wording; the formulas are derived here and the Llama 2 13B numbers were recomputed by a short program with our own assumptions (H100 bandwidth 3.35 TB/s, sequence length 1024, overheads ignored). -->
 
-Inference runs a trained model to produce text, for users, for evaluation, for test-time compute and for sampling in reinforcement learning. Training is paid once; inference is paid on every request, so its cost matters. Three metrics are used: *time to first token* (TTFT), *latency* in seconds per generated token, and *throughput* in tokens per second over all requests.
+Why is generating text so much slower than the FLOP count suggests, and what can be stored or batched to speed it up? Inference runs a trained model to produce text, for users, for evaluation, for test-time compute and for sampling in reinforcement learning. Training is paid once; inference is paid on every request, so its cost matters. Three metrics are used: *time to first token* (TTFT), *latency* in seconds per generated token, and *throughput* in tokens per second over all requests.
 
 ::: {#def-kv-cache .definition name="KV cache, prefill and generation"}
 
-Generating token $T+1$ needs the keys and values of all earlier tokens at every layer. Recomputing them for each new token costs $O(T^3)$ FLOPs in all, so they are stored: the *KV cache* holds, for every sequence, token, layer and key–value head, a key and a value vector of dimension $H$. Inference has two phases. In *prefill* the prompt of $S$ tokens is encoded in parallel, as in training, and fills the cache; in *generation* one new token per step is computed, reading the whole cache.
+Generating token $T+1$ needs the keys and values of all earlier tokens at every layer. Recomputing them for each new token costs $O(T^3)$ FLOPs in all, so they are stored: the *KV cache* holds, for every sequence, token, layer and head, a key and a value vector of dimension $H$. In this note every query head has its own keys and values, so the number $K$ of key–value heads is the number of heads; @def-gqa shares them. Inference has two phases. In *prefill* the prompt of $S$ tokens is encoded in parallel, as in training, and fills the cache; in *generation* one new token per step is computed, reading the whole cache.
 
 :::
+
+One generation step runs one token through the layers. Its query has to see all earlier tokens, so only its key and value are computed and added to the lists.
+
+```{=latex}
+\begin{algorithm}
+\caption{Generate one token with a KV cache}
+\begin{algorithmic}
+\INPUT newest token; its position $t$
+\INPUT keys and values of the earlier positions,
+\INPUT in lists $K_h,V_h$ per layer and head $h$
+\OUTPUT logits for the next token
+\STATE $x\gets$ embedding of the token (one row)
+\FOR{each layer}
+    \STATE $z\gets$ RMSNorm of $x$
+    \FOR{each head $h$}
+        \STATE $q,k,v\gets$ projections of $z$ for head $h$
+        \STATE rotate $q$ and $k$ by position $t$
+        \STATE append $k$ to $K_h$ and $v$ to $V_h$
+        \STATE $o_h\gets\mathrm{softmax}(qK_h^{\mathsf T}/\sqrt H)\,V_h$
+    \ENDFOR
+    \STATE $x\gets x+$ output projection of all $o_h$ joined
+    \STATE $x\gets x+$ feed-forward of RMSNorm of $x$
+\ENDFOR
+\RETURN output layer of RMSNorm of $x$
+\end{algorithmic}
+\end{algorithm}
+```
+
+The rotation is that of @def-rope. No mask is needed, because the lists hold no later position.
+
+Prefill runs the same layers on all $S$ prompt tokens at once, with the causal mask, and stores their $S$ keys and values. The logits of its last row give the first new token; then the algorithm above runs once per further token (with greedy decoding, ties go to the smallest token id).
+
+One trap: the new token must be rotated with its own position $t$, not as the first token of a new sequence. To test a program, compare its outputs with a forward pass without cache: they agree up to rounding. A run in numbers, with the FLOPs saved, is @exm-inference-prefill-and-generation-kv-run.
 
 ::: {#prp-kv-cache-size .proposition name="Size of the KV cache"}
 
@@ -51,13 +84,13 @@ If every step must read all the parameters ($P$ bytes) and the cache of every se
 $$
 t\ \ge\ \frac{P+B\,S\,c}{\beta},\qquad\text{so throughput}\le\frac{B}{t}\ \text{tokens/s.}
 $$
-Larger $B$ raises throughput (the parameters are read once for all sequences) and worsens latency, up to the memory capacity $P+BSc\le$ HBM size.
+Larger $B$ raises throughput (the parameters are read once for all sequences) and worsens latency, up to the memory capacity $P+BSc\le$ HBM size. The gain has a limit: as $B$ grows the throughput bound tends to $\beta/(S\,c)$, because the parameters are shared and the caches are not.
 
 :::
 
 ::: {#exm-llama-latency .example name="Latency against throughput"}
 
-Take Llama 2 13B ($P=26$ GB, $c=0.82$ MB) on an H100 ($\beta=3.35$ TB/s) with $S=1024$. At $B=1$ a step takes $\ge8.0$ ms, giving $125$ tokens/s. At $B=64$ the memory use is $79.7$ GB, just within $80$ GB, a step takes $\ge23.8$ ms (worse latency) and the throughput is up to $2{,}690$ tokens/s. At $B=256$ the memory would be $241$ GB and it no longer fits; the throughput bound would only reach $3{,}560$ tokens/s, with sharply diminishing gains. Running $M$ copies of the model on $M$ devices multiplies the throughput by $M$ without changing the latency.
+Take Llama 2 13B ($P=26$ GB, $c=0.82$ MB) on an H100 ($\beta=3.35$ TB/s) with $S=1024$. At $B=1$ a step takes $\ge8.0$ ms, giving $125$ tokens/s. At $B=64$ the memory use is $79.7$ GB, just within $80$ GB, a step takes $\ge23.8$ ms (worse latency) and the throughput is up to $2{,}690$ tokens/s. At $B=256$ the memory would be $241$ GB and it no longer fits; the throughput bound would only reach $3{,}560$ tokens/s, with sharply diminishing gains: the limit $\beta/(Sc)$ is about $3{,}990$ tokens/s. Running $M$ copies of the model on $M$ devices multiplies the throughput by $M$ without changing the latency.
 
 :::
 
