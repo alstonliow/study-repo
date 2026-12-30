@@ -58,6 +58,7 @@ parts:
           - two-pointers
           - sliding-window
           - binary-search-on-the-answer
+          - thresholds
           - hashing-techniques
           - array-techniques
           - boyer-moore-majority
@@ -73,6 +74,7 @@ parts:
           - sorting-and-sweeping
           - construction-techniques
           - construction-arguments
+          - invariants-of-operations
           - greedy-exchange
       - id: cs/search-and-bits
         title: Backtracking and Bits
@@ -89,7 +91,9 @@ parts:
         notes:   # topic order on the website
           - divisors-and-factorisation
           - working-with-remainders
+          - gcd-techniques
           - counting-techniques
+          - counting-by-contribution
           - expected-values
           - subgrid-counting
   - title: Trees and Graphs
@@ -167,6 +171,7 @@ parts:
           - range-minimum-query
           - sweeping-with-a-tree
           - mex-and-mode-queries
+          - square-root-decomposition
           - range-trees
       - id: cs/tree-algorithms
         title: Tree Algorithms
@@ -334,6 +339,7 @@ parts:
           - sweep-line
           - convex-hull
           - graham-scan
+          - closest-pair
           - half-plane-intersection
           - seidel-lp
           - randomized-incremental-hull
