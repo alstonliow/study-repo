@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-12-03 from Stanford CS336 (Spring 2025), Lecture 10 (architecture changes that reduce the KV cache: grouped-query attention, multi-head latent attention, cross-layer attention, local attention), in our own wording; the size formulas and the Llama 2 13B comparison are our own computation. Accuracy comparisons in the lecture are not reproduced. -->
 
-Generation is memory-bound (@prp-generation-latency), and the cache grows with the batch and the context. Several architectures shrink it, hoping not to lose accuracy.
+How can the KV cache be made smaller? Generation is memory-bound (@prp-generation-latency), and the cache grows with the batch and the context. Several architectures shrink it, hoping not to lose accuracy.
 
 ::: {#def-gqa .definition name="Multi-query and grouped-query attention"}
 
