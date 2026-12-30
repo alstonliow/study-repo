@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-11-26 from MIT 18.433 (Spring 2015), lecture notes on polyhedral theory and linear programming (Section 3, opening part), in our own wording; example our own (checked by computation); proofs written out in steps. Halfspaces, polyhedra and the hulls are already defined in @def-hyperplane-halfspace, @def-polyhedron, @def-affine-set, @def-convex-combination and @def-convex-cone; here a polyhedron is always written $P=\{x\in\mathbb R^n:Ax\le b\}$ (an equality is two inequalities). -->
 
-Eliminating one variable from a system of linear inequalities gives again a system of linear inequalities. This simple fact shows that projections of polyhedra are polyhedra, that the convex hull of finitely many points is a polyhedron, and (in @sec-math-combinatorial-optimization-polyhedra-farkas-lemma) that an infeasible system always has a short certificate.
+Given a system of linear inequalities, which values of the other variables can be completed by a value of $x_k$ to a solution? Eliminating one variable gives again a system of linear inequalities. This simple fact shows that projections of polyhedra are polyhedra, that the convex hull of finitely many points is a polyhedron, and (in @sec-math-combinatorial-optimization-polyhedra-farkas-lemma) that an infeasible system always has a short certificate.
 
 ::: {#def-coordinate-projection .definition name="Coordinate projection"}
 
@@ -95,8 +95,4 @@ For points $a^{(1)},\dots,a^{(m)}\in\mathbb R^n$, the set $\operatorname{conv}\{
 
 The converse, that every bounded polyhedron is the convex hull of finitely many points, is @thm-minkowski-polytope. So the two usual definitions of a *polytope* (a bounded polyhedron, @def-polyhedron, and the convex hull of a finite set) agree.
 
-::: {#rmk-fourier-motzkin-1 .remark name="Cost of elimination"}
-
-One elimination step can replace $|S_+|+|S_-|$ rows by $|S_+|\cdot|S_-|$ rows, so eliminating many variables may blow up the system exponentially. The method is a tool for proofs, not an efficient algorithm.
-
-:::
+Elimination is a tool for proofs, not an efficient algorithm: one step can replace $|S_+|+|S_-|$ rows by $|S_+|\cdot|S_-|$ rows, so eliminating many variables may blow up the system exponentially.
