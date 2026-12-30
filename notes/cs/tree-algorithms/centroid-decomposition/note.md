@@ -38,7 +38,7 @@ Every tree has a centroid, and it is found in $O(n)$ time. The *centroid decompo
 
 ::: {#exm-centroid-decomposition-1 .example name="Paths of length $k$"}
 
-To count the paths with exactly $k$ edges, process each centroid $c$: do a DFS from $c$ in the piece and let $\operatorname{cnt}[d]$ be the number of vertices at depth $d$ among the subtrees already seen. For each vertex $v$ at depth $d$ in a new subtree add $\operatorname{cnt}[k-d]$ (with $c$ itself counted at depth $0$), then add the depths of that subtree to $\operatorname{cnt}$. Paths through $c$ are counted exactly once, since the two endpoints lie in different subtrees of $c$. Replacing $\operatorname{cnt}[k-d]$ by a prefix sum of $\operatorname{cnt}$ over $d'\in[a-d,b-d]$ counts paths with length in $[a,b]$; the array has length at most the piece size, so the cost is still linear per piece.
+To count the paths with exactly $k$ edges, process each centroid $c$: do a DFS from $c$ in the piece and let $\operatorname{cnt}[d]$ be the number of vertices at depth $d$ among the subtrees already seen. For each vertex $v$ at depth $d$ in a new subtree add $\operatorname{cnt}[k-d]$ (with $c$ itself counted at depth $0$), then add the depths of that subtree to $\operatorname{cnt}$. Paths through $c$ are counted exactly once, since the two endpoints lie in different subtrees of $c$. Terms with $k-d<0$ are skipped. After the piece, reset only the entries that were used.
 
 :::
 
@@ -60,6 +60,10 @@ To count the paths with exactly $k$ edges, process each centroid $c$: do a DFS f
 @exm-centroid-decomposition-1: vertex $3$ is the centroid of this tree on $7$ vertices (components of sizes $2$, $2$ and $2$). The highlighted path $1\!-\!2\!-\!3\!-\!6$ passes through it.
 
 :::
+
+A variant may need more than one entry of $\operatorname{cnt}$ for each $v$. Do not rebuild a helper table from $\operatorname{cnt}$ after every subtree: one rebuild costs up to the largest depth, which is quadratic for one long branch followed by many short ones. Use a data structure that is updated together with $\operatorname{cnt}$.
+
+Some tasks ask, for every vertex $x$, how many paths with $k$ edges go through $x$. Then $\operatorname{cnt}$ starts with all depths of the piece. For each subtree of $c$, remove its entries, let each of its vertices $v$, at depth $d$, add $\operatorname{cnt}[k-d]$ to its own number, and put the entries back. Then add each vertex's number to its parent's, bottom up. A vertex $x\ne c$ now holds the paths through $c$ and $x$, since exactly one end of such a path is below or at $x$. For $c$ itself, add the numbers of its children and the number of vertices at depth $k$, then halve. Sum the results over all centroids.
 
 The decomposition is two small procedures, the subtree sizes of one piece and the recursion that uses them:
 
@@ -90,4 +94,15 @@ The decomposition is two small procedures, the subtree sizes of one piece and th
 The decomposition of the tree of @exm-centroid-decomposition-1: each piece gets its subtree sizes, the walk goes down to a centroid, the centroid is removed, and the centroid tree grows below.
 :::
 
-The centroids, with each one attached to the centroid of the piece it was chosen in, form the *centroid tree* of height $O(\log n)$. Two vertices are joined in the original tree by a path through the lowest common ancestor of the two in the centroid tree. This is used for queries such as "nearest marked vertex" by storing, at each centroid, the best distance to a marked vertex in its piece.
+The centroids, with each one attached to the centroid of the piece it was chosen in, form the *centroid tree* of height $O(\log n)$. For any two vertices $u,v$, the path between them passes through their lowest common ancestor $c$ in the centroid tree. Indeed, the piece of $c$ is the smallest recursion piece that contains both. Pieces are connected, so it contains their whole path, and @thm-centroid puts $c$ on it.
+
+This answers queries about the marked vertices while vertices get marked, for example the sum of their distances from $v$. Store $\operatorname{dist}(v,c)$ for every ancestor $c$ of $v$ in the centroid tree, $v$ included, found by a DFS of the piece of $c$. These are $O(n\log n)$ numbers. For each centroid $c$ keep three more, over the marked vertices in the piece of $c$: their number $m[c]$, the sum $S[c]$ of their distances to $c$, and the sum $T[c]$ of their distances to the parent of $c$ in the centroid tree. Marking a vertex updates these for its $O(\log n)$ ancestors.
+
+For a query let $c_0=v,c_1,\dots,c_k$ be the ancestors of $v$, from $v$ up to the root. The answer is
+$$
+\begin{aligned}
+S[c_0]+\sum_{i=1}^k\Bigl(&S[c_i]-T[c_{i-1}]\\
+&{}+\bigl(m[c_i]-m[c_{i-1}]\bigr)\operatorname{dist}(v,c_i)\Bigr).
+\end{aligned}
+$$
+Term $i$ counts the marked vertices $u$ that are in the piece of $c_i$ but not in that of $c_{i-1}$. Their lowest common ancestor with $v$ is $c_i$, so $\operatorname{dist}(u,v)=\operatorname{dist}(u,c_i)+\operatorname{dist}(c_i,v)$. Both operations cost $O(\log n)$.
