@@ -1,0 +1,168 @@
+# Algorithms stage 8, 1800-2200 (meta/SPEC.md §17.17). List decided 2026-12-29 in a meeting (coach,
+# prover, curriculum critic) that the owner delegated; he can still change it.
+# Two lines. `topics`: problems, topics in learning order, problems from easy to hard.
+# `theory`: what to read, write in C++, prove and hand in. With it MIT 6.046 is complete.
+# Titles, judges, ratings and links are not written here: they come from the notes and resource files.
+# The rest of the stage is contests: about six rounds, each with the missed problems solved afterwards.
+topics:
+- title: Order and Choice
+  read:
+  - cs/greedy/greedy-exchange
+  - cs/heaps/heap-techniques
+  problems:
+  - res-codeforces-permutation-restoration
+  - res-codeforces-shop-game
+  - res-codeforces-choosing-flowers
+  - res-codeforces-weights-division-easy-version
+  - res-codeforces-omkar-and-medians
+  - res-codeforces-keep-the-average-high
+  - res-codeforces-learning-to-paint
+  - res-codeforces-pokemon-army-hard-version
+  optional:
+  - res-codeforces-learning-to-paint
+  - res-codeforces-pokemon-army-hard-version
+- title: The Best Possible Value
+  read:
+  - cs/algorithm-patterns/binary-search-on-the-answer
+  - cs/sorting/ternary-search
+  - cs/algorithm-patterns/thresholds
+  problems:
+  - res-codeforces-bomb
+  - res-codeforces-magic-ship
+  - res-codeforces-breaking-the-wall
+  - res-codeforces-odd-even-subsequence
+  - res-codeforces-minimax-problem
+  - res-codeforces-yet-another-yet-another-task
+  - res-codeforces-max-median
+  - res-codeforces-restorer-distance
+  optional:
+  - res-codeforces-restorer-distance
+- title: Sums over Many Objects
+  read:
+  - cs/numbers-and-counting/counting-by-contribution
+  - cs/numbers-and-counting/counting-techniques
+  - cs/numbers-and-counting/expected-values
+  problems:
+  - res-codeforces-number-of-simple-paths
+  - res-codeforces-lets-play-osu
+  - res-codeforces-placing-jinas
+  - res-codeforces-messages
+  - res-codeforces-mex-vs-med
+  - res-codeforces-moving-dots
+  - res-codeforces-beautiful-mirrors
+  - res-codeforces-petya-petya-petr-and-palindromes
+  - res-codeforces-flexible-string-revisit
+  optional:
+  - res-codeforces-flexible-string-revisit
+- title: Divisors
+  read:
+  - math/discrete/number-theory/sieve-of-eratosthenes
+  - cs/numbers-and-counting/divisors-and-factorisation
+  - cs/numbers-and-counting/gcd-techniques
+  problems:
+  - res-codeforces-modular-stability
+  - res-codeforces-two-divisors
+  - res-codeforces-new-year-concert
+  - res-codeforces-gcd-of-an-array
+  - res-codeforces-the-number-of-pairs
+  - res-codeforces-counting-rhyme
+  - res-codeforces-divan-and-kostomuksha-easy-version
+  - res-codeforces-chain-reaction
+  optional:
+  - res-codeforces-chain-reaction
+- title: Operations
+  read:
+  - math/discrete/proof/state-machines
+  - cs/search-and-bits/bit-techniques
+  - cs/greedy/invariants-of-operations
+  problems:
+  - res-codeforces-yet-another-problem
+  - res-codeforces-domino-for-young
+  - res-codeforces-xor-gun
+  - res-codeforces-big-brush
+  - res-codeforces-five-hundred-and-five
+  - res-codeforces-the-human-equation
+  - res-codeforces-swaps-again
+  - res-codeforces-zero-one-tree
+  - res-codeforces-permutation-shift
+  optional:
+  - res-codeforces-permutation-shift
+- title: Constructions and Interaction
+  read:
+  - cs/greedy/construction-techniques
+  - cs/greedy/construction-arguments
+  - cs/algorithm-patterns/interactive-problems
+  problems:
+  - res-codeforces-take-a-guess
+  - res-codeforces-unique-palindromes
+  - res-codeforces-strange-device
+  - res-codeforces-no-palindromes
+  - res-codeforces-mahmoud-and-ehab-and-the-binary-string
+  - res-codeforces-edge-split
+  - res-codeforces-interactive-lowerbound
+  - res-codeforces-arithmetic-progression
+  - res-codeforces-equal-tree-sums
+  optional:
+  - res-codeforces-arithmetic-progression
+  - res-codeforces-equal-tree-sums
+theory:
+- title: Approximation
+  read:
+  - cs/approximation-algorithms/approximation-algorithms
+  prove:
+  - thm-vertex-cover-2-approx
+  - thm-set-cover-greedy
+  - thm-metric-tsp-2-approx
+  homework:
+  - prob-mit6046s15-9-q1
+- title: Fixed parameters
+  read:
+  - cs/approximation-algorithms/fixed-parameter-algorithms
+  code:
+  - id: vertex-cover-branching
+    title: Vertex cover by branching
+    block: thm-vertex-cover-branching
+  prove:
+  - thm-vertex-cover-branching
+  - thm-vertex-cover-kernel
+  homework:
+  - prob-mit6046s15-9-q2
+- title: Linear programming and duality
+  read:
+  - math/combinatorial-optimization/polyhedra/fourier-motzkin
+  - math/combinatorial-optimization/polyhedra/farkas-lemma
+  - math/combinatorial-optimization/polyhedra/lp-duality
+  - cs/approximation-algorithms/linear-programming
+  prove:
+  - thm-weak-duality
+  - thm-strong-duality
+  - thm-lp-complementary-slackness
+  - prp-flow-dual
+  homework:
+  - prob-mit6046s15-8-q1
+- title: Cryptography
+  read:
+  - math/discrete/number-theory/chinese-remainder-theorem
+  - math/discrete/number-theory/rsa
+  - math/discrete/number-theory/primitive-roots
+  - math/discrete/number-theory/diffie-hellman
+  - cs/message-integrity/cryptographic-hash-functions
+  - cs/public-key-encryption/public-key-cryptography
+  prove:
+  - thm-rsa-correct
+  - prp-birthday-attack
+- title: Distributed algorithms
+  read:
+  - cs/algorithm-topics/distributed-algorithms
+  prove:
+  - thm-no-symmetric-leader
+  - thm-luby
+  homework:
+  - prob-mit6046s15-10-q1
+- title: Cache-oblivious algorithms
+  read:
+  - cs/data-structure-models/cache-oblivious-algorithms
+  prove:
+  - prp-co-median
+  - prp-co-matrix
+  - thm-veb-layout
