@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-12-03 from Stanford CS336 (Spring 2025), Lecture 10 (handling dynamic workloads: iteration-level scheduling, selective batching, PagedAttention in vLLM), in our own wording; the fragmentation count and the figure are our own. -->
 
-Training sees a dense block of tokens, a batch of sequences of equal length. A server sees a ragged stream: requests arrive at different times, have different prompt lengths, finish after different numbers of tokens, and often share a prefix (a system prompt, or several samples for one prompt). Batching is needed for throughput (@prp-generation-latency), so the system must batch such a stream.
+How does a server batch requests that arrive at different times and have different lengths, without wasting memory? Training sees a dense block of tokens, a batch of sequences of equal length. A server sees a ragged stream: requests arrive at different times, have different prompt lengths, finish after different numbers of tokens, and often share a prefix (a system prompt, or several samples for one prompt). Batching is needed for throughput (@prp-generation-latency), so the system must batch such a stream.
 
 ::: {#def-continuous-batching .definition name="Iteration-level scheduling and selective batching"}
 
