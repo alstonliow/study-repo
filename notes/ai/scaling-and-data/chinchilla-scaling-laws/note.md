@@ -5,7 +5,7 @@ requires: [ai/language-models/transformer-resource-accounting]
 status: draft
 ---
 
-<!-- Added 2026-12-03 from the Stanford CS336 (Spring 2025) Assignment 3 handout (section 2, scaling laws from IsoFLOPs profiles, after Hoffmann et al. 2022, "Chinchilla"), in our own wording. The parametric-loss derivation of the optimal exponents is our own calculation; the loss form, the constants A, B, alpha and beta used in the example are illustrative values we chose, not fitted values from any paper. Kaplan et al. (2020) and Hoffmann et al. (2022) are not in raw/ and are not registered as resources. TODO: register them if the owner supplies the papers. -->
+<!-- Added 2026-12-03 from the Stanford CS336 (Spring 2026) Assignment 3 handout (section 2, scaling laws from IsoFLOPs profiles, after Hoffmann et al. 2022, "Chinchilla"), in our own wording. The parametric-loss derivation of the optimal exponents is our own calculation; the loss form, the constants A, B, alpha and beta used in the example are illustrative values, not fitted here; they are close to the published Chinchilla fit (from memory, not checked). The vertex and regression formulas (2026-12-29) are our own. Kaplan et al. (2020) and Hoffmann et al. (2022) are not in raw/ and are not registered as resources. TODO: register them if the owner supplies the papers. -->
 
 How should a fixed compute budget be split between a bigger model and more training data? Small experiments answer it, if the answer follows a smooth law that can be extrapolated.
 
@@ -24,6 +24,23 @@ $$
 by linear regression of $\log N_{\text{opt}}$ and $\log D_{\text{opt}}$ on $\log C_i$, and extrapolate to the target budget.
 
 :::
+
+The fit needs only two formulas. For three runs at sizes equally spaced in $\ln N$, spacing $h$, with losses $y_0,y_1,y_2$ and $y_1$ smallest, the vertex of the parabola through them is at
+$$
+\ln N=\ln N_1+\frac{h\,(y_0-y_2)}{2\,(y_0-2y_1+y_2)},
+$$
+where $N_1$ is the middle size. The line through the points $(x_i,z_i)=(\ln C_i,\ln N_{\text{opt}}(C_i))$ with least squared error has
+$$
+\begin{aligned}
+a&=\frac{\sum_i(x_i-\bar x)(z_i-\bar z)}{\sum_i(x_i-\bar x)^2},\\
+\ln c&=\bar z-a\bar x,
+\end{aligned}
+$$
+with $\bar x,\bar z$ the means.
+
+Taking the best run of a budget instead of the vertex snaps $N_{\text{opt}}$ to the sizes that were tried; @exm-chinchilla-scaling-laws-isoflops-run compares the two.
+
+A budget can also be read as time: a machine that sustains $R$ FLOP/s for $t$ seconds spends $C=Rt$, and the fitted law says how large the model should be for, say, one night of training.
 
 Since $N_{\text{opt}}D_{\text{opt}}=C/6$, the exponents satisfy $a+b=1$ exactly. A model for the loss explains where they come from.
 
@@ -51,7 +68,7 @@ so $a=\beta/(\alpha+\beta)$ and $b=\alpha/(\alpha+\beta)$.
 
 ::: {#exm-scaling-numbers .example name="Illustrative numbers"}
 
-Take $A=400$, $B=410$, $\alpha=0.34$, $\beta=0.28$ (illustrative). Then $a=0.28/0.62=0.45$ and $b=0.55$. The optimal size at $C=10^{20}$ FLOPs is $N_{\text{opt}}=0.63\times10^9$ parameters (checked by a numerical search over $N$), and at $C=10^{22}$ it is $5.04\times10^{9}$: a $100\times$ larger budget calls for a model $100^{0.45}=8.0$ times larger and $100^{0.55}=12.5$ times more data. If $\alpha=\beta$, both exponents equal $\tfrac12$ and the optimal number of tokens per parameter does not change with scale.
+Take $A=400$, $B=410$, $\alpha=0.34$, $\beta=0.28$ (illustrative; close to the values published for Chinchilla, not checked against the paper). Then $a=0.28/0.62=0.45$ and $b=0.55$. The optimal size at $C=10^{20}$ FLOPs is $N_{\text{opt}}=0.63\times10^9$ parameters (checked by a numerical search over $N$), and at $C=10^{22}$ it is $5.04\times10^{9}$: a $100\times$ larger budget calls for a model $100^{0.45}=8.0$ times larger and $100^{0.55}=12.5$ times more data. If $\alpha=\beta$, both exponents equal $\tfrac12$ and the optimal number of tokens per parameter does not change with scale.
 
 :::
 
