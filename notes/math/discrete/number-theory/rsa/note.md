@@ -9,11 +9,7 @@ status: draft
 
 ## Public-key cryptography
 
-::: {#rmk-rsa-public-key .remark name="A lock anyone can close"}
-
-In private-key cryptography, Alice and Bob share a secret beforehand. In *public-key* cryptography, Bob publishes a *public key* that anyone can use to encrypt a message to him, and keeps a *private key* that only he can use to decrypt. Alice can write to Bob securely without ever having met him. Compare Diffie–Hellman (@sec-math-discrete-number-theory-diffie-hellman), which agrees on a shared key but does not encrypt.
-
-:::
+How can anyone send Bob a message that only Bob can read, without first sharing a secret with him? In *public-key* cryptography, Bob publishes a *public key* that anyone can use to encrypt, and keeps a *private key* that only he can use to decrypt. Diffie–Hellman (@sec-math-discrete-number-theory-diffie-hellman) solves a different problem: it agrees on a shared key but does not encrypt.
 
 ## The scheme
 
@@ -68,19 +64,13 @@ $D(E(x))=x$ for every $x\in\{0,1,\dots,N-1\}$.
 
 :::
 
+A run with $N=55$, including a message that is not coprime to $N$, is in @exm-rsa-decrypt-steps.
+
 ## Security and practice
 
-::: {#rmk-rsa-security .remark name="Why it is believed secure"}
+RSA rests on an assumption, not a proof: given $N$, $e$ and $x^e\bmod N$, there is no efficient way to find $x$. Trying all $x$ takes about $N$ steps. Factoring $N$ into $p$ and $q$ would reveal $d$, but no efficient factoring algorithm is known.
 
-RSA rests on an assumption, not a proof: given $N$, $e$ and $x^e\bmod N$, there is no efficient way to find $x$. Trying all $x$ takes about $N$ steps. Factoring $N$ into $p$ and $q$ would reveal $d$, but no efficient factoring algorithm is known. The security of RSA has not been proved.
-
-:::
-
-::: {#rmk-rsa-practice .remark name="Why it is practical"}
-
-Bob's work is easy. Testing whether a number is prime takes time polynomial in its number of bits, so he picks random numbers of the right size until two are prime. Encryption and decryption are modular exponentiations: square-and-multiply (@sec-math-discrete-number-theory-modular-exponentiation) needs $O(\log N)$ multiplications of $O(\log N)$-bit numbers, about $O((\log N)^3)$ bit operations in all.
-
-:::
+Bob's work is easy. Testing whether a number is prime takes time polynomial in its number of bits (not proved here), so he picks random numbers of the right size until two are prime. Encryption and decryption are modular exponentiations: square-and-multiply (@sec-math-discrete-number-theory-modular-exponentiation) needs $O(\log N)$ multiplications of $O(\log N)$-bit numbers, about $O((\log N)^3)$ bit operations in all.
 
 ::: {#thm-prime-number-theorem .theorem name="Prime Number Theorem"}
 
@@ -88,8 +78,4 @@ Let $\pi(n)$ be the number of primes $\le n$. Then $\pi(n)\ge\dfrac n{\ln n}$ fo
 
 :::
 
-::: {#rmk-rsa-pnt .remark name="Primes are common enough"}
-
-The theorem is stated without proof; the usual proofs need complex analysis. It means that about one $512$-bit number in $\ln2^{512}\approx355$ is prime, so a random search finds a prime quickly.
-
-:::
+This theorem is not proved here; the usual proofs need complex analysis. It means that about one $512$-bit number in $\ln2^{512}\approx355$ is prime, so a random search finds a prime quickly.
