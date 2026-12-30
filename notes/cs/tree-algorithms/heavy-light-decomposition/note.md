@@ -36,7 +36,9 @@ Run a depth-first search that visits the heavy child of each vertex *first*, and
 
 :::
 
-The numbering takes two passes of the DFS: one computes sizes and heavy children, the other numbers the vertices heavy-first and records the head of each path.
+The numbering takes two passes of the DFS: one computes sizes and heavy children, the other numbers the vertices heavy-first and records the head of each path. Call $\mathrm{Sizes}(\mathrm{root})$, then $\mathrm{Decompose}(\mathrm{root},\mathrm{root})$.
+
+The path query also needs the parent and the depth $d$ of each vertex. Set $d(\mathrm{root})=0$. In Sizes, before the recursive call on a child $u$ of $v$, set $\mathrm{parent}(u)\gets v$ and $d(u)\gets d(v)+1$.
 
 ```{=latex}
 \begin{algorithm}
@@ -85,7 +87,7 @@ Store the value of vertex $v$ at position $\mathrm{pos}(v)$ of a segment tree fo
 
 :::
 
-The path query walks up from both ends, one heavy path at a time, with $\operatorname{Query}(l,r)$ the range query of the segment tree.
+The path query walks up from both ends, one heavy path at a time, with $\operatorname{Query}(l,r)$ the range query of the segment tree. @exm-hld-2 runs one query in numbers.
 
 ```{=latex}
 \begin{algorithm}
@@ -116,8 +118,8 @@ The path maximum from $7$ to $10$ in @exm-hld-2: two jumps over light edges and 
 
 ::: {#exm-hld-1 .example name="Path maximum"}
 
-For a path graph rooted at one end there is a single heavy path, so a path query is one range query. For a "caterpillar" with spine $1\!-\!2\!-\!3$ and a leaf $4$ attached to $2$, the heavy path is $1,2,3$ (or $1,2,4$) and $4$ is its own path; the query from $4$ to $3$ takes one range for $\{4\}$ and one for $\{2,3\}$.
+For a path graph rooted at one end there is a single heavy path, so a path query is one range query. For a "caterpillar" with spine $1\!-\!2\!-\!3$ and a leaf $4$ attached to $2$, the children $3$ and $4$ of $2$ tie. If $3$ is chosen as the heavy child, the heavy path is $1,2,3$ and $4$ is alone. The query from $4$ to $3$ then takes one range for $\{4\}$ and one for $\{2,3\}$.
 
 :::
 
-Subtree queries use the range $[\mathrm{pos}(v),\mathrm{pos}(v)+s(v)-1]$ of the same layout. Edge values are stored at the deeper endpoint, and the final range of a path query then excludes the lowest common ancestor. Lazy propagation (@sec-cs-range-queries-lazy-propagation) gives range updates along a path. Compared with link-cut trees (@sec-cs-advanced-data-structures-link-cut-trees), heavy-light decomposition needs a static tree but is shorter to write.
+Subtree queries use the range $[\mathrm{pos}(v),\mathrm{pos}(v)+s(v)-1]$ of the same layout. Edge values are stored at the deeper endpoint. The final range of a path query is then $[\mathrm{pos}(u)+1,\mathrm{pos}(w)]$, which leaves out the lowest common ancestor $u$ and is empty if $u=w$. Lazy propagation (@sec-cs-range-queries-lazy-propagation) gives range updates along a path. Compared with link-cut trees (@sec-cs-advanced-data-structures-link-cut-trees), heavy-light decomposition needs a static tree but is shorter to write.
