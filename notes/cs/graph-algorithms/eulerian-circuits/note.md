@@ -7,7 +7,9 @@ status: draft
 
 <!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 6 (Eulerian circuit and its constructive proof), in our own wording; proofs written out in steps. The example and figure are our own; the trace was checked by computation. -->
 
-A connected graph has an Euler tour (a closed walk using every edge once) if and only if every vertex has even degree (@thm-euler-1736). The constructive proof becomes a linear-time algorithm: walk until stuck, then splice in further closed walks found from vertices on the way.
+<!-- 2026-12-30: path cases, directed conditions and the modelling paragraphs are our own wording; the path algorithm, the orientation and the colouring were checked by script on random multigraphs. -->
+
+How can a program find a walk that uses every edge exactly once? A closed walk of this kind is an *Euler tour*; one with two different ends is an *Euler path*. A connected graph has an Euler tour if and only if every degree is even (@thm-euler-1736). The algorithm is to walk until stuck, then splice in further closed walks from vertices already on the way.
 
 ::: {#def-hierholzer .definition name="Hierholzer's algorithm"}
 
@@ -38,6 +40,8 @@ Keep a stack of vertices, starting with $s$, and mark edges as used. While the s
 ::: {#fig-eulerian-circuits-2 .animation}
 Hierholzer's algorithm on the graph of @exm-eulerian-circuits-1: the stack $S$ and the output $C$.
 :::
+
+To program it, give each edge a number, put it in the lists of both ends, and mark the number when the edge is used. Keep for each vertex the position of the next list entry to try, and use the explicit stack: recursion could reach depth $|E|$.
 
 ::: {#thm-hierholzer .theorem name="Hierholzer's algorithm"}
 
@@ -91,4 +95,27 @@ The circuit of @exm-eulerian-circuits-1, edges numbered in tour order. The first
 
 :::
 
-If exactly two vertices have odd degree, start at one of them: the algorithm returns an Euler path ending at the other. In a directed graph the condition is $\deg^+(v)=\deg^-(v)$ for every $v$ (and the edges in one strongly connected component), and the same algorithm follows out-edges. Check connectivity separately, and use an explicit stack: recursion depth can reach $|E|$.
+## Paths and directed graphs
+
+Isolated vertices do not matter: only the edges have to lie in one component (ignoring directions).
+
+| wanted | degree condition | start |
+|---|---|---|
+| tour | all degrees even | any end of an edge |
+| path $s$ to $t$ | only $s$, $t$ odd | $s$ |
+| directed tour | $\deg^+=\deg^-$ everywhere | any tail of an edge |
+| directed path | one extra edge out at $s$, in at $t$ | $s$ |
+
+A directed path from $s$ to $t\ne s$ needs $\deg^+(s)=\deg^-(s)+1$, $\deg^-(t)=\deg^+(t)+1$ and $\deg^+=\deg^-$ at every other vertex. Here $\deg^+$ counts the edges leaving a vertex.
+
+The same algorithm finds all four, following out-edges in a directed graph, where the final reversal is essential. For a path, the proof above changes in one place. By the count of step 1, the first walk, from $s$, can stop only at $t$. Removing it leaves a tour condition at every vertex, so the closed walks are spliced in as before.
+
+So first test the degree condition, then run the algorithm. All edges were reached exactly when the returned list has $|E|+1$ vertices.
+
+## Using it as a model
+
+**Objects as edges.** Suppose every object must be used exactly once, and neighbours in the answer must match at their ends. Make each object an edge between its two ends. For example, a chain of dominoes whose touching halves carry equal numbers is an Euler path on the numbers. More generally, let each object have a left part and a right part, and let one object follow another exactly when these parts agree. Then the parts are the vertices and each object is a directed edge.
+
+**Pairing the odd vertices.** A graph has an even number of odd vertices. Join them in pairs by extra edges; now all degrees are even, so every component with an edge has an Euler tour. Removing the extra edges cuts these tours into trails.
+
+**Alternate edges.** If a tour has an even number of edges, colour them alternately. Then every vertex gets equally many edges of each colour.
