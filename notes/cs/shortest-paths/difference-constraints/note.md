@@ -7,10 +7,9 @@ status: draft
 ---
 
 <!-- Added 2026-11-26 from Stanford CS 97SI (Winter 2011-12), Lecture 7, in our own wording; proofs written out in steps. The examples and figure are our own; values checked by computation. -->
+<!-- 2026-12-30: the statement on the largest difference x_t - x_s and its proof are our own, checked by brute force. -->
 
-Some systems of linear inequalities are shortest-path problems in disguise. Bellman–Ford (@thm-bellman-ford) then either solves them or proves them infeasible.
-
-A system in five unknowns is worked in @exm-difference-constraints-five-variables.
+Given bounds on differences, such as $x_2-x_1\le3$ and $x_3-x_2\le-2$, can all of them hold at once, and for which values? Each bound looks like the triangle inequality of shortest paths. So the system is a graph, and Bellman–Ford (@thm-bellman-ford) either solves it or proves that it has no solution.
 
 ::: {#def-difference-constraints .definition name="System of difference constraints, constraint graph"}
 
@@ -75,7 +74,7 @@ The constraint graph of @exm-difference-constraints-1 (faint edges of weight $0$
 
 :::
 
-The whole method is the graph of @def-difference-constraints followed by one Bellman–Ford run:
+A system in five unknowns is worked in @exm-difference-constraints-five-variables. The whole method is the graph of @def-difference-constraints followed by one Bellman–Ford run:
 
 ```{=latex}
 \begin{algorithm}
@@ -100,4 +99,14 @@ Bellman–Ford on the constraint graph of @exm-difference-constraints-1 (without
 The same graph with the extra constraint $x_1-x_3\le-2$ of @exm-difference-constraints-1: the passes never settle, and the cycle $1\to2\to3\to1$ of weight $-1$ shows that there is no solution.
 :::
 
-Constraints $x_j-x_i\ge c$ become $x_i-x_j\le-c$, and $x_j-x_i=c$ becomes two constraints. A solution stays a solution after adding a constant to every variable, so a problem asking for a particular value of one variable (or for $x_n-x_1$ as large as possible) is answered by the distances from that variable instead of from $0$. With integer $c_{ij}$ the solution is integral.
+Constraints $x_j-x_i\ge c$ become $x_i-x_j\le-c$, and $x_j-x_i=c$ becomes two constraints. Adding one constant to every variable keeps a solution a solution. With integer $c_{ij}$ the solution $x_i=\delta(i)$ is integral.
+
+**How large can a difference be?** First test from vertex $0$ that the system is feasible. Then drop vertex $0$. The largest value of $x_t-x_s$ over all solutions is the distance $\delta(s,t)$ from $s$ to $t$. If $t$ is not reachable from $s$, the difference has no upper bound.
+
+1. *Upper bound.* Adding the constraints along a path from $s$ to $t$ gives $x_t-x_s\le$ its weight. So $x_t-x_s\le\delta(s,t)$.
+
+2. *Equality is possible.* Add the constraint $x_s-x_t\le-\delta(s,t)$, an edge $t\to s$. A cycle through this edge is the edge plus a path from $s$ to $t$, so its weight is at least $0$. The larger system is still feasible, and its solutions have $x_t-x_s\ge\delta(s,t)$.
+
+3. *Unreachable $t$.* Add $x_s-x_t\le-M$ for any $M$. Without a path from $s$ to $t$ the new edge closes no cycle, so the system stays feasible with $x_t-x_s\ge M$.
+
+Testing from $s$ alone is not enough. A run from $s$ does not see a negative cycle that $s$ cannot reach.
