@@ -1,0 +1,42 @@
+# Stanford CS234 assignments, Winter 2026, the programming side (handouts and starter code are public on the course page;
+# no code is copied), as a resource (meta/SPEC.md §17.12): projects for the AI learning path (§17.17).
+# Their written questions are the homework nodes of res-stanford-cs234-hw. No source keys come from here.
+# DRAFT for owner review. Parts, as the handouts count them:
+#   river-swim:       assignment 1, problem 4, parts a to d (4)
+#   policy-gradients: assignment 2, section 2.5, one part per file to complete (network_utils, policy, policy_gradient,
+#                     baseline_network, ppo: 15 functions), and the runs of writeup question d (6)
+#   preferences:      assignment 3, problem 1 parts d, e, f and problem 2 parts c, d, e, g (7)
+#   dpo:              assignment 3, problem 3, parts a to e (5)
+# Locator = assignment and problem of its handout. Titles are our own short titles. Node ids are stable.
+id: res-stanford-cs234-projects
+kind: homework
+title: Stanford CS234 Assignment Code (Winter 2026)
+status: draft
+editions:
+- id: 2026-winter
+  current: true
+nodes:
+- id: res-stanford-cs234-projects-river-swim
+  kind: project
+  title: "RiverSwim: value and policy iteration"
+  url: https://web.stanford.edu/class/cs234/assignments/a1/CS234_A1_Questions.pdf
+  at:
+    2026-winter: '1.4'
+- id: res-stanford-cs234-projects-policy-gradients
+  kind: project
+  title: Policy gradients and PPO
+  url: https://web.stanford.edu/class/cs234/assignments/a2/CS234_A2_Questions.pdf
+  at:
+    2026-winter: '2.2'
+- id: res-stanford-cs234-projects-preferences
+  kind: project
+  title: "Hopper: PPO and a reward learned from preferences"
+  url: https://web.stanford.edu/class/cs234/assignments/a3/hw3_questions.pdf
+  at:
+    2026-winter: '3.2'
+- id: res-stanford-cs234-projects-dpo
+  kind: project
+  title: "Hopper: direct preference optimization"
+  url: https://web.stanford.edu/class/cs234/assignments/a3/hw3_questions.pdf
+  at:
+    2026-winter: '3.3'
