@@ -216,13 +216,13 @@ The scalar RNN of @exm-rnn-gradient-flow unrolled over four steps. Backpropagati
 \draw[faint] (0,0) circle (1.2);
 \draw[->, emph] (0,0) -- (2.2,1.4) node[tick, right] {$\mathbf g$};
 \draw[->, hl] (0,0) -- (1.01,0.64) node[tick, below right, text=accent] {clipped};
-\node[tick] at (-0.6,-0.6) {$\tau$};
+\node[tick] at (-0.6,-0.6) {$c$};
 \draw[faint] (0,0) -- (-0.85,-0.85);
 \end{tikzpicture}
 \end{center}
 ```
 
-Gradient clipping by norm: a gradient longer than the threshold $\tau$ is rescaled onto the ball of radius $\tau$, keeping its direction
+Gradient clipping by norm: a gradient longer than the threshold $c$ is rescaled onto the ball of radius $c$, keeping its direction
 
 :::
 
