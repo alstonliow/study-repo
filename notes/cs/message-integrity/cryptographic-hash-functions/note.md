@@ -8,11 +8,11 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 21 and Recitation 11, in our own wording; proofs written out in steps. -->
 
-The hash functions of hash tables (@sec-cs-data-structures-hashing) only need to spread keys evenly. A *cryptographic* hash function must also resist an adversary who is trying to make it fail.
+What must a hash function guarantee when an adversary, not chance, chooses the inputs? The hash functions of hash tables (@sec-cs-data-structures-hashing) only need to spread keys evenly. A *cryptographic* hash function must also resist an adversary who is trying to make it fail.
 
 ::: {#def-crypto-hash .definition name="Cryptographic hash function"}
 
-A *cryptographic hash function* is a fixed, public, deterministic function $h:\{0,1\}^*\to\{0,1\}^d$ that maps strings of any length to $d$-bit *digests* (for SHA-256, $d=256$), computable in time linear in the input. Its security is stated through what a polynomial-time adversary cannot do, except with negligible probability.
+A *cryptographic hash function* is a fixed, public, deterministic function $h:\{0,1\}^*\to\{0,1\}^d$ that maps strings of any length to $d$-bit *digests* (for SHA-256, $d=256$), computable in time linear in the input. Its security is stated through what a polynomial-time adversary cannot do, except with *negligible* probability (smaller than $1/d^c$ for every $c$ and all large $d$).
 
 :::
 
@@ -40,11 +40,13 @@ If $h$ is collision resistant, it is target collision resistant.
 
 ::: {.proof}
 
-An algorithm that, given $x$, finds $x'\ne x$ with $h(x')=h(x)$ also finds a collision: run it on any $x$ and output the pair $(x,x')$. So if collisions are infeasible to find, so are second preimages.
+An algorithm that, given $x$, finds $x'\ne x$ with $h(x')=h(x)$ also finds a collision: draw $x$ in the way that algorithm expects, run it, and output the pair $(x,x')$. This succeeds just as often. So if collisions are infeasible to find, so are second preimages.
 
 :::
 
-One-wayness does not follow from collision resistance in general, and neither implies the other in every construction; but a random oracle has all five properties.
+Neither one-wayness nor collision resistance implies the other. If $h$ is one-way, then $h'(x)=h(x\text{ without its last bit})$ is one-way, but $x0$ and $x1$ collide.
+
+If $h$ is collision resistant, let $h'(x)=0\,\|\,x$ for $|x|=d$ and $1\,\|\,h(x)$ otherwise. It is collision resistant, but a digest $0\,\|\,x$ is trivially inverted. A random oracle has all five properties.
 
 ::: {#prp-birthday-attack .proposition name="Birthday attack"}
 
@@ -54,17 +56,17 @@ For a random oracle with $d$-bit outputs, about $2^{d/2}$ queries suffice to fin
 
 ::: {.proof}
 
-1. With $q$ distinct queries, the probability that no two answers agree is $\prod_{i<q}(1-i/2^d)\le e^{-q(q-1)/2^{d+1}}$ (as in @prp-no-collision-exact), which is at most $e^{-1/2}$ once $q\ge2^{d/2}+1$.
+1. With $q$ distinct queries, the probability that no two answers agree is $\prod_{i<q}(1-i/2^d)\le e^{-q(q-1)/2^{d+1}}$ (as in @prp-no-collision-exact), which is at most $e^{-1/2}$ once $q\ge2^{d/2}+1$. In the other direction, by the union bound over pairs, $q$ queries collide with probability at most $q(q-1)/2^{d+1}$, so far fewer than $2^{d/2}$ queries rarely succeed.
 
-2. Each query hits a given $y$ with probability $2^{-d}$, so about $2^d$ queries are needed to hit it with constant probability.
+2. Each new query hits a given $y$ with probability $2^{-d}$, so $q$ distinct queries hit it with probability $1-(1-2^{-d})^q$. This is at most $q\,2^{-d}$ by the union bound, so far fewer than $2^d$ queries rarely succeed. For $q=2^d$ it is at least $1-e^{-1}$.
 
 :::
 
-So a $d$-bit hash offers only $d/2$ bits of security against collisions, which is why digests of $256$ bits are used.
+So a $d$-bit hash offers only $d/2$ bits of security against collisions, which is why digests of $256$ bits are used. The numbers for $d=16$ are in @exm-hash-birthday.
 
 ## Applications
 
-1. *Password storage:* store $h(\text{password})$, not the password; one-wayness keeps a stolen file from revealing passwords. Each user gets a random *salt* $s$, storing $(s,h(s\,\|\,\text{password}))$, so that precomputed tables are useless.
+1. *Password storage:* store $h(\text{password})$, not the password, so that a stolen file does not show the passwords. This does not protect a weak password: a thief hashes likely passwords and compares. Each user gets a random *salt* $s$, storing $(s,h(s\,\|\,\text{password}))$, so that precomputed tables are useless and every user must be attacked separately.
 2. *File integrity:* publish $h(F)$; a corrupted or replaced file is detected. This needs target collision resistance.
-3. *Commitments:* to commit to a bid $x$ without revealing it, publish $h(r\,\|\,x)$ for a random $r$; later reveal $r$ and $x$. Hiding needs one-wayness (and the random $r$), binding needs collision resistance.
+3. *Commitments:* to commit to a bid $x$ without revealing it, publish $h(r\,\|\,x)$ for a random $r$; later reveal $r$ and $x$. Binding needs collision resistance. Hiding needs more than one-wayness, which still allows $h$ to leak part of $x$; a random oracle gives it. In an auction $h$ must also be non-malleable, or a rival turns your commitment to $x$ into one to $x+1$.
 4. *Digital signatures:* sign $h(M)$ instead of a long message $M$ (@sec-cs-public-key-encryption-public-key-cryptography).
