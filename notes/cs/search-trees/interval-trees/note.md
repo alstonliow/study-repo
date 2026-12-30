@@ -6,7 +6,7 @@ aliases: [cs/data-structures/interval-trees]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-12-09 after CLRS 3e, Section 14.3, in our own words; proofs written out in steps. Builds on @def-subtree-augmentation. -->
+<!-- Added 2026-12-09 after CLRS 3e, Section 14.3, in our own words; proofs written out in steps. Builds on @def-subtree-augmentation. 2026-12-30: the update of max in a red-black tree written out, after Section 14.2, in our own words. -->
 
 Events that occupy a stretch of time are naturally stored as intervals, and a typical query asks which stored events overlap a given period. A red-black tree augmented with one number per node answers this in $O(\lg n)$ time.
 
@@ -28,13 +28,18 @@ For any two closed intervals $i,i'$ exactly one of the following holds: $i$ and 
 
 ::: {#def-interval-tree .definition name="Interval tree"}
 
-An *interval tree* is a red-black tree (@def-red-black-tree) in which every node $x$ stores an interval $x.\mathrm{int}$, ordered by the key $x.\mathrm{int}.\mathrm{low}$, and an extra value
+An *interval tree* is a red-black tree (@def-red-black-tree) in which every node $x$ stores an interval $x.\mathrm{int}$, ordered by the key $x.\mathrm{int}.\mathrm{low}$ (ties are broken by an item number), and an extra value
 $$x.\max=\max\bigl(x.\mathrm{int}.\mathrm{high},\ x.\mathrm{left}.\max,\ x.\mathrm{right}.\max\bigr),$$
 the largest endpoint of any interval in the subtree rooted at $x$ (a missing child contributes $-\infty$). It supports insertion, deletion and the query $\mathrm{search}(i)$: return a node whose interval overlaps $i$, or report that there is none.
 
 :::
 
-Since $x.\max$ is computed from $x$ and its two children in $O(1)$ time, this is a subtree augmentation (@def-subtree-augmentation): by the general maintenance argument insertion and deletion stay $O(\lg n)$, and a rotation repairs the $\max$ values of the two nodes involved in $O(1)$ time. An in-order walk lists the intervals by increasing low endpoint.
+Since $x.\max$ is computed from $x$ and its two children in $O(1)$ time, this is a subtree augmentation (@def-subtree-augmentation). An update must keep every $\max$ correct, and only nodes whose subtree changes are affected.
+
+- *Insertion.* Recompute $\max$ on the path from the new node up to the root. Then run the fix-up of red-black insertion. A rotation gives new children to two nodes, so recompute the lower one first and then the upper one. Recolouring changes no $\max$.
+- *Deletion.* After a node is removed, recompute $\max$ on the path from its parent up to the root. The fix-up then makes at most three rotations, each repaired in the same way.
+
+The path has $O(\lg n)$ nodes and each repair costs $O(1)$, so insertion and deletion stay $O(\lg n)$ (@thm-red-black-operations). An in-order walk lists the intervals by increasing low endpoint.
 
 ```{=latex}
 \begin{algorithm}
