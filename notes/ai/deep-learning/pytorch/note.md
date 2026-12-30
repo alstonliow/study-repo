@@ -146,6 +146,27 @@ An optimizer `opt` holds parameters and updates them from their `.grad`.
 
 :::
 
+::: {#cmd-own-layers .command name="Own layers and optimizers"}
+
+To write a layer without `nn.Linear`, or an optimizer without `torch.optim.AdamW`:
+
+`nn.Parameter(t)`
+: a tensor that `parameters()` lists when it is an attribute of a module
+
+`self.register_buffer(name, t)`
+: a stored tensor that is not learned, such as a table of sines; it moves with `model.to(device)`
+
+`nn.ModuleList(layers)`
+: a list of modules whose parameters are found; those in a plain Python list are not
+
+`nn.init.trunc_normal_(w, std=s, a=-3*s, b=3*s)`
+: normal values cut off at `a` and `b`, which are values, not multiples of `std`
+
+`class Opt(torch.optim.Optimizer)`
+: `__init__` calls `super().__init__(params, defaults)`. `step` loops over `self.param_groups` and each `group["params"]`, keeps moments in `self.state[p]`, and changes `p` under `torch.no_grad()`
+
+:::
+
 ::: {#cmd-save .command name="torch.save, load_state_dict"}
 
 Save the weights, not the model object: `state_dict()` holds the parameters and buffers, and is loaded into a model built the same way.
