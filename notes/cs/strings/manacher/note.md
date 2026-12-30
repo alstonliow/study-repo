@@ -18,17 +18,54 @@ For a string $s_0\dots s_{n-1}$ let $d_1(i)$ be the largest $r\ge1$ such that $s
 
 ::: {#thm-manacher .theorem name="Manacher's algorithm"}
 
-All $d_1(i)$ and $d_2(i)$ can be computed in $O(n)$ time. The procedure for $d_1$ keeps the palindrome $[l,r]$ found so far that has the rightmost right end. For $i\le r$ it starts with $d_1(i)=\min(d_1(l+r-i),\,r-i+1)$, then extends $d_1(i)$ by comparing characters, and updates $[l,r]$ if the new palindrome ends further right. For $i>r$ it starts with $1$. ($d_2$ is computed in the same way.)
+All $d_1(i)$ and $d_2(i)$ can be computed in $O(n)$ time, by one pass for each. A pass keeps the palindrome $[l,r]$ found so far whose right end $r$ is largest. For $i\le r$ it starts from the value at the mirror centre in $[l,r]$, cut off at $r-i+1$. Then it extends by comparing characters.
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{Manacher: both arrays of radii}
+\begin{algorithmic}
+\INPUT A string $s_0\dots s_{n-1}$
+\STATE $l\gets0$; $r\gets-1$ \COMMENT{odd lengths}
+\FOR{$i=0$ \TO $n-1$}
+    \STATE $k\gets1$
+    \IF{$i\le r$}
+        \STATE $k\gets\min\{d_1(l+r-i),\,r-i+1\}$
+    \ENDIF
+    \WHILE{$i-k\ge0$, $i+k<n$ and $s_{i-k}=s_{i+k}$}
+        \STATE $k\gets k+1$
+    \ENDWHILE
+    \STATE $d_1(i)\gets k$
+    \IF{$i+k-1>r$}
+        \STATE $l\gets i-k+1$; $r\gets i+k-1$
+    \ENDIF
+\ENDFOR
+\STATE $l\gets0$; $r\gets-1$ \COMMENT{even lengths}
+\FOR{$i=0$ \TO $n-1$}
+    \STATE $k\gets0$
+    \IF{$i\le r$}
+        \STATE $k\gets\min\{d_2(l+r-i+1),\,r-i+1\}$
+    \ENDIF
+    \WHILE{$i-k\ge1$, $i+k<n$ and $s_{i-k-1}=s_{i+k}$}
+        \STATE $k\gets k+1$
+    \ENDWHILE
+    \STATE $d_2(i)\gets k$
+    \IF{$i+k-1>r$}
+        \STATE $l\gets i-k$; $r\gets i+k-1$
+    \ENDIF
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+```
+
 ::: {.proof}
 
-1. *The starting value is valid.* If $i\le r$, the mirror $j=l+r-i$ of $i$ in $[l,r]$ has a palindrome of radius $d_1(j)$ around it. Inside $[l,r]$ reflection preserves characters, so the same radius works around $i$ as long as it stays inside $[l,r]$, which gives $\min(d_1(j),r-i+1)$ as a lower bound.
+1. *The start is valid.* Let $i\le r$. Reflection $x\mapsto l+r-x$ keeps the letters inside $[l,r]$. It sends the odd centre $i$ to $l+r-i$. It sends the even centre between $i-1$ and $i$ to the centre between $l+r-i$ and $l+r-i+1$. So the radius at the mirror centre also holds at $i$, as far as it stays inside $[l,r]$.
 
-2. *Extending finds the true value.* The loop compares the next pair of characters outside the known radius and stops at the first mismatch, so the final value is exactly $d_1(i)$.
+2. *The result is exact.* The loop stops at the first mismatch or at the end of the string.
 
-3. *Time.* Each successful comparison reaches a position beyond the current $r$ (if the start was $r-i+1$) or no comparison is successful and the loop stops at once (if the start was $d_1(j)<r-i+1$, the palindrome at $j$ is maximal, hence also at $i$). Thus every successful comparison pushes $r$ to the right, and $r\le n$, so the total number of comparisons is $O(n)$.
+3. *Time.* If the mirror radius is smaller than $r-i+1$, its palindrome ends inside $[l,r]$, so the loop fails at once. Otherwise every successful comparison moves the right end past $r$. Hence each pass has at most $n$ successful and $n$ failing comparisons.
 
 :::
 
@@ -58,8 +95,7 @@ For $s=\text{abacaba}$ the odd radii are $d_1=(1,2,1,4,1,2,1)$, so the longest p
 
 :::
 
-::: {#rmk-manacher-1 .remark name="Uses"}
+The longest palindromic substring has length $\max_i\max\{2d_1(i)-1,\;2d_2(i)\}$. The radii also tell in $O(1)$ time whether $s_l\dots s_r$, of length $L=r-l+1$, is a palindrome:
 
-The longest palindromic substring is the maximum of $2d_1(i)-1$ and $2d_2(i)$. For "all palindromes" tasks, the longest palindrome starting at each position is obtained from the radii by a sweep: each centre $i$ with radius $r$ covers the start positions $i-r+1..i$. The radii also answer "is $s[l..r]$ a palindrome?" in $O(1)$ time by checking the radius at the midpoint.
-
-:::
+- for odd $L$, test $d_1\bigl((l+r)/2\bigr)\ge(L+1)/2$;
+- for even $L$, test $d_2\bigl((l+r+1)/2\bigr)\ge L/2$.
