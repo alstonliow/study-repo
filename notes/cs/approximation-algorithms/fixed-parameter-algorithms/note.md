@@ -8,13 +8,13 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lecture 18, in our own wording; proofs written out in steps. -->
 
-An NP-hard problem may still be easy when some *parameter* of the input is small. Our example is *$k$-vertex cover*: given a graph $G=(V,E)$ and an integer $k$, is there a vertex cover with at most $k$ vertices? Let $n=|V|$ and $m=|E|$.
+Can an NP-hard problem be solved exactly and fast when some number attached to the input, a *parameter*, is small? Our example is *$k$-vertex cover*: given a graph $G=(V,E)$ and an integer $k$, is there a vertex cover with at most $k$ vertices? Let $n=|V|$ and $m=|E|$.
 
 Trying all sets of $k$ vertices takes $\binom nk\cdot O(m)=O(n^km)$ time. This is polynomial for each fixed $k$, but the degree grows with $k$, which is useless already for $k=10$ on large graphs.
 
 ::: {#def-fpt .definition name="Fixed-parameter tractable"}
 
-A *parameterised problem* has inputs with a size $n$ and a non-negative integer parameter $k$. It is *fixed-parameter tractable* (FPT) if it can be solved in time $f(k)\cdot n^{O(1)}$ for some computable function $f$, with the exponent of $n$ independent of $k$. Equivalently (as one can show), in time $f(k)+n^{O(1)}$.
+A *parameterised problem* has inputs with a size $n$ and a non-negative integer parameter $k$. It is *fixed-parameter tractable* (FPT) if it can be solved in time $f(k)\cdot n^{O(1)}$ for some computable function $f$, with the exponent of $n$ independent of $k$. Equivalently, in time $f'(k)+n^{O(1)}$ for another computable $f'$, since $f(k)n^c\le f(k)^{c+1}+n^{c+1}$.
 
 :::
 
@@ -76,9 +76,15 @@ Make the graph simple (a vertex with a loop must be in the cover: take it and de
 
 2. After the rule no longer applies, every vertex covers at most $k$ edges, so a cover of size at most $k$ covers at most $k^2$ edges. With more edges the answer is NO.
 
-3. Otherwise there are at most $k^2$ edges, hence at most $2k^2$ non-isolated vertices. The reductions take $O(n+m)$ time, and branching on the kernel takes $O(2^kk^2)$.
+3. Every reduction keeps the answer. If $v$ has degree greater than $k$ or a loop, a cover of $G$ of size at most $k$ contains $v$, and without $v$ it covers $G-v$ with at most $k-1$ vertices; conversely, a cover of $G-v$ of size at most $k-1$ together with $v$ covers $G$. Isolated vertices and repeated edges play no role in a cover.
+
+4. At the end there are at most $k^2$ edges, hence at most $2k^2$ vertices, because each one is an end of an edge.
+
+5. *Time.* Keep the vertices in lists by degree. Removing $v$ costs $O(\deg v)$, and degrees only fall, so the largest degree is found by moving down through the lists once: $O(n+m)$ in all. Branching on the kernel takes $O(2^kk^2)$.
 
 :::
+
+@exm-fpt-vertex-cover-run runs the kernel and the branching together.
 
 ::: {#thm-fpt-kernel .theorem name="FPT means kernelizable"}
 
@@ -90,12 +96,14 @@ A decidable parameterised problem is FPT if and only if it has a kernelization.
 
 1. *Kernel ⇒ FPT:* shrink to size $g(k)$ in polynomial time, then solve the kernel by any algorithm, in time depending on $k$ only.
 
-2. *FPT ⇒ kernel:* suppose an algorithm runs in time $f(k)n^c$. If $n\ge f(k)$, it runs in $n^{c+1}$, polynomial time, so the kernelization can just solve the instance and output a trivial YES or NO instance of constant size. If $n<f(k)$, the instance already has size less than $f(k)$ and is its own kernel.
+2. *FPT ⇒ kernel:* let an algorithm run in time $f(k)n^c$. The kernelization cannot compute $f(k)$ quickly, so it runs the algorithm for $n^{c+1}$ steps. If the algorithm stops, output a fixed small YES or NO instance with parameter $0$, according to its answer (we assume both exist). If not, then $n^{c+1}<f(k)n^c$, so $n<f(k)$ and the input is its own kernel.
 
 :::
 
-::: {#rmk-fixed-parameter-algorithms-approx .remark name="Connection to approximation"}
+## Limits on approximation
 
-FPT algorithms can give approximation schemes: if an optimisation problem has an FPT algorithm in the size $k$ of the optimum, then for small optima it is solved exactly. Conversely, problems believed not to be FPT (such as $k$-clique, which is $\mathrm W[1]$-hard) are not expected to have efficient exact algorithms even for moderate $k$.
+Fixed parameters also tell where approximation must stop. Take a maximisation problem whose solutions have integer values, parameterised by $k$, and an approximation scheme (@def-approximation-ratio) for it that runs in time $f(1/\varepsilon)\,n^{O(1)}$. Run it with $\varepsilon=\frac1{2k}$.
 
-:::
+If $\mathrm{OPT}\ge k$, the answer has value at least $\frac{k}{1+1/(2k)}>k-1$, hence at least $k$. If $\mathrm{OPT}<k$, it is below $k$. So the answer decides the question "is $\mathrm{OPT}\ge k$?" in FPT time. For minimisation, $\mathrm{OPT}\le k$ gives a value of at most $k+\frac12$, so again at most $k$.
+
+Hence a problem that is not FPT has no such scheme. The standard evidence that a problem is not FPT is being $\mathrm W[1]$-hard, as $k$-clique is (not defined or proved here).
