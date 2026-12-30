@@ -172,7 +172,7 @@ Twenty-five steps from $(-4,1)$ on the ravine $f(\mathbf w)=\tfrac12(w_1^2+20w_2
 
 :::
 
-Without the correction the first steps would be tiny: with $g=0.5$ and $\beta_1=0.9$, $m_1=0.05$ instead of $0.5$. Adam is momentum (on $\mathbf{m}$) combined with RMSProp (on $\mathbf{v}$); unlike AdaGrad its denominator does not grow without bound, so its steps do not die out. It is a good default; SGD with momentum and a tuned schedule sometimes generalizes slightly better.
+Without the correction the first steps would be tiny: with $g=0.5$ and $\beta_1=0.9$, $m_1=0.05$ instead of $0.5$. Adam is momentum (on $\mathbf{m}$) combined with RMSProp (on $\mathbf{v}$); unlike AdaGrad its denominator does not grow without bound, so its steps do not die out. It is a good default; SGD with momentum and a tuned schedule sometimes generalizes slightly better. In a program, the step count $t$ starts at $1$ and is shared by all parameters, while each parameter has its own $\mathbf m$ and $\mathbf v$. Some texts scale the rate by $\sqrt{1-\beta_2^t}/(1-\beta_1^t)$ and divide $\mathbf m_t$ by $\sqrt{\mathbf v_t}+\varepsilon$. This differs only in where $\varepsilon$ enters, and only for tiny gradients: with $g=10^{-8}=\varepsilon$ and $\beta_2=0.95$ the first step is $0.18\,\eta$ instead of $0.5\,\eta$.
 
 **Annealing the learning rate.** A fixed learning rate makes the iterates bounce around a minimum at a distance set by the gradient noise. Common *schedules* lower it during training: *step decay* (divide by $2$ to $10$ every few epochs, or when the validation error stops improving), *exponential decay* $\eta_t=\eta_0e^{-kt}$, $1/t$ *decay* $\eta_t=\eta_0/(1+kt)$, and *cosine decay* from $\eta_0$ to $0$ over the run, often after a short linear *warm-up*.
 
