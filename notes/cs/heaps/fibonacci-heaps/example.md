@@ -1,5 +1,36 @@
 <!-- Added 2026-12-09: examples after CLRS 3e (Section 19.3, Figure 19.5) in our own words. -->
 
+::: {#fig-fibonacci-heaps-2}
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+\node[small vertex] (a) at (0,0) {$7$};
+\node[small vertex] (b) at (0.8,0) {$21$};
+\node[small vertex] (c) at (1.6,0) {$18$};
+\node[small vertex] (d) at (2.4,0) {$52$};
+\node[small vertex] (e) at (3.2,0) {$38$};
+\node[small vertex] (e1) at (3.2,-0.9) {$41$};
+\draw (e)--(e1);
+\node[lab,tick] at (1.6,0.5) {root list (degrees $0,0,0,0,1$)};
+\draw[emph,->] (3.8,-0.4) -- (4.6,-0.4);
+\node[small vertex] (A) at (5.4,0) {$7$};
+\node[small vertex] (A1) at (5.0,-0.9) {$21$};
+\node[small vertex] (A2) at (5.8,-0.9) {$18$};
+\node[small vertex] (A3) at (5.8,-1.8) {$52$};
+\draw (A)--(A1) (A)--(A2) (A2)--(A3);
+\node[small vertex] (E) at (7.0,0) {$38$};
+\node[small vertex] (E1) at (7.0,-0.9) {$41$};
+\draw (E)--(E1);
+\node[lab,tick] at (6.2,0.5) {after linking: degrees $2$ and $1$};
+\end{tikzpicture}
+\end{center}
+```
+
+One consolidation by hand. Link $7,21$, then $18,52$ ($18$ on top), then the two roots of degree $1$ ($7$ on top). Root $38$ finds $A[1]$ empty and stays.
+
+:::
+
 ::: {#exm-fibonacci-heap-cascading-cuts .example name="Two decrease-key calls with cascading cuts" level="medium"}
 
 *Problem:* A Fibonacci heap (@def-fibonacci-heap) has three trees. Root $7$ has children $24$, $17$, $23$; root $18$ has the child $21$; root $38$ has children $39$, $41$. Further, $24$ has children $26$ and $46$; $26$ has the child $35$; $17$ has the child $30$; $21$ has the child $52$. The only marked node is $26$. Run `decrease_key(46, 15)` and then `decrease_key(35, 5)`, tracking the potential $\Phi=t+2m$ of @def-fibonacci-heap and checking the bound $\hat c=O(1)$ of @prp-fibonacci-heap-decrease-key.
