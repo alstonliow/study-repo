@@ -5,9 +5,9 @@ requires: [ai/sequence-models/attention-and-transformers]
 status: draft
 ---
 
-<!-- Added 2026-12-03 from Stanford CS336 (Spring 2025), Assignment 1 handout (section 3.4: pre-norm block, RMSNorm, SwiGLU feed-forward network, rotary position embeddings), in our own wording; the scale-invariance and parameter-count propositions, the relative-position theorem with its proof and the numerical check are our own. The pre-norm block itself is in ai/sequence-models/attention-and-transformers (@def-transformer-block). -->
+<!-- Added 2026-12-03 from Stanford CS336, Assignment 1 handout (Spring 2026; section 3.4: pre-norm block, RMSNorm, SwiGLU feed-forward network, rotary position embeddings), in our own wording; the scale-invariance and parameter-count propositions, the relative-position theorem with its proof and the numerical check are our own. 2026-12-29: head width in RoPE, forward pass, initialization (same handout) and the run in example.md added. The pre-norm block itself is in ai/sequence-models/attention-and-transformers (@def-transformer-block). -->
 
-The transformer of @def-transformer-block is the 2017 design. Language models built since 2022 (PaLM, LLaMA, Llama 3, Qwen 2.5) keep its pre-norm skeleton and change three components. They also drop the bias terms of the linear layers.
+The transformer of @def-transformer-block is the 2017 design. Language models such as LLaMA, Llama 3 and Qwen 2.5 keep its pre-norm skeleton and change three components: the normalization, the feed-forward network and the way positions enter. Most of them also drop the bias terms of the linear layers. This note defines the three components and then puts the whole model together.
 
 ::: {#def-rmsnorm .definition name="Root mean square layer normalization (RMSNorm)"}
 
@@ -41,6 +41,7 @@ The *SiLU* (Swish) activation is $\operatorname{SiLU}(x)=x\,\sigma(x)=x/(1+e^{-x
 $$
 \operatorname{FFN}(x)=W_2\bigl(\operatorname{SiLU}(W_1x)\odot W_3x\bigr).
 $$
+Compared with the GLU, SiLU takes the place of the sigmoid, $W_3x$ is the other factor, and $W_2$ maps back to width $d$.
 
 :::
 
@@ -64,17 +65,17 @@ The gating gives the gradient a path that is linear in the other branch; the evi
 
 ::: {#def-rope .definition name="Rotary position embedding (RoPE)"}
 
-Let $d$ be even and $\Theta>0$ a constant. For a position $i$ let $R^i$ be the block-diagonal $d\times d$ matrix with $2\times2$ rotation blocks
+RoPE acts on the queries and keys of one attention head. Let their length $d_h=d/h$ be even, and let $\Theta>0$ be a constant, usually $10^4$. For a position $i=0,1,2,\dots$ let $R^i$ be the block-diagonal $d_h\times d_h$ matrix with $2\times2$ rotation blocks
 $$
-R^i_k=\begin{pmatrix}\cos\theta_{i,k}&-\sin\theta_{i,k}\\ \sin\theta_{i,k}&\cos\theta_{i,k}\end{pmatrix},\qquad \theta_{i,k}=i\,\Theta^{-(2k-2)/d},\quad k=1,\dots,d/2 .
+R^i_k=\begin{pmatrix}\cos\theta_{i,k}&-\sin\theta_{i,k}\\ \sin\theta_{i,k}&\cos\theta_{i,k}\end{pmatrix},\qquad \theta_{i,k}=i\,\Theta^{-(2k-2)/d_h},\quad k=1,\dots,d_h/2 .
 $$
-RoPE rotates the query and key at position $i$ before their dot product: $q'^{(i)}=R^iq^{(i)}$ and $k'^{(i)}=R^ik^{(i)}$. It has no learned parameters; the sines and cosines are computed once and shared by all layers.
+Block $k$ acts on the coordinates $2k-1$ and $2k$. RoPE rotates the query and key at position $i$ before their dot product: $q'^{(i)}=R^iq^{(i)}$ and $k'^{(i)}=R^ik^{(i)}$. The values are not rotated. It has no learned parameters; the sines and cosines are computed once and shared by all layers.
 
 :::
 
 ::: {#thm-rope-relative .theorem name="RoPE scores depend on relative position"}
 
-For queries and keys $q,k\in\mathbb R^d$ at positions $i$ and $j$, the attention score is
+For queries and keys $q,k\in\mathbb R^{d_h}$ at positions $i$ and $j$, the attention score is
 $$
 \bigl(R^iq\bigr)^{\mathsf T}\bigl(R^jk\bigr)=q^{\mathsf T}R^{\,j-i}k,
 $$
@@ -86,7 +87,7 @@ so it depends on the positions only through $j-i$.
 
 1. A rotation matrix is orthogonal and rotations about the same point compose by adding angles: for angles $\alpha,\beta$, $\operatorname{Rot}(\alpha)^{\mathsf T}\operatorname{Rot}(\beta)=\operatorname{Rot}(-\alpha)\operatorname{Rot}(\beta)=\operatorname{Rot}(\beta-\alpha)$.
 
-2. In each block $\theta_{i,k}=i\,\omega_k$ with $\omega_k=\Theta^{-(2k-2)/d}$, so $(R^i_k)^{\mathsf T}R^j_k=R^{j-i}_k$.
+2. In each block $\theta_{i,k}=i\,\omega_k$ with $\omega_k=\Theta^{-(2k-2)/d_h}$, so $(R^i_k)^{\mathsf T}R^j_k=R^{j-i}_k$.
 
 3. The matrices $R^i$ are block diagonal with the same block structure, so $(R^i)^{\mathsf T}R^j=R^{j-i}$.
 
@@ -94,7 +95,7 @@ so it depends on the positions only through $j-i$.
 
 :::
 
-Rotating a vector does not change its length, so RoPE changes only the angle between query and key, in $d/2$ planes with frequencies $\omega_k$ from $1$ down to about $1/\Theta$. Unlike the sinusoidal encoding (@def-sinusoidal-positional-encoding), which is added to the input once, RoPE is applied to queries and keys in every layer.
+Rotating a vector does not change its length, so RoPE changes only the angle between query and key, in $d_h/2$ planes with frequencies $\omega_k$ from $1$ down to about $1/\Theta$. Unlike the sinusoidal encoding (@def-sinusoidal-positional-encoding), which is added to the input once, RoPE is applied to queries and keys in every layer.
 
 ::: {#fig-transformer-lm-components-1}
 
@@ -120,8 +121,47 @@ RoPE rotates each pair of coordinates by an angle proportional to the position. 
 
 :::
 
-::: {#exm-rope-numeric .example name="Numerical check"}
+::: {#exm-rope-numeric .example name="The same offset, the same score"}
 
-For $d=4$, $\Theta=10^4$, random $q,k$ and positions $i=7$, $j=3$, the scores $(R^7q)^{\mathsf T}(R^3k)$ and $q^{\mathsf T}R^{-4}k$ agree to rounding error, and $(R^7)^{\mathsf T}R^3=R^{-4}$ holds as matrices, as @thm-rope-relative states.
+Take $d_h=4$ and $\Theta=100$, so the two blocks turn by $\omega_1=1$ and $\omega_2=0.1$ per position. Let $q=k=(1,0,1,0)$.
+
+1. At position $i$ the rotated vector is $(\cos i,\sin i,\cos0.1i,\sin0.1i)$.
+2. The score of positions $2$ and $1$ is $\cos1+\cos0.1=0.5403+0.9950=1.5353$. Positions $7$ and $6$ give the same. Without an offset the score is $2$.
+
+If the width $d$ of the whole model is used in the exponent by mistake, the angles change but no shape does, so the program still runs. With $d=8$ and two heads, $\omega_2$ would be $100^{-2/8}=0.316$ instead of $0.1$.
 
 :::
+
+## The whole model
+
+A batch holds $B$ sequences of $T$ token indices. Vectors are stored as rows, so a matrix that is written as $Wx$ above is applied to a whole batch as $XW^{\mathsf T}$. The only learned table is the embedding $E\in\mathbb R^{V\times d}$; there are no position vectors, because RoPE brings the positions in.
+
+```{=latex}
+\begin{algorithm}
+\caption{Transformer language model, forward pass}
+\begin{algorithmic}
+\INPUT Token indices $t$ of shape $(B,T)$
+\OUTPUT Logits of shape $(B,T,V)$
+\STATE $X\gets$ the rows $E[t]$ \COMMENT{$(B,T,d)$}
+\FOR{each layer}
+    \STATE $Y\gets\mathrm{RMSNorm}(X)$
+    \STATE $Q\gets YW_Q^{\mathsf T}$; $K\gets YW_K^{\mathsf T}$; $M\gets YW_V^{\mathsf T}$
+    \STATE cut the last axis of $Q,K,M$ into $h$ heads
+    \STATE rotate the rows of $Q$ and $K$ by position
+    \STATE $S\gets QK^{\mathsf T}/\sqrt{d_h}$ \COMMENT{$(B,h,T,T)$}
+    \STATE $S_{ij}\gets-\infty$ for all $j>i$
+    \STATE $O\gets\mathrm{softmax}(S)\,M$ \COMMENT{over $j$}
+    \STATE join the heads of $O$ \COMMENT{$(B,T,d)$}
+    \STATE $X\gets X+OW_O^{\mathsf T}$
+    \STATE $X\gets X+\mathrm{FFN}(\mathrm{RMSNorm}(X))$
+\ENDFOR
+\RETURN $\mathrm{RMSNorm}(X)\,W_U^{\mathsf T}$
+\end{algorithmic}
+\end{algorithm}
+```
+
+After the cut, $Q$, $K$ and $M$ have shape $(B,h,T,d_h)$: the axis of the heads stands before the axis of the positions, so that every head gets its own $T\times T$ matrix of scores. Every layer has its own matrices and its own two gains, and one more RMSNorm stands before the output matrix $W_U\in\mathbb R^{V\times d}$. Some models use $W_U=E$ (*tied* weights), which saves $Vd$ parameters.
+
+*Initialization.* CS336 draws a $d_{\text{out}}\times d_{\text{in}}$ matrix from a normal distribution with mean $0$ and variance $2/(d_{\text{in}}+d_{\text{out}})$, and cuts it off at three standard deviations. The embeddings have variance $1$ and the same kind of cut, and all RMSNorm gains start at $1$.
+
+@exm-transformer-lm-components-run follows three tokens through one small layer, with every intermediate number, to compare with a program of your own.
