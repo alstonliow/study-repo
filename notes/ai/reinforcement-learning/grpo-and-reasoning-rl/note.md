@@ -1,15 +1,16 @@
 ---
 title: "GRPO and Reinforcement Learning with Verifiable Rewards"
-sources: [cs336a-5, cs336-17]
-requires: [ai/language-models/direct-preference-optimization, ai/reinforcement-learning/improving-policy-gradient]
+sources: [cs336a-5, cs336-17, cs221-12]
+requires: [ai/language-models/direct-preference-optimization, ai/reinforcement-learning/proximal-policy-optimization]
 aliases: [ai/language-models/grpo-and-reasoning-rl]   # old ids (moved)
 status: draft
 ---
 
 <!-- Merged 2026-12-03 (owner decision, one-best-version rule): the GRPO and PPO definitions live in def-grpo and def-ppo (improving-policy-gradient); the blocks def-grpo-estimator and def-clipped-surrogate of this note were removed and their content moved there or into the paragraphs below. This note keeps the new results: the factor (G-1)/G of the group-mean baseline, the gradient mask of the clipped objective and the KL estimator.
-     Added 2026-12-03 from Stanford CS336 Lecture 17 (Spring 2025: policy gradient for language models, baselines, GRPO) and the Assignment 5 handout (Spring 2026 version, section 4 on deriving GRPO and section 6 on importance reweighting and clipping), in our own wording; the examples and the KL-estimator proposition are our own. Further sections of the handout (RFT, Dr. GRPO, MaxRL variants, GSPO) are only mentioned. The REINFORCE theorem and baselines are in ai/reinforcement-learning/policy-gradient and improving-policy-gradient; this note applies them to a language model. -->
+     Added 2026-12-03 from Stanford CS336 Lecture 17 (Spring 2025: policy gradient for language models, baselines, GRPO) and the Assignment 5 handout (Spring 2026 version, section 4 on deriving GRPO and section 6 on importance reweighting and clipping), in our own wording; the examples and the KL-estimator proposition are our own. Further sections of the handout (RFT, Dr. GRPO, MaxRL variants, GSPO) are only mentioned. The REINFORCE theorem and baselines are in ai/reinforcement-learning/policy-gradient and improving-policy-gradient; this note applies them to a language model.
+     2026-12-30: def-grpo, its algorithm (Stanford CS221 Lecture 12) and the comparison of the two baselines moved here from improving-policy-gradient. -->
 
-Preference-based alignment (@def-rlhf, @def-dpo-loss) learns from human comparisons through a reward model. When correctness can be checked by a program, for instance the final answer of a mathematics problem, the reward can be read off directly: *reinforcement learning with verifiable rewards* (RLVR). It is the main tool for training models that reason at length.
+How can a language model learn from a reward that a program computes, with no critic? Preference-based alignment (@def-rlhf, @def-dpo-loss) learns from human comparisons through a reward model. When correctness can be checked by a program, for instance the final answer of a mathematics problem, the reward can be read off directly: *reinforcement learning with verifiable rewards* (RLVR). It is the main tool for training models that reason at length.
 
 ::: {#def-llm-as-policy .definition name="A language model as a policy"}
 
@@ -62,11 +63,50 @@ The baseline depends on the sample, yet the estimator is still unbiased up to th
 
 :::
 
-GRPO (@def-grpo) draws a group of $G$ responses per prompt and uses the group itself as the baseline. For a batch of prompts $x^{(1)},\dots,x^{(B)}$ with responses $y^{(i,j)}\sim\pi_\theta(\cdot\mid x^{(i)})$, rewards $r_{ij}$, group mean $\mu_i$ and group standard deviation $\sigma_i$, the advantage of a response is $A_{ij}=(r_{ij}-\mu_i)/\sigma_i$ (all $0$ if $\sigma_i=0$, in practice a small constant is added to $\sigma_i$), and the GRPO gradient estimator of the Stanford CS336 handout, with length normalisation, is
+The factor comes from $r_i$ being part of its own baseline. The mean of the *other* $G-1$ responses, $\frac1{G-1}\sum_{j\ne i}r_j$, does not depend on response $i$, so as a baseline it keeps the estimate unbiased with no factor (@lem-baseline).
+
+::: {#def-grpo .definition name="Group-relative advantages (GRPO)"}
+
+*Group relative policy optimization* (GRPO) estimates advantages without a critic, by sampling the same state several times. For a prompt $x$, sample $G$ responses with rewards $r_1,\dots,r_G$, mean $\mu$ and standard deviation $\sigma$ (dividing by $G$). The *group advantage* of response $i$ is $A_i=(r_i-\mu)/\sigma$, and $0$ for all if $\sigma=0$. Every token of response $y_i$ gets credit $A_i$:
+
 $$
-\hat g=\frac1{BG}\sum_{i=1}^{B}\sum_{j=1}^{G}A_{ij}\,\frac1{|y^{(i,j)}|}\sum_{t=1}^{|y^{(i,j)}|}\nabla_\theta\log\pi_\theta\bigl(y^{(i,j)}_t\mid x^{(i)},y^{(i,j)}_{<t}\bigr),
+\begin{aligned}
+\theta\gets{}&\theta+\frac\eta G\sum_{i=1}^{G}A_i\\
+&\quad\times\sum_t\nabla_\theta\log\pi_\theta(y_{i,t}\mid x,y_{i,<t}).
+\end{aligned}
 $$
-used in a gradient-ascent step $\theta\leftarrow\theta+\alpha\hat g$. There is no learned value function (critic), unlike PPO (@def-ppo).
+
+:::
+
+```{=latex}
+\begin{algorithm}
+\caption{Policy gradient with group-relative advantages}
+\begin{algorithmic}
+\INPUT Prompts, $\pi_\theta$, reward $r$, group size $G$, rate $\eta$
+\OUTPUT Parameters $\theta$
+\FOR{each prompt $x$}
+    \STATE sample $y_1,\dots,y_G\sim\pi_\theta(\cdot\mid x)$
+    \STATE $r_i\gets r(y_i\mid x)$
+    \STATE $\mu,\sigma\gets$ mean, standard deviation of the $r_i$
+    \STATE $A_i\gets(r_i-\mu)/\sigma$, or $0$ if $\sigma=0$
+    \STATE $g\gets\sum_iA_i\sum_t\nabla_\theta\log\pi_\theta(y_{i,t}\mid x,y_{i,<t})$
+    \STATE $\theta\gets\theta+\eta\,g/G$
+\ENDFOR
+\RETURN $\theta$
+\end{algorithmic}
+\end{algorithm}
+```
+
+GRPO as published also divides each response's token sum by its length $|y_i|$. Take a batch of $B$ prompts $x^{(i)}$ with responses $y^{(i,j)}$ and rewards $r_{ij}$. With the mean $\mu_i$ and deviation $\sigma_i$ of group $i$, let $A_{ij}=(r_{ij}-\mu_i)/\sigma_i$. The estimator of the Stanford CS336 handout is
+
+$$
+\begin{aligned}
+\hat g=\frac1{BG}\sum_{i=1}^{B}\sum_{j=1}^{G}&\frac{A_{ij}}{|y^{(i,j)}|}\sum_{t}\nabla_\theta\log\pi_\theta\\
+&\bigl(y^{(i,j)}_t\mid x^{(i)},y^{(i,j)}_{<t}\bigr),
+\end{aligned}
+$$
+
+used in the step $\theta\leftarrow\theta+\alpha\hat g$. In programs a small constant is often added to $\sigma$. There is no learned value function (critic), unlike PPO (@def-ppo).
 
 Two details change the expectation. Dividing by $\sigma_i$ makes each prompt's update about equally large but no longer ascends $J$ exactly; the factor $1/|y|$ gives tokens of long responses less weight than tokens of short ones. Variants drop one or both of them (Dr. GRPO uses a constant instead of $1/|y|$ and no division by $\sigma_i$), and reasoning about which is better is a part of the assignment.
 
@@ -76,14 +116,14 @@ With $G=4$ and rewards $(1,0,0,1)$: $\mu=0.5$, $\sigma=0.5$, advantages $(+1,-1,
 
 :::
 
-To take several gradient steps on one batch of samples drawn from an older policy $\pi_0$, the gradients are reweighted by the *token-level* importance ratio $w_t=\pi_\theta(y_t\mid x,y_{<t})/\pi_0(y_t\mid x,y_{<t})$, not the sequence-level ratio $\prod_tw_t$, whose variance grows exponentially with the response length, and the ratio is clipped as in @def-ppo. With the advantage $A$ of the response, its clipped objective is
+To take several gradient steps on one batch of samples drawn from an older policy $\pi_0$, the gradients are reweighted by the *token-level* importance ratio $w_t=\pi_\theta(y_t\mid x,y_{<t})/\pi_0(y_t\mid x,y_{<t})$, not the sequence-level ratio $\prod_tw_t$, whose variance grows exponentially with the response length, and the ratio is clipped as in @def-ppo. Full GRPO clips the update in this way and also penalises moving far from the original model. With the advantage $A$ of the response, the clipped objective is
 $$
 \frac1{|y|}\sum_t\min\bigl(A\,w_t,\ A\operatorname{clip}(w_t,1-\varepsilon,1+\varepsilon)\bigr).
 $$
 
 ::: {#prp-clip-gradient-mask .proposition name="Clipping stops the gradient"}
 
-The gradient of the clipped objective is the token-weighted estimator $A\,w_t\nabla\log\pi_\theta(y_t\mid\cdots)$ multiplied by the mask $\mathbf 1\{w_t<1+\varepsilon\}$ if $A\ge0$ and $\mathbf 1\{w_t>1-\varepsilon\}$ if $A<0$. A token whose probability has already been raised by a factor $1+\varepsilon$ (positive advantage), or lowered by $1-\varepsilon$ (negative advantage), gives no further gradient.
+The gradient of the clipped objective is $\frac1{|y|}\sum_t$ of the terms $A\,w_t\nabla\log\pi_\theta(y_t\mid\cdots)$, each multiplied by the mask $\mathbf 1\{w_t<1+\varepsilon\}$ if $A\ge0$ and $\mathbf 1\{w_t>1-\varepsilon\}$ if $A<0$. A token whose probability has already been raised by a factor $1+\varepsilon$ (positive advantage), or lowered by $1-\varepsilon$ (negative advantage), gives no further gradient.
 
 :::
 
@@ -99,19 +139,21 @@ Token-level reweighting is biased (the prefix and the suffix of a response come 
 
 ::: {#prp-kl-estimator .proposition name="A non-negative estimator of the KL penalty"}
 
-If $x\sim p$ then $\mathbb E_p\bigl[\tfrac qp-\log\tfrac qp-1\bigr]=\mathrm{KL}(p\,\|\,q)$, and the quantity inside is non-negative for every $x$.
+Let $p,q$ be distributions with $p(x)>0$ exactly where $q(x)>0$. If $x\sim p$ then $\mathbb E_p\bigl[\tfrac qp-\log\tfrac qp-1\bigr]=\mathrm{KL}(p\,\|\,q)$, and the quantity inside is non-negative for every $x$.
 
 :::
 
 ::: {.proof}
 
-1. $\mathbb E_p[q/p]=\sum_xp(x)q(x)/p(x)=1$ (where $p>0$), so the expectation is $\mathbb E_p[-\log(q/p)]=\mathrm{KL}(p\,\|\,q)$.
+1. $\mathbb E_p[q/p]=\sum_{p(x)>0}q(x)=1$, so the expectation is $\mathbb E_p[-\log(q/p)]=\mathrm{KL}(p\,\|\,q)$.
 
 2. For $u>0$, $u-\log u-1\ge0$ with equality only at $u=1$ (the tangent line of $\log$ at $1$ lies above it).
 
 :::
 
-An explicit KL penalty to the initial model (as in @def-rlhf) can be added with this per-sample estimator, to teach a new capability without forgetting old ones. The loop of generating responses, scoring them, computing advantages and updating makes RL systems more complex than pretraining: inference (@def-kv-cache) is part of every step and several models (policy, reference, sometimes a reward model) must be held.
+An explicit KL penalty to the initial model (as in @def-rlhf) lets the model learn a new capability without forgetting old ones. Take $p=\pi_\theta$, the policy that is sampled, and $q=\pi_{\text{ref}}$, and subtract the per-sample value times a weight $\beta>0$ from the objective. The proposition is about the value only. Differentiating $\tfrac qp-\log\tfrac qp-1$ at fixed samples gives, in expectation, the gradient of the reverse divergence $\mathrm{KL}(q\,\|\,p)$.
+
+The loop of generating responses, scoring them, computing advantages and updating makes RL systems more complex than pretraining: inference (@def-kv-cache) is part of every step and several models (policy, reference, sometimes a reward model) must be held.
 
 ::: {#fig-grpo-and-reasoning-rl-1}
 
