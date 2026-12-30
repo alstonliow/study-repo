@@ -1,0 +1,256 @@
+# Algorithms stage 9, after 2100 (meta/SPEC.md §17.17): methods beyond rating 2100, and the rest of CLRS in the theory line.
+# Titles, links and ratings are not written here: they come from the notes and from the resource files the problems belong to.
+# `read` is the reading order. A problem in `optional` is not needed for the next topic.
+# List decided 2026-12-30 in a meeting (two coaches, a prover) that the owner delegated, after reading the statements of
+# all Codeforces problems; he can still change it. Left out: polynomials (23 of 1282 problems rated 2100-2600 use them).
+topics:
+- title: Blocks and old versions
+  read:
+  - cs/range-queries/square-root-decomposition
+  - cs/data-structure-models/persistent-data-structures
+  problems:
+  - res-codeforces-array-queries
+  - res-codeforces-powerful-array
+  - res-cses-range-queries-and-copies
+  - res-cses-range-interval-queries
+  - res-codeforces-army-creation
+  - res-cses-missing-coin-sum-queries
+  - res-codeforces-remainder-problem
+  - res-codeforces-tree-master
+  - res-codeforces-subtree-minimum-query
+  - res-codeforces-sign-on-fence
+  optional:
+  - res-codeforces-remainder-problem
+  - res-codeforces-tree-master
+  - res-codeforces-subtree-minimum-query
+  - res-codeforces-sign-on-fence
+- title: Paths in trees
+  read:
+  - cs/tree-algorithms/heavy-light-decomposition
+  - cs/tree-algorithms/centroid-decomposition
+  problems:
+  - res-cses-finding-a-centroid
+  - res-cses-path-queries-ii
+  - res-codeforces-ciel-the-commander
+  - res-cses-fixed-length-paths-ii
+  - res-codeforces-xenia-and-tree
+  - res-codeforces-happy-tree-party
+  - res-codeforces-palindromes-in-a-tree
+  - res-codeforces-ehab-and-the-big-finale
+  - res-codeforces-mobile-phone-network
+  optional:
+  - res-cses-finding-a-centroid
+  - res-codeforces-palindromes-in-a-tree
+  - res-codeforces-ehab-and-the-big-finale
+  - res-codeforces-mobile-phone-network
+- title: Sums over subsets
+  read:
+  - cs/dp-intervals-trees-subsets/sos-dp
+  problems:
+  - res-cses-sos-bit-problem
+  - res-codeforces-compatible-numbers
+  - res-cses-and-subset-count
+  - res-codeforces-yet-another-substring-reverse
+  - res-codeforces-bits-and-pieces
+  - res-codeforces-subsequences-galore
+  - res-codeforces-love-hate
+  - res-codeforces-vowels
+  optional:
+  - res-cses-sos-bit-problem
+  - res-codeforces-subsequences-galore
+  - res-codeforces-love-hate
+  - res-codeforces-vowels
+- title: Linear algebra over bits
+  read:
+  - cs/search-and-bits/xor-basis
+  problems:
+  - res-cses-maximum-xor-subset
+  - res-cses-k-subset-xors
+  - res-cses-square-subsets
+  - res-cses-eulerian-subgraphs
+  - res-codeforces-zero-xor-subset-less
+  - res-codeforces-shortest-path-problem
+  - res-codeforces-mahmoud-and-ehab-and-yet-another-xor-task
+  - res-codeforces-trees-and-xor-queries-again
+  - res-codeforces-ivan-and-burgers
+  - res-codeforces-xor-matic-number-of-the-graph
+  optional:
+  - res-cses-maximum-xor-subset
+  - res-cses-eulerian-subgraphs
+  - res-codeforces-mahmoud-and-ehab-and-yet-another-xor-task
+  - res-codeforces-trees-and-xor-queries-again
+  - res-codeforces-xor-matic-number-of-the-graph
+- title: Strings
+  read:
+  - cs/strings/suffix-tries
+  - cs/strings/suffix-arrays
+  - cs/strings/manacher
+  - cs/strings/string-matching-automaton
+  problems:
+  - res-cses-counting-patterns
+  - res-cses-all-palindromes
+  - res-cses-substring-order-i
+  - res-codeforces-match-catch
+  - res-codeforces-palindrome-degree
+  - res-codeforces-string
+  - res-codeforces-you-are-given-some-strings
+  - res-codeforces-forbidden-indices
+  - res-codeforces-death-dbms
+  - res-codeforces-palindrome-partition
+  optional:
+  - res-codeforces-palindrome-degree
+  - res-codeforces-forbidden-indices
+  - res-codeforces-death-dbms
+  - res-codeforces-palindrome-partition
+- title: Euler circuits
+  read:
+  - cs/graph-algorithms/eulerian-circuits
+  problems:
+  - res-cses-mail-delivery
+  - res-cses-teleporters-path
+  - res-cses-de-bruijn-sequence
+  - res-codeforces-one-way-reform
+  - res-codeforces-trails-and-glades
+  - res-codeforces-vus-the-cossack-and-a-graph
+  - res-codeforces-johnny-and-megan-s-necklace
+  - res-codeforces-tanya-and-password
+  - res-codeforces-data-center-drama
+  optional:
+  - res-cses-mail-delivery
+  - res-codeforces-trails-and-glades
+  - res-codeforces-vus-the-cossack-and-a-graph
+  - res-codeforces-tanya-and-password
+  - res-codeforces-data-center-drama
+- title: Monotone split points
+  read:
+  - cs/dp-intervals-trees-subsets/divide-and-conquer-dp
+  - cs/dp-intervals-trees-subsets/knuth-optimization
+  problems:
+  - res-cses-houses-and-schools
+  - res-cses-knuth-division
+  - res-codeforces-optimal-insertion
+  - res-codeforces-cats-transport
+  - res-codeforces-levels-and-regions
+  - res-codeforces-yet-another-minimization-problem
+  - res-codeforces-partition-game
+  - res-codeforces-ciel-and-gondolas
+  optional:
+  - res-cses-knuth-division
+  - res-codeforces-cats-transport
+  - res-codeforces-levels-and-regions
+  - res-codeforces-partition-game
+  - res-codeforces-ciel-and-gondolas
+- title: Minimum-cost flows
+  read:
+  - cs/graph-optimization/min-cost-flow
+  problems:
+  - res-cses-parcel-delivery
+  - res-cses-task-assignment
+  - res-codeforces-build-string
+  - res-cses-grid-puzzle-ii
+  - res-codeforces-almost-permutation
+  - res-cses-distinct-routes-ii
+  - res-codeforces-binary-tree-on-plane
+  - res-codeforces-machine-programming
+  - res-codeforces-gang-up
+  optional:
+  - res-cses-distinct-routes-ii
+  - res-codeforces-binary-tree-on-plane
+  - res-codeforces-machine-programming
+  - res-codeforces-gang-up
+- title: Geometry
+  read:
+  - cs/computational-geometry/segment-intersection
+  - cs/computational-geometry/vector-geometry
+  - cs/computational-geometry/graham-scan
+  - cs/computational-geometry/closest-pair
+  problems:
+  - res-cses-line-segment-intersection
+  - res-cses-point-in-polygon
+  - res-cses-polygon-lattice-points
+  - res-cses-convex-hull
+  - res-codeforces-maximal-area-quadrilateral
+  - res-cses-minimum-euclidean-distance
+  - res-codeforces-polygons
+  - res-codeforces-pair-of-lines
+  - res-codeforces-u-two
+  - res-codeforces-the-supersonic-rocket
+  optional:
+  - res-codeforces-pair-of-lines
+  - res-codeforces-u-two
+  - res-codeforces-the-supersonic-rocket
+theory:
+- title: Randomized analysis
+  read:
+  - cs/algorithms/hiring-problem
+  - cs/algorithms/random-permutations
+  - cs/selection/minimum-and-maximum
+  - cs/sorting/bucket-sort
+  - cs/search-trees/random-binary-search-trees
+  prove:
+  - thm-expected-hires
+  - thm-randomize-in-place
+  - thm-min-max-lower-bound
+  - thm-bucket-sort-expected
+  - thm-random-bst-height
+  homework:
+  - prob-clrs3e-12-q3
+- title: Red-black trees
+  read:
+  - cs/search-trees/red-black-trees
+  - cs/search-trees/interval-trees
+  code:
+  - id: red-black-tree
+    title: Red-black tree
+    block: prp-red-black-delete-fixup
+  prove:
+  - thm-red-black-height
+  - prp-red-black-insert-fixup
+  - prp-red-black-delete-fixup
+  - thm-interval-search-correct
+  homework:
+  - prob-clrs3e-13-q2
+  - prob-clrs3e-14-3-q3
+- title: Fibonacci heaps
+  read:
+  - math/discrete/sequences/fibonacci
+  - cs/heaps/fibonacci-heaps
+  prove:
+  - prp-fibonacci-2
+  - prp-fibonacci-heap-delete-min
+  - prp-fibonacci-heap-decrease-key
+  - thm-fibonacci-heap-degree
+  homework:
+  - prob-clrs3e-4-q4
+  - prob-mit6854ps-1-q1
+  - prob-clrs3e-19-q1
+- title: Difference constraints
+  read:
+  - cs/shortest-paths/difference-constraints
+  prove:
+  - thm-difference-constraints
+- title: Push-relabel
+  read:
+  - cs/graph-optimization/push-relabel
+  - cs/graph-optimization/relabel-to-front
+  code:
+  - id: relabel-to-front
+    title: Relabel-to-front
+    block: def-relabel-to-front
+  prove:
+  - lem-no-residual-path
+  - thm-push-relabel-correct
+  - lem-height-bound
+  - lem-nonsaturating-pushes
+  - thm-relabel-to-front-correct
+  - thm-relabel-to-front-time
+- title: Geometry
+  read:
+  - cs/computational-geometry/segment-intersection
+  - cs/computational-geometry/graham-scan
+  - cs/computational-geometry/closest-pair
+  prove:
+  - thm-segment-intersection
+  - thm-any-segments-intersect
+  - thm-graham-scan
+  - thm-closest-pair
