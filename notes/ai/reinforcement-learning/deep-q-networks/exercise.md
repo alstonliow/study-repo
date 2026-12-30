@@ -35,3 +35,49 @@ Assume: the state and action spaces are finite; every batch contains at least on
 
 **Multistep importance sampling.** We can use importance sampling to make the $N$-step update work off-policy with trajectories drawn from an arbitrary policy. Rewrite the least-squares update of $\phi_{k+1}$ to correctly approximate a $Q_{\phi_k}$ that improves upon $\pi$ when it is trained on data $\mathcal{D}$ consisting of $B$ rollouts of some other policy $\pi'(\mathbf a_t\mid\mathbf s_t)$. Do we need to change it when $N=1$? What about as $N\to\infty$? You may assume that $\pi'$ always assigns positive mass to each action. [Hint: re-weight each term in the sum using a ratio of likelihoods from the policies $\pi$ and $\pi'$.]
 :::
+
+<!-- Added 2026-12-30 from Stanford CS234 (Winter 2026) Assignment 2, problem 1; the pseudocode it refers to is set as in these notes, line numbers kept. Point values dropped. No solution: the course does not allow solutions to be published. -->
+
+::: {.problem #prob-cs234hw-2-q1 origin="external" source="cs234hw-2-q1"}
+All questions in the section pertain to DQN. The pseudocode for DQN is provided below.
+
+1. Initialize replay buffer $D$
+2. Initialize action-value function $Q$ with random weights $\theta$
+3. Initialize target action-value function $\hat Q$ with weights $\theta^-=\theta$
+4. **for** episode $=1,M$ **do**
+5.    Receive initial state $s_1$
+6.    **for** $t=1,T$ **do**
+7.       With probability $\epsilon$ select a random action $a_t$
+8.       otherwise select $a_t=\operatorname{arg\,max}_aQ(s_t,a;\theta)$
+9.       Execute action $a_t$ and observe reward $r_t$ and state $s_{t+1}$
+10.       Store transition $(s_t,a_t,r_t,s_{t+1})$ in $D$
+11.       Sample random minibatch $B$ of transitions from $D$
+12.       **for** each transition $(s_j,a_j,r_j,s_{j+1})$ in $B$ **do**
+13.          **if** $s_{j+1}$ is terminal **then**
+14.             Set $y_j=r_j$
+15.          **else**
+16.             Set $y_j=r_j+\gamma\max_{a'}\hat Q(s_{j+1},a';\theta^-)$
+17.          **end if**
+18.          Perform gradient descent step on $(y_j-Q(s_j,a_j;\theta))^2$ with respect to network parameters $\theta$
+19.       **end for**
+20.       Every $C$ steps reset $\hat Q=Q$ by setting $\theta^-=\theta$
+21.    **end for**
+22. **end for**
+
+In this pseudocode:
+
+- $D$ is the replay buffer which stores transitions.
+- $\theta$ are the weights of the Q-network, which are adjusted during training.
+- $\theta^-$ are the weights of the target network, which are periodically updated to match $\theta$.
+- $M$ is the number of episodes over which the training occurs.
+- $T$ is the maximum number of steps in each episode.
+- $\epsilon$ is the exploration rate, which is typically decayed over time.
+- $\gamma$ is the discount factor, used to weigh future rewards.
+- $C$ is the frequency with which to update the target network's weights.
+
+(a) What lines in the DQN pseudocode have to be changed to recover the tabular Q-learning algorithm and what would you change them to?
+
+(b) In lecture 2, we introduced a Mars rover problem. What changes to the Mars Rover example may be made such that the tabular Q-learning algorithm will perform extremely poorly? (and then, for example, one might need to use a different algorithm such as DQN)
+
+*Note (these notes):* Part (c) of the handout, on the use of the replay buffer, is left out: the note itself treats it. The Mars rover of the lecture lives on a line of $7$ states, moves left or right, and is rewarded only in the two outermost states.
+:::
