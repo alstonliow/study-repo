@@ -922,7 +922,7 @@ nodes:
     title: Range Interval Queries
     at: {web: '3163'}
     url: https://cses.fi/problemset/task/3163
-    practises: [cs/range-queries/range-trees, cs/range-queries/fenwick-trees]
+    practises: [cs/range-queries/range-trees, cs/range-queries/fenwick-trees, cs/data-structure-models/persistent-data-structures]
   - id: res-cses-subarray-sum-queries
     kind: problem
     title: Subarray Sum Queries
@@ -995,7 +995,7 @@ nodes:
     title: Missing Coin Sum Queries
     at: {web: '2184'}
     url: https://cses.fi/problemset/task/2184
-    practises: [cs/range-queries/segment-trees, cs/algorithm-patterns/prefix-sums]
+    practises: [cs/range-queries/segment-trees, cs/algorithm-patterns/prefix-sums, cs/data-structure-models/persistent-data-structures]
 - id: res-cses-tree-algorithms
   kind: section
   title: Tree Algorithms
@@ -1537,7 +1537,7 @@ nodes:
     title: Minimum Euclidean Distance
     at: {web: '2194'}
     url: https://cses.fi/problemset/task/2194
-    practises: [cs/computational-geometry/sweep-line]
+    practises: [cs/computational-geometry/closest-pair, cs/computational-geometry/sweep-line]
   - id: res-cses-convex-hull
     kind: problem
     title: Convex Hull
