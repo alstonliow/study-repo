@@ -1,23 +1,39 @@
-<!-- Added 2026-12-09: examples after CLRS 3e (Section 26.5, relabel-to-front) in our own words; the run was checked by a script. -->
+<!-- Added 2026-12-09: examples after CLRS 3e (Section 26.5, relabel-to-front) in our own words. 2026-12-30: our own network, with vertices discharged several times; the run was checked by a script. -->
 
 ::: {#exm-relabel-to-front-four-vertices .example name="Relabel-to-front on four vertices" level="medium"}
 
-*Problem:* Run @def-relabel-to-front on the network of @exm-push-relabel-four-vertices ($c(s,a)=3$, $c(s,b)=2$, $c(a,b)=1$, $c(a,t)=1$, $c(b,t)=2$) with $L=\langle a,b\rangle$ and neighbour lists $a.N=\langle s,b,t\rangle$, $b.N=\langle s,a,t\rangle$.
+*Problem:* Run @def-relabel-to-front on the network $c(s,a)=4$, $c(a,b)=3$, $c(a,t)=1$, $c(b,t)=2$. Start with $L=\langle b,a\rangle$. Each neighbour list is in the order $s,a,b,t$, so $a.N=\langle s,b,t\rangle$ and $b.N=\langle a,t\rangle$.
 
 *Solution:*
 
-1. *Start.* $h(s)=4$, $h(a)=h(b)=0$, $e(a)=3$, $e(b)=2$. The scan is at $a$.
+1. *Start.* Saturate $(s,a)$: $e(a)=4$, $e(b)=e(t)=0$. Heights are $h(s)=4$ and $h(a)=h(b)=h(t)=0$.
 
-2. *Discharge $a$.* The pointer meets $s$ (uphill), $b$ and $t$ (height $0$, not one below $h(a)=0$), and runs off the list, so $a$ is relabelled to $1$ and the pointer resets. Now $(a,s)$ is still uphill, but $(a,b)$ and $(a,t)$ are admissible: push $1$ to $b$ and $1$ to $t$, both saturating. Only $(a,s)$ remains residual from $a$; after another pass $h(a)=5$ and one unit goes to $s$. Now $e(a)=0$.
+2. *The calls of $\textsc{Discharge}$.* Each row shows the values after one operation. A call with no excess does nothing.
 
-3. $a$ was relabelled, so it moves to the front of $L$, which is unchanged: $L=\langle a,b\rangle$. The scan continues with $b$, whose excess is $e(b)=3$.
+| call | operation | $h(a),h(b)$ | $e(a),e(b),e(t)$ |
+|---|---|---|---|
+| 1: $b$ | none | $0,0$ | $4,0,0$ |
+| 2: $a$ | relabel $a$ | $1,0$ | $4,0,0$ |
+| | push $a\to b$, $3$ | $1,0$ | $1,3,0$ |
+| | push $a\to t$, $1$ | $1,0$ | $0,3,1$ |
+| 3: $b$ | relabel $b$ | $1,1$ | $0,3,1$ |
+| | push $b\to t$, $2$ | $1,1$ | $0,1,3$ |
+| | relabel $b$ | $1,2$ | $0,1,3$ |
+| | push $b\to a$, $1$ | $1,2$ | $1,0,3$ |
+| 4: $a$ | relabel $a$ | $3,2$ | $1,0,3$ |
+| | push $a\to b$, $1$ | $3,2$ | $0,1,3$ |
+| 5: $b$ | relabel $b$ | $3,4$ | $0,1,3$ |
+| | push $b\to a$, $1$ | $3,4$ | $1,0,3$ |
+| 6: $a$ | relabel $a$ | $5,4$ | $1,0,3$ |
+| | push $a\to s$, $1$ | $5,4$ | $0,0,3$ |
+| 7: $b$ | none | $5,4$ | $0,0,3$ |
 
-4. *Discharge $b$.* A relabel to $1$, a push of $2$ to $t$ (saturating), a relabel to $5$ and a push of $1$ to $s$ empty $b$: $e(b)=0$, $e(t)=3$, $e(s)=-3$.
+3. *The list.* Calls 2 to 6 each relabel their vertex, so that vertex moves to the front. After them $L$ is in turn $(a,b)$, $(b,a)$, $(a,b)$, $(b,a)$, $(a,b)$. So the next call is always on the other vertex. Call 7 relabels nothing, and the scan passes the end of $L$.
 
-5. $b$ was relabelled, so it moves to the front: $L=\langle b,a\rangle$. The scan continues after $b$, at $a$.
+4. *The pointers.* Call 4 starts with $a.\mathrm{cur}=t$, where call 2 stopped. The edge $(a,t)$ is full, so the pointer runs off the list and $a$ is relabelled.
 
-6. *Discharge $a$* finds $e(a)=0$ and returns at once; the scan passes the end of $L$ and stops.
+5. There are $13$ operations: $6$ relabels and $7$ pushes. The flow is $f(s,a)=3$, $f(a,b)=2$, $f(a,t)=1$, $f(b,t)=2$, of value $3$. The cut with sink side $\{t\}$ has capacity $1+2=3$, so the flow is maximum (@thm-max-flow-min-cut).
 
-7. The flow has value $3$ and the cut $(\{s,a,b\},\{t\})$ has capacity $3$, so it is maximum. The $9$ operations are the same as in the generic run; only the order was fixed by the list.
+6. The one unit that cannot reach $t$ bounces between $a$ and $b$. The heights rise until $h(a)=5>h(s)=4$, and the unit returns to $s$. The heights stay within $2|V|-1=7$ (@lem-height-bound).
 
 :::
