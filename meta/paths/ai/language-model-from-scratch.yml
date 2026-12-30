@@ -1,0 +1,56 @@
+# AI stage 7, a language model from scratch (meta/SPEC.md §17.17): Stanford CS336, assignment 1 (Spring 2026) and what
+# can be done without a graphics card. Notes in reading order; methods to write by hand in Python, one in C++.
+# Titles and links of notes, homework and projects are not written here. List decided 2026-12-29 in a meeting (coder,
+# systems and curriculum critics) that the owner delegated; he can still change it.
+# Left for the direction "Language models": the notes on many machines, assignment 2, the pipeline of assignment 4,
+# assignment 5 and the long runs of assignment 1.
+topics:
+- title: Tokenization
+  read:
+  - ai/language-models/subword-tokenization
+  projects:
+  - {id: res-stanford-cs336-projects-tokenizer, parts: 4}
+- title: The model
+  read:
+  - ai/language-models/transformer-lm-components
+  projects:
+  - {id: res-stanford-cs336-projects-model, parts: 10}
+- title: Counting the cost
+  read:
+  - ai/language-models/transformer-resource-accounting
+  homework:
+  - res-cs336-assignments-ps1
+- title: Training
+  read:
+  - ai/llm-systems/language-model-training
+  projects:
+  - {id: res-stanford-cs336-projects-training, parts: 17}
+- title: The machine
+  read:
+  - ai/llm-systems/gpu-memory-and-arithmetic-intensity
+  code:
+  - {id: tiled-matrix-product, title: Tiled matrix product, block: prp-tiling}
+- title: Inference
+  read:
+  - ai/llm-systems/inference-prefill-and-generation
+  - ai/llm-systems/kv-cache-reduction
+  - ai/llm-systems/quantization
+  - ai/llm-systems/speculative-sampling
+  - ai/llm-systems/continuous-batching-and-paged-attention
+  python:
+  - {id: kv-cache, title: Generation with a KV cache, block: def-kv-cache}
+  - {id: speculative-sampling, title: Speculative sampling, block: def-speculative-sampling}
+- title: Scaling laws
+  read:
+  - ai/scaling-and-data/chinchilla-scaling-laws
+  projects:
+  - {id: res-stanford-cs336-projects-scaling-laws, parts: 1}
+- title: Data
+  read:
+  - ai/scaling-and-data/pretraining-data-sources
+  - ai/scaling-and-data/data-filtering
+  - ai/scaling-and-data/bloom-filters
+  - ai/scaling-and-data/minhash-and-lsh
+  python:
+  - {id: bloom-filter, title: Bloom filter, block: def-bloom-filter}
+  - {id: minhash-lsh, title: MinHash with locality-sensitive hashing, block: def-lsh-banding}
