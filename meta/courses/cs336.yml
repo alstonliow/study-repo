@@ -12,6 +12,8 @@ outline_from: Stanford CS336 Language Modeling from Scratch (Spring 2025), execu
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
+  # Learning paths, last stages (2026-12-30): a definition added to a shared note.
+  - def-gaussian-policy
   # AI stage 5 (2026-12-25): the statistical comparison of models added to the evaluation note is not taught here.
   - def-mcnemar-test
   - def-wilson-interval
@@ -43,6 +45,9 @@ chapters:
   - id: '2.2'
     title: Optimizer state
     covers: [ai/dl-training/momentum-and-adaptive-methods]
+  - id: '2.3'
+    title: The training loop (assignment 1)
+    covers: [ai/llm-systems/language-model-training]
 - num: 6
   title: GPUs, kernels and fusion
   points:
@@ -105,7 +110,7 @@ chapters:
   points:
   - id: '17.1'
     title: Policy gradient and baselines
-    covers: [ai/reinforcement-learning/policy-gradient, ai/reinforcement-learning/improving-policy-gradient]
+    covers: [ai/reinforcement-learning/policy-gradient, ai/reinforcement-learning/improving-policy-gradient, def-ppo]
   - id: '17.2'
     title: GRPO
     covers: [ai/reinforcement-learning/grpo-and-reasoning-rl]
