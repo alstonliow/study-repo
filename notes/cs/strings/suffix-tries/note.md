@@ -86,8 +86,4 @@ The suffix trie of $abab$ (@exm-suffix-tries-1). Marked nodes, which end a suffi
 
 :::
 
-::: {#rmk-suffix-tries-1 .remark name="Suffix trees and suffix arrays"}
-
-A text like $a^nb^n$ has $\Theta(n^2)$ distinct substrings, so a suffix trie can be quadratic. Compressing every chain of nodes with one child into one edge labelled by an interval of $T$ gives the *suffix tree*, with $O(n)$ nodes, which Ukkonen's algorithm builds in $O(n)$ time. In contests the simpler suffix array (@sec-cs-strings-suffix-arrays) usually replaces both.
-
-:::
+A suffix trie can be quadratic: the text $a^kb^k$ has $\Theta(k^2)$ distinct substrings. The *suffix tree* replaces every chain of one-child nodes by one edge, labelled by an interval of $T$. It has $O(n)$ nodes (@sec-cs-strings-suffix-trees). In contests the simpler suffix array (@sec-cs-strings-suffix-arrays) usually replaces both.
