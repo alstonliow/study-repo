@@ -22,6 +22,64 @@ Before running any experiments, think about the difference between normalizing e
 *Deliverable:* A few sentences of discussion.
 :::
 
+::: {.problem #prob-cs336a-5-q16 origin="external" source="cs336a-5-q16"}
+Recall that the RFT objective (with constant normalization) is given by
+$$J_\theta=\frac1Z\sum_x\sum_{j=1}^{G}\mathbb 1\{r(y^{(j)}\mid x)=1\}\log\pi_\theta(y^{(j)}\mid x),$$
+where $x$ is the prompt, each $y^{(j)}$ denotes a response $y^{(j)}\overset{\text{iid}}{\sim}\pi_\theta(\cdot\mid x)$, $G$ is the number of generations we sample from the policy, $Z$ is our constant normalizer, and $r$ is the reward function. The RFT gradient is then given by $\nabla_\theta J_\theta$.
+
+In contrast, the on-policy Dr. GRPO policy gradient estimator (i.e. GRPO with constant normalization and no std normalization) is given by
+$$\frac1Z\sum_x\sum_{j=1}^{G}(r(y^{(j)}\mid x)-\mu)\nabla_\theta\log\pi_\theta(y^{(j)}\mid x),$$
+where $\mu$ denotes the group mean $\mu=\frac1G\sum_{j=1}^{G}r(y^{(j)}\mid x)$. Assuming our reward function $r$ is binary, compare and contrast these objectives. Do they have the same expectation? Which do you expect to have lower variance? Intuitively, are there situations where you would prefer one or the other?
+
+*Deliverable:* A few sentences of discussion.
+:::
+
+::: {.problem #prob-cs336a-5-q17 origin="external" source="cs336a-5-q17"}
+Recall that in aggregate over prompts, the standard policy gradient is given by
+$$\nabla_\theta J_\theta=\nabla_\theta E_{x\sim\rho}\bigl[E_{y\sim\pi_\theta}r(y\mid x)\bigr],$$
+where $\rho$ is our prompt distribution over prompts $x$, $\pi_\theta$ denotes our policy, and $r(y\mid x)$ denotes whether $y$ is a correct response to $x$. In this problem, we will derive the surrogate objectives optimized by our GRPO variants, where these surrogates take the form
+$$\nabla_\theta J_{\theta,w}=\nabla_\theta E_{x\sim\rho}\bigl[w(x,\mathrm{stopgrad}(\pi_\theta))E_{y\sim\pi_\theta}r(y\mid x)\bigr]$$
+for some reweighting over prompts $w$ (where we do not differentiate through $w$).
+
+(a) Recall that the Dr. GRPO policy gradient estimator is given by
+$$E_{x\sim\rho}\left[\frac1Z\sum_{j=1}^{G}(r(y^{(j)}\mid x)-\mu)\nabla_\theta\log\pi_\theta(y^{(j)}\mid x)\right]$$
+where $\mu$ denotes the group mean $\mu=\frac1G\sum_{j=1}^{G}r(y^{(j)}\mid x)$. Setting the constant normalizer $Z=G$ and taking group size $G\to\infty$, for what reweighting function $w$ is this estimator equivalent to optimizing the surrogate objective $J_{\theta,w}$?
+
+*Deliverable:* An expression in terms of a subset of the problem parameters, with a few sentences of justification.
+
+(b) Assuming constant normalization, the GRPO estimator differs from Dr. GRPO in that it divides by the standard deviation:
+$$E_{x\sim\rho}\left[\frac1Z\sum_{j=1}^{G}\frac{r(y^{(j)}\mid x)-\mu}{\mathrm{std}}\nabla_\theta\log\pi_\theta(y^{(j)}\mid x)\right],$$
+where std denotes the group standard deviation. Setting the constant normalizer $Z=G$ and taking group size $G\to\infty$, for what reweighting function $w$ is this estimator equivalent to optimizing the surrogate objective $J_{\theta,w}$?
+
+*Deliverable:* An expression in terms of a subset of the problem parameters, with a few sentences of justification.
+
+(c) MaxRL instead divides by the group mean, or
+$$E_{x\sim\rho}\left[\frac1Z\sum_{j=1}^{G}\frac{r(y^{(j)}\mid x)-\mu}{\mu}\nabla_\theta\log\pi_\theta(y^{(j)}\mid x)\right].$$
+Setting the constant normalizer $Z=G$ and taking group size $G\to\infty$, for what reweighting function $w$ is this estimator equivalent to optimizing the surrogate objective $J_{\theta,w}$?
+
+*Deliverable:* An expression in terms of a subset of the problem parameters, with a few sentences of justification.
+:::
+
+::: {.problem #prob-cs336a-5-q18 origin="external" source="cs336a-5-q18"}
+Before running any experiments, think about the difference between normalizing the group advantages by the group std, the group mean, or doing no advantage normalization. What are the pros and cons of each approach? Are there specific settings or examples where one approach seems better?
+
+*Deliverable:* A few sentences of discussion.
+:::
+
+::: {.problem #prob-cs336a-5-q22 origin="external" source="cs336a-5-q22"}
+Above, we saw that token-level importance reweighting optimizes expected reward under surrogate policies where we sample from the old policy for all but one position. Suppose we instead consider a “pairwise” importance reweighting approach given by the following policy gradient estimator:
+$$\sum_{t=1}^{\frac L2}\frac{\pi_\theta(y_{2t-1}\mid x,y_{<2t-1})\pi_\theta(y_{2t}\mid x,y_{<2t})}{\pi_0(y_{2t-1}\mid x,y_{<2t-1})\pi_0(y_{2t}\mid x,y_{<2t})}r(y\mid x)\nabla_\theta[\log(\pi_\theta(y_{2t-1}\mid x,y_{<2t-1})\pi_\theta(y_{2t}\mid x,y_{<2t}))]$$
+where $\pi_\theta$ is our current policy, $\pi_0$ is our stale sampling policy, and $y\sim\pi_0(y\mid x)$. What surrogate objective is this estimator optimizing?
+
+*Deliverable:* An expression in terms of a subset of the problem parameters, accompanied by a derivation.
+:::
+
+::: {.problem #prob-cs336a-5-q24 origin="external" source="cs336a-5-q24"}
+Consider three possible importance reweighting strategies for off-policy RL: (a) no importance reweighting, (b) PPO/GRPO-style clipped token-level importance reweighting, and (c) GSPO-style clipped sequence-level importance reweighting using the geometric mean. In terms of trading off bias and variance, where does each approach lie on the spectrum? Can you think of situations where one approach might intuitively be better than the others?
+
+*Deliverable:* A few sentences of commentary.
+:::
+
 ::: {#prob-group-advantages-code .problem .coding origin="adapted" source="res-cs336-assignments-ps5" packages="numpy"}
 Implement the group-relative advantages of @def-grpo in NumPy as `group_advantages(rewards, group_size, eps=1e-6)`.
 
