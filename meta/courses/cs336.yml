@@ -48,12 +48,21 @@ chapters:
   - id: '2.3'
     title: The training loop (assignment 1)
     covers: [ai/llm-systems/language-model-training]
+- num: 4
+  title: Mixture of experts
+  points:
+  - id: '4.1'
+    title: Routing and the balance loss
+    covers: [ai/llm-systems/mixture-of-experts]
 - num: 6
   title: GPUs, kernels and fusion
   points:
   - id: '6.1'
     title: Memory hierarchy, arithmetic intensity, fusion and tiling
     covers: [ai/llm-systems/gpu-memory-and-arithmetic-intensity]
+  - id: '6.2'
+    title: Attention in tiles and recomputation (assignment 2)
+    covers: [ai/llm-systems/flash-attention]
 - num: 8
   title: Parallelism across GPUs
   points:
@@ -63,6 +72,9 @@ chapters:
   - id: '8.2'
     title: Tensor and pipeline parallelism
     covers: [ai/llm-systems/tensor-and-pipeline-parallelism]
+  - id: '8.3'
+    title: Sharded data parallelism (assignment 2)
+    covers: [ai/llm-systems/sharded-data-parallelism]
 - num: 10
   title: Inference
   points:
