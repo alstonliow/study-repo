@@ -8,7 +8,7 @@ status: draft
 
 <!-- Added 2026-11-21 from Stanford CS229 lecture notes (version of 23 August 2026), Chapter 20.1-20.2 (finite-horizon MDPs, non-stationary policies, dynamic programming backwards in time, the LQR model, the Riccati recursion, independence of the policy from the noise), in our own wording. We write LQR with costs to be minimized (CS229 uses negative rewards to be maximized; the two are the same up to sign). The derivation by completing the square and the scalar example with its golden-ratio limit are our own, checked in Python. Proofs written out in steps. -->
 
-When the task has a fixed number of steps (land the aircraft within $T$ seconds), the best action depends on how much time is left, and the discount factor is no longer needed.
+When the task has a fixed number of steps (land the aircraft within $T$ seconds), the best action depends on how much time is left, and the discount factor is no longer needed. How is the best time-dependent policy computed? For linear dynamics and quadratic costs the answer is exact, even with continuous states and actions.
 
 ::: {#def-finite-horizon-mdp .definition name="Finite-horizon MDP"}
 
@@ -65,7 +65,7 @@ Let $P_T=U$, $q_T=0$ and, for $t=T-1,\dots,0$,
 $$
 \begin{aligned}
 K_t&=(W+B^{\mathsf T}P_{t+1}B)^{-1}B^{\mathsf T}P_{t+1}A,\\
-P_t&=U+A^{\mathsf T}P_{t+1}A-A^{\mathsf T}P_{t+1}B\,(W+B^{\mathsf T}P_{t+1}B)^{-1}B^{\mathsf T}P_{t+1}A,\\
+P_t&=U+A^{\mathsf T}P_{t+1}(A-BK_t),\\
 q_t&=q_{t+1}+\operatorname{tr}(\Sigma_wP_{t+1}).
 \end{aligned}
 $$
@@ -139,8 +139,6 @@ The Riccati recursion of @exm-lqr-scalar: the cost-to-go coefficient $P$ with $0
 
 :::
 
-::: {#rmk-lqr-1 .remark name="Noise and the steady state"}
+The noise covariance $\Sigma_w$ enters only the constants $q_t$, never $K_t$: the optimal policy is the same as for the noiseless system $s_{t+1}=As_t+Ba_t$ (*certainty equivalence*). For long horizons $P_t$ usually converges to a fixed point of the recursion, the *discrete algebraic Riccati equation* (not proved here), and the constant gain it gives is used as a stationary policy.
 
-The noise covariance $\Sigma_w$ enters only the constants $q_t$, never $K_t$: the optimal LQR policy is the same as for the deterministic system $s_{t+1}=As_t+Ba_t$ (*certainty equivalence*). For long horizons $P_t$ usually converges to a fixed point of the recursion (the *discrete algebraic Riccati equation*), and the constant gain it gives is used as a stationary policy. Each backward step costs $O(n^3+m^3)$ operations, independent of any discretization, so LQR handles state dimensions far beyond the reach of @def-discretization.
-
-:::
+One backward step costs $O(n^3+m^3)$ operations and needs no discretization, so LQR handles state dimensions far beyond the reach of @def-discretization. A backward pass with a two-dimensional state is worked out in @exm-linear-quadratic-gaussian-run.
