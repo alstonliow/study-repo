@@ -170,7 +170,7 @@ chapters:
     covers: [def-vae, def-elbo]
   - id: '15.3'
     title: Generative adversarial networks
-    covers: [ai/deep-unsupervised-learning/generative-adversarial-networks]
+    covers: [ai/deep-unsupervised-learning/generative-adversarial-networks, def-inception-score]
 - num: 16
   title: Adversarial attacks
   points:
@@ -188,7 +188,10 @@ chapters:
     covers: [ai/deep-unsupervised-learning/contrastive-learning]
   - id: '17.3'
     title: Diffusion models
-    covers: [ai/deep-unsupervised-learning/diffusion-models]
+    covers: [ai/deep-unsupervised-learning/diffusion-models, def-classifier-free-guidance]
   - id: '17.4'
     title: PyTorch
     covers: [ai/deep-learning/pytorch]
+  - id: '17.5'
+    title: Semantic segmentation
+    covers: [ai/convolutional-networks/semantic-segmentation]
