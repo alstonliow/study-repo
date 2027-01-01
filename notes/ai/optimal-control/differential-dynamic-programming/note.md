@@ -7,8 +7,9 @@ status: draft
 ---
 
 <!-- Added 2026-11-21 from Stanford CS229 lecture notes (version of 23 August 2026), Chapter 20.3 (linearization of dynamics around a point and along a trajectory, differential dynamic programming), in our own wording. The time-varying LQR proposition and the pendulum-style example are our own; proof written out in steps. -->
+<!-- 2027-01-01: the backward pass with linear and mixed terms, the step-size search and the run are our own derivation and numbers. -->
 
-Real dynamics are rarely linear. LQR still applies near a point or a trajectory where the dynamics are close to their first-order Taylor approximation.
+Real dynamics are rarely linear. How can LQR still be used? Near a trajectory, the dynamics are close to their first-order Taylor approximation and the cost to a quadratic. So one solves this local problem for a correction of the actions, applies it, and repeats around the new trajectory.
 
 ::: {#def-linearized-dynamics .definition name="Linearized dynamics"}
 
@@ -46,40 +47,94 @@ If the matrices of @def-lqr depend on time, $s_{t+1}=A_ts_t+B_ta_t+w_t$ with sta
 
 :::
 
-Affine terms (a constant in the dynamics, or linear terms in the cost from a Taylor expansion) are handled by appending a constant coordinate $1$ to the state, which keeps the problem in LQR form.
+A Taylor expansion of a general cost $c(s,a)$ also has linear terms, and may have terms that mix $\delta s$ and $\delta a$, which @prp-time-varying-lqr does not have. The same backward induction handles them.
+
+## The backward pass
+
+Let $c(s,a)$ be the stage cost and $c_T(s)$ the final cost. Suppose the best cost from the next state, up to a constant, is modelled by $v^{\mathsf T}\delta s'+\frac12\delta s'^{\mathsf T}V\delta s'$. At the end, $v=\nabla c_T(\bar s_T)$ and $V=\nabla^2c_T(\bar s_T)$.
+
+Insert $\delta s'=A_t\delta s+B_t\delta a$ and add the expansion of the stage cost. Up to a constant, the cost from time $t$ is
+
+$$
+\begin{aligned}
+&q_a^{\mathsf T}\delta a+q_s^{\mathsf T}\delta s+\tfrac12\delta a^{\mathsf T}Q_{aa}\delta a\\
+&\quad+\delta a^{\mathsf T}Q_{as}\delta s+\tfrac12\delta s^{\mathsf T}Q_{ss}\delta s,
+\end{aligned}
+$$
+
+where, with the derivatives of $c$ taken at $(\bar s_t,\bar a_t)$,
+
+$$
+\begin{aligned}
+q_s&=c_s+A_t^{\mathsf T}v,\qquad q_a=c_a+B_t^{\mathsf T}v,\\
+Q_{ss}&=c_{ss}+A_t^{\mathsf T}VA_t,\\
+Q_{aa}&=c_{aa}+B_t^{\mathsf T}VB_t,\\
+Q_{as}&=c_{as}+B_t^{\mathsf T}VA_t.
+\end{aligned}
+$$
+
+Let $Q_{aa}$ be positive definite. Setting the gradient in $\delta a$ to zero gives
+
+$$
+\begin{aligned}
+\delta a&=-k_t-K_t\,\delta s,\\
+k_t&=Q_{aa}^{-1}q_a,\qquad K_t=Q_{aa}^{-1}Q_{as}.
+\end{aligned}
+$$
+
+Substituting this $\delta a$ back gives the model one step earlier, as in the completion of the square of @thm-lqr-riccati:
+
+$$
+v\gets q_s-Q_{as}^{\mathsf T}k_t,\qquad V\gets Q_{ss}-Q_{as}^{\mathsf T}K_t.
+$$
+
+Here $V$ is the Hessian of the cost-to-go: for the costs of @def-lqr it equals $2P_t$.
 
 ::: {#def-ddp .definition name="Differential dynamic programming"}
 
 *Differential dynamic programming* (DDP) improves a control sequence for non-linear dynamics $f$ and a smooth cost by repeating:
 
-1. Start from a nominal trajectory $(\bar s_t,\bar a_t)$, for instance from a simple hand-designed controller run in the simulator.
-2. Linearize the dynamics along it (@def-linearized-dynamics) and expand the cost to second order in $(\delta s_t,\delta a_t)$, giving a time-varying LQR problem in the deviations.
-3. Solve it by @prp-time-varying-lqr, obtaining $\delta a_t=-K_t\,\delta s_t$ (plus a constant from the affine terms).
-4. Run the new policy $a_t=\bar a_t+\delta a_t$ in the simulator from $s_0$ to get a new nominal trajectory.
+1. Roll out the nominal actions $\bar a_t$ from $s_0$, which gives the states $\bar s_t$.
+2. Linearize the dynamics (@def-linearized-dynamics) and expand the cost to second order along this trajectory.
+3. Run the backward pass above, from $t=T-1$ down to $0$, for the offsets $k_t$ and gains $K_t$.
+4. Run $a_t=\bar a_t-\beta k_t-K_t(s_t-\bar s_t)$ on the true dynamics $f$, with a step size $\beta\le1$. The result is the new nominal trajectory.
 
 :::
 
+This version keeps only first derivatives of $f$ and is usually called *iterative LQR* (iLQR); DDP proper adds second derivatives of $f$ to the $Q$ matrices.
+
 ```{=latex}
 \begin{algorithm}
-\caption{Differential dynamic programming}
+\caption{Iterative LQR}
 \begin{algorithmic}
-\INPUT Dynamics $f$, cost, start state $s_0$, initial actions $\bar a_0,\dots,\bar a_{T-1}$
+\INPUT $f,c,c_T$, $s_0$, actions $\bar a_{0:T-1}$, tolerance
+\STATE roll out $\bar s_{0:T}$ from $s_0$; $J\gets$ its cost
 \REPEAT
-    \STATE roll out $\bar s_{t+1}=f(\bar s_t,\bar a_t)$ from $\bar s_0=s_0$
-    \FOR{$t=0,\dots,T-1$}
-        \STATE $A_t\gets\nabla_sf(\bar s_t,\bar a_t)$, $B_t\gets\nabla_af(\bar s_t,\bar a_t)$
-        \STATE expand the stage cost to second order at $(\bar s_t,\bar a_t)$
+    \STATE $v\gets\nabla c_T(\bar s_T)$; $V\gets\nabla^2c_T(\bar s_T)$
+    \FOR{$t=T-1$ \textbf{down to} $0$}
+        \STATE $A\gets\nabla_sf$, $B\gets\nabla_af$ at $(\bar s_t,\bar a_t)$
+        \STATE form $q_s,q_a,Q_{ss},Q_{aa},Q_{as}$
+        \STATE $k_t\gets Q_{aa}^{-1}q_a$; $K_t\gets Q_{aa}^{-1}Q_{as}$
+        \STATE $v\gets q_s-Q_{as}^{\mathsf T}k_t$; $V\gets Q_{ss}-Q_{as}^{\mathsf T}K_t$
     \ENDFOR
-    \STATE solve the time-varying LQR problem for gains $K_t$ and offsets
-    \STATE $\bar a_t\gets\bar a_t+\delta a_t$ with $\delta a_t$ from the LQR policy along the new rollout
-\UNTIL{the trajectory stops changing}
-\RETURN the policy $a_t=\bar a_t-K_t(s_t-\bar s_t)$
+    \STATE $\beta\gets1$
+    \REPEAT
+        \STATE $s_0'\gets s_0$
+        \FOR{$t=0$ \textbf{to} $T-1$}
+            \STATE $a_t'\gets\bar a_t-\beta k_t-K_t(s_t'-\bar s_t)$
+            \STATE $s_{t+1}'\gets f(s_t',a_t')$
+        \ENDFOR
+        \STATE $J'\gets$ cost of $(s',a')$; $\beta\gets\beta/2$
+    \UNTIL{$J'<J$ or $\beta<10^{-6}$}
+    \IF{$J'<J$}
+        \STATE $\bar s,\bar a,J\gets s',a',J'$
+    \ENDIF
+\UNTIL{$\max_t\lVert k_t\rVert<$ tol or no $\beta$ worked}
+\RETURN $\bar a_t$, $\bar s_t$, $K_t$
 \end{algorithmic}
 \end{algorithm}
 ```
 
-::: {#rmk-ddp-1 .remark name="A local method" editor="No figure: a candidate is the nominal trajectory of the example system before and after a few DDP iterations, which needs a numerical run."}
+The returned policy is $a_t=\bar a_t-K_t(s_t-\bar s_t)$. If some $Q_{aa}$ is not positive definite, replace it by $Q_{aa}+\mu I$ with $\mu>0$ large enough.
 
-Each iteration of DDP is cheap and exact for its local model, and close to a good trajectory it converges quickly (it is closely related to Newton's method on the sequence of actions). Far from one, the linearization can mislead and the new trajectory can be worse, so practical versions limit the step (for example by mixing the old and new actions). The variant that ignores second derivatives of the dynamics is often called *iterative LQR*.
-
-:::
+Each iteration is cheap and exact for its local model, and close to a good trajectory the method converges quickly (it is closely related to Newton's method on the sequence of actions). Far from one, the linearization can mislead, which is why $\beta$ is halved until the true cost falls. Three iterations on the system of @exm-linearized-pendulum are in @exm-differential-dynamic-programming-ilqr.
