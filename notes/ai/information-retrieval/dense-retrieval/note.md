@@ -13,8 +13,9 @@ Sparse retrieval matches only exact words: the user must guess the words of the 
 
 A *cross-encoder* feeds query and document together to one encoder (@def-three-architectures), so that self-attention sees all tokens of both, and puts a linear layer $U$ on the `[CLS]` output:
 $$
-z=\operatorname{BERT}(q\,[\mathrm{SEP}]\,d)_{\text{CLS}},\qquad \operatorname{score}(q,d)=\operatorname{softmax}(Uz).
+z=\operatorname{BERT}(q\,[\mathrm{SEP}]\,d)_{\text{CLS}},\qquad \operatorname{score}(q,d)=\operatorname{softmax}(Uz)_{\text{relevant}}.
 $$
+Here $Uz$ is a pair of numbers, one for *relevant* and one for *not relevant*.
 Documents are split into passages of about $100$ tokens, and query and passage must fit the $512$-token window. It is fine-tuned on queries with relevant and non-relevant passages.
 
 :::
@@ -41,15 +42,21 @@ For a collection of $M$ passages, a cross-encoder needs $M$ encoder passes over 
 
 2. In a bi-encoder the passage vector $\mathbf z_d=\mathrm{BERT}_D(d)_{\text{CLS}}$ does not depend on the query, so it is computed once per passage and reused.
 
-3. Per query only $\mathrm{BERT}_Q(q)$ and $M$ inner products of dimension $d$ remain.
+3. Per query only $\mathrm{BERT}_Q(q)$ and $M$ inner products of two vectors remain.
 
 :::
 
-The price is accuracy: the bi-encoder cannot model interactions between individual query and passage tokens. Two compromises sit between the extremes. *Reranking* ranks the whole collection cheaply (BM25 or a bi-encoder), then rescoring only the top $N$ with a cross-encoder. *ColBERT* encodes query and passage separately but keeps one vector per token (normalised, after a linear layer to reduce the dimension), stored for the passages, and scores by *maximum similarity*:
+The price is accuracy: the bi-encoder cannot model interactions between individual query and passage tokens. Two compromises sit between the extremes. *Reranking* ranks the whole collection cheaply (BM25 or a bi-encoder), then rescores only the top $N$ with a cross-encoder. *ColBERT* encodes query and passage separately but keeps one vector per token (normalised, after a linear layer to reduce the dimension), stored for the passages, and scores by *maximum similarity*:
 $$
 \operatorname{score}(q,d)=\sum_{i=1}^{n}\max_{j=1,\dots,m}\ \mathbf E_{q_i}\cdot\mathbf E_{d_j}.
 $$
-For every query token it finds the most similar passage token and adds the similarities; the model is trained end to end on triples $(q,d^+,d^-)$ with a cross-entropy loss. Negatives can be sampled from the top results of an existing system.
+For every query token it finds the most similar passage token and adds the similarities.
+
+A bi-encoder or ColBERT is trained end to end on triples $(q,d^+,d^-)$ of a query, a relevant and a non-relevant passage. With $s^+$ and $s^-$ the two scores, the cross-entropy loss is
+$$
+L=-\log\frac{e^{s^+}}{e^{s^+}+e^{s^-}} .
+$$
+Negatives can be sampled from the top results of an existing system. Both kinds of score and this loss are computed in @exm-dense-retrieval-two-scores.
 
 ::: {#fig-dense-retrieval-1}
 
