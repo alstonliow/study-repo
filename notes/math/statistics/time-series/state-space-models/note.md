@@ -5,7 +5,7 @@ requires: [math/statistics/time-series/arma-estimation, math/probability/estimat
 status: draft
 ---
 
-<!-- Added 2026-12-03 from MIT 18.S096 Topics in Mathematics with Applications in Finance (Fall 2013), Lecture 12 (Time Series Analysis III, second half: linear state-space models, Kalman filter), in our own wording; proofs written out in steps. The scalar filter of 6.041 (thm-kalman-filter) is the case of one-dimensional state and observation; the vector filter here generalises it (merge with rmk-kalman-vector proposed to the owner). -->
+<!-- Added 2026-12-03 from MIT 18.S096 Topics in Mathematics with Applications in Finance (Fall 2013), Lecture 12 (Time Series Analysis III, second half: linear state-space models, Kalman filter), in our own wording; proofs written out in steps. The scalar filter of 6.041 (thm-kalman-filter) is the case of one-dimensional state and observation; the vector filter here generalises it. -->
 
 Many time series models, ARMA processes, regressions with time-varying coefficients and models with unobserved components, share one form: an unobserved state evolves linearly and is observed with noise.
 
