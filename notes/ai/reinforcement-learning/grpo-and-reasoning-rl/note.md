@@ -6,6 +6,8 @@ aliases: [ai/language-models/grpo-and-reasoning-rl]   # old ids (moved)
 status: draft
 ---
 
+<!-- 2027-01-01: def-grpo-variants (definitions only) from sections 5 and 6 of the Assignment 5 handout, and the remark on the sample standard deviation from its section 4.1.6, in our own wording. -->
+
 <!-- Merged 2026-12-03 (owner decision, one-best-version rule): the GRPO and PPO definitions live in def-grpo and def-ppo (improving-policy-gradient); the blocks def-grpo-estimator and def-clipped-surrogate of this note were removed and their content moved there or into the paragraphs below. This note keeps the new results: the factor (G-1)/G of the group-mean baseline, the gradient mask of the clipped objective and the KL estimator.
      Added 2026-12-03 from Stanford CS336 Lecture 17 (Spring 2025: policy gradient for language models, baselines, GRPO) and the Assignment 5 handout (Spring 2026 version, section 4 on deriving GRPO and section 6 on importance reweighting and clipping), in our own wording; the examples and the KL-estimator proposition are our own. Further sections of the handout (RFT, Dr. GRPO, MaxRL variants, GSPO) are only mentioned. The REINFORCE theorem and baselines are in ai/reinforcement-learning/policy-gradient and improving-policy-gradient; this note applies them to a language model.
      2026-12-30: def-grpo, its algorithm (Stanford CS221 Lecture 12) and the comparison of the two baselines moved here from improving-policy-gradient. -->
@@ -41,7 +43,7 @@ and subtracting from $r$ any baseline $b(x)$ that does not depend on $y$ leaves 
 
 :::
 
-With a binary reward the plain estimator only moves probability towards correct responses, as supervised fine-tuning on the model's own correct samples would, and with sparse rewards (few correct samples) its variance is high. Baselines fix this. In a language model there is a natural one: several responses to the same prompt.
+With a binary reward and few correct samples the variance of the plain estimator is high, and a baseline reduces it. A language model offers a natural one: several responses to the same prompt.
 
 ::: {#prp-group-baseline .proposition name="The group-mean baseline"}
 
@@ -78,6 +80,8 @@ $$
 
 :::
 
+The programs of the Stanford CS336 assignment differ in two details. They take the sample standard deviation (divide by $G-1$, as `torch.std` does), and they compute $(r-\mu)/(\sigma+\delta)$ with a small $\delta$. Rewards $(1,0,0,1)$ then give $\pm0.866$ instead of $\pm1$, and $(1,0,0,0)$ gives $(1.5,-0.5,-0.5,-0.5)$.
+
 ```{=latex}
 \begin{algorithm}
 \caption{Policy gradient with group-relative advantages}
@@ -97,22 +101,11 @@ $$
 \end{algorithm}
 ```
 
-GRPO as published also divides each response's token sum by its length $|y_i|$. Take a batch of $B$ prompts $x^{(i)}$ with responses $y^{(i,j)}$ and rewards $r_{ij}$. With the mean $\mu_i$ and deviation $\sigma_i$ of group $i$, let $A_{ij}=(r_{ij}-\mu_i)/\sigma_i$. The estimator of the Stanford CS336 handout is
-
-$$
-\begin{aligned}
-\hat g=\frac1{BG}\sum_{i=1}^{B}\sum_{j=1}^{G}&\frac{A_{ij}}{|y^{(i,j)}|}\sum_{t}\nabla_\theta\log\pi_\theta\\
-&\bigl(y^{(i,j)}_t\mid x^{(i)},y^{(i,j)}_{<t}\bigr),
-\end{aligned}
-$$
-
-used in the step $\theta\leftarrow\theta+\alpha\hat g$. In programs a small constant is often added to $\sigma$. There is no learned value function (critic), unlike PPO (@def-ppo).
-
-Two details change the expectation. Dividing by $\sigma_i$ makes each prompt's update about equally large but no longer ascends $J$ exactly; the factor $1/|y|$ gives tokens of long responses less weight than tokens of short ones. Variants drop one or both of them (Dr. GRPO uses a constant instead of $1/|y|$ and no division by $\sigma_i$), and reasoning about which is better is a part of the assignment.
+GRPO as published, and as in the CS336 handout, also divides the token sum of each response by its length $|y|$ and averages over a batch of prompts (@def-grpo-variants). It has no learned value function (critic), unlike PPO (@def-ppo). Neither the division by $\sigma$ nor the one by $|y|$ comes from @prp-sequence-policy-gradient, so the update is no longer an estimate of the gradient of $J$.
 
 ::: {#exm-grpo-advantages .example name="Group of four"}
 
-With $G=4$ and rewards $(1,0,0,1)$: $\mu=0.5$, $\sigma=0.5$, advantages $(+1,-1,-1,+1)$. With rewards $(1,0,0,0)$: $\mu=0.25$, $\sigma=0.43$, advantages $(+1.73,-0.58,-0.58,-0.58)$: the rare success gets a large push. With rewards $(1,1,1,1)$ or $(0,0,0,0)$ every advantage is $0$ and the prompt gives no update: it is too easy or too hard.
+With $G=4$ and rewards $(1,0,0,1)$: $\mu=0.5$, $\sigma=0.5$, advantages $(+1,-1,-1,+1)$. With rewards $(1,0,0,0)$: $\mu=0.25$, $\sigma=0.43$, advantages $(+1.73,-0.58,-0.58,-0.58)$: the rare success gets a large push. With rewards $(1,1,1,1)$ or $(0,0,0,0)$ every advantage is $0$ and the prompt gives no update. One full update on a toy model, with the clipped and the sequence-level variants below, is computed in @exm-grpo-and-reasoning-rl-one-step.
 
 :::
 
@@ -136,6 +129,36 @@ The gradient of the clipped objective is $\frac1{|y|}\sum_t$ of the terms $A\,w_
 :::
 
 Token-level reweighting is biased (the prefix and the suffix of a response come from the stale policy), more so the farther $\pi_\theta$ moves from $\pi_0$, which is why the ratio is clipped and why few steps per batch are taken.
+
+The CS336 assignment compares estimators that differ in the weight of a response, the averaging of tokens and the correction for stale samples.
+
+::: {#def-grpo-variants .definition name="Variants of the estimator"}
+
+Let response $y_{ij}$ ($G$ for each of $B$ prompts $x_i$) have $L_{ij}$ tokens, reward $r_{ij}$, group mean $\mu_i$ and sample standard deviation $\sigma_i$. Let $\ell_{ijt}$ be the log-probability $\log\pi_\theta$ of its token $t$. Each token of the response gets the weight $a_{ij}$:
+
+| method | weight $a_{ij}$ |
+|---|---|
+| GRPO | $(r_{ij}-\mu_i)/(\sigma_i+\delta)$ |
+| Dr. GRPO | $r_{ij}-\mu_i$ |
+| MaxRL | $(r_{ij}-\mu_i)/(\mu_i+\delta)$ |
+| RFT (rejection fine-tuning) | $r_{ij}$ |
+
+The objective averages either with *sequence normalisation* or with *constant normalisation* by a number $Z$ that does not depend on the batch:
+$$
+\begin{aligned}
+J_{\text{seq}}&=\frac1{BG}\sum_{i,j}\frac1{L_{ij}}\sum_ta_{ij}\,\ell_{ijt},\\
+J_{\text{const}}&=\frac1Z\sum_{i,j}\sum_ta_{ij}\,\ell_{ijt}.
+\end{aligned}
+$$
+GRPO uses the first. To compare the four methods, the assignment runs all of them with the second.
+
+For stale samples, with the token ratios $w_t$ from above, the token term $a\,\ell_t$ is replaced by $a\,w_t$ (*unclipped*) or by $\min\bigl(a\,w_t,\ a\operatorname{clip}(w_t,1-\varepsilon,1+\varepsilon)\bigr)$ (*clipped*). *GSPO* uses one ratio per response, the geometric mean $s=\bigl(\prod_tw_t\bigr)^{1/L}$, and one term per response with no sum over tokens:
+$$
+\frac1{BG}\sum_{i,j}\min\bigl(a_{ij}s_{ij},\ a_{ij}\operatorname{clip}(s_{ij},1-\varepsilon,1+\varepsilon)\bigr).
+$$
+In every case the loss to minimise is minus the objective.
+
+:::
 
 ::: {#prp-kl-estimator .proposition name="A non-negative estimator of the KL penalty"}
 
