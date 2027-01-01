@@ -869,6 +869,38 @@ class TestSiteShards(unittest.TestCase):
         self.assertEqual(run([139]), (0, n + 1))
         self.assertEqual(run([139, 139]), (139, 2))
 
+    def test_rest_renders_the_missing_shards(self):
+        shards = self.tmp / "shards"
+        for k, d in enumerate(self.fake_render(3)):
+            d.rename(self.tmp / f"site-shard-{k}")
+        shards.mkdir()
+        (self.tmp / "site-shard-0").rename(shards / "site-shard-0")
+        rendered = []
+
+        def fake(site, k, n):
+            rendered.append(k)
+            (self.tmp / f"site-shard-{k}").rename(site / "_site")
+            return 0
+        argv = ["rest", "--site", str(self.site), "--of", "3", str(shards)]
+        with mock.patch.object(self.ss, "render", fake), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.ss.main(argv), 0)
+            self.assertEqual(rendered, [1, 2])
+            self.assertEqual(self.ss.main(argv), 0)                      # nothing is missing now
+            self.assertEqual(rendered, [1, 2])
+            merged = self.tmp / "merged"
+            self.assertEqual(self.ss.merge(self.site, 3, merged, [shards / f"site-shard-{k}" for k in range(3)]), 0)
+        self.assertEqual((merged / "index.html").read_text(encoding="utf-8"), "page index.qmd")
+
+    def test_rest_stops_at_a_real_error(self):
+        shards = self.tmp / "shards"
+        (shards / "site-shard-0").mkdir(parents=True)
+        out = io.StringIO()
+        with mock.patch.object(self.ss, "render", lambda *a: 1), contextlib.redirect_stdout(out):
+            self.assertEqual(self.ss.rest(self.site, 2, shards), 1)      # it fails here too
+            self.assertFalse((shards / "site-shard-1").exists())
+            self.assertEqual(self.ss.rest(self.site, 9, shards), 1)      # too many for a rare crash
+        self.assertIn("8 of 9 shards failed", out.getvalue())
+
     def test_units_do_not_overlap(self):
         units = self.ss.units(self.ss.pages(self.site))
         self.assertEqual(sorted(units), sorted(self.PAGES))
