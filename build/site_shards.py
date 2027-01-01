@@ -329,7 +329,9 @@ def incremental(site: Path, cache: Path, salt: str = "", quarto=run_quarto) -> s
     if new.exists():
         shutil.rmtree(new)
     if todo and quarto(site, todo) and quarto(site, todo):   # two tries, as in render()
-        raise SystemExit("error: quarto render failed")
+        print("full render: quarto failed twice on this machine", flush=True)   # the shards run on others
+        shutil.rmtree(new, ignore_errors=True)
+        return "full"
     tmp = cache / "_site.new"
     merge_incremental(site, cache / "_site", new, tmp, todo, removed)
     shutil.rmtree(cache / "_site")
