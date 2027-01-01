@@ -47,7 +47,7 @@ Finding the similar pairs without comparing all of them needs one more idea, a b
 
 ::: {#def-lsh-banding .definition name="Banding (locality-sensitive hashing)"}
 
-Compute $n=b\,r$ MinHashes of each document and split them into $b$ *bands* of $r$ values. Two documents are *candidates* if in at least one band all $r$ values agree. Candidate pairs are found in linear time by hashing each band's tuple of $r$ values into a table and reading off the buckets.
+Compute $n=b\,r$ MinHashes of each document and split them into $b$ *bands* of $r$ values. Two documents are *candidates* if in at least one band all $r$ values agree. They are found by hashing each band's tuple of $r$ values into a table and reading off the buckets. For fixed $b$ and $r$, filling the tables takes time linear in the number of documents; listing the pairs costs as much as the number of pairs that share a bucket.
 
 :::
 
@@ -105,7 +105,7 @@ The signature $M_d$ stores hash values: two sets have equal $\min g$ exactly whe
 
 ::: {#exm-lsh-numbers .example name="Twenty bands of five"}
 
-Let $b=20$ and $r=5$, so $100$ MinHashes per document. The threshold is $(1/20)^{1/5}=0.55$. Candidate probabilities: $s=0.5$ gives $0.47$, $s=0.7$ gives $0.975$, $s=0.8$ gives $0.9996$. Increasing $r$ moves the curve right and makes it steeper (stricter matching); increasing $b$ moves it left. Two sets $\{1,2,3,4\}$ and $\{1,2,3,5\}$ have $J=3/5$.
+Let $b=20$ and $r=5$, so $100$ MinHashes per document. The threshold is $(1/20)^{1/5}=0.55$. Candidate probabilities: $s=0.5$ gives $0.47$, $s=0.7$ gives $0.975$, $s=0.8$ gives $0.9996$. Increasing $r$ moves the curve right and makes it steeper (stricter matching); increasing $b$ moves it left.
 
 :::
 
