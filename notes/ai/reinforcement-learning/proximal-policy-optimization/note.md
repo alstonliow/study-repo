@@ -82,7 +82,7 @@ $$
 
 So a step that raises $L$ enough and keeps the policy close is safe. The constant $2\gamma/(1-\gamma)^2$ is large, about $2\cdot10^4$ for $\gamma=0.99$, so methods do not compute a step size from this bound.
 
-*Trust region policy optimization* (TRPO) maximises $L$ while the mean KL divergence between the old and new policy stays below a limit $\delta$, using second-order information. PPO aims at the same with plain gradient steps.
+*Trust region policy optimization* (TRPO) maximises $L$ while the mean KL divergence between the old and new policy stays below a limit $\delta$, using second-order information (@def-trpo). PPO aims at the same with plain gradient steps.
 
 ::: {#def-ppo .definition name="Proximal policy optimization"}
 
