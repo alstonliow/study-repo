@@ -13,7 +13,7 @@ The Kalman filter tracks a hidden state that evolves linearly with noise, from n
 
 The state $X_n$ and the observation $Y_n$ satisfy
 $$X_n=aX_{n-1}+V_n,\qquad Y_n=cX_n+W_n,\qquad n\ge1,$$
-where $X_0,V_1,W_1,V_2,W_2,\dots$ are uncorrelated, of mean $0$, with $\operatorname{Var}(V_n)=\sigma_V^2$, $\operatorname{Var}(W_n)=\sigma_W^2$, and $\operatorname{Var}(X_0)=\sigma_0^2$.
+where $X_0,V_1,W_1,V_2,W_2,\dots$ are uncorrelated, of mean $0$, with $\operatorname{Var}(V_n)=\sigma_V^2$, $\operatorname{Var}(W_n)=\sigma_W^2>0$, and $\operatorname{Var}(X_0)=\sigma_0^2$.
 
 :::
 
@@ -81,7 +81,7 @@ The gains $k_n$ and variances do not depend on the observations, so they can be 
 
 Take $a=c=1$ and $\sigma_V^2=\sigma_W^2=\sigma_0^2=1$. The recursion gives
 $$k_1=\tfrac23,\quad k_2=0.625,\quad k_3\approx0.619,\quad k_4\approx0.618,\ \dots$$
-and $\sigma^2_{n\mid n}=k_n$. The gain converges to the fixed point of $k=\frac{k+1}{k+2}$, namely $k=\frac{\sqrt5-1}{2}\approx0.618$: the steady-state filter puts weight $0.618$ on each new observation.
+and $\sigma^2_{n\mid n}=k_n$. Three steps with observations, every number written out, are in @exm-kalman-filter-run. The gain converges to the fixed point of $k=\frac{k+1}{k+2}$, namely $k=\frac{\sqrt5-1}{2}\approx0.618$: the steady-state filter puts weight $0.618$ on each new observation.
 
 :::
 
@@ -129,7 +129,7 @@ and $\sigma^2_{n\mid n}=k_n$. The gain converges to the fixed point of $k=\frac{
 \end{center}
 ```
 
-A simulated random walk $X_n$ (black), its noisy observations $Y_n$ (circles) and the Kalman estimate $\hat X_{n\mid n}$, which tracks the state much more closely than the raw observations
+A simulated random walk $X_n$ (black), its noisy observations $Y_n$ (circles) and the Kalman estimate $\hat X_{n\mid n}$, which tracks the state more closely than the raw observations
 
 :::
 
@@ -166,8 +166,4 @@ Kalman gains $k_n$ for the random walk with $a=c=1$ and all variances $1$. They 
 
 :::
 
-::: {#rmk-kalman-vector .remark name="Vector case"}
-
-For $X_n=AX_{n-1}+V_n$, $Y_n=CX_n+W_n$ with covariances $\Sigma_V,\Sigma_W$, the same steps give the covariance recursion $\Sigma_{n\mid n-1}=A\Sigma_{n-1\mid n-1}A^{\mathsf T}+\Sigma_V$, the gain $K_n=\Sigma_{n\mid n-1}C^{\mathsf T}(C\Sigma_{n\mid n-1}C^{\mathsf T}+\Sigma_W)^{-1}$ and $\Sigma_{n\mid n}=(I-K_nC)\Sigma_{n\mid n-1}$.
-
-:::
+For a vector state, $X_n=AX_{n-1}+V_n$ and $Y_n=CX_n+W_n$, the variances become covariance matrices and the gain a matrix; the recursion and its proof for Gaussian noise are @thm-kalman-filter-vector, and @thm-kalman-filter-control adds a control input.
