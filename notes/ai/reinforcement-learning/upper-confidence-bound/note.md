@@ -5,7 +5,7 @@ requires: [ai/reinforcement-learning/multi-armed-bandits, math/probability/limit
 status: draft
 ---
 
-<!-- Repaired 2026-12-30: algorithm block; the remark became prose with the proof of the gap-free bound (the book, Theorem 7.2, in our own steps); two paragraphs on optimism in MDPs (UCBVI as reported in section 38.9) and on contextual bandits (the confidence ellipsoid of chapter 19, one per arm), in our own words; the bonus on the estimated reward is the usual form. -->
+<!-- Repaired 2026-12-30: algorithm block; the remark became prose with the proof of the gap-free bound (the book, Theorem 7.2, in our own steps); two paragraphs on optimism in MDPs (UCBVI as reported in section 38.9) and on contextual bandits, in our own words; the bonus on the estimated reward is the usual form. Shortened 2027-01-01: contextual bandits now point to the note on linear bandits, and the lower bound to the note on adversarial bandits. -->
 
 <!-- Added 2026-12-03 from Lattimore and Szepesvári, Bandit Algorithms (2020), chapter 7 (the optimism principle, the UCB algorithm and its logarithmic regret bound), in our own wording. The proof is written out in our own steps with our own choice of the constants; the numbers in the example are our own. -->
 
@@ -127,16 +127,8 @@ $$
 \sum_{\Delta_i\ge\Delta}\Bigl(\frac{16\ln n}{\Delta_i}+3\Delta_i\Bigr)
 \le\frac{16k\ln n}{\Delta}+3\sum_i\Delta_i.
 $$
-Now put $\Delta=4\sqrt{k\ln n/n}$: the two main terms are each $4\sqrt{nk\ln n}$. No algorithm can have worst-case regret of smaller order than $\sqrt{nk}$ (not proved here). The choice $\delta=1/n^2$ needs the horizon $n$ in advance; other versions let $\delta$ depend on the round.
+Now put $\Delta=4\sqrt{k\ln n/n}$: the two main terms are each $4\sqrt{nk\ln n}$. No algorithm can have worst-case regret of smaller order than $\sqrt{nk}$ (@thm-bandit-lower-bound). The choice $\delta=1/n^2$ needs the horizon $n$ in advance; other versions let $\delta$ depend on the round.
 
 Optimism also works when there are states. In a tabular MDP (finitely many states and actions), a simple form adds a bonus proportional to $1/\sqrt{N(s,a)}$ to the estimated reward, $N(s,a)$ the visit count, and plans with the estimated model. UCBVI, an algorithm of this kind for episodes of length $H$, has regret of leading order $\sqrt{HSAn}$ up to logarithms after $n$ steps, with $S$ states and $A$ actions (not proved here).
 
-In a *contextual bandit* a feature vector $x$ is seen before choosing, and arm $a$ has mean reward $\theta_a^{\mathsf T}x$ with $\theta_a$ unknown. *LinUCB* fits $\theta_a$ by ridge regression on the rounds that pulled $a$:
-$$
-A_a=\lambda I+\sum xx^{\mathsf T},\qquad b_a=\sum rx,
-$$
-with $r$ the reward and $\lambda>0$, and $\hat\theta_a=A_a^{-1}b_a$. It pulls the arm with the largest
-$$
-\hat\theta_a^{\mathsf T}x+\beta\sqrt{x^{\mathsf T}A_a^{-1}x}.
-$$
-The square root is large when few earlier features point in the direction of $x$; $\beta>0$ sets the size of the bonus.
+In a *contextual bandit* a feature vector is seen before choosing, and the mean reward of an arm depends on it. When the dependence is linear, *LinUCB* keeps an ellipsoid of plausible parameters and adds to each estimated reward a bonus that is large for features unlike those seen before (@def-linucb).
