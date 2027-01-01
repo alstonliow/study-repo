@@ -1,11 +1,11 @@
 ---
 title: "Score Matching"
 sources: [res-song-2019-score-matching-score-matching]
-requires: [ai/deep-unsupervised-learning/energy-based-models, math/calculus/matrix/computing-derivatives/forward-mode-automatic-differentiation]
+requires: [ai/deep-unsupervised-learning/energy-based-models, ai/deep-learning/backpropagation]
 status: draft
 ---
 
-<!-- Added 2026-12-08 for Stanford CS236 from Song and Ermon 2019, Section 2.1 (score matching, denoising and sliced variants), in our own wording; the integration by parts and the denoising equivalence are proved in steps; sliced score matching is stated. The score here is the gradient in the data point, unlike the score in the parameter in fisher-information. -->
+<!-- Added 2026-12-08 for Stanford CS236 from Song and Ermon 2019, Section 2.1 (score matching, denoising and sliced variants), in our own wording; the integration by parts and the denoising equivalence are proved in steps; sliced score matching is stated. The score here is the gradient in the data point, unlike the score in the parameter in fisher-information. Repaired 2027-01-01: sliced score matching computed by a backward pass, so that the forward-mode prerequisite is dropped. -->
 
 Learning the density needs its normalising constant, but learning its gradient field does not (@prp-ebm-score). Score matching trains a network to output that field, using only data samples.
 
@@ -64,7 +64,7 @@ $J_{\mathrm{DSM}}(\theta)=\tfrac12\mathbb E_{q_\sigma(\tilde{\mathbf{x}})}\bigl\
 
 ::: {.proof}
 
-1. Expand both squares. The terms $\tfrac12\mathbb E\|s_\theta(\tilde{\mathbf{x}})\|^2$ agree, because $\tilde{\mathbf{x}}\sim q_\sigma$ in both; the remaining terms do not involve $\theta$ except for the cross terms.
+1. Expand both squares. The terms $\tfrac12\mathbb E\|s_\theta(\tilde{\mathbf{x}})\|^2$ agree, because $\tilde{\mathbf{x}}\sim q_\sigma$ in both. The squared target terms do not depend on $\theta$. It remains to compare the cross terms.
 2. Cross term of $J_{\mathrm{DSM}}$: $\iint p_{\mathrm{data}}(\mathbf{x})\,q_\sigma(\tilde{\mathbf{x}}\mid\mathbf{x})\,s_\theta(\tilde{\mathbf{x}})\cdot\nabla_{\tilde{\mathbf{x}}}\log q_\sigma(\tilde{\mathbf{x}}\mid\mathbf{x})\,d\mathbf{x}\,d\tilde{\mathbf{x}}=\iint p_{\mathrm{data}}(\mathbf{x})\,s_\theta\cdot\nabla_{\tilde{\mathbf{x}}}q_\sigma(\tilde{\mathbf{x}}\mid\mathbf{x})\,d\mathbf{x}\,d\tilde{\mathbf{x}}$.
 3. Take the gradient out of the $\mathbf{x}$-integral: this is $\int s_\theta(\tilde{\mathbf{x}})\cdot\nabla q_\sigma(\tilde{\mathbf{x}})\,d\tilde{\mathbf{x}}=\mathbb E_{q_\sigma}\bigl[s_\theta\cdot\nabla\log q_\sigma\bigr]$, the cross term of the explicit objective for $q_\sigma$.
 4. So the two objectives differ only by a constant.
@@ -73,11 +73,11 @@ $J_{\mathrm{DSM}}(\theta)=\tfrac12\mathbb E_{q_\sigma(\tilde{\mathbf{x}})}\bigl\
 
 ::: {#def-sliced-score-matching .definition name="Sliced score matching"}
 
-Replace the trace in @thm-score-matching-integration by a random projection: $\mathbb E_{\mathbf{v}\sim p_{\mathbf{v}}}\mathbb E_{p_{\mathrm{data}}}\bigl[\mathbf{v}^\top\nabla_{\mathbf{x}}s_\theta(\mathbf{x})\,\mathbf{v}+\tfrac12\|s_\theta(\mathbf{x})\|^2\bigr]$ with $\mathbb E[\mathbf{v}\mathbf{v}^\top]=I$, for instance $\mathbf{v}\sim\mathcal N(\mathbf 0,I)$. Since $\mathbb E[\mathbf{v}^\top A\mathbf{v}]=\operatorname{tr}A$, it has the same minimiser; $\mathbf{v}^\top\nabla s_\theta\,\mathbf{v}$ costs one forward-mode differentiation (@prp-forward-mode-jvp).
+Replace the trace in @thm-score-matching-integration by a random projection: $\mathbb E_{\mathbf{v}\sim p_{\mathbf{v}}}\mathbb E_{p_{\mathrm{data}}}\bigl[\mathbf{v}^\top\nabla_{\mathbf{x}}s_\theta(\mathbf{x})\,\mathbf{v}+\tfrac12\|s_\theta(\mathbf{x})\|^2\bigr]$ with $\mathbb E[\mathbf{v}\mathbf{v}^\top]=I$, for instance $\mathbf{v}\sim\mathcal N(\mathbf 0,I)$. Since $\mathbb E[\mathbf{v}^\top A\mathbf{v}]=\operatorname{tr}A$, it has the same minimiser. Because $\mathbf v$ does not depend on $\mathbf x$, $\mathbf v^\top(\nabla_{\mathbf x}s_\theta)\,\mathbf v=\mathbf v^\top\nabla_{\mathbf x}\bigl(\mathbf v^\top s_\theta(\mathbf x)\bigr)$. One backward pass on the number $\mathbf v^\top s_\theta(\mathbf x)$ gives the row $\mathbf v^\top\nabla_{\mathbf x}s_\theta$, and its dot product with $\mathbf v$ is the term.
 
 :::
 
-Denoising score matching estimates the score of the perturbed data only, while sliced score matching estimates the score of the data itself, at about four times the cost (Song and Ermon, 2019).
+Denoising score matching estimates the score of the perturbed data only, while sliced score matching estimates the score of the data itself, at about four times the cost (Song and Ermon, 2019). One denoising training step with numbers is in @exm-annealed-langevin-ncsn-dsm.
 
 ::: {#fig-score-matching-1}
 
