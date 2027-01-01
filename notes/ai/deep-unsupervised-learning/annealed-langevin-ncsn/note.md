@@ -5,9 +5,9 @@ requires: [ai/deep-unsupervised-learning/score-matching]
 status: draft
 ---
 
-<!-- Added 2026-12-08 for Stanford CS236 from Song and Ermon 2019, Sections 2.2 to 4, in our own wording; the toy experiment (mode weights 0.2 and 0.8, 4000 chains) was run in Python for this note with the exact perturbed scores; the claim about mixing is argued, not proved. -->
+<!-- Added 2026-12-08 for Stanford CS236 from Song and Ermon 2019, Sections 2.2 to 4, in our own wording; the toy experiment (mode weights 0.2 and 0.8, 4000 chains) was run in Python for this note with the exact perturbed scores; the claim about mixing is argued, not proved. Repaired 2027-01-01: the step explained on a Gaussian instead of stochastic calculus, the settings of the toy experiment, the training loss as computed, the algorithms and a run. The settings for training a network on the toy mixture were checked by our own runs. -->
 
-A score network gives the gradient of the log-density, and Langevin dynamics turns a gradient into samples. Two obstacles remain for real data: scores are badly estimated where there are few data, and the chain does not find the relative weights of separated modes. Song and Ermon remove both by adding noise at several levels.
+A score network gives the gradient of the log-density, and Langevin dynamics turns a gradient into samples. Real data raise three obstacles: the score may not exist, it is badly estimated where there are few data, and the chain does not find the relative weights of separated modes. Song and Ermon remove them by adding noise at several levels.
 
 ::: {#def-langevin-dynamics .definition name="Langevin dynamics"}
 
@@ -21,7 +21,9 @@ As $\varepsilon\to0$ and $t\to\infty$, $\tilde{\mathbf{x}}_t$ is distributed as 
 
 :::
 
-It is the Euler discretisation, with time step $\varepsilon$, of the stochastic differential equation $d\mathbf{x}=\tfrac12\nabla\log p(\mathbf{x})\,dt+d\mathbf{w}$. Its density obeys the Fokker–Planck equation $\partial_tp_t=-\nabla\cdot\bigl(\tfrac12p_t\nabla\log p\bigr)+\tfrac12\Delta p_t$, and for $p_t=p$ the right side is $-\tfrac12\Delta p+\tfrac12\Delta p=0$, because $p\nabla\log p=\nabla p$. So $p$ is stationary.
+Why does the step have this form? Take $p=\mathcal N(0,1)$. Its score is $-x$, so the step is $x'=(1-\varepsilon/2)x+\sqrt\varepsilon\,z$. If $x$ has mean $0$ and variance $v$, then $x'$ has variance $(1-\varepsilon/2)^2v+\varepsilon$. This equals $v$ exactly when $v=1/(1-\varepsilon/4)$.
+
+So the chain settles near $\mathcal N(0,1)$, with an error that vanishes with $\varepsilon$. The general statement is not proved here. @def-sde-small-steps, in a later note, reads the same step as a differential equation in small time steps.
 
 Three obstacles appear when this is applied to a score network trained on images.
 
@@ -42,7 +44,7 @@ For $p=\sum_kw_kp_k$, $\nabla\log p=\sum_k r_k\nabla\log p_k$ with $r_k=w_kp_k/p
 
 :::
 
-So a chain started in one mode stays near it and the fractions of chains in the two modes do not reflect $w_1:w_2$. In the toy experiment with weights $0.2$ and $0.8$ and exact scores, $4000$ chains of plain Langevin dynamics ($\varepsilon=0.01$, $1000$ steps) put $0.50$ of the chains in the lighter mode, not $0.2$.
+So a chain started in one mode stays near it and the fractions of chains in the two modes do not reflect $w_1:w_2$. In a toy experiment with $p_{\mathrm{data}}=0.2\,\mathcal N((-5,-5),I)+0.8\,\mathcal N((5,5),I)$, exact scores and starts uniform on $[-8,8]^2$, $4000$ chains of plain Langevin dynamics ($\varepsilon=0.01$, $1000$ steps) put $0.50$ of the chains in the lighter mode, not $0.2$.
 
 ::: {#def-ncsn .definition name="Noise conditional score network"}
 
@@ -54,7 +56,27 @@ $$
 
 :::
 
-Noise helps against each obstacle: Gaussian noise has full support, so the perturbed data leave the manifold and the score exists (1); large noise fills the low-density regions (2); and the modes of $q_{\sigma_1}$ overlap, so the weights are recovered (3). The choice $\lambda(\sigma)=\sigma^2$ comes from an empirical observation that $\|s_\theta(\mathbf{x},\sigma)\|\propto1/\sigma$ at the optimum: then $\lambda(\sigma)\ell(\theta;\sigma)=\tfrac12\mathbb E\|\sigma s_\theta+(\tilde{\mathbf{x}}-\mathbf{x})/\sigma\|^2$ is of order one for every $\sigma$, so no noise level dominates.
+Noise helps against each obstacle: Gaussian noise has full support, so the perturbed data leave the manifold and the score exists (1); large noise fills the low-density regions (2); and the modes of $q_{\sigma_1}$ overlap, so the weights are recovered (3). The choice $\lambda(\sigma)=\sigma^2$ comes from an empirical observation that $\|s_\theta(\mathbf{x},\sigma)\|\propto1/\sigma$ at the optimum: then, writing $\ell(\theta;\sigma)$ for the denoising objective at the level $\sigma$, $\lambda(\sigma)\ell(\theta;\sigma)=\tfrac12\mathbb E\|\sigma s_\theta+(\tilde{\mathbf{x}}-\mathbf{x})/\sigma\|^2$ is of order one for every $\sigma$, so no noise level dominates.
+
+In a program, each example gets a level $i$ drawn uniformly and a noise vector $\mathbf z\sim\mathcal N(\mathbf 0,I)$. Set $\tilde{\mathbf x}=\mathbf x+\sigma_i\mathbf z$ and average $\tfrac12\lVert\sigma_is_\theta(\tilde{\mathbf x},\sigma_i)+\mathbf z\rVert^2$. A simple network takes $(\tilde{\mathbf x},\log\sigma_i)$ as input and divides its output by $\sigma_i$, which gives $s_\theta$ the size $1/\sigma_i$.
+
+```{=latex}
+\begin{algorithm}
+\caption{Training an NCSN}
+\begin{algorithmic}
+\INPUT data, noise levels $\sigma_1>\dots>\sigma_L$, network $s_\theta$
+\OUTPUT trained network $s_\theta$
+\REPEAT
+    \STATE take a batch of examples $\mathbf x$
+    \STATE for each, draw $i$ uniform in $\{1,\dots,L\}$
+    \STATE for each, draw $\mathbf z\sim\mathcal N(\mathbf 0,I)$
+    \STATE $\tilde{\mathbf x}\gets\mathbf x+\sigma_i\mathbf z$
+    \STATE loss $\gets$ mean of $\frac12\|\sigma_is_\theta(\tilde{\mathbf x},\sigma_i)+\mathbf z\|^2$
+    \STATE one optimiser step on the loss
+\UNTIL{the loss on held-out data stops falling}
+\end{algorithmic}
+\end{algorithm}
+```
 
 ::: {#def-annealed-langevin .definition name="Annealed Langevin dynamics"}
 
@@ -68,9 +90,30 @@ and start level $i+1$ from the final point of level $i$. The output is the last 
 
 :::
 
+```{=latex}
+\begin{algorithm}
+\caption{Sampling by annealed Langevin dynamics}
+\begin{algorithmic}
+\INPUT $s_\theta$, levels $\sigma_1>\dots>\sigma_L$, $\varepsilon$, $T$
+\OUTPUT a sample $\mathbf x$
+\STATE draw $\mathbf x$ uniform on a box that holds the data
+\FOR{$i=1$ \TO $L$}
+    \STATE $\alpha\gets\varepsilon\sigma_i^2/\sigma_L^2$
+    \FOR{$t=1$ \TO $T$}
+        \STATE draw $\mathbf z\sim\mathcal N(\mathbf 0,I)$
+        \STATE $\mathbf x\gets\mathbf x+\frac{\alpha}{2}s_\theta(\mathbf x,\sigma_i)+\sqrt{\alpha}\,\mathbf z$
+    \ENDFOR
+\ENDFOR
+\RETURN $\mathbf x$
+\end{algorithmic}
+\end{algorithm}
+```
+
+Settings that work with a trained network on the two-mode mixture above: three hidden layers of $128$ softplus units, Adam with rate $10^{-3}$, batch $256$, $10000$ steps, the $10$ levels from $10$ to $0.1$, $\varepsilon=0.01$ and $T=100$. The lighter mode then gets about $0.2$ of the samples on average, with large differences from seed to seed (between $0.1$ and $0.4$). @exm-annealed-langevin-ncsn-dsm computes one training step and four sampling steps with numbers.
+
 The step size is proportional to $\sigma_i^2$ so that the ratio of drift to noise stays fixed: $\mathbb E\|\tfrac{\alpha_i}2 s_\theta\|^2/\mathbb E\|\sqrt{\alpha_i}\mathbf{z}\|^2\propto\tfrac14\mathbb E\|\sigma_is_\theta\|^2$, which is constant by the observation above. Samples from $q_{\sigma_{i-1}}$ lie in high-density regions of $q_{\sigma_i}$ because the two differ little, which is why the chain is well initialised at every level.
 
-On the same toy mixture, with $L=10$ levels from $\sigma_1=10$ to $\sigma_{10}=0.1$, $T=100$ and exact perturbed scores, annealed dynamics put $0.22$ of the $4000$ chains in the lighter mode, close to $0.2$.
+On the same toy mixture, with $L=10$ levels from $\sigma_1=10$ to $\sigma_{10}=0.1$, $T=100$, $\varepsilon=0.01$ and exact perturbed scores, annealed dynamics put about $0.23$ of the $4000$ chains in the lighter mode, close to $0.2$.
 
 ::: {#fig-annealed-langevin-ncsn-1}
 
