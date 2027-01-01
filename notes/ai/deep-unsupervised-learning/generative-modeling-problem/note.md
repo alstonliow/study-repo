@@ -5,7 +5,7 @@ requires: [math/statistics/point-estimation/kl-divergence-and-likelihood]
 status: draft
 ---
 
-<!-- Added 2026-12-08 from Stanford CS236 (notes: Introduction), in our own wording; the image count was recomputed in Python (the lecture notes print a smaller power of ten). -->
+<!-- Added 2026-12-08 from Stanford CS236 (notes: Introduction), in our own wording; the image count was recomputed in Python (the lecture notes print a smaller power of ten). Repaired 2027-01-01: table row for score-based models and the dataset size. TODO: the ImageNet size is from general knowledge, no source in raw/. -->
 
 A generative model treats a dataset as a finite sample from an unknown distribution $p_{\mathrm{data}}$ and tries to approximate that distribution, in the hope that the learned model can then answer questions about new data. Which model family to use, which distance to minimise and how to optimise it are the three questions that separate the model families in this branch.
 
@@ -37,12 +37,12 @@ No family does all three cheaply, and this is why the families differ.
 
 | Family | Density $p_\theta(\mathbf{x})$ | Sampling | Features |
 |---|---|---|---|
-| Autoregressive (@def-autoregressive-generative-model) | exact, one pass | sequential, $n$ passes | none |
+| Autoregressive (@def-autoregressive-generative-model) | exact, one pass | one pass per variable | none |
 | Flow (@def-normalizing-flow) | exact | one pass | latent $\mathbf{z}$ |
 | VAE (@def-vae) | lower bound only | one pass | latent $\mathbf{z}$ |
 | GAN (@def-gan) | none | one pass | none |
-| Energy-based (@def-ebm) | up to a constant | MCMC | none |
-| Score-based (@def-sde-score-model) | via ODE | many steps | latent $\mathbf{x}(T)$ |
+| Energy-based (@def-ebm) | up to a constant | many steps | none |
+| Score-based (@def-sde-score-model) | not directly | many steps | none |
 
 ::: {#fig-generative-modeling-problem-1}
 
@@ -64,4 +64,4 @@ Learning shrinks a discrepancy between the data distribution and the model; the 
 
 :::
 
-The number of possible images shows why learning from examples is underdetermined: an $700\times1400$ colour image with $256$ values per channel has $256^{700\cdot1400\cdot3}\approx10^{7.08\times10^{6}}$ possibilities, while the largest public image datasets hold about $10^{7}$ images. A generative model can only succeed because real data are highly structured.
+The number of possible images shows why learning from examples is underdetermined: a $700\times1400$ colour image with $256$ values per channel has $256^{700\cdot1400\cdot3}\approx10^{7.08\times10^{6}}$ possibilities, while the ImageNet dataset holds about $1.4\times10^{7}$ images. A generative model can only succeed because real data are highly structured.
