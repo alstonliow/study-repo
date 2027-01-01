@@ -10,7 +10,8 @@ name: Publish site
 #   and uploads the result; render and publish are skipped.
 # - Full: otherwise `render` renders site/ in SHARDS parallel jobs
 #   (build/site_shards.py) and `publish` merges their output; it also becomes the
-#   cache for the next run.
+#   cache for the next run. Pandoc sometimes crashes on one machine and not on
+#   another: a shard that fails does not stop the run, `publish` renders it again.
 # - `check` (make test, make check; no TeX needed), `drawings` (TikZ -> SVG, the
 #   only job with TeX) and `anim` (animations, the only job with Node and Chrome)
 #   run at the same time. `prepare` needs the last two and starts from their
@@ -309,9 +310,12 @@ jobs:
           path: site/
 
       - name: Render shard ${{ matrix.shard }}
+        id: shard
+        continue-on-error: true   # a shard that fails here is rendered by `publish`, on another machine
         run: python3 build/site_shards.py render --shard ${{ matrix.shard }} --of "$SHARDS"
 
-      - uses: actions/upload-artifact@v4
+      - if: steps.shard.outcome == 'success'
+        uses: actions/upload-artifact@v4
         with:
           name: site-shard-${{ matrix.shard }}
           path: site/_site/
@@ -324,6 +328,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: ./.github/actions/setup-quarto
+        with:
+          version: ${{ env.QUARTO_VERSION }}
+
       - uses: actions/download-artifact@v4
         with:
           name: site-src
@@ -333,6 +341,9 @@ jobs:
         with:
           pattern: site-shard-*
           path: shards/
+
+      - name: Render the shards that failed
+        run: python3 build/site_shards.py rest --of "$SHARDS" shards
 
       - name: Merge shards
         run: |
