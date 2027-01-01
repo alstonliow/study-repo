@@ -1,0 +1,43 @@
+# UC Berkeley CS 285 homework, Fall 2023, the programming side (handouts and starter code are public; no code is copied),
+# as a resource (meta/SPEC.md §17.12): projects for the AI learning path (§17.17). Their written questions are the
+# homework nodes of res-cs285-homework. No source keys come from here. DRAFT for owner review.
+# Parts, as the handouts count them:
+#   deep-q-learning:  homework 3, basic Q-learning, double Q-learning, hyperparameters (3)
+#   actor-critic:     homework 3, bootstrapping, entropy bonus, REINFORCE actor, reparametrised actor, target values (5)
+#   offline-rl:       homework 5, random policy, RND, CQL, IQL and AWAC, data ablations, online fine-tuning (6)
+#   learned-dynamics: homework 4, problems 1 to 6 (6; builds on the soft actor-critic of homework 3)
+# Left out: homework 1 (behaviour cloning) and 2 (policy gradients), which the CS234 projects cover.
+# Locator = homework and part of its handout. Titles are our own short titles. Node ids are stable.
+id: res-cs285-projects
+kind: homework
+title: UC Berkeley CS 285 Homework Code (Fall 2023)
+status: draft
+courses: [cs285]
+editions:
+- id: 2023-fall
+  current: true
+nodes:
+- id: res-cs285-projects-deep-q-learning
+  kind: project
+  title: Deep Q-learning on Atari and control tasks
+  url: https://github.com/berkeleydeeprlcourse/homework_fall2023/tree/main/hw3
+  at:
+    2023-fall: '3.1'
+- id: res-cs285-projects-actor-critic
+  kind: project
+  title: Soft actor-critic on MuJoCo
+  url: https://github.com/berkeleydeeprlcourse/homework_fall2023/tree/main/hw3
+  at:
+    2023-fall: '3.2'
+- id: res-cs285-projects-learned-dynamics
+  kind: project
+  title: Planning with a learned model
+  url: https://github.com/berkeleydeeprlcourse/homework_fall2023/tree/main/hw4
+  at:
+    2023-fall: '4'
+- id: res-cs285-projects-offline-rl
+  kind: project
+  title: Exploration and offline learning
+  url: https://github.com/berkeleydeeprlcourse/homework_fall2023/tree/main/hw5
+  at:
+    2023-fall: '5'
