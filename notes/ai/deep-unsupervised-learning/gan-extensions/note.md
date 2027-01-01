@@ -5,7 +5,7 @@ requires: [ai/deep-unsupervised-learning/generative-adversarial-networks, math/p
 status: draft
 ---
 
-<!-- Added 2026-12-08 from Stanford CS236 (notes: Generative Adversarial Networks, sections f-GAN, BiGAN, CycleGAN), in our own wording; the f-GAN bound is proved in steps, BiGAN and CycleGAN are stated without proofs. -->
+<!-- Added 2026-12-08 from Stanford CS236 (notes: Generative Adversarial Networks, sections f-GAN, BiGAN, CycleGAN), in our own wording; the f-GAN bound is proved in steps, BiGAN and CycleGAN are stated without proofs. Repaired 2027-01-01: the $f$ of the original GAN written out (checked by hand), the use of densities said. -->
 
 The original GAN minimises one specific divergence. The f-GAN observes that the same adversarial recipe works for every $f$-divergence, because each has a variational lower bound that a discriminator can tighten; BiGAN and CycleGAN add an encoder and a second generator to the same recipe.
 
@@ -20,6 +20,8 @@ $$
 with equality for $T(\mathbf{x})=f'\bigl(p(\mathbf{x})/q(\mathbf{x})\bigr)$ when $f$ is differentiable.
 
 :::
+
+@def-f-divergence is stated for finite sets. Here $p$ and $q$ are densities and the expectation is an integral.
 
 ::: {.proof}
 
@@ -42,7 +44,7 @@ The discriminator tightens the lower bound of @thm-f-gan-bound and the generator
 
 :::
 
-For $f(u)=u\log u$ the maximiser of $tu-u\log u$ is $u=e^{t-1}$, so $f^*(t)=e^{t-1}$ and $D_f$ is the KL divergence $D_{\mathrm{KL}}(p\|q)$. A suitable $f$ also reproduces the original GAN objective, up to constants, with the Jensen–Shannon divergence (@def-gan).
+For $f(u)=u\log u$ the maximiser of $tu-u\log u$ is $u=e^{t-1}$, so $f^*(t)=e^{t-1}$ and $D_f$ is the KL divergence $D_{\mathrm{KL}}(p\|q)$. The original GAN is a case too. Take $f(u)=u\log u-(u+1)\log\frac{u+1}2$. Then $D_f=2\operatorname{JS}$ and $f^*(t)=-\log(2-e^t)$ for $t<\log2$. With $T=\log(2D)$ the objective is $V+\log4$, with $V$ as in @def-gan.
 
 ::: {#def-bigan .definition name="BiGAN"}
 
