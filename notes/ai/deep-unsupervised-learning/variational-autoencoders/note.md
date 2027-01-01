@@ -129,6 +129,8 @@ as an unbiased estimate of the ELBO up to a constant (@prp-elbo-reconstruction-k
 \end{algorithm}
 ```
 
+@exm-variational-autoencoders-step computes one step with numbers.
+
 The encoder returns $\log v^2$, not $v$: every real number is then allowed, and $v$ is positive by construction.
 
 *Reconstruction.* For the Gaussian decoder it is $\frac1{2\sigma^2}\lVert\mathbf x-g(\mathbf z)\rVert^2$. The variance $\sigma^2$ is chosen by hand: a small one stresses the reconstruction, a large one the KL term. For data in $\{0,1\}^d$, such as black and white images, let the decoder return a vector $\boldsymbol\pi=g(\mathbf z)$ of probabilities and $x_j\mid z$ be Bernoulli with parameter $\pi_j$; then it is the cross-entropy $-\sum_j\bigl(x_j\log\pi_j+(1-x_j)\log(1-\pi_j)\bigr)$. In both cases take the *sum* over the $d$ coordinates. With their mean the KL term would weigh $d$ times too much, and the encoder would ignore $\mathbf x$.
