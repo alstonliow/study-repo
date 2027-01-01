@@ -81,16 +81,16 @@ parts:
         notes: [data-preprocessing, training-deep-networks, batch-normalization, dropout, momentum-and-adaptive-methods, training-diagnostics]   # topic order on the website
       - id: ai/convolutional-networks
         title: Convolutional Networks
-        desc: Convolutional layers, pooling and architectures, visualization, adversarial examples, transfer learning
-        notes: [convolutional-layers, pooling-and-cnn-architectures, network-visualization, adversarial-examples, transfer-learning]   # topic order on the website
+        desc: Convolutional layers, pooling and architectures, visualization, adversarial examples, transfer learning, semantic segmentation
+        notes: [convolutional-layers, pooling-and-cnn-architectures, network-visualization, adversarial-examples, transfer-learning, semantic-segmentation]   # topic order on the website
       - id: ai/sequence-models
         title: Sequence Models and Transformers
         desc: Recurrent networks, LSTMs, attention and transformers, position representations, sequence-to-sequence models, beam search, machine translation, vision transformers
         notes: [recurrent-neural-networks, lstm, encoder-decoder, beam-search, machine-translation, self-attention, position-representations, attention-and-transformers, recurrence-vs-attention, vision-transformers]   # topic order on the website
       - id: ai/deep-unsupervised-learning
         title: Deep Unsupervised Learning
-        desc: The generative modeling problem, autoregressive models, variational autoencoders, normalizing flows, GANs and their extensions, energy-based models, score matching, diffusion and score-based SDE models, contrastive learning
-        notes: [generative-modeling-problem, autoregressive-models, variational-autoencoders, autoregressive-image-models, normalizing-flows, generative-adversarial-networks, gan-extensions, energy-based-models, score-matching, annealed-langevin-ncsn, diffusion-models, score-based-sde, contrastive-learning]   # topic order on the website
+        desc: The generative modeling problem, autoregressive models, variational autoencoders, normalizing flows, GANs and their extensions, evaluation, energy-based models, score matching, diffusion, fast and guided sampling, score-based SDE models, flow matching, contrastive learning
+        notes: [generative-modeling-problem, autoregressive-models, variational-autoencoders, autoregressive-image-models, normalizing-flows, generative-adversarial-networks, evaluating-generative-models, gan-extensions, energy-based-models, score-matching, annealed-langevin-ncsn, sdes-by-small-steps, diffusion-models, fast-diffusion-sampling, score-based-sde, flow-matching, contrastive-learning]   # topic order on the website
   - title: Natural Language Processing and Language Models
     field: Artificial Intelligence
     branches:
@@ -113,9 +113,9 @@ parts:
         notes: [n-gram-language-models, perplexity, window-neural-language-model, subword-tokenization, language-models, decoding-by-sampling, transformer-lm-components, transformer-resource-accounting, masked-language-models, foundation-models, prompting-and-in-context-learning, instruction-tuning, reward-models, direct-preference-optimization, llm-evaluation]   # topic order on the website
       - id: ai/llm-systems
         title: LLM Systems (Training, GPUs, Parallelism and Inference)
-        desc: The training loop, GPU memory and arithmetic intensity, collective communication, data, tensor and pipeline parallelism, KV cache, speculative sampling, quantization, serving
-        # TODO (2026-12-03): mixture of experts and FlashAttention have no allowed source in raw/ (CS336 lectures 3 and 5 are slide-only); the lecture-6 Triton kernels and the a2 benchmarking harness are not turned into notes.
-        notes: [language-model-training, gpu-memory-and-arithmetic-intensity, collective-communication-and-data-parallelism, tensor-and-pipeline-parallelism, inference-prefill-and-generation, kv-cache-reduction, quantization, speculative-sampling, continuous-batching-and-paged-attention]   # topic order on the website
+        desc: The training loop, GPU memory and arithmetic intensity, attention in tiles, collective communication, data, sharded, tensor and pipeline parallelism, mixture of experts, KV cache, speculative sampling, quantization, serving
+        # TODO: the papers behind mixture of experts are not in raw/ (added 2027-01-01 from a derivation); FlashAttention rests on the CS336 assignment 2 handout. The lecture-6 Triton kernels and the a2 benchmarking harness are not turned into notes.
+        notes: [language-model-training, gpu-memory-and-arithmetic-intensity, flash-attention, collective-communication-and-data-parallelism, sharded-data-parallelism, tensor-and-pipeline-parallelism, mixture-of-experts, inference-prefill-and-generation, kv-cache-reduction, quantization, speculative-sampling, continuous-batching-and-paged-attention]   # topic order on the website
       - id: ai/scaling-and-data
         title: Scaling Laws and Pretraining Data
         desc: Compute-optimal scaling, sources of pretraining data, filtering with models, hashing, Bloom filters, MinHash and LSH
@@ -135,9 +135,9 @@ parts:
         notes: [markov-decision-processes, policy-evaluation, value-iteration, policy-iteration]   # topic order on the website
       - id: ai/reinforcement-learning
         title: Reinforcement Learning
-        desc: Model-based and model-free learning, exploration and bandits (regret, explore-then-commit, UCB), function approximation, TD learning, deep Q-networks, policy gradient, imitation learning, advantage estimation, DDPG/TD3/SAC, exploration bonuses, offline RL
-        notes: [model-based-rl, model-free-rl, exploration, multi-armed-bandits, explore-then-commit, upper-confidence-bound, thompson-sampling, function-approximation, td-learning, deep-q-networks, policy-gradient, imitation-learning, improving-policy-gradient, generalized-advantage-estimation, proximal-policy-optimization, ddpg-and-td3, soft-actor-critic, grpo-and-reasoning-rl, random-network-distillation, offline-rl]   # topic order on the website
+        desc: Model-based and model-free learning, exploration and bandits (regret, explore-then-commit, UCB, Thompson sampling, Exp3, linear bandits), function approximation, TD learning, deep Q-networks, policy gradient, natural gradient, imitation learning, advantage estimation, DDPG/TD3/SAC, exploration bonuses, offline RL
+        notes: [model-based-rl, model-free-rl, exploration, multi-armed-bandits, explore-then-commit, upper-confidence-bound, thompson-sampling, adversarial-bandits, linear-bandits, function-approximation, td-learning, deep-q-networks, policy-gradient, imitation-learning, improving-policy-gradient, generalized-advantage-estimation, proximal-policy-optimization, natural-policy-gradient, ddpg-and-td3, soft-actor-critic, grpo-and-reasoning-rl, random-network-distillation, offline-rl]   # topic order on the website
       - id: ai/optimal-control
         title: Optimal Control
-        desc: Continuous-state MDPs, LQR, differential dynamic programming, LQG
-        notes: [continuous-state-mdps, linear-quadratic-regulation, differential-dynamic-programming, linear-quadratic-gaussian]   # topic order on the website
+        desc: Continuous-state MDPs, LQR, differential dynamic programming, LQG, planning with learned dynamics
+        notes: [continuous-state-mdps, linear-quadratic-regulation, differential-dynamic-programming, linear-quadratic-gaussian, model-based-deep-rl]   # topic order on the website
