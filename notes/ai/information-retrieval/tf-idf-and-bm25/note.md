@@ -25,7 +25,7 @@ The *term frequency* of $t$ in $d$ is $\operatorname{tf}_{t,d}=1+\log_{10}\opera
 $$
 \operatorname{idf}_t=\log_{10}\frac{N}{\operatorname{df}_t},
 $$
-which is $0$ for a word in every document and large for a rare word. The weight is $\operatorname{tf\text{-}idf}(t,d)=\operatorname{tf}_{t,d}\cdot\operatorname{idf}_t$. A document is scored for a query $q$ by the cosine of the weighted vectors (@def-cosine-similarity),
+which is $0$ for a word in every document and large for a rare word. The weight is $\operatorname{tf\text{-}idf}(t,d)=\operatorname{tf}_{t,d}\cdot\operatorname{idf}_t$. A document is scored for a query $q$ by the cosine (@def-cosine-similarity) of the two weighted vectors, the query weighted in the same way as a document,
 $$
 \operatorname{score}(q,d)=\frac{\mathbf q\cdot\mathbf d}{|\mathbf q|\,|\mathbf d|}.
 $$
@@ -42,35 +42,59 @@ Query "sweet love" against Doc 1 "sweet sweet nurse love", Doc 2 "sweet sorrow",
 
 With parameters $k>0$ and $b\in[0,1]$ and $|d_{\text{avg}}|$ the average document length, the *BM25* score of $d$ for the query $q$ is
 $$
-\operatorname{score}(q,d)=\sum_{t\in q}\operatorname{idf}_t\cdot\frac{\operatorname{tf}_{t,d}}{k\bigl(1-b+b\,|d|/|d_{\text{avg}}|\bigr)+\operatorname{tf}_{t,d}}.
+\operatorname{score}(q,d)=\sum_{t\in q}\operatorname{idf}_t\cdot\frac{c_{t,d}}{kL_d+c_{t,d}},
 $$
+where $c_{t,d}=\operatorname{count}(t,d)$ and $L_d=1-b+b\,|d|/|d_{\text{avg}}|$. BM25 uses the raw count, not $\operatorname{tf}$.
+
 Typical values are $k\in[1.2,2]$ and $b=0.75$. For $b=0$ there is no length normalisation, for $b=1$ full normalisation by length.
 
 :::
 
 ::: {#prp-bm25-saturation .proposition name="BM25 saturates and normalises for length"}
 
-For fixed $t$ and document length, the weighted term frequency $g=\operatorname{tf}/(kL+\operatorname{tf})$, with $L=1-b+b|d|/|d_{\text{avg}}|$, increases with $\operatorname{tf}$ and tends to $1$, so each query term contributes at most $\operatorname{idf}_t$. For equal $\operatorname{tf}$ a longer document ($L$ larger) has a smaller $g$. When $k\to0$, $g\to1$ for every $\operatorname{tf}>0$ (binary term presence); when $k\to\infty$, $g\approx\operatorname{tf}/(kL)$ is proportional to the raw term frequency.
+For fixed document length, the weighted count $g=c/(kL+c)$ of a term with count $c$ increases with $c$ and tends to $1$, so each query term contributes at most $\operatorname{idf}_t$. For equal $c>0$ and $b>0$, a longer document ($L$ larger) has a smaller $g$. When $k\to0$, $g\to1$ for every $c>0$ (binary term presence); when $k\to\infty$, $g\approx c/(kL)$ is proportional to the raw count.
 
 :::
 
 ::: {.proof}
 
-1. For $x=\operatorname{tf}\ge0$ the derivative of $x/(c+x)$, $c=kL>0$, is $c/(c+x)^2>0$ and the limit as $x\to\infty$ is $1$.
+1. Write $u=kL>0$. The derivative of $c/(u+c)$ in $c\ge0$ is $u/(u+c)^2>0$, and the limit as $c\to\infty$ is $1$.
 
-2. For fixed $x>0$ the function $c\mapsto x/(c+x)$ is decreasing, and $c=kL$ grows with $|d|$ when $b>0$.
+2. For fixed $c>0$ the function $u\mapsto c/(u+c)$ is decreasing, and $u=kL$ grows with $|d|$ when $b>0$.
 
-3. For $k\to0$, $c\to0$ and $x/(c+x)\to1$; for $c\to\infty$, $x/(c+x)\approx x/c$.
+3. For $k\to0$ we have $u\to0$ and $c/(u+c)\to1$. For large $u$, $c/(u+c)\approx c/u$.
 
 :::
 
-For $k=1.2$ and an average-length document ($L=1$), the factor is $0.45$, $0.63$, $0.89$ and $0.99$ for $\operatorname{tf}=1,2,10,100$: the first occurrences count most. Common words are mostly handled by idf, so *stop lists* of high-frequency function words, once standard, are now rarely used (they also break phrases such as "to be or not to be").
+For $k=1.2$ and an average-length document ($L=1$), the factor is $0.45$, $0.63$, $0.89$ and $0.99$ for counts $1,2,10,100$: the first occurrences count most. Common words are mostly handled by idf, so *stop lists* of high-frequency function words, once standard, are now rarely used (they also break phrases such as "to be or not to be").
 
 ::: {#def-inverted-index .definition name="Inverted index"}
 
-An *inverted index* maps each term of a *dictionary* to its *postings list*, the documents containing it, optionally with the term count in each (and positions); the dictionary also stores the document frequency. To answer a query, only the postings lists of the query terms are read: any document containing none of them has score $0$ and is ignored. A ranked retrieval system builds the index once, then for each query collects the candidate documents from the postings lists, scores them with tf-idf or BM25 cosine and sorts them.
+An *inverted index* maps each term of a *dictionary* to its *postings list*, the documents containing it, optionally with the term count in each (and positions); the dictionary also stores the document frequency. To answer a query, only the postings lists of the query terms are read: any document containing none of them has score $0$ and is ignored. A ranked retrieval system builds the index once, then for each query collects the candidate documents from the postings lists, scores them with the tf-idf cosine or BM25 and sorts them.
 
 :::
+
+For BM25 the scores can be added up one query term at a time, as in the following loop. The index and the scores of four documents are worked out in @exm-tf-idf-and-bm25-index.
+
+```{=latex}
+\begin{algorithm}
+\caption{BM25 with an inverted index}
+\begin{algorithmic}
+\INPUT query $q$, postings, lengths $|d|$, $N$, $k$, $b$
+\OUTPUT documents with their scores, best first
+\STATE empty map $S$ from documents to scores
+\FOR{each distinct term $t$ of $q$ in the index}
+    \STATE $\mathrm{df}\gets$ length of the postings list of $t$
+    \STATE $\mathrm{idf}\gets\log_{10}(N/\mathrm{df})$
+    \FOR{each posting $(d,c)$ of $t$}
+        \STATE $L\gets1-b+b\,|d|/|d_{\mathrm{avg}}|$
+        \STATE $S[d]\gets S[d]+\mathrm{idf}\cdot c/(kL+c)$
+    \ENDFOR
+\ENDFOR
+\RETURN $S$ sorted by score, ties by document number
+\end{algorithmic}
+\end{algorithm}
+```
 
 ::: {#fig-tf-idf-and-bm25-1}
 
