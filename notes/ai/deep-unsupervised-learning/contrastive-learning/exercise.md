@@ -6,6 +6,14 @@ Why does CLIP's learning depend on the batch size? If the batch size is fixed, w
 CLIP learns to align image and text representations in a shared latent space using a contrastive loss. How would you extend this idea to more than two modalities?
 :::
 
+::: {.problem #prob-cs231na-3-q6 origin="external" source="cs231na-3-q6"}
+How do we get the tensor shapes printed above? Explain your answer.
+:::
+
+::: {.problem #prob-cs231na-3-q7 origin="external" source="cs231na-3-q7"}
+What kind of structure do you see in the visualization above? What does it imply when a region consistently appears in a specific color? What does it mean when two regions have distinctly different color? Remember that PCA reveals the directions of highest variance in the feature space across all patches. A patch's color reflects its distinct feature content.
+:::
+
 ::: {.problem #prob-cs231na-3-q8 origin="external" source="cs231na-3-q8"}
 If you train a segmentation model on CLIP ViT's patch features, do you expect it to perform better or worse than DINO? Why should that be the case?
 :::
