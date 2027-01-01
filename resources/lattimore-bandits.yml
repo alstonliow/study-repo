@@ -1,7 +1,7 @@
 # Lattimore and Szepesvári, Bandit Algorithms (Cambridge University Press, 2020), as a resource (meta/SPEC.md §17.12). DRAFT for owner review.
 # Kept locally in raw/textbooks/ai/rl/LATTIMORE_BANDITS (the author's free PDF). Locators are <chapter>.<section>.
 # Selective (owner decision, 2026-12-02): only the stochastic-bandit chapters used by the notes are listed; the chapter
-# on Thompson sampling added 2026-12-30 for the AI learning path.
+# on Thompson sampling added 2026-12-30, the chapters on Exp3, lower bounds and linear bandits 2027-01-01, for the AI learning path.
 # No exercises are taken (owner decision, 2026-12-02). Titles are our own short titles.
 # Node ids are stable: never renamed when a title or a locator changes.
 id: res-lattimore-bandits
@@ -49,6 +49,36 @@ nodes:
   at:
     '2020': '7'
   covers: [ai/reinforcement-learning/upper-confidence-bound]
+- id: res-lattimore-bandits-exp3
+  kind: chapter
+  title: Adversarial bandits and Exp3
+  at:
+    '2020': '11'
+  covers: [ai/reinforcement-learning/adversarial-bandits]
+- id: res-lattimore-bandits-relative-entropy
+  kind: chapter
+  title: Relative entropy and testing
+  at:
+    '2020': '14'
+  covers: [ai/reinforcement-learning/adversarial-bandits]
+- id: res-lattimore-bandits-minimax-lower-bounds
+  kind: chapter
+  title: Minimax lower bounds
+  at:
+    '2020': '15'
+  covers: [ai/reinforcement-learning/adversarial-bandits]
+- id: res-lattimore-bandits-linear-bandits
+  kind: chapter
+  title: Stochastic linear bandits
+  at:
+    '2020': '19'
+  covers: [ai/reinforcement-learning/linear-bandits]
+- id: res-lattimore-bandits-least-squares-confidence
+  kind: chapter
+  title: Confidence bounds for least squares
+  at:
+    '2020': '20'
+  covers: [ai/reinforcement-learning/linear-bandits]
 - id: res-lattimore-bandits-thompson-sampling
   kind: chapter
   title: Thompson sampling
