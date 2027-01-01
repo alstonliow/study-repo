@@ -9,7 +9,7 @@ status: draft
 
 <!-- Added 2026-12-03 from Stanford CS336 (Spring 2025), Lecture 8 (collective operations, NCCL and torch.distributed, data parallelism on a deep MLP), in our own wording; the ring all-reduce cost and the equivalence theorem with proofs are our own. -->
 
-How do several GPUs train one model, and how much must they send each other? A model or batch that does not fit on one GPU is spread over several. The theme of the single-GPU lecture, avoiding data movement, returns one level up: now the slow link is between GPUs (NVLink inside a node, about $900$ GB/s per H100, against $3.35$ TB/s for HBM; much slower across nodes), and the remedy is to replicate or shard data so that little has to be communicated.
+How do several GPUs train one model, and how much must they send each other? A model or batch that does not fit on one GPU is spread over several. As on one GPU (@def-arithmetic-intensity), moving data is what costs; now the slow link is between GPUs (NVLink inside a node, about $900$ GB/s per H100, against $3.35$ TB/s for HBM; much slower across nodes), and the remedy is to replicate or shard data so that little has to be communicated.
 
 ::: {#def-collective-operations .definition name="Collective operations"}
 
@@ -39,7 +39,7 @@ less than $2S$ and almost independent of $n$.
 
 2. Number the ranks and pieces $0,\dots,n-1$, all indices mod $n$; rank $r$ sends to rank $r+1$. Each piece has $S/n$ bytes.
 
-3. Reduce-scatter: in step $t=1,\dots,n-1$ rank $r$ sends its current piece $r-t+1$, and the receiver adds it to its own copy. After the last step rank $r$ holds the full sum of piece $r+1$.
+3. Reduce-scatter: in step $t=1,\dots,n-1$ rank $r$ sends its current piece $r-t+1$, and the receiver adds it to its own copy. After the last step rank $r$ holds the full sum of piece $r+1$. Renumbering the pieces gives the convention of @def-collective-operations.
 
 4. All-gather: in step $t=1,\dots,n-1$ rank $r$ sends piece $r-t+2$, and the receiver overwrites its own copy. So the finished pieces travel round the ring and arrive everywhere.
 
@@ -71,7 +71,7 @@ Let a batch of $nm$ examples be split into $n$ slices of $m$ examples and let th
 
 :::
 
-Data parallelism needs one all-reduce of the $N$ gradient numbers per step, $2\frac{n-1}nS$ bytes per rank, with $S$ the gradient size, which can overlap with the backward pass. It does not save memory: each rank still stores the parameters, gradients and optimizer state (@prp-training-memory). Splitting the model itself is the subject of @def-tensor-parallelism and @def-pipeline-parallelism.
+Data parallelism needs one all-reduce of the $N$ gradient numbers per step, $2\frac{n-1}nS$ bytes per rank, with $S$ the gradient size, which can overlap with the backward pass. It divides the activations of a batch by $n$, but each rank still stores all parameters, gradients and optimizer state (@prp-training-memory). Dropping these copies is sharded data parallelism (@def-optimizer-state-sharding, @def-fsdp). Splitting the model itself is the subject of @def-tensor-parallelism and @def-pipeline-parallelism.
 
 ::: {#fig-collective-communication-and-data-parallelism-1}
 
