@@ -1060,6 +1060,20 @@ class TestIncremental(unittest.TestCase):
         self.assertEqual(self.ss.incremental(self.site, self.cache, "other", quarto=self.fake_quarto), "full")
         self.assertEqual(self.ss.incremental(self.site, self.tmp / "none", quarto=self.fake_quarto), "full")
 
+    def test_a_crash_falls_back_to_the_full_render(self):
+        self.write("notes/a/x.qmd", "new text")
+        tries = []
+
+        def crash(site, todo):
+            tries.append(todo)
+            (site / "_site").mkdir(exist_ok=True)
+            return 1
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.ss.incremental(self.site, self.cache, quarto=crash), "full")
+        self.assertEqual(len(tries), 2)
+        self.assertFalse((self.site / "_site").exists())          # not uploaded with the sources
+        self.assertEqual((self.cache / "_site/notes/a/x.html").read_text(), "html of page notes/a/x.qmd")
+
     def test_too_many_changes(self):
         for k in range(self.ss.LIMIT + 1):
             self.write(f"notes/c/p{k}.qmd", "x")
