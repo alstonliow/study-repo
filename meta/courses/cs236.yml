@@ -69,7 +69,7 @@ chapters:
   points:
   - id: '7.1'
     title: Denoising diffusion models
-    covers: [ai/deep-unsupervised-learning/diffusion-models]
+    covers: [ai/deep-unsupervised-learning/diffusion-models, def-classifier-free-guidance]
   - id: '7.2'
     title: Score-based models and SDEs
-    covers: [ai/deep-unsupervised-learning/score-based-sde]
+    covers: [ai/deep-unsupervised-learning/sdes-by-small-steps, ai/deep-unsupervised-learning/score-based-sde]
