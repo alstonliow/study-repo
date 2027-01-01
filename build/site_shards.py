@@ -10,6 +10,10 @@ every page in each copy, so links are the same as in a full render; each shard
 writes only its own pages and their entries in search.json and sitemap.xml.
 `merge` joins the shards.
 
+Pandoc sometimes crashes (exit code 139) on a page, twice in a row on one machine,
+while another machine renders the same page. So a unit gets a second try, and
+`rest` renders the shards that are still missing on the machine that merges them.
+
 Most pushes change a few pages, so the CI first tries an incremental render.
 The last published site is kept in a cache folder (CACHE/_site, with
 CACHE/manifest.json: a hash of every page source and one of everything all pages
@@ -22,6 +26,7 @@ sidebar and the page scripts are loaded in the browser; links are written as
 
     python3 build/site_shards.py plan   [--site site] --of N
     python3 build/site_shards.py render [--site site] --shard I --of N
+    python3 build/site_shards.py rest   [--site site] --of N SHARDS
     python3 build/site_shards.py merge  [--site site] --of N OUT SHARD_SITE...
     python3 build/site_shards.py incremental [--site site] --cache CACHE [--salt S]
     python3 build/site_shards.py store       [--site site] --cache CACHE [--salt S] SITE_DIR
@@ -32,7 +37,8 @@ SITE_DIR to CACHE/_site and writes the manifest. --salt is anything else the
 output depends on (the Quarto version).
 
 `plan` prints the units of each shard; `render` renders shard I (0-based) into
-<site>/_site; `merge` joins the _site folders of every shard into OUT. Each
+<site>/_site; `rest` renders every shard without a folder SHARDS/site-shard-I into
+that folder (at most MOST_MISSING: more than that is no rare crash); `merge` joins the _site folders of every shard into OUT. Each
 SHARD_SITE is that shard's _site folder, given in shard order. Pages are taken
 from the shard that rendered them, so stubs Quarto writes for pages it did not
 render (a redirecting index.html) never win.
@@ -132,6 +138,27 @@ def render(site: Path, shard: int, n: int) -> int:
         if r.returncode:
             print(f"error: quarto render {u} failed ({r.returncode})")
             return r.returncode
+    return 0
+
+
+MOST_MISSING = 2     # more shards than this without a result: a real error, not a rare crash
+
+
+def rest(site: Path, n: int, shards: Path) -> int:
+    """Render the shards whose own job failed, here, on another machine."""
+    missing = [k for k in range(n) if not (shards / f"site-shard-{k}").is_dir()]
+    if len(missing) > MOST_MISSING:
+        print(f"error: {len(missing)} of {n} shards failed: {missing}")
+        return 1
+    for k in missing:
+        new = site / "_site"
+        if new.exists():
+            shutil.rmtree(new)
+        code = render(site, k, n)
+        if code:
+            return code
+        shutil.move(new, shards / f"site-shard-{k}")
+    print(f"{len(missing)} shard(s) rendered again")
     return 0
 
 
@@ -352,9 +379,10 @@ def merge(site: Path, n: int, out: Path, shard_sites: list[Path]) -> int:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="Render the website in shards and merge them.")
-    ap.add_argument("command", choices=["plan", "render", "merge", "incremental", "store"])
+    ap.add_argument("command", choices=["plan", "render", "rest", "merge", "incremental", "store"])
     ap.add_argument("paths", nargs="*", type=Path,
-                    help="merge: OUT then each shard's _site, in order; store: the built site")
+                    help="rest: the folder of the shards; merge: OUT then each shard's _site, in order; "
+                         "store: the built site")
     ap.add_argument("--site", type=Path, default=ROOT / "site", help="the generated site folder")
     ap.add_argument("--of", type=int, help="number of shards")
     ap.add_argument("--shard", type=int, help="render: shard index, 0-based")
@@ -388,6 +416,10 @@ def main(argv: list[str]) -> int:
         if a.shard is None or not 0 <= a.shard < a.of:
             ap.error("render needs --shard between 0 and --of minus 1")
         return render(site, a.shard, a.of)
+    if a.command == "rest":
+        if len(a.paths) != 1:
+            ap.error("rest needs the folder of the shards")
+        return rest(site, a.of, a.paths[0])
     if len(a.paths) < 2:
         ap.error("merge needs OUT and the shard _site folders")
     return merge(site, a.of, a.paths[0], a.paths[1:])
