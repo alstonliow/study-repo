@@ -44,7 +44,7 @@ nodes:
   title: Trust region policy optimization
   at:
     '2018': trpo
-  covers: [ai/reinforcement-learning/proximal-policy-optimization]
+  covers: [ai/reinforcement-learning/proximal-policy-optimization, ai/reinforcement-learning/natural-policy-gradient]
 - id: res-spinningup-ppo
   kind: section
   title: Proximal policy optimization
