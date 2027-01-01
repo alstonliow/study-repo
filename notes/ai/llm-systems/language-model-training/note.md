@@ -118,4 +118,4 @@ The validation loss is computed without gradients. Its exponential is the perple
 
 Numbers with 16 bits need half the memory and are multiplied faster. Two formats are in use. The largest number of *float16* is $65504$, so $300^2$ is already too large. *bfloat16* has almost the range of float32, but fewer digits: after $1$ its next number is $1.0078$.
 
-A weight near $1$ would therefore not change at all by an update of $0.001$. So the parameters and the moments stay in float32, and only the matrix products of the forward and backward pass run in bfloat16. Normalizations, softmax and loss are computed in float32 too, because they contain sums of many terms.
+A weight near $1$ would therefore not change at all by an update of $0.001$. So the parameters and the moments stay in float32, and only the matrix products of the forward and backward pass run in bfloat16.
