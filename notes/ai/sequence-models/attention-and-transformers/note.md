@@ -101,7 +101,7 @@ A pre-norm transformer block: layer norm, multi-head attention and a residual co
 
 Attention mixes information between positions; the MLP processes each position on its own; the residual connections (@def-residual-connection) and layer normalisation keep gradients well-behaved through dozens of blocks. Every block keeps the shape $n\times d$, so blocks stack freely. The attention scores cost $O(n^{2}d)$ per layer, which is what limits the context length $n$.
 
-The original transformer normalised after each residual addition (*post-norm*, $X\gets\operatorname{LN}(X+\text{sublayer}(X))$). The block above normalises the input of each sublayer instead (*pre-norm*). This leaves an unnormalised identity path through the whole stack, trains more stably in deep models and is the usual choice today; it is also why one more layer norm is needed at the top. Recent language models replace layer normalisation by RMSNorm (@def-rmsnorm).
+The original transformer normalised after each residual addition (*post-norm*, $X\gets\operatorname{LN}(X+\text{sublayer}(X))$). The block above normalises the input of each sublayer instead (*pre-norm*). This leaves an unnormalised identity path through the whole stack, trains more stably in deep models and is the usual choice today; it is also why one more layer norm is needed at the top. Recent language models replace layer normalisation by RMSNorm (@def-rmsnorm). With dropout (@def-dropout), it acts on each sublayer's output before the residual sum, in post-norm form $X\gets\operatorname{LN}(X+\operatorname{drop}(\text{sublayer}(X)))$.
 
 ## The whole model
 
@@ -155,4 +155,4 @@ The first has a causal mask; the second is cross-attention (@def-cross-attention
 
 :::
 
-The decoder predicts one token at a time, and cross-attention lets every output position look at the whole input. In image captioning the input is a set of image features from a convolutional network or a vision transformer (@sec-ai-sequence-models-vision-transformers), and the decoder generates the caption.
+The decoder predicts one token at a time, and cross-attention lets every output position look at the whole input. In image captioning the input is a set of image features from a convolutional network or a vision transformer (@sec-ai-sequence-models-vision-transformers), and the decoder generates the caption. If the whole image is one vector ($m=1$), every cross-attention weight is $1$, and all positions receive the same value vector from the image.
