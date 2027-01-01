@@ -24,11 +24,9 @@ $$
 
 RAG helps against hallucination, since the model is given trusted text; it makes proprietary data (email, company documents) usable without training on it; and it keeps answers current, since the collection can change without retraining. The generated answer can cite the passages used, which lets the user check it.
 
-::: {#rmk-rag-variants .remark name="Variants of the basic scheme"}
+There are variants. In *agent-based* RAG the system decides whether to retrieve at all and from which collection (the web or a private one). A *reranker* reorders the retrieved passages so that the model sees the best first. *Multi-hop* questions need several rounds: the passages found for the query are added to it for a second retrieval.
 
-In *agent-based* RAG the system decides whether to retrieve at all and from which collection (the web or a private one). A *reranker* reorders the retrieved passages so that the model sees the best first. *Multi-hop* questions need several rounds: the passages found for the query are added to it for a second retrieval. The basic scheme trains nothing: an off-the-shelf model is trusted to use the relevant passages and ignore the irrelevant ones. To improve this, an LLM can be instruction-tuned (@def-instruction-tuning) on questions annotated with retrieved passages and correct answers, or prompted at test time to answer and assess the passages at once.
-
-:::
+The basic scheme trains nothing: an off-the-shelf model is trusted to use the relevant passages and ignore the irrelevant ones. To improve this, an LLM can be instruction-tuned (@def-instruction-tuning) on questions annotated with retrieved passages and correct answers, or prompted at test time to answer and assess the passages at once.
 
 ::: {#fig-retrieval-augmented-generation-1}
 
