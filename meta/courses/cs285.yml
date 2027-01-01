@@ -1,12 +1,12 @@
 # UC Berkeley CS 285 Deep Reinforcement Learning, Decision Making, and Control scope (meta/SPEC.md §13), drafted by Claude for owner review.
-# Added 2026-12-08. Only the Fall 2023 homework handouts are in raw/ (no lecture notes; slides are excluded content), so chapter = homework topic. Text comes from Spinning Up (MIT licence) and the handouts; the Sutton and Barto PDF in raw/textbooks is damaged (no trailer, cannot be read) and was not used. Homework 4 (model-based RL) is not in raw/; the model-based chapter is not integrated yet.
+# Added 2026-12-08. Only the Fall 2023 homework handouts are in raw/ (no lecture notes; slides are excluded content), so chapter = homework topic. Text comes from Spinning Up (MIT licence) and the handouts; the Sutton and Barto PDF in raw/textbooks is damaged (no trailer, cannot be read) and was not used. Homework 4 (model-based RL) is not in raw/: its chapter rests on the published handout and starter code, read online (2027-01-01).
 # Coding parts of the homework are not taken (owner decision, token saving). No solutions.
 id: cs285
 code: UC Berkeley CS285
 name: Deep Reinforcement Learning
 institution: UC Berkeley
 source_prefix: cs285hw
-outline_from: UC Berkeley CS285 Deep Reinforcement Learning, Fall 2023 homework 1, 2, 3 and 5
+outline_from: UC Berkeley CS285 Deep Reinforcement Learning, Fall 2023 homework 1 to 5
 status: draft  # draft until the owner has reviewed the mapping
 
 exclude:
@@ -39,6 +39,9 @@ chapters:
   - id: '2.4'
     title: Proximal policy optimization
     covers: [ai/reinforcement-learning/proximal-policy-optimization]
+  - id: '2.5'
+    title: Natural policy gradient and TRPO
+    covers: [ai/reinforcement-learning/natural-policy-gradient]
 - num: 3
   title: Q-learning and actor-critic
   points:
@@ -51,6 +54,12 @@ chapters:
   - id: '3.3'
     title: Soft actor-critic
     covers: [ai/reinforcement-learning/soft-actor-critic]
+- num: 4
+  title: Model-based reinforcement learning
+  points:
+  - id: '4.1'
+    title: Learned dynamics and planning
+    covers: [ai/optimal-control/model-based-deep-rl]
 - num: 5
   title: Exploration and offline RL
   points:
