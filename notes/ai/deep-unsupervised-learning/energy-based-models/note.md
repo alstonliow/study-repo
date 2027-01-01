@@ -41,7 +41,7 @@ $$
 
 :::
 
-The first term lowers the energy of the data point and the second raises the energy of samples from the model, which pushes probability mass to where the data are. The expectation must be estimated by running a Markov chain, for example Langevin dynamics (@def-langevin-dynamics), at every step; *contrastive divergence* shortens the chain to save cost. This makes maximum likelihood training slow and sensitive to the chain.
+The first term lowers the energy of the data point and the second raises the energy of samples from the model, which pushes probability mass to where the data are. The expectation must be estimated from samples of the model, drawn by a Markov chain that is run again at every step: Metropolis–Hastings, or Langevin dynamics (@def-langevin-dynamics), which the note on noise conditional score networks defines. A Langevin step here is $\mathbf x'\gets\mathbf x'-\frac\varepsilon2\nabla_{\mathbf x}E_\theta(\mathbf x')+\sqrt\varepsilon\,\mathbf z$ with $\mathbf z\sim\mathcal N(\mathbf 0,I)$; the starting point and the number of steps are choices of the program. *Contrastive divergence* shortens the chain to save cost. This makes maximum likelihood training slow and sensitive to the chain.
 
 ::: {#prp-ebm-score .proposition name="The score does not see the partition function"}
 
@@ -56,7 +56,7 @@ For the score $\nabla_{\mathbf{x}}\log p_\theta(\mathbf{x})$ with respect to the
 
 :::
 
-This is the opening for score matching (@def-score-matching): fit the gradient field of the log-density rather than the density, and $Z_\theta$ drops out. Song and Ermon do not use an energy model for the score in practice, because differentiating $-\nabla_{\mathbf{x}}E_\theta$ in training costs higher-order derivatives; they let a network output the vector field directly.
+This is the opening for score matching (@def-score-matching): fit the gradient field of the log-density rather than the density, and $Z_\theta$ drops out. The paper of Song and Ermon on score-based generation, the source of the next two notes, does not use an energy model for the score, because differentiating $-\nabla_{\mathbf{x}}E_\theta$ in training costs higher-order derivatives; it lets a network output the vector field directly.
 
 ::: {#fig-energy-based-models-1}
 
