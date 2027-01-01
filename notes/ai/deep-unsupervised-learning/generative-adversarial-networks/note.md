@@ -1,14 +1,14 @@
 ---
 title: "Generative Adversarial Networks"
 sources: [cs231n-15]
-requires: [ai/deep-unsupervised-learning/autoregressive-image-models]
+requires: [ai/deep-unsupervised-learning/generative-modeling-problem, ai/deep-learning/neural-networks]
 aliases: [ai/unsupervised-learning/generative-adversarial-networks]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford CS231n course notes (Generative modeling: generative adversarial networks, the minimax objective, training, evaluation by inception score and nearest neighbours, mode collapse, DCGAN, CycleGAN, StyleGAN), in our own wording; the optimal-discriminator theorem and the Jensen–Shannon corollary are proved in our own steps; the loss derivatives were checked in Python. -->
+<!-- Added 2026-11-21 from Stanford CS231n course notes (Generative modeling: generative adversarial networks, the minimax objective, training, evaluation by inception score and nearest neighbours, mode collapse, DCGAN, CycleGAN, StyleGAN), in our own wording; the optimal-discriminator theorem and the Jensen–Shannon corollary are proved in our own steps; the loss derivatives were checked in Python. Repaired 2027-01-01: the two generator losses, the algorithm as a program computes it, settings checked by a run on eight Gaussians in the plane (our own), a run in numbers, the remark written as prose. TODO: the inception score and the nearest-neighbour check are described in the note evaluating-generative-models. -->
 
-Autoregressive models and VAEs (@sec-ai-deep-unsupervised-learning-variational-autoencoders) write down a density. A *generative adversarial network* (GAN) gives up the density and learns only to sample: a *generator* turns random noise into data, and a *discriminator* is trained at the same time to tell its outputs from real data.
+How can a network learn to produce realistic samples without ever writing down their probability? Autoregressive models and VAEs (@sec-ai-deep-unsupervised-learning-variational-autoencoders) write down a density. A *generative adversarial network* (GAN) gives up the density and learns only to sample: a *generator* turns random noise into data, and a *discriminator* is trained at the same time to tell its outputs from real data.
 
 ::: {#def-gan .definition name="Generative adversarial network"}
 
@@ -70,23 +70,32 @@ $$
 
 :::
 
+In a program the discriminator returns the logit $s(\mathbf x)$, with $D=\sigma(s)$. With $\operatorname{softplus}(t)=\log(1+e^{t})$, $-\log D=\operatorname{softplus}(-s)$ and $-\log(1-D)=\operatorname{softplus}(s)$. Both steps then minimise a loss.
+
 ```{=latex}
 \begin{algorithm}
 \caption{GAN training}
 \begin{algorithmic}
-\INPUT data, noise distribution $p_z$, networks $G_\theta$, $D_\phi$, number $k$ of discriminator steps
+\INPUT data, noise dimension $k$, networks $G_\theta$ and $s_\phi$
 \OUTPUT trained generator $G_\theta$
 \REPEAT
-    \FOR{$k$ steps}
-        \STATE draw real $\mathbf{x}_{1..m}$ and noise $\mathbf{z}_{1..m}$
-        \STATE ascend $\frac1m\sum_i\bigl[\log D_\phi(\mathbf{x}_i)+\log(1-D_\phi(G_\theta(\mathbf{z}_i)))\bigr]$ in $\phi$
-    \ENDFOR
-    \STATE draw noise $\mathbf{z}_{1..m}$
-    \STATE ascend $\frac1m\sum_i\log D_\phi(G_\theta(\mathbf{z}_i))$ in $\theta$ \COMMENT{non-saturating generator loss}
-\UNTIL{the samples are good enough}
+    \STATE draw real $\mathbf x_{1..m}$ and noise $\mathbf z_{1..m}$
+    \STATE $\mathbf f_i\gets G_\theta(\mathbf z_i)$, held fixed
+    \STATE $a_i\gets\mathrm{softplus}(-s_\phi(\mathbf x_i))$
+    \STATE $b_i\gets\mathrm{softplus}(s_\phi(\mathbf f_i))$
+    \STATE $L_D\gets$ mean of $a_i+b_i$
+    \STATE one optimiser step on $L_D$ in $\phi$ only
+    \STATE draw new noise $\mathbf z_{1..m}$
+    \STATE $L_G\gets$ mean of $\mathrm{softplus}(-s_\phi(G_\theta(\mathbf z_i)))$
+    \STATE one optimiser step on $L_G$ in $\theta$ only
+\UNTIL{a fixed number of steps}
 \end{algorithmic}
 \end{algorithm}
 ```
+
+The losses do not say how good the samples are, so look at the samples. At the ideal $p_g=p_{\text{data}}$ with $D=\tfrac12$ they are $L_D=2\log2=1.386$ and $L_G=\log2=0.693$.
+
+Settings that work for eight Gaussians of standard deviation $0.1$, centres on a circle of radius $2$ in the plane: two hidden layers of $128$ ReLU units in each network, noise in $\mathbb R^2$, Adam with rate $2\cdot10^{-4}$ and $\beta_1=0.5$ for both, batch $256$, $15000$ steps. All eight modes then appear (five seeds of five); with narrower modes some runs miss one or two. @exm-generative-adversarial-networks-step follows one step of each player with numbers.
 
 ::: {#prp-gan-non-saturating .proposition name="Why the non-saturating loss"}
 
@@ -128,13 +137,10 @@ The two generator losses as functions of the discriminator output on a generated
 
 :::
 
-Both losses push $D(G(\mathbf{z}))$ in the same direction and have the same fixed points, but only the non-saturating one gives the generator a usable signal when it is still bad.
+For each sample both losses push the logit in the same direction, with different sizes. The averaged gradients can therefore differ, and a generator can be stationary for one loss and not for the other. At $p_g=p_{\text{data}}$, where $D^*=\tfrac12$, the weights agree. @cor-gan-global-optimum is about the minimax loss, not about the non-saturating one that the algorithm uses.
 
-::: {#rmk-gan-challenges .remark name="Difficulties and evaluation" editor="No figure of a GAN training run: it needs two trained networks and a dataset; the figure after the non-saturating proposition shows the part of the algorithm that can be drawn exactly."}
+One trap: let the discriminator be linear, $D=\sigma(\mathbf w^\top\mathbf x+c)$, and let $p_{\text{data}}$ and $p_g$ have the same mean. Then the gradient of $V$ is $0$ at $\mathbf w=\mathbf 0$, $c=0$, and $V$ is concave in $(\mathbf w,c)$. So the best discriminator sees no difference, however the spreads differ.
 
-1. *Instability*: the two players can oscillate instead of converging; architecture choices such as those of DCGAN (strided and transposed convolutions instead of pooling, batch normalization, ReLU in the generator and leaky ReLU in the discriminator) made training reliable.
-2. *Mode collapse*: the generator may cover only a few modes of $p_{\text{data}}$, producing a few kinds of output that fool the current discriminator.
-3. *Evaluation*: with no likelihood, samples are judged indirectly. The *inception score* passes samples through a pretrained classifier and rewards confident predictions per sample and diverse predictions overall; showing each sample's *nearest neighbours* in the training set checks that the generator does not just copy training images; human studies (such as HYPE) measure how often people mistake samples for real images.
-4. Later variants learn image-to-image maps without paired data (CycleGAN, with a cycle-consistency loss) or control the style of each resolution level (StyleGAN).
+Training can fail in two ways. The two players can oscillate instead of converging; the DCGAN architecture made training more reliable (strided and transposed convolutions instead of pooling, batch normalization, ReLU in the generator and leaky ReLU in the discriminator). *Mode collapse* means that the generator covers only a few modes of $p_{\text{data}}$, with a few kinds of output that fool the current discriminator.
 
-:::
+With no likelihood, samples are judged by the inception score (@def-inception-score), the Fréchet inception distance (@def-frechet-inception-distance), the *nearest neighbours* of samples in the training set, which expose copying, and human studies such as HYPE.
