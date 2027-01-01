@@ -7,7 +7,7 @@ status: draft
 
 <!-- Added 2026-12-03 from Stanford CS336 (Spring 2025), Lecture 8 (tensor parallelism and pipeline parallelism on a deep MLP, pipeline bubbles), in our own wording; the column/row split proof and the bubble count are our own. Only the strategies are described; overlap of communication and computation is not covered. -->
 
-How can a model that is too large for one device be trained on several? Data parallelism (@def-data-parallelism) copies the model. When the model is too large, it is split: by width (tensor or expert parallelism), by depth (pipeline parallelism) or along the sequence. Each choice trades memory for communication.
+How can a model that is too large for one device be trained on several? Data parallelism (@def-data-parallelism) copies the model. When the model is too large, it is split: by width (tensor parallelism here, or expert parallelism in a mixture of experts, @def-mixture-of-experts) or by depth (pipeline parallelism). Each choice trades memory for communication.
 
 ::: {#def-tensor-parallelism .definition name="Tensor parallelism"}
 
@@ -17,7 +17,7 @@ In *tensor parallelism* each rank holds a slice of every layer's weight matrices
 
 ::: {#prp-tensor-parallel-mlp .proposition name="The split gives the exact output"}
 
-For an elementwise $\phi$, $\sum_{r=1}^nY_r=\phi(XW_1)\,W_2$, with a single all-reduce of a $B\times D$ matrix per block in the forward pass (and one in the backward pass).
+For an elementwise $\phi$, $\sum_{r=1}^nY_r=\phi(XW_1)\,W_2$, with a single all-reduce of a $B\times D$ matrix per block in the forward pass. The backward pass communicates too; it is not derived here.
 
 :::
 
@@ -32,6 +32,8 @@ For an elementwise $\phi$, $\sum_{r=1}^nY_r=\phi(XW_1)\,W_2$, with a single all-
 4. The sum over ranks is an all-reduce. The attention heads are split in the same way, with the output projection split by rows.
 
 :::
+
+Two ranks with small matrices, to compare with a program, are @exm-tensor-and-pipeline-parallelism-two-ranks.
 
 Each rank stores $1/n$ of the weights and does $1/n$ of the FLOPs, at the price of an all-reduce of the activations in every layer, so tensor parallelism is used inside a node, over fast NVLink.
 
@@ -61,13 +63,15 @@ which decreases as $m$ grows.
 
 :::
 
+The time table of three stages and four microbatches is @exm-tensor-and-pipeline-parallelism-schedule.
+
 For $p=4$ stages and $m=8$ microbatches the bubble is $3/11=27\%$; with $m=32$ it is $3/35=9\%$. Pipeline parallelism needs only point-to-point transfers of activations between neighbouring stages, so it is used across nodes.
 
 What the splits save is memory per rank. With $N$ parameters, training with AdamW in float32 needs $16N$ bytes for parameters, gradients and moments (@prp-training-memory). Each rank holds all $16N$ under data parallelism, about $16N/n$ under tensor parallelism and $16N/p$ under pipeline parallelism with equal stages.
 
 Take $L=12$, $d=768$, $d_{\text{ff}}=2048$ and $V=32{,}000$, so $N=134{,}105{,}856$ (@prp-transformer-flops), with $32$ sequences of $512$ tokens, bfloat16 activations and $4$ ranks. Data parallelism keeps $2.15$ GB per rank and sends $805$ MB per step (@prp-all-reduce on $536$ MB of float32 gradients).
 
-Tensor parallelism keeps about $0.54$ GB per rank. One all-reduce of activations has $32\cdot512$ rows of $d$ numbers, $25.2$ MB, and costs $37.7$ MB per rank. With two sublayers, a forward and a backward pass and $12$ layers there are $48$ of them, $1.81$ GB per step.
+Tensor parallelism keeps about $0.54$ GB per rank. One all-reduce of activations has $32\cdot512$ rows of $d$ numbers, $25.2$ MB, and costs $37.7$ MB per rank. With two sublayers and $12$ layers the forward pass alone has $24$ of them, $0.91$ GB per step, and the backward pass adds more.
 
 ::: {#fig-tensor-and-pipeline-parallelism-1}
 
