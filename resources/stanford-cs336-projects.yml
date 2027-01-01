@@ -8,6 +8,15 @@
 #   training:     cross_entropy, learning_rate_tuning, adamw, learning_rate_schedule, gradient_clipping, data_loading,
 #                 checkpointing, training_together, decoding, experiment_log, learning_rate, batch_size_experiment,
 #                 generate and the four ablations (17)
+# Assignments 2, 4 and 5 (added 2027-01-01 for the direction Language models); parts are the 'Problem (...)' headings:
+#   attention:    flash_forward (its PyTorch part), flash_backward (2)
+#   distributed:  distributed_communication_single_node, naive_ddp and its benchmarking, minimal_ddp_flat_benchmarking,
+#                 ddp_overlap_individual_parameters and its benchmarking, optimizer_state_sharding, fsdp
+#                 (8; gloo on a CPU, the benchmarks with the small model size)
+#   data:         look_at_cc ... tokenize_data (12)
+#   reasoning-rl: every programming heading whose tests run on a CPU (14)
+# Left out of them: the Triton kernels, the Nsight profiles, the training runs and the leaderboard, which need an NVIDIA
+# card, and the supplement of assignment 5, optional by its own text.
 # Left out: the runs on OpenWebText (train_bpe_expts_owt, main_experiment, leaderboard), which need more than a laptop.
 # Locator = assignment and first section of its handout. Titles are our own short titles. Node ids are stable.
 id: res-stanford-cs336-projects
@@ -44,3 +53,27 @@ nodes:
   url: https://github.com/stanford-cs336/assignment3-scaling
   at:
     2026-spring: '3.2'
+- id: res-stanford-cs336-projects-attention
+  kind: project
+  title: Memory-efficient attention
+  url: https://github.com/stanford-cs336/assignment2-systems
+  at:
+    2026-spring: '2.1'
+- id: res-stanford-cs336-projects-distributed
+  kind: project
+  title: Training on many machines
+  url: https://github.com/stanford-cs336/assignment2-systems
+  at:
+    2026-spring: '2.2'
+- id: res-stanford-cs336-projects-data
+  kind: project
+  title: Filtering web pages
+  url: https://github.com/stanford-cs336/assignment4-data
+  at:
+    2026-spring: '4.1'
+- id: res-stanford-cs336-projects-reasoning-rl
+  kind: project
+  title: Reasoning with reinforcement learning
+  url: https://github.com/stanford-cs336/assignment5-alignment
+  at:
+    2026-spring: '5.1'
