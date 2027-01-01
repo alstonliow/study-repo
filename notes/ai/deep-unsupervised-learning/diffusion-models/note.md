@@ -6,7 +6,9 @@ aliases: [ai/unsupervised-learning/diffusion-models]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford CS231n Assignment 3 (denoising diffusion probabilistic models: forward noising, noise and image prediction, U-Net, denoising loss, reverse sampling, classifier-free guidance), in our own wording; the two propositions are proved in our own steps; the noise schedule numbers were computed in Python. The link between the simple loss and the evidence lower bound is stated, not proved. This note also fills the diffusion-model chapter that the CS229 integration left to the deep learning courses. -->
+<!-- Added 2026-11-21 from Stanford CS231n Assignment 3 (denoising diffusion probabilistic models: forward noising, noise and image prediction, U-Net, denoising loss, reverse sampling, classifier-free guidance), in our own wording; the two propositions are proved in our own steps; the noise schedule numbers were computed in Python. This note also fills the diffusion-model chapter that the CS229 integration left to the deep learning courses. -->
+<!-- 2027-01-01: the bound on the log-likelihood is now proved in our own steps (after Ho et al. 2020, from memory of the paper, which is not in raw/; the formula was checked numerically). The remarks on implementation follow the Stanford CS231n assignment 3 code, in our own words. Classifier-free guidance moved to fast-diffusion-sampling. -->
+<!-- TODO: paper Ho, Jain, Abbeel 2020 (DDPM); Nichol and Dhariwal 2021 (cosine schedule); not in raw/. -->
 
 A *diffusion model* generates data by learning to undo a fixed process that slowly turns data into noise. Training only asks a network to predict the noise added to a training image, a plain regression problem; sampling starts from pure noise and removes it step by step.
 
@@ -104,7 +106,7 @@ The DDPM reverse process run on one-dimensional data that are always $x_0=1$, wi
 
 :::
 
-The reverse step is @prp-diffusion-posterior with the unknown noise replaced by its prediction. Equivalently the network predicts the clean image $\hat{\mathbf{x}}_0=(\mathbf{x}_t-\sqrt{1-\bar\alpha_t}\,\boldsymbol\varepsilon_\theta)/\sqrt{\bar\alpha_t}$, and the step samples from $q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\hat{\mathbf{x}}_0)$. The model is a hierarchical latent variable model like a VAE (@def-vae) with a fixed encoder, and the simple loss is a reweighting of its evidence lower bound (@def-elbo); this derivation is not reproduced here.
+The reverse step is @prp-diffusion-posterior with the unknown noise replaced by its prediction. Equivalently the network predicts the clean image $\hat{\mathbf{x}}_0=(\mathbf{x}_t-\sqrt{1-\bar\alpha_t}\,\boldsymbol\varepsilon_\theta)/\sqrt{\bar\alpha_t}$, and the step samples from $q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\hat{\mathbf{x}}_0)$.
 
 ```{=latex}
 \begin{algorithm}
@@ -137,22 +139,56 @@ The reverse step is @prp-diffusion-posterior with the unknown noise replaced by 
 \end{algorithm}
 ```
 
-::: {#rmk-diffusion-unet .remark name="The denoising network" editor="The training algorithm has no figure of its own: one training step only adds noise to a data point and regresses on it; the figure after the DDPM definition runs the sampling algorithm with the exact noise predictor that training aims at."}
+@exm-diffusion-models-run does a training step and a whole sampling run by hand.
 
-$\boldsymbol\varepsilon_\theta$ maps an image to an image of the same shape, so it is usually a *U-Net*: a convolutional encoder that halves the resolution and increases the channels a few times, a mirrored decoder that upsamples back, and skip connections that concatenate each encoder level's features to the decoder level of the same resolution, so fine detail need not pass through the bottleneck. The step $t$ enters through a sinusoidal embedding (@def-sinusoidal-positional-encoding) added inside every block; a condition such as a text embedding enters the same way or by cross-attention (@def-cross-attention).
+Why should predicting noise give a model of the data? The DDPM is a latent variable model like a VAE (@def-vae), with latents $\mathbf{x}_1,\dots,\mathbf{x}_T$ and the forward process as a fixed encoder. The same kind of bound as for the ELBO (@def-elbo) turns into a weighted noise loss.
+
+::: {#thm-ddpm-elbo .theorem name="The noise loss bounds the negative log-likelihood"}
+
+Let $p_\theta(\mathbf{x}_{0:T})=p(\mathbf{x}_T)\prod_{t=1}^{T}p_\theta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$ with $p(\mathbf{x}_T)=\mathcal N(\mathbf 0,I)$, $p_\theta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)=\mathcal N(\boldsymbol\mu_\theta(\mathbf{x}_t,t),\sigma_t^2I)$, $\sigma_t>0$, and
+
+$$
+\boldsymbol\mu_\theta=\frac{1}{\sqrt{\alpha_t}}\Bigl(\mathbf{x}_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\,\boldsymbol\varepsilon_\theta(\mathbf{x}_t,t)\Bigr).
+$$
+
+Then, with $\mathbf{x}_t=\sqrt{\bar\alpha_t}\mathbf{x}_0+\sqrt{1-\bar\alpha_t}\,\boldsymbol\varepsilon$ and a constant $C$ that does not depend on $\theta$,
+
+$$
+\begin{aligned}
+\mathbb E_{\mathbf{x}_0}\bigl[-\log p_\theta(\mathbf{x}_0)\bigr]&\le C+\sum_{t=1}^{T}w_t\,\mathbb E\lVert\boldsymbol\varepsilon-\boldsymbol\varepsilon_\theta(\mathbf{x}_t,t)\rVert^2,\\
+w_t&=\frac{\beta_t^2}{2\sigma_t^2\,\alpha_t\,(1-\bar\alpha_t)}.
+\end{aligned}
+$$
 
 :::
 
-::: {#def-classifier-free-guidance .definition name="Classifier-free guidance"}
+::: {.proof}
 
-For a conditional model $\boldsymbol\varepsilon_\theta(\mathbf{x}_t,t,c)$ trained with the condition $c$ replaced by a null condition $\varnothing$ on a random 10–20% of the examples, *classifier-free guidance* with weight $w\ge0$ samples with
+Fix $\mathbf{x}_0$; $\mathbb E_q$ is the expectation over $\mathbf{x}_{1:T}\sim q(\cdot\mid\mathbf{x}_0)$, and $D$ is the dimension.
 
-$$
-\tilde{\boldsymbol\varepsilon}=(1+w)\,\boldsymbol\varepsilon_\theta(\mathbf{x}_t,t,c)-w\,\boldsymbol\varepsilon_\theta(\mathbf{x}_t,t,\varnothing)
-$$
+1. Integrate out the latents: $p_\theta(\mathbf{x}_0)=\mathbb E_q\bigl[p_\theta(\mathbf{x}_{0:T})/q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)\bigr]$. Since $-\log$ is convex, @thm-jensen-inequality gives $-\log p_\theta(\mathbf{x}_0)\le\mathbb E_q\bigl[-\log\bigl(p_\theta(\mathbf{x}_{0:T})/q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)\bigr)\bigr]$.
+2. The chain is Markov, so $q(\mathbf{x}_t\mid\mathbf{x}_{t-1})=q(\mathbf{x}_t\mid\mathbf{x}_{t-1},\mathbf{x}_0)$, and by Bayes this is $q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)\,q(\mathbf{x}_t\mid\mathbf{x}_0)/q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)$ for $t\ge2$.
+3. Multiply over $t=2,\dots,T$ and by $q(\mathbf{x}_1\mid\mathbf{x}_0)$. The ratios telescope: $q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)=q(\mathbf{x}_T\mid\mathbf{x}_0)\prod_{t=2}^{T}q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)$.
+4. So the bound of step 1 is
 
-in place of $\boldsymbol\varepsilon_\theta$ in the reverse step.
+   $$
+   \begin{aligned}
+   \mathbb E_q\Bigl[&\log\frac{q(\mathbf{x}_T\mid\mathbf{x}_0)}{p(\mathbf{x}_T)}-\log p_\theta(\mathbf{x}_0\mid\mathbf{x}_1)\\
+   &+\sum_{t=2}^{T}\log\frac{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}{p_\theta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}\Bigr].
+   \end{aligned}
+   $$
+
+5. The first term is a KL divergence (@def-kl-divergence) without $\theta$. In term $t$ of the sum, average over $\mathbf{x}_{t-1}$ given $\mathbf{x}_t$ first: it is $\mathbb E_q$ of the divergence from $\mathcal N(\tilde{\boldsymbol\mu}_t,\tilde\beta_tI)$ to $\mathcal N(\boldsymbol\mu_\theta,\sigma_t^2I)$.
+6. That divergence is $\frac D2\bigl(\rho_t-1-\log\rho_t\bigr)+\lVert\tilde{\boldsymbol\mu}_t-\boldsymbol\mu_\theta\rVert^2/(2\sigma_t^2)$ with $\rho_t=\tilde\beta_t/\sigma_t^2$.
+7. By @prp-diffusion-posterior, $\tilde{\boldsymbol\mu}_t-\boldsymbol\mu_\theta=\dfrac{\beta_t}{\sqrt{\alpha_t}\sqrt{1-\bar\alpha_t}}(\boldsymbol\varepsilon_\theta-\boldsymbol\varepsilon)$. So the part of term $t$ with $\theta$ is $w_t\lVert\boldsymbol\varepsilon-\boldsymbol\varepsilon_\theta\rVert^2$.
+8. For $t=1$, $-\log p_\theta(\mathbf{x}_0\mid\mathbf{x}_1)=\frac D2\log(2\pi\sigma_1^2)+\lVert\mathbf{x}_0-\boldsymbol\mu_\theta\rVert^2/(2\sigma_1^2)$. Since $1-\bar\alpha_1=\beta_1$, we have $\mathbf{x}_0=(\mathbf{x}_1-\sqrt{\beta_1}\,\boldsymbol\varepsilon)/\sqrt{\alpha_1}$, so $\mathbf{x}_0-\boldsymbol\mu_\theta=\sqrt{\beta_1/\alpha_1}\,(\boldsymbol\varepsilon_\theta-\boldsymbol\varepsilon)$. The weight is $\beta_1/(2\sigma_1^2\alpha_1)=w_1$. Average over $\mathbf{x}_0$; what is left without $\theta$ is $C$.
 
 :::
 
-The guided prediction moves away from what the model would do without the condition, so the samples follow the condition more closely; larger $w$ gains fidelity to $c$ and loses diversity. $w=0$ is the plain conditional model.
+Here $\sigma_1$ must be positive although $\tilde\beta_1=0$; one may take $\sigma_1^2=\beta_1$. The proof treats $\mathbf{x}_0$ as continuous; for 8-bit pixels the last factor is replaced by a discrete one (Ho et al., not proved here). The simple loss sets every $w_t$ to 1, so it is not itself a bound. With $\sigma_t^2=\beta_t$ and the linear schedule above, $w_1=0.5001$, $w_{10}=0.07372$ and $w_{500}=0.005503$: compared with the bound, the simple loss gives small $t$ much less weight.
+
+In implementations, images are scaled to $[-1,1]$, and $\hat{\mathbf{x}}_0$ is usually clipped to that range before the mean of the reverse step is formed. The network may predict $\mathbf{x}_0$ instead of the noise: since $\boldsymbol\varepsilon-\hat{\boldsymbol\varepsilon}=\sqrt{\bar\alpha_t/(1-\bar\alpha_t)}\,(\hat{\mathbf{x}}_0-\mathbf{x}_0)$, the noise loss is the $\mathbf{x}_0$ loss weighted by $\bar\alpha_t/(1-\bar\alpha_t)$. A schedule may also be given through $\bar\alpha_t=f(t)/f(0)$, with $\beta_t=1-\bar\alpha_t/\bar\alpha_{t-1}$: the cosine schedule takes $f(t)=\cos^2\bigl(\frac{t/T+s}{1+s}\cdot\frac\pi2\bigr)$ with a small $s$ such as $0.008$ and every $\beta_t$ cut off at $0.999$ (without this $\beta_T=1$), the sigmoid schedule a rescaled sigmoid.
+
+$\boldsymbol\varepsilon_\theta$ maps an image to an image of the same shape, so it is usually a *U-Net*: a convolutional encoder that halves the resolution and increases the channels a few times, a mirrored decoder that upsamples back, and skip connections that concatenate each encoder level's features to the decoder level of the same resolution. The step $t$ enters through a sinusoidal embedding (@def-sinusoidal-positional-encoding), and a text embedding may be added to it. In each block a small network turns this vector into a scale $a$ and a shift $b$ per channel, and the features become $(1+a)\odot h+b$.
+
+Sampling here costs $T$ network calls and ignores any prompt: see fewer steps (@def-ddim) and guidance towards a condition (@def-classifier-free-guidance).
