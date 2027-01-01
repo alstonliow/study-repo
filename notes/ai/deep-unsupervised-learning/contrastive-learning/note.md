@@ -8,6 +8,8 @@ status: draft
 
 <!-- Added 2026-11-21 from Stanford CS231n Assignment 3 (self-supervised learning with SimCLR; CLIP and DINO: contrastive image–text training, zero-shot classification, retrieval, self-distillation), in our own wording; the two propositions and their proofs are our own. This note also fills the representation-learning chapter that the CS229 integration left to the deep learning courses. -->
 
+<!-- Repaired 2027-01-01: the weighted nearest-neighbour check and the CIFAR encoder from the evaluation and model code of Assignment 3, in our own words; DINO written out with its formulas; runs in example.md; the remark written as prose. -->
+
 Labels are expensive; images and text are not. *Self-supervised learning* trains a network on a task built from unlabelled data alone, and keeps the network as a feature extractor for other tasks (@def-transfer-learning). *Contrastive* methods build the task from pairs: two views that belong together (a *positive pair*) should get similar representations, and views that do not (*negatives*) dissimilar ones.
 
 ::: {#def-cosine-similarity .definition name="Cosine similarity and temperature"}
@@ -24,7 +26,7 @@ $$
 \ell(i,j)=-\log\frac{e^{s_{ij}}}{\sum_{k\ne i}e^{s_{ik}}},\qquad L=\frac{1}{2N}\sum_{k=1}^{N}\bigl(\ell(k,k+N)+\ell(k+N,k)\bigr).
 $$
 
-After training, $g$ is discarded and $f$ is the feature extractor.
+After training, $g$ is discarded and $f$ is the feature extractor. @exm-contrastive-learning-simclr computes $L$ for two images.
 
 :::
 
@@ -128,7 +130,9 @@ For every choice of the $\mathbf{z}_k$, $\ell(i,j)\ge\log\bigl(1+(2N-2)e^{-2/\ta
 
 :::
 
-More negatives make the classification harder and the signal richer, so contrastive methods work best with very large batches (thousands of examples). With a fixed batch size, a *memory bank* or queue of representations from earlier batches (as in MoCo, with a slowly updated momentum encoder) supplies more negatives, or methods without negatives such as DINO below are used.
+SimCLR is trained with batches of thousands of images.
+
+A quick check of $f$ without training anything more is *weighted nearest neighbours* (@def-k-nearest-neighbors). Take the $k$ labelled training codes most similar to a test code. Give class $c$ the score $\sum e^{\operatorname{sim}/\tau}$, summed over those of the $k$ with label $c$, and predict the class with the largest score. For $32\times32$ images, CS231n takes a ResNet-50 as $f$ with a $3\times3$ first convolution and no max pooling, so that the small image is not shrunk too early.
 
 ::: {#def-clip .definition name="CLIP"}
 
@@ -138,6 +142,8 @@ $$
 L=\frac{1}{2N}\sum_{i=1}^{N}\Bigl(-\log\operatorname{softmax}(S_{i,:})_i-\log\operatorname{softmax}(S_{:,i})_i\Bigr).
 $$
 
+@exm-contrastive-learning-clip computes it for three pairs.
+
 :::
 
 ::: {#def-zero-shot-classification .definition name="Zero-shot classification"}
@@ -146,16 +152,30 @@ Given class names $c_1,\dots,c_K$, a *zero-shot classifier* built from CLIP embe
 
 :::
 
-No image of the target classes is needed to build the classifier, which makes CLIP features useful for any label set. The same idea extends to more modalities by training encoders for each of them into one shared space, with contrastive losses between pairs of modalities that occur together (for example image–text, image–audio), possibly using one modality, such as images, as the hub.
+No image of the target classes is needed to build the classifier, which makes CLIP features useful for any label set.
+
+CLIP and SimCLR need negatives. DINO learns without them: one network learns to predict what a slowly changing copy of itself says about another view of the same image.
 
 ::: {#def-dino .definition name="DINO: self-distillation without labels"}
 
-*DINO* trains a *student* network $\theta_s$ to match a *teacher* network $\theta_t$ of the same architecture on different views of the same image. Both end in a softmax over $K$ output dimensions, with temperatures $\tau_s>\tau_t$ (the teacher's output is sharper). For views $\mathbf{x}',\mathbf{x}''$, the loss is the cross entropy $H\bigl(p_t(\mathbf{x}'),p_s(\mathbf{x}'')\bigr)$ (@def-cross-entropy), where the teacher sees only large crops and the student also small ones. Only the student is trained by gradients; the teacher's weights are an exponential moving average $\theta_t\gets\lambda\theta_t+(1-\lambda)\theta_s$ with $\lambda$ near $1$, and the teacher's logits are *centred* by subtracting a running mean before its softmax.
+*DINO* has a *student* with weights $\theta_s$ and a *teacher* with weights $\theta_t$, of the same architecture. They give logits $\mathbf a_s(\mathbf x),\mathbf a_t(\mathbf x)\in\mathbb R^K$. With temperatures $\tau_s>\tau_t$ (the teacher's output is sharper) and a *centre* $\mathbf c\in\mathbb R^K$, set
+$$
+\begin{aligned}
+P_s&=\operatorname{softmax}\bigl(\mathbf a_s(\mathbf x'')/\tau_s\bigr),\\
+P_t&=\operatorname{softmax}\bigl((\mathbf a_t(\mathbf x')-\mathbf c)/\tau_t\bigr).
+\end{aligned}
+$$
+
+The loss for two *different* views $\mathbf x'\ne\mathbf x''$ of one image is the cross entropy (@def-cross-entropy) $-\sum_kP_{t,k}\log P_{s,k}$. The teacher sees only large crops, the student also small ones; the loss is averaged over all such pairs $(\mathbf x',\mathbf x'')$. The usual start is $\theta_t=\theta_s$ and $\mathbf c=\mathbf 0$.
+
+1. $\theta_s$ takes a gradient step on the loss; no gradient goes through $P_t$.
+2. $\theta_t\gets\lambda\theta_t+(1-\lambda)\theta_s$, with $\lambda$ near $1$.
+3. $\mathbf c\gets m\mathbf c+(1-m)\,\operatorname{mean}_{\text{batch}}\mathbf a_t(\mathbf x')$, a running mean of the teacher's logits.
 
 :::
 
-::: {#rmk-contrastive-learning-collapse .remark name="Collapse and what DINO features show"}
+<!-- TODO source: the DINO formulas (loss, centring, teacher update) follow Caron et al., "Emerging Properties in Self-Supervised Vision Transformers", 2021; not in raw/ and no resource yet. Added 2027-01-01 in our own words. -->
 
-Without negatives, a trivial solution maps every image to the same output. DINO avoids it by combining centring, which pushes the teacher away from always choosing one dimension, with sharpening, which pushes it away from the uniform output; the moving-average teacher makes the targets change slowly. DINO's ViT patch features carry much spatial information: their principal components separate objects from background and parts of objects, and its attention maps outline objects without any segmentation labels. CLIP's image features are trained only to match a global caption, so they localize less well, and a segmentation model trained on DINO patch features is expected to do better than one on CLIP patch features.
+@exm-contrastive-learning-dino computes one loss.
 
-:::
+Without negatives, a trivial solution maps every image to the same output. DINO avoids it by combining centring, which pushes the teacher away from always choosing one dimension, with sharpening, which pushes it away from the uniform output; the moving-average teacher makes the targets change slowly.
