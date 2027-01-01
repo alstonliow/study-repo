@@ -26,3 +26,10 @@ nodes:
   url: https://cs231n.github.io/assignments2026/assignment2/
   at:
     2026-spring: '2'
+# The self-supervised notebook of assignment 3 asks for an NVIDIA card; replace its device or use a hosted notebook.
+- id: res-stanford-cs231n-projects-generation
+  kind: project
+  title: Assignment 3 notebooks
+  url: https://cs231n.github.io/assignments2026/assignment3/
+  at:
+    2026-spring: '3'
