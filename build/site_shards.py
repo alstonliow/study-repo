@@ -48,6 +48,7 @@ import filecmp
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -112,9 +113,16 @@ def owner(site: Path, n: int) -> dict[str, int]:
     return {p[:-4] + ".html": shard_of[u] for p, u in units(pages(site)).items()}
 
 
+def processor() -> str:
+    """The processor's name, for the log: to see whether the crashes of Pandoc go with one kind."""
+    info = Path("/proc/cpuinfo")
+    m = re.search(r"^model name\s*:\s*(.+)$", info.read_text(encoding="utf-8"), re.M) if info.exists() else None
+    return m.group(1) if m else platform.machine()
+
+
 def render(site: Path, shard: int, n: int) -> int:
     todo = plan(site, n)[shard]
-    print(f"shard {shard + 1}/{n}: {len(todo)} unit(s)", flush=True)
+    print(f"shard {shard + 1}/{n}: {len(todo)} unit(s) on {processor()}", flush=True)
     for u in todo:
         print(f"quarto render {u}", flush=True)
         r = subprocess.run(["quarto", "render", u], cwd=site)
