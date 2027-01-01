@@ -1,18 +1,16 @@
 ---
 title: "Generative Models and Autoregressive Image Models"
 sources: [cs231n-15]
-requires: [ai/deep-unsupervised-learning/variational-autoencoders, ai/convolutional-networks/convolutional-layers, ai/sequence-models/recurrent-neural-networks]
+requires: [ai/deep-unsupervised-learning/autoregressive-models, ai/deep-unsupervised-learning/variational-autoencoders, ai/convolutional-networks/convolutional-layers, ai/sequence-models/recurrent-neural-networks]
 aliases: [ai/unsupervised-learning/autoregressive-image-models]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford CS231n course notes (Generative modeling: supervised versus unsupervised learning, explicit and implicit density models, PixelRNN, PixelCNN and masked convolutions), in our own wording; the masking proposition and its proof are our own. -->
+<!-- Added 2026-11-21 from Stanford CS231n course notes (Generative modeling: supervised versus unsupervised learning, explicit and implicit density models, PixelRNN, PixelCNN and masked convolutions), in our own wording; the masking proposition and its proof are our own. Repaired 2027-01-01: the reach of the recurrent layers, remark written as prose, mask run added. TODO: Diagonal BiLSTM and the blind spot of masked stacks are from van den Oord et al. 2016, which is not in raw/. -->
 
-A *generative model* learns a distribution $p_{\text{model}}$ close to the data distribution $p_{\text{data}}$ from unlabelled samples, and can draw new samples from it. Models differ in how they represent $p_{\text{model}}$:
+Which network computes the conditionals of an image, and how can all of them be trained at once? The idea is the chain rule of @def-autoregressive-generative-model, applied to the pixels one after another.
 
-1. *explicit, tractable density*: $p_{\text{model}}(\mathbf{x})$ can be computed exactly, as for the autoregressive models below;
-2. *explicit, approximate density*: only a bound on $\log p_{\text{model}}(\mathbf{x})$ can be computed, as for the VAE (@def-vae) and diffusion models (@sec-ai-deep-unsupervised-learning-diffusion-models);
-3. *implicit density*: the model only samples, as a GAN does (@sec-ai-deep-unsupervised-learning-generative-adversarial-networks).
+Models differ in what they give for $p_\theta(\mathbf{x})$: its exact value (here), a bound (@def-vae), or only samples (GAN, @def-gan).
 
 ::: {#def-autoregressive-image-model .definition name="Autoregressive image model"}
 
@@ -26,7 +24,7 @@ each factor a softmax over the $256$ possible values of $x_i$ computed by a netw
 
 :::
 
-Every distribution can be written this way, so nothing is assumed except the network's ability to represent the conditionals. The models differ in how they compute them. *PixelRNN* runs recurrent layers (LSTMs, @def-lstm) along the rows and columns, so that each pixel's state depends on the pixel to its left and the one above, and through them on all earlier pixels. It is expressive but strictly sequential, in training as well as in sampling.
+Every distribution can be written this way, so nothing is assumed except the network's ability to represent the conditionals. The models differ in how they compute them. *PixelRNN* runs recurrent layers (LSTMs, @def-lstm) along the rows and columns, so that each pixel's state depends on the pixel to its left and the one above, and through them on all pixels above and to the left of it. Pixels above and to the right also come earlier; the variant called Diagonal BiLSTM scans from both upper corners and reaches every earlier pixel. PixelRNN is expressive but strictly sequential, in training as well as in sampling.
 
 ::: {#def-masked-convolution .definition name="Masked convolution"}
 
@@ -118,8 +116,8 @@ So during training all $n$ conditionals are computed in one parallel forward pas
 \end{algorithm}
 ```
 
-::: {#rmk-autoregressive-image-models-1 .remark name="Strengths and weaknesses"}
+@exm-autoregressive-image-models-mask applies a type-A mask to a small image.
 
-Autoregressive models have an exact likelihood, which makes them easy to train and to compare (in bits per dimension), and their samples are diverse. Their samples are slow to draw, $n$ network evaluations for one image, and a plain masked stack has a *blind spot*: with $3\times3$ masks, some pixels above and to the right of $i$ never enter its receptive field. Later versions (gated PixelCNN) split the computation into a vertical and a horizontal stack to remove it. The same factorization over tokens is the basis of language models (@def-autoregressive-model).
+The exact likelihood makes these models easy to train and to compare, in bits per dimension (@def-bits-per-dimension), and their samples are diverse. The price is that one image needs $n$ network evaluations.
 
-:::
+A plain masked stack also has a *blind spot*: with $3\times3$ masks, some pixels above and to the right of $i$ never enter its receptive field: a layer reaches one column to the right only by going one row up, so a pixel $r$ rows up and more than $r$ columns to the right is never read. Gated PixelCNN removes it by splitting the computation into a vertical and a horizontal stack. The same factorization over tokens is the basis of language models (@def-autoregressive-model).
