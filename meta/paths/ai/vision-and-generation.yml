@@ -1,0 +1,56 @@
+# AI direction, vision and generation (meta/SPEC.md §17.17): Stanford CS231n assignment 3 (Spring 2026) and the notes of
+# Stanford CS236. Notes in reading order; methods to write by hand in Python. Titles and links are not written here.
+# List decided 2027-01-01 in a meeting (four critics) that the owner delegated; he can still change it.
+# Left out: f-GAN, BiGAN and CycleGAN, object detection, radiance fields: no homework here uses them.
+topics:
+- title: Images as sequences
+  read:
+  - ai/sequence-models/vision-transformers
+- title: Self-supervision
+  read:
+  - ai/deep-unsupervised-learning/contrastive-learning
+  python:
+  - {id: simclr-loss, title: The SimCLR loss, block: def-simclr}
+- title: One class per pixel
+  read:
+  - ai/convolutional-networks/semantic-segmentation
+- title: Models with a likelihood
+  read:
+  - math/probability/joint-distributions/joint-distributions
+  - ai/deep-unsupervised-learning/generative-modeling-problem
+  - ai/deep-unsupervised-learning/autoregressive-models
+  - ai/deep-unsupervised-learning/autoregressive-image-models
+  - ai/deep-unsupervised-learning/normalizing-flows
+  python:
+  - {id: coupling-flow, title: Coupling flow, block: def-coupling-layer}
+- title: Adversarial training
+  read:
+  - ai/deep-unsupervised-learning/generative-adversarial-networks
+  - ai/deep-unsupervised-learning/evaluating-generative-models
+  python:
+  - {id: generative-adversarial-network, title: Generative adversarial network, block: def-gan-training}
+- title: Scores
+  read:
+  - ai/deep-unsupervised-learning/energy-based-models
+  - ai/deep-unsupervised-learning/score-matching
+  - ai/deep-unsupervised-learning/annealed-langevin-ncsn
+  python:
+  - {id: annealed-langevin-dynamics, title: Denoising score matching with annealed Langevin dynamics, block: def-annealed-langevin}
+- title: Diffusion
+  read:
+  - ai/deep-unsupervised-learning/diffusion-models
+  - ai/deep-unsupervised-learning/fast-diffusion-sampling
+  python:
+  - {id: denoising-diffusion, title: Denoising diffusion, block: def-ddpm}
+  - {id: guided-ddim, title: DDIM with guidance, block: def-ddim}
+  homework:
+  - res-stanford-cs231n-assignments-ps3
+  projects:
+  - {id: res-stanford-cs231n-projects-generation, parts: 4}
+- title: Continuous time
+  read:
+  - ai/deep-unsupervised-learning/sdes-by-small-steps
+  - ai/deep-unsupervised-learning/score-based-sde
+  - ai/deep-unsupervised-learning/flow-matching
+  python:
+  - {id: flow-matching, title: Flow matching, block: def-conditional-flow-matching}
