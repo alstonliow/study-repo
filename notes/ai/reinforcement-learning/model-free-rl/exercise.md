@@ -184,4 +184,6 @@ Implement the `[q, steps_per_episode] = qlearning(episodes)` function in the `q5
 Plot a graph showing the average number of steps before the car reaches the top of the hill versus the episode number (there is quite a bit of variation in this quantity, so you will probably want to average these over a large number of episodes, as this will give you a better idea of how the number of steps before reaching the hilltop is decreasing). You can also visualize your resulting controller by calling the `draw_mountain_car(q)` function.
 
 Editor's note: in the update the factor in front of the bracket is a misprint for $\alpha$: $Q(s,a)\leftarrow(1-\alpha)Q(s,a)+\alpha\bigl(R(s')+\gamma\max_{a'}Q(s',a')\bigr)$, as in @def-q-learning. The sentence in parentheses about the dynamics is a footnote in the original.
+
+*Note (these notes):* The `q5/` directory is in [PS4-data.zip](https://see.stanford.edu/materials/aimlcs229/PS4-data.zip) on the course site.
 :::
