@@ -25,3 +25,13 @@ def dropout_backward(dout, mask):
     return dout * mask
 ```
 :::
+
+::: {.solution for="prob-cs224na-2-q5" status="draft"}
+i. Each $d_i$ is $1$ with probability $1-p_{\text{drop}}$ and $0$ otherwise, so
+$$\mathbb E[\mathbf h_{\text{drop}}]_i=\gamma\,\mathbb E[d_i]\,h_i=\gamma\,(1-p_{\text{drop}})\,h_i .$$
+This equals $h_i$ exactly when
+$$\gamma=\frac{1}{1-p_{\text{drop}}}$$
+(the factor $1/p$ of @def-dropout, where $p=1-p_{\text{drop}}$ is the keep probability).
+
+ii. During training the random mask keeps a unit from relying on particular other units, which reduces co-adaptation and overfitting; it amounts to training many thinned networks that share their weights. At evaluation we want one deterministic prediction that uses everything the network has learned, and random masks would only add noise to it. Because of the factor $\gamma$, the full network already receives inputs of the expected size, so nothing has to be rescaled.
+:::
