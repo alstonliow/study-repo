@@ -1754,7 +1754,7 @@ def course_data(p: LearningPath, here: int | None, up: str, line: str = "study",
         if not getattr(st, line):
             continue
         url = f"{'' if here is not None else base + p.slug + '/'}{st.id}.html"
-        stages[s] = {"title": st.title, "url": url + ("#theory" if theory else "")}
+        stages[s] = {"title": st.title, "url": url + ("#theory" if theory else ""), **({"dir": True} if st.direction else {})}
         for name, rows in course_items(getattr(st, line), up):
             items += [{**d, "stage": s, "topic": len(topics)} for d in rows]
             topics.append(name)
@@ -1879,10 +1879,17 @@ def path_qmd(title: str, body: list[str], aliases: tuple = ()) -> str:
 
 
 def stage_row(p: LearningPath, i: int) -> str:
-    """The row of the stages on top of a stage page: its number over its ratings or its first course."""
+    """The row of the stages on top of a stage page: its number over its ratings or its first course, then the
+    directions by their first course."""
     e = html.escape
     spine = []
     for k, st in enumerate(p.stages):
+        if st.direction:
+            name = f'<b>{e(st.title)}</b><span>{e((st.courses or [""])[0])}</span>'
+            tag = (f'<a href="{st.id}.html"' + (' aria-current="page"' if k == i else "") + f">{name}</a>" if st.file
+                   else f"<span>{name}</span>")
+            spine.append(f'<li class="way">{tag}</li>')
+            continue
         goal = st.hi is not None and st.hi == p.goal
         under = p.goal if goal else stage_range(p, st) if isinstance(p.goal, int) else (st.courses or [""])[0]
         inner = f'<b>{k + 1}</b><span>{e(str(under))}</span><i class="vh">{e(st.title)}</i>'
@@ -2030,7 +2037,7 @@ def line_chart(p: LearningPath) -> str:
     side by side and the goal."""
     e = html.escape
     items = []
-    for k, st in enumerate(p.stages):
+    for k, st in enumerate(p.main):
         courses = f"<small>{e(' · '.join(st.courses))}</small>" if st.courses else ""
         inner = f"<b>{e(st.title)}</b>{courses}"
         name = f'<a class="stg" href="{p.slug}/{st.id}.html">{inner}</a>' if st.file else f'<div class="stg">{inner}</div>'
@@ -2039,19 +2046,21 @@ def line_chart(p: LearningPath) -> str:
         if before:                       # a wide screen: before this stage's dot; a narrow one: after the stage before
             under += f'<span class="lab-goal wide">{e(before)}</span>'
         if st.milestone:
-            under += f'<span class="lab-goal {"narrow" if k + 1 < len(p.stages) else ""}">{e(st.milestone)}</span>'
+            under += f'<span class="lab-goal {"narrow" if k + 1 < len(p.main) else ""}">{e(st.milestone)}</span>'
         items.append(f'<li class="sn{" cur" if k == 0 else ""}">{name}<span class="rail"><span class="dot"></span></span>'
                      f'<span class="und">{under}</span></li>')
     if p.directions:
         ys = [120 + 64 * k - 32 * (len(p.directions) - 1) for k in range(len(p.directions))]
         curves = "".join("M0 120H268" if y == 120 else f"M0 120C24 120 20 {y} 48 {y}H220C248 {y} 244 120 268 120" for y in ys)
-        branches = "".join(f'<span class="dir" style="top:{y}px"><b>{e(d)}</b></span>' for y, d in zip(ys, p.directions))
+        ways = [f'<a href="{p.slug}/{d.id}.html"><b>{e(d.title)}</b></a>' if d.file else f"<b>{e(d.title)}</b>"
+                for d in p.directions]
+        branches = "".join(f'<span class="dir" style="top:{y}px">{way}</span>' for y, way in zip(ys, ways))
         items.append('<li class="fork"><svg viewBox="0 0 268 240" width="268" height="240" fill="none" stroke="currentColor" '
                      'preserveAspectRatio="none" aria-hidden="true">'
                      f'<path d="{curves}"/></svg>{branches}</li>')
     items.append(f'<li class="sn end"><div class="stg"><b>{e(str(p.goal))}</b></div>'
                  '<span class="rail"><span class="dot"></span></span><span class="und"></span></li>')
-    return f'<ol class="line" style="--n:{len(p.stages)}">{"".join(items)}</ol>'
+    return f'<ol class="line" style="--n:{len(p.main)}">{"".join(items)}</ol>'
 
 
 def path_field(p: LearningPath) -> str:
