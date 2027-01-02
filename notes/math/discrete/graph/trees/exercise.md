@@ -41,13 +41,13 @@ In this question, we complete the induction component of the proof of Theorem 5.
 
 (b) More generally, $G'$ may have $t \ge 2$ distinct connected components $G'_1$ through $G'_t$ — generalize your argument above to this setting in order to complete the proof of Theorem 5.4.
 
-*Note (these notes):* Theorem 5.4 of CS70 Note 5 says that "connected with no cycles" and "connected with $n-1$ edges" are equivalent (see *Four ways to say tree* in @sec-math-discrete-graph-trees). Its proof of the forward direction removes a vertex $v$ from a connected graph $G$ with no cycles and calls the result $G'$.
+*Note (these notes):* Theorem 5.4 of CS70 Note 5 says that "connected with no cycles" and "connected with $n-1$ edges" are equivalent (statements 1 and 2 under *Equivalent definitions* in @sec-math-discrete-graph-trees). Its proof of the forward direction removes a vertex $v$ from a connected graph $G$ with no cycles and calls the result $G'$.
 :::
 
 ::: {.problem #prob-cs70-5-q3 origin="external" source="cs70-5.5-q3"}
 Complete the proof of the converse direction in Theorem 5.4 by proving, using induction on the number of vertices $n$, that any connected graph must have at least $n - 1$ edges.
 
-*Note (these notes):* Theorem 5.4 of CS70 Note 5 is described in *Four ways to say tree* in @sec-math-discrete-graph-trees.
+*Note (these notes):* Theorem 5.4 of CS70 Note 5 is the equivalence of statements 1 and 2 under *Equivalent definitions* in @sec-math-discrete-graph-trees.
 :::
 
 ::: {.problem #prob-cs70hw-3-q2 origin="external" source="cs70hw-3-q2"}
