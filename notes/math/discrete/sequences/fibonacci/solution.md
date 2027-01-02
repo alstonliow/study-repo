@@ -26,3 +26,32 @@ $$l_n = \varphi^n + \psi^n.$$
 
 Since $|\psi|<1$, $l_n$ is the integer nearest to $\varphi^n$ for $n\ge2$.
 :::
+
+::: {.solution for="prob-clrs3e-4-q4" status="draft"}
+Here $F_0=0$, $F_1=1$ and $F_i=F_{i-1}+F_{i-2}$ for $i\ge2$, so $F_i$ is the $f_i$ of @def-fibonacci-sequence for $i\ge1$. The series are formal: two are equal when all their coefficients are.
+
+**a.** The coefficient of $z^i$ in $z+z\mathcal F(z)+z^2\mathcal F(z)$ is
+
+1. $0=F_0$ for $i=0$;
+
+2. $1+F_0=F_1$ for $i=1$;
+
+3. $F_{i-1}+F_{i-2}=F_i$ for $i\ge2$.
+
+**b.**
+
+1. From (a), $\mathcal F(z)\,(1-z-z^2)=z$.
+
+2. Since $\phi+\hat\phi=1$ and $\phi\hat\phi=-1$, we have $(1-\phi z)(1-\hat\phi z)=1-z-z^2$.
+
+3. Bringing to a common denominator,
+$$\frac1{1-\phi z}-\frac1{1-\hat\phi z}=\frac{(\phi-\hat\phi)\,z}{(1-\phi z)(1-\hat\phi z)},$$
+and $\phi-\hat\phi=\sqrt5$.
+
+**c.** Expand both fractions as geometric series, $\dfrac1{1-az}=\sum_{i\ge0}a^iz^i$:
+$$\mathcal F(z)=\frac1{\sqrt5}\sum_{i\ge0}\big(\phi^i-\hat\phi^i\big)z^i.$$
+
+**d.** By (c), comparing coefficients, $F_i=\phi^i/\sqrt5-\hat\phi^i/\sqrt5$ (@thm-binet). For $i\ge1$,
+$$\Big\lvert\frac{\hat\phi^i}{\sqrt5}\Big\rvert\le\frac{\lvert\hat\phi\rvert}{\sqrt5}<\frac{0.62}{2.23}<\frac12.$$
+So $F_i$ is an integer at distance less than $\frac12$ from $\phi^i/\sqrt5$: it is that number rounded to the nearest integer.
+:::
