@@ -34,3 +34,19 @@ def bpe_train(text, num_merges):
     return merges
 ```
 :::
+
+::: {.solution for="prob-cs336a-1-q1" status="draft"}
+**(a)** `chr(0)` is the null character, code point U+0000.
+
+**(b)** Its `repr` is the visible escape `'\x00'`, while `print` writes the character itself, which has no visible form, so nothing appears.
+
+**(c)** It is an ordinary character of the string: it counts in `len` and is encoded as the single byte `0`, so the echoed value reads `'this is a test\x00string'` while `print` shows `this is a teststring`.
+:::
+
+::: {.solution for="prob-cs336a-1-q2" status="draft"}
+**(a)** UTF-8 writes ASCII, and so most English and web text, in one byte per character, where UTF-16 uses two and UTF-32 four, most of them zero bytes that would only lengthen the sequences and use up merges; it also needs no byte-order mark. The gain depends on the script: five Japanese hiragana take $15$ bytes in UTF-8 against $12$ in UTF-16 (byte-order mark included).
+
+**(b)** Example: `decode_utf8_bytes_to_str_wrong(b"\xc3\xa9")`, the encoding of `é`, raises `UnicodeDecodeError`. The function decodes every byte by itself, but a character outside ASCII takes two to four bytes, which must be decoded together.
+
+**(c)** `b"\x80\x80"`: both bytes are continuation bytes (bits `10xxxxxx`), which may only follow a leading byte, so neither can start a character.
+:::
