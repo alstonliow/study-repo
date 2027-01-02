@@ -566,6 +566,7 @@ class PathStage:
     topics: list[PathTopic] = field(default_factory=list)      # a problem stage: the problem line
     theory: list[CourseTopic] = field(default_factory=list)    # ... and its theory line
     study: list[CourseTopic] = field(default_factory=list)     # a course stage
+    direction: bool = False    # a branch after the last stage: a course stage beside the others
 
 
 def _texts(v) -> list[str]:
@@ -575,10 +576,12 @@ def _texts(v) -> list[str]:
 class LearningPath:
     """A learning path (SPEC §17.17): meta/paths/<slug>.yml, the stages towards one goal, and one file
     per stage that has a list, meta/paths/<slug>/<stage id>.yml: a problem line and a theory line (a
-    problem stage), or topics of notes, methods, homework and projects (a course stage)."""
+    problem stage), or topics of notes, methods, homework and projects (a course stage). `stages` holds
+    the directions too, after the stages of the main line: each is a course stage of its own."""
 
     KEYS = {"id", "title", "status", "goal", "courses", "stages", "directions"}
     STAGE_KEYS = {"id", "title", "from", "to", "courses", "milestone"}
+    DIRECTION_KEYS = {"id", "title", "courses"}
     TOPIC_KEYS = {"title", "read", "problems", "optional"}
     THEORY_KEYS = {"title", "read", "code", "prove", "homework"}
     COURSE_TOPIC_KEYS = {"title", "read", *METHOD_LANGS, "homework", "projects", "optional"}
@@ -591,9 +594,17 @@ class LearningPath:
         self.title = str(d.get("title") or "")
         self.status = str(d.get("status") or "")
         self.goal = d.get("goal")
-        self.directions = _texts(d.get("directions"))
         self.courses = _texts(d.get("courses"))        # course files the theory line covers, by id
-        self.stages = [self._stage(x) for x in d.get("stages") or [] if isinstance(x, dict)]
+        self.stages = [self._stage(x, self.STAGE_KEYS) for x in d.get("stages") or [] if isinstance(x, dict)]
+        for x in d.get("directions") or []:
+            if not isinstance(x, dict):
+                self.errors.append((path, f"direction '{x}' needs an id and a title"))
+                continue
+            st = self._stage(x, self.DIRECTION_KEYS)
+            st.direction = True
+            if st.topics or st.theory:
+                self.errors.append((st.file or path, f"{st.id}: a direction is a course stage"))
+            self.stages.append(st)
         ids = {s.id for s in self.stages}
         for f in sorted(self.folder.glob("*.yml")):
             if f.stem not in ids:
@@ -607,9 +618,9 @@ class LearningPath:
         self.errors += [(path, f"unknown key '{k}'") for k in sorted(set(d) - keys)]
         return d
 
-    def _stage(self, d: dict) -> PathStage:
+    def _stage(self, d: dict, keys_of: set) -> PathStage:
         sid = str(d.get("id") or "")
-        self.errors += [(self.path, f"{sid}: unknown key '{k}'") for k in sorted(set(d) - self.STAGE_KEYS)]
+        self.errors += [(self.path, f"{sid}: unknown key '{k}'") for k in sorted(set(d) - keys_of)]
         lo, hi = d.get("from"), d.get("to")
         if not ((lo is None and hi is None) or (isinstance(lo, int) and isinstance(hi, int) and lo < hi)):
             self.errors.append((self.path, f"{sid}: from and to are two ratings, from the lower one, or neither"))
@@ -655,6 +666,15 @@ class LearningPath:
     @property
     def slug(self) -> str:
         return self.path.stem
+
+    @property
+    def main(self) -> list[PathStage]:
+        """The stages of the one line, without the directions after it."""
+        return [s for s in self.stages if not s.direction]
+
+    @property
+    def directions(self) -> list[PathStage]:
+        return [s for s in self.stages if s.direction]
 
     @property
     def folder(self) -> Path:
@@ -1117,7 +1137,7 @@ class Repo:
             out.append((level, file, msg))
         if p.id != f"path-{p.slug}":
             bad(f"id must be path-{p.slug}")
-        if not p.title or not p.stages:
+        if not p.title or not p.main:
             bad("a path needs a title and stages")
         if p.status not in ("draft", "confirmed"):
             bad("status must be draft or confirmed")
@@ -1259,8 +1279,8 @@ class Repo:
                     if later in before:
                         bad(f"{nid} comes before {later}, which it requires", st.file)
             for t in st.study:
-                if not t.read:
-                    bad("a topic of a course stage needs notes to read", st.file)
+                if not t.read and not (t.title and t.projects):
+                    bad("a topic of a course stage needs notes to read, or a title and a project", st.file)
                 self._topic_items(t, st, once, bad)
                 for x in [*t.homework, *t.optional]:
                     once(x, x)
