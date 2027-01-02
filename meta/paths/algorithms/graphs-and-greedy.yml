@@ -141,6 +141,7 @@ theory:
   - cs/data-structures/amortized-analysis
   - cs/spanning-trees/union-find
   prove:
+  - thm-potential-method
   - prp-union-by-size-lists
   - lem-rank-size
   - prp-path-compression
