@@ -27,3 +27,30 @@ So $s_d\ge r_k^{\,d}$ up to a constant, where $r_k>1$ is the root of $r^k=r^{k-1
 
 *(b)* Writing $r_k=1+x$, the equation $(1+x)^{k-1}x=1$ gives $x\approx\ln k/k$, so the bound is $D(n)=O\big(\tfrac{k}{\log k}\log n\big)$, logarithmic only for $k=O(1)$. One cannot do much better in general: for $i\le k$ the child $y_i$ may lose all its $i-1$ children without being cut, so a node of degree $k$ can have only $k+1$ nodes in its subtree. If $k$ grows faster than $\log n$ (for instance $k=\sqrt n$), ranks of order $k$, far above $\log n$, become possible. So $k$ cannot grow with $n$ in general if ranks are to stay logarithmic (a slowly growing $k=O(\log n)$ still keeps the trivial bound rank $\le k$ but not the $O(\log n)$ bound from the recurrence).
 :::
+
+::: {.solution for="prob-clrs3e-19-q1" status="draft"}
+**a.** The two lists can be joined in $O(1)$ time, but every child of $x$ also has a parent pointer that still points to $x$ and must be cleared (and its mark, which roots do not carry). That is one step per child, so line 7 takes $\Theta(x.\mathit{degree})$ time.
+
+**b.** Lines 1, 3 to 5 and 8 take $O(1)$ time, each of the $c$ calls of CASCADING-CUT takes $O(1)$, and line 7 takes $O(x.\mathit{degree})$. In all:
+$$O(x.\mathit{degree}+c).$$
+
+**c.**
+
+1. *Trees.* Cutting $x$ adds one tree, and $c-1$ of the cascading calls cut a node and add one each (the last call only marks a node or stops at a root). Line 7 adds $x.\mathit{degree}$ trees and line 8 removes one. So
+$$t(H')=t(H)+x.\mathit{degree}+c-1.$$
+
+2. *Marks.* Each of the $c-1$ cascading cuts unmarks a node, and at most one node becomes marked. So $m(H')\le m(H)-(c-1)+1=m(H)-c+2$.
+
+3. *Potential.*
+$$\Phi(H')=t(H')+2m(H')\le t(H)+2m(H)+x.\mathit{degree}-c+3.$$
+
+**d.**
+
+1. The amortised cost is at most the actual cost plus the change of potential:
+$$O(x.\mathit{degree}+c)+x.\mathit{degree}-c+3=O(x.\mathit{degree}),$$
+after scaling the potential to cover the constant in $O(c)$, as in @prp-fibonacci-heap-decrease-key.
+
+2. The degree of $x$ can be as large as $D(n)=\Theta(\lg n)$ (@thm-fibonacci-heap-degree), so the bound is $O(\lg n)$.
+
+3. FIB-HEAP-DELETE also takes $O(\lg n)$ amortised time. So the variant is not asymptotically better, although it skips the consolidation.
+:::
