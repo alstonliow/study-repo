@@ -5,7 +5,7 @@ requires: [ai/deep-unsupervised-learning/generative-modeling-problem, math/linea
 status: draft
 ---
 
-<!-- Added 2027-01-01; definitions from general knowledge of the two scores, proofs and wording our own. TODO: source. Inception score: Salimans et al. 2016; Fréchet inception distance: Heusel et al. 2017; neither paper is in raw/. -->
+<!-- Added 2027-01-01; definitions from general knowledge of the two scores, proofs and wording our own. TODO: source. Inception score: Salimans et al. 2016; Fréchet inception distance: Heusel et al. 2017; neither paper is in raw/. 2027-01-02: the protocol, from the README of the official FID program (bioinf-jku/TTUR), the README of pytorch-fid and the code of openai/improved-gan, in our own words. -->
 
 Two trained models give samples: which is better, and did your program reproduce a paper's number? A likelihood is a number to compare, but a GAN (@def-gan) has none. So papers report two kinds of number, one for models with a likelihood and one computed from samples alone.
 
@@ -121,6 +121,8 @@ The idea is that the covariance part is the smallest squared distance between th
 5. If $\text{FID}=0$, the means agree and $R_1=UR_2$ for some $U$. Then $\Sigma_1=R_1^\top R_1=R_2U^\top UR_2=\Sigma_2$. Conversely, equal means and covariances give $0$ with $U=I$.
 
 :::
+
+To reproduce a number from a paper, the whole protocol must agree, not only the formula. The official program takes the features of the last average pooling layer of Inception (*pool3*, $2048$ numbers per image). It needs more than $2048$ samples, or the covariances do not have full rank, and its authors ask for at least $10000$, because the FID of a small sample comes out too large. Ports that resize the images differently give slightly different values. The inception score is usually computed on ten equal parts of the samples and reported as their mean and standard deviation. So state the program, the number of samples and the real images used.
 
 A program needs one eigendecomposition for the square root and one more for the last trace.
 
