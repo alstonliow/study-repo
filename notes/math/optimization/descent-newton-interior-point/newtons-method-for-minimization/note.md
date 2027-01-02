@@ -6,7 +6,7 @@ aliases: [math/optimization/algorithms/newtons-method-for-minimization]   # old 
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on unconstrained minimization, in our own wording; proofs written out in steps. Newton's method for root finding in one variable is in @sec-math-calculus-single-variable-applications-of-derivatives-newtons-method. Iterates in the example computed in Python. -->
+<!-- Added 2026-11-21 from Stanford EE364A (CVX101, Winter 2014), slides on unconstrained minimization, in our own wording; proofs written out in steps. Newton's method for root finding in one variable is in @sec-math-calculus-single-variable-applications-of-derivatives-newtons-method. Iterates in the example computed in Python. 2027-01-02: elimination named as the solver and as the test. -->
 
 Gradient descent uses only the slope and can crawl along a narrow valley. Can the curvature be used as well? At each point Newton's method minimises the quadratic that has the same value, gradient and Hessian as $f$, and moves towards that minimiser. Near a minimum the number of correct digits then doubles at every step; far from it, shortening the step keeps the method safe.
 
@@ -66,7 +66,7 @@ with $\alpha=0.25$ and $\beta=0.5$, and with $f=+\infty$ outside $\operatorname{
 
 :::
 
-A program also needs a limit on the number of steps, and an answer when $\nabla^2f(x)$ is not positive definite, so that its Cholesky factorization fails: add a multiple of the identity and try again.
+A program also needs a limit on the number of steps, and an answer when $\nabla^2f(x)$ is not positive definite. Elimination without row exchanges then meets a pivot that is not positive (@thm-positive-definite-tests), and the Cholesky factorization, which does the same with half the work, fails: add a multiple of the identity and try again.
 
 ```{=latex}
 \begin{algorithm}
@@ -75,10 +75,10 @@ A program also needs a limit on the number of steps, and an answer when $\nabla^
 \INPUT starting point $x\in\operatorname{dom}f$, tolerance $\epsilon>0$, step limit $K$ (say $50$)
 \FOR{$k=1$ \TO $K$}
   \STATE $\mathbf g\gets\nabla f(x)$; $H\gets\nabla^2f(x)$; $\tau\gets0$
-  \WHILE{Cholesky factorization of $H+\tau I$ fails}
+  \WHILE{elimination on $H+\tau I$ meets a pivot $\le0$}
     \STATE $\tau\gets\max(10\tau,10^{-6})$
   \ENDWHILE
-  \STATE solve $(H+\tau I)\,\Delta=-\mathbf g$ with the factor; $\lambda^2\gets-\mathbf g^{\mathsf T}\Delta$
+  \STATE solve $(H+\tau I)\,\Delta=-\mathbf g$ with the same factors; $\lambda^2\gets-\mathbf g^{\mathsf T}\Delta$
   \IF{$\lambda^2/2\le\epsilon$}
     \RETURN $x$
   \ENDIF
