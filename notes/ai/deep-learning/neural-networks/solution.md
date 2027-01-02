@@ -118,3 +118,21 @@ def two_layer_loss_grad(X, y, W1, b1, W2, b2, reg):
 3. Each affine layer passes gradients back by @prp-matrix-product-gradient; biases receive the column sums.
 4. ReLU routes the gradient to the units with positive input (the max node of @sec-ai-deep-learning-backpropagation).
 :::
+
+::: {.solution for="prob-cs224na-2-q2" status="draft"}
+For $x>0$ we have $x>\alpha x$, so $f(x)=x$; for $x<0$ we have $\alpha x>x$, so $f(x)=\alpha x$. Hence
+$$f'(x)=\begin{cases}1&x>0,\\\alpha&x<0.\end{cases}$$
+
+This is the leaky ReLU of @def-leaky-relu-maxout: unlike the ReLU it passes a gradient back for negative inputs too.
+:::
+
+::: {.solution for="prob-cs224na-2-q3" status="draft"}
+1. Write $\sigma(x)=(1+e^{-x})^{-1}$. By the chain rule,
+$$\sigma'(x)=-(1+e^{-x})^{-2}\cdot(-e^{-x})=\frac{e^{-x}}{(1+e^{-x})^2}.$$
+
+2. Split into two factors:
+$$\sigma'(x)=\frac{1}{1+e^{-x}}\cdot\frac{e^{-x}}{1+e^{-x}}.$$
+
+3. The second factor is $\dfrac{(1+e^{-x})-1}{1+e^{-x}}=1-\sigma(x)$. Therefore
+$$\sigma'(x)=\sigma(x)\,\big(1-\sigma(x)\big).$$
+:::
