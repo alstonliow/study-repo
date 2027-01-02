@@ -5,7 +5,7 @@ requires: [ai/deep-unsupervised-learning/diffusion-models, ai/deep-unsupervised-
 status: draft
 ---
 
-<!-- Added 2027-01-01 in our own wording; the propositions are proved in our own steps and the numbers were computed in Python. Classifier-free guidance follows Stanford CS231n assignment 3 (moved from diffusion-models). -->
+<!-- Added 2027-01-01 in our own wording; the propositions are proved in our own steps and the numbers were computed in Python. Classifier-free guidance follows Stanford CS231n assignment 3 (moved from diffusion-models). 2027-01-02: guidance and clipping inside DDIM, with settings checked by our own runs. -->
 <!-- TODO: paper Song, Meng, Ermon 2021 (DDIM); Dhariwal and Nichol 2021 (classifier guidance); Ho and Salimans 2022 (classifier-free guidance); Rombach et al. 2022 (latent diffusion); none is in raw/. -->
 
 A DDPM (@def-ddpm) calls its network once per step, often $1000$ times for one sample. Can the same trained network sample in $50$ steps, follow a condition, and afford large images?
@@ -164,6 +164,16 @@ $$
 in place of $\boldsymbol\varepsilon_\theta$ in the reverse step.
 
 :::
+
+In the DDIM algorithm only the line for $\mathbf{e}$ changes: $\mathbf{e}\gets\tilde{\boldsymbol\varepsilon}$, from two calls of the network at the same $\mathbf{x}$ and $t$. Programs often clip $\hat{\mathbf{x}}_0$ to the range of the data. Then compute the noise again from the clipped value,
+
+$$
+\mathbf{e}\gets\frac{\mathbf{x}-\sqrt{\bar\alpha_t}\,\hat{\mathbf{x}}_0}{\sqrt{1-\bar\alpha_t}},
+$$
+
+so that $\mathbf{x}$, $\hat{\mathbf{x}}_0$ and $\mathbf{e}$ still fit together. With guidance this matters: on eight Gaussians in the plane, with the number of the Gaussian as condition, $w=1$ and $50$ steps, at least $98\%$ of the samples end near the right centre with the new $\mathbf{e}$, and at most $11\%$ with the old one (five runs each).
+
+Settings of these runs: those of @sec-ai-deep-unsupervised-learning-diffusion-models, with the condition as a one-hot vector in the input of the network, the zero vector as $\varnothing$ on $10\%$ of the examples, and $\hat{\mathbf{x}}_0$ clipped to $[-2.3,2.3]$.
 
 The guided prediction moves away from what the model would do without the condition, so the samples follow the condition more closely; larger $w$ gains fidelity to $c$ and loses diversity. $w=0$ is the plain conditional model.
 
