@@ -32,3 +32,34 @@ If the distribution of $\varepsilon$ is symmetric about $0$, then $1-F(-t)=F(t)$
 
    c) *Logistic regression* (the canonical-link Bernoulli GLM). So logistic and probit regression are the same latent-variable model with different noise distributions.
 :::
+
+::: {.solution for="prob-cs229hw-1-q5" status="draft"}
+**(a)**
+
+1. Write the mass function as an exponential:
+$$(1-\phi)^{y-1}\phi=\exp\big((y-1)\log(1-\phi)+\log\phi\big)=\exp\Big(y\log(1-\phi)-\log\frac{1-\phi}{\phi}\Big).$$
+
+2. So it is an exponential family (@def-exponential-family) with
+$$b(y)=1,\qquad\eta=\log(1-\phi),\qquad T(y)=y .$$
+
+3. From $\phi=1-e^{\eta}$,
+$$a(\eta)=\log\frac{1-\phi}{\phi}=\log\frac{e^{\eta}}{1-e^{\eta}}=\eta-\log(1-e^{\eta}),\qquad\eta<0 .$$
+
+**(b)** The canonical response function maps $\eta$ to the mean:
+$$g(\eta)=E[y;\eta]=\frac1\phi=\frac{1}{1-e^{\eta}} .$$
+As a check, $a'(\eta)=1+\dfrac{e^{\eta}}{1-e^{\eta}}=\dfrac{1}{1-e^{\eta}}$, as @prp-exponential-family-moments requires.
+
+**(c)**
+
+1. In a GLM $\eta=\theta^Tx$, so one example has
+$$\log p(y^{(i)}\mid x^{(i)};\theta)=\eta\,y^{(i)}-a(\eta)=\eta\,y^{(i)}-\eta+\log(1-e^{\eta}),\qquad\eta=\theta^Tx^{(i)}.$$
+
+2. Since $\partial\eta/\partial\theta_j=x^{(i)}_j$,
+$$\frac{\partial}{\partial\theta_j}\log p=\Big(y^{(i)}-1-\frac{e^{\eta}}{1-e^{\eta}}\Big)x^{(i)}_j=\Big(y^{(i)}-\frac{1}{1-e^{\eta}}\Big)x^{(i)}_j .$$
+
+3. Stochastic gradient ascent therefore repeats, for one example at a time,
+$$\theta_j:=\theta_j+\alpha\Big(y^{(i)}-\frac{1}{1-e^{\theta^Tx^{(i)}}}\Big)x^{(i)}_j ,$$
+the rule "error times input" of every canonical GLM.
+
+4. The model is defined only for $\theta^Tx^{(i)}<0$: a step that would leave this region has to be shortened.
+:::
