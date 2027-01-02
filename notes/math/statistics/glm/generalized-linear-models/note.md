@@ -8,7 +8,7 @@ status: draft
 
 <!-- Added 2026-11-21 from Stanford CS229 lecture notes (version of 23 August 2026), Chapter 3 (constructing GLMs; least squares and logistic regression as GLMs) and Chapter 2.4 (Newton's method for the log-likelihood), in our own wording. The general gradient and Hessian, the Poisson example and the Newton step for any GLM are our own; proofs written out in steps. -->
 
-<!-- Added 2026-12-24: the canonical-link IRLS loop with start, stop rule and the separable case (standard practice, in our own words). -->
+<!-- Added 2026-12-24: the canonical-link IRLS loop with start, stop rule and the separable case (standard practice, in our own words). 2027-01-02: elimination named as a solver. -->
 
 Linear regression and logistic regression look like separate inventions, but both arise from one recipe: choose an exponential family for the label, let its natural parameter be linear in the input, and fit by maximum likelihood.
 
@@ -112,7 +112,7 @@ The same step is a weighted least squares fit of the values $\mathbf z=X\boldsym
 \FOR{$k=1$ \TO $50$}
     \STATE $h_i\gets g(\boldsymbol\theta^{\mathsf T}\mathbf x^{(i)})$
     \STATE $s_i\gets a''(\boldsymbol\theta^{\mathsf T}\mathbf x^{(i)})$
-    \STATE solve $(X^{\mathsf T}SX+\lambda I)\,\Delta=X^{\mathsf T}(\mathbf y-\mathbf h)-\lambda\boldsymbol\theta$ by Cholesky
+    \STATE solve $(X^{\mathsf T}SX+\lambda I)\,\Delta=X^{\mathsf T}(\mathbf y-\mathbf h)-\lambda\boldsymbol\theta$ by elimination or Cholesky
     \STATE $\boldsymbol\theta\gets\boldsymbol\theta+\Delta$
     \IF{$\max_j\lvert\Delta_j\rvert<10^{-8}$}
         \RETURN $\boldsymbol\theta$
