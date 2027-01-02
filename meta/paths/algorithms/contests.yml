@@ -113,6 +113,7 @@ theory:
   - thm-vertex-cover-2-approx
   - thm-set-cover-greedy
   - thm-metric-tsp-2-approx
+  - prp-partition-ptas
   homework:
   - prob-mit6046s15-9-q1
 - title: Fixed parameters
@@ -163,6 +164,7 @@ theory:
   read:
   - cs/data-structure-models/cache-oblivious-algorithms
   prove:
+  - prp-lru-competitive
   - prp-co-median
   - prp-co-matrix
   - thm-veb-layout
