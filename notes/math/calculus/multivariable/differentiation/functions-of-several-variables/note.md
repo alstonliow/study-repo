@@ -1,11 +1,11 @@
 ---
 title: "Functions of Several Variables, Graphs and Level Curves"
 sources: [mit1802-8]
-requires: [math/calculus/multivariable/vectors/lines-and-planes]
+requires: [math/linear-algebra/systems/vectors-and-dot-products]
 status: draft
 ---
 
-<!-- Added 2026-11-18 from MIT 18.02 (Fall 2007), Lecture 8, in our own wording. -->
+<!-- Added 2026-11-18 from MIT 18.02 (Fall 2007), Lecture 8, in our own wording. 2027-01-02 (owner): requires vectors, not lines and planes, which the text does not use. -->
 
 Multivariable calculus is about quantities that depend on several parameters, such as $w=f(x,y)$ or $w=f(x,y,z)$.
 
