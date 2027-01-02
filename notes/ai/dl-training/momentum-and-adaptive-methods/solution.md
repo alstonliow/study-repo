@@ -50,3 +50,9 @@ def cosine_lr(t, lr_max, lr_min, warmup, total):
     return lr_min + 0.5 * (1 + math.cos(math.pi * progress)) * (lr_max - lr_min)
 ```
 :::
+
+::: {.solution for="prob-cs224na-2-q4" status="draft"}
+i. $\mathbf m$ is a weighted average of all past gradients, with weights that fall off like $\beta_1^k$, so one unusual minibatch moves it by only a fraction $1-\beta_1$ of its gradient. Components that change sign from step to step cancel in the average, while components that keep their sign add up. The parameters therefore zig-zag less and keep moving steadily in the useful direction, which lets training converge faster and tolerate a larger learning rate.
+
+ii. Dividing by $\sqrt{\mathbf v}$ gives relatively larger updates to the parameters whose gradients have been small or rare, and smaller updates to those whose gradients have been large. This evens out progress: flat directions and seldom-used parameters (the embedding of a rare word, for example) still move, while steep directions do not overshoot (@def-adam).
+:::
