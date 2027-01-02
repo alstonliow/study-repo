@@ -164,9 +164,7 @@ exclude:
   # CS70 Notes 5-7 material (not in CN)
   - thm-kuratowski
   - rmk-planarity-kuratowski
-  - rmk-trees-equivalent
   - def-rooted-tree
-  - rmk-trees-rooted
   - rmk-special-graphs-hypercube-recursive
   - thm-hypercube-cut
   - rmk-special-graphs-hypercube-network
