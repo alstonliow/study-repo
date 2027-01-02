@@ -74,3 +74,27 @@ Running time $O(|V|+|E|)$.
 
 As in this course, "path" here may repeat vertices: the shortest odd walk can go once around an odd cycle. Asking for a shortest odd *simple* path is a different, harder problem.
 :::
+
+::: {.solution for="prob-clrs3e-22-q1" status="draft"}
+By @thm-bfs, $v.d=\delta(s,v)$, the shortest distance from the source. Hence for every edge $(u,v)$ with $u$ reachable,
+$$v.d\le u.d+1,\qquad(\ast)$$
+since a shortest path to $u$ followed by the edge is a walk to $v$.
+
+**a.** Undirected graphs.
+
+1. *No back or forward edges.* In an undirected graph these are one thing: a non-tree edge $\{u,v\}$ with $u$ a proper ancestor of $v$. If $v$ were a child of $u$, this edge would be the tree edge. So $v$ is at least two levels below $u$, and $v.d\ge u.d+2$, against $(\ast)$.
+
+2. *Tree edges:* BFS adds $v$ with parent $u$ to the level after that of $u$, so $v.d=u.d+1$.
+
+3. *Cross edges:* write the edge as $(u,v)$ in the direction in which it is first examined. Then $u$ is taken from the queue before $v$, and vertices leave the queue in order of their distance, so $u.d\le v.d$. With $(\ast)$, $v.d=u.d$ or $u.d+1$.
+
+**b.** Directed graphs.
+
+1. *No forward edges.* Such an edge goes from $u$ to a proper descendant $v$ and is not a tree edge. Then $v$ is not a child of $u$, so $v.d\ge u.d+2$, against $(\ast)$.
+
+2. *Tree edges:* $v.d=u.d+1$, as above.
+
+3. *Cross edges:* $v.d\le u.d+1$ is $(\ast)$.
+
+4. *Back edges:* $v$ is an ancestor of $u$ (or $u$ itself), and depth does not decrease from an ancestor to a descendant, so $0\le v.d\le u.d$.
+:::
