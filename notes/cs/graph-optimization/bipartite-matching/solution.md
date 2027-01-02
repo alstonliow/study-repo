@@ -36,3 +36,19 @@ $$\operatorname{cap}(X)\ge|A\setminus A_1|+|B_1|+|N(A_1)\setminus B_1|\ge|A\setm
 
 4. Hence Bob is the one who eventually cannot move. In the path example $\{uv,wx\}$ covers $A$ (Bob wins); in $K_{|A|,|B|}$ with $|A|>|B|$ no matching covers $A$ (Alice wins). The algorithm runs in polynomial time, e.g. $O(nm)$ with augmenting paths.
 :::
+
+::: {.solution for="prob-clrs3e-26-q2" status="draft"}
+**a.** Build $G'$ with all capacities $1$, source $x_0$ and sink $y_0$. This is the matching network of @thm-matching-by-flow for the bipartite graph with an edge $\{x_i,y_j\}$ for each $(i,j)\in E$.
+
+1. A set $F\subseteq E$ in which every vertex has at most one outgoing and at most one incoming edge is the same thing as a matching in that graph.
+
+2. The edges of a path cover form such a set, and a cover with $p$ paths has $n-p$ edges.
+
+3. Conversely, as $G$ is acyclic, such an $F$ splits into vertex-disjoint paths, $n-\lvert F\rvert$ of them (vertices with no edge are paths of length $0$).
+
+4. So the minimum number of paths is $n-\lvert M\rvert$ for a maximum matching $M$.
+
+*Algorithm:* compute an integral maximum flow; set $\mathrm{next}(i)=j$ for each edge $(x_i,y_j)$ with flow $1$; from every vertex that is no vertex's successor, follow $\mathrm{next}$ to get one path. The time is $O(VE)$.
+
+**b.** No. With cycles, step 3 fails: the chosen edges can close into cycles, which are not paths. On the cycle $1\to2\to3\to1$ the maximum matching has $3$ edges, giving $3-3=0$ paths, while the answer is $1$. No simple repair is to be expected: a graph has a path cover of size $1$ exactly when it has a Hamiltonian path, and deciding that is NP-complete (a fact not proved in this note or its prerequisites).
+:::
