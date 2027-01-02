@@ -14,4 +14,7 @@ stages:
 - {id: clustering-and-trees, title: Clustering and trees, courses: [CS229]}
 - {id: language-model-from-scratch, title: A language model from scratch, courses: [CS336]}
 - {id: reinforcement-learning, title: Reinforcement learning, courses: [CS234, CS221]}
-directions: [Language models, Reinforcement learning, Vision and generation]
+directions:
+- {id: large-language-models, title: Language models, courses: [CS336]}
+- {id: control-and-exploration, title: Reinforcement learning, courses: [CS285]}
+- {id: vision-and-generation, title: Vision and generation, courses: [CS231n, CS236]}
