@@ -49,6 +49,8 @@ body:has(.path) > #quarto-content > #title-block-header { display: none; }      
 .path .spine li a:hover { color: var(--accent); }
 .path .spine li a[aria-current] { color: var(--ink); border-color: var(--accent); }
 .path .spine li.goal > * > span { color: var(--violet); font-weight: 600; }
+.path .spine li.way b { white-space: nowrap; }
+.path .spine li:not(.way) + li.way { margin-left: 18px; }
 /* a stage: what to do now, then every topic */
 .path .spread { display: grid; grid-template-columns: 348px minmax(0, 1fr); column-gap: 64px; align-items: start; }
 /* a column taller than the window scrolls until its end shows, then stays (--tall is set by the script) */
@@ -242,6 +244,7 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
 .path .fork path { fill: none; stroke: color-mix(in srgb, var(--notec) 55%, var(--bg)); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .path .fork .dir { position: absolute; left: 46px; right: 0; transform: translateY(-100%); padding-bottom: 5px; white-space: nowrap; }
 .path .fork .dir b { font: 600 .93rem/1.2 var(--serif); }
+.path .fork .dir a:hover { color: var(--accent); }
 
 @media (max-width: 1180px) {
   .path .spread { grid-template-columns: 300px minmax(0, 1fr); column-gap: 40px; }
@@ -311,6 +314,10 @@ body:has(#quarto-header.headroom--pinned:not(.headroom--top)) .path .left { top:
   .path .crumb span { align-self: center; }
   .path .spine ol { justify-content: space-between; }
   .path .spine li { flex: 1; }
+  .path .spine ol:has(.way) { flex-wrap: wrap; }              /* the directions in a row of their own */
+  .path .spine ol:has(.way) li { flex: 1 0 11%; }
+  .path .spine ol li.way { flex: 1 0 30%; margin-left: 0 !important; }
+  .path .spine li.way b { font-size: .92rem; white-space: normal; }
   .path .spine li > * { padding: 6px 0 9px; min-height: 44px; }
   .path .lines button { min-height: 44px; }
   .path .hd { grid-template-columns: 22px minmax(0, 1fr) 20px; row-gap: 9px; padding: 14px 0 15px; column-gap: 10px; }
@@ -656,7 +663,12 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
     const told = x => isDone(x) ? "done" : x.marks.some(marked) ? "partly done" : "not done";
     const todo = () => {     // this stage's; a theory line with none left goes on with those of the later stages
       const left = D.items.filter(x => !x.opt && !isDone(x));
-      if (here === null) return left;
+      if (here === null) {           // the main line, then the directions that have a mark
+        const main = left.filter(x => !D.stages[x.stage].dir);
+        if (main.length || theory) return main;
+        const begun = new Set(D.items.filter(x => D.stages[x.stage].dir && x.marks.some(marked)).map(x => x.stage));
+        return left.filter(x => begun.has(x.stage));
+      }
       const own = left.filter(x => x.stage === here);
       return own.length || !theory ? own : left.filter(x => x.stage > here);
     };
@@ -680,6 +692,9 @@ html.in-sheet body.nav-fixed { padding-top: 0 !important; }
         return `<i class="bi bi-book" aria-hidden="true"></i><span><small>Theory · ${KIND[x.kind]}</small>${nm(x.title)}</span>${icon("right")}`;
       }
       now.dataset.note = "";
+      const ways = here === null ? Object.values(D.stages).filter(s => s.dir) : [];
+      if (!x && ways.length) return where(D, "Directions", [], undoButton(self)) + "<h2>Choose a direction</h2>" +
+        `<div class="acts">${ways.map(s => `<a class="out" href="${esc(s.url)}">${esc(s.title)}</a>`).join("")}</div>`;
       if (!x) return `<div class="top"><span class="lab">Done</span><span>${undoButton(self)}</span></div><h2>Nothing left in this stage</h2>`;
       const side = picked && queue[0] && picked !== queue[0] ? '<button type="button" class="quiet" data-k="back">Back to next</button>' : "";
       const top = `<div class="top"><span class="lab next">${KIND[x.kind]}</span><span>${side} ${undoButton(self)}</span></div><h2>${nm(x.title)}</h2>`;
