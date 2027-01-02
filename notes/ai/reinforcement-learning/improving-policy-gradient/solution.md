@@ -43,3 +43,46 @@ def bootstrapped_update(theta, phi, rollout, V, gamma, eta):
 2. Each step gets its own weight $\gamma^i\hat A_i$ instead of the shared utility $u(\tau)$. Since $r_i+\gamma\hat V(t_i)$ estimates $Q(s_i,a_i)$ and $\hat V(s_i)$ acts as a baseline, the weight says how much better $a_i$ turned out than the critic expected.
 3. If the critic satisfies $r_i+\gamma\hat V(t_i)=\hat V(s_i)$ on every step, every advantage is $0$ and the policy does not move, as the last test checks; with REINFORCE the same rollout would still move it.
 :::
+
+::: {.solution for="prob-cs285hw-2-q3" status="draft"}
+A trajectory takes $a_1$ at times $0,\dots,k-1$ and $a_2$ at time $k$.
+
+**(a)**
+
+1. The return from time $t<k$ on is $k-t$, and it is $0$ at time $k$. So the estimator is
+$$\hat g_{\text{rtg}}=\sum_{t=0}^{k}\nabla_\theta\log\pi_\theta(a_t)\sum_{t'\ge t}r_{t'}=\sum_{t=0}^{k-1}\frac{k-t}{\theta}=\frac{k(k+1)}{2\theta}.$$
+
+2. With the moments of @prob-cs285hw-2-q2,
+$$\mathbb E[\hat g_{\text{rtg}}]=\frac{\mathbb E[k^2]+\mathbb E[k]}{2\theta}=\frac{(1+\theta)+(1-\theta)}{2(1-\theta)^2}=\frac1{(1-\theta)^2},$$
+the true gradient, so it is unbiased (@thm-future-utility-unbiased).
+
+**(b)**
+
+1. $\mathbb E[\hat g_{\text{rtg}}^2]=\dfrac{\mathbb E[k^4]+2\,\mathbb E[k^3]+\mathbb E[k^2]}{4\theta^2}=\dfrac{1+4\theta+\theta^2}{\theta(1-\theta)^4}$.
+
+2. Subtracting the squared mean,
+$$\mathrm{Var}(\hat g_{\text{rtg}})=\frac{1+3\theta+\theta^2}{\theta(1-\theta)^4}.$$
+
+3. This is below the variance $\frac{1+8\theta+4\theta^2}{\theta(1-\theta)^4}$ of the original estimator for every $\theta\in(0,1)$. Both blow up at the two ends; the new minimum is at $\theta\approx0.144$.
+
+| $\theta$ | $0.05$ | $0.1$ | $0.25$ | $0.5$ | $0.75$ | $0.9$ |
+|---|---|---|---|---|---|---|
+| original | $34.6$ | $28.0$ | $41.1$ | $192$ | $3157$ | $127100$ |
+| return-to-go | $28.3$ | $20.0$ | $22.9$ | $88$ | $1301$ | $50110$ |
+
+The plot, on a logarithmic scale because of the ends:
+
+```{.python}
+import matplotlib.pyplot as plt
+import numpy as np
+
+t = np.linspace(0.01, 0.99, 500)
+d = t * (1 - t) ** 4
+plt.semilogy(t, (1 + 8 * t + 4 * t**2) / d, label="REINFORCE")
+plt.semilogy(t, (1 + 3 * t + t**2) / d, label="return-to-go")
+plt.xlabel("theta")
+plt.ylabel("variance")
+plt.legend()
+plt.show()
+```
+:::
