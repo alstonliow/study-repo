@@ -58,6 +58,7 @@ topics:
   optional:
   - res-codeforces-perfect-security
   - res-codeforces-collapsing-strings
+  - res-codeforces-vitya-and-strange-lesson
 - title: Borders of Strings
   read:
   - cs/strings/string-matching
@@ -100,11 +101,11 @@ topics:
   problems:
   - res-cses-range-updates-and-sums
   - res-cses-polynomial-queries
-  - res-codeforces-circular-rmq
   - res-codeforces-interesting-array
   - res-codeforces-copying-data
   - res-codeforces-xor-on-segment
   - res-codeforces-boring-segments
+  - res-codeforces-circular-rmq
   - res-codeforces-the-bakery
   optional:
   - res-codeforces-interesting-array
