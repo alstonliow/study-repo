@@ -7,7 +7,7 @@ relations:
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford CS229 lecture notes (version of 23 August 2026), Chapter 1 (matrix derivatives, normal equations) and Chapter 4 (gradient of the log determinant, used for Gaussian maximum likelihood), in our own wording; proofs written out in steps. Merged 2026-11-24 (owner): the log-determinant part (former part 3 of @prp-matrix-gradient-rules, proved by cofactors) now lives in @cor-log-det-differential, which keeps the 18.S096 id; its cofactor proof is step 1 of @thm-jacobi-formula. -->
+<!-- Added 2026-11-21 from Stanford CS229 lecture notes (version of 23 August 2026), Chapter 1 (matrix derivatives, normal equations) and Chapter 4 (gradient of the log determinant, used for Gaussian maximum likelihood), in our own wording; proofs written out in steps. Merged 2026-11-24 (owner): the log-determinant part (former part 3 of @prp-matrix-gradient-rules, proved by cofactors) now lives in @cor-log-det-differential, which keeps the 18.S096 id; its cofactor proof is step 1 of @thm-jacobi-formula. 2027-01-02: the trace defined. -->
 
 Many learning objectives are scalar functions of a vector or a matrix of parameters. Arranging the partial derivatives in the shape of the argument gives compact rules that turn "set the gradient to zero" into a matrix equation.
 
@@ -33,7 +33,7 @@ $$
 \end{aligned}
 $$
 
-since $\operatorname{tr}(G^{\mathsf T}\Delta)=\sum_{i,j}G_{ij}\Delta_{ij}$.
+where the *trace* $\operatorname{tr}M=\sum_iM_{ii}$ of a square matrix is the sum of its diagonal entries, so that $\operatorname{tr}(G^{\mathsf T}\Delta)=\sum_{i,j}G_{ij}\Delta_{ij}$.
 
 :::
 
