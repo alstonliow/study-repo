@@ -116,7 +116,7 @@ Instead of fixing these vectors one can learn them.
 
 ::: {#def-learned-position-embedding .definition name="Learned position embeddings"}
 
-Let $N$ be the longest sequence the model will see. A parameter matrix $P\in\mathbb{R}^{N\times d}$ is trained with the model, and the input at position $i$ is $\mathbf{x}_i=E\mathbf{w}_i+P_i$ (word embedding plus position embedding). Positions beyond $N$ have no embedding.
+Let $N$ be the longest sequence the model will see. A parameter matrix $P\in\mathbb{R}^{N\times d}$ is trained with the model, and the input at position $i$ is $\mathbf{x}_i=E_{t_i}+P_i$: row $t_i$ of the embedding matrix $E\in\mathbb{R}^{V\times d}$, where $t_i$ is the token at position $i$, plus row $i$ of $P$. Positions beyond $N$ have no embedding.
 
 :::
 
