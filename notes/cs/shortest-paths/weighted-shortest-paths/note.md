@@ -8,6 +8,8 @@ status: draft
 
 <!-- Added 2026-11-17 from MIT 6.006 (Spring 2020), Lecture 11 and Recitation 11, in our own wording; proofs written out in steps. -->
 
+Breadth-first search finds the paths with the fewest edges. What is a shortest path when every edge has its own length, possibly negative, and how can estimates of the distances be improved step by step until they are right?
+
 ## Weighted graphs
 
 ::: {#def-weighted-graph .definition name="Weighted graph, shortest-path weight"}
