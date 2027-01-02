@@ -154,3 +154,39 @@ Call the problem $\mathit{DFA\text-FIT}$.
 
 7. *Size.* There are $O(n+m)$ states, and the pairs have length $O(\log(n+m))$ and are distinct. So the map takes polynomial time, $\mathit{3SAT}\le_{\mathrm p}\mathit{DFA\text-FIT}$, and the problem is NP-complete.
 :::
+
+::: {.solution for="prob-clrs3e-34-q2" status="draft"}
+Let $S$ be the total value; an even split means that one person gets $S/2$.
+
+**a.** **Polynomial.** Let there be $n_x$ coins of value $x$ and $n_y$ of value $y$.
+
+1. If $S$ is odd, answer no.
+
+2. For each $a=0,1,\dots,n_x$: check that $r=S/2-ax$ is non-negative, divisible by $y$ and at most $n_yy$. If some $a$ passes, give $a$ coins $x$ and $r/y$ coins $y$ to one person.
+
+This is $O(n)$ arithmetic operations.
+
+**b.** **Polynomial.** Sort the coins from the largest down and give each to the person who has less so far. Answer yes if the totals are equal at the end. Let $D$ be the current difference.
+
+1. Before a coin of value $c$ is handed out, $D$ is a multiple of $c$, since all earlier coins are. So if $D>0$ then $D\ge c$, and the coin makes $D$ smaller by $c$.
+
+2. Suppose $D>0$ at the end, and let $c$ be the last coin handed out when $D$ was $0$. Every later coin reduced $D$ without reaching $0$, so the later coins are worth $R<c$ in all.
+
+3. In any division, look at the signed sum of the coins up to and including $c$. They are multiples of $c$. The coins before $c$ were split evenly by the greedy, so they are worth an even multiple of $c$; with $c$ itself the total is an odd multiple. A signed sum has the same parity, so it is not $0$ and has size at least $c$.
+
+4. The later coins, worth $R<c$, cannot make up for it. So no even split exists, and the greedy is right.
+
+The time is $O(n\lg n)$.
+
+**c.** **NP-complete.** This is exactly the partition problem: split a set (here a list) of positive integers into two parts with equal sums (@cor-partition-np-complete).
+
+**d.** **NP-complete.**
+
+1. It is in NP: the certificate is the division, checked by two additions.
+
+2. Reduce partition to it: replace each value $a_i$ by a check of $101\,a_i$ dollars.
+
+3. Every division of the checks then has a difference that is $101$ times the difference for the $a_i$: either $0$ or at least $101>100$.
+
+4. So a division within $100$ dollars exists if and only if the $a_i$ can be split evenly. The map takes polynomial time.
+:::
