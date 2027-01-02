@@ -19,4 +19,6 @@ For reference, computing the ICA $W$ matrix for the entire set of image patches 
 After you’ve learned the $U$ matrix for PCA (the columns of $U$ should contain the principal components of the data) and the $W$ matrix of ICA, you can plot the basis functions using the `plot_ica_bases(W);` and `plot_pca_bases(U);` functions we have provide. Comment briefly on the difference between the two sets of basis functions.
 
 Editor's note: the sentence in parentheses about preprocessing is a footnote in the original.
+
+*Note (these notes):* The `q3/` directory is in [PS4-data.zip](https://see.stanford.edu/materials/aimlcs229/PS4-data.zip) on the course site.
 :::
