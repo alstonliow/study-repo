@@ -54,7 +54,6 @@ topics:
   - res-ucb-cs188-fa25-hw-ps8
 - title: Learning with hidden variables
   read:
-  - math/probability/information-measures/entropy
   - math/statistics/point-estimation/kl-divergence-and-likelihood
   - ai/unsupervised-learning/expectation-maximization
   homework:
