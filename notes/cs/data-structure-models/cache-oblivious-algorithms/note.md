@@ -8,7 +8,7 @@ relations:
 status: draft
 ---
 
-<!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lectures 23-24, in our own wording; proofs written out in steps. -->
+<!-- Added 2026-11-17 from MIT 6.046 (Spring 2015), Lectures 23-24, in our own wording; proofs written out in steps. The bound for LRU (Lecture 24, after Sleater and Tarjan 1985) proved on 2027-01-02. -->
 
 How should an algorithm move data when memory is read in blocks, and it knows neither the block size nor the size of the cache? Real memory is a hierarchy: registers, several levels of cache, main memory, disk. Each level is larger but slower, and data moves between levels in *blocks*. Counting operations ignores this; counting *block transfers* captures it.
 
@@ -18,7 +18,29 @@ In the *external-memory model* there is a fast memory (*cache*) of $M$ words and
 
 :::
 
-A cache-oblivious algorithm that is efficient for one pair of levels is efficient for every pair at once, since it never used $M$ or $B$. LRU replacement with a cache of size $2M$ makes at most twice the transfers of the optimal policy with size $M$ (not proved here), so assuming the optimal policy costs only constant factors.
+A cache-oblivious algorithm that is efficient for one pair of levels is efficient for every pair at once, since it never used $M$ or $B$. The optimal replacement policy knows the future accesses, which no real cache does. *LRU* evicts the block whose last use is longest ago, and it is almost as good if its cache is twice as large. So assuming the optimal policy costs only constant factors.
+
+::: {#prp-lru-competitive .proposition name="LRU against the optimal policy"}
+
+Let $k$ be even. On every sequence of accesses, starting with empty caches, LRU with a cache of $k$ blocks brings in at most twice as many blocks as the optimal policy with a cache of $k/2$ blocks.
+
+:::
+
+::: {.proof}
+
+The idea is to cut the sequence into pieces in which LRU pays little and every policy pays something.
+
+1. Cut the sequence into *phases* from left to right: a phase ends just before the access that would be to its $(k+1)$-st distinct block. So every phase but the last contains exactly $k$ distinct blocks. Let there be $m$ phases.
+
+2. *LRU brings in at most $k$ blocks per phase.* After a block has been used in the phase, LRU evicts it only once $k$ other blocks have been used since. The phase has only $k-1$ others, so each of its blocks is brought in at most once. In all, LRU brings in at most $mk$ blocks.
+
+3. *The optimal policy brings in at least $k/2$ blocks in each of the phases $2,\dots,m-1$.* At the start of the phase its cache holds at most $k/2$ blocks, and $k$ distinct blocks are used.
+
+4. In the first phase its cache is empty, so it brings in all $k$ blocks if $m\ge2$. Together it brings in at least $k+(m-2)\frac k2=\frac{mk}2$ blocks, half of the bound for LRU.
+
+5. If $m=1$, both bring in each distinct block exactly once: LRU never evicts, and no policy can do with fewer.
+
+:::
 
 ::: {#prp-scanning .proposition name="Scanning"}
 
