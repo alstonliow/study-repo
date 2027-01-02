@@ -7,7 +7,7 @@ status: draft
 ---
 
 <!-- Added 2026-11-21 from Stanford CS231n Assignment 3 (denoising diffusion probabilistic models: forward noising, noise and image prediction, U-Net, denoising loss, reverse sampling, classifier-free guidance), in our own wording; the two propositions are proved in our own steps; the noise schedule numbers were computed in Python. This note also fills the diffusion-model chapter that the CS229 integration left to the deep learning courses. -->
-<!-- 2027-01-01: the bound on the log-likelihood is now proved in our own steps (after Ho et al. 2020, from memory of the paper, which is not in raw/; the formula was checked numerically). The remarks on implementation follow the Stanford CS231n assignment 3 code, in our own words. Classifier-free guidance moved to fast-diffusion-sampling. -->
+<!-- 2027-01-01: the bound on the log-likelihood is now proved in our own steps (after Ho et al. 2020, from memory of the paper, which is not in raw/; the formula was checked numerically). The remarks on implementation follow the Stanford CS231n assignment 3 code, in our own words. Classifier-free guidance moved to fast-diffusion-sampling. 2027-01-02: settings for a small experiment, checked by our own runs. -->
 <!-- TODO: paper Ho, Jain, Abbeel 2020 (DDPM); Nichol and Dhariwal 2021 (cosine schedule); not in raw/. -->
 
 A *diffusion model* generates data by learning to undo a fixed process that slowly turns data into noise. Training only asks a network to predict the noise added to a training image, a plain regression problem; sampling starts from pure noise and removes it step by step.
@@ -140,6 +140,8 @@ The reverse step is @prp-diffusion-posterior with the unknown noise replaced by 
 ```
 
 @exm-diffusion-models-run does a training step and a whole sampling run by hand.
+
+Settings that work for eight Gaussians of standard deviation $0.1$, centres on a circle of radius $2$ in the plane: the linear schedule from $10^{-4}$ to $0.02$ with $T=1000$, three hidden layers of $128$ ReLU units with input $(\mathbf{x}_t,t/T)$, Adam with rate $10^{-3}$, batch $256$, $10000$ steps. Then $94$ to $98\%$ of the samples lie within $0.3$ of a centre, and every centre gets its share (five seeds of five); the data themselves reach $98.9\%$. The scale of the step matters: with the raw $t$ as input, only $57$ to $75\%$ do.
 
 Why should predicting noise give a model of the data? The DDPM is a latent variable model like a VAE (@def-vae), with latents $\mathbf{x}_1,\dots,\mathbf{x}_T$ and the forward process as a fixed encoder. The same kind of bound as for the ELBO (@def-elbo) turns into a weighted noise loss.
 
