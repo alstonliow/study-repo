@@ -14,3 +14,41 @@
 
 So the greedy uses exactly $d$ clones, which is optimal.
 :::
+
+::: {.solution for="prob-clrs3e-16-q1" status="draft"}
+**a.** *Greedy:* while $n>0$, take the largest coin of value at most $n$ and subtract it.
+
+*Proof.* In an optimal solution:
+
+1. there are at most $4$ pennies ($5$ pennies can be replaced by a nickel);
+
+2. at most $1$ nickel ($2$ nickels are a dime);
+
+3. at most $2$ dimes ($3$ dimes are a quarter and a nickel);
+
+4. not both $2$ dimes and a nickel (they are a quarter).
+
+Each replacement uses fewer coins. So the coins other than quarters are worth at most $24$ cents (with $2$ dimes, $20+4$; with at most $1$ dime, $10+5+4$). Hence the number of quarters is $\lfloor n/25\rfloor$, as the greedy takes. In the rest $r<25$, nickels and pennies are worth at most $9$, so there are $\lfloor r/10\rfloor$ dimes; the pennies are worth at most $4$, which fixes the nickels. So every optimal solution is the greedy one.
+
+**b.** Let $a_i$ be the number of coins $c^i$ in an optimal solution.
+
+1. For $i<k$, $a_i\le c-1$, else $c$ coins $c^i$ could be replaced by one coin $c^{i+1}$, which is fewer.
+
+2. Hence for every $j\le k$ the smaller coins are worth less than $c^j$:
+$$\sum_{i<j}a_ic^i\le\sum_{i<j}(c-1)c^i=c^j-1.$$
+
+3. So $a_k=\lfloor n/c^k\rfloor$, then $a_{k-1}$ is the largest possible number for the rest, and so on. These are the greedy choices.
+
+**c.** Coins $\{1,3,4\}$ with $n=6$: greedy takes $4+1+1$, three coins, but $3+3$ uses two.
+
+**d.** Dynamic programming on the amount $m$, with $C[m]$ the smallest number of coins:
+$$C[0]=0,\qquad C[m]=1+\min_{i:\,d_i\le m}C[m-d_i].$$
+
+1. It is correct because an optimal solution for $m$ uses some coin $d_i$, and its other coins are an optimal solution for $m-d_i$.
+
+2. Compute $C[1],\dots,C[n]$ in order and record for each $m$ a coin that attains the minimum.
+
+3. Follow the recorded coins from $n$ down to $0$ to list the change.
+
+There are $n$ entries with $k$ choices each: $O(nk)$ time and $O(n)$ space.
+:::
