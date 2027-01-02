@@ -6,6 +6,9 @@ status: draft
 ---
 
 <!-- Migrated from 1058note notes/chapters/10-graph-theory.tex: Trees; Properties of trees. -->
+<!-- 2027-01-02: opening added; the six remarks turned into prose or dropped. -->
+
+How few edges can hold a graph together? A connected graph with no edge to spare is a *tree*, and then the number of edges, the paths between vertices and the effect of adding or deleting an edge are all fixed.
 
 ## Trees
 
@@ -36,12 +39,6 @@ A tree
 
 :::
 
-::: {#rmk-trees-1 .remark name="Where trees appear"}
-
-Trees model communication networks with the fewest possible links, hierarchies (directories, class inheritance, organisation charts), decision processes, and the structure of sentences in a grammar. Many of these have a special vertex called the *root*, such as `/` in a Unix directory tree.
-
-:::
-
 ## Properties of trees
 
 ::: {#def-minimal-connected-graph .definition name="Minimal connected graph"}
@@ -64,17 +61,9 @@ A graph $G$ is a tree if and only if it is a minimal connected graph.
 
 :::
 
-::: {#rmk-trees-2 .remark name="Unique paths"}
-
 It follows that any two vertices of a tree are joined by exactly one path: two different paths would together contain a cycle.
 
-:::
-
-::: {#rmk-trees-3 .remark name="The two extreme trees"}
-
-Among trees on $n$ vertices, the path $P_{n-1}$ has the longest possible path (length $n-1$) and the smallest possible maximum degree ($2$). The star $K_{1,n-1}$ has the shortest paths (length at most $2$) and the largest possible maximum degree ($n-1$).
-
-:::
+Among trees on $n$ vertices two are extreme. The path $P_{n-1}$ has the longest possible path (length $n-1$) and the smallest possible maximum degree ($2$). The star $K_{1,n-1}$ has the shortest paths (length at most $2$) and the largest possible maximum degree ($n-1$).
 
 ::: {#fig-trees-2}
 
@@ -134,15 +123,9 @@ By the Principle of Mathematical Induction, the claim holds for all $n$.
 
 :::
 
-::: {#rmk-trees-4 .remark name="Using the edge count"}
-
-So a connected graph on $n$ vertices has at least $n-1$ edges, and has exactly $n-1$ if and only if it is a tree.
-
-:::
+So a connected graph on $n$ vertices has at least $n-1$ edges, and has exactly $n-1$ if and only if it is a tree. The proof is left as an exercise (@prob-cs70-5-q3).
 
 ## Equivalent definitions
-
-::: {#rmk-trees-equivalent .remark name="Four ways to say tree"}
 
 For a graph $G$ on $n$ vertices, the following are equivalent:
 
@@ -151,9 +134,7 @@ For a graph $G$ on $n$ vertices, the following are equivalent:
 3. $G$ is connected, and removing any edge disconnects it;
 4. $G$ has no cycles, and adding any edge between non-adjacent vertices creates a cycle.
 
-$1\iff3$ is @thm-cn-thm-66, and $1\implies2$ is @thm-cn-thm-68. The converse $2\implies1$ follows from the fact in the remark *Using the edge count* above that a connected graph has at least $n-1$ edges, which is an exercise below.
-
-:::
+Here $1\iff3$ is @thm-cn-thm-66, $1\implies2$ is @thm-cn-thm-68, and $2\implies1$ follows from the edge count above. For $1\implies4$, the new edge closes the path between its ends. For $4\implies1$, if $G$ were not connected, an edge between two components would create no cycle.
 
 ## Rooted trees
 
@@ -163,8 +144,4 @@ A *rooted tree* is a tree with one vertex chosen as the *root*. The vertices at 
 
 :::
 
-::: {#rmk-trees-rooted .remark name="Where rooted trees appear"}
-
-Rooted trees describe hierarchies: a family tree, cell division (each level is one generation), the folders on a disk, and search trees, where each comparison moves one level down.
-
-:::
+Rooted trees describe hierarchies: the folders on a disk, or a search tree, where each comparison moves one level down.
