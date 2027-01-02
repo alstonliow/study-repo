@@ -1,0 +1,45 @@
+# AI direction, reinforcement learning (meta/SPEC.md §17.17): the programming of UC Berkeley CS285 (homework 3, 4, 5, Fall
+# 2023), control, and bandit theory. Notes in reading order; methods to write by hand in Python, two in C++.
+# Titles and links are not written here. List decided 2027-01-01 in a meeting (four critics) that the owner delegated.
+# Order: homework 4 and 5 build on the programs of homework 3. The written homework of CS285 is in stage 8.
+# Left out: CS285 homework 1 and 2 (the CS234 projects cover them); games of several agents (nine notes no stage reads).
+topics:
+- title: Value methods in real environments
+  projects:
+  - {id: res-cs285-projects-deep-q-learning, parts: 3}
+  - {id: res-cs285-projects-actor-critic, parts: 5}
+- title: Exploration and offline data
+  projects:
+  - {id: res-cs285-projects-offline-rl, parts: 6}
+- title: Linear control
+  read:
+  - ai/optimal-control/linear-quadratic-regulation
+  - ai/optimal-control/differential-dynamic-programming
+  python:
+  - {id: iterative-lqr, title: Iterative LQR, block: def-ddp}
+- title: Hidden states
+  read:
+  - math/probability/estimation/kalman-filter
+  - ai/optimal-control/linear-quadratic-gaussian
+  python:
+  - {id: linear-quadratic-gaussian, title: Kalman filter with LQG control, block: def-kalman-filter-vector}
+- title: Learned models
+  read:
+  - ai/optimal-control/model-based-deep-rl
+  python:
+  - {id: cross-entropy-planning, title: Planning with the cross-entropy method, block: def-cem-mpc}
+  projects:
+  - {id: res-cs285-projects-learned-dynamics, parts: 6}
+- title: Natural gradient
+  read:
+  - ai/reinforcement-learning/natural-policy-gradient
+  python:
+  - {id: natural-policy-gradient, title: Natural policy gradient, block: def-natural-gradient}
+- title: Adversarial and linear bandits
+  read:
+  - cs/agt/dynamics/multiplicative-weights
+  - ai/reinforcement-learning/adversarial-bandits
+  - ai/reinforcement-learning/linear-bandits
+  code:
+  - {id: exp3, title: Exp3, block: def-exp3}
+  - {id: linear-ucb, title: LinUCB, block: def-linucb}
