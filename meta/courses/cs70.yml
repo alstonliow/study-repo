@@ -151,8 +151,6 @@ exclude:
   - prp-euler-and-hamilton-1
   - rmk-euler-and-hamilton-5
   - rmk-planarity-3
-  - rmk-trees-2
-  - rmk-trees-3
   - def-parity
   - exm-remainders-and-parity-1-2
   - rmk-remainders-and-parity-2
