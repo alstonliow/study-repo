@@ -56,6 +56,7 @@ topics:
   - res-codeforces-kalila-and-dimna-in-the-logging-industry
   - res-cses-monster-game-ii
   optional:
+  - res-codeforces-kalila-and-dimna-in-the-logging-industry
   - res-cses-monster-game-ii
 - title: Constructions and Interaction
   read:
@@ -110,6 +111,7 @@ topics:
   - res-codeforces-tourist-reform
 - title: Flows and Matchings
   read:
+  - cs/graph-optimization/maximum-flow
   - cs/graph-optimization/ford-fulkerson
   - cs/graph-optimization/flow-applications
   - cs/graph-optimization/bipartite-matching
