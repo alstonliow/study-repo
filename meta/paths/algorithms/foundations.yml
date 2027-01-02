@@ -127,7 +127,7 @@ theory:
   code:
   - {id: insertion-sort, title: Insertion sort, block: def-insertion-sort}
   - {id: merge-sort, title: Merge sort, block: def-merge-sort}
-  prove: [thm-selection-insertion-sort, thm-merge-sort]
+  prove: [thm-selection-insertion-sort, thm-master-theorem, thm-merge-sort]
   homework: [prob-clrs3e-2-q2, prob-mit6046s15-1-q12]
 - title: Binary search and lower bounds
   read: [cs/sorting/binary-search, cs/sorting/comparison-lower-bounds]
