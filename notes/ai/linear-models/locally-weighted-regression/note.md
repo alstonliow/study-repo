@@ -6,7 +6,7 @@ aliases: [ai/machine-learning/locally-weighted-regression]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford CS229 lecture notes (version of 23 August 2026), Chapter 1 (locally weighted linear regression), in our own wording; the closed form and the example are our own. -->
+<!-- Added 2026-11-21 from Stanford CS229 lecture notes (version of 23 August 2026), Chapter 1 (locally weighted linear regression), in our own wording; the closed form and the example are our own. 2027-01-02: the minimizer proved without convexity; elimination named as the solver. -->
 
 A single straight line fits a curved data set badly everywhere. Locally weighted regression fits a fresh line for every query point, giving the training examples near the query the most say.
 
@@ -65,11 +65,16 @@ $$
 
 2. By @prp-matrix-gradient-rules, $\nabla J=2X^{\mathsf T}WX\boldsymbol\theta-2X^{\mathsf T}W\mathbf{y}$, which vanishes exactly at the stated $\boldsymbol\theta$.
 
-3. All weights are positive, so $\mathbf{v}^{\mathsf T}X^{\mathsf T}WX\mathbf{v}=\sum_iw^{(i)}(\mathbf{x}^{(i)\mathsf T}\mathbf{v})^2\ge0$; $J$ is a convex quadratic, and with $X^{\mathsf T}WX$ invertible it is strictly convex. Its only stationary point is therefore its unique minimizer.
+3. This point is the only minimizer. Write $A=X^{\mathsf T}WX$ and take any $\mathbf v\ne\mathbf0$. The gradient at $\boldsymbol\theta$ is $\mathbf0$, so expanding the square leaves
+$$
+J(\boldsymbol\theta+\mathbf v)=J(\boldsymbol\theta)+\mathbf v^{\mathsf T}A\mathbf v.
+$$
+
+4. All weights are positive, so $\mathbf v^{\mathsf T}A\mathbf v=\sum_iw^{(i)}(\mathbf x^{(i)\mathsf T}\mathbf v)^2\ge0$. If this is $0$, every $\mathbf x^{(i)\mathsf T}\mathbf v$ is $0$, so $A\mathbf v=\mathbf0$, which is impossible for an invertible $A$. Hence $J(\boldsymbol\theta+\mathbf v)>J(\boldsymbol\theta)$.
 
 :::
 
-**In floating point.** For a small $\tau$ the exponentials underflow: with $\tau=0.01$ and nearest point $0.5$ away, every weight is $e^{-1250}$, stored as $0$. Multiplying all weights by one constant does not change $\boldsymbol\theta$, so subtract the smallest squared distance in the exponent; the nearest example then has weight $1$. If the points with non-negligible weight are still too few to fix a line, $X^{\mathsf T}WX$ is singular: add $\lambda I$ with a small $\lambda$. The Cholesky factorization shows this by a pivot of at most $10^{-12}$ times the diagonal entry of $X^{\mathsf T}WX$ it came from (@def-cholesky-factorization). (With a penalty on $\boldsymbol\theta$, as in @prob-cs229hw-1-q2, rescaling the weights does change the answer.)
+**In floating point.** For a small $\tau$ the exponentials underflow: with $\tau=0.01$ and nearest point $0.5$ away, every weight is $e^{-1250}$, stored as $0$. Multiplying all weights by one constant does not change $\boldsymbol\theta$, so subtract the smallest squared distance in the exponent; the nearest example then has weight $1$. If the points with non-negligible weight are still too few to fix a line, $X^{\mathsf T}WX$ is singular: add $\lambda I$ with a small $\lambda$. Elimination without row exchanges (@def-gaussian-elimination) shows this by a pivot of at most $10^{-12}$ times the diagonal entry of $X^{\mathsf T}WX$ it came from. The Cholesky factorization (@def-cholesky-factorization) has the same pivots and needs half the work. (With a penalty on $\boldsymbol\theta$, as in @prob-cs229hw-1-q2, rescaling the weights does change the answer.)
 
 ```{=latex}
 \begin{algorithm}
@@ -80,7 +85,7 @@ $$
 \STATE $w^{(i)}\gets\exp\bigl(-(d_i-\min_jd_j)/(2\tau^2)\bigr)$
 \STATE $A\gets\sum_iw^{(i)}\mathbf{x}^{(i)}\mathbf{x}^{(i)\mathsf T}$
 \STATE $\mathbf{c}\gets\sum_iw^{(i)}y^{(i)}\mathbf{x}^{(i)}$
-\STATE solve $A\boldsymbol\theta=\mathbf{c}$ by Cholesky; if a pivot is at most $10^{-12}a_{kk}$, solve $(A+\lambda I)\boldsymbol\theta=\mathbf{c}$ instead
+\STATE solve $A\boldsymbol\theta=\mathbf{c}$ by elimination or Cholesky; if a pivot is at most $10^{-12}a_{kk}$, solve $(A+\lambda I)\boldsymbol\theta=\mathbf{c}$ instead
 \RETURN $\boldsymbol\theta^{\mathsf T}\mathbf{x}$
 \end{algorithmic}
 \end{algorithm}
