@@ -6,7 +6,7 @@ aliases: [ai/machine-learning/logistic-regression]   # old ids (moved)
 status: draft
 ---
 
-<!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lecture 3 (logistic function, logistic loss, gradient descent), in our own wording. The convexity proposition is our own addition; proofs written out in steps. -->
+<!-- Added 2026-11-18 from Stanford CS221 (lecture code, commit 3ac2452), Lecture 3 (logistic function, logistic loss, gradient descent), in our own wording. The convexity proposition is our own addition; proofs written out in steps. 2027-01-02: convexity explained before it is used; elimination named as a solver. -->
 
 How can a linear classifier be fitted by gradient descent, when the zero-one loss gives no direction (@prp-zero-one-loss-gradient)? Let the classifier output a probability for each label instead of a hard label, and let the loss reward a high probability for the correct one.
 
@@ -139,6 +139,8 @@ $$
 
 The factor $\sigma(-m)\in(0,1)$ is the probability the model gives to the wrong label: an example that is already classified correctly with confidence contributes almost nothing, and a wrongly classified one pulls $\mathbf{w}$ towards $y\,\mathbf{x}$.
 
+A function is *convex* if its graph lies on or below every chord. For a convex loss a point with zero gradient is always a global minimum (@cor-convex-stationary-global), so gradient descent has no other place to settle.
+
 ::: {#prp-logistic-loss-convex .proposition name="The logistic loss is convex"}
 
 For every example, $\theta\mapsto\text{Loss}(\mathbf{x},y,\theta)$ is convex, and so is the training logistic loss.
@@ -223,4 +225,4 @@ Decision boundaries during the run of @exm-logistic-regression-1 after $1$, $5$ 
 
 A *Newton step* (@sec-math-optimization-descent-newton-interior-point-newtons-method-for-minimization) is therefore
 $$\boldsymbol\theta\gets\boldsymbol\theta+(X^{\mathsf T}SX)^{-1}X^{\mathsf T}(\mathbf y-\mathbf h),$$
-computed by solving $(X^{\mathsf T}SX)\,\Delta=X^{\mathsf T}(\mathbf y-\mathbf h)$ by Cholesky (@def-cholesky-factorization), not by forming the inverse. A problem with training examples weighted around a query point is @prob-cs229hw-1-q2.
+computed by solving $(X^{\mathsf T}SX)\,\Delta=X^{\mathsf T}(\mathbf y-\mathbf h)$ by elimination (@def-gaussian-elimination) or Cholesky (@def-cholesky-factorization), not by forming the inverse. A problem with training examples weighted around a query point is @prob-cs229hw-1-q2.
