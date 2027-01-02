@@ -73,7 +73,7 @@ topics:
   - res-cses-counting-bits
   - res-codeforces-powered-addition
   - res-codeforces-agaga-xooorrr
-  optional: [res-cses-counting-bits, res-codeforces-powered-addition]
+  optional: [res-cses-gray-code, res-cses-counting-bits, res-codeforces-powered-addition]
 - title: Binary Heaps
   read: [cs/heaps/binary-heaps, cs/heaps/heap-techniques]
   problems:
