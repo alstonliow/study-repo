@@ -2324,7 +2324,7 @@ class TestLearningPaths(Repo):
             "id: path-demo\ntitle: Demo\nstatus: confirmed\ngoal: Write it up\nstages:\n"
             "- {id: one, title: One, courses: [DEMO], milestone: Say hello}\n"
             "- {id: two, title: Two, courses: [XY1, XY2]}\n"
-            "directions: [Left, Right]\n", encoding="utf-8")
+            "directions:\n- {id: left, title: Left}\n- {id: right, title: Right, courses: [XY3]}\n", encoding="utf-8")
         self.assertEqual(self.check().returncode, 0, self.check().stdout)
         site = generate(self.root)
         page = (site / "paths/index.qmd").read_text()
@@ -2336,6 +2336,36 @@ class TestLearningPaths(Repo):
         self.assertEqual(page.count('class="dir"'), 2)
         self.assertNotIn('href="#"', page)
         self.assertNotIn("path-data", page)
+
+    def test_directions(self):
+        """A direction is a course stage beside the others: a page of its own, linked from the overview and the row."""
+        folder = self.root / "meta/paths/demo"
+        folder.mkdir(parents=True)
+        path = self.root / "meta/paths/demo.yml"
+        path.write_text(
+            "id: path-demo\ntitle: Demo\nstatus: confirmed\ngoal: Write it up\nstages:\n- {id: one, title: One, courses: [DEMO]}\n"
+            "directions:\n- {id: left, title: Left, courses: [XY3]}\n- {id: right, title: Right}\n", encoding="utf-8")
+        (folder / "one.yml").write_text("topics:\n- read: [t/alpha/first]\n", encoding="utf-8")
+        (folder / "left.yml").write_text("topics:\n- read: [t/alpha/second]\n", encoding="utf-8")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        site = generate(self.root)
+        overview, page = (site / "paths/index.qmd").read_text(), (site / "paths/demo/left.qmd").read_text()
+        self.assertIn('<a href="demo/left.html"><b>Left</b></a>', overview)
+        self.assertIn('<ol class="line" style="--n:1">', overview)                # the directions are no steps of the line
+        self.assertIn('"1":{"title":"Left","url":"demo/left.html","dir":true}', overview)
+        self.assertIn('<li class="way"><a href="left.html" aria-current="page"><b>Left</b><span>XY3</span></a></li>', page)
+        self.assertIn('<li class="way"><span><b>Right</b><span></span></span></li>', page)
+        self.assertFalse((site / "paths/demo/right.qmd").exists())
+        (folder / "left.yml").write_text("topics:\n- read: [t/alpha/first]\n", encoding="utf-8")
+        self.assertIn("t/alpha/first is listed twice (one, left)", self.check().stdout)
+        (folder / "left.yml").write_text("topics: []\ntheory: []\n", encoding="utf-8")
+        self.assertNotIn("needs notes to read", self.check().stdout)              # no topics yet: a page to come
+        (folder / "left.yml").write_text("topics:\n- {title: Bare}\n", encoding="utf-8")
+        self.assertIn("a topic of a course stage needs notes to read, or a title and a project", self.check().stdout)
+        path.write_text(path.read_text().replace("title: Right", "title: Right, milestone: x"), encoding="utf-8")
+        out = self.check().stdout
+        self.assertIn("meta/paths/demo.yml: right: unknown key 'milestone'", out)
 
     def test_no_path_no_entry(self):
         site = generate(self.root)
