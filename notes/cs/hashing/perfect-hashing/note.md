@@ -169,9 +169,9 @@ The two-level scheme stores $n$ keys in $O(n)$ space, answers searches in $O(1)$
 
 ::: {.proof}
 
-1. *Space:* level 1 has $n$ slots and level 2 has $\sum_jn_j^2\le cn$ slots, plus $O(1)$ words per hash function.
+1. *Space:* level 1 has $n$ slots and level 2 has $\sum_jn_j^2\le cn$ slots with $c=4$, plus $O(1)$ words per hash function.
 
-2. *Build time:* each attempt at level 1 costs $O(n)$ and succeeds with probability at least $\frac12$, so the expected number of attempts is at most $2$ (a geometric random variable, @def-geometric-distribution). By @lem-birthday-perfect each level-2 table $j$ also needs at most $2$ attempts in expectation. An attempt clears the $n_j^2$ slots and hashes $n_j$ keys, which takes $O(n_j^2)$ time. So level 2 takes $O(\sum_jn_j^2)=O(n)$ expected time.
+2. *Build time:* each attempt at level 1 costs $O(n)$ and, by @lem-sum-squares, succeeds with probability at least $\frac12$, so the expected number of attempts is at most $2$ (a geometric random variable, @def-geometric-distribution). By @lem-birthday-perfect each level-2 table $j$ also needs at most $2$ attempts in expectation. An attempt clears the $n_j^2$ slots and hashes $n_j$ keys, which takes $O(n_j^2)$ time. So level 2 takes $O(\sum_jn_j^2)=O(n)$ expected time.
 
 3. *Search time:* two hash functions are evaluated and one key is compared.
 
