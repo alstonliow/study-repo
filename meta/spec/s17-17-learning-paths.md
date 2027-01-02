@@ -73,7 +73,10 @@ stages:
 - {id: classical-machine-learning, title: Classical machine learning, courses: [CS229]}
 - {id: language-and-attention, title: Language and attention, courses: [CS224N],
    milestone: Contact a lab}
-directions: [Language models, Reinforcement learning, Vision and generation]
+directions:
+- {id: large-language-models, title: Language models, courses: [CS336]}
+- {id: control-and-exploration, title: Reinforcement learning, courses: [CS285]}
+- {id: vision-and-generation, title: Vision and generation, courses: [CS231n, CS236]}
 ```
 
 | Key | Required | Meaning |
@@ -86,7 +89,7 @@ directions: [Language models, Reinforcement learning, Vision and generation]
 | `stages[].from`, `to` | no, both or neither | the stage's Codeforces ratings; in a path with a rating goal, a stage without them comes after the goal |
 | `stages[].courses` | no | course numbers shown under the title. Labels, not references: a course need not have a course file |
 | `stages[].milestone` | no | what is done once the stage is finished |
-| `directions` | no | the branches after the last stage, side by side |
+| `directions` | no | the branches after the last stage, side by side, of which the owner takes one. Each has an `id`, a `title` and optional `courses`, as a stage has, and its list is a course stage's file |
 
 A problem stage's file has `topics` and `theory`:
 
@@ -119,7 +122,7 @@ topics:
 | Key | Required | Meaning |
 |---|---|---|
 | `topics[].title` | no | default: the title of the branch of the first note read |
-| `topics[].read` | yes | whole notes, in reading order |
+| `topics[].read` | yes | whole notes, in reading order. A topic that only has a project, whose notes an earlier topic or stage reads, has a `title` and no `read` |
 | `topics[].python` | no | the methods to write by hand in Python: `id`, `title`, `block`, as in `code` |
 | `topics[].code` | no | the methods to write by hand. `id`: lowercase words and digits joined by hyphens; it names the mark, so it is never changed. `title`: its name on the page. `block`: the block that states the method, in a note of this topic's `read` |
 | `topics[].homework` | no | homework nodes of a resource. Their questions are the exercises of public notes that cite the node |
@@ -228,7 +231,9 @@ Learned:
    problem: Open, Alone, With help; an item of a course stage: Open, which goes
    to the stage page, and Done), then the algorithms stages as rising steps to
    the goal and the AI stages as one line with its milestone and its
-   directions. The algorithms block has one more line, the next theory item,
+   directions. Once the stages are done, the block goes on with the directions
+   that have a mark; while none has one, it links to all of them. The algorithms
+   block has one more line, the next theory item,
    which opens its stage with Theory shown. Under the steps a row of bricks for
    each of the path's `courses`: one brick per note the course covers as a whole,
    in lecture order, filled when the note and the proofs listed for it are
@@ -257,7 +262,8 @@ Learned:
      unchanged.
    - On a narrow screen the labels stand above their rows, and the thing to do
      now of the line shown also stays at the bottom.
-4. **Course stage**: the row of stages; on the left the one item to do now
+4. **Course stage** (a direction's page is one too): the row of stages, the
+   directions at its end by name; on the left the one item to do now
    (Read, Open the note or Open; Done; then the next three), on the right
    every topic, all open, with its groups Read, In Python, In C++, Homework and
    Project (a group without items is not shown). A method opens its note at the
@@ -275,7 +281,8 @@ Learned:
 #### 17.17.6 Checks
 
 `make check` reports an error when a file has an unknown key, a stage file has
-no stage (or a path folder no path file), an id does not resolve or is private, a
+no stage or direction (or a path folder no path file), a direction has problems
+or a theory line, an id does not resolve or is private, a
 path's `courses` entry is no public course, a listed node is not a practice
 problem, a rule of §17.17.3 items 2, 4, 5, 7, 8 or 10 is broken, a topic's
 `optional` names something that is not one of its `problems` or names them all,
