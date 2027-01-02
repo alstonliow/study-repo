@@ -44,7 +44,6 @@ topics:
   - {id: soft-actor-critic, title: Soft actor-critic, block: def-sac}
 - title: Bandits
   read:
-  - math/probability/limit-theorems/chernoff-bounds
   - math/statistics/bayesian/conjugate-priors
   - ai/reinforcement-learning/multi-armed-bandits
   - ai/reinforcement-learning/explore-then-commit
