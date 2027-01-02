@@ -174,4 +174,5 @@ theory:
   prove:
   - thm-dot-product-hash
   - lem-birthday-perfect
+  - lem-sum-squares
   - thm-perfect-hashing
