@@ -37,3 +37,58 @@ class QLearning:
 3. `update` is $\hat Q(s,a)\gets(1-\eta)\hat Q(s,a)+\eta\,\text{target}$. The target uses the greedy value of $t$, not the action the policy will take there; this is what makes Q-learning off-policy.
 4. In the chain test the updates converge to $Q_{\text{opt}}$: moving right from state $s$ is worth $\gamma^{2-s}$, staying is worth $\gamma$ times the value of $s$.
 :::
+
+::: {.solution for="prob-cs229hw-4-q5" status="draft"}
+The simulator and the parameters of the starter files ($\alpha=0.05$, $\gamma=0.99$, $100$ states, actions $-1$ and $1$, $Q=0$ at the start) in Python. The target is $0$ when the car reaches the top, as the episode ends there.
+
+```{.python}
+import math
+
+
+def mountain_car(pos, vel, a):
+    vel = vel + 0.001 * a - 0.0025 * math.cos(3 * pos)
+    pos = pos + vel
+    if pos < -1.2:
+        vel = 0.0
+    absorb = pos > 0.5
+    pos = max(min(pos, 0.5), -1.2)
+    vel = max(min(vel, 0.07), -0.07)
+    s = 10 * math.floor(10 * (pos + 1.2) / (1.7 + 1e-10))
+    s += math.floor(10 * (vel + 0.07) / (0.14 + 1e-10))
+    return pos, vel, s, absorb
+
+
+def qlearning(episodes, alpha=0.05, gamma=0.99):
+    q = [[0.0, 0.0] for _ in range(100)]
+    steps_per_episode = []
+    for _ in range(episodes):
+        pos, vel, s, absorb = mountain_car(0.0, -math.pi / 6, 0)  # as in the starter
+        steps = 0
+        while not absorb:
+            a = 0 if q[s][0] >= q[s][1] else 1                    # greedy
+            pos, vel, s2, absorb = mountain_car(pos, vel, (-1, 1)[a])
+            target = 0.0 if absorb else -1.0 + gamma * max(q[s2])
+            q[s][a] += alpha * (target - q[s][a])
+            s = s2
+            steps += 1
+        steps_per_episode.append(steps)
+    return q, steps_per_episode
+```
+
+To plot the curve, average the steps over blocks of episodes. Over $10000$ episodes:
+
+| episodes | mean steps to the top |
+|---|---|
+| 1 | 15444 |
+| 1 to 100 | 511 |
+| 101 to 500 | 104 |
+| 501 to 1000 | 54.2 |
+| 1001 to 2000 | 54.3 |
+| 2001 to 10000 | 54.0 |
+
+1. The first episode is a long random-looking search; within a few hundred episodes the number of steps falls to about $54$ and stays there.
+
+2. No $\varepsilon$-greedy exploration is needed here: every true value is negative, so the initial $Q=0$ is optimistic, an untried action looks best and gets tried.
+
+3. The dynamics and the greedy choice are deterministic, so repeating the experiment gives the same curve; averaging several runs, as `plot_learning_curves.m` does, changes nothing.
+:::
