@@ -6,7 +6,7 @@ aliases: [ai/machine-learning/gaussian-discriminant-analysis]   # old ids (moved
 status: draft
 ---
 
-<!-- Added 2026-11-21 from Stanford CS229 lecture notes (version of 23 August 2026), Chapter 4.1 (generative and discriminative models, the GDA model, its maximum likelihood estimates, GDA versus logistic regression), in our own wording. The derivations of the estimates and of the logistic posterior are written out in steps; the one-dimensional example is our own. -->
+<!-- Added 2026-11-21 from Stanford CS229 lecture notes (version of 23 August 2026), Chapter 4.1 (generative and discriminative models, the GDA model, its maximum likelihood estimates, GDA versus logistic regression), in our own wording. The derivations of the estimates and of the logistic posterior are written out in steps; the one-dimensional example is our own. 2027-01-02: elimination named as a solver. -->
 
 Can a classifier be built by describing what the inputs of each class look like? Logistic regression models $p(y\mid\mathbf{x})$ directly; a *generative* classifier instead models how each class produces its inputs, and then uses Bayes' rule to classify.
 
@@ -155,7 +155,7 @@ where $\sigma$ is the logistic function. So GDA classifies with a linear decisio
 
 :::
 
-A program fits the model by counting and averaging and solves one linear system instead of inverting $\Sigma$. If one feature is a linear function of the others, $\Sigma$ is singular, which shows as a pivot that is $0$ up to rounding (@def-cholesky-factorization).
+A program fits the model by counting and averaging and solves one linear system instead of inverting $\Sigma$. If one feature is a linear function of the others, $\Sigma$ is singular, which elimination without row exchanges (@def-gaussian-elimination) shows as a pivot that is $0$ up to rounding, and so does the Cholesky factorization (@def-cholesky-factorization).
 
 ```{=latex}
 \begin{algorithm}
@@ -166,7 +166,7 @@ A program fits the model by counting and averaging and solves one linear system 
 \STATE $\phi\gets N_1/N$
 \STATE $\boldsymbol\mu_k\gets$ mean of the $\mathbf x^{(i)}$ with $y^{(i)}=k$
 \STATE $\Sigma\gets\frac1N\sum_i(\mathbf x^{(i)}-\boldsymbol\mu_{y^{(i)}})(\mathbf x^{(i)}-\boldsymbol\mu_{y^{(i)}})^{\mathsf T}$
-\STATE solve $\Sigma\boldsymbol\theta=\boldsymbol\mu_1-\boldsymbol\mu_0$ by Cholesky; if a pivot is at most $10^{-12}\Sigma_{kk}$, use $\Sigma+\lambda I$ with a small $\lambda$
+\STATE solve $\Sigma\boldsymbol\theta=\boldsymbol\mu_1-\boldsymbol\mu_0$ by elimination or Cholesky; if a pivot is at most $10^{-12}\Sigma_{kk}$, use $\Sigma+\lambda I$ with a small $\lambda$
 \STATE $\theta_0\gets-\frac12\boldsymbol\theta^{\mathsf T}(\boldsymbol\mu_0+\boldsymbol\mu_1)+\log\bigl(\phi/(1-\phi)\bigr)$
 \RETURN $1$ if $\boldsymbol\theta^{\mathsf T}\mathbf x+\theta_0>0$, else $0$
 \end{algorithmic}
